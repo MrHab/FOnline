@@ -74,6 +74,22 @@ namespace RealmOfAshes.EditorTools
             Debug.Log("[ROA PROBE] UI Prefab library OK: " + (Expected.Count + 1) + " prefabs, shared theme and canonical UI art.");
         }
 
+        [MenuItem("Realm of Ashes/Probe/Runtime UI theme")]
+        public static void RunRuntimeTheme()
+        {
+            var host = new GameObject("RoaRuntimeThemeProbe");
+            try
+            {
+                RoaUiTheme first = RoaUiTheme.Ensure(host);
+                if (first == null || first.gameObject != host || first != RoaUiTheme.Ensure(host)
+                    || host.GetComponents<RoaUiTheme>().Length != 1 || host.transform.childCount != 0)
+                    throw new Exception("The runtime theme must install once without cloning layout templates.");
+
+                Debug.Log("[ROA PROBE] Runtime theme installed once on the bootstrap host.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
+
         private static GameObject Load(string name)
         {
             string path = Directory + "/" + name + ".prefab";

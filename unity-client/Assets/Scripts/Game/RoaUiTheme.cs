@@ -5,7 +5,7 @@ namespace RealmOfAshes.Game
     /// <summary>
     /// Общая IMGUI-тема Unity-клиента. Цвета, рамки и отступы
     /// повторяют канонические .ui-panel, .char-input и .ui-btn web-клиента.
-    /// Компонент живёт в Resources Prefab, но имеет безопасный runtime fallback.
+    /// Общая тема подключается к игровому объекту при запуске клиента.
     /// </summary>
     [DefaultExecutionOrder(-32000)]
     public sealed class RoaUiTheme : MonoBehaviour
@@ -29,16 +29,8 @@ namespace RealmOfAshes.Game
         {
             if (_instance != null) return _instance;
 
-            GameObject prefab = Resources.Load<GameObject>("RealmUi/Prefabs/RoaUiRoot");
-            if (prefab != null)
-            {
-                GameObject root = Instantiate(prefab);
-                root.name = "RoaUiRoot";
-                _instance = root.GetComponent<RoaUiTheme>();
-                if (_instance != null) return _instance;
-                Destroy(root);
-            }
-
+            // RoaUiRoot groups inactive layout templates for editor authoring.
+            // The runtime builds its screens and theme from their own resources.
             RoaUiTheme existing = host != null ? host.GetComponent<RoaUiTheme>() : null;
             if (existing != null) return existing;
             if (host == null) host = new GameObject("RoaUiRoot");

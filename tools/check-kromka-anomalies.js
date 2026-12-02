@@ -69,8 +69,12 @@ assert.deepStrictEqual(permanentFields, ['twelve-seam-01'],
 // Integrated places keep their protected hazards in the parent sector's frame.
 // Exercise the production provider, hit and discharge rather than accepting an ID-only row.
 const { createAnomalySystem } = require('../src/server/anomalies');
+const { readSectorCatalog } = require('../src/server/sector-catalog');
+const { verifyGeneratedSectorProfile } = require('./lib/generated-sector-profile');
 const identities = readJson('data/kromka/world-rebuild-identities.json');
 const blockerProfiles = readJson('data/kromka/sector-static-blockers.json').profiles;
+const surfaceProfiles = new Map(readSectorCatalog(path.join(root, 'data/kromka/sector-surfaces.json'))
+  .profiles.map(profile => [profile.locationId, profile]));
 const runtimeLocations = new Map();
 let integratedHazards = 0;
 for (const source of identities.definitions) {
@@ -80,7 +84,9 @@ for (const source of identities.definitions) {
   if (alias.runtimeMode !== 'zone-site') continue;
   const layout = readJson(`data/kromka/site-layouts/${source.id}.json`);
   const parent = readJson(`data/zones/authored/${alias.site.zone}.json`);
-  const profile = readJson(`unity-client/Assets/Resources/RealmOfAshes/RuntimeSectors/${parent.id}.json`);
+  const profile = surfaceProfiles.get(parent.id);
+  assert(profile, `${parent.id}: missing canonical terrain profile`);
+  verifyGeneratedSectorProfile(profile);
   const serverProfile = blockerProfiles.find(row => row.locationId === parent.id);
   assert.strictEqual(createHash('sha256').update(JSON.stringify(profile)).digest('hex'), serverProfile?.profileSHA256,
     `${parent.id}: the saved terrain profile must match the server's source`);

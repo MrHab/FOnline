@@ -95,7 +95,9 @@ const taskCheckDir = fs.mkdtempSync(path.join(os.tmpdir(), 'realm-quest-world-ta
 const taskCheckFile = path.join(taskCheckDir, 'wasteland-sim.json');
 try {
   const globalMap = readJson('data/global-map.json', {});
-  const world = createWastelandSimulation({ stateFile: taskCheckFile, getGlobalMap: () => globalMap });
+  const economy = readJson('data/kromka/economy.json', {});
+  const world = createWastelandSimulation({ stateFile: taskCheckFile, getGlobalMap: () => globalMap,
+    sharedRewardMarket: economy.worldModel?.blackMarket === true });
   for (const method of ['completeWorldTaskDelivery', 'recordEncounterOutcome', 'claimClearedSite']) {
     if (typeof world[method] !== 'function') errors.push(`Мировые задания: публичный путь "${method}" недоступен.`);
   }

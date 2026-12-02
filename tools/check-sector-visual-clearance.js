@@ -9,6 +9,7 @@ const { visualClearance, clearanceSubject } = require('./lib/sector-visual-clear
 const { nativeGroundSupport, optionalScatter } = require('./lib/sector-placement');
 const { inspectRoadOwner, digest, roadObservation } = require('./lib/sector-saved-road-clearance');
 const { presentationRoads } = require('./lib/road-cleanup-layout');
+const { verifyGeneratedSectorProfile } = require('./lib/generated-sector-profile');
 
 const root = path.resolve(__dirname, '..');
 const unity = path.join(root,'unity-client');
@@ -113,7 +114,10 @@ function collect() {
       }
       objects++;
     }
-    if (roadObjects.length) roadJobs.push({zoneId,locationId,sourceHash:catalog.sourceHash,objects:roadObjects});
+    if (roadObjects.length) {
+      verifyGeneratedSectorProfile(profile);
+      roadJobs.push({zoneId,locationId,sourceHash:catalog.sourceHash,objects:roadObjects,profile});
+    }
     zones++;
   }
   assert.equal(zones,196,'Incomplete world geometry clearance verification');

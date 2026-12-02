@@ -224,15 +224,15 @@ function capsuleClearance(colliders, roads, rails, groundOffset) {
 }
 
 async function inspectRoadOwner(job) {
-  const { zoneId, locationId, objects } = job;
+  const { zoneId, locationId, objects, profile } = job;
   const scenePath = path.join(assets,'Scenes/Kromka/Locations',locationId+'.unity');
   const rawScene = fs.readFileSync(scenePath);
   const sceneSHA256 = digest(rawScene);
   const wanted = new Set(objects.map(row=>row.id));
   const colliders = readMarkerColliders(scenePath,{assetRoot:assets,poseIds:wanted,externalMesh:({owner})=>!wanted.has(owner)});
   const markers = readPlacedObjectMarkers(scenePath);
-  const profile = read(path.join(assets,'Resources/RealmOfAshes/RuntimeSectors',locationId+'.json'));
   assert.equal(profile.zoneId,zoneId,'Wrong runtime road owner');
+  assert.equal(profile.locationId,locationId,'Wrong runtime road location');
   const layout = read(path.join(root,'data/kromka/road-presentation-layouts.json'));
   assert.equal(layout.sourceCatalogHash,job.sourceHash,'Saved road presentation epoch differs');
   const routes=presentationRoads(profile,layout,job.sourceHash).filter(row=>!row.blocked&&row.type!=='pipeline');

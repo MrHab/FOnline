@@ -10,9 +10,25 @@ const catalog = read('data/generated/kromka/weapon-modifications.json');
 const items = require('../src/server/kromka-tiers').readTieredCatalogs(path.join(root, 'data')).itemCatalog.items;
 const api = createWeaponModifications(catalog, items);
 const audit = read('tools/data/polygon-weapon-parts.json');
+const partsByPath = new Map(audit.parts.map(part => [part.path, part]));
+const client = path.join(root, 'unity-client');
+const packInstalled = fs.existsSync(path.join(client, 'Assets/Synty/PolygonApocalypse'));
+const roundAuditedGeometry = value => Number(value.toFixed(6)) + 0;
 assert.deepStrictEqual(read('unity-client/Assets/Resources/RealmOfAshes/weapon-modifications.json'), catalog);
 assert.equal(api.modifications.size, catalog.modifications.length, 'duplicate modification IDs');
 assert.equal(api.profiles.size, catalog.weapons.length, 'duplicate weapon profiles');
+// The measured pack geometry is available on a clean source checkout.
+// A workstation that has imported the pack must also have each prefab.
+for (const { id, visual } of catalog.modifications) {
+  const node = partsByPath.get(visual.prefab)?.nodes.find(part => part.path === visual.nodePath);
+  assert(node, `${id}: measured prefab node missing`);
+  assert.equal(visual.mesh, node.mesh, `${id}: wrong part mesh`);
+  assert.deepStrictEqual(visual.center,
+    node.center.map((value, i) => roundAuditedGeometry(value - node.position[i])), `${id}: changed part center`);
+  assert.deepStrictEqual(visual.size, node.size.map(roundAuditedGeometry), `${id}: changed part size`);
+  assert(visual.size.every(value => Number.isFinite(value) && value > 0), `${id}: empty part`);
+  if (packInstalled) assert(fs.existsSync(path.join(client, visual.prefab)), visual.prefab);
+}
 const materialIds = new Set(items.map(row => row.id));
 let pairs = 0;
 for (const profile of catalog.weapons) {
@@ -23,8 +39,6 @@ for (const profile of catalog.weapons) {
     for (const id of options) {
       const mod = api.modifications.get(id);
       assert(mod && mod.slot === slot && api.compatible(id, profile.id), profile.id + '/' + id);
-      assert(fs.existsSync(path.join(root, 'unity-client', mod.visual.prefab)), mod.visual.prefab);
-      assert(mod.visual.size.every(value => Number.isFinite(value) && value > 0), id + ': empty part');
       const place = profile.placements[id];
       assert(place.position.length === 3 && place.rotation.length === 3);
       assert([...place.position, ...place.rotation].every(Number.isFinite));

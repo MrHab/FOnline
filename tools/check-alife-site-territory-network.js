@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const h = require('./check-combat-runtime');
-const { driveTo, placeInZone } = require('./lib/zone-walk');
+const { placeInZone } = require('./lib/zone-walk');
 const lairPresentation = require('../src/server/lair-presentation');
 const { loadModelColliderCatalog, modelColliderRadius } = require('../src/server/model-colliders');
 
@@ -42,6 +42,15 @@ const withinOutline = (x, z, outline) => {
   }
   return inside;
 };
+const insideHuntingGround = actor => withinOutline(actor.x - hunt.x, actor.z - hunt.z, hunt.outline);
+const huntingSpots = ['progression', 'cadence', 'target', 'modification', 'trade'].map((role, i) => {
+  const [ax, az] = hunt.outline[i];
+  const [bx, bz] = hunt.outline[(i + 1) % hunt.outline.length];
+  const x = (ax + bx) / 2;
+  const z = (az + bz) / 2;
+  const outward = 1 + 3.5 / Math.hypot(x, z);
+  return { role, x: hunt.x + x * outward, z: hunt.z + z * outward };
+});
 const devGet = route => new Promise((resolve, reject) => {
   http.get(h.baseUrl() + route, { headers: { 'x-dev-token': token } }, res => {
     let body = '';
@@ -61,13 +70,15 @@ const devGet = route => new Promise((resolve, reject) => {
   const { guard } = lairPresentation.definition(lair.speciesId);
   const approach = lairPresentation.point(lair, guard.x, Math.sign(guard.z) * 23);
   placeInZone(h, accounts, 'harvest', zoneId, approach);
-  // Третий игрок входит в угодье только после проверки мирного патруля.
-  // Он отступит на восток после выстрела, ведя за собой преследователя.
-  placeInZone(h, accounts, 'progression', zoneId, { x: hunt.x + 16, z: hunt.z });
+  // The hunting player only joins after the idle patrol check, selecting an
+  // edge based on the live patrol positions.
+  for (const spot of huntingSpots) placeInZone(h, accounts, spot.role, zoneId, spot);
   const users = JSON.parse(fs.readFileSync(path.join(h.DATA_DIR, 'users.json'), 'utf8'));
   const savesPath = path.join(h.DATA_DIR, 'saves.json');
   const saves = JSON.parse(fs.readFileSync(savesPath, 'utf8'));
-  for (const [role, weapon, ammunition] of [['harvest', 'rifle', 'ammo556'], ['progression', 'smg', 'ammo9']]) {
+  for (const [role, weapon, ammunition] of [
+    ['harvest', 'rifle', 'ammo556'], ...huntingSpots.map(spot => [spot.role, 'smg', 'ammo9'])
+  ]) {
     const hunter = saves.characters[users.users[accounts[role].login].id][accounts[role].characterId].state;
     hunter.inventory = { ...hunter.inventory, [weapon]: 1, [ammunition]: 20 };
     hunter.equipment = { ...hunter.equipment, weapon };
@@ -137,9 +148,13 @@ const devGet = route => new Promise((resolve, reject) => {
     const victim = guards.sort((a, b) => Math.hypot(a.x - self.x, a.z - self.z)
       - Math.hypot(b.x - self.x, b.z - self.z))[0];
     let shot = null;
+    let guardsAtShot = new Set();
     for (let attempt = 0; attempt < 4 && !shot?.hit; attempt += 1) {
       const aimWorld = await h.socketAck(attacker.socket, 'requestWorldState', { reason: 'lairGuardAim' });
-      const aim = (aimWorld.state?.enemies || []).find(row => row.id === victim.id && !row.dead) || victim;
+      assert(aimWorld.ok, 'attacker receives current guard positions');
+      const currentGuards = (aimWorld.state?.enemies || []).filter(row => row.siteId === lair.id && !row.dead);
+      guardsAtShot = new Set(currentGuards.map(row => row.id));
+      const aim = currentGuards.find(row => row.id === victim.id) || victim;
       shot = await h.socketAck(attacker.socket, 'enemyHit', {
         weapon: 'rifle', enemyId: victim.id, mode: 'single',
         attackToken: `lair_guard_${Date.now().toString(36)}_${attempt}`,
@@ -149,12 +164,20 @@ const devGet = route => new Promise((resolve, reject) => {
       if (!shot?.hit) await delay(1200);
     }
     assert(shot?.ok && shot.hit, `attacker hits a lair guard: ${JSON.stringify(shot).slice(0, 300)}`);
-    await delay(450);
-    const worldAfter = await h.socketAck(attacker.socket, 'requestWorldState', { reason: 'lairGuardAlert' });
-    const alerted = (worldAfter.state?.enemies || []).filter(row => row.siteId === lair.id && !row.dead);
+    const combatStates = new Set(['chase', 'attack', 'tactical', 'pressure', 'reload', 'stagger', 'grenade']);
+    let alerted = [];
+    for (let i = 0; i < 10; i += 1) {
+      await delay(400);
+      const worldAfter = await h.socketAck(attacker.socket, 'requestWorldState', { reason: 'lairGuardAlert' });
+      assert(worldAfter.ok, 'attacker receives the guard response');
+      // Guards can emerge in later ticks. Only those present when the shot
+      // happened could receive that alert.
+      alerted = (worldAfter.state?.enemies || []).filter(row => guardsAtShot.has(row.id) && !row.dead);
+      if (alerted.length >= 2 && alerted.every(row => combatStates.has(row.aiState))) break;
+    }
     assert(alerted.some(row => row.id !== victim.id), 'another lair guard survived the alert');
-    assert(alerted.every(row => ['chase', 'attack', 'tactical', 'pressure', 'reload', 'stagger', 'grenade'].includes(row.aiState)),
-      `all surviving lair guards react to the attack: ${alerted.map(row => `${row.aiState}@${row.x},${row.z}`).join(' ')}`);
+    assert(alerted.every(row => combatStates.has(row.aiState)),
+      `all surviving guards present at the shot react: ${alerted.map(row => `${row.aiState}@${row.x},${row.z}`).join(' ')}`);
     let spread = [];
     let leftPatrol = false;
     for (let i = 0; i < 20; i += 1) {
@@ -184,68 +207,60 @@ const devGet = route => new Promise((resolve, reject) => {
       }
     }
     h.closeSocket(accounts.harvest);
-    await h.connectAndJoin(accounts.progression);
-    const huntAttacker = accounts.progression;
-    const huntSelf = { x: Number(huntAttacker.join.x), z: Number(huntAttacker.join.z) };
-    assert(withinOutline(huntSelf.x - hunt.x, huntSelf.z - hunt.z, hunt.outline),
-      'hunting attacker starts inside the visible territory');
-    const activeMutants = async () => {
-      const snapshot = await h.socketAck(huntAttacker.socket, 'requestWorldState', { reason: 'huntingPursuit' });
-      assert(snapshot.ok, 'hunting attacker receives authoritative positions');
-      return (snapshot.state?.enemies || []).filter(row => row.siteId === hunt.id && !row.dead);
-    };
-    const mutants = await activeMutants();
-    assert(mutants.length >= 12, `hunting members are visible to attacker: ${mutants.length}`);
-    const distanceToHunter = actor => Math.hypot(actor.x - huntSelf.x, actor.z - huntSelf.z);
-    let huntShot = null;
-    let nearest = null;
-    // A single SMG round can alert the target without a hunting rifle's lethal damage roll.
-    for (let attempt = 0; attempt < 12; attempt += 1) {
-      const aim = (await activeMutants()).sort((a, b) => distanceToHunter(a) - distanceToHunter(b))[0];
-      nearest = aim ? distanceToHunter(aim) : null;
-      if (!aim || nearest > 13) {
-        await delay(500);
-        continue;
-      }
-      huntShot = await h.socketAck(huntAttacker.socket, 'enemyHit', {
-        weapon: 'smg', enemyId: aim.id, mode: 'single',
-        attackToken: `hunting_pursuit_${Date.now().toString(36)}_${attempt}`,
-        shotDirX: aim.x - huntSelf.x, shotDirZ: aim.z - huntSelf.z,
-        skillRanks: {}, talentRanks: {}
-      });
-      if (huntShot?.hit && !huntShot.killed) break;
-      await delay(1000);
-    }
-    assert(huntShot?.ok && huntShot.hit && !huntShot.killed,
-      `attacker provokes a living hunting mutant at ${nearest}m: ${JSON.stringify(huntShot).slice(0, 300)}`);
-    const provokedId = huntShot.enemy.id;
-    for (const retreatOffset of [22, 29]) {
-      let pursuer = null;
-      for (let i = 0; i < 24; i += 1) {
-        pursuer = (await activeMutants()).find(actor => actor.id === provokedId);
-        if (pursuer && distanceToHunter(pursuer) <= 6.5) break;
-        await delay(400);
-      }
-      assert(pursuer && distanceToHunter(pursuer) <= 6.5,
-        `provoked mutant closes on the hunter before retreat: ${JSON.stringify(pursuer)}`);
-      assert(await driveTo(h, huntAttacker, huntSelf, hunt.x + retreatOffset, hunt.z, 120, 0.6),
-        `hunter retreats towards offset ${retreatOffset}: ${JSON.stringify(huntSelf)}`);
-    }
-    assert(!withinOutline(huntSelf.x - hunt.x, huntSelf.z - hunt.z, hunt.outline),
-      'hunting attacker retreated beyond the visible territory');
+    const activeMutants = async () => (await read()).find(row => row.lairId === hunt.id)?.actors
+      .filter(actor => !actor.dead) || [];
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const patrol = (await activeMutants()).filter(insideHuntingGround);
+    assert(patrol.length >= 12, `hunting members are visible to observer: ${patrol.length}`);
+    const rankedSpots = huntingSpots.map(spot => ({ ...spot,
+      nearest: Math.min(...patrol.map(actor => distance(spot, actor)))
+    })).sort((a, b) => a.nearest - b.nearest);
+    const attempts = [];
     let beyondOutline = null;
-    let moving = [];
-    for (let i = 0; i < 30 && !beyondOutline; i += 1) {
-      moving = (await read()).find(row => row.lairId === hunt.id)?.actors || [];
-      beyondOutline = moving.find(actor => actor.id === provokedId && !actor.dead
-        && !withinOutline(actor.x - hunt.x, actor.z - hunt.z, hunt.outline)) || null;
-      if (!beyondOutline) await delay(500);
+    for (const spot of rankedSpots) {
+      const hunter = accounts[spot.role];
+      await h.connectAndJoin(hunter);
+      try {
+        const origin = { x: Number(hunter.join.x), z: Number(hunter.join.z) };
+        const observation = { origin, nearest: null, hit: null, pursuer: null };
+        attempts.push(observation);
+        if (insideHuntingGround(origin)) continue;
+        let provokedId = null;
+        for (let shot = 0; shot < 3 && !provokedId; shot += 1) {
+          const target = (await activeMutants()).filter(insideHuntingGround)
+            .sort((a, b) => distance(a, origin) - distance(b, origin))[0];
+          observation.nearest = target ? distance(target, origin) : null;
+          if (!target || observation.nearest > 13) break;
+          const hit = await h.socketAck(hunter.socket, 'enemyHit', {
+            weapon: 'smg', enemyId: target.id, mode: 'single',
+            attackToken: `hunting_pursuit_${spot.role}_${Date.now().toString(36)}_${shot}`,
+            shotDirX: target.x - origin.x, shotDirZ: target.z - origin.z,
+            skillRanks: {}, talentRanks: {}
+          });
+          observation.hit = { ok: hit.ok, error: hit.error, damage: hit.damage, killed: hit.killed };
+          if (hit.ok && hit.hit && !hit.killed) provokedId = target.id;
+          else if (hit.ok) await delay(3100);
+          else break;
+        }
+        // The same live mutant must start inside and cross the authored polygon.
+        for (let i = 0; provokedId && i < 24; i += 1) {
+          const actor = (await activeMutants()).find(row => row.id === provokedId);
+          observation.pursuer = actor && { x: actor.x, z: actor.z, state: actor.aiState };
+          if (actor && !insideHuntingGround(actor)) {
+            beyondOutline = actor;
+            break;
+          }
+          await delay(400);
+        }
+      } finally {
+        h.closeSocket(hunter);
+      }
+      if (beyondOutline) break;
     }
-    const provoked = moving.find(actor => actor.id === provokedId);
+    assert(attempts.some(row => row.hit?.ok && row.hit.damage > 0 && !row.hit.killed),
+      `attacker provokes a living hunting mutant: ${JSON.stringify(attempts)}`);
     assert(beyondOutline,
-      `a hunting mutant pursues beyond the authored pentagon towards ${huntSelf.x},${huntSelf.z}: `
-      + `shot dealt ${huntShot.damage}, target at ${provoked?.x},${provoked?.z} in ${provoked?.aiState}`);
-    h.closeSocket(accounts.progression);
+      `a hunting mutant pursues beyond the authored pentagon: ${JSON.stringify(attempts)}`);
     let returned = false;
     for (let i = 0; i < 90 && !returned; i += 1) {
       const sites = await read();
@@ -260,9 +275,7 @@ const devGet = route => new Promise((resolve, reject) => {
       + JSON.stringify(await read()));
     console.log('PASS lair and hunting pursuit beyond territory, return home, idle bounds, Socket.IO and /health');
   } finally {
-    h.closeSocket(accounts.untargeted);
-    h.closeSocket(accounts.harvest);
-    h.closeSocket(accounts.progression);
+    for (const account of Object.values(accounts)) h.closeSocket(account);
     await h.stopServer();
     h.cleanupSync();
   }

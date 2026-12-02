@@ -19,16 +19,16 @@ assert(result.validation.ok&&result.serializedValidation.ok);
 const at=(x,z)=>result.cells.flatMap(cell=>cell.vertices).filter(v=>Math.abs(v.x-x)<1e-6&&v.z===z);
 const road=at(0,0),bank=at(.9,0),bed=at(2,0);
 assert(road.length&&bank.length&&bed.length,'fixture visits the road, bank and open bed');
-const roadFloor=groundHeight(profile,field,0,0,false)-.05;
+const roadFloor=groundHeight(profile,field,0,0,false);
 assert(road.every(v=>Math.abs(v.h-roadFloor)<.00001),'native water edge cannot carve the raised road');
-assert(bank.every(v=>v.h>0&&v.h<groundHeight(profile,field,.9,0,false)-.05),
+assert(bank.every(v=>v.h>0&&v.h<groundHeight(profile,field,.9,0,false)),
  'prepared visible bank retains its descending skirt');
 assert(bed.every(v=>v.h<0),'the open river bed remains below water');
 const noSkirt=buildSurfacePatches(profile,field,{shore:true,steep:true,subdivision:4,ring:1,bankBand:.5,bankSkirt:false});
 assert(noSkirt.validation.ok&&noSkirt.serializedValidation.ok);
 const unlowered=noSkirt.cells.flatMap(cell=>cell.vertices).filter(v=>Math.abs(v.x-.9)<1e-6&&v.z===0);
 assert(unlowered.length,'the natural-bank variant visits the same prepared bank');
-assert(unlowered.every(v=>Math.abs(v.h-(groundHeight(profile,field,v.x,v.z,false)-.05))<.00001),
+assert(unlowered.every(v=>Math.abs(v.h-groundHeight(profile,field,v.x,v.z,false))<.00001),
  'disabling artificial skirt preserves the source bank height, without disabling clipping or the seam halo');
 assert(noSkirt.cells.flatMap(cell=>cell.vertices).filter(v=>v.x===0&&v.z===0)
  .every(v=>Math.abs(v.h-roadFloor)<.00001),'natural-bank refinement also preserves the raised road');

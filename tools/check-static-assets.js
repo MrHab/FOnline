@@ -160,6 +160,7 @@ const buildMetadataFields = new Map([
   ['roa.sectorEngineering.v1', ['municipalCatchmentSource']],
   ['roa.solvedConnectedRailSource.v1', ['provenance']],
   ['roa.stvorDamBody.v1', ['inputs']],
+  ['roa.urbanSupports.v1', ['bindings']],
   ['roa.terrainPreservedSavedTransportRoads.v1', ['physicalSourceReplay']]
 ]);
 
@@ -291,6 +292,8 @@ assert.deepEqual(collectManifestRefs({ schema: 'realm.free-equipment-catalog.v2'
     retainedReference: { file: 'public/assets/original.glb' } }] }),
 ['/assets/result.glb', 'public/assets/original.glb']);
 assert.deepEqual(collectManifestRefs({ source: { file: 'ordinary.glb' } }), ['ordinary.glb']);
+assert.deepEqual(collectManifestRefs({ schema: 'roa.urbanSupports.v1', bindings: [{ file: 'data/locations/settlement.json' }],
+  preview: { file: '/assets/preview.webp' } }), ['/assets/preview.webp']);
 assert.deepEqual(collectManifestRefs({ schema: 'realm.layered-suits.v2', files: [
   { file: '/assets/suit.glb', source: { file: 'Build/donor.gltf' },
     retainedReference: { file: 'docs/review.glb' },

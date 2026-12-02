@@ -1,0 +1,327 @@
+{
+  "schema": "kromka.creature-animation-audit.v1",
+  "status": "PASS",
+  "scope": "Shipped models, noncombat rat and three newer art candidates; actual skinned clips and species-specific joint motion",
+  "models": [
+    {
+      "id": "burned",
+      "species": "burned",
+      "file": "public/assets/models/wasteland/npc_burned_bare.glb",
+      "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "clips": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "ragged_lunge",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "ragged_lunge",
+          "clip": "ragged_lunge",
+          "impact01": 0.65,
+          "duration": 1,
+          "movingJoints": 4
+        }
+      ]
+    },
+    {
+      "id": "fold",
+      "species": "fold",
+      "file": "public/assets/models/wasteland/npc_fold_reference.glb",
+      "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "clips": [
+        "attack",
+        "death",
+        "fold_slam",
+        "hurt",
+        "idle",
+        "run",
+        "tissue_grab",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "fold_slam",
+          "clip": "fold_slam",
+          "impact01": 0.65,
+          "duration": 1.583,
+          "movingJoints": 15
+        },
+        {
+          "attack": "tissue_grab",
+          "clip": "tissue_grab",
+          "impact01": 0.65,
+          "duration": 1.292,
+          "movingJoints": 15
+        }
+      ]
+    },
+    {
+      "id": "gari",
+      "species": "gari",
+      "file": "public/assets/models/wasteland/npc_kromka_gari.glb",
+      "sha256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+      "clips": [
+        "attack",
+        "death",
+        "flank_bite",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "flank_bite",
+          "clip": "flank_bite",
+          "impact01": 0.65,
+          "duration": 0.833,
+          "movingJoints": 15
+        }
+      ]
+    },
+    {
+      "id": "rykhlyak",
+      "species": "rykhlyak",
+      "file": "public/assets/models/wasteland/npc_kromka_rykhlyak.glb",
+      "sha256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "clips": [
+        "attack",
+        "bone_charge",
+        "death",
+        "hurt",
+        "idle",
+        "recover",
+        "run",
+        "shallow_burrow",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "bone_charge",
+          "clip": "bone_charge",
+          "impact01": 0.65,
+          "duration": 1.417,
+          "movingJoints": 14
+        },
+        {
+          "attack": "shallow_burrow",
+          "clip": "shallow_burrow",
+          "impact01": 0.65,
+          "duration": 1.792,
+          "movingJoints": 14
+        }
+      ]
+    },
+    {
+      "id": "listener",
+      "species": "listener",
+      "file": "public/assets/models/wasteland/npc_kromka_listener.glb",
+      "sha256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "clips": [
+        "attack",
+        "death",
+        "echo_pounce",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "echo_pounce",
+          "clip": "echo_pounce",
+          "impact01": 0.65,
+          "duration": 1.083,
+          "movingJoints": 16
+        }
+      ]
+    },
+    {
+      "id": "mourner",
+      "species": "mourner",
+      "file": "public/assets/models/wasteland/npc_kromka_mourner.glb",
+      "sha256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "clips": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "lure",
+        "run",
+        "spillway_bite",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "borrowed_voice",
+          "clip": "lure",
+          "impact01": 0.65,
+          "duration": 2,
+          "movingJoints": 14
+        },
+        {
+          "attack": "spillway_bite",
+          "clip": "spillway_bite",
+          "impact01": 0.65,
+          "duration": 0.958,
+          "movingJoints": 15
+        }
+      ]
+    },
+    {
+      "id": "lantern",
+      "species": "lantern",
+      "file": "public/assets/models/wasteland/npc_lantern_cow.glb",
+      "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "clips": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "panic_kick",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "panic_kick",
+          "clip": "panic_kick",
+          "impact01": 0.65,
+          "duration": 1.083,
+          "movingJoints": 13
+        }
+      ]
+    },
+    {
+      "id": "dustling",
+      "species": "dustling",
+      "file": "public/assets/models/wasteland/npc_kromka_dustling.glb",
+      "sha256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "clips": [
+        "abrasive_cloud",
+        "attack",
+        "death",
+        "filter_burrow",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "abrasive_cloud",
+          "clip": "abrasive_cloud",
+          "impact01": 0.65,
+          "duration": 1.208,
+          "movingJoints": 6
+        },
+        {
+          "attack": "filter_burrow",
+          "clip": "filter_burrow",
+          "impact01": 0.65,
+          "duration": 0.917,
+          "movingJoints": 5
+        }
+      ]
+    },
+    {
+      "id": "rat",
+      "species": "rat",
+      "file": "public/assets/models/wasteland/npc_rat.glb",
+      "sha256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+      "clips": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "attacks": []
+    },
+    {
+      "id": "fold-reference",
+      "species": "fold",
+      "file": "art/models/fold-reference/npc_fold_reference.glb",
+      "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "clips": [
+        "attack",
+        "death",
+        "fold_slam",
+        "hurt",
+        "idle",
+        "run",
+        "tissue_grab",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "fold_slam",
+          "clip": "fold_slam",
+          "impact01": 0.65,
+          "duration": 1.583,
+          "movingJoints": 15
+        },
+        {
+          "attack": "tissue_grab",
+          "clip": "tissue_grab",
+          "impact01": 0.65,
+          "duration": 1.292,
+          "movingJoints": 15
+        }
+      ]
+    },
+    {
+      "id": "lantern-cow",
+      "species": "lantern",
+      "file": "art/models/lantern-cow/npc_lantern_cow.glb",
+      "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "clips": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "panic_kick",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "panic_kick",
+          "clip": "panic_kick",
+          "impact01": 0.65,
+          "duration": 1.083,
+          "movingJoints": 13
+        }
+      ]
+    },
+    {
+      "id": "burned-bare",
+      "species": "burned",
+      "file": "art/models/burned-bare/npc_burned_bare.glb",
+      "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "clips": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "ragged_lunge",
+        "run",
+        "walk"
+      ],
+      "attacks": [
+        {
+          "attack": "ragged_lunge",
+          "clip": "ragged_lunge",
+          "impact01": 0.65,
+          "duration": 1,
+          "movingJoints": 4
+        }
+      ]
+    }
+  ]
+}

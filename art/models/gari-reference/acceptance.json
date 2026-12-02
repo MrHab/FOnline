@@ -1,0 +1,71 @@
+{
+  "schema": "kromka.gari-reference-acceptance.v1",
+  "modelSHA256": "08656144a90bb9007963982d90ccb924ae4ea4b331fae66eeb79f9accaa79e0c",
+  "status": "owner rejected artistic result; superseded by Rodin",
+  "topology": {
+    "vertices": 9133,
+    "triangles": 18246,
+    "connectedComponents": 3,
+    "materialSlots": 1
+  },
+  "joints": 25,
+  "maxInfluences": 4,
+  "checks": {
+    "glb": "PASS: six moving clips, normalized finite skin, four moving paws in walk/run, sideways death, single UV and textured surface",
+    "collider": "selected model entry regenerated from actual GLB",
+    "unityProbe": {
+      "status": "PASS",
+      "models": [
+        {
+          "species": "gari",
+          "renderers": 1,
+          "bones": 25,
+          "animations": [
+            "idle",
+            "walk",
+            "run",
+            "attack",
+            "hurt",
+            "death"
+          ]
+        }
+      ],
+      "at": "2026-10-16T13:53:34.6517831Z"
+    },
+    "compile": "PASS",
+    "unityParity": "PASS",
+    "liveClient": {
+      "status": "PASS",
+      "captures": 6,
+      "samples": 11
+    },
+    "health": "HTTP 200",
+    "socketIO": "joined disposable test arena"
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 896,
+      "height": 414
+    }
+  ],
+  "restoration": {
+    "environment": true,
+    "preferences": true,
+    "quality": true,
+    "sceneDirty": false
+  },
+  "comparison": "reference-comparison.png",
+  "limitations": [
+    "Artistic acceptance awaits owner feedback; concept and actual renders are shown side by side",
+    "Six base clips; no new gameplay ability added",
+    "Hunyuan3D 2.0 territorial output-use restrictions apply; see source/HUNYUAN3D-LICENSE.txt and README",
+    "Mobile landscape rendered in Unity on PC; no physical mobile-device test",
+    "No 100-player benchmark",
+    "Other seven species unchanged; they were not rechecked"
+  ],
+  "supersededBy": "../gari-rodin/acceptance.json"
+}

@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactDrop",
+  "modelSha256": "0d6417cff79db1db06e07393b6eabb362ed9983a4fa33b399e0d72ef07817095",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.05791730061173439,
+      -0.05756758898496628,
+      0.0
+    ],
+    "max": [
+      0.05791730061173439,
+      0.05756758525967598,
+      0.1899999976158142
+    ]
+  },
+  "orthographicScaleMeters": 0.27549999952316284,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

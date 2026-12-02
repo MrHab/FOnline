@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "fold",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "8dcb8b97-8b9a-422f-8e9c-9b4092ad1e13",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/8dcb8b97-8b9a-422f-8e9c-9b4092ad1e13",
+  "reference": "art/concepts/lairs/fold.png",
+  "prompt": "Ruined medical service module corner, huge missing front wall opening, dull grey-green metal shell with cracked concrete floor. Low matte grey-pink folded organic tissue clings to interior back and side, one old medical cabinet at back side. Open broad floor clear for a heavy creature to emerge, no gore or humanoid bodies. Reconstruct the SAME SINGLE habitat from these reference views. Detailed sculptural PBR mesh. Continuous gently feathered ground without raised display plinth, no floating parts or studio background. No monsters, humans, text, pictures or duplicated copies.",
+  "quality": 60000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "179290fbfe045d4f8b2d5cdad0a39b96c218450922d09195eda44e30e7cf46e9",
+  "deliveredSHA256": "0363d8bbbc23fed85cb6c4f764e196106bc25a1c695359a3f1b266f2e5a67598",
+  "authoring": "Offline native-scale sculpt and spatial PBR bakes; exact union with authored continuous earth; source kept immutable",
+  "textures": "Project Poly Haven CC0 ground textures; source-assets/ground-textures/sources.json"
+}

@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "scope": "Binary source/authoring/publication; Unity terrain and passage are checked separately",
+  "rows": [
+    {
+      "id": "burned",
+      "status": "PASS",
+      "sha256": "7d731f84c842366dadfc083e0a8ba8ba03665853b863b16d80380e4378319e65",
+      "factor": 6,
+      "triangles": 100000,
+      "soilTriangles": 16964,
+      "maxError": 2.384185791015625e-7,
+      "sourcePreserved": true,
+      "pbrUnchanged": true,
+      "topologyUnchanged": true,
+      "propsProtected": true
+    },
+    {
+      "id": "raider",
+      "status": "PASS",
+      "sha256": "eb809db0ee9ff60d9c0b2be7c69ff72a8ce44d7aadb1b7b5d2f3051aed886891",
+      "factor": 8,
+      "triangles": 61268,
+      "soilTriangles": 15586,
+      "maxError": 0,
+      "sourcePreserved": true,
+      "pbrUnchanged": true,
+      "topologyUnchanged": true,
+      "propsProtected": true
+    }
+  ]
+}

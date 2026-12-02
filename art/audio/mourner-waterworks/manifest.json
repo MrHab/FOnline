@@ -1,0 +1,66 @@
+{
+  "source": "project-authored deterministic DSP; no external samples or Runway generation",
+  "status": "integrated synthetic first pass; owner listening acceptance pending",
+  "generator": "tools/generate-mourner-audio.py",
+  "sampleRate": 44100,
+  "channels": 1,
+  "bits": 16,
+  "auditionOrder": [
+    "idle",
+    "step",
+    "lure",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "clips": [
+    {
+      "cue": "idle",
+      "file": "unity-client/Assets/Resources/Audio/Creatures/Mourner/idle.wav",
+      "seconds": 1.5,
+      "sha256": "d9dbdb9625e651ddde209dbb43b1f4d40dd0f5228b6a322c3c781e1aa34d4aac",
+      "peak": 0.72,
+      "rms": 0.12966726877241186
+    },
+    {
+      "cue": "step",
+      "file": "unity-client/Assets/Resources/Audio/Creatures/Mourner/step.wav",
+      "seconds": 0.23,
+      "sha256": "10695dab9feafa3184c8870e83bdfa432f06e759223a517a00abbf92eaf4b931",
+      "peak": 0.72,
+      "rms": 0.07453316907770527
+    },
+    {
+      "cue": "lure",
+      "file": "unity-client/Assets/Resources/Audio/Creatures/Mourner/lure.wav",
+      "seconds": 1.05,
+      "sha256": "21dd66edb82a1f9353181432a159368af12b581b3834414ee83131201cfa3299",
+      "peak": 0.72,
+      "rms": 0.16108886473399756
+    },
+    {
+      "cue": "attack",
+      "file": "unity-client/Assets/Resources/Audio/Creatures/Mourner/attack.wav",
+      "seconds": 0.36,
+      "sha256": "d8e3556c27ff007253a403121156bdd9eb72f7e64e99da29ccaa7ae6d398b1f2",
+      "peak": 0.72,
+      "rms": 0.14920913285563495
+    },
+    {
+      "cue": "hurt",
+      "file": "unity-client/Assets/Resources/Audio/Creatures/Mourner/hurt.wav",
+      "seconds": 0.32,
+      "sha256": "772d3377dc25d2b1e22b0cf8f749df109955a20d668ee009d9f6b711d7cf80b2",
+      "peak": 0.72,
+      "rms": 0.197142162112155
+    },
+    {
+      "cue": "death",
+      "file": "unity-client/Assets/Resources/Audio/Creatures/Mourner/death.wav",
+      "seconds": 1.6,
+      "sha256": "76177e3c320f4fbe7ddd127baad3130143e508f3326fb1db6ce49198d12df129",
+      "peak": 0.72,
+      "rms": 0.117825331557936
+    }
+  ]
+}

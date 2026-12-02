@@ -1,0 +1,2253 @@
+{
+  "schema": "roa.humanCorpseBindingCandidates.v1",
+  "status": "CANDIDATE_NATIVE_PROBE_REQUIRED",
+  "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+  "geometryExportSHA256": "76977f93e52583cfaf407316da94ba43bdebe6d1b614b9dcaf484ee0b4b59975",
+  "approvedFixtureSHA256": "ba27903b21df77e84c1f49c824adfebd706dd25e9c6d83bd28e072c06dd90318",
+  "entries": [
+    {
+      "key": "human|SM_Chr_Wanderer_Male_01|5678|1|9418ed0d",
+      "sex": "male",
+      "kind": "naked",
+      "candidate": "human-male-SM_Chr_Wanderer_Male_01.bytes",
+      "candidateSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/CorpseMeshes/ffdfcb810f2918b4f8fe9f917f07bc78_4300048.asset",
+      "assetSHA256": "6882f66f7b3c8aa3ad6a3dbe021e345b4244dfd791ca60f30a0c05b9ad8a9dde",
+      "geometrySHA256": "0ef2c4b6251d9d80a338a4191ccf3b92fb08711d184f40f4184be85431e39197",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "approved-original",
+      "exactVertices": 5678,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5678,
+        "exactVertices": 5678,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 0,
+        "exactVertices": 0,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_base_male_medium|5678|1|9418ed0d",
+      "sex": "male",
+      "kind": "mask",
+      "candidate": "human-male-apocalypse_base_male_medium.bytes",
+      "candidateSHA256": "b36fe94ab908580f4158eb6842610dd509d771aafb3e34be69270eb9bf06ac1c",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/base_male_medium.asset",
+      "assetSHA256": "d707749aac85564929e0949916938cca9385f06c42a0ebb79def4dd6bac5e361",
+      "geometrySHA256": "b8dd45d6dcf3b5dc6fb2ff8ce5762b2dfae22cd613fc0e96b0be42ff617aa6c0",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-vertex-index",
+      "exactVertices": 5678,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 1174,
+        "exactVertices": 1174,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4504,
+        "exactVertices": 4504,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_base_no_feet_male_medium|5678|1|9418ed0d",
+      "sex": "male",
+      "kind": "mask",
+      "candidate": "human-male-apocalypse_base_no_feet_male_medium.bytes",
+      "candidateSHA256": "982688ffcb202a7102ff8afc800f0dddde38f22787741981881bb2693530a849",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/base_no_feet_male_medium.asset",
+      "assetSHA256": "8456a1de52e93ea254b3897c95443ba23f43254d544d6afc42aae0e9fc18d1bd",
+      "geometrySHA256": "d6f0447fbad6826ded80eb02ddee82fdd662d83390d0716080a532c746baccd6",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-vertex-index",
+      "exactVertices": 5678,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 950,
+        "exactVertices": 950,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4728,
+        "exactVertices": 4728,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_body_no_feet_male_medium|5678|1|9418ed0d",
+      "sex": "male",
+      "kind": "mask",
+      "candidate": "human-male-apocalypse_body_no_feet_male_medium.bytes",
+      "candidateSHA256": "69a6dd18fec96dec719a78d91ab8e87720d70feddd2e25ae2f8ff7b13f1c059d",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/body_no_feet_male_medium.asset",
+      "assetSHA256": "0c2a80f4a163adc84df7d853e9b8a5ee33ce530f3be4327454aa6def6ecc9e1b",
+      "geometrySHA256": "21cc27a95899c0d64027bd4f62b9026f04859fcc4aa4ed32790c26928384cb28",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-vertex-index",
+      "exactVertices": 5678,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5008,
+        "exactVertices": 5008,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 670,
+        "exactVertices": 670,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_leather_male_medium|4557|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_leather_male_medium.bytes",
+      "candidateSHA256": "eaeb851037b8676f501e1a9d8eac561de2093ba0dfe582c2e07c1a414292bbc6",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/leather_male_medium.asset",
+      "assetSHA256": "1d3c7088cc6cc31b59b903c4ade4bdb25bb516ad147ed1607ae1175cdc3a81e5",
+      "geometrySHA256": "3ac66e1ea5da8aaa46811830b90d18511ee5a26bb6aafb637015c9d767bcdba9",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 865,
+      "projectedVertices": 3692,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.00759582552231916,
+        "p95": 0.026694590249898207,
+        "maximum": 0.06737196828001879,
+        "over5cm": 32,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 2741,
+        "exactVertices": 26,
+        "projectedVertices": 2715,
+        "distanceMetres": {
+          "median": 0.009139369734579076,
+          "p95": 0.033794782395208015,
+          "maximum": 0.06737196828001879,
+          "over5cm": 32,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1816,
+        "exactVertices": 839,
+        "projectedVertices": 977,
+        "distanceMetres": {
+          "median": 0.0038844141351430063,
+          "p95": 0.014765036301584914,
+          "maximum": 0.033960717884541726,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_leather_full_male_medium|4557|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_leather_full_male_medium.bytes",
+      "candidateSHA256": "740c8860eef485d73c8e2f14f0eb4b37d7ff2bd9c6e8394161d8c98287bd5984",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/leather_full_male_medium.asset",
+      "assetSHA256": "64d5cbef889bea7cc5612ac7e4b7e752abc5103f8d0d4de834ed3030b12a8e93",
+      "geometrySHA256": "6a7764fd032398a358a67e70bc9b745dd233c7f3f2ab2158dd1f6b24db00eef2",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 865,
+      "projectedVertices": 3692,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.00759582552231916,
+        "p95": 0.026694590249898207,
+        "maximum": 0.06737196828001879,
+        "over5cm": 32,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 3262,
+        "exactVertices": 46,
+        "projectedVertices": 3216,
+        "distanceMetres": {
+          "median": 0.008904860963594705,
+          "p95": 0.0331400689069152,
+          "maximum": 0.06737196828001879,
+          "over5cm": 32,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1295,
+        "exactVertices": 819,
+        "projectedVertices": 476,
+        "distanceMetres": {
+          "median": 0.001454677853205219,
+          "p95": 0.008058889106251736,
+          "maximum": 0.017264447021161516,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_metalArmor_male_medium|6279|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_metalArmor_male_medium.bytes",
+      "candidateSHA256": "39269188f0afbe1b6e5ef65bf65baf8333f257e7ac4fda1dd5abd35532eb67f6",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/metalArmor_male_medium.asset",
+      "assetSHA256": "13e2fddee364d23441114497bb5da79628b816cd02b164c81ffff2e853b94c86",
+      "geometrySHA256": "a35c619fe55007a60001e471f7eacdbc43779a91959baefbd206adbd37c0f760",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 606,
+      "projectedVertices": 5673,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.01370522448731439,
+        "p95": 0.05683997883774304,
+        "maximum": 0.10119522271556118,
+        "over5cm": 413,
+        "over10cm": 7
+      },
+      "activeGeometry": {
+        "vertices": 4074,
+        "exactVertices": 2,
+        "projectedVertices": 4072,
+        "distanceMetres": {
+          "median": 0.01583666514676522,
+          "p95": 0.0664676054046755,
+          "maximum": 0.10119522271556118,
+          "over5cm": 413,
+          "over10cm": 7
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2205,
+        "exactVertices": 604,
+        "projectedVertices": 1601,
+        "distanceMetres": {
+          "median": 0.006535711832132473,
+          "p95": 0.027516831043160557,
+          "maximum": 0.04844869846976738,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_metalArmor_full_male_medium|6279|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_metalArmor_full_male_medium.bytes",
+      "candidateSHA256": "63ffc09c9bbda1680a1ad69a33be74a1c2464fbbe070051ab1dd642aa1726b8e",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/metalArmor_full_male_medium.asset",
+      "assetSHA256": "229fa3fecf91e322a38eb18d9db5d8752d77ac2427027e5108d019287446bdbf",
+      "geometrySHA256": "9e9428272d53a323262eccffa694af19579911b5dd3f9fc2dea9f60d60dcc817",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 606,
+      "projectedVertices": 5673,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.01370522448731439,
+        "p95": 0.05683997883774304,
+        "maximum": 0.10119522271556118,
+        "over5cm": 413,
+        "over10cm": 7
+      },
+      "activeGeometry": {
+        "vertices": 5120,
+        "exactVertices": 6,
+        "projectedVertices": 5114,
+        "distanceMetres": {
+          "median": 0.014872142769714942,
+          "p95": 0.06057103941953435,
+          "maximum": 0.10119522271556118,
+          "over5cm": 413,
+          "over10cm": 7
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1159,
+        "exactVertices": 600,
+        "projectedVertices": 559,
+        "distanceMetres": {
+          "median": 0.001966698083258304,
+          "p95": 0.006864409389041725,
+          "maximum": 0.021495142708238713,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_male_medium|4356|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_ballisticVest_male_medium.bytes",
+      "candidateSHA256": "34eaeb3774add7d1474912e723e13b5c859b6e558faffa7744a4131427af2080",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/ballisticVest_male_medium.asset",
+      "assetSHA256": "7363ad12fa50272f5c805b15203c6ec136d8eb65eedcf36f9d25f6ff1bdcb87c",
+      "geometrySHA256": "4549d7a49efd4e10ca436bfa3bcbcfade2dff7418d85174e15be98626150b556",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 633,
+      "projectedVertices": 3723,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0063648438710664215,
+        "p95": 0.03617334496390745,
+        "maximum": 0.07188634784809567,
+        "over5cm": 73,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 2140,
+        "exactVertices": 50,
+        "projectedVertices": 2090,
+        "distanceMetres": {
+          "median": 0.008396000482945292,
+          "p95": 0.04315658534732207,
+          "maximum": 0.07188634784809567,
+          "over5cm": 67,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2216,
+        "exactVertices": 583,
+        "projectedVertices": 1633,
+        "distanceMetres": {
+          "median": 0.004650946446353163,
+          "p95": 0.022511972753717174,
+          "maximum": 0.05023671322245643,
+          "over5cm": 6,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_full_male_medium|4356|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_ballisticVest_full_male_medium.bytes",
+      "candidateSHA256": "67b42df24c3254d15b849fcadbf4fcec310a1555879866808c83924f167d68a0",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/ballisticVest_full_male_medium.asset",
+      "assetSHA256": "c2afa82d2eccafe3674a167045b65bf5435d8c7e912820d16108eeda9c8726e8",
+      "geometrySHA256": "73406a78d6e5ba2321ac57091ceb010cf9c34f60e5a5cd28a56c387939785461",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 633,
+      "projectedVertices": 3723,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0063648438710664215,
+        "p95": 0.03617334496390745,
+        "maximum": 0.07188634784809567,
+        "over5cm": 73,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 3131,
+        "exactVertices": 50,
+        "projectedVertices": 3081,
+        "distanceMetres": {
+          "median": 0.008940842892612256,
+          "p95": 0.039399406216219575,
+          "maximum": 0.07188634784809567,
+          "over5cm": 73,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1225,
+        "exactVertices": 583,
+        "projectedVertices": 642,
+        "distanceMetres": {
+          "median": 0.0017496405973358262,
+          "p95": 0.005376793573227942,
+          "maximum": 0.02776462154683161,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_combatArmor_male_medium|5897|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_combatArmor_male_medium.bytes",
+      "candidateSHA256": "cf61b0d6b16092b61cde84997148e530335431e41e362a0f9d48a99f962acf7c",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/combatArmor_male_medium.asset",
+      "assetSHA256": "dc32f64e3c1f964868204bcd55993124322537af2af8b392e923a47d50e833f9",
+      "geometrySHA256": "fd387d1a3316e8a58c71042a9aaab0c585e386d3a5b725a787d770b79e85704b",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 283,
+      "projectedVertices": 5614,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.010179558139782672,
+        "p95": 0.04664969019876931,
+        "maximum": 0.10339353153255125,
+        "over5cm": 220,
+        "over10cm": 3
+      },
+      "activeGeometry": {
+        "vertices": 3036,
+        "exactVertices": 0,
+        "projectedVertices": 3036,
+        "distanceMetres": {
+          "median": 0.015243156744524205,
+          "p95": 0.049156282388457144,
+          "maximum": 0.06435459753217615,
+          "over5cm": 121,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2861,
+        "exactVertices": 283,
+        "projectedVertices": 2578,
+        "distanceMetres": {
+          "median": 0.00706523056599505,
+          "p95": 0.03893663761895939,
+          "maximum": 0.10339353153255125,
+          "over5cm": 99,
+          "over10cm": 3
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_combatArmor_full_male_medium|5897|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_combatArmor_full_male_medium.bytes",
+      "candidateSHA256": "10f4da36c5ebc2e1a649321dc6522fd9d4eefd647eefb3e656aa8b34d8a4571e",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/combatArmor_full_male_medium.asset",
+      "assetSHA256": "9cbf75f4ec1acb7350c71eb8c71ac6effd7f592872ad0e760e1c8c6f88ae3ccd",
+      "geometrySHA256": "224aa1216d315edfad7e97339a766b49653097aabbf194cf0cf4cf69bd847c6f",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 283,
+      "projectedVertices": 5614,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.010179558139782672,
+        "p95": 0.04664969019876931,
+        "maximum": 0.10339353153255125,
+        "over5cm": 220,
+        "over10cm": 3
+      },
+      "activeGeometry": {
+        "vertices": 4172,
+        "exactVertices": 20,
+        "projectedVertices": 4152,
+        "distanceMetres": {
+          "median": 0.010548706613445036,
+          "p95": 0.046291292643919416,
+          "maximum": 0.06435459753217615,
+          "over5cm": 121,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1725,
+        "exactVertices": 263,
+        "projectedVertices": 1462,
+        "distanceMetres": {
+          "median": 0.009840515507159635,
+          "p95": 0.05771157800331566,
+          "maximum": 0.10339353153255125,
+          "over5cm": 99,
+          "over10cm": 3
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_male_medium|6377|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_heavyArmor_male_medium.bytes",
+      "candidateSHA256": "ad97028ea1b2f168e818303cf7dd349908a2204d9183b769573764139ff65ada",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/heavyArmor_male_medium.asset",
+      "assetSHA256": "645081a232d7a681984f9452824235270bd84207a3722330debabe57041aeec3",
+      "geometrySHA256": "cb98b3cda29b7029126572311f12b3213bb24368475ae6a6719472d46ab100b3",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 561,
+      "projectedVertices": 5816,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.009019620164680331,
+        "p95": 0.03641630646841327,
+        "maximum": 0.09860459389631777,
+        "over5cm": 77,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4351,
+        "exactVertices": 16,
+        "projectedVertices": 4335,
+        "distanceMetres": {
+          "median": 0.012057269121396706,
+          "p95": 0.040619075095801885,
+          "maximum": 0.09860459389631777,
+          "over5cm": 77,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2026,
+        "exactVertices": 545,
+        "projectedVertices": 1481,
+        "distanceMetres": {
+          "median": 0.0031562886770790193,
+          "p95": 0.014391084251759632,
+          "maximum": 0.02223178345594389,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_full_male_medium|6377|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_heavyArmor_full_male_medium.bytes",
+      "candidateSHA256": "2b10f9fd461f38e4bbc270cfdbaca991688dabe8eb7e3f16f3c09c30ff54a4c7",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/heavyArmor_full_male_medium.asset",
+      "assetSHA256": "dd2646647d63b7c475aa20e58b169e0e6a5a87b25de2546164602b01cd1ff310",
+      "geometrySHA256": "0f569b518825367752512e2917aff32a32fd0607edd32c166046328f25808694",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 561,
+      "projectedVertices": 5816,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.009019620164680331,
+        "p95": 0.03641630646841327,
+        "maximum": 0.09860459389631777,
+        "over5cm": 77,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5319,
+        "exactVertices": 42,
+        "projectedVertices": 5277,
+        "distanceMetres": {
+          "median": 0.010517579416199909,
+          "p95": 0.03911540722698815,
+          "maximum": 0.09860459389631777,
+          "over5cm": 77,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1058,
+        "exactVertices": 519,
+        "projectedVertices": 539,
+        "distanceMetres": {
+          "median": 0.0009230572787095677,
+          "p95": 0.008415929831848516,
+          "maximum": 0.010643155307888204,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_male_medium|4347|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_hazmatSuit_male_medium.bytes",
+      "candidateSHA256": "76be241024ce65d8adc4ff8323664b3d1af46d900e92326812d4ac19ed5609b5",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/hazmatSuit_male_medium.asset",
+      "assetSHA256": "7c723350e211b40b2a40f8612e101c753d53233be6177f029419375b4531b74d",
+      "geometrySHA256": "c2195874b6c0dd53b9e36f4fe34601671cd43e614330789cbec077758656bd1e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 649,
+      "projectedVertices": 3698,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.012499708295795022,
+        "p95": 0.07592080233824557,
+        "maximum": 0.14460933783183624,
+        "over5cm": 410,
+        "over10cm": 90
+      },
+      "activeGeometry": {
+        "vertices": 3468,
+        "exactVertices": 619,
+        "projectedVertices": 2849,
+        "distanceMetres": {
+          "median": 0.014537776486277614,
+          "p95": 0.0839114141593656,
+          "maximum": 0.14460933783183624,
+          "over5cm": 408,
+          "over10cm": 90
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 879,
+        "exactVertices": 30,
+        "projectedVertices": 849,
+        "distanceMetres": {
+          "median": 0.0053285992334784135,
+          "p95": 0.02032056742084274,
+          "maximum": 0.053277661271734104,
+          "over5cm": 2,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_full_male_medium|4347|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_hazmatSuit_full_male_medium.bytes",
+      "candidateSHA256": "a2ea72985e85f1c180fa878bd5020e351da0c87b4c7757dd3fd7d51ea2185a9b",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/hazmatSuit_full_male_medium.asset",
+      "assetSHA256": "77d3840528da38194440e9a38763171180ab7d7023506bd25361958f2ca6ea53",
+      "geometrySHA256": "17b9f2f28cac1e4162da02a450338a692d54d2dbfa57fd49cf6204a7c004997d",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 649,
+      "projectedVertices": 3698,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.012499708295795022,
+        "p95": 0.07592080233824557,
+        "maximum": 0.14460933783183624,
+        "over5cm": 410,
+        "over10cm": 90
+      },
+      "activeGeometry": {
+        "vertices": 3790,
+        "exactVertices": 649,
+        "projectedVertices": 3141,
+        "distanceMetres": {
+          "median": 0.013569873884779737,
+          "p95": 0.08108986824726672,
+          "maximum": 0.14460933783183624,
+          "over5cm": 408,
+          "over10cm": 90
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 557,
+        "exactVertices": 0,
+        "projectedVertices": 557,
+        "distanceMetres": {
+          "median": 0.0059954648631982,
+          "p95": 0.02210408444560339,
+          "maximum": 0.053277661271734104,
+          "over5cm": 2,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_energySuit_male_medium|6193|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment",
+      "candidate": "human-male-apocalypse_energySuit_male_medium.bytes",
+      "candidateSHA256": "b4cd258ad959cab186ef9dd4765dada2837ab23c79d95727be91e1c79f4a2614",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/energySuit_male_medium.asset",
+      "assetSHA256": "1bf9bc14a6b5c50046b8f468efa201a9c16045eb5c5d6358b88e1bafd343083a",
+      "geometrySHA256": "61baec24e91d1279abcd7b0404dbdcd54bc9bd8e1380c82c6f1a43f3a1364608",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 542,
+      "projectedVertices": 5651,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.010715659604353053,
+        "p95": 0.040356682048638945,
+        "maximum": 0.07196471983857539,
+        "over5cm": 95,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4450,
+        "exactVertices": 18,
+        "projectedVertices": 4432,
+        "distanceMetres": {
+          "median": 0.013701846120473376,
+          "p95": 0.04338310532903518,
+          "maximum": 0.07196471983857539,
+          "over5cm": 95,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1743,
+        "exactVertices": 524,
+        "projectedVertices": 1219,
+        "distanceMetres": {
+          "median": 0.0028486891776248425,
+          "p95": 0.019179241436582894,
+          "maximum": 0.04731821085411032,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_energySuit_full_male_medium|6193|1|9418ed0d",
+      "sex": "male",
+      "kind": "garment_full",
+      "candidate": "human-male-apocalypse_energySuit_full_male_medium.bytes",
+      "candidateSHA256": "592820e162f12890a0203196742f2fa75a8d7180012c209a67984e35f65259cf",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/energySuit_full_male_medium.asset",
+      "assetSHA256": "0000c56b1f90a7ca4be44e4b83e7c21083eda5ec7b9f2098a84c76e5653837c1",
+      "geometrySHA256": "049e70f65c24a013045f03b83e2fd1f84f379cccef0e296d4efe7fe0787c86ba",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 542,
+      "projectedVertices": 5651,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.010715659604353053,
+        "p95": 0.040356682048638945,
+        "maximum": 0.07196471983857539,
+        "over5cm": 95,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4996,
+        "exactVertices": 18,
+        "projectedVertices": 4978,
+        "distanceMetres": {
+          "median": 0.012943285421394113,
+          "p95": 0.04258701534731305,
+          "maximum": 0.07196471983857539,
+          "over5cm": 95,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1197,
+        "exactVertices": 524,
+        "projectedVertices": 673,
+        "distanceMetres": {
+          "median": 0.0011775768770822652,
+          "p95": 0.008231194268365676,
+          "maximum": 0.010642982378301132,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_footwear_boots_male_medium|4557|1|9418ed0d",
+      "sex": "male",
+      "kind": "footwear",
+      "candidate": "human-male-apocalypse_footwear_boots_male_medium.bytes",
+      "candidateSHA256": "e700139f8ee99e895605b170597e8015971d5c64f08b7e831cb12c0593d052c1",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_boots_male_medium.asset",
+      "assetSHA256": "0fc884fed205f83e097b78bde63ada3fd63dd6c394d56ac40b04ee023bc9bdd3",
+      "geometrySHA256": "f2bac77b5345465017c5ac835d5231e7dac853c66c103f0ee8da845f087b577b",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 865,
+      "projectedVertices": 3692,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.00759582552231916,
+        "p95": 0.026694590249898207,
+        "maximum": 0.06737196828001879,
+        "over5cm": 32,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 525,
+        "exactVertices": 20,
+        "projectedVertices": 505,
+        "distanceMetres": {
+          "median": 0.006684127990917062,
+          "p95": 0.017532559626427933,
+          "maximum": 0.033960717884541726,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4032,
+        "exactVertices": 845,
+        "projectedVertices": 3187,
+        "distanceMetres": {
+          "median": 0.007705986774026214,
+          "p95": 0.027533188543492734,
+          "maximum": 0.06737196828001879,
+          "over5cm": 32,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_footwear_scoutBoots_male_medium|5897|1|9418ed0d",
+      "sex": "male",
+      "kind": "footwear",
+      "candidate": "human-male-apocalypse_footwear_scoutBoots_male_medium.bytes",
+      "candidateSHA256": "d0e3f73e58c817f3a2ff688001904cfb8afff4e76f0251a19c8ce195a321f43f",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_scoutBoots_male_medium.asset",
+      "assetSHA256": "87beabbf6b84c2141b20cdb1e6a468b2839ba6d10de75ba6f7d6e4372303403c",
+      "geometrySHA256": "b5e5bfcba7d54165b9fef7a0c0c960cf00bbbececdcbb959baf7ab92540ce1e8",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 283,
+      "projectedVertices": 5614,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.010179558139782672,
+        "p95": 0.04664969019876931,
+        "maximum": 0.10339353153255125,
+        "over5cm": 220,
+        "over10cm": 3
+      },
+      "activeGeometry": {
+        "vertices": 1136,
+        "exactVertices": 20,
+        "projectedVertices": 1116,
+        "distanceMetres": {
+          "median": 0.005968417459270765,
+          "p95": 0.020384540351355597,
+          "maximum": 0.033753729842001284,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4761,
+        "exactVertices": 263,
+        "projectedVertices": 4498,
+        "distanceMetres": {
+          "median": 0.013631015543519491,
+          "p95": 0.04939890241085807,
+          "maximum": 0.10339353153255125,
+          "over5cm": 220,
+          "over10cm": 3
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_footwear_reinforcedBoots_male_medium|6377|1|9418ed0d",
+      "sex": "male",
+      "kind": "footwear",
+      "candidate": "human-male-apocalypse_footwear_reinforcedBoots_male_medium.bytes",
+      "candidateSHA256": "270385b15f14ba721089cdc7764425f0368449907186a1c1a75fdb83d64427e1",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_reinforcedBoots_male_medium.asset",
+      "assetSHA256": "1fd77cc8d5c35f751921a1f044275f2b39ffea511a7219576c981975e8b74bd4",
+      "geometrySHA256": "5981cc82fd0892e7c1c3624575a69fdc3c60c208edfce87b551fe5f9e1c327c2",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 561,
+      "projectedVertices": 5816,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.009019620164680331,
+        "p95": 0.03641630646841327,
+        "maximum": 0.09860459389631777,
+        "over5cm": 77,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 972,
+        "exactVertices": 26,
+        "projectedVertices": 946,
+        "distanceMetres": {
+          "median": 0.004492083976723683,
+          "p95": 0.016490516384672565,
+          "maximum": 0.02223178345594389,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 5405,
+        "exactVertices": 535,
+        "projectedVertices": 4870,
+        "distanceMetres": {
+          "median": 0.01061758431756976,
+          "p95": 0.03900728531650688,
+          "maximum": 0.09860459389631777,
+          "over5cm": 77,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_footwear_assaultBoots_male_medium|4347|1|9418ed0d",
+      "sex": "male",
+      "kind": "footwear",
+      "candidate": "human-male-apocalypse_footwear_assaultBoots_male_medium.bytes",
+      "candidateSHA256": "a9653864509c17b9cd36301fb53f7643ec0e1f7cd988817370788e33421983a2",
+      "sourceBindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_assaultBoots_male_medium.asset",
+      "assetSHA256": "a3ab16a479c364457c67cea13e7047bf6390fceb8a4b086b0de7a1f5409c26d9",
+      "geometrySHA256": "ece0bf7d968abf1bcc2fc1abf44519dc6513192ba43f5a3ee095e926e136242f",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 649,
+      "projectedVertices": 3698,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.012499708295795022,
+        "p95": 0.07592080233824557,
+        "maximum": 0.14460933783183624,
+        "over5cm": 410,
+        "over10cm": 90
+      },
+      "activeGeometry": {
+        "vertices": 330,
+        "exactVertices": 30,
+        "projectedVertices": 300,
+        "distanceMetres": {
+          "median": 0.0053285992334784135,
+          "p95": 0.016488525177338727,
+          "maximum": 0.021127985486137445,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4017,
+        "exactVertices": 619,
+        "projectedVertices": 3398,
+        "distanceMetres": {
+          "median": 0.0134814038000331,
+          "p95": 0.07977874189951896,
+          "maximum": 0.14460933783183624,
+          "over5cm": 410,
+          "over10cm": 90
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|SM_Chr_Scout_Female_01|5391|1|c3922ff3",
+      "sex": "female",
+      "kind": "naked",
+      "candidate": "human-female-SM_Chr_Scout_Female_01.bytes",
+      "candidateSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/CorpseMeshes/ffdfcb810f2918b4f8fe9f917f07bc78_4300010.asset",
+      "assetSHA256": "82d8abf158c25d567c43773bb0c337ffc21b3a57f66142d763b3943f4d53f207",
+      "geometrySHA256": "ba996baf9d8e26bf969f68e14d1e123a017c0dc655e9eb8868f8fbfa19e5a1ac",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "approved-original",
+      "exactVertices": 5391,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5391,
+        "exactVertices": 5391,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 0,
+        "exactVertices": 0,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_base_female_medium|5391|1|c3922ff3",
+      "sex": "female",
+      "kind": "mask",
+      "candidate": "human-female-apocalypse_base_female_medium.bytes",
+      "candidateSHA256": "cb8a6484ff36cc4cff882a6826c8e5f95a53342ab63dd015ae63c9307dbce86f",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/base_female_medium.asset",
+      "assetSHA256": "3217c4203fee3073a7b5dee6554aad4213742651b223466ce1e3ac48199f0676",
+      "geometrySHA256": "d0af4659a707876d355e135eb860c3f8d65182a1c87e799f57d8181ba2d95ddf",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-vertex-index",
+      "exactVertices": 5391,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 1635,
+        "exactVertices": 1635,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 3756,
+        "exactVertices": 3756,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_base_no_feet_female_medium|5391|1|c3922ff3",
+      "sex": "female",
+      "kind": "mask",
+      "candidate": "human-female-apocalypse_base_no_feet_female_medium.bytes",
+      "candidateSHA256": "6ff1b0542d4ad2fdbe7baa3f78c43d4ac988914fb4ebb39b3dbee7d304683c37",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/base_no_feet_female_medium.asset",
+      "assetSHA256": "5f1ca065fc8185e4b58b3cbf16c05f3d09377e3da5b824ce836bf51d1a7e6597",
+      "geometrySHA256": "09c16893878b45cf6fcbd5bef6aab276c42548548bdf0f99209d04758980df5b",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-vertex-index",
+      "exactVertices": 5391,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 1284,
+        "exactVertices": 1284,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4107,
+        "exactVertices": 4107,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_body_no_feet_female_medium|5391|1|c3922ff3",
+      "sex": "female",
+      "kind": "mask",
+      "candidate": "human-female-apocalypse_body_no_feet_female_medium.bytes",
+      "candidateSHA256": "50d32601c6f37a61a2a8160f0c363d13a25a24ff6de7459eaa4077d695445da6",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/body_no_feet_female_medium.asset",
+      "assetSHA256": "53dd144d6b077404230945eb2c8b0d95c6bea42af3bacff023507164909214fc",
+      "geometrySHA256": "e80f99243c42f79484192bb09c39d1196b58b2223955719d7b480a008438cc94",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-vertex-index",
+      "exactVertices": 5391,
+      "projectedVertices": 0,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4425,
+        "exactVertices": 4425,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 966,
+        "exactVertices": 966,
+        "projectedVertices": 0,
+        "distanceMetres": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 0.0
+    },
+    {
+      "key": "human|apocalypse_leather_female_medium|5512|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_leather_female_medium.bytes",
+      "candidateSHA256": "c26aeed4c4945c5419f56f3b6265ff9beed101dab29dd021934bb89a0b0a90bb",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/leather_female_medium.asset",
+      "assetSHA256": "68f9a1f5222720783b1a0ad83ce95ee838db3b9c02d6808a7e01a450e98b3f3a",
+      "geometrySHA256": "ad85b14d701233dc98ec8ba3c3d7e2ba04692da5f81f6abd63024ec4c91d64b9",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 1084,
+      "projectedVertices": 4428,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0046716825594869905,
+        "p95": 0.03011815226133846,
+        "maximum": 0.05818046386858857,
+        "over5cm": 25,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 3135,
+        "exactVertices": 427,
+        "projectedVertices": 2708,
+        "distanceMetres": {
+          "median": 0.005710734529234321,
+          "p95": 0.0328864935352313,
+          "maximum": 0.05818046386858857,
+          "over5cm": 25,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2377,
+        "exactVertices": 657,
+        "projectedVertices": 1720,
+        "distanceMetres": {
+          "median": 0.00389536987152735,
+          "p95": 0.020256243307584593,
+          "maximum": 0.03884650795902393,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_leather_full_female_medium|5512|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_leather_full_female_medium.bytes",
+      "candidateSHA256": "91c6e0eb0676eae9541a5a4140d2d14d774229f18a389563c3ef89759763fef2",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/leather_full_female_medium.asset",
+      "assetSHA256": "4f7f350ca9a4c094815c6e78464d97e29ea9123d5180406b72f6bb2ca4d4db82",
+      "geometrySHA256": "6129e4f8dfba41853adc3c98ee3cf0ce3dadfb676130d5035986f6afd92cce0f",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 1084,
+      "projectedVertices": 4428,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0046716825594869905,
+        "p95": 0.03011815226133846,
+        "maximum": 0.05818046386858857,
+        "over5cm": 25,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 3863,
+        "exactVertices": 427,
+        "projectedVertices": 3436,
+        "distanceMetres": {
+          "median": 0.005701613103419478,
+          "p95": 0.03175579814184326,
+          "maximum": 0.05818046386858857,
+          "over5cm": 25,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1649,
+        "exactVertices": 657,
+        "projectedVertices": 992,
+        "distanceMetres": {
+          "median": 0.003377230635288126,
+          "p95": 0.022246343175240792,
+          "maximum": 0.03884650795902393,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_metalArmor_female_medium|6065|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_metalArmor_female_medium.bytes",
+      "candidateSHA256": "442efd68f5c13b833160cbf8cd53426052d989d1bc433fcfbba7bba06e2ca044",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/metalArmor_female_medium.asset",
+      "assetSHA256": "1d1923060028d1eff81a21910a7f42dc49bb4f3de3f1bab2ec51308aa34791ff",
+      "geometrySHA256": "6776a7e0ffef7d5eb898ae78158a8a33bb5725c8e6d35981472f486ba7e8408a",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 815,
+      "projectedVertices": 5250,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.007884366468282108,
+        "p95": 0.025906773584847713,
+        "maximum": 0.03957044810767651,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4063,
+        "exactVertices": 24,
+        "projectedVertices": 4039,
+        "distanceMetres": {
+          "median": 0.008153466167679514,
+          "p95": 0.025992431150721994,
+          "maximum": 0.03957044810767651,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2002,
+        "exactVertices": 791,
+        "projectedVertices": 1211,
+        "distanceMetres": {
+          "median": 0.006537143227717144,
+          "p95": 0.024684560365356163,
+          "maximum": 0.03530639557697149,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_metalArmor_full_female_medium|6065|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_metalArmor_full_female_medium.bytes",
+      "candidateSHA256": "53c1b7d951393423e4606d96506a94aa4838025f507411b991b422ea460759f6",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/metalArmor_full_female_medium.asset",
+      "assetSHA256": "9a9da2c37c186488f36e936c7d57f7723cb24a54f807282f2aeefe1d7ca95f99",
+      "geometrySHA256": "0d71395e70714117b390eddc5b052641050b2ee408734b110c08135437feb7dd",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 815,
+      "projectedVertices": 5250,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.007884366468282108,
+        "p95": 0.025906773584847713,
+        "maximum": 0.03957044810767651,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5025,
+        "exactVertices": 24,
+        "projectedVertices": 5001,
+        "distanceMetres": {
+          "median": 0.008111503537253654,
+          "p95": 0.026515232436670318,
+          "maximum": 0.03957044810767651,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1040,
+        "exactVertices": 791,
+        "projectedVertices": 249,
+        "distanceMetres": {
+          "median": 9.223024405569075e-05,
+          "p95": 0.007249969958048211,
+          "maximum": 0.021605012000000007,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_female_medium|6923|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_ballisticVest_female_medium.bytes",
+      "candidateSHA256": "48f492e7aa497fe371510b794f94d461bc6bb5391bf5cb5c28df27fe0e32bb54",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/ballisticVest_female_medium.asset",
+      "assetSHA256": "8f7d7bf1f7d3b64f9707d2442fc6e262eeb46ae98ae31ded32ad9db71cada7de",
+      "geometrySHA256": "23b462b8216a3d28b1bf01b8fa3e608d4a6fe5f5af3f2dbab15446ad3ab6dd31",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 269,
+      "projectedVertices": 6654,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.005738954236119604,
+        "p95": 0.02527533253027575,
+        "maximum": 0.05986118524916341,
+        "over5cm": 24,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4421,
+        "exactVertices": 54,
+        "projectedVertices": 4367,
+        "distanceMetres": {
+          "median": 0.006536383084761027,
+          "p95": 0.0233527274658247,
+          "maximum": 0.05986118524916341,
+          "over5cm": 7,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2502,
+        "exactVertices": 215,
+        "projectedVertices": 2287,
+        "distanceMetres": {
+          "median": 0.004010932549958096,
+          "p95": 0.028429959889671032,
+          "maximum": 0.05986118524916341,
+          "over5cm": 17,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_full_female_medium|6923|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_ballisticVest_full_female_medium.bytes",
+      "candidateSHA256": "a7e7ea58a1e488b06ed843e6c95bf7cdcb93f3cb356001d3095801c29f48dd6d",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/ballisticVest_full_female_medium.asset",
+      "assetSHA256": "9db39bebd59bd8c9695064fe5843c04e4984e6b90f411bca05dd9286ea9d9bb2",
+      "geometrySHA256": "854fbd7ec2e5d1fc9f3f10eddb66252f0162de38d7f1bad243c7dd4e78213097",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 269,
+      "projectedVertices": 6654,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.005738954236119604,
+        "p95": 0.02527533253027575,
+        "maximum": 0.05986118524916341,
+        "over5cm": 24,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5537,
+        "exactVertices": 54,
+        "projectedVertices": 5483,
+        "distanceMetres": {
+          "median": 0.006364791863629716,
+          "p95": 0.02142163468798361,
+          "maximum": 0.05986118524916341,
+          "over5cm": 7,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1386,
+        "exactVertices": 215,
+        "projectedVertices": 1171,
+        "distanceMetres": {
+          "median": 0.0014093184136530074,
+          "p95": 0.035783583012860554,
+          "maximum": 0.05986118524916341,
+          "over5cm": 17,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_combatArmor_female_medium|5957|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_combatArmor_female_medium.bytes",
+      "candidateSHA256": "70aae98ca6765dae90bb03472bada0e7df7ab899aa1f7b020e4012df85fc2e7a",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/combatArmor_female_medium.asset",
+      "assetSHA256": "924e55a6fc9ee693513360d8be6bce719e2f3e683503a4a82d8c648fe5c4d67b",
+      "geometrySHA256": "b0ea022552cdc7434faad885c1b9a2116831ab6025ec45f9a00def4738b1e79e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 601,
+      "projectedVertices": 5356,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.004649074800651301,
+        "p95": 0.025454490944493573,
+        "maximum": 0.04812733661780233,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 3513,
+        "exactVertices": 69,
+        "projectedVertices": 3444,
+        "distanceMetres": {
+          "median": 0.00490024102945312,
+          "p95": 0.02363101506430789,
+          "maximum": 0.04812733661780233,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2444,
+        "exactVertices": 532,
+        "projectedVertices": 1912,
+        "distanceMetres": {
+          "median": 0.004303765755855423,
+          "p95": 0.026801183007027017,
+          "maximum": 0.045132390172827636,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_combatArmor_full_female_medium|5957|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_combatArmor_full_female_medium.bytes",
+      "candidateSHA256": "7ab9f7a1632c23c8c9ec65c6dd3da96e0b003b6f4d5fadccf4eac97f12a91905",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/combatArmor_full_female_medium.asset",
+      "assetSHA256": "c2bc148ac477fd2e61696c46f2dbb51cb13dd9e00aee3083f155709875d217e7",
+      "geometrySHA256": "ab7b3fb2143c3a1d66a6ba315d12d47e1b0f835db327d0bca0fd0c3b55ff6d37",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 601,
+      "projectedVertices": 5356,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.004649074800651301,
+        "p95": 0.025454490944493573,
+        "maximum": 0.04812733661780233,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4645,
+        "exactVertices": 69,
+        "projectedVertices": 4576,
+        "distanceMetres": {
+          "median": 0.006180478698557165,
+          "p95": 0.026641414532483636,
+          "maximum": 0.04812733661780233,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1312,
+        "exactVertices": 532,
+        "projectedVertices": 780,
+        "distanceMetres": {
+          "median": 0.0006796276345332693,
+          "p95": 0.004137186787701704,
+          "maximum": 0.022201442000000765,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_female_medium|6377|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_heavyArmor_female_medium.bytes",
+      "candidateSHA256": "ffa19e8e6dbbd6e093da980f5f1a2b0ce56b4ade5389e2c7cb67757884e4d49c",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/heavyArmor_female_medium.asset",
+      "assetSHA256": "2f0786ddd2bfb1e1ebd5c5963b0d418478443d8c02bc987beecc47b1e7d5827c",
+      "geometrySHA256": "cb98b3cda29b7029126572311f12b3213bb24368475ae6a6719472d46ab100b3",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 0,
+      "projectedVertices": 6377,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.009098519403115467,
+        "p95": 0.03807237675004524,
+        "maximum": 0.06616879585129619,
+        "over5cm": 74,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4351,
+        "exactVertices": 0,
+        "projectedVertices": 4351,
+        "distanceMetres": {
+          "median": 0.012817890219226826,
+          "p95": 0.04096109204977159,
+          "maximum": 0.06616879585129619,
+          "over5cm": 74,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 2026,
+        "exactVertices": 0,
+        "projectedVertices": 2026,
+        "distanceMetres": {
+          "median": 0.0037304020765603356,
+          "p95": 0.019278352080382262,
+          "maximum": 0.03234092484402344,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_full_female_medium|6377|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_heavyArmor_full_female_medium.bytes",
+      "candidateSHA256": "bc04fe4602d37cf5bc9ad019ca84f8dbeb5b0eb25bf85b48b0e63f62eb1e11e3",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/heavyArmor_full_female_medium.asset",
+      "assetSHA256": "f623f7d4cc41bb50525cd419a0666ed0427402d1e81a9aec0e09341e5a93f81b",
+      "geometrySHA256": "0f569b518825367752512e2917aff32a32fd0607edd32c166046328f25808694",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 0,
+      "projectedVertices": 6377,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.009098519403115467,
+        "p95": 0.03807237675004524,
+        "maximum": 0.06616879585129619,
+        "over5cm": 74,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 5319,
+        "exactVertices": 0,
+        "projectedVertices": 5319,
+        "distanceMetres": {
+          "median": 0.011213036878874798,
+          "p95": 0.03962547691357359,
+          "maximum": 0.06616879585129619,
+          "over5cm": 74,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1058,
+        "exactVertices": 0,
+        "projectedVertices": 1058,
+        "distanceMetres": {
+          "median": 0.003726482508593488,
+          "p95": 0.014808846191219525,
+          "maximum": 0.02255192458181217,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_female_medium|4347|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_hazmatSuit_female_medium.bytes",
+      "candidateSHA256": "87f567e27607e890e51c533f3dc58b94913fe1d15713024e48ea0ab19250a61b",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/hazmatSuit_female_medium.asset",
+      "assetSHA256": "c5dc87a0722185c35e0e228c64e9ba20a4c8e274cf6eca92ce90314beacfe303",
+      "geometrySHA256": "5e020557c33c104eb92de61ada8772cdc3937224ba0be223c23df54f439a5945",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 0,
+      "projectedVertices": 4347,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.015265268933293429,
+        "p95": 0.08648614959005775,
+        "maximum": 0.18934923656592195,
+        "over5cm": 568,
+        "over10cm": 162
+      },
+      "activeGeometry": {
+        "vertices": 3468,
+        "exactVertices": 0,
+        "projectedVertices": 3468,
+        "distanceMetres": {
+          "median": 0.019489224888989833,
+          "p95": 0.09667778762906278,
+          "maximum": 0.18934923656592195,
+          "over5cm": 568,
+          "over10cm": 162
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 879,
+        "exactVertices": 0,
+        "projectedVertices": 879,
+        "distanceMetres": {
+          "median": 0.007089008516233491,
+          "p95": 0.022462311130519327,
+          "maximum": 0.04412726622707596,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_full_female_medium|4347|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_hazmatSuit_full_female_medium.bytes",
+      "candidateSHA256": "f457846ab72d0ab248a5ee351ae6aad2d699e5774cd5ba2c846b2fd8fe18f1ff",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/hazmatSuit_full_female_medium.asset",
+      "assetSHA256": "b9ced3dfcbd536ec2c2a3de32fd350c476a185ec9e5aa277b65f1acc708b5381",
+      "geometrySHA256": "c407d0b3e3971aa7d09b3babd3a0b6d43d2051f6860f3a059dd9902776546e4c",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 0,
+      "projectedVertices": 4347,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.015265268933293429,
+        "p95": 0.08648614959005775,
+        "maximum": 0.18934923656592195,
+        "over5cm": 568,
+        "over10cm": 162
+      },
+      "activeGeometry": {
+        "vertices": 3790,
+        "exactVertices": 0,
+        "projectedVertices": 3790,
+        "distanceMetres": {
+          "median": 0.01712500059830862,
+          "p95": 0.09370434727437643,
+          "maximum": 0.18934923656592195,
+          "over5cm": 568,
+          "over10cm": 162
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 557,
+        "exactVertices": 0,
+        "projectedVertices": 557,
+        "distanceMetres": {
+          "median": 0.006713919148456781,
+          "p95": 0.024584812193305935,
+          "maximum": 0.04412726622707596,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_energySuit_female_medium|5717|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment",
+      "candidate": "human-female-apocalypse_energySuit_female_medium.bytes",
+      "candidateSHA256": "53f4b72b0823637fbda5b7dcbabd5278d46a563452c87cd64e71003c96a0cf83",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/energySuit_female_medium.asset",
+      "assetSHA256": "21177a163aa7dbf143ddba12db34485fc7ce9a6f4e0fd5718edddf793d379056",
+      "geometrySHA256": "e66f08bd8099fad76bc3117c59d55ba5446860898f58e2932a9f1b62cfacc614",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 870,
+      "projectedVertices": 4847,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0050607869534487065,
+        "p95": 0.02827095954606964,
+        "maximum": 0.08764690014408069,
+        "over5cm": 74,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 3786,
+        "exactVertices": 218,
+        "projectedVertices": 3568,
+        "distanceMetres": {
+          "median": 0.006547746962694846,
+          "p95": 0.03268180068513649,
+          "maximum": 0.08764690014408069,
+          "over5cm": 74,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1931,
+        "exactVertices": 652,
+        "projectedVertices": 1279,
+        "distanceMetres": {
+          "median": 0.0027319841773741347,
+          "p95": 0.014166353187708173,
+          "maximum": 0.03589743249946113,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_energySuit_full_female_medium|5717|1|9418ed0d",
+      "sex": "female",
+      "kind": "garment_full",
+      "candidate": "human-female-apocalypse_energySuit_full_female_medium.bytes",
+      "candidateSHA256": "34407498b9bf101b19b6e7035500c68a6d9b2e83097e75f8713ddfa2fda43102",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/energySuit_full_female_medium.asset",
+      "assetSHA256": "1ae15b9d6f25d39fc4a8675a1610db6f0a599a4173f5fb2f8c9e2b670bd0cfb5",
+      "geometrySHA256": "85cd20de9ab5fb6d5f68d23c288b4aefa8a5803cecd24818cbdc1be80bde7fd4",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 870,
+      "projectedVertices": 4847,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0050607869534487065,
+        "p95": 0.02827095954606964,
+        "maximum": 0.08764690014408069,
+        "over5cm": 74,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 4476,
+        "exactVertices": 218,
+        "projectedVertices": 4258,
+        "distanceMetres": {
+          "median": 0.006078754384197091,
+          "p95": 0.030564794221071688,
+          "maximum": 0.08764690014408069,
+          "over5cm": 74,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 1241,
+        "exactVertices": 652,
+        "projectedVertices": 589,
+        "distanceMetres": {
+          "median": 0.0013206267485107498,
+          "p95": 0.004804270274913655,
+          "maximum": 0.021605012000000007,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_footwear_boots_female_medium|5512|1|9418ed0d",
+      "sex": "female",
+      "kind": "footwear",
+      "candidate": "human-female-apocalypse_footwear_boots_female_medium.bytes",
+      "candidateSHA256": "64434bc206881760ab1411985638b70b463aac49eb87d0b6392272e678ea89a3",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_boots_female_medium.asset",
+      "assetSHA256": "a3baec7ce2c4f1dd5c55d6b3a8f24b0d090f782c12f992c78978de1e434811dc",
+      "geometrySHA256": "f3783d3b9986f7e2a414b5e5c3552cc287394aa544b0b527034d968220852939",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 1084,
+      "projectedVertices": 4428,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.0046716825594869905,
+        "p95": 0.03011815226133846,
+        "maximum": 0.05818046386858857,
+        "over5cm": 25,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 728,
+        "exactVertices": 0,
+        "projectedVertices": 728,
+        "distanceMetres": {
+          "median": 0.005405839676756582,
+          "p95": 0.015646974891108046,
+          "maximum": 0.03589743249946113,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4784,
+        "exactVertices": 1084,
+        "projectedVertices": 3700,
+        "distanceMetres": {
+          "median": 0.004496264727227953,
+          "p95": 0.03094630242841036,
+          "maximum": 0.05818046386858857,
+          "over5cm": 25,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_footwear_scoutBoots_female_medium|5957|1|9418ed0d",
+      "sex": "female",
+      "kind": "footwear",
+      "candidate": "human-female-apocalypse_footwear_scoutBoots_female_medium.bytes",
+      "candidateSHA256": "fb0620a9e790a7ba85e4f77da53f4ce8b8b8f268c4df45a25fae70fb9ae667b7",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_scoutBoots_female_medium.asset",
+      "assetSHA256": "2928f552b17b117e3c9c84f4e8f7348700eba19915fe88566cffa3131a54703d",
+      "geometrySHA256": "87c6dea99c1afb0797bea86b0d892b3896b884ea957b7c7bd79195c7592fcb51",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 601,
+      "projectedVertices": 5356,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.004649074800651301,
+        "p95": 0.025454490944493573,
+        "maximum": 0.04812733661780233,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 1138,
+        "exactVertices": 0,
+        "projectedVertices": 1138,
+        "distanceMetres": {
+          "median": 0.010243101971314245,
+          "p95": 0.029883817007903272,
+          "maximum": 0.045132390172827636,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 4819,
+        "exactVertices": 601,
+        "projectedVertices": 4218,
+        "distanceMetres": {
+          "median": 0.0036132532430424584,
+          "p95": 0.022064634165968853,
+          "maximum": 0.04812733661780233,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_footwear_reinforcedBoots_female_medium|6923|1|9418ed0d",
+      "sex": "female",
+      "kind": "footwear",
+      "candidate": "human-female-apocalypse_footwear_reinforcedBoots_female_medium.bytes",
+      "candidateSHA256": "52597cf2166c5fcc1c9dc5362a662d5ef15332c13c06cfb2cea3fc6a0cece9ea",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_reinforcedBoots_female_medium.asset",
+      "assetSHA256": "980be3208a4d66f677aa50231c51696ec4dc53369e753e9878433441267311d9",
+      "geometrySHA256": "41ea526bb572c2bcaeb7520f6cc60b5c20168e122ed4bbfd5a30298152ca7807",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 269,
+      "projectedVertices": 6654,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.005738954236119604,
+        "p95": 0.02527533253027575,
+        "maximum": 0.05986118524916341,
+        "over5cm": 24,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 1124,
+        "exactVertices": 0,
+        "projectedVertices": 1124,
+        "distanceMetres": {
+          "median": 0.005838423837197523,
+          "p95": 0.01669744777421402,
+          "maximum": 0.030650339673166566,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 5799,
+        "exactVertices": 269,
+        "projectedVertices": 5530,
+        "distanceMetres": {
+          "median": 0.00570110511672264,
+          "p95": 0.026600192891195414,
+          "maximum": 0.05986118524916341,
+          "over5cm": 24,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    },
+    {
+      "key": "human|apocalypse_footwear_assaultBoots_female_medium|6065|1|9418ed0d",
+      "sex": "female",
+      "kind": "footwear",
+      "candidate": "human-female-apocalypse_footwear_assaultBoots_female_medium.bytes",
+      "candidateSHA256": "4dd3622caee22ecadda12c2728daadc579f4131a8d32ab9e8d0bfc71a6c4ac57",
+      "sourceBindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "assetPath": "Assets/Resources/RealmOfAshes/ArmorLayers/footwear_assaultBoots_female_medium.asset",
+      "assetSHA256": "aa280608593a180e348b5e11e3be65c67ee059929fb820f09848c9170f219a69",
+      "geometrySHA256": "fb9fb4e4c719da013c307efb6a00934fef25a9b70fbdd03bc1cc9603e6bc1680",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "canonicalBodyErrorMetres": 0.0,
+      "method": "exact-position-or-nearest-triangle-barycentric",
+      "exactVertices": 815,
+      "projectedVertices": 5250,
+      "coverage": 1.0,
+      "distanceMetres": {
+        "median": 0.007884366468282108,
+        "p95": 0.025906773584847713,
+        "maximum": 0.03957044810767651,
+        "over5cm": 0,
+        "over10cm": 0
+      },
+      "activeGeometry": {
+        "vertices": 962,
+        "exactVertices": 0,
+        "projectedVertices": 962,
+        "distanceMetres": {
+          "median": 0.008111503537253654,
+          "p95": 0.03093177511773633,
+          "maximum": 0.03530639557697149,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "inactiveGeometry": {
+        "vertices": 5103,
+        "exactVertices": 815,
+        "projectedVertices": 4288,
+        "distanceMetres": {
+          "median": 0.007739860923136369,
+          "p95": 0.02497394884278625,
+          "maximum": 0.03957044810767651,
+          "over5cm": 0,
+          "over10cm": 0
+        }
+      },
+      "sourceSeamWeightSpread": 0.0,
+      "canonicalRebaseMetres": 4.20115566
+    }
+  ]
+}

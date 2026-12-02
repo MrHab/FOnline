@@ -1,0 +1,98 @@
+{
+  "species": "dustling",
+  "label": "Пыльник",
+  "file": "npc_dustling_reference.glb",
+  "sha256": "82293afe21726a179c23a9eb63f7e44ef7670073dbcd9b909a5bd925765ac98f",
+  "bytes": 2972580,
+  "topology": {
+    "vertices": 6418,
+    "triangles": 12832,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 35,
+  "maxInfluences": 4,
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 49,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.000424,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "walk": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.00052,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "run": {
+      "sampledFrames": 21,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.00052,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "attack": {
+      "sampledFrames": 29,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.000424,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.000424,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.853717,
+      "maximumBeforeMetres": 0.000672,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.854717
+    }
+  },
+  "source": "Rodin Sketch from three project concept views; project anatomical rig, skin and six actions",
+  "rawSourceSHA256": "e183404a2aa585e7ce93cc529185b1d2fdc6ed14a45494b60fff5c7209398ef0",
+  "nativeTopology": {
+    "vertices": 11668,
+    "triangles": 23332,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.3657139822709083e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored; alternating insect tripod gait and anatomical two-bone IK",
+    "legCount": 6,
+    "jointsPerLeg": 4,
+    "deathStandingAxisDotUp": 0.090672,
+    "attackTell": "front and rear shell lift, head and mandibles anticipate the server attack"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending"
+}

@@ -1,0 +1,28 @@
+{
+  "species": "gari",
+  "status": "pass",
+  "sha256": "b7a8f0d918c8fb9894b0aa41fa40bf2a383b601bd1918e014f40033a7c9f9935",
+  "sourceSHA256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+  "creatureSHA256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+  "factor": 6,
+  "dimensionsGltfXYZ": [
+    9.164209365844727,
+    4.143547505140305,
+    11.34556770324707
+  ],
+  "verticesChecked": 40788,
+  "triangles": 59920,
+  "maximumUniformScaleErrorMetres": 2.384185791015625e-7,
+  "topologyUnchanged": true,
+  "uvUnchanged": true,
+  "normalsUnchanged": true,
+  "pbrImagesUnchanged": true,
+  "nodeScale": [
+    1,
+    1,
+    1
+  ],
+  "sourcePreserved": true,
+  "creatureUnchanged": true,
+  "clearance": "Adult comparison only; no collision or emergence acceptance."
+}

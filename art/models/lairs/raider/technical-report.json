@@ -1,0 +1,111 @@
+{
+  "schema": "kromka.human-lair-candidate.v1",
+  "species": "raider",
+  "file": "raider-lair.glb",
+  "sha256": "9a4d47d723334f979d35572a244a863e7545476e0d8fc9545d3389361a52ac84",
+  "sourceSHA256": "26c620f73ccd991db79523bcb461d5cb19fcce5448684a46a3a56354415da491",
+  "bytes": 15438512,
+  "nativeDimensionsBlenderXYZ": [
+    1.1363595724105835,
+    1.601356029510498,
+    0.3599197268486023
+  ],
+  "rawSourceDimensionsBlenderXYZ": [
+    1.8099415302276611,
+    1.8947011232376099,
+    0.3599197268486023
+  ],
+  "cleanup": {
+    "method": "Retain largest connected habitat and its spatially associated props; remove detached reference-view miniature copies",
+    "weldDistance": 1e-06,
+    "sourceComponents": 6,
+    "removedComponents": [
+      {
+        "vertices": 10355,
+        "min": [
+          0.28181999921798706,
+          0.10772877931594849,
+          -0.18020261824131012
+        ],
+        "max": [
+          0.9039115309715271,
+          0.9462910294532776,
+          0.05810317397117615
+        ]
+      },
+      {
+        "vertices": 8813,
+        "min": [
+          0.14429062604904175,
+          -0.9484100937843323,
+          -0.18004360795021057
+        ],
+        "max": [
+          0.6987593770027161,
+          -0.04226130247116089,
+          0.0038156211376190186
+        ]
+      }
+    ],
+    "boundaryEdgesAfterWeld": 0
+  },
+  "dimensionsBlenderXYZ": [
+    1.1363595724105835,
+    1.601356029510498,
+    0.3599197268486023
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -0.5681797862052917,
+      -0.800678014755249,
+      -0.01199999451637268
+    ],
+    "max": [
+      0.5681797862052917,
+      0.800678014755249,
+      0.3479197323322296
+    ]
+  },
+  "triangles": 61268,
+  "vertices": 30374,
+  "materials": 1,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "meshRepair": false,
+  "geometry": {
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0
+  },
+  "groundOffset": -0.012,
+  "rescaled": false,
+  "textures": [
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "Standalone art candidate; native reconstruction size, no Unity replacement or collision acceptance."
+}

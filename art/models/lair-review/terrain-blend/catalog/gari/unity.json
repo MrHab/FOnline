@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "siteId": "lair_z_08_14_0",
+      "speciesId": "gari_pack",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": false,
+      "materials": 0,
+      "contactVertices": 0,
+      "nativeVertices": 0,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_08_14_0",
+      "speciesId": "gari_pack",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": true,
+      "materials": 1,
+      "contactVertices": 3864,
+      "nativeVertices": 25464,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_10_00_0",
+      "speciesId": "gari_pack",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": false,
+      "materials": 0,
+      "contactVertices": 0,
+      "nativeVertices": 0,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_10_00_0",
+      "speciesId": "gari_pack",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": true,
+      "materials": 1,
+      "contactVertices": 4305,
+      "nativeVertices": 24725,
+      "sameNativeVertices": true
+    }
+  ],
+  "weatherSynced": true,
+  "speciesDefaultApplied": true,
+  "profileCount": 7,
+  "activeNativeSites": 192
+}

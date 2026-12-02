@@ -1,0 +1,29 @@
+{
+  "id": "fold",
+  "species": "fold",
+  "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "fold_slam",
+    "tissue_grab"
+  ],
+  "attacks": [
+    {
+      "id": "fold_slam",
+      "clip": "fold_slam",
+      "impact01": 0.65
+    },
+    {
+      "id": "tissue_grab",
+      "clip": "tissue_grab",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

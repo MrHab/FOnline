@@ -1,0 +1,306 @@
+{
+  "status": "PASS",
+  "mode": "Unity PlayMode; actual GLTFast, Legacy player and runtime clip routing; desktop 1280x720 and mobile landscape 896x414",
+  "models": [
+    {
+      "id": "burned",
+      "species": "burned",
+      "sha256": "e8efd13a01505b7179a9e7de2b532e5403b83c7ed058ecc086484d3532f1c294",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "ragged_lunge"
+      ],
+      "attacks": [
+        {
+          "id": "ragged_lunge",
+          "clip": "ragged_lunge",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "fold",
+      "species": "fold",
+      "sha256": "f2b1af178c739f10ceb8a7adf46d0eee204de05f36ea051fafe26bd67eca19f4",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "fold_slam",
+        "tissue_grab"
+      ],
+      "attacks": [
+        {
+          "id": "fold_slam",
+          "clip": "fold_slam",
+          "impact01": 0.65
+        },
+        {
+          "id": "tissue_grab",
+          "clip": "tissue_grab",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 2
+    },
+    {
+      "id": "gari",
+      "species": "gari",
+      "sha256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "flank_bite"
+      ],
+      "attacks": [
+        {
+          "id": "flank_bite",
+          "clip": "flank_bite",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "rykhlyak",
+      "species": "rykhlyak",
+      "sha256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "bone_charge",
+        "shallow_burrow",
+        "recover"
+      ],
+      "attacks": [
+        {
+          "id": "bone_charge",
+          "clip": "bone_charge",
+          "impact01": 0.65
+        },
+        {
+          "id": "shallow_burrow",
+          "clip": "shallow_burrow",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "listener",
+      "species": "listener",
+      "sha256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "echo_pounce"
+      ],
+      "attacks": [
+        {
+          "id": "echo_pounce",
+          "clip": "echo_pounce",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "mourner",
+      "species": "mourner",
+      "sha256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "lure",
+        "spillway_bite"
+      ],
+      "attacks": [
+        {
+          "id": "borrowed_voice",
+          "clip": "lure",
+          "impact01": 0.65
+        },
+        {
+          "id": "spillway_bite",
+          "clip": "spillway_bite",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "lantern",
+      "species": "lantern",
+      "sha256": "7d1d6f0031bc0a0e5e4b32f90203b9f44e8c06a5047dd57ed78f8c242df48790",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "panic_kick"
+      ],
+      "attacks": [
+        {
+          "id": "panic_kick",
+          "clip": "panic_kick",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 2
+    },
+    {
+      "id": "dustling",
+      "species": "dustling",
+      "sha256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "abrasive_cloud",
+        "filter_burrow"
+      ],
+      "attacks": [
+        {
+          "id": "abrasive_cloud",
+          "clip": "abrasive_cloud",
+          "impact01": 0.65
+        },
+        {
+          "id": "filter_burrow",
+          "clip": "filter_burrow",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "rat",
+      "species": "rat",
+      "sha256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death"
+      ],
+      "attacks": [],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "fold-reference",
+      "species": "fold",
+      "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "fold_slam",
+        "tissue_grab"
+      ],
+      "attacks": [
+        {
+          "id": "fold_slam",
+          "clip": "fold_slam",
+          "impact01": 0.65
+        },
+        {
+          "id": "tissue_grab",
+          "clip": "tissue_grab",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "lantern-cow",
+      "species": "lantern",
+      "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "panic_kick"
+      ],
+      "attacks": [
+        {
+          "id": "panic_kick",
+          "clip": "panic_kick",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "burned-bare",
+      "species": "burned",
+      "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "ragged_lunge"
+      ],
+      "attacks": [
+        {
+          "id": "ragged_lunge",
+          "clip": "ragged_lunge",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    }
+  ]
+}

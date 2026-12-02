@@ -1,0 +1,15 @@
+{
+  "id": "bloodkin",
+  "provider": "Hyper3D Rodin",
+  "generationId": "daa7388b-0424-4a36-8ebb-abc95736c40c",
+  "reference_upload_ids": [
+    "652c7edb-059c-4c32-a703-15841fed1912"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A fist-sized asymmetrical heart-like ferric organ with four distinct swollen lobes around a dark central cleft, branching dark red veins, dry blood-red mineral skin, granular and gently glossy edges. Mineral fossil, not a fresh anatomical organ; no blood pool. Match the reference silhouette and materials, one object only, no base, PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/bloodkin.png"
+}

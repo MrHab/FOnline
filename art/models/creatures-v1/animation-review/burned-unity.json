@@ -1,0 +1,23 @@
+{
+  "id": "burned",
+  "species": "burned",
+  "sha256": "e8efd13a01505b7179a9e7de2b532e5403b83c7ed058ecc086484d3532f1c294",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "ragged_lunge"
+  ],
+  "attacks": [
+    {
+      "id": "ragged_lunge",
+      "clip": "ragged_lunge",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

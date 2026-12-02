@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "siteId": "lair_z_06_02_0",
+      "speciesId": "raider_band",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": false,
+      "materials": 0,
+      "contactVertices": 0,
+      "nativeVertices": 0,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_06_02_0",
+      "speciesId": "raider_band",
+      "protectedMaterials": 1,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": true,
+      "materials": 1,
+      "contactVertices": 4371,
+      "nativeVertices": 907,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_13_13_0",
+      "speciesId": "raider_band",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": false,
+      "materials": 0,
+      "contactVertices": 0,
+      "nativeVertices": 0,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_13_13_0",
+      "speciesId": "raider_band",
+      "protectedMaterials": 1,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": true,
+      "materials": 1,
+      "contactVertices": 4651,
+      "nativeVertices": 951,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_07_06_1",
+      "speciesId": "burned_drifters",
+      "protectedMaterials": 0,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": false,
+      "materials": 0,
+      "contactVertices": 0,
+      "nativeVertices": 0,
+      "sameNativeVertices": true
+    },
+    {
+      "siteId": "lair_z_07_06_1",
+      "speciesId": "burned_drifters",
+      "protectedMaterials": 1,
+      "protectedMaterialsUnchanged": true,
+      "doubleSidedPreserved": true,
+      "enabled": true,
+      "materials": 1,
+      "contactVertices": 11321,
+      "nativeVertices": 424,
+      "sameNativeVertices": true
+    }
+  ],
+  "weatherSynced": true,
+  "speciesDefaultApplied": true,
+  "profileCount": 9,
+  "activeNativeSites": 238
+}

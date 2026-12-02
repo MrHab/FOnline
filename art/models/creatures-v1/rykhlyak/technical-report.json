@@ -1,0 +1,141 @@
+{
+  "species": "rykhlyak",
+  "label": "Рыхляк",
+  "file": "npc_kromka_rykhlyak.glb",
+  "sha256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+  "bytes": 3016628,
+  "topology": {
+    "vertices": 6418,
+    "triangles": 12832,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 24,
+  "maxInfluences": 4,
+  "animations": [
+    "attack",
+    "bone_charge",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "run",
+    "shallow_burrow",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 65,
+      "minimumBeforeMetres": -0.000116,
+      "maximumBeforeMetres": -0.000116,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001116
+    },
+    "walk": {
+      "sampledFrames": 41,
+      "minimumBeforeMetres": -0.000116,
+      "maximumBeforeMetres": 0.00078,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001116
+    },
+    "run": {
+      "sampledFrames": 25,
+      "minimumBeforeMetres": -0.000116,
+      "maximumBeforeMetres": 0.000108,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001116
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.000116,
+      "maximumBeforeMetres": -0.000116,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001116
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.000116,
+      "maximumBeforeMetres": -0.000116,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001116
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.530773,
+      "maximumBeforeMetres": 0.00091,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.531773
+    },
+    "bone_charge": {
+      "sampledFrames": 35,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.0
+    },
+    "shallow_burrow": {
+      "sampledFrames": 44,
+      "minimumBeforeMetres": -0.039817,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.040817
+    },
+    "recover": {
+      "sampledFrames": 49,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.0
+    }
+  },
+  "source": "Rodin Sketch from three project concept views; project anatomical rig, skin and six actions",
+  "rawSourceSHA256": "765af69c034e674a046e09e9ea9f6f92f34fee631687f758ae680aaf7c132e34",
+  "nativeTopology": {
+    "vertices": 11668,
+    "triangles": 23332,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.4600096599955427e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored heavy four-beat walk, diagonal trot and anatomical IK",
+    "deathStandingAxisDotUp": 0.090672,
+    "legCount": 4,
+    "attackTell": "front hoof scrape, lowered neck and armored head before charge"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending",
+  "sourceDirectory": "art/models/rykhlyak-reference",
+  "combatAnimations": {
+    "bone_charge": {
+      "clip": "bone_charge",
+      "impact01": 0.65,
+      "seconds": 1.4,
+      "motion": "hoof scrape, lowered armored head and forward shoulder thrust"
+    },
+    "shallow_burrow": {
+      "clip": "shallow_burrow",
+      "impact01": 0.65,
+      "seconds": 1.8,
+      "motion": "alternating forehoof digging and low braced body"
+    }
+  },
+  "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+  "combatBlend": "rykhlyak-combat.blend"
+}

@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactHusher",
+  "modelSha256": "f22639673ade3cb30e6f38c3736e3e3c26358a8294dfd35c96e932165e7c43f2",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.06108827888965607,
+      -0.10499999672174454,
+      0.0
+    ],
+    "max": [
+      0.061088282614946365,
+      0.10500000417232513,
+      0.14871746301651
+    ]
+  },
+  "orthographicScaleMeters": 0.304500013589859,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

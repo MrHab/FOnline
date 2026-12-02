@@ -1,0 +1,15 @@
+{
+  "id": "anchor",
+  "provider": "Hyper3D Rodin",
+  "generationId": "4120f4ae-a09f-46a6-aec9-d22c95d1332a",
+  "reference_upload_ids": [
+    "1c9dcb9e-6275-4b26-b7ac-05aab3b71578"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A dense dark gray lobed lodestone, squat central body with three short downward-curving blunt mineral hooks rooted around its bottom and a jagged vertical ridge on top. Heavy pitted iron with faint silver concentric striations. Not a literal nautical anchor. Match the reference silhouette and material. One object only, no pedestal, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/anchor.png"
+}

@@ -34,7 +34,6 @@ Codex, выбрать `MrHab/FOnline`, нужную ветку и режим **C
 git clone https://github.com/MrHab/FOnline.git
 cd FOnline
 npm ci
-npm run check
 npm start
 ```
 
@@ -49,10 +48,15 @@ git pull --ff-only origin main
 git switch -c agent/short-description
 ```
 
-После проверки изменений:
+После изменений запустите проверки только затронутых систем. Выбирайте
+узкий `npm run check:*` или отдельный поведенческий сценарий, если команда
+охватывает много постороннего. Повторять уже пройденную проверку нужно только
+после правки, которая влияет на её результат. Полный `npm run check` нужен
+для релизной проверки, явного запроса или обязательного CI-гейта.
+
+После целевых проверок:
 
 ```bash
-npm run check
 git status
 git add <нужные-файлы>
 git commit -m "Краткое описание"
@@ -62,6 +66,38 @@ git push -u origin HEAD
 После этого создайте pull request в `main`. Не работайте с одной незапушенной
 веткой попеременно на нескольких компьютерах: сначала отправьте изменения в
 GitHub, затем получите их на другом устройстве.
+
+## Локальная проверка новой WebGL-сборки
+
+Для просмотра новой сборки без замены `public/unity` используйте отдельный
+пункт Unity **Realm of Ashes → Build staged WebGL review** или batch-команду:
+
+```powershell
+& '<путь к Unity.exe версии 6000.5.8f1>' -batchmode -quit `
+  -projectPath 'D:\FOnline\unity-client' -buildTarget WebGL `
+  -executeMethod RealmOfAshes.EditorTools.RoaWebGlStagingBuild.Build `
+  -logFile 'D:\FOnline\unity-client\Logs\staged-webgl-build.log'
+```
+
+Готовый клиент находится в `unity-client/Builds/WebGlReview`, результат сборки —
+в `unity-client/Logs/staged-webgl-review-build.json`. Эти каталоги игнорируются
+Git. Для проверки в браузере запустите **отдельный** сервер с временными
+сохранениями и свободным портом; обычный процесс на `3000` продолжит отдавать
+`public/unity`:
+
+```powershell
+$env:PORT = '3100'
+$env:DATA_DIR = Join-Path $env:TEMP ('roa-webgl-review-' + [guid]::NewGuid().ToString('N'))
+$env:ROA_UNITY_REVIEW_BUILD_DIR = 'D:\FOnline\unity-client\Builds\WebGlReview'
+node server.js
+```
+
+Откройте <http://127.0.0.1:3100/>. В этом режиме сервер слушает только
+`127.0.0.1`, а `/unity` целиком берётся из указанного каталога: отсутствующий
+файл не подменяется старым из `public/unity`. Файлы `/unity` в этом режиме
+отдаются с `Cache-Control: no-store`, чтобы пересборка не смешивалась с кешем.
+Проверка маршрута и соединения:
+`node tools/check-webgl-review-mount.js`.
 
 ## Что не должно попадать в GitHub
 

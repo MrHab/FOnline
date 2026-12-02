@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "rykhlyak",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "529ebb66-f8f3-44e1-9ce4-4cc4071e10e0",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/529ebb66-f8f3-44e1-9ce4-4cc4071e10e0",
+  "reference": "art/concepts/lairs/rykhlyak.png",
+  "prompt": "An open wild boar herd wallow and resting site: a broad shallow depression of churned dark moist soil with overlapping hoof and snout furrows, low undercut earthen bank and one rubbed stump at rear. Gently sloping open paths. No cave, hut, water surface or raised pedestal. Reconstruct the SAME SINGLE complete habitat in these three reference views. Real detailed sculpted geometry and PBR soil and bark surfaces. Continuous gently feathered dirt footprint, not a display plinth. No animals, humans, text, studio background, rings, floating stones, separate picture planes or multiple copies.",
+  "quality": 60000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "be14a08088517aa16adaa86db1ac96d3bc15545c281ae52fccfe0f9b2dd8303a",
+  "deliveredSHA256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+  "authoring": "Offline native-scale sculpt and spatial PBR bakes; exact union with authored continuous earth; source kept immutable",
+  "textures": "Project Poly Haven CC0 ground textures; source-assets/ground-textures/sources.json"
+}

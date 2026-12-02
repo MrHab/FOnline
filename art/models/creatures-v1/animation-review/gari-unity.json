@@ -1,0 +1,23 @@
+{
+  "id": "gari",
+  "species": "gari",
+  "sha256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "flank_bite"
+  ],
+  "attacks": [
+    {
+      "id": "flank_bite",
+      "clip": "flank_bite",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

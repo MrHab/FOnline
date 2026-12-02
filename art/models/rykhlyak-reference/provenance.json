@@ -1,0 +1,28 @@
+{
+  "schema": "kromka.rykhlyak-reference-provenance.v1",
+  "reference": "art/concepts/creatures-v1/01-gari-rykhlyak.png",
+  "referenceSHA256": "410e4227e493cfb42a3ec50b6f85d9a7a9f7378240248f3bc2691d7b86867a10",
+  "surface": {
+    "provider": "Rodin Sketch via Blender MCP free trial",
+    "task": "a42b8283-4719-4010-b4a1-812854e2a2a7",
+    "input": "three Rykhlyak concept views; no Gari",
+    "source": "source/rykhlyak-reference-clean.blend",
+    "sha256": "765af69c034e674a046e09e9ea9f6f92f34fee631687f758ae680aaf7c132e34",
+    "licenseStatement": "Generated surface; no external CC0 donor license is attributed"
+  },
+  "projectWork": [
+    "native-size retopology and matte material",
+    "24-bone anatomical rig",
+    "normalized skin",
+    "six authored actions, heavy walk and diagonal trot",
+    "ground contact correction"
+  ],
+  "motion": {
+    "source": "project authored; no external motion donor",
+    "helpers": [
+      "build_reference_listener.solve_leg",
+      "build_reference_dustling.local_world_rotation"
+    ]
+  },
+  "generator": "tools/blender/build_reference_rykhlyak.py"
+}

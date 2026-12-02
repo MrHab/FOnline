@@ -1,0 +1,41 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "gari",
+  "factor": 6,
+  "sourceGLBSHA256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+  "sourceBlendSHA256": "cdfb2782ee81b7393ba4682fc598d8b50dc56cbf5c583b9cd634015db55bc01e",
+  "file": "gari-lair.glb",
+  "sha256": "b7a8f0d918c8fb9894b0aa41fa40bf2a383b601bd1918e014f40033a7c9f9935",
+  "dimensionsBlenderXYZ": [
+    9.164209365844727,
+    11.34556770324707,
+    4.143547534942627
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -4.582104682922363,
+      -5.672783851623535,
+      -0.07199999690055847
+    ],
+    "max": [
+      4.582104682922363,
+      5.672783851623535,
+      4.071547508239746
+    ]
+  },
+  "creature": "public/assets/models/wasteland/npc_kromka_gari.glb",
+  "creatureSHA256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    0.4668116569519043,
+    1.8963840007781982,
+    1.0994113683700562
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity."
+}

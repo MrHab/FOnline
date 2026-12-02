@@ -1,0 +1,28 @@
+{
+  "species": "rykhlyak",
+  "status": "pass",
+  "sha256": "5d34156c4a9501e9b6e5750681d7ab2cf3927221574b3ac3394c13bcca5b88c0",
+  "sourceSHA256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+  "creatureSHA256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+  "factor": 4,
+  "dimensionsGltfXYZ": [
+    9.175586700439453,
+    1.8809494972229004,
+    9.51166582107544
+  ],
+  "verticesChecked": 50481,
+  "triangles": 66922,
+  "maximumUniformScaleErrorMetres": 0,
+  "topologyUnchanged": true,
+  "uvUnchanged": true,
+  "normalsUnchanged": true,
+  "pbrImagesUnchanged": true,
+  "nodeScale": [
+    1,
+    1,
+    1
+  ],
+  "sourcePreserved": true,
+  "creatureUnchanged": true,
+  "clearance": "Adult comparison only; no collision or emergence acceptance."
+}

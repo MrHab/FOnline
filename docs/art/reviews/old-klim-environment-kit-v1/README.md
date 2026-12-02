@@ -1,8 +1,9 @@
 # Old Klim environment kit v1
 
 > **Retired.** The kit does not ship: the settlement is the Kromka Unity scene
-> «Ключи» (`unity-client/Assets/Scenes/Kromka/Locations/settlement.unity`), and
-> `npm run check:old-klim-unity-scene` keeps the retired GLBs from coming back.
+> В«РљР»СЋС‡РёВ» (`unity-client/Assets/Scenes/Kromka/Locations/settlement.unity`), and
+> the unused prototype scene and generator have also been removed.
+> `npm run check:location-scenes` verifies the active scene catalog.
 
 This review set turned the `old-klim-caravan-yard-v1` concept into an original
 GLB kit for the archived Old Klim vertical slice.

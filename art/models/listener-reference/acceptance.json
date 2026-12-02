@@ -1,0 +1,76 @@
+{
+  "schema": "kromka.listener-reference-acceptance.v1",
+  "modelSHA256": "413d5f48dacc6e5ea7cf6302acef2577ab790d2830851e80dd841bce5b3c80fe",
+  "status": "runtime integration verified; owner accepted appearance",
+  "topology": {
+    "vertices": 7228,
+    "triangles": 13983,
+    "connectedComponents": 20,
+    "materialSlots": 1
+  },
+  "joints": 24,
+  "maxInfluences": 4,
+  "checks": {
+    "glb": "PASS: six moving clips, normalized skin, finite skinned vertices, two animated hearing joints and one UV",
+    "collider": "selected model entry regenerated from actual final GLB",
+    "unityProbe": {
+      "status": "PASS",
+      "models": [
+        {
+          "species": "listener",
+          "renderers": 1,
+          "bones": 24,
+          "animations": [
+            "idle",
+            "walk",
+            "run",
+            "attack",
+            "hurt",
+            "death"
+          ]
+        }
+      ],
+      "at": "2026-10-16T11:54:43.4734673Z"
+    },
+    "compile": "PASS",
+    "unityParity": "PASS",
+    "liveClient": {
+      "status": "PASS",
+      "captures": 6,
+      "samples": 11
+    },
+    "health": "HTTP 200",
+    "socketIO": "joined disposable test arena",
+    "death": "side fall visually verified in final Unity probe; standing-axis dot up 0.110569"
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 896,
+      "height": 414
+    }
+  ],
+  "restoration": {
+    "environment": true,
+    "preferences": true,
+    "quality": true,
+    "sceneDirty": false
+  },
+  "artisticTarget": {
+    "requestedSimilarity": 9.5,
+    "scale": 10,
+    "status": "owner accepted after actual comparison",
+    "comparison": "reference-comparison.png"
+  },
+  "limitations": [
+    "Ear folds, small teeth and surface planes still differ from the concept; no claim of exact reproduction",
+    "Only the base six clips; no separate concussion leap clip",
+    "Mobile landscape rendered in Unity on PC; no physical mobile-device test",
+    "No 100-player benchmark",
+    "Other seven species unchanged; they were not rechecked"
+  ],
+  "ownerAcceptance": "уже отлично, меня устраивает"
+}

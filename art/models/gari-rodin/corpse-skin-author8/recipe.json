@@ -1,0 +1,81 @@
+{
+  "schema": "gari.authoredGeodesic8Recipe.v1",
+  "sourceGLB": "public/assets/models/wasteland/npc_kromka_gari.glb",
+  "sourceGLBSHA256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+  "sourceBlend": "art/models/gari-rodin/gari-rodin.blend",
+  "sourceBlendSHA256": "a1f97dfe93f4d763c61bfea37aca3c7956ac11ffbf2f2d3dc4b2cc9605c5a64a",
+  "expectedOutputSHA256": "1da8a37c19eb1f0d7be227bb61fb6ee3da478f983937321455954db343bc84cb",
+  "steps": 600,
+  "target": 1.5,
+  "checkpointFeasibility": 1.65,
+  "priorWeight": 0.0002,
+  "pawPriorWeight": 0.02,
+  "treeWeight": 0.0001,
+  "trainCounts": {
+    "normal": 4,
+    "motion": 12,
+    "authorLimit": 32
+  },
+  "stressHoldout": 4,
+  "seed": 1942,
+  "frozenDatasetSHA256": "d573380232da57b367025cb80de437e516b6fa1d925b774acd94b5b7e0915ceb",
+  "priorUncompressedSHA256": "8b59d519d41e38f8e73123cc5e135b06c7488ef81eac5ba0aaa3ba15c9f253d7",
+  "native": {
+    "status": "PASS",
+    "at": "2026-10-18T17:14:35.4666567Z",
+    "reportSHA256": "953382ac88b275b0db2e4450cdef7f922e03502bc396c3a2499006a34cb87b61",
+    "contactsSHA256": "cb9dbd76e52f15fc39b006af20caff6077115e37d003783cd418af0c2dceb28f",
+    "profileSHA256": "6454213986edf460d89dabd79b93d780aadf9a177176e29071d994255d8eb44c"
+  },
+  "recipe": "Authored seed-group surface Dijkstra; fixed nearest8 palette; projected dense prior; same globally coupled edge objective; no confidence/taper labels.",
+  "fixtureContract": "Lossless float64 initial unique-vertex positions, matrices and joints; flat duplicate mapping from prior; normal+motion+author train physically separated from stress.",
+  "lateBranch": "Legacy death at1.1s itself deformed authored rest by4.4x. Runtime now repairs once toward canonical skin with GPU blend shape during handoff. Current native includes strict late authored-rest<2; a final still cannot establish transition smoothness.",
+  "limits": [
+    "Sampled finite poses do not prove all possible joint combinations.",
+    "Stretch penalty does not preserve local volume; native silhouette review remains required.",
+    "Native report is a frozen acceptance reference, not rerun by this Python tool.",
+    "Current frozen dense prior is an explicit authored input, not retrained by this recipe."
+  ],
+  "commands": [
+    "python -m pip install -r tools/blender/requirements-gari-corpse-skin.txt",
+    "python tools/blender/build_gari_corpse_skin_author8.py --verify-inputs",
+    "python tools/blender/build_gari_corpse_skin_author8.py --build",
+    "python tools/blender/build_gari_corpse_skin_author8.py --verify-catalog unity-client/Library/GariCorpseSkin.author8-reproduced.bytes"
+  ],
+  "inputsSHA256": {
+    "anchors.json": "70b6845148119cd8df4f7040637faa4796f4b7bb1d6f4fb2828bd438061fa18a",
+    "author-sampling.json": "38cc9316b80461b697293595676cb3dde1dc7c259dc3ac4276419000f856087f",
+    "dense-prior.npz": "f21349bc04ad5d35092226046a1ddf5dfdb0a765a67d25a0d5375fb75e958e8e",
+    "geometry.npz": "d46875ab2e7d055e61aeaebf66c540a7317211a81d6c7a0c16b8863a31176d60",
+    "native-reference.json": "953382ac88b275b0db2e4450cdef7f922e03502bc396c3a2499006a34cb87b61",
+    "offline-reference.json": "a02ec4b2c41c7793e0a63b5e3417852161855f2063b697c82b3eeac08d5823f4",
+    "prior.bytes.gz": "7b12148fd73cd79392ef5a7370686edcd9c6f97720862886a9453b2bc914b822",
+    "stress-verifier.npz": "54d69f349a426e8bdd9ee18628f8c33e0309d46300d17eff0b4aed5ca3775438",
+    "topology.npz": "75894706ae1ab1d9e770e7fef03708b358a285fb9fc2c47fff02f76fb2f57573",
+    "train.npz": "55bef6b4759609f319b1891aaaaf4a17fa270dc54f63958a1c1e82d59ab6cec7"
+  },
+  "toolsSHA256": {
+    "tools/blender/build_gari_corpse_skin_author8.py": "05f9622da7b7ed4629435d8b21983783c13960edf592ca7b61b9961c600aa6e9",
+    "tools/blender/gari_corpse_skin_fit.py": "04013f5f837e1e506b29d391c1b394dadbdf78ac787ad1a5df6fbb88de37ce6e",
+    "tools/blender/requirements-gari-corpse-skin.txt": "076aa9bde07633b47295c869fc04b3492e23cce68fece534127161d0e0274d89"
+  },
+  "reproductionVerification": {
+    "status": "PASS",
+    "byteIdentical": true,
+    "outputSHA256": "1da8a37c19eb1f0d7be227bb61fb6ee3da478f983937321455954db343bc84cb",
+    "steps": 600,
+    "seconds": 180.39384759997483,
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1",
+    "baselineLBSMaximumErrorMeters": 5.381937969274419e-07,
+    "serializedTrainMaximum": 1.723448172527704,
+    "serializedIndependentStressMaximum": 1.7522794142641631
+  },
+  "verifierContractChecks": [
+    "accepted SHA returns0",
+    "same weights encoded with a different zero-weight padding ID returns1 despite identical stretch",
+    "different SHA accepted only with explicit --allow-candidate",
+    "report into Assets refused before creation"
+  ]
+}

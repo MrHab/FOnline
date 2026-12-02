@@ -1,0 +1,23 @@
+{
+  "id": "lantern-cow",
+  "species": "lantern",
+  "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "panic_kick"
+  ],
+  "attacks": [
+    {
+      "id": "panic_kick",
+      "clip": "panic_kick",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

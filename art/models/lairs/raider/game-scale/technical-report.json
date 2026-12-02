@@ -1,0 +1,48 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "raider",
+  "factor": 8,
+  "sourceGLBSHA256": "9a4d47d723334f979d35572a244a863e7545476e0d8fc9545d3389361a52ac84",
+  "sourceBlendSHA256": "2a9b17bab3a1a3207bbc1d7027b051b8f777b2e26645361d467da290f7c2a581",
+  "file": "raider-lair.glb",
+  "sha256": "eb809db0ee9ff60d9c0b2be7c69ff72a8ce44d7aadb1b7b5d2f3051aed886891",
+  "dimensionsBlenderXYZ": [
+    9.090876579284668,
+    12.810848236083984,
+    2.8793578147888184
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -4.545438289642334,
+      -6.405424118041992,
+      -0.09599995613098145
+    ],
+    "max": [
+      4.545438289642334,
+      6.405424118041992,
+      2.783357858657837
+    ]
+  },
+  "creature": "art/models/burned-bare/npc_burned_bare.glb",
+  "creatureSHA256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    0.9686316251754761,
+    0.394161581993103,
+    1.8988603353500366
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity.",
+  "earthContact": {
+    "method": "Low flat soil and buried footing only; original attributes/PBR unchanged",
+    "earthTriangles": 15586,
+    "nativeTriangles": 45682,
+    "flatHeight": 0.16,
+    "edgeHeight": 0.025
+  }
+}

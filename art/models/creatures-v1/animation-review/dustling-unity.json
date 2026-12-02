@@ -1,0 +1,29 @@
+{
+  "id": "dustling",
+  "species": "dustling",
+  "sha256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "abrasive_cloud",
+    "filter_burrow"
+  ],
+  "attacks": [
+    {
+      "id": "abrasive_cloud",
+      "clip": "abrasive_cloud",
+      "impact01": 0.65
+    },
+    {
+      "id": "filter_burrow",
+      "clip": "filter_burrow",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

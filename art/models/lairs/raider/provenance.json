@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "raider",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "4590c85b-381b-4717-9651-a2b2c6c2b767",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/4590c85b-381b-4717-9651-a2b2c6c2b767",
+  "reference": "art/concepts/lairs/raider-v1.png",
+  "prompt": "Reconstruct the SAME SINGLE raider encampment shown in the three reference views. All views depict ONE layout, not three camps. Stripped dull-red cargo van body converted into a squat shack at the back, corrugated roof and dirty canvas canopy, bed and workbench underneath, salvaged crates, low timber/scrap-metal barricades with a short sandbag section, cold stone firepit and benches around an OPEN spacious courtyard. Preserve broad front entrance and side flanking gap as REAL openings, with courtyard empty and accessible; do not fill spaces or convert canvas into solid blocks. Thin irregular dusty ground patch, natural feathered perimeter, no raised platform. Faithful silhouette, exact coherent prop positions, plausible structural thickness, high material detail. PBR game environment, albedo/normal/roughness without baked directional lights. No people, intact drivable vehicles, road, scenery, text or duplicate assets. Approximately 12x10m concept footprint; preserve proportions.",
+  "quality": 100000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "26c620f73ccd991db79523bcb461d5cb19fcce5448684a46a3a56354415da491",
+  "deliveredSHA256": "9a4d47d723334f979d35572a244a863e7545476e0d8fc9545d3389361a52ac84",
+  "authoring": "Blender 4.5.12: retain principal habitat and its props, remove two detached miniature copies of reference-sheet views, weld coincident UV-split vertices, pack original PBR maps. No rescaling.",
+  "nativeScalePreserved": true
+}

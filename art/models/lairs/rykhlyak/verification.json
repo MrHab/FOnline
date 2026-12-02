@@ -1,0 +1,18 @@
+{
+  "species": "rykhlyak",
+  "status": "pass",
+  "deliveredSHA256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+  "sourceSHA256": "be14a08088517aa16adaa86db1ac96d3bc15545c281ae52fccfe0f9b2dd8303a",
+  "triangles": 66922,
+  "dimensionsGltfXYZ": [
+    2.2939,
+    0.4702,
+    2.3779
+  ],
+  "components": 1,
+  "largestComponentFraction": 1,
+  "sharedMaterialEdges": 2508,
+  "embeddedImages": 5,
+  "nativeScalePreserved": true,
+  "clearance": "not accepted for full-size creatures; authored scale decision and Unity integration remain separate"
+}

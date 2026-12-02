@@ -52,3 +52,89 @@ public/assets/models/**/attachment-report.json -text
 *.webp binary
 *.woff binary
 *.woff2 binary
+
+# Preserve full authored sector catalogs and overview meshes in Git LFS.
+data/kromka/sector-surfaces.json filter=lfs diff=lfs merge=lfs -text
+unity-client/Assets/Resources/RealmOfAshes/SectorSurfaces.json filter=lfs diff=lfs merge=lfs -text
+unity-client/Assets/Art/Kromka/WorldSectorSurfaces.asset filter=lfs diff=lfs merge=lfs -text
+unity-client/Assets/Art/Kromka/WorldSectorSurfaces/z_08_13.asset filter=lfs diff=lfs merge=lfs -text
+unity-client/Assets/Art/Kromka/WorldSectorSurfaces/z_10_07.asset filter=lfs diff=lfs merge=lfs -text
+unity-client/Assets/Art/Kromka/WorldSectorSurfaces/z_15_10.asset filter=lfs diff=lfs merge=lfs -text
+
+# The published terrain and collision receipts hash these source bytes.
+# Preserve the verified inputs in both Windows and Linux checkouts.
+data/kromka/hydraulic-ecological-actions.json -text
+data/kromka/stvor-dam-railings.json -text
+src/server/natural-bank-profile.js -text
+src/server/sector-ground-lattice.js -text
+src/server/sector-hydraulic-boundary.js -text
+src/server/sector-surface.js -text
+src/server/stvor-dam-railings.js -text
+tools/lib/city-road-layouts.js -text
+tools/lib/sector-access.js -text
+tools/lib/sector-crossing-dry-support.js -text
+tools/lib/sector-crossing-profile.js -text
+tools/lib/sector-crossing-ribbon.js -text
+tools/lib/sector-dry-approach-pavement.js -text
+tools/lib/sector-ecological-context.js -text
+tools/lib/sector-ecological-policy.js -text
+tools/lib/sector-engineering.js -text
+tools/lib/sector-finalization.js -text
+tools/lib/sector-hydraulic-curation.js -text
+tools/lib/sector-municipal-source-controls.js -text
+tools/lib/sector-native-projection-bindings.js -text
+tools/lib/sector-rail-portal-civil.js -text
+tools/lib/sector-soil-grading-producer.js -text
+tools/lib/sector-urban-supports.js -text
+tools/lib/sector-wet-contour.js -text
+tools/lib/sector-world-dry-approaches.js -text
+tools/lib/sector-world-landforms.js -text
+tools/lib/world-road-network.js -text
+unity-client/Assets/Editor/RoaCanonicalSourceTransforms.cs -text
+unity-client/Assets/Editor/RoaCityAppearanceBaker.cs -text
+unity-client/Assets/Editor/RoaDryRoadNativePhysicalCapture.cs -text
+unity-client/Assets/Editor/RoaNativeBearingSemantics.cs -text
+unity-client/Assets/Editor/RoaSolvedAbutmentRetainingProducer.cs -text
+unity-client/Assets/Editor/RoaSolvedDryRoadRetainingNativeStage.cs -text
+unity-client/Assets/Editor/RoaSolvedDryRoadRetainingProducer.cs -text
+unity-client/Assets/Art/Kromka/WorldMapHeightIndices/catalog-receipt.json -text
+unity-client/Assets/Art/Kromka/WorldMapHeightIndices/static-overlay-receipt.json -text
+unity-client/Assets/Scripts/World/RoaFiniteRoadFormation.cs -text
+unity-client/Assets/Scripts/World/RoaMeshSurfaceHeight.cs -text
+unity-client/Assets/Scripts/World/RoaSolvedAbutmentRetaining.cs -text
+unity-client/Assets/Scripts/World/RoaSolvedDryRoadRetaining.cs -text
+unity-client/Assets/Scripts/World/RoaSurveyedSoilGrading.cs -text
+
+# The verified Klyuchi ground bake binds these text inputs byte for byte.
+data/locations/settlement.json -text
+unity-client/Assets/Editor/RoaPreparedSettlementGroundBaker.Freshness.cs.meta -text
+unity-client/Assets/Editor/RoaPreparedSettlementGroundBaker.cs.meta -text
+unity-client/Assets/Resources/RealmOfAshes/GlobalMapRelief.asset.meta -text
+unity-client/Assets/Resources/RealmOfAshes/KromkaGround.shader -text
+unity-client/Assets/Scripts/World/RoaCoords.cs.meta -text
+unity-client/Assets/Scripts/World/RoaDamSafetySource.cs -text
+unity-client/Assets/Scripts/World/RoaEcologicalHabitat.cs -text
+unity-client/Assets/Scripts/World/RoaEcologicalHabitat.cs.meta -text
+unity-client/Assets/Scripts/World/RoaEnvironmentPalette.cs -text
+unity-client/Assets/Scripts/World/RoaEnvironmentPalette.cs.meta -text
+unity-client/Assets/Scripts/World/RoaGlobalMapRelief.cs.meta -text
+unity-client/Assets/Scripts/World/RoaGroundDressing.cs -text
+unity-client/Assets/Scripts/World/RoaGroundDressing.cs.meta -text
+unity-client/Assets/Scripts/World/RoaLairModels.cs -text
+unity-client/Assets/Scripts/World/RoaLairTerrainBlend.cs -text
+unity-client/Assets/Scripts/World/RoaLocalTerrain.cs.meta -text
+unity-client/Assets/Scripts/World/RoaLocationData.cs.meta -text
+unity-client/Assets/Scripts/World/RoaLocationLoader.cs -text
+unity-client/Assets/Scripts/World/RoaLocationLoader.cs.meta -text
+unity-client/Assets/Scripts/World/RoaOilExtraction.cs -text
+unity-client/Assets/Scripts/World/RoaPreparedGroundSurface.cs.meta -text
+unity-client/Assets/Scripts/World/RoaSectorSurface.cs.meta -text
+unity-client/Assets/Scripts/World/RoaSolvedAbutmentRetaining.cs.meta -text
+unity-client/Assets/Scripts/World/RoaSurfaceOverlaySampler.cs -text
+unity-client/Assets/Scripts/World/RoaUnityGlobalMapScene.cs -text
+unity-client/Assets/Scripts/World/RoaUnityGlobalMapScene.cs.meta -text
+unity-client/Assets/Scripts/World/RoaUnityLocationScene.cs -text
+unity-client/Assets/Scripts/World/RoaUnityLocationScene.cs.meta -text
+unity-client/Assets/Scripts/World/RoaWorldMapHeightCatalog.cs.meta -text
+unity-client/Assets/Scripts/World/RoaZoneAssembler.cs -text
+unity-client/Assets/Scripts/World/RoaZoneGroundCover.cs -text

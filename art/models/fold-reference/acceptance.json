@@ -1,0 +1,17 @@
+{
+  "status": "standalone candidate; owner artistic acceptance pending",
+  "candidateSHA256": "a529ace3064123b968bc156ba051c382c91674f19284836994825a64a7c4d016",
+  "geometryAndAnimation": {
+    "status": "passed",
+    "scope": "actual exported GLB parsed and played through Three.js: skin weights, finite vertices and channels, all six clips, motion of four feet, sideways death",
+    "command": "node tools/check-kromka-creature-models.js --species=fold --report=art/models/fold-reference/technical-report.json"
+  },
+  "visuals": {
+    "status": "reviewed actual Blender renders: resting front/side/three-quarter and deformed walk/attack/death; death limbs folded to remove palm support; no artistic acceptance by owner yet",
+    "renderer": "Blender Cycles"
+  },
+  "unity": {
+    "reason": "standalone candidate not published to game",
+    "status": "not run"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "dustling",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "03772d63-994b-44f8-b7f6-c3ac291149d1",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/03772d63-994b-44f8-b7f6-c3ac291149d1",
+  "reference": "art/concepts/lairs/dustling.png",
+  "prompt": "Low broad asymmetric insect colony in an exposed earthen bank, fibrous ochre earth, irregular coarse honeycomb chambers and several large rounded dark horizontal galleries open at ground level. Not a bee hive tower. Gnawed cable insulation fragment to side. Reconstruct the SAME SINGLE complete habitat in these three reference views. Real detailed sculpted geometry and PBR soil and bark surfaces. Continuous gently feathered dirt footprint, not a display plinth. No animals, humans, text, studio background, rings, floating stones, separate picture planes or multiple copies.",
+  "quality": 60000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "d964851b722f6de9b3826949b0c3d632ee7dafd011fb54c352452e5997b4b546",
+  "deliveredSHA256": "11bfba5150881250ac05274378e8f203bd25d3e27d822854087ea1e9fbf48e9c",
+  "authoring": "Offline native-scale sculpt and spatial PBR bakes; exact union with authored continuous earth; source kept immutable",
+  "textures": "Project Poly Haven CC0 ground textures; source-assets/ground-textures/sources.json"
+}

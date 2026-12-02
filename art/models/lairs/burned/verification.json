@@ -1,0 +1,15 @@
+{
+  "species": "burned",
+  "status": "pass",
+  "triangles": 100000,
+  "embeddedImages": 3,
+  "dimensionsGltfXYZ": [
+    1.7002,
+    0.73979,
+    1.89145
+  ],
+  "nativeScalePreserved": true,
+  "sourceSHA256": "24ddaae120eee2ac4f69e297611fa25a9369d0b315b2ad6e42e61f915b2f8e5f",
+  "deliveredSHA256": "9ea81106342f68ad311516748310812e5860c7debf2e90d80a44211ec2b689be",
+  "scope": "Geometry, UV, normals, textures, native size; not gameplay collision or Unity acceptance."
+}

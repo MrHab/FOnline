@@ -1,0 +1,15 @@
+{
+  "species": "raider",
+  "status": "pass",
+  "triangles": 61268,
+  "embeddedImages": 3,
+  "dimensionsGltfXYZ": [
+    1.13636,
+    0.35992,
+    1.60136
+  ],
+  "nativeScalePreserved": true,
+  "sourceSHA256": "26c620f73ccd991db79523bcb461d5cb19fcce5448684a46a3a56354415da491",
+  "deliveredSHA256": "9a4d47d723334f979d35572a244a863e7545476e0d8fc9545d3389361a52ac84",
+  "scope": "Geometry, UV, normals, textures, native size; not gameplay collision or Unity acceptance."
+}

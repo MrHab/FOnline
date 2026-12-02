@@ -1,0 +1,23 @@
+{
+  "id": "lantern",
+  "species": "lantern",
+  "sha256": "7d1d6f0031bc0a0e5e4b32f90203b9f44e8c06a5047dd57ed78f8c242df48790",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "panic_kick"
+  ],
+  "attacks": [
+    {
+      "id": "panic_kick",
+      "clip": "panic_kick",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 2
+}

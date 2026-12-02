@@ -1,0 +1,15 @@
+{
+  "id": "husher",
+  "provider": "Hyper3D Rodin",
+  "generationId": "16e845c2-e064-452d-8a68-d20ec4f1b0af",
+  "reference_upload_ids": [
+    "acbd8f92-2769-4943-83bc-f5c47aca1b48"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. An asymmetrical flat charcoal slate pebble with three overlapping razor-thin smoky dark glass fins, one clean curved slit through the body. Light-absorbing matte face contrasted with narrow polished cold gray edges. No bright glow. Flat quiet mysterious silhouette. Match the reference silhouette and materials. One object only, no pedestal, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/husher.png"
+}

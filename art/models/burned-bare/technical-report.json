@@ -1,0 +1,147 @@
+{
+  "species": "burned",
+  "file": "npc_burned_bare.glb",
+  "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+  "bytes": 11486512,
+  "sourceSHA256": "ccaa65c3d12df71817ff80124ec52655870cc34a4d958df8d6018dd555ceaa09",
+  "nativeTopology": {
+    "vertices": 29994,
+    "triangles": 60000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "topology": {
+    "vertices": 17994,
+    "triangles": 36000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeDimensionsBlenderXYZ": [
+    0.9687176942825317,
+    0.3941616117954254,
+    1.8989341259002686
+  ],
+  "dimensionsBlenderXYZ": [
+    0.9686313271522522,
+    0.3941616117954254,
+    1.898860216140747
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -0.48429757356643677,
+      -0.1970808058977127,
+      0.0
+    ],
+    "max": [
+      0.48433375358581543,
+      0.1970808058977127,
+      1.898860216140747
+    ]
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "materials": [
+    {
+      "albedo": "Burned_bare_textured_skin",
+      "width": 2048,
+      "height": 2048,
+      "emberTexelFraction": 0.011613130569458008,
+      "sourceAlbedoUnchanged": true,
+      "emissionStrength": 1.5
+    }
+  ],
+  "skinDetail": [
+    {
+      "sourceAlbedo": "texture_diffuse",
+      "sourceAlbedoUnchanged": true,
+      "detail": "baked survival-masked skin mottling and tangent-space pores; orange fissures excluded"
+    }
+  ],
+  "rig": true,
+  "animations": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "ragged_lunge",
+    "run",
+    "walk"
+  ],
+  "status": "animated native art candidate; no runtime skin replacement; Unity gameplay publication pending",
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 59,
+      "minimumBeforeMetres": -0.003792,
+      "maximumBeforeMetres": 0.003792,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.004792
+    },
+    "walk": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.007934,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.006934
+    },
+    "run": {
+      "sampledFrames": 23,
+      "minimumBeforeMetres": 0.0,
+      "maximumBeforeMetres": 0.01789,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.01689
+    },
+    "attack": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": -0.00377,
+      "maximumBeforeMetres": 0.00377,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.00477
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.026413,
+      "maximumBeforeMetres": 0.0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.027413
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.423578,
+      "maximumBeforeMetres": 0.001246,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.424578
+    },
+    "ragged_lunge": {
+      "sampledFrames": 25,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.0
+    }
+  },
+  "joints": 21,
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.2502138380904546e-07,
+    "maximumInfluences": 4
+  },
+  "combatAnimations": {
+    "ragged_lunge": {
+      "clip": "ragged_lunge",
+      "impact01": 0.65,
+      "seconds": 1.0,
+      "motion": "stooped forward lunge and asymmetric reaching arm"
+    }
+  },
+  "animationSource": "tools/blender/animate_creature_candidates.py",
+  "animationBlend": "burned-bare-animated.blend"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "warmer",
+  "provider": "Hyper3D Rodin",
+  "generationId": "8cae3920-3a0a-4496-aad8-b9c179be7211",
+  "reference_upload_ids": [
+    "fb35813c-3c08-4be3-b7a9-7764dd59ec99"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A rough black basalt seed with an irregular deep split revealing a glowing amber-orange honeycomb core, crust layered and curled back in three petal-like shards. Heat-darkened brittle surface, restrained ember fissures, no flames surrounding the object. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/warmer.png"
+}

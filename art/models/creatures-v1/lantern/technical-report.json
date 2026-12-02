@@ -1,0 +1,94 @@
+{
+  "species": "lantern",
+  "label": "Фонарник",
+  "file": "npc_kromka_lantern.glb",
+  "sha256": "7d1d6f0031bc0a0e5e4b32f90203b9f44e8c06a5047dd57ed78f8c242df48790",
+  "bytes": 449492,
+  "topology": {
+    "vertices": 1321,
+    "triangles": 2482,
+    "connectedComponents": 40,
+    "materialSlots": 7
+  },
+  "joints": 20,
+  "maxInfluences": 2,
+  "animations": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "panic_kick",
+    "run",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032873,
+      "maximumBeforeMetres": 0.032873,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031873
+    },
+    "walk": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032873,
+      "maximumBeforeMetres": 0.032873,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031873
+    },
+    "run": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032873,
+      "maximumBeforeMetres": 0.032873,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031873
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032873,
+      "maximumBeforeMetres": 0.032873,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031873
+    },
+    "hurt": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032873,
+      "maximumBeforeMetres": 0.032873,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031873
+    },
+    "death": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032873,
+      "maximumBeforeMetres": 0.032873,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031873
+    },
+    "panic_kick": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": -0.033425,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.034425
+    }
+  },
+  "source": "Original project geometry, rig and animations; no external mesh donor",
+  "status": "candidate; requires visual and Unity acceptance",
+  "combatAnimations": {
+    "panic_kick": {
+      "clip": "panic_kick",
+      "impact01": 0.65,
+      "seconds": 1.1,
+      "motion": "weight on forelegs and forceful paired rear kick"
+    }
+  },
+  "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+  "combatBlend": "lantern-combat.blend"
+}

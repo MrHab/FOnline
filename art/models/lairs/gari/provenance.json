@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "gari",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "858d7e93-b5d2-48ba-82f3-4cd974b3fb4f",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/858d7e93-b5d2-48ba-82f3-4cd974b3fb4f",
+  "reference": "art/concepts/lairs/gari.png",
+  "prompt": "Dry natural canine den under ancient roots and stump, deep elongated unobstructed hollow, worn dirt apron, asymmetrical dark bark roots integrated into earth. Reconstruct the SAME SINGLE complete habitat in the three reference views; views are not separate objects. Preserve real hollow geometry, inside floor and ceiling, textured PBR natural surfaces and subtle fine detail. No animals, humans, text, lights, background, thick plinth, ring border or floating stones. Open entrance faces forward. Use metric dimensions of a large animal shelter, not a miniature. Game environment mesh.",
+  "quality": 60000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "4a004715be2b7a10dcd4aaf4713e1bf1e441e74ccebfb89a9089db5cd6b56625",
+  "deliveredSHA256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+  "authoring": "Offline native-scale sculpt and spatial PBR bakes; native connected footing seated below grade; source kept immutable",
+  "textures": "Project Poly Haven CC0 ground textures; source-assets/ground-textures/sources.json"
+}

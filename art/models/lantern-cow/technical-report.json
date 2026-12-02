@@ -1,0 +1,164 @@
+{
+  "species": "lantern",
+  "file": "npc_lantern_cow.glb",
+  "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+  "bytes": 8557468,
+  "sourceSHA256": "4d1735f1544afa56ade05a2d30210a56c342415deeb819a5c18ed6e87d82d86f",
+  "nativeTopology": {
+    "vertices": 29976,
+    "triangles": 60000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "topology": {
+    "vertices": 17976,
+    "triangles": 36000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeDimensionsBlenderXYZ": [
+    0.7288780212402344,
+    1.8948428630828857,
+    1.3092944622039795
+  ],
+  "dimensionsBlenderXYZ": [
+    0.7288780212402344,
+    1.8950378894805908,
+    1.3093338012695312
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -0.3644390106201172,
+      -0.9474214315414429,
+      -3.938424924854189e-05
+    ],
+    "max": [
+      0.3644390106201172,
+      0.9476163983345032,
+      1.3092944622039795
+    ]
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "materials": [
+    {
+      "albedo": "texture_diffuse",
+      "width": 2048,
+      "height": 2048,
+      "cyanTexelFraction": 0.046114444732666016,
+      "sourceAlbedoUnchanged": true,
+      "emissionStrength": 1.25,
+      "hideRoughness": 0.86,
+      "podRoughness": 0.32,
+      "podTransmission": 0.1
+    }
+  ],
+  "podAnchors": {
+    "method": "three spatial clusters of actual upper-head cyan surface samples; bulb count also visually reviewed",
+    "surfaceSamples": 1840,
+    "positionsBlenderXYZ": {
+      "LanternPod.Right": [
+        -0.29710355401039124,
+        -0.668187141418457,
+        1.1333084106445312
+      ],
+      "LanternPod.Center": [
+        0.013280428946018219,
+        -0.6632658243179321,
+        1.1700421571731567
+      ],
+      "LanternPod.Left": [
+        0.28414028882980347,
+        -0.5427817702293396,
+        1.136010766029358
+      ]
+    }
+  },
+  "rig": true,
+  "animations": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "panic_kick",
+    "run",
+    "walk"
+  ],
+  "status": "animated native art candidate; no runtime skin replacement; Unity gameplay publication pending",
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 59,
+      "minimumBeforeMetres": -0.002654,
+      "maximumBeforeMetres": 0.002575,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.003654
+    },
+    "walk": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -4e-05,
+      "maximumBeforeMetres": 0.023109,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.022109
+    },
+    "run": {
+      "sampledFrames": 23,
+      "minimumBeforeMetres": -4e-05,
+      "maximumBeforeMetres": 0.023109,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.022109
+    },
+    "attack": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": -0.002639,
+      "maximumBeforeMetres": 0.00256,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.003639
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.014448,
+      "maximumBeforeMetres": -3.9e-05,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.015448
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.283956,
+      "maximumBeforeMetres": 0.000831,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.284956
+    },
+    "panic_kick": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.036526,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.035526
+    }
+  },
+  "joints": 24,
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.2013700229374393e-07,
+    "maximumInfluences": 4
+  },
+  "combatAnimations": {
+    "panic_kick": {
+      "clip": "panic_kick",
+      "impact01": 0.65,
+      "seconds": 1.1,
+      "motion": "weight on forelegs and forceful paired rear kick"
+    }
+  },
+  "animationSource": "tools/blender/animate_creature_candidates.py",
+  "animationBlend": "lantern-cow-animated.blend"
+}

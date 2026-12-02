@@ -28,6 +28,9 @@
 - Preserve unique global-map location IDs and their authored location definitions.
 - Keep authored JSON deterministic; do not introduce generated runtime state into `data/`.
 - Do not edit generated GLB models or collider catalogs by hand when a generator exists in `tools/`.
+- Before building a new visual element, prepare and show its visual reference.
+  Show the intended silhouette, materials and scale in the game view. Use the
+  reference to compare the assembled result at the same angle.
 - Keep imported item, equipment, weapon, character and environment models at their
   authored size. Do not stretch or uniformly resize them to fit a slot, collider
   or replaced model; choose a fitting asset or adjust placement and collision instead.
@@ -36,9 +39,16 @@
 
 ## Verification
 
-- Run the narrowest relevant `npm run check:*` command while iterating.
-- Run `npm run check` before handing off a substantial change or publishing a branch.
-  It is the whole chain; nothing runs before it.
+- Verify only the systems affected by the change. Choose the narrowest relevant
+  `npm run check:*` target or run its focused behavioral scripts directly when
+  that target also covers unrelated systems. Include adjacent contracts when a
+  change crosses a server, data, network or Unity boundary.
+- Do not rerun a passing check unless later edits affect what it covers. For
+  documentation-only changes, review links and formatting; runtime checks are
+  unnecessary.
+- `npm run check` is the entire suite. Run it only for a release validation,
+  an explicit request, or a required CI gate, not automatically before a handoff
+  or pull request. Report the checks actually run and any verification gap.
 - Checks assert behaviour: unit tests of `src/server` modules, scenarios against a
   real server, authored data and built assets. Do not add checks that only search
   source files or docs for strings: they break on every refactor and prove nothing.

@@ -1,0 +1,581 @@
+{
+  "schema": "realm.rodin-artifacts.v1",
+  "version": "rodin-1-4be4ee13",
+  "provider": "Hyper3D Rodin Gen-2.5",
+  "generator": "tools/import-rodin-artifacts.js",
+  "physicalSizePolicy": "User-authorized one-time proportional conversion to 15–25 cm; raw Rodin outputs preserved.",
+  "files": [
+    {
+      "id": "artifactSpring",
+      "typeId": "spring",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactSpring.glb",
+      "sha256": "d239755bd6197a5db10e5760f7bcfcafb5ab47ae8ab1d2815d45f0aa7f54b7cb",
+      "bytes": 13733116,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/spring/reference.png",
+      "referenceSha256": "6079783ba9f6daf7205cd7ec1a3e4ce9ccb28f717a2ee41870a5eca0b0b6c4ca",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "b3a9da15-1dfd-411e-94e4-bbb96a878c0b",
+      "sourceModel": "source-assets/artifacts-rodin/raw/spring.glb",
+      "sourceModelSha256": "29df5a5bd5a3eea960d6269a1b143beba338e7c8c8c8cc66938c7f707f7df04a",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/spring.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.0587573972062213,
+          0,
+          -0.06508142379329587
+        ],
+        "max": [
+          0.0587573972062213,
+          0.24,
+          0.06508142379329587
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.4655208885669708,
+          -0.9464468359947205,
+          -0.5154423713684082
+        ],
+        "max": [
+          0.46583589911460876,
+          0.9556594491004944,
+          0.5161558389663696
+        ]
+      },
+      "physicalSizeMeters": 0.24,
+      "unitConversionScale": 0.12617591450100601
+    },
+    {
+      "id": "artifactVein",
+      "typeId": "vein",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactVein.glb",
+      "sha256": "31d0b2c0181360b20721cef51f209909a1dd4b2a51444b001bd93626ca7ff875",
+      "bytes": 9463484,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/vein/reference.png",
+      "referenceSha256": "b9d99c5c1c8d7a38deeaf76b7f1343f6c82b3a488b7dc4c16411645c5265fca9",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "a390e278-e2c7-40a7-9cc4-04b71666bfec",
+      "sourceModel": "source-assets/artifacts-rodin/raw/vein.glb",
+      "sourceModelSha256": "f9afe226d814fa4c22cfcd8d52d27d62b68b774ca05b254c1bbc8658fa22b5b9",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/vein.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.115,
+          0,
+          -0.11355670672369532
+        ],
+        "max": [
+          0.11500000000000002,
+          0.134130036821825,
+          0.11355670672369532
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.9528906941413879,
+          -0.5523198246955872,
+          -0.9348121881484985
+        ],
+        "max": [
+          0.9425466656684875,
+          0.5530501008033752,
+          0.9368367195129395
+        ]
+      },
+      "physicalSizeMeters": 0.23,
+      "unitConversionScale": 0.12134402585747835
+    },
+    {
+      "id": "artifactNode",
+      "typeId": "node",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactNode.glb",
+      "sha256": "f739005d8ff5615208df278561e44f645be07f159d8fdfccd0120338bdcd3b19",
+      "bytes": 11778244,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/node/reference.png",
+      "referenceSha256": "49566e19b5148d712932aa6ed3e66558244a09bf87ad96a0f2412e27dcb6acb1",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "94f5a597-e377-42df-8b80-feaf0f7442ea",
+      "sourceModel": "source-assets/artifacts-rodin/raw/node.glb",
+      "sourceModelSha256": "c3f549c33f58e0d5cbaf77e8a5598bc2378312638769ba00a2ff9ec7d8d14def",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/node.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.1,
+          0,
+          -0.0903373374741928
+        ],
+        "max": [
+          0.10000000000000002,
+          0.1948707444766939,
+          0.09033733747419281
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.9530152678489685,
+          -0.9234375953674316,
+          -0.8579855561256409
+        ],
+        "max": [
+          0.9477959275245667,
+          0.9286248683929443,
+          0.8591566681861877
+        ]
+      },
+      "physicalSizeMeters": 0.2,
+      "unitConversionScale": 0.10521823550218375
+    },
+    {
+      "id": "artifactDrop",
+      "typeId": "drop",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactDrop.glb",
+      "sha256": "0d6417cff79db1db06e07393b6eabb362ed9983a4fa33b399e0d72ef07817095",
+      "bytes": 9203088,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/drop/reference.png",
+      "referenceSha256": "13fc41c6d214ab29f322dc66cc9a69f24295b525d58a32b85943e2fe5cf42251",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "e04f1f77-1fa1-4a85-94db-42ee4ae4ca89",
+      "sourceModel": "source-assets/artifacts-rodin/raw/drop.glb",
+      "sourceModelSha256": "67697db5a3d1f310119e74c40d1562de90a0d5d014b9be75e52aa0530b44d4bb",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/drop.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.05791729926922088,
+          0,
+          -0.05756758548905664
+        ],
+        "max": [
+          0.05791729926922087,
+          0.19,
+          0.05756758548905664
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.577530562877655,
+          -0.9499188661575317,
+          -0.5739300847053528
+        ],
+        "max": [
+          0.5804159045219421,
+          0.9494258165359497,
+          0.577024519443512
+        ]
+      },
+      "physicalSizeMeters": 0.19,
+      "unitConversionScale": 0.10003450228452422
+    },
+    {
+      "id": "artifactBloodkin",
+      "typeId": "bloodkin",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactBloodkin.glb",
+      "sha256": "2f18c1774dbdbc41d847efae41513468d12cf26b859db27f78548734480579fc",
+      "bytes": 10539128,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/bloodkin/reference.png",
+      "referenceSha256": "c44356d41d12c4156518877f8edaf933acc1691370b3e3654ceb431ccd53031b",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "daa7388b-0424-4a36-8ebb-abc95736c40c",
+      "sourceModel": "source-assets/artifacts-rodin/raw/bloodkin.glb",
+      "sourceModelSha256": "5c4ac839c55747dadaf4d33ab252e7d786347d541bfb694d8cd95d4f0d64b475",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/bloodkin.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.08151268741406123,
+          0,
+          -0.06060390935073824
+        ],
+        "max": [
+          0.08151268741406122,
+          0.18,
+          0.06060390935073824
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.8647434115409851,
+          -0.9534065127372742,
+          -0.6417097449302673
+        ],
+        "max": [
+          0.8614538311958313,
+          0.952526867389679,
+          0.6417015194892883
+        ]
+      },
+      "physicalSizeMeters": 0.18,
+      "unitConversionScale": 0.09444191590159898
+    },
+    {
+      "id": "artifactShell",
+      "typeId": "shell",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactShell.glb",
+      "sha256": "888569d279ad58d7e1cc23a120940ea6ba39eac76ad451748d5cee40d3816b29",
+      "bytes": 8276972,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/shell/reference.png",
+      "referenceSha256": "2fa8e217417bb7ef9498e90a96c42547cfa193c791a1cbc64403b0f9e503028e",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "40fd4a92-95c1-4f35-b04e-9a2457b8b0dd",
+      "sourceModel": "source-assets/artifacts-rodin/raw/shell.glb",
+      "sourceModelSha256": "447bea3e8b7b932162083181735b03f976140317899df5696c984a30e5d977ea",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/shell.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.10971466311830429,
+          0,
+          -0.11
+        ],
+        "max": [
+          0.10971466311830429,
+          0.18355531108122086,
+          0.11
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.9435291290283203,
+          -0.7899532318115234,
+          -0.9489454627037048
+        ],
+        "max": [
+          0.9521546363830566,
+          0.7958093881607056,
+          0.9516684412956238
+        ]
+      },
+      "physicalSizeMeters": 0.22,
+      "unitConversionScale": 0.11575207333644641
+    },
+    {
+      "id": "artifactWarmer",
+      "typeId": "warmer",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactWarmer.glb",
+      "sha256": "0e42d3407834d949112e85e42fbbf09c4e88fce3076b6f5c9aa5d7b370ff04df",
+      "bytes": 8492996,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/warmer/reference.png",
+      "referenceSha256": "b1b603e15999eada53eeea67abfa86d5b51a383c16112a8b4605e589c2f10a2a",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "8cae3920-3a0a-4496-aad8-b9c179be7211",
+      "sourceModel": "source-assets/artifacts-rodin/raw/warmer.glb",
+      "sourceModelSha256": "fef8af6dcc917c974e9baf5cb941e12e5c33d08f1a3813975dd9666edeb1cb46",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/warmer.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.08645434056933544,
+          0,
+          -0.08266747598044975
+        ],
+        "max": [
+          0.08645434056933543,
+          0.2,
+          0.08266747598044975
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.823416531085968,
+          -0.9499310851097107,
+          -0.7841861248016357
+        ],
+        "max": [
+          0.8194964528083801,
+          0.9503933787345886,
+          0.7867641448974609
+        ]
+      },
+      "physicalSizeMeters": 0.2,
+      "unitConversionScale": 0.10524518512770499
+    },
+    {
+      "id": "artifactSieve",
+      "typeId": "sieve",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactSieve.glb",
+      "sha256": "a4f59f9c1e0d56483c72a8070d50db1c0f7b5800711ef8a14ac5ebe7006d0261",
+      "bytes": 16647536,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/sieve/reference.png",
+      "referenceSha256": "cf2e3c3e713e9739810ffd37b0ec305a1ad4a95aedadcfe9144a949094654bfe",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "f03e353c-7de1-4035-9be2-46ec3933f1f3",
+      "sourceModel": "source-assets/artifacts-rodin/raw/sieve.glb",
+      "sourceModelSha256": "4564742356639593c081da735e96dfa20d9b87aadd805b1259780b3667699835",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/sieve.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.11,
+          0,
+          -0.018456910643020564
+        ],
+        "max": [
+          0.11,
+          0.21001392819790307,
+          0.018456910643020567
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.9515214562416077,
+          -0.9075043201446533,
+          -0.15996257960796356
+        ],
+        "max": [
+          0.9458033442497253,
+          0.9036985635757446,
+          0.15838973224163055
+        ]
+      },
+      "physicalSizeMeters": 0.22,
+      "unitConversionScale": 0.11595273510525378
+    },
+    {
+      "id": "artifactThunderer",
+      "typeId": "thunderer",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactThunderer.glb",
+      "sha256": "76e63498492b13a0c39f054b96b86b68b0841fa8a54f675c5b92fc8955481fe9",
+      "bytes": 8774996,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/thunderer/reference.png",
+      "referenceSha256": "15e18b0e77c1fd8e0779fce541a08f43c237ed97a13c6dd5dee1e274aab447ec",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "57b2be6f-6611-4dfd-81b7-80783f32a25c",
+      "sourceModel": "source-assets/artifacts-rodin/raw/thunderer.glb",
+      "sourceModelSha256": "738eff9beb8fa353d0e5fc186e708935c89b512a18e6007240301c2d19976fea",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/thunderer.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.08186800673222307,
+          0,
+          -0.09592951029838506
+        ],
+        "max": [
+          0.08186800673222307,
+          0.25,
+          0.09592951029838508
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.6236125826835632,
+          -0.9518389105796814,
+          -0.7291164994239807
+        ],
+        "max": [
+          0.6223518252372742,
+          0.9505593180656433,
+          0.7308525443077087
+        ]
+      },
+      "physicalSizeMeters": 0.25,
+      "unitConversionScale": 0.13141307442134345
+    },
+    {
+      "id": "artifactHusher",
+      "typeId": "husher",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactHusher.glb",
+      "sha256": "f22639673ade3cb30e6f38c3736e3e3c26358a8294dfd35c96e932165e7c43f2",
+      "bytes": 12924780,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/husher/reference.png",
+      "referenceSha256": "37216271ce42cfce9a39cbf369695608d24dfd1a9a40f51a88d0d8d77fa7c021",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "16e845c2-e064-452d-8a68-d20ec4f1b0af",
+      "sourceModel": "source-assets/artifacts-rodin/raw/husher.glb",
+      "sourceModelSha256": "501d7bb3bef5009e8215670426f28ae88fad86eb3f20b8e2ac303e800773bd3e",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/husher.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.06108828132116662,
+          0,
+          -0.10500000000000001
+        ],
+        "max": [
+          0.06108828132116662,
+          0.14871745441409745,
+          0.105
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.5524946451187134,
+          -0.6718510389328003,
+          -0.951041579246521
+        ],
+        "max": [
+          0.5514832735061646,
+          0.6719483137130737,
+          0.9465020895004272
+        ]
+      },
+      "physicalSizeMeters": 0.21,
+      "unitConversionScale": 0.11066938983210567
+    },
+    {
+      "id": "artifactAnchor",
+      "typeId": "anchor",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactAnchor.glb",
+      "sha256": "4c5d4a47ef3e9b6b87d52313317b3e80dbe0b3ca3d5773034c6d243e4a3f4858",
+      "bytes": 7829140,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/anchor/reference.png",
+      "referenceSha256": "9d7a8cfedffad812966d2b4b80e727ab50e1f65da61f53b5742421fe4845366c",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "4120f4ae-a09f-46a6-aec9-d22c95d1332a",
+      "sourceModel": "source-assets/artifacts-rodin/raw/anchor.glb",
+      "sourceModelSha256": "f9517ea41e0b4c4c2525c7304e990742a721487131c0bc17c43c181f594eb0c8",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/anchor.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.1087543456581361,
+          0,
+          -0.10214237933698271
+        ],
+        "max": [
+          0.10875434565813609,
+          0.23,
+          0.10214237933698271
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.8963919878005981,
+          -0.9440931081771851,
+          -0.8390411138534546
+        ],
+        "max": [
+          0.8952592611312866,
+          0.9504508972167969,
+          0.8436826467514038
+        ]
+      },
+      "physicalSizeMeters": 0.23,
+      "unitConversionScale": 0.12140124449216481
+    },
+    {
+      "id": "artifactDew",
+      "typeId": "dew",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactDew.glb",
+      "sha256": "378f4d7899d7d692f51fa433f9f93e3e2236787abc21bd8d305995671fde4d43",
+      "bytes": 9797128,
+      "triangles": 12000,
+      "reference": "docs/art/artifacts/dew/reference.png",
+      "referenceSha256": "e100b189d33583b53a18a4d44bd42c13bdec63219687832e2ef3f7a17b3a6ad3",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "e75d383f-9e80-46c3-ab93-e808f15c1cbd",
+      "sourceModel": "source-assets/artifacts-rodin/raw/dew.glb",
+      "sourceModelSha256": "8dccc61121c6722129293ea404f210272b7fb5a0b17e68f617c59c8b65864124",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/dew.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.095,
+          0,
+          -0.09282525330741614
+        ],
+        "max": [
+          0.095,
+          0.18764006505622194,
+          0.09282525330741614
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.9536595344543457,
+          -0.9435897469520569,
+          -0.9339085817337036
+        ],
+        "max": [
+          0.9543862342834473,
+          0.9407567381858826,
+          0.9304580688476562
+        ]
+      },
+      "physicalSizeMeters": 0.19,
+      "unitConversionScale": 0.09957832412253322
+    },
+    {
+      "id": "artifactMemory",
+      "typeId": "memory",
+      "file": "/assets/models/items/artifacts-rodin/item_artifactMemory.glb",
+      "sha256": "68c3979bc366b1b35a87476630830565b6e37c55524dea0d0843b7fce30f6c2c",
+      "bytes": 19296404,
+      "triangles": 18000,
+      "reference": "docs/art/artifacts/memory/reference.png",
+      "referenceSha256": "67722a0c8fc48dae7ee83f16ab66fb53977e435f615d673e1a004bcbccec40fd",
+      "geometryOrigin": "hyper3d-rodin-gen-2.5",
+      "legacyGeometryImported": false,
+      "generationId": "1a9f2b9b-b7a9-495e-892b-0c00c4d3131d",
+      "sourceModel": "source-assets/artifacts-rodin/raw/memory.glb",
+      "sourceModelSha256": "dc793a2e30d99ebcea7446426a127b6f51e4bc746f8aae305db69e184b16220c",
+      "sourceBlend": "source-assets/artifacts-rodin/blend/memory.blend",
+      "generator": "tools/import-rodin-artifacts.js",
+      "materials": 1,
+      "nativeBounds": {
+        "min": [
+          -0.06649385948887096,
+          0,
+          -0.044638995525790245
+        ],
+        "max": [
+          0.06649385948887096,
+          0.2,
+          0.04463899552579025
+        ]
+      },
+      "rawBounds": {
+        "min": [
+          -0.6352532505989075,
+          -0.9525964260101318,
+          -0.4257446229457855
+        ],
+        "max": [
+          0.6334530711174011,
+          0.9554088115692139,
+          0.4259697496891022
+        ]
+      },
+      "physicalSizeMeters": 0.2,
+      "unitConversionScale": 0.10482151519339468
+    }
+  ]
+}

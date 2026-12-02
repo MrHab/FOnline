@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "listener",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "fc37bdcb-9c37-49e5-b07b-3ce1a6e7fe64",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/fc37bdcb-9c37-49e5-b07b-3ce1a6e7fe64",
+  "reference": "art/concepts/lairs/listener.png",
+  "prompt": "Broad natural layered limestone rock overhang with continuous irregular supporting rock on both sides, deep shadowed open recess and flat earthy apron. Not a manmade dolmen. Reconstruct the SAME SINGLE complete habitat in the three reference views; views are not separate objects. Preserve real hollow geometry, inside floor and ceiling, textured PBR natural surfaces and subtle fine detail. No animals, humans, text, lights, background, thick plinth, ring border or floating stones. Open entrance faces forward. Use metric dimensions of a large animal shelter, not a miniature. Game environment mesh.",
+  "quality": 60000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "f2869eb8469ba6f041f7a9cd53243cf1ac824807a7d4a4017d76854315f9329f",
+  "deliveredSHA256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+  "authoring": "Offline native-scale sculpt and spatial PBR bakes; exact union with authored continuous earth; source kept immutable",
+  "textures": "Project Poly Haven CC0 ground textures; source-assets/ground-textures/sources.json"
+}

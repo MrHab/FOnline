@@ -1,0 +1,987 @@
+{
+  "schema": "kromka.creature-models.v1",
+  "generator": "tools/blender/build_kromka_creatures.py",
+  "units": "metres",
+  "forward": "+Z in glTF/Unity",
+  "models": [
+    {
+      "species": "listener",
+      "label": "Слухач",
+      "file": "npc_kromka_listener.glb",
+      "sha256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "bytes": 3438964,
+      "topology": {
+        "vertices": 7228,
+        "triangles": 13983,
+        "connectedComponents": 20,
+        "materialSlots": 1
+      },
+      "joints": 24,
+      "maxInfluences": 4,
+      "animations": [
+        "attack",
+        "death",
+        "echo_pounce",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 81,
+          "minimumBeforeMetres": -0.000135,
+          "maximumBeforeMetres": -0.000134,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001135
+        },
+        "walk": {
+          "sampledFrames": 27,
+          "minimumBeforeMetres": -0.000135,
+          "maximumBeforeMetres": 0.019781,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.018781
+        },
+        "run": {
+          "sampledFrames": 15,
+          "minimumBeforeMetres": 0.000225,
+          "maximumBeforeMetres": 0.09229,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.09129
+        },
+        "attack": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": -0.000135,
+          "maximumBeforeMetres": 0.003754,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.002754
+        },
+        "hurt": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": -0.000135,
+          "maximumBeforeMetres": -0.000134,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001135
+        },
+        "death": {
+          "sampledFrames": 27,
+          "minimumBeforeMetres": -0.668093,
+          "maximumBeforeMetres": 0.001388,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.669093
+        },
+        "echo_pounce": {
+          "sampledFrames": 27,
+          "minimumBeforeMetres": 0.001,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0
+        }
+      },
+      "source": "Rodin Sketch from three project concept views; project anatomical rig and skin; Quaternius Wolf CC0 gait trajectories",
+      "rawSourceSHA256": "a3b795c69e0fa6d55e2e74846946ab7f3d558e6c008091bf58eebe43566ed8d2",
+      "nativeTopology": {
+        "vertices": 11668,
+        "triangles": 23332,
+        "connectedComponents": 2,
+        "materialSlots": 1
+      },
+      "nativeScale": [
+        1,
+        1,
+        1
+      ],
+      "referenceDetail": {
+        "nativeSurfaceRetopologyRatio": 0.55,
+        "curvedLamellae": 18,
+        "lamellaEdges": "embedded in native inner pinnae",
+        "surfaceShading": "faceted"
+      },
+      "weightValidation": {
+        "maximumRestPoseDisplacementMetres": 1.999200562387517e-7,
+        "maximumInfluences": 4
+      },
+      "motion": {
+        "trajectorySource": "Quaternius Wolf CC0 foot cycles",
+        "retargeting": "anatomical two-bone IK with native target segment lengths",
+        "authoredActions": [
+          "idle breathing and listening",
+          "attack bite",
+          "hurt",
+          "side fall death"
+        ],
+        "boneCount": 24,
+        "deathStandingAxisDotUp": 0.110569
+      },
+      "status": "owner accepted appearance; runtime integration verified",
+      "sourceDirectory": "art/models/listener-reference",
+      "combatAnimations": {
+        "echo_pounce": {
+          "clip": "echo_pounce",
+          "impact01": 0.65,
+          "seconds": 1.1,
+          "motion": "pinnae spread, crouch and two forelimbs strike forward"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "listener-combat.blend",
+      "subframeRunGround": {
+        "samples": 110,
+        "subframes": 8,
+        "maximumAbsoluteCorrectionMetres": 0.1112576966881752
+      }
+    },
+    {
+      "species": "mourner",
+      "label": "Плакальщик",
+      "file": "npc_kromka_mourner.glb",
+      "sha256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "bytes": 11027444,
+      "topology": {
+        "vertices": 9000,
+        "triangles": 17993,
+        "connectedComponents": 8,
+        "materialSlots": 1
+      },
+      "joints": 28,
+      "maxInfluences": 4,
+      "animations": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "lure",
+        "run",
+        "spillway_bite",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 65,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001
+        },
+        "walk": {
+          "sampledFrames": 41,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0.007013,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.006013
+        },
+        "run": {
+          "sampledFrames": 25,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0.003389,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.002389
+        },
+        "attack": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": -0.012255,
+          "maximumBeforeMetres": 0,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.013255
+        },
+        "hurt": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": -0.004413,
+          "maximumBeforeMetres": 0,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.005413
+        },
+        "death": {
+          "sampledFrames": 37,
+          "minimumBeforeMetres": -0.352116,
+          "maximumBeforeMetres": 0.001026,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.353116
+        },
+        "lure": {
+          "sampledFrames": 49,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001
+        },
+        "spillway_bite": {
+          "sampledFrames": 24,
+          "minimumBeforeMetres": -0.014858,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.015858
+        }
+      },
+      "source": "Rodin Gen-2.5 Medium from three project concept views; project anatomical rig, skin and seven actions including paired throat-sac lure",
+      "rawSourceSHA256": "936f68933de401ed8147c7b1e714d362a9cf39162d0d85dff7ae9c4ffbd2db11",
+      "nativeTopology": {
+        "vertices": 12000,
+        "triangles": 24000,
+        "connectedComponents": 8,
+        "materialSlots": 1
+      },
+      "nativeScale": [
+        1,
+        1,
+        1
+      ],
+      "weightValidation": {
+        "maximumRestPoseDisplacementMetres": 1.3328003749250113e-7,
+        "maximumInfluences": 4
+      },
+      "motion": {
+        "source": "project authored short-legged four-beat walk, diagonal bound, paired vocal sacs and anatomical IK",
+        "deathStandingAxisDotUp": 0.090672,
+        "legCount": 4,
+        "attackTell": "lowered neck, opening jaw and forepaw plant before lunge and bite"
+      },
+      "status": "reference reconstruction; owner artistic acceptance pending",
+      "sourceDirectory": "art/models/mourner-waterworks",
+      "packedSourceSHA256": "183da539c4a248a49d8b221197becbff3dcf8fc0eade13cadd80eaaf4568482d",
+      "combatAnimations": {
+        "borrowed_voice": {
+          "clip": "lure",
+          "impact01": 0.65,
+          "seconds": 2,
+          "motion": "paired throat sacs inflate and jaw opens for the cry"
+        },
+        "spillway_bite": {
+          "clip": "spillway_bite",
+          "impact01": 0.65,
+          "seconds": 0.95,
+          "motion": "low neck thrust, front paw plant and jaw snap"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "mourner-combat.blend"
+    },
+    {
+      "species": "fold",
+      "label": "Складень",
+      "file": "npc_kromka_fold.glb",
+      "sha256": "f2b1af178c739f10ceb8a7adf46d0eee204de05f36ea051fafe26bd67eca19f4",
+      "bytes": 589872,
+      "topology": {
+        "vertices": 1694,
+        "triangles": 3264,
+        "connectedComponents": 31,
+        "materialSlots": 7
+      },
+      "joints": 16,
+      "maxInfluences": 2,
+      "animations": [
+        "attack",
+        "death",
+        "fold_slam",
+        "hurt",
+        "idle",
+        "run",
+        "tissue_grab",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032014,
+          "maximumBeforeMetres": 0.032014,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031014
+        },
+        "walk": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032014,
+          "maximumBeforeMetres": 0.032014,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031014
+        },
+        "run": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032014,
+          "maximumBeforeMetres": 0.032014,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031014
+        },
+        "attack": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032014,
+          "maximumBeforeMetres": 0.032014,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031014
+        },
+        "hurt": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032014,
+          "maximumBeforeMetres": 0.032014,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031014
+        },
+        "death": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032014,
+          "maximumBeforeMetres": 0.032014,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031014
+        },
+        "fold_slam": {
+          "sampledFrames": 39,
+          "minimumBeforeMetres": -0.278216,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.279216
+        },
+        "tissue_grab": {
+          "sampledFrames": 32,
+          "minimumBeforeMetres": -0.328687,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.329687
+        }
+      },
+      "source": "Original project geometry, rig and animations; no external mesh donor",
+      "status": "candidate; requires visual and Unity acceptance",
+      "combatAnimations": {
+        "fold_slam": {
+          "clip": "fold_slam",
+          "impact01": 0.65,
+          "seconds": 1.6,
+          "motion": "both forelimbs raised then heavy downward slam"
+        },
+        "tissue_grab": {
+          "clip": "tissue_grab",
+          "impact01": 0.65,
+          "seconds": 1.3,
+          "motion": "one forelimb reaches, closes and pulls back"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "fold-combat.blend"
+    },
+    {
+      "species": "gari",
+      "label": "Гарь",
+      "file": "npc_kromka_gari.glb",
+      "sha256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+      "bytes": 7842396,
+      "topology": {
+        "vertices": 9002,
+        "triangles": 18000,
+        "connectedComponents": 1,
+        "materialSlots": 1
+      },
+      "joints": 25,
+      "maxInfluences": 4,
+      "animations": [
+        "attack",
+        "death",
+        "flank_bite",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 65,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001
+        },
+        "walk": {
+          "sampledFrames": 41,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0.007192,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.006192
+        },
+        "run": {
+          "sampledFrames": 25,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0.007192,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.006192
+        },
+        "attack": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": -0.010377,
+          "maximumBeforeMetres": 0.007192,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.011377
+        },
+        "hurt": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": 0,
+          "maximumBeforeMetres": 0,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001
+        },
+        "death": {
+          "sampledFrames": 37,
+          "minimumBeforeMetres": -0.295054,
+          "maximumBeforeMetres": 0.001026,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.296054
+        },
+        "flank_bite": {
+          "sampledFrames": 21,
+          "minimumBeforeMetres": -0.025012,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.026012
+        }
+      },
+      "source": "Rodin Gen-2.5 Medium from three project concept views; project anatomical rig, skin and six actions",
+      "rawSourceSHA256": "c13619d3adb9596cb21d17bbfdceb0c57f2a755754d61fd13eaf275495085545",
+      "nativeTopology": {
+        "vertices": 12002,
+        "triangles": 24000,
+        "connectedComponents": 1,
+        "materialSlots": 1
+      },
+      "nativeScale": [
+        1,
+        1,
+        1
+      ],
+      "weightValidation": {
+        "maximumRestPoseDisplacementMetres": 1.3328003749250113e-7,
+        "maximumInfluences": 4
+      },
+      "motion": {
+        "source": "project authored canine four-beat walk, diagonal trot and anatomical IK",
+        "deathStandingAxisDotUp": 0.090672,
+        "legCount": 4,
+        "attackTell": "lowered neck, opening jaw and forepaw plant before lunge and bite"
+      },
+      "status": "reference reconstruction; owner artistic acceptance pending",
+      "sourceDirectory": "art/models/gari-rodin",
+      "combatAnimations": {
+        "flank_bite": {
+          "clip": "flank_bite",
+          "impact01": 0.65,
+          "seconds": 0.85,
+          "motion": "crouch, neck thrust and jaw snap"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "gari-combat.blend"
+    },
+    {
+      "species": "rykhlyak",
+      "label": "Рыхляк",
+      "file": "npc_kromka_rykhlyak.glb",
+      "sha256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "bytes": 3016628,
+      "topology": {
+        "vertices": 6418,
+        "triangles": 12832,
+        "connectedComponents": 1,
+        "materialSlots": 1
+      },
+      "joints": 24,
+      "maxInfluences": 4,
+      "animations": [
+        "attack",
+        "bone_charge",
+        "death",
+        "hurt",
+        "idle",
+        "recover",
+        "run",
+        "shallow_burrow",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 65,
+          "minimumBeforeMetres": -0.000116,
+          "maximumBeforeMetres": -0.000116,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001116
+        },
+        "walk": {
+          "sampledFrames": 41,
+          "minimumBeforeMetres": -0.000116,
+          "maximumBeforeMetres": 0.00078,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001116
+        },
+        "run": {
+          "sampledFrames": 25,
+          "minimumBeforeMetres": -0.000116,
+          "maximumBeforeMetres": 0.000108,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001116
+        },
+        "attack": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": -0.000116,
+          "maximumBeforeMetres": -0.000116,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001116
+        },
+        "hurt": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": -0.000116,
+          "maximumBeforeMetres": -0.000116,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.001116
+        },
+        "death": {
+          "sampledFrames": 37,
+          "minimumBeforeMetres": -0.530773,
+          "maximumBeforeMetres": 0.00091,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.531773
+        },
+        "bone_charge": {
+          "sampledFrames": 35,
+          "minimumBeforeMetres": 0.001,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0
+        },
+        "shallow_burrow": {
+          "sampledFrames": 44,
+          "minimumBeforeMetres": -0.039817,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.040817
+        },
+        "recover": {
+          "sampledFrames": 49,
+          "minimumBeforeMetres": 0.001,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0
+        }
+      },
+      "source": "Rodin Sketch from three project concept views; project anatomical rig, skin and six actions",
+      "rawSourceSHA256": "765af69c034e674a046e09e9ea9f6f92f34fee631687f758ae680aaf7c132e34",
+      "nativeTopology": {
+        "vertices": 11668,
+        "triangles": 23332,
+        "connectedComponents": 1,
+        "materialSlots": 1
+      },
+      "nativeScale": [
+        1,
+        1,
+        1
+      ],
+      "weightValidation": {
+        "maximumRestPoseDisplacementMetres": 1.4600096599955427e-7,
+        "maximumInfluences": 4
+      },
+      "motion": {
+        "source": "project authored heavy four-beat walk, diagonal trot and anatomical IK",
+        "deathStandingAxisDotUp": 0.090672,
+        "legCount": 4,
+        "attackTell": "front hoof scrape, lowered neck and armored head before charge"
+      },
+      "status": "reference reconstruction; owner artistic acceptance pending",
+      "sourceDirectory": "art/models/rykhlyak-reference",
+      "combatAnimations": {
+        "bone_charge": {
+          "clip": "bone_charge",
+          "impact01": 0.65,
+          "seconds": 1.4,
+          "motion": "hoof scrape, lowered armored head and forward shoulder thrust"
+        },
+        "shallow_burrow": {
+          "clip": "shallow_burrow",
+          "impact01": 0.65,
+          "seconds": 1.8,
+          "motion": "alternating forehoof digging and low braced body"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "rykhlyak-combat.blend"
+    },
+    {
+      "species": "dustling",
+      "label": "Пыльник",
+      "file": "npc_kromka_dustling.glb",
+      "sha256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "bytes": 3004596,
+      "topology": {
+        "vertices": 6418,
+        "triangles": 12832,
+        "connectedComponents": 1,
+        "materialSlots": 1
+      },
+      "joints": 35,
+      "maxInfluences": 4,
+      "animations": [
+        "abrasive_cloud",
+        "attack",
+        "death",
+        "filter_burrow",
+        "hurt",
+        "idle",
+        "run",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 49,
+          "minimumBeforeMetres": 0.000424,
+          "maximumBeforeMetres": 0.000424,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.000576
+        },
+        "walk": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.000424,
+          "maximumBeforeMetres": 0.00052,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.000576
+        },
+        "run": {
+          "sampledFrames": 21,
+          "minimumBeforeMetres": 0.000424,
+          "maximumBeforeMetres": 0.00052,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.000576
+        },
+        "attack": {
+          "sampledFrames": 29,
+          "minimumBeforeMetres": 0.000424,
+          "maximumBeforeMetres": 0.000424,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.000576
+        },
+        "hurt": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": 0.000424,
+          "maximumBeforeMetres": 0.000424,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.000576
+        },
+        "death": {
+          "sampledFrames": 37,
+          "minimumBeforeMetres": -0.853717,
+          "maximumBeforeMetres": 0.000672,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.854717
+        },
+        "abrasive_cloud": {
+          "sampledFrames": 30,
+          "minimumBeforeMetres": 0.001,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0
+        },
+        "filter_burrow": {
+          "sampledFrames": 23,
+          "minimumBeforeMetres": 0.001,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0
+        }
+      },
+      "source": "Rodin Sketch from three project concept views; project anatomical rig, skin and six actions",
+      "rawSourceSHA256": "e183404a2aa585e7ce93cc529185b1d2fdc6ed14a45494b60fff5c7209398ef0",
+      "nativeTopology": {
+        "vertices": 11668,
+        "triangles": 23332,
+        "connectedComponents": 1,
+        "materialSlots": 1
+      },
+      "nativeScale": [
+        1,
+        1,
+        1
+      ],
+      "weightValidation": {
+        "maximumRestPoseDisplacementMetres": 1.3657139822709083e-7,
+        "maximumInfluences": 4
+      },
+      "motion": {
+        "source": "project authored; alternating insect tripod gait and anatomical two-bone IK",
+        "legCount": 6,
+        "jointsPerLeg": 4,
+        "deathStandingAxisDotUp": 0.090672,
+        "attackTell": "front and rear shell lift, head and mandibles anticipate the server attack"
+      },
+      "status": "reference reconstruction; owner artistic acceptance pending",
+      "sourceDirectory": "art/models/dustling-reference",
+      "combatAnimations": {
+        "abrasive_cloud": {
+          "clip": "abrasive_cloud",
+          "impact01": 0.65,
+          "seconds": 1.2,
+          "motion": "shell vents rise, body braces and mandibles open"
+        },
+        "filter_burrow": {
+          "clip": "filter_burrow",
+          "impact01": 0.65,
+          "seconds": 0.9,
+          "motion": "low head, probing antennae and alternating mandible bites"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "dustling-combat.blend"
+    },
+    {
+      "species": "lantern",
+      "label": "Фонарник",
+      "file": "npc_kromka_lantern.glb",
+      "sha256": "7d1d6f0031bc0a0e5e4b32f90203b9f44e8c06a5047dd57ed78f8c242df48790",
+      "bytes": 449492,
+      "topology": {
+        "vertices": 1321,
+        "triangles": 2482,
+        "connectedComponents": 40,
+        "materialSlots": 7
+      },
+      "joints": 20,
+      "maxInfluences": 2,
+      "animations": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "panic_kick",
+        "run",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032873,
+          "maximumBeforeMetres": 0.032873,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031873
+        },
+        "walk": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032873,
+          "maximumBeforeMetres": 0.032873,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031873
+        },
+        "run": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032873,
+          "maximumBeforeMetres": 0.032873,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031873
+        },
+        "attack": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032873,
+          "maximumBeforeMetres": 0.032873,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031873
+        },
+        "hurt": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032873,
+          "maximumBeforeMetres": 0.032873,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031873
+        },
+        "death": {
+          "sampledFrames": 33,
+          "minimumBeforeMetres": 0.032873,
+          "maximumBeforeMetres": 0.032873,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.031873
+        },
+        "panic_kick": {
+          "sampledFrames": 27,
+          "minimumBeforeMetres": -0.033425,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.034425
+        }
+      },
+      "source": "Original project geometry, rig and animations; no external mesh donor",
+      "status": "candidate; requires visual and Unity acceptance",
+      "combatAnimations": {
+        "panic_kick": {
+          "clip": "panic_kick",
+          "impact01": 0.65,
+          "seconds": 1.1,
+          "motion": "weight on forelegs and forceful paired rear kick"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "lantern-combat.blend"
+    },
+    {
+      "species": "burned",
+      "label": "Выжженный",
+      "file": "npc_kromka_burned.glb",
+      "sha256": "e8efd13a01505b7179a9e7de2b532e5403b83c7ed058ecc086484d3532f1c294",
+      "bytes": 2131232,
+      "topology": {
+        "vertices": 1135,
+        "triangles": 2220,
+        "connectedComponents": 6,
+        "materialSlots": 1
+      },
+      "joints": 68,
+      "maxInfluences": 4,
+      "animations": [
+        "attack",
+        "death",
+        "hurt",
+        "idle",
+        "ragged_lunge",
+        "run",
+        "walk"
+      ],
+      "groundContact": {
+        "idle": {
+          "sampledFrames": 48,
+          "minimumBeforeMetres": -0.00384,
+          "maximumBeforeMetres": -0.001985,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.00484
+        },
+        "walk": {
+          "sampledFrames": 26,
+          "minimumBeforeMetres": -0.031538,
+          "maximumBeforeMetres": -0.00051,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.032538
+        },
+        "run": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": -0.037213,
+          "maximumBeforeMetres": 0.186284,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.185284
+        },
+        "attack": {
+          "sampledFrames": 22,
+          "minimumBeforeMetres": -0.026426,
+          "maximumBeforeMetres": 0.012983,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.027426
+        },
+        "hurt": {
+          "sampledFrames": 17,
+          "minimumBeforeMetres": -0.003473,
+          "maximumBeforeMetres": 0.009957,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.008957
+        },
+        "death": {
+          "sampledFrames": 47,
+          "minimumBeforeMetres": -0.220528,
+          "maximumBeforeMetres": -0.003473,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0.221528
+        },
+        "ragged_lunge": {
+          "sampledFrames": 25,
+          "minimumBeforeMetres": 0.001,
+          "maximumBeforeMetres": 0.001,
+          "minimumAfterMetres": 0.001,
+          "maximumAfterMetres": 0.001,
+          "maximumAbsoluteCorrectionMetres": 0
+        }
+      },
+      "source": "Synty Polygon Apocalypse Characters.fbx / SM_Chr_Zombie_Male_02; native geometry, weights, rig and size; original burned surface adaptation; npc_ghoul actions retargeted",
+      "nativeTopology": {
+        "vertices": 1135,
+        "triangles": 2220,
+        "connectedComponents": 6,
+        "materialSlots": 1
+      },
+      "unburnedTexturePreservation": {
+        "samples": 882,
+        "medianChannelError": 0.003921568393707275
+      },
+      "maximumSurfaceEditMetres": 0.007211103771535902,
+      "status": "pilot candidate; requires visual and Unity review",
+      "sourceDirectory": "art/models/burned-polygon",
+      "combatAnimations": {
+        "ragged_lunge": {
+          "clip": "ragged_lunge",
+          "impact01": 0.65,
+          "seconds": 1,
+          "motion": "stooped forward lunge and asymmetric reaching arm"
+        }
+      },
+      "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+      "combatBlend": "burned-combat.blend",
+      "subframeGround": {
+        "run": {
+          "samples": 129,
+          "subframes": 8,
+          "maximumAbsoluteCorrectionMetres": 0.19434695148468017
+        },
+        "attack": {
+          "samples": 169,
+          "subframes": 8,
+          "maximumAbsoluteCorrectionMetres": 0.03915273940563202
+        }
+      }
+    }
+  ]
+}

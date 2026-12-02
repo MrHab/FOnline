@@ -1,14 +1,13 @@
-# Old Klim Caravan Yard — visual target v1
+# Old Klim Caravan Yard вЂ” visual target v1
 
 This vertical slice translates the visual clarity of the supplied isometric RPG
 reference into an original Kromka location. The target is not a copy of
 the reference architecture or interface.
 
-It drives `Assets/Scenes/Locations/OldKlimCaravan.unity`, built by
-`Realm of Ashes → Locations → Build Old Klim Caravan`. That scene is archived:
-`npm run check:old-klim-unity-scene` verifies its generator and terrain, and
-also that the scene is absent from Build Settings. The shipped settlement is
-`Assets/Scenes/Kromka/Locations/settlement.unity`.
+The unused OldKlimCaravan prototype, its generator and private terrain/materials
+have been removed. This document retains the concept reference only.
+The shipped settlement is `Assets/Scenes/Kromka/Locations/settlement.unity`;
+`npm run check:location-scenes` verifies the active scene catalog.
 
 ## Art direction
 
@@ -26,7 +25,7 @@ also that the scene is absent from Build Settings. The shipped settlement is
 - Repeated prop: one mesh and one material.
 - Medium landmark: no more than three render primitives.
 - Hero structure: no more than eight opaque primitives plus a separate roof.
-- Static environment in one camera view: 80–120 draw calls target.
+- Static environment in one camera view: 80вЂ“120 draw calls target.
 - Repeated rocks, scrub and yard dressing must be instanced.
 - Real-time shadows are reserved for the hero structure, actors and major props.
 

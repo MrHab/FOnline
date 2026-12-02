@@ -1,0 +1,107 @@
+{
+  "species": "mourner",
+  "label": "Плакальщик",
+  "file": "npc_mourner_reference.glb",
+  "sha256": "a1d707eaac767e63b062f1dcb00541a01da87866f9a379d715fb68c81eff2541",
+  "bytes": 11009000,
+  "topology": {
+    "vertices": 9000,
+    "triangles": 17993,
+    "connectedComponents": 8,
+    "materialSlots": 1
+  },
+  "joints": 28,
+  "maxInfluences": 4,
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "lure"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 65,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    },
+    "walk": {
+      "sampledFrames": 41,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0.007013,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.006013
+    },
+    "run": {
+      "sampledFrames": 25,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0.003389,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.002389
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.012255,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.013255
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.004413,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.005413
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.352116,
+      "maximumBeforeMetres": 0.001026,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.353116
+    },
+    "lure": {
+      "sampledFrames": 49,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    }
+  },
+  "source": "Rodin Gen-2.5 Medium from three project concept views; project anatomical rig, skin and seven actions including paired throat-sac lure",
+  "rawSourceSHA256": "936f68933de401ed8147c7b1e714d362a9cf39162d0d85dff7ae9c4ffbd2db11",
+  "nativeTopology": {
+    "vertices": 12000,
+    "triangles": 24000,
+    "connectedComponents": 8,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.3328003749250113e-7,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored short-legged four-beat walk, diagonal bound, paired vocal sacs and anatomical IK",
+    "deathStandingAxisDotUp": 0.090672,
+    "legCount": 4,
+    "attackTell": "lowered neck, opening jaw and forepaw plant before lunge and bite"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending",
+  "packedSourceSHA256": "183da539c4a248a49d8b221197becbff3dcf8fc0eade13cadd80eaaf4568482d"
+}

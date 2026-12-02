@@ -1,0 +1,253 @@
+{
+  "schema": "realm.rodin-generation-set.v1",
+  "provider": "Hyper3D Rodin Gen-2.5",
+  "physicalSizeUserAuthorized": true,
+  "extractionPrompt": "Use case: background-extraction. Edit target: attached original concept sheet. Extract ONLY the large left-hand hero artifact as a single isolated object. Preserve exactly its silhouette, protrusions, hollow gaps, material, color, microdetail and viewing angle. Remove the two smaller views and entire background. Do not merge the objects or redesign the artifact. Center fully visible in a square frame, about 85% frame height, with safe margins. Genuine transparent alpha. No text, pedestal, extra objects.",
+  "artifacts": [
+    {
+      "id": "spring",
+      "generationId": "b3a9da15-1dfd-411e-94e4-bbb96a878c0b",
+      "prompt": "Single hand-sized anomaly artifact for Kromka. A torn, asymmetrical open double helix of oxidized dark meteoric metal, no end caps, with jagged mineral edges and slender icy cyan crystal veins following the spiral. Hollow airy silhouette, three tapering turns, tilted slightly. The coil is grown, not manufactured. Match the reference silhouette, hollow gaps and mineral material. One object only, no base or pedestal. Physically based textures, neutral illumination; preserve all thin bridges.",
+      "reference": "source-assets/artifacts-rodin/inputs/spring.png",
+      "sourceReference": "docs/art/artifacts/spring/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "14cf28b7-d887-4bc4-903c-25dd57249b6c"
+        ],
+        "prompt": "Single hand-sized anomaly artifact for Kromka. A torn, asymmetrical open double helix of oxidized dark meteoric metal, no end caps, with jagged mineral edges and slender icy cyan crystal veins following the spiral. Hollow airy silhouette, three tapering turns, tilted slightly. The coil is grown, not manufactured. Match the reference silhouette, hollow gaps and mineral material. One object only, no base or pedestal. Physically based textures, neutral illumination; preserve all thin bridges.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "vein",
+      "generationId": "a390e278-e2c7-40a7-9cc4-04b71666bfec",
+      "prompt": "Single hand-sized anomaly artifact, about 20 cm. A low elongated slab of dark hematite with five thick uneven red mineral ribs erupting diagonally along its length, hairline crimson glowing seams in the fissures and a dense heavy underside. No gems or machined blocks. Asymmetric ore-like silhouette. Match the reference, one object only, no base, physically based textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/vein.png",
+      "sourceReference": "docs/art/artifacts/vein/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "c997b3a2-cccd-43af-b3a1-22918ebdc820"
+        ],
+        "prompt": "Single hand-sized anomaly artifact, about 20 cm. A low elongated slab of dark hematite with five thick uneven red mineral ribs erupting diagonally along its length, hairline crimson glowing seams in the fissures and a dense heavy underside. No gems or machined blocks. Asymmetric ore-like silhouette. Match the reference, one object only, no base, physically based textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "node",
+      "generationId": "94f5a597-e377-42df-8b80-feaf0f7442ea",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. An asymmetrical knot of intertwined swollen violet mineral tendrils, three bent tubes threading through each other with visible holes and dark cavities. Grown porous amethyst-black surface, lavender fissures, organic gravitational knot. No plumbing connectors. Match the reference silhouette and materials, one object only, no base, PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/node.png",
+      "sourceReference": "docs/art/artifacts/node/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "10deabfa-c336-4d8a-97a7-84c887aef601"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. An asymmetrical knot of intertwined swollen violet mineral tendrils, three bent tubes threading through each other with visible holes and dark cavities. Grown porous amethyst-black surface, lavender fissures, organic gravitational knot. No plumbing connectors. Match the reference silhouette and materials, one object only, no base, PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "drop",
+      "generationId": "e04f1f77-1fa1-4a85-94db-42ee4ae4ca89",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A single translucent turquoise tear-shaped lens, rounded wide upper body flowing into a narrow curved point, suspended silver filaments and tiny enclosed bubbles inside. A thin rough dark mineral seam wraps just one side. Organic watery glass, not a faceted jewel. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/drop.png",
+      "sourceReference": "docs/art/artifacts/drop/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "d0111961-19fe-4df3-9868-f886473bdd63"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A single translucent turquoise tear-shaped lens, rounded wide upper body flowing into a narrow curved point, suspended silver filaments and tiny enclosed bubbles inside. A thin rough dark mineral seam wraps just one side. Organic watery glass, not a faceted jewel. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "bloodkin",
+      "generationId": "daa7388b-0424-4a36-8ebb-abc95736c40c",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A fist-sized asymmetrical heart-like ferric organ with four distinct swollen lobes around a dark central cleft, branching dark red veins, dry blood-red mineral skin, granular and gently glossy edges. Mineral fossil, not a fresh anatomical organ; no blood pool. Match the reference silhouette and materials, one object only, no base, PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/bloodkin.png",
+      "sourceReference": "docs/art/artifacts/bloodkin/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "652c7edb-059c-4c32-a703-15841fed1912"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A fist-sized asymmetrical heart-like ferric organ with four distinct swollen lobes around a dark central cleft, branching dark red veins, dry blood-red mineral skin, granular and gently glossy edges. Mineral fossil, not a fresh anatomical organ; no blood pool. Match the reference silhouette and materials, one object only, no base, PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "shell",
+      "generationId": "40fd4a92-95c1-4f35-b04e-9a2457b8b0dd",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A fist-sized ochre shell made of six thick overlapping asymmetric mineral plates arching over a dark hollow underside. Layered chipped edges, striated sandstone and bronze surfaces, recessed cool gray seams. Strong domed carapace silhouette, not a helmet. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/shell.png",
+      "sourceReference": "docs/art/artifacts/shell/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "64777583-52a5-45e6-8c26-178761ab3bee"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A fist-sized ochre shell made of six thick overlapping asymmetric mineral plates arching over a dark hollow underside. Layered chipped edges, striated sandstone and bronze surfaces, recessed cool gray seams. Strong domed carapace silhouette, not a helmet. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "warmer",
+      "generationId": "8cae3920-3a0a-4496-aad8-b9c179be7211",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A rough black basalt seed with an irregular deep split revealing a glowing amber-orange honeycomb core, crust layered and curled back in three petal-like shards. Heat-darkened brittle surface, restrained ember fissures, no flames surrounding the object. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/warmer.png",
+      "sourceReference": "docs/art/artifacts/warmer/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "fb35813c-3c08-4be3-b7a9-7764dd59ec99"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A rough black basalt seed with an irregular deep split revealing a glowing amber-orange honeycomb core, crust layered and curled back in three petal-like shards. Heat-darkened brittle surface, restrained ember fissures, no flames surrounding the object. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "sieve",
+      "generationId": "f03e353c-7de1-4035-9be2-46ec3933f1f3",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A porous yellow-green mineral disk with seven large irregular through-holes and many small pores, a thick uneven outer rim, sponge-like oxidized ceramic and dark mineral crust. A thin pale lime light inside pores; flattened oval silhouette. No metal pipe ring. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/sieve.png",
+      "sourceReference": "docs/art/artifacts/sieve/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "312983bb-c605-44f4-b0ad-530ab1391a30"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A porous yellow-green mineral disk with seven large irregular through-holes and many small pores, a thick uneven outer rim, sponge-like oxidized ceramic and dark mineral crust. A thin pale lime light inside pores; flattened oval silhouette. No metal pipe ring. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "thunderer",
+      "generationId": "57b2be6f-6611-4dfd-81b7-80783f32a25c",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A conductive dark blue-black mineral core between three tall curved prongs of oxidized silver metal grown into the stone. Unequal prongs form an open crown, fine cobalt crystalline deposits and a thin electric-blue inner vein. No generator box or cables, no large lightning outside the object. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/thunderer.png",
+      "sourceReference": "docs/art/artifacts/thunderer/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "042389e5-d0cb-4c1f-aed8-1a1adcc01270"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A conductive dark blue-black mineral core between three tall curved prongs of oxidized silver metal grown into the stone. Unequal prongs form an open crown, fine cobalt crystalline deposits and a thin electric-blue inner vein. No generator box or cables, no large lightning outside the object. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "husher",
+      "generationId": "16e845c2-e064-452d-8a68-d20ec4f1b0af",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. An asymmetrical flat charcoal slate pebble with three overlapping razor-thin smoky dark glass fins, one clean curved slit through the body. Light-absorbing matte face contrasted with narrow polished cold gray edges. No bright glow. Flat quiet mysterious silhouette. Match the reference silhouette and materials. One object only, no pedestal, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/husher.png",
+      "sourceReference": "docs/art/artifacts/husher/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "acbd8f92-2769-4943-83bc-f5c47aca1b48"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. An asymmetrical flat charcoal slate pebble with three overlapping razor-thin smoky dark glass fins, one clean curved slit through the body. Light-absorbing matte face contrasted with narrow polished cold gray edges. No bright glow. Flat quiet mysterious silhouette. Match the reference silhouette and materials. One object only, no pedestal, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "anchor",
+      "generationId": "4120f4ae-a09f-46a6-aec9-d22c95d1332a",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A dense dark gray lobed lodestone, squat central body with three short downward-curving blunt mineral hooks rooted around its bottom and a jagged vertical ridge on top. Heavy pitted iron with faint silver concentric striations. Not a literal nautical anchor. Match the reference silhouette and material. One object only, no pedestal, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/anchor.png",
+      "sourceReference": "docs/art/artifacts/anchor/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "1c9dcb9e-6275-4b26-b7ac-05aab3b71578"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A dense dark gray lobed lodestone, squat central body with three short downward-curving blunt mineral hooks rooted around its bottom and a jagged vertical ridge on top. Heavy pitted iron with faint silver concentric striations. Not a literal nautical anchor. Match the reference silhouette and material. One object only, no pedestal, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "dew",
+      "generationId": "e75d383f-9e80-46c3-ab93-e808f15c1cbd",
+      "prompt": "Single hand-sized anomaly artifact about 20 cm. A low branching cluster of three rounded acid-green mineral bulbs, each partly enclosed in cracked dark green stony rind, small wet condensate beads along the shell ridges. Translucent pale green interiors, asymmetric tripod-like mass. No faceted crystal towers. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+      "reference": "source-assets/artifacts-rodin/inputs/dew.png",
+      "sourceReference": "docs/art/artifacts/dew/reference.png",
+      "parameters": {
+        "reference_upload_ids": [
+          "05df33c8-8e50-48fd-9835-a2f8510f7bec"
+        ],
+        "prompt": "Single hand-sized anomaly artifact about 20 cm. A low branching cluster of three rounded acid-green mineral bulbs, each partly enclosed in cracked dark green stony rind, small wet condensate beads along the shell ridges. Translucent pale green interiors, asymmetric tripod-like mass. No faceted crystal towers. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 12000,
+        "texture_delight": true,
+        "tier": "Gen-2.5-High"
+      }
+    },
+    {
+      "id": "memory",
+      "generationId": "1a9f2b9b-b7a9-495e-892b-0c00c4d3131d",
+      "prompt": "Match the SAME crystal artifact in both images: image 1 three-quarter, image 2 front. Thin elongated irregular smoky-quartz plate, 20 cm long, height/width 1.5, thickness 10–15% of height. Jagged fractured crystal perimeter, two unequal broken pointed tips at the top. CLOSED continuous face with translucent smoky lilac/neutral-grey quartz, cracks, reflections, inclusions and pearlescent depth. Three THIN OFFSET ELLIPTICAL overlapping glass lamellae, subtly raised and organically uneven. A SOLID dark oval inclusion enclosed BENEATH glass, below centre. Detailed glass/crystal texture, delicate violet internal highlights, weathered brown-grey rim. Preserve reference silhouette, layers and detailed coloration. NO central opening or hole, NO bowl or deep recess, NO donut, NO perfect round rings, NO concentric machined steps, NO saturated purple plastic, NO pedestal. One solid flattened crystal artifact.",
+      "reference": "source-assets/artifacts-rodin/inputs/memory.png",
+      "sourceReference": "docs/art/artifacts/memory/reference.png",
+      "parameters": {
+        "prompt": "Match the SAME crystal artifact in both images: image 1 three-quarter, image 2 front. Thin elongated irregular smoky-quartz plate, 20 cm long, height/width 1.5, thickness 10–15% of height. Jagged fractured crystal perimeter, two unequal broken pointed tips at the top. CLOSED continuous face with translucent smoky lilac/neutral-grey quartz, cracks, reflections, inclusions and pearlescent depth. Three THIN OFFSET ELLIPTICAL overlapping glass lamellae, subtly raised and organically uneven. A SOLID dark oval inclusion enclosed BENEATH glass, below centre. Detailed glass/crystal texture, delicate violet internal highlights, weathered brown-grey rim. Preserve reference silhouette, layers and detailed coloration. NO central opening or hole, NO bowl or deep recess, NO donut, NO perfect round rings, NO concentric machined steps, NO saturated purple plastic, NO pedestal. One solid flattened crystal artifact.",
+        "reference_upload_ids": [
+          "c112a65f-6e33-48a9-8901-bf886576ff0e",
+          "9c8766c2-69b7-4b81-8c57-8d24bea3ceb0"
+        ],
+        "geometry_file_format": "glb",
+        "mesh_mode": "Raw",
+        "quality_override": 18000,
+        "texture_delight": false,
+        "tier": "Gen-2.5-High"
+      },
+      "references": [
+        "source-assets/artifacts-rodin/inputs/memory.png",
+        "source-assets/artifacts-rodin/inputs/memory-revision/front.png"
+      ],
+      "referencePreparation": {
+        "tool": "built-in imagegen",
+        "source": "docs/art/artifacts/memory/reference.png",
+        "output": "source-assets/artifacts-rodin/inputs/memory-revision/front.png",
+        "prompt": "Use case: background-extraction. Edit target: original attached reference sheet of the Memory artifact. Extract ONLY the SMALL UPPER RIGHT front orthographic view. Preserve this exact object's elongated irregular oval shape, rough chipped rim, two broken tips at the upper end, all translucent smoky quartz layers, cracks, dark enclosed inclusion, colors and perspective. Do not redesign, smooth, round or simplify. Remove the other two objects and all background. Single fully visible isolated object centered on genuinely transparent alpha, ample margin, square canvas, fill about 80% height. No text, rings, pedestal. The dark inclusion is solid stone underneath glass, not an empty hole."
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "species": "gari",
+  "label": "Гарь",
+  "file": "npc_gari_reference.glb",
+  "sha256": "a096c6dfe9dede7cd8becd16a60d0d9c8dfddb4f890f6f2ffd558c16a7e00cf8",
+  "bytes": 7825960,
+  "topology": {
+    "vertices": 9002,
+    "triangles": 18000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 25,
+  "maxInfluences": 4,
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 65,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    },
+    "walk": {
+      "sampledFrames": 41,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.007192,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.006192
+    },
+    "run": {
+      "sampledFrames": 25,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.007192,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.006192
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.010377,
+      "maximumBeforeMetres": 0.007192,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.011377
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.295054,
+      "maximumBeforeMetres": 0.001026,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.296054
+    }
+  },
+  "source": "Rodin Gen-2.5 Medium from three project concept views; project anatomical rig, skin and six actions",
+  "rawSourceSHA256": "c13619d3adb9596cb21d17bbfdceb0c57f2a755754d61fd13eaf275495085545",
+  "nativeTopology": {
+    "vertices": 12002,
+    "triangles": 24000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.3328003749250113e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored canine four-beat walk, diagonal trot and anatomical IK",
+    "deathStandingAxisDotUp": 0.090672,
+    "legCount": 4,
+    "attackTell": "lowered neck, opening jaw and forepaw plant before lunge and bite"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending"
+}

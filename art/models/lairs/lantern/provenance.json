@@ -1,0 +1,18 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "lantern",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "1b2b9cdb-44e7-48ed-930a-6f756eb0700a",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/1b2b9cdb-44e7-48ed-930a-6f756eb0700a",
+  "reference": "art/concepts/lairs/lantern.png",
+  "prompt": "Open cattle herd resting and grazing habitat. Broad flattened straw grass bedding hollows, paired cloven hoofprints in soft soil. Sparse bitten short grass, a crescent of low shrubs and one fallen weathered trunk shelters rear only. Both front and right wide open. No cave, antlers, dead animals, deer, glowing plants, fence or water. Reconstruct the SAME SINGLE habitat from these reference views. Detailed sculptural PBR mesh. Continuous gently feathered ground without raised display plinth, no floating parts or studio background. No monsters, humans, text, pictures or duplicated copies.",
+  "quality": 60000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "8e2c8b38020403688955aaca16478ff60a4e9e4bb3942ff295efa1d486b4e2e2",
+  "deliveredSHA256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+  "authoring": "Offline native-scale sculpt and spatial PBR bakes; exact union with authored continuous earth; source kept immutable",
+  "textures": "Project Poly Haven CC0 ground textures; source-assets/ground-textures/sources.json"
+}

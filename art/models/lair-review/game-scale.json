@@ -1,0 +1,15 @@
+{
+  "schema": "kromka.lair-game-scale.v1",
+  "authorization": "User explicitly approved enlarging these six new lairs; creature models retain their native size.",
+  "units": "metres",
+  "method": "Uniform enlargement of GLB POSITION float32s; normals, UV, topology and embedded PBR images preserved. Separate Blender assembly imported from that exact GLB. Reviewed originals remain unchanged.",
+  "integration": "Published through Unity Resources by tools/publish-lair-models.js; current proof in unity-integration/acceptance.json. Source/native variants remain separate.",
+  "assets": [
+    {"id":"gari", "factor":6, "creature":"public/assets/models/wasteland/npc_kromka_gari.glb", "reason":"Pack root shelter, with a broad adult approach beneath a large uprooted stump."},
+    {"id":"listener", "factor":4.5, "creature":"public/assets/models/wasteland/npc_kromka_listener.glb", "reason":"Broad rock overhang with room for the adult ears and a low approach."},
+    {"id":"rykhlyak", "factor":4, "creature":"public/assets/models/wasteland/npc_kromka_rykhlyak.glb", "reason":"Open herd wallow, several adult body lengths across; no tunnel requirement."},
+    {"id":"dustling", "factor":6, "creature":"public/assets/models/wasteland/npc_kromka_dustling.glb", "reason":"Colony enlarged after comparison with the adult leg span; multiple broad exits and a forecourt. Collision passage remains a separate check."},
+    {"id":"fold", "factor":3, "creature":"art/models/fold-reference/npc_fold_reference.glb", "reason":"Medical module with a human-scale roof and a wide missing front wall."},
+    {"id":"lantern", "factor":4, "creature":"art/models/lantern-cow/npc_lantern_cow.glb", "reason":"Open cattle bedding ground for a herd; no enclosed entrance."}
+  ]
+}

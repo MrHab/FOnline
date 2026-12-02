@@ -1,0 +1,61 @@
+{
+  "schema": "kromka.mourner-pond-lair-provenance.v2",
+  "status": "standalone 3D asset; game placement pending",
+  "concept": "art/concepts/creatures-v1/05-mourner-pond-lair-model-sheet-v1.png",
+  "rootReconstruction": {
+    "tool": "Hyper3D MCP OAuth",
+    "jobId": "b5bbf1aa-07a6-4d4d-9dbe-49f67d2cfe8a",
+    "displayUrl": "https://hyper3d.ai/workspace/rodin/b5bbf1aa-07a6-4d4d-9dbe-49f67d2cfe8a",
+    "parameters": {
+      "prompt": "Single compact low OTTER BURROW under thick exposed tangled willow roots, matching image. Broken stump with irregular prongs, branching weathered BROWN WOOD roots support asymmetric earth roof. Actual DEEP HOLLOW entrance and interior floor at ground level, walkable opening, NOT painted dark surface. Wide low mound, natural matte bark and earthen soil, small restrained moss patches, stones embedded in soil, no grass clutter. Preserve clear root anatomy, full 3D volume and reference silhouette. No water, pond, landscape, pedestal, background geometry, animals or extra views. Textured stylized game prop, PBR, no glossy green covering. Solid wood and soil surfaces, deep cave mouth gap beneath roots.",
+      "tier": "Gen-2.5-High",
+      "mesh_mode": "Raw",
+      "quality_override": 60000,
+      "geometry_file_format": "glb",
+      "texture_delight": true
+    },
+    "source": "source/root-burrow-raw.glb",
+    "reference": "source/root-burrow-reference.png",
+    "edit": "Owner explicitly requested 2x enlargement and 180-degree turn away from water. Low entrance floor cut; source plinth compressed. Exact Boolean union joins roots and pond earth into one closed connected surface. Soil collar relaxed up to 0.32 m, lower atlas baked with shared world-aligned bank dirt; source bark UVs retained."
+  },
+  "authoredGeometry": {
+    "generator": "tools/blender/mourner_habitat_geometry.py",
+    "seed": 194171,
+    "parts": [
+      "continuous pond basin and den bank inside one smooth oval",
+      "independent horizontal PBR water without driftwood or floating leaves",
+      "clustered cattails",
+      "irregular bank stones"
+    ],
+    "unionGenerator": "tools/blender/mourner_ground_union.py",
+    "shore": "Waterline recessed beneath the back of the den; dry bank extended at existing grade, without a support mound or exposed overhanging root slab.",
+    "outline": "Common smooth ellipse centred at (0.2, 0.5) m with radii (4.2, 5.5) m; full den footprint checked with margin. No change to the den scale."
+  },
+  "textureSources": [
+    {
+      "source": "source-assets/ground-textures/sources.json",
+      "sets": [
+        "dirt",
+        "muddy_tracks"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "source": "unity-client/Assets/ThirdParty/OpenGameArt/MajadroidApocalypticBuildings/LICENSE.txt",
+      "asset": "Rocks007_1K_Color.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "source": "Rodin root generation",
+      "maps": "albedo, normal, metallic/roughness"
+    },
+    {
+      "generator": "tools/blender/mourner_habitat_geometry.py",
+      "source": "authored deterministic water maps"
+    }
+  ],
+  "rejectedAttempt": {
+    "jobId": "68ebbb20-46c2-455f-9757-55de2fb66b9c",
+    "reason": "Full-environment reconstruction warped the water and bank; excluded from delivered asset."
+  }
+}

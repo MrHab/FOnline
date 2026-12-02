@@ -1,0 +1,145 @@
+{
+  "species": "fold",
+  "label": "Складень",
+  "file": "npc_fold_reference.glb",
+  "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+  "bytes": 7160500,
+  "topology": {
+    "vertices": 15583,
+    "triangles": 31198,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 21,
+  "maxInfluences": 4,
+  "animations": [
+    "attack",
+    "death",
+    "fold_slam",
+    "hurt",
+    "idle",
+    "run",
+    "tissue_grab",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 73,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    },
+    "walk": {
+      "sampledFrames": 49,
+      "minimumBeforeMetres": -0.0,
+      "maximumBeforeMetres": 0.014331,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.013331
+    },
+    "run": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.004105,
+      "maximumBeforeMetres": 0.024068,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.023068
+    },
+    "attack": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.024997,
+      "maximumBeforeMetres": 0.016763,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.025997
+    },
+    "hurt": {
+      "sampledFrames": 19,
+      "minimumBeforeMetres": -0.006546,
+      "maximumBeforeMetres": 0.005046,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.007546
+    },
+    "death": {
+      "sampledFrames": 43,
+      "minimumBeforeMetres": -0.927817,
+      "maximumBeforeMetres": 0.007011,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.928817
+    },
+    "fold_slam": {
+      "sampledFrames": 39,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.019242,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.018242
+    },
+    "tissue_grab": {
+      "sampledFrames": 32,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.015331,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.014331
+    }
+  },
+  "rawSourceSHA256": "1d161deeaebe323ddc7de719e42ccc86a2a14d518620c31b577ac2d0daca5e91",
+  "packedSourceSHA256": "735a20f6f30b5588e842c143a0245d6d35bacbdc67113219796c7d3636476b59",
+  "nativeTopology": {
+    "vertices": 23984,
+    "triangles": 48000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "dimensionsBlenderXYZ": [
+    1.9003758430480957,
+    1.8276782035827637,
+    1.52568519115448
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 2.5288109106536417e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project-authored heavy four-beat knuckle walk, diagonal hurry, two-arm strike and sideways collapse",
+    "limbs": 4,
+    "locomotion": "anatomical IK; native segment lengths; no root locomotion baked into world position",
+    "durationsFrames": {
+      "idle": 72,
+      "walk": 48,
+      "run": 32,
+      "attack": 36,
+      "hurt": 18,
+      "death": 42
+    },
+    "fps": 24
+  },
+  "status": "animated native art candidate; no runtime skin replacement; Unity gameplay publication pending",
+  "rig": true,
+  "combatAnimations": {
+    "fold_slam": {
+      "clip": "fold_slam",
+      "impact01": 0.65,
+      "seconds": 1.6,
+      "motion": "both forelimbs raised then heavy downward slam"
+    },
+    "tissue_grab": {
+      "clip": "tissue_grab",
+      "impact01": 0.65,
+      "seconds": 1.3,
+      "motion": "one forelimb reaches, closes and pulls back"
+    }
+  },
+  "animationSource": "tools/blender/animate_creature_candidates.py",
+  "animationBlend": "fold-reference-animated.blend"
+}

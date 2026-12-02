@@ -1,0 +1,29 @@
+{
+  "id": "mourner",
+  "species": "mourner",
+  "sha256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "lure",
+    "spillway_bite"
+  ],
+  "attacks": [
+    {
+      "id": "borrowed_voice",
+      "clip": "lure",
+      "impact01": 0.65
+    },
+    {
+      "id": "spillway_bite",
+      "clip": "spillway_bite",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

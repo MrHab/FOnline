@@ -1,0 +1,41 @@
+{
+  "tool": "Hyper3D MCP OAuth",
+  "jobId": "1ac4dd5a-3a2e-48b0-b3e7-6b5628d2f84c",
+  "displayUrl": "https://hyper3d.ai/workspace/rodin/1ac4dd5a-3a2e-48b0-b3e7-6b5628d2f84c",
+  "parameters": {
+    "geometry_file_format": "glb",
+    "mesh_mode": "Raw",
+    "quality_override": 60000,
+    "tier": "Gen-2.5-High",
+    "texture_delight": true,
+    "prompt": "One coherent adult male Burned humanoid exactly matching all 3 reference views. FULL BARE BODY, no clothing whatsoever, no trousers/shorts/underwear/belts/boots/shirt/bandages or accessories. Neutral adult anatomy, relaxed A-pose with arms separated and feet hip-width; 5 fingers per hand and 5 toes per foot. Nonsexual game base mesh, smooth featureless groin with no genital anatomy. Human face, closed mouth, bald scalp, lean body. Preserve asymmetry: CHARACTER'S LEFT face/scalp/neck/shoulder/arm and scattered left flank/thigh are charcoal-charred with thin restrained ORANGE ember fissures. Other skin is textured gray-tan/olive with pores and healed scars, NEVER plain white. Exactly 2 arms, 2 legs. Continuous anatomical skin, clear separate fingers and limb gaps for rigging. Stylized faceted Polygon-compatible PBR, detailed face/hands/cracks. No gore, blood, open wounds, exposed organs, smoke, flames, background, text, pedestal, gear or weapons."
+  },
+  "concept": "art/concepts/creatures-v1/06-burned-bare-v1.png",
+  "referenceCrops": [
+    {
+      "view": "front",
+      "left": 0,
+      "top": 0,
+      "width": 535,
+      "height": 960
+    },
+    {
+      "view": "side",
+      "left": 570,
+      "top": 0,
+      "width": 430,
+      "height": 960
+    },
+    {
+      "view": "three-quarter",
+      "left": 1000,
+      "top": 0,
+      "width": 535,
+      "height": 960
+    }
+  ],
+  "status": "completed reference and static bare-body 3D candidate; rigging and Unity publication pending",
+  "rawPbrSHA256": "ccaa65c3d12df71817ff80124ec52655870cc34a4d958df8d6018dd555ceaa09",
+  "candidateSHA256": "96b79116c17fa387726055cf39fe8bfe229607f3aa404cbbb7e8e5d75ee2a39a",
+  "processing": "Native dimensions preserved; 60000 to 36000 triangles. Immutable source albedo retained; survival-mask skin mottling and tangent pores baked into separate 2048 atlases. Separate orange fissure emission, nonmetallic matte skin. Static body base only; no clothing, rig or animations."
+}

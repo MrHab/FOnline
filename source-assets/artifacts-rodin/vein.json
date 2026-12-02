@@ -1,0 +1,15 @@
+{
+  "id": "vein",
+  "provider": "Hyper3D Rodin",
+  "generationId": "a390e278-e2c7-40a7-9cc4-04b71666bfec",
+  "reference_upload_ids": [
+    "c997b3a2-cccd-43af-b3a1-22918ebdc820"
+  ],
+  "prompt": "Single hand-sized anomaly artifact, about 20 cm. A low elongated slab of dark hematite with five thick uneven red mineral ribs erupting diagonally along its length, hairline crimson glowing seams in the fissures and a dense heavy underside. No gems or machined blocks. Asymmetric ore-like silhouette. Match the reference, one object only, no base, physically based textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/vein.png"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "kromka.lair-game-scale.v1",
+  "authorization": "User approved enlarged lairs and requested installation of these two new human camps. Separate authored metre-size variants; native sculptures and human bodies remain immutable.",
+  "units": "metres",
+  "method": "tools/blender/size_lair_candidates.py --contract art/models/lair-review/human-game-scale.json; only POSITION scaled, identical PBR, UV, normals and topology; unit import transforms.",
+  "assets": [
+    {"id":"burned", "factor":6, "earthContact":{"flatHeight":0.13,"edgeHeight":0.025}, "creature":"art/models/burned-bare/npc_burned_bare.glb", "reason":"Human-scale open ruin with adult doorway clearance and unscaled comparison adult; approximately 10.2 by 11.35 metres including rubble apron."},
+    {"id":"raider", "factor":8, "earthContact":{"flatHeight":0.16,"edgeHeight":0.025}, "creature":"art/models/burned-bare/npc_burned_bare.glb", "reason":"Human-scale van shelter and courtyard, approximately 9.09 by 12.81 metres including the irregular dirt apron; existing actors retain native size."}
+  ]
+}

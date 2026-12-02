@@ -1,0 +1,30 @@
+{
+  "id": "rykhlyak",
+  "species": "rykhlyak",
+  "sha256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "bone_charge",
+    "shallow_burrow",
+    "recover"
+  ],
+  "attacks": [
+    {
+      "id": "bone_charge",
+      "clip": "bone_charge",
+      "impact01": 0.65
+    },
+    {
+      "id": "shallow_burrow",
+      "clip": "shallow_burrow",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

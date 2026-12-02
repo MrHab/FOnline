@@ -1,0 +1,41 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "fold",
+  "factor": 3,
+  "sourceGLBSHA256": "0363d8bbbc23fed85cb6c4f764e196106bc25a1c695359a3f1b266f2e5a67598",
+  "sourceBlendSHA256": "a8dc653ee8c8d3f2d60b5f47d9e82983ce8a1a3dc3dc24509c03e28a2bc09165",
+  "file": "fold-lair.glb",
+  "sha256": "f8784f6f0e4d998b29e5f9043a85d5ccbf9d9065a1f3711b4145797bcea68057",
+  "dimensionsBlenderXYZ": [
+    7.563514709472656,
+    7.177896022796631,
+    3.4326860904693604
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -3.736485242843628,
+      -3.752891778945923,
+      -0.19499999284744263
+    ],
+    "max": [
+      3.8270297050476074,
+      3.425004243850708,
+      3.2376861572265625
+    ]
+  },
+  "creature": "art/models/fold-reference/npc_fold_reference.glb",
+  "creatureSHA256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    1.9003760814666748,
+    1.8276785612106323,
+    1.525685429573059
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity."
+}

@@ -1,0 +1,97 @@
+{
+  "species": "gari",
+  "label": "Гарь",
+  "file": "npc_gari_reference.glb",
+  "sha256": "08656144a90bb9007963982d90ccb924ae4ea4b331fae66eeb79f9accaa79e0c",
+  "bytes": 4092868,
+  "topology": {
+    "vertices": 9133,
+    "triangles": 18246,
+    "connectedComponents": 3,
+    "materialSlots": 1
+  },
+  "joints": 25,
+  "maxInfluences": 4,
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 65,
+      "minimumBeforeMetres": -0.000322,
+      "maximumBeforeMetres": -0.000321,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001322
+    },
+    "walk": {
+      "sampledFrames": 41,
+      "minimumBeforeMetres": -0.000322,
+      "maximumBeforeMetres": 0.000758,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001322
+    },
+    "run": {
+      "sampledFrames": 25,
+      "minimumBeforeMetres": -0.000322,
+      "maximumBeforeMetres": 0.000758,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001322
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.050644,
+      "maximumBeforeMetres": -0.000322,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.051644
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.003866,
+      "maximumBeforeMetres": -0.000321,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.004866
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.462591,
+      "maximumBeforeMetres": 0.000804,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.463591
+    }
+  },
+  "source": "Hunyuan3D 2.0 shape from project three-quarter concept; local authored surface materials; project anatomical rig, skin and six actions",
+  "rawSourceSHA256": "a24aa51e97196e911a0250d4e0da2b9b541979cf86b3bc0098ed5e6dfc0707a3",
+  "nativeTopology": {
+    "vertices": 167496,
+    "triangles": 335008,
+    "connectedComponents": 1,
+    "materialSlots": 0
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.744136200952474e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored canine walk, diagonal trot and anatomical IK",
+    "deathStandingAxisDotUp": 0.090672,
+    "legCount": 4,
+    "attackTell": "neck lowers, jaws open then bite; forepaw plants during lunge"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending"
+}

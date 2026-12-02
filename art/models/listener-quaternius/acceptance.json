@@ -1,0 +1,58 @@
+{
+  "schema": "kromka.listener-quaternius-acceptance.v1",
+  "modelSHA256": "9fc5fa5653597841469d58509d39ae8aa778a25482bc5b27afb871d33451d0b0",
+  "status": "integration verified; artistic review pending",
+  "donorSHA256": "60489f6e6f0ff2a374dc3db7da374728aa3976bceef2ac7230de92184f5646f8",
+  "topology": {
+    "vertices": 6294,
+    "triangles": 12372,
+    "connectedComponents": 54,
+    "materialSlots": 1
+  },
+  "joints": 54,
+  "maxInfluences": 4,
+  "checks": {
+    "glb": "PASS: six moving clips, normalized skin, finite skinned vertices, two animated hearing joints and one UV channel",
+    "collider": "PASS: selected generated model entry",
+    "unityProbe": "PASS: six clips move imported Unity bones; CPU-baked poses rendered to avoid stale preview GPU skins",
+    "compile": "PASS",
+    "unityParity": "PASS",
+    "liveClient": "PASS",
+    "health": "HTTP 200",
+    "socketIO": "joined disposable test arena"
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 896,
+      "height": 414
+    }
+  ],
+  "restoration": {
+    "environment": true,
+    "preferences": true,
+    "quality": true,
+    "sceneDirty": false
+  },
+  "limitations": [
+    "Pilot visual design awaits owner feedback",
+    "Only base six clips; separate concussion jump remains outside this model pilot",
+    "Mobile landscape rendered in Unity on PC; no physical mobile-device test",
+    "No 100-player benchmark",
+    "Six unchanged procedural models were not rechecked"
+  ],
+  "anatomicalDetails": {
+    "sculptedHeadVertices": 1036,
+    "digitsAndClaws": 14,
+    "additionalTeeth": 20,
+    "features": [
+      "cranial wedge and channels",
+      "scapular and rib contours",
+      "tapered lowered tail",
+      "four front digits, three hind digits"
+    ]
+  }
+}

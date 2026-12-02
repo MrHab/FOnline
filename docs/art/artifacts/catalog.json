@@ -1,0 +1,694 @@
+{
+  "schema": "kromka.artifact-presentation.v1",
+  "version": 3,
+  "artifacts": [
+    {
+      "id": "spring",
+      "itemId": "artifactSpring",
+      "description": "Холодная двойная спираль, найденная в «Карусели». Между рваными металлическими витками выросли голубые минеральные перемычки. При активации переносит владельца на короткое расстояние.",
+      "visualBrief": "Двойная разомкнутая спираль с рваными краями и голубыми кристаллическими перемычками.",
+      "reference": "docs/art/artifacts/spring/reference.png",
+      "views": [
+        "docs/art/artifacts/spring/front.png",
+        "docs/art/artifacts/spring/side.png",
+        "docs/art/artifacts/spring/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactSpring.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactSpring.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A torn, asymmetrical open double helix of oxidized dark meteoric metal, no end caps, with jagged mineral edges and slender icy cyan crystal veins following the spiral. Hollow airy silhouette, three tapering turns, tilted slightly. The coil is grown, not manufactured.",
+      "modelReference": "docs/art/artifacts/spring/model-reference.png",
+      "modelSha256": "d239755bd6197a5db10e5760f7bcfcafb5ab47ae8ab1d2815d45f0aa7f54b7cb",
+      "referenceSha256": "6079783ba9f6daf7205cd7ec1a3e4ce9ccb28f717a2ee41870a5eca0b0b6c4ca",
+      "blend": "source-assets/artifacts-rodin/blend/spring.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/spring.glb",
+      "sourceModelSha256": "29df5a5bd5a3eea960d6269a1b143beba338e7c8c8c8cc66938c7f707f7df04a",
+      "rodinGenerationId": "b3a9da15-1dfd-411e-94e4-bbb96a878c0b",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/b3a9da15-1dfd-411e-94e4-bbb96a878c0b",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/spring.png",
+      "rodinInputSha256": "26cb536ba7b43aba93ea3479a4984c02cc8b10c83936a98e426524598e23aecc",
+      "physicalSizeMeters": 0.24,
+      "materialTintLinear": [
+        0.22,
+        0.25,
+        0.28,
+        1
+      ],
+      "displayName": "Пружина",
+      "anomalyIds": [
+        "carousel"
+      ],
+      "activeAbility": {
+        "name": "Скачок",
+        "cooldownSeconds": 35,
+        "range": 5
+      },
+      "triangles": 12000,
+      "bytes": 13733116,
+      "dimensionsCm": [
+        11.8,
+        13,
+        24
+      ],
+      "modelReferenceSha256": "13127602ffb36ae31276fd0d4afdd74504e661d7dc75e0e10fcf7364f08b3a8c",
+      "iconSha256": "5c9fef311b56cdf1d3abf301970ec4d919875a68dca866aac1e05af526b68830"
+    },
+    {
+      "id": "vein",
+      "itemId": "artifactVein",
+      "description": "Тяжёлый сросток из «Тяги»: пять красных рёбер прорезают тёмную рудную матрицу. В глубине трещин тлеет багровый свет. Накопленный импульс помогает совершить рывок и ударить по земле.",
+      "visualBrief": "Низкая рудная матрица с пятью наклонными красными рёбрами и узкими багровыми трещинами.",
+      "reference": "docs/art/artifacts/vein/reference.png",
+      "views": [
+        "docs/art/artifacts/vein/front.png",
+        "docs/art/artifacts/vein/side.png",
+        "docs/art/artifacts/vein/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactVein.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactVein.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A low elongated slab of dark hematite with five thick uneven red mineral ribs erupting diagonally along its length, hairline crimson glowing seams in the fissures and a dense heavy underside. No gems or machined blocks. Asymmetric ore-like silhouette.",
+      "modelReference": "docs/art/artifacts/vein/model-reference.png",
+      "modelSha256": "31d0b2c0181360b20721cef51f209909a1dd4b2a51444b001bd93626ca7ff875",
+      "referenceSha256": "b9d99c5c1c8d7a38deeaf76b7f1343f6c82b3a488b7dc4c16411645c5265fca9",
+      "blend": "source-assets/artifacts-rodin/blend/vein.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/vein.glb",
+      "sourceModelSha256": "f9afe226d814fa4c22cfcd8d52d27d62b68b774ca05b254c1bbc8658fa22b5b9",
+      "rodinGenerationId": "a390e278-e2c7-40a7-9cc4-04b71666bfec",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/a390e278-e2c7-40a7-9cc4-04b71666bfec",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/vein.png",
+      "rodinInputSha256": "f2368ea9ab27264e499e00688d048317c32cc340bba962efe84ef5bedaf51d5a",
+      "physicalSizeMeters": 0.23,
+      "materialTintLinear": [
+        0.38,
+        0.22,
+        0.22,
+        1
+      ],
+      "displayName": "Жила",
+      "anomalyIds": [
+        "pull"
+      ],
+      "activeAbility": {
+        "name": "Тяжёлый импульс",
+        "cooldownSeconds": 50,
+        "range": 4,
+        "damage": 20,
+        "radius": 2.5,
+        "slowPct": 0.2,
+        "duration": 3
+      },
+      "triangles": 12000,
+      "bytes": 9463484,
+      "dimensionsCm": [
+        23,
+        22.7,
+        13.4
+      ],
+      "modelReferenceSha256": "c8fca3c79098a3fa0cc129f046ead4ebcbf9d9f14431369c1d1ccbc8ddbd8cfe",
+      "iconSha256": "1151acd41023a80f55c2123d33baa1a92bc048c878e8c252bcd0ef653ceefb13"
+    },
+    {
+      "id": "node",
+      "itemId": "artifactNode",
+      "description": "Пористый фиолетовый узел, извлечённый из «Провала». Толстые минеральные жгуты переплетены в замкнутую петлю с пустотами. Вокруг активированного артефакта движение становится вязким.",
+      "visualBrief": "Трёхлопастный узел переплетённых толстых жгутов; полости, пористая кора и аметистовые отложения.",
+      "reference": "docs/art/artifacts/node/reference.png",
+      "views": [
+        "docs/art/artifacts/node/front.png",
+        "docs/art/artifacts/node/side.png",
+        "docs/art/artifacts/node/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactNode.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactNode.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: An asymmetrical knot of intertwined swollen violet mineral tendrils, three bent tubes threading through each other with visible holes and dark cavities. Grown porous amethyst-black surface, lavender fissures, organic gravitational knot. No plumbing connectors.",
+      "modelReference": "docs/art/artifacts/node/model-reference.png",
+      "modelSha256": "f739005d8ff5615208df278561e44f645be07f159d8fdfccd0120338bdcd3b19",
+      "referenceSha256": "49566e19b5148d712932aa6ed3e66558244a09bf87ad96a0f2412e27dcb6acb1",
+      "blend": "source-assets/artifacts-rodin/blend/node.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/node.glb",
+      "sourceModelSha256": "c3f549c33f58e0d5cbaf77e8a5598bc2378312638769ba00a2ff9ec7d8d14def",
+      "rodinGenerationId": "94f5a597-e377-42df-8b80-feaf0f7442ea",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/94f5a597-e377-42df-8b80-feaf0f7442ea",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/node.png",
+      "rodinInputSha256": "a30ad4aff080900692a20014f04900ebca3660cc19a9d6308688c431ad7cadf2",
+      "physicalSizeMeters": 0.2,
+      "materialTintLinear": [
+        0.22,
+        0.15,
+        0.29,
+        1
+      ],
+      "displayName": "Узел",
+      "anomalyIds": [
+        "sink"
+      ],
+      "activeAbility": {
+        "name": "Вязкое поле",
+        "cooldownSeconds": 55,
+        "radius": 3,
+        "slowPct": 0.3,
+        "duration": 5
+      },
+      "triangles": 12000,
+      "bytes": 11778244,
+      "dimensionsCm": [
+        20,
+        18.1,
+        19.5
+      ],
+      "modelReferenceSha256": "6ce9e26382a6e2a00578a2f136b233f9ca9e4fa76239432703b3b2ac38fd4e86",
+      "iconSha256": "49c1bb4926bc3d2d86e8789d5509bcfd8cea34a835ff4c69b5c156f4637265d4"
+    },
+    {
+      "id": "drop",
+      "itemId": "artifactDrop",
+      "description": "Бирюзовая капля из поля «Росы». В прозрачном теле застыли пузырьки и серебряные нити, а вдоль края тянется тёмная минеральная корка. Собирает живой конденсат и поддерживает восстановление организма.",
+      "visualBrief": "Одиночная изогнутая стекловидная капля с пузырьками, серебряными нитями и тёмным швом вдоль одного края.",
+      "reference": "docs/art/artifacts/drop/reference.png",
+      "views": [
+        "docs/art/artifacts/drop/front.png",
+        "docs/art/artifacts/drop/side.png",
+        "docs/art/artifacts/drop/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactDrop.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactDrop.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A single translucent turquoise tear-shaped lens, rounded wide upper body flowing into a narrow curved point, suspended silver filaments and tiny enclosed bubbles inside. A thin rough dark mineral seam wraps just one side. Organic watery glass, not a faceted jewel.",
+      "modelReference": "docs/art/artifacts/drop/model-reference.png",
+      "modelSha256": "0d6417cff79db1db06e07393b6eabb362ed9983a4fa33b399e0d72ef07817095",
+      "referenceSha256": "13fc41c6d214ab29f322dc66cc9a69f24295b525d58a32b85943e2fe5cf42251",
+      "blend": "source-assets/artifacts-rodin/blend/drop.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/drop.glb",
+      "sourceModelSha256": "67697db5a3d1f310119e74c40d1562de90a0d5d014b9be75e52aa0530b44d4bb",
+      "rodinGenerationId": "e04f1f77-1fa1-4a85-94db-42ee4ae4ca89",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/e04f1f77-1fa1-4a85-94db-42ee4ae4ca89",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/drop.png",
+      "rodinInputSha256": "ca3b313571fd8614db700cc20b1600be9b7ada41ce988712bb773365b41a1ebc",
+      "physicalSizeMeters": 0.19,
+      "materialTintLinear": [
+        0.55,
+        0.8,
+        0.82,
+        1
+      ],
+      "displayName": "Капля",
+      "anomalyIds": [
+        "dew"
+      ],
+      "activeAbility": {
+        "name": "Живой конденсат",
+        "cooldownSeconds": 100,
+        "heal": 18,
+        "duration": 6
+      },
+      "triangles": 12000,
+      "bytes": 9203088,
+      "dimensionsCm": [
+        11.6,
+        11.5,
+        19
+      ],
+      "modelReferenceSha256": "45035e67fe33a73e807b6a060a91d02748b4a58859d05ea5c44a818ce3cf5df3",
+      "iconSha256": "fb4cecf9c6d60e90915e304ec03b47f5363f8b9c6f7d3386f75a0afa2e9a6d4f"
+    },
+    {
+      "id": "bloodkin",
+      "itemId": "artifactBloodkin",
+      "description": "Сердцевидный железистый сгусток из «Шва». Четыре выпуклые доли разделены тёмными прожилками и рваной минеральной щелью. Помогает залечить раны; активный всплеск обращает чужую боль в лечение владельца.",
+      "visualBrief": "Четыре несимметричные красно-бурые доли, центральная минеральная щель и ветвящиеся тёмные прожилки.",
+      "reference": "docs/art/artifacts/bloodkin/reference.png",
+      "views": [
+        "docs/art/artifacts/bloodkin/front.png",
+        "docs/art/artifacts/bloodkin/side.png",
+        "docs/art/artifacts/bloodkin/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactBloodkin.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactBloodkin.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A fist-sized asymmetrical heart-like ferric organ with four distinct swollen lobes around a dark central cleft, branching dark red veins, dry blood-red mineral skin, granular and gently glossy edges. Mineral fossil, not a fresh anatomical organ; no blood pool.",
+      "modelReference": "docs/art/artifacts/bloodkin/model-reference.png",
+      "modelSha256": "2f18c1774dbdbc41d847efae41513468d12cf26b859db27f78548734480579fc",
+      "referenceSha256": "c44356d41d12c4156518877f8edaf933acc1691370b3e3654ceb431ccd53031b",
+      "blend": "source-assets/artifacts-rodin/blend/bloodkin.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/bloodkin.glb",
+      "sourceModelSha256": "5c4ac839c55747dadaf4d33ab252e7d786347d541bfb694d8cd95d4f0d64b475",
+      "rodinGenerationId": "daa7388b-0424-4a36-8ebb-abc95736c40c",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/daa7388b-0424-4a36-8ebb-abc95736c40c",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/bloodkin.png",
+      "rodinInputSha256": "95851e530a67375bf5e97b506efdd95c0b4fa9bd709187a5b1d4e99cbf6fffba",
+      "physicalSizeMeters": 0.18,
+      "materialTintLinear": [
+        0.7,
+        0.58,
+        0.5,
+        1
+      ],
+      "displayName": "Кровник",
+      "anomalyIds": [
+        "seam"
+      ],
+      "activeAbility": {
+        "name": "Кровавый всплеск",
+        "cooldownSeconds": 90,
+        "healthCost": 12,
+        "damage": 28,
+        "radius": 3,
+        "healPerHit": 6,
+        "healMax": 18
+      },
+      "triangles": 12000,
+      "bytes": 10539128,
+      "dimensionsCm": [
+        16.3,
+        12.1,
+        18
+      ],
+      "modelReferenceSha256": "0c18804554f28a77f07879f69ac1c5db6e3d71ea19085c14f329fef6c226ae51",
+      "iconSha256": "720b43516244416677ffe7ae23f262d85f791642a39c02c7f864f1154751dedf"
+    },
+    {
+      "id": "shell",
+      "itemId": "artifactShell",
+      "description": "Полая скорлупа из «Стекла». Шесть тяжёлых охристых пластин перекрывают друг друга, оставляя тёмные швы. При активации артефакт собирает вокруг владельца временную защитную оболочку.",
+      "visualBrief": "Шесть перекрывающихся охристых пластин над полой нижней стороной; сколы и тёмные промежутки.",
+      "reference": "docs/art/artifacts/shell/reference.png",
+      "views": [
+        "docs/art/artifacts/shell/front.png",
+        "docs/art/artifacts/shell/side.png",
+        "docs/art/artifacts/shell/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactShell.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactShell.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A fist-sized ochre shell made of six thick overlapping asymmetric mineral plates arching over a dark hollow underside. Layered chipped edges, striated sandstone and bronze surfaces, recessed cool gray seams. Strong domed carapace silhouette, not a helmet.",
+      "modelReference": "docs/art/artifacts/shell/model-reference.png",
+      "modelSha256": "888569d279ad58d7e1cc23a120940ea6ba39eac76ad451748d5cee40d3816b29",
+      "referenceSha256": "2fa8e217417bb7ef9498e90a96c42547cfa193c791a1cbc64403b0f9e503028e",
+      "blend": "source-assets/artifacts-rodin/blend/shell.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/shell.glb",
+      "sourceModelSha256": "447bea3e8b7b932162083181735b03f976140317899df5696c984a30e5d977ea",
+      "rodinGenerationId": "40fd4a92-95c1-4f35-b04e-9a2457b8b0dd",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/40fd4a92-95c1-4f35-b04e-9a2457b8b0dd",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/shell.png",
+      "rodinInputSha256": "b97462f58f4f9be6f74fdeffd7c3c740b874f50972497a9802911fc6f195f529",
+      "physicalSizeMeters": 0.22,
+      "materialTintLinear": [
+        0.7,
+        0.62,
+        0.45,
+        1
+      ],
+      "displayName": "Панцирь",
+      "anomalyIds": [
+        "glass"
+      ],
+      "activeAbility": {
+        "name": "Смыкание",
+        "cooldownSeconds": 90,
+        "shield": 30,
+        "duration": 5
+      },
+      "triangles": 12000,
+      "bytes": 8276972,
+      "dimensionsCm": [
+        21.9,
+        22,
+        18.4
+      ],
+      "modelReferenceSha256": "b11c6da71f25827d685d46d4a83091558c35510d6824dd979de80e73570f1f27",
+      "iconSha256": "4101abe04310eb27d9ed5b84dbf9b80c89ceb373c9c815e85fdf0348d8e32257"
+    },
+    {
+      "id": "warmer",
+      "itemId": "artifactWarmer",
+      "description": "Чёрное базальтовое зерно из «Стекла». Расколотая кора раскрывается тремя лепестками вокруг янтарного ядра. Грани удерживают жар и при активации выпускают его огненным выбросом.",
+      "visualBrief": "Раскрытое янтарное ядро внутри трёх рваных лепестков базальтовой коры; тонкие светящиеся трещины.",
+      "reference": "docs/art/artifacts/warmer/reference.png",
+      "views": [
+        "docs/art/artifacts/warmer/front.png",
+        "docs/art/artifacts/warmer/side.png",
+        "docs/art/artifacts/warmer/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactWarmer.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactWarmer.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A rough black basalt seed with an irregular deep split revealing a glowing amber-orange honeycomb core, crust layered and curled back in three petal-like shards. Heat-darkened brittle surface, restrained ember fissures, no flames surrounding the object.",
+      "modelReference": "docs/art/artifacts/warmer/model-reference.png",
+      "modelSha256": "0e42d3407834d949112e85e42fbbf09c4e88fce3076b6f5c9aa5d7b370ff04df",
+      "referenceSha256": "b1b603e15999eada53eeea67abfa86d5b51a383c16112a8b4605e589c2f10a2a",
+      "blend": "source-assets/artifacts-rodin/blend/warmer.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/warmer.glb",
+      "sourceModelSha256": "fef8af6dcc917c974e9baf5cb941e12e5c33d08f1a3813975dd9666edeb1cb46",
+      "rodinGenerationId": "8cae3920-3a0a-4496-aad8-b9c179be7211",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/8cae3920-3a0a-4496-aad8-b9c179be7211",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/warmer.png",
+      "rodinInputSha256": "0012b316517f47908e532c5bd7c15ea62c2530a9dd254c934134553c6ca4da52",
+      "physicalSizeMeters": 0.2,
+      "materialTintLinear": [
+        0.65,
+        0.55,
+        0.45,
+        1
+      ],
+      "displayName": "Тепляк",
+      "anomalyIds": [
+        "glass"
+      ],
+      "activeAbility": {
+        "name": "Тепловой выброс",
+        "cooldownSeconds": 45,
+        "range": 5,
+        "damage": 24,
+        "dotDamage": 8,
+        "duration": 4
+      },
+      "triangles": 12000,
+      "bytes": 8492996,
+      "dimensionsCm": [
+        17.3,
+        16.5,
+        20
+      ],
+      "modelReferenceSha256": "24699bd9d48e26fb5a47512f53bf6d15e3aa2e9ad0d3973a4f93e6277e411022",
+      "iconSha256": "fb9dce7397a78be77058498e40e80fadbcc1ee351fd9c53c783be2a4696ce5f5"
+    },
+    {
+      "id": "sieve",
+      "itemId": "artifactSieve",
+      "description": "Пористый жёлто-зелёный диск из «Провала». Семь сквозных отверстий пронизывают толстую минеральную перемычку. Ослабляет накопление радиации и при активации усиливает фильтрацию.",
+      "visualBrief": "Толстый неровный диск с семью крупными сквозными порами и тёмной коркой по ободу.",
+      "reference": "docs/art/artifacts/sieve/reference.png",
+      "views": [
+        "docs/art/artifacts/sieve/front.png",
+        "docs/art/artifacts/sieve/side.png",
+        "docs/art/artifacts/sieve/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactSieve.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactSieve.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A porous yellow-green mineral disk with seven large irregular through-holes and many small pores, a thick uneven outer rim, sponge-like oxidized ceramic and dark mineral crust. A thin pale lime light inside pores; flattened oval silhouette. No metal pipe ring.",
+      "modelReference": "docs/art/artifacts/sieve/model-reference.png",
+      "modelSha256": "a4f59f9c1e0d56483c72a8070d50db1c0f7b5800711ef8a14ac5ebe7006d0261",
+      "referenceSha256": "cf2e3c3e713e9739810ffd37b0ec305a1ad4a95aedadcfe9144a949094654bfe",
+      "blend": "source-assets/artifacts-rodin/blend/sieve.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/sieve.glb",
+      "sourceModelSha256": "4564742356639593c081da735e96dfa20d9b87aadd805b1259780b3667699835",
+      "rodinGenerationId": "f03e353c-7de1-4035-9be2-46ec3933f1f3",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/f03e353c-7de1-4035-9be2-46ec3933f1f3",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/sieve.png",
+      "rodinInputSha256": "3fc3a127b23033af6346ce66e59a18a0a2233a7ab16e12e9e141c79248feead3",
+      "physicalSizeMeters": 0.22,
+      "materialTintLinear": [
+        0.6,
+        0.68,
+        0.33,
+        1
+      ],
+      "displayName": "Сито",
+      "anomalyIds": [
+        "sink"
+      ],
+      "activeAbility": {
+        "name": "Фильтр",
+        "cooldownSeconds": 100,
+        "duration": 8
+      },
+      "triangles": 12000,
+      "bytes": 16647536,
+      "dimensionsCm": [
+        22,
+        3.7,
+        21
+      ],
+      "modelReferenceSha256": "98f145678de151581ec8b3678cc1c6a1c62e40aa56fac6d8f0d6043af2d7e6d4",
+      "iconSha256": "12eadc41bad430db2709cf8a9968842025eff8c2f7706475e6c87f23f0e905b5"
+    },
+    {
+      "id": "thunderer",
+      "itemId": "artifactThunderer",
+      "description": "Синий проводящий сросток из «Звона». Три неодинаковых металлических отростка образуют вокруг ядра открытую корону. Заряд из внутренней прожилки перескакивает между противниками.",
+      "visualBrief": "Тёмное кобальтовое ядро в открытой короне из трёх изогнутых проводящих отростков; синяя внутренняя жила.",
+      "reference": "docs/art/artifacts/thunderer/reference.png",
+      "views": [
+        "docs/art/artifacts/thunderer/front.png",
+        "docs/art/artifacts/thunderer/side.png",
+        "docs/art/artifacts/thunderer/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactThunderer.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactThunderer.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A conductive dark blue-black mineral core between three tall curved prongs of oxidized silver metal grown into the stone. Unequal prongs form an open crown, fine cobalt crystalline deposits and a thin electric-blue inner vein. No generator box or cables, no large lightning outside the object.",
+      "modelReference": "docs/art/artifacts/thunderer/model-reference.png",
+      "modelSha256": "76e63498492b13a0c39f054b96b86b68b0841fa8a54f675c5b92fc8955481fe9",
+      "referenceSha256": "15e18b0e77c1fd8e0779fce541a08f43c237ed97a13c6dd5dee1e274aab447ec",
+      "blend": "source-assets/artifacts-rodin/blend/thunderer.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/thunderer.glb",
+      "sourceModelSha256": "738eff9beb8fa353d0e5fc186e708935c89b512a18e6007240301c2d19976fea",
+      "rodinGenerationId": "57b2be6f-6611-4dfd-81b7-80783f32a25c",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/57b2be6f-6611-4dfd-81b7-80783f32a25c",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/thunderer.png",
+      "rodinInputSha256": "7310a32532ad1a5a1c0d2172c7996b3cd0ef576f8a86da75efb7ff483cb6725e",
+      "physicalSizeMeters": 0.25,
+      "materialTintLinear": [
+        0.5,
+        0.53,
+        0.6,
+        1
+      ],
+      "displayName": "Громник",
+      "anomalyIds": [
+        "chime"
+      ],
+      "activeAbility": {
+        "name": "Цепной разряд",
+        "cooldownSeconds": 60,
+        "range": 12,
+        "jumpRange": 4,
+        "damage": [
+          24,
+          16,
+          10
+        ]
+      },
+      "triangles": 12000,
+      "bytes": 8774996,
+      "dimensionsCm": [
+        16.4,
+        19.2,
+        25
+      ],
+      "modelReferenceSha256": "d10ca351e11de8ac5e8d009d51c0a3230cb0193df89d3ecb633234c6932608de",
+      "iconSha256": "b235b27be37a10342ec731cdd89d0b49c33765eefd18345eb0b0b585b9ba8d48"
+    },
+    {
+      "id": "husher",
+      "itemId": "artifactHusher",
+      "description": "Плоский угольный сросток из поля «Молчун». Три тонкие стекловидные пластины перекрывают друг друга, поглощая свет. При активации скрывает владельца до атаки или использования предмета.",
+      "visualBrief": "Плоская вытянутая форма из трёх перекрывающихся дымчатых пластин; узкие щели и холодные полированные края.",
+      "reference": "docs/art/artifacts/husher/reference.png",
+      "views": [
+        "docs/art/artifacts/husher/front.png",
+        "docs/art/artifacts/husher/side.png",
+        "docs/art/artifacts/husher/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactHusher.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactHusher.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: An asymmetrical flat charcoal slate pebble with three overlapping razor-thin smoky dark glass fins, one clean curved slit through the body. Light-absorbing matte face contrasted with narrow polished cold gray edges. No bright glow. Flat quiet mysterious silhouette.",
+      "modelReference": "docs/art/artifacts/husher/model-reference.png",
+      "modelSha256": "f22639673ade3cb30e6f38c3736e3e3c26358a8294dfd35c96e932165e7c43f2",
+      "referenceSha256": "37216271ce42cfce9a39cbf369695608d24dfd1a9a40f51a88d0d8d77fa7c021",
+      "blend": "source-assets/artifacts-rodin/blend/husher.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/husher.glb",
+      "sourceModelSha256": "501d7bb3bef5009e8215670426f28ae88fad86eb3f20b8e2ac303e800773bd3e",
+      "rodinGenerationId": "16e845c2-e064-452d-8a68-d20ec4f1b0af",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/16e845c2-e064-452d-8a68-d20ec4f1b0af",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/husher.png",
+      "rodinInputSha256": "01ecbaa09fbdac2d94f5af718c562c7cdc5fa8fa1cfb43edec82d8b07bca7d2a",
+      "physicalSizeMeters": 0.21,
+      "materialTintLinear": [
+        0.045,
+        0.05,
+        0.06,
+        1
+      ],
+      "displayName": "Молчун",
+      "anomalyIds": [
+        "mute"
+      ],
+      "activeAbility": {
+        "name": "Исчезновение",
+        "cooldownSeconds": 90,
+        "duration": 5
+      },
+      "triangles": 12000,
+      "bytes": 12924780,
+      "dimensionsCm": [
+        12.2,
+        21,
+        14.9
+      ],
+      "modelReferenceSha256": "d1e44db107ace14668b35dc4dd5772f9ea79eb6205d3f08a4bda899f1daae21c",
+      "iconSha256": "e53dbb3a80c214692a823a862ee9fc150599a933c3836878da09270149cd7333"
+    },
+    {
+      "id": "anchor",
+      "itemId": "artifactAnchor",
+      "description": "Плотный магнитный сросток из «Тяги». Три коротких крюка загнуты под тяжёлое тело, а над ним поднимается рваный гребень. Помогает сопротивляться притяжению и отбрасыванию.",
+      "visualBrief": "Тяжёлый магнитный камень с тремя короткими загнутыми крюками, верхним гребнем и концентрическими бороздами.",
+      "reference": "docs/art/artifacts/anchor/reference.png",
+      "views": [
+        "docs/art/artifacts/anchor/front.png",
+        "docs/art/artifacts/anchor/side.png",
+        "docs/art/artifacts/anchor/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactAnchor.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactAnchor.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A dense dark gray lobed lodestone, squat central body with three short downward-curving blunt mineral hooks rooted around its bottom and a jagged vertical ridge on top. Heavy pitted iron with faint silver concentric striations. Not a literal nautical anchor.",
+      "modelReference": "docs/art/artifacts/anchor/model-reference.png",
+      "modelSha256": "4c5d4a47ef3e9b6b87d52313317b3e80dbe0b3ca3d5773034c6d243e4a3f4858",
+      "referenceSha256": "9d7a8cfedffad812966d2b4b80e727ab50e1f65da61f53b5742421fe4845366c",
+      "blend": "source-assets/artifacts-rodin/blend/anchor.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/anchor.glb",
+      "sourceModelSha256": "f9517ea41e0b4c4c2525c7304e990742a721487131c0bc17c43c181f594eb0c8",
+      "rodinGenerationId": "4120f4ae-a09f-46a6-aec9-d22c95d1332a",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/4120f4ae-a09f-46a6-aec9-d22c95d1332a",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/anchor.png",
+      "rodinInputSha256": "d5692b42bfed33a45132642f926e56fc141ab3d070576d281c0564db82c56718",
+      "physicalSizeMeters": 0.23,
+      "materialTintLinear": [
+        0.4,
+        0.36,
+        0.3,
+        1
+      ],
+      "displayName": "Якорь",
+      "anomalyIds": [
+        "pull"
+      ],
+      "activeAbility": {
+        "name": "Закрепление",
+        "cooldownSeconds": 80,
+        "duration": 5,
+        "anomalousResistance": 0.25
+      },
+      "triangles": 12000,
+      "bytes": 7829140,
+      "dimensionsCm": [
+        21.8,
+        20.4,
+        23
+      ],
+      "modelReferenceSha256": "d0d028b978487f21294b04c0f967d9a7aa122dfdf69a36c11371ce5f19267f1b",
+      "iconSha256": "49553fdf8829d422725c7875ace2059d70a96baa97d74d90e32bda0fb54aaf94"
+    },
+    {
+      "id": "dew",
+      "itemId": "artifactDew",
+      "description": "Три зеленоватых минеральных пузыря из поля «Росы». Сквозь растрескавшуюся корку виден едкий конденсат. При активации создаёт ядовитое облако, скрывающее находящегося внутри владельца.",
+      "visualBrief": "Три округлых кислотно-зелёных пузыря с разорванной каменной кожурой и каплями конденсата.",
+      "reference": "docs/art/artifacts/dew/reference.png",
+      "views": [
+        "docs/art/artifacts/dew/front.png",
+        "docs/art/artifacts/dew/side.png",
+        "docs/art/artifacts/dew/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactDew.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactDew.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A low branching cluster of three rounded acid-green mineral bulbs, each partly enclosed in cracked dark green stony rind, small wet condensate beads along the shell ridges. Translucent pale green interiors, asymmetric tripod-like mass. No faceted crystal towers.",
+      "modelReference": "docs/art/artifacts/dew/model-reference.png",
+      "modelSha256": "378f4d7899d7d692f51fa433f9f93e3e2236787abc21bd8d305995671fde4d43",
+      "referenceSha256": "e100b189d33583b53a18a4d44bd42c13bdec63219687832e2ef3f7a17b3a6ad3",
+      "blend": "source-assets/artifacts-rodin/blend/dew.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/dew.glb",
+      "sourceModelSha256": "8dccc61121c6722129293ea404f210272b7fb5a0b17e68f617c59c8b65864124",
+      "rodinGenerationId": "e75d383f-9e80-46c3-ab93-e808f15c1cbd",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/e75d383f-9e80-46c3-ab93-e808f15c1cbd",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/dew.png",
+      "rodinInputSha256": "14a036b1bdec203c1b93ac6c496892f57bae34d42d5e519c918d0508c6a57c06",
+      "physicalSizeMeters": 0.19,
+      "materialTintLinear": [
+        0.6,
+        0.7,
+        0.45,
+        1
+      ],
+      "displayName": "Роса",
+      "anomalyIds": [
+        "dew"
+      ],
+      "activeAbility": {
+        "name": "Едкое облако",
+        "cooldownSeconds": 50,
+        "radius": 3,
+        "damage": 18,
+        "duration": 4
+      },
+      "triangles": 12000,
+      "bytes": 9797128,
+      "dimensionsCm": [
+        19,
+        18.6,
+        18.8
+      ],
+      "modelReferenceSha256": "b99d908ad703c83d2013d1ab21bc46f609e7f2225439cd6c62112a5f9df85a60",
+      "iconSha256": "5e5e8ff57ff5c5bb26bf2b2a608be8d19fbcd0bcc8778f03654041b5cced168a"
+    },
+    {
+      "id": "memory",
+      "itemId": "artifactMemory",
+      "description": "Сиреневый стекловидный овал из поля «Молчун». В нём застыли три вложенные пластинки вокруг смещённого тёмного глаза. При активации отмечает ближайших противников призрачным эхом, включая невидимых.",
+      "visualBrief": "Плоский сиреневый овал с тремя вложенными ламеллами, смещённым тёмным центром и двумя сколами на конце.",
+      "reference": "docs/art/artifacts/memory/reference.png",
+      "views": [
+        "docs/art/artifacts/memory/front.png",
+        "docs/art/artifacts/memory/side.png",
+        "docs/art/artifacts/memory/back.png"
+      ],
+      "icon": "unity-client/Assets/Resources/RealmUi/items/item_artifactMemory.png",
+      "model": "public/assets/models/items/artifacts-rodin/item_artifactMemory.glb",
+      "sourceModelGenerator": "tools/import-rodin-artifacts.js",
+      "conceptPrompt": "Use case: stylized-concept. Asset type: ORIGINAL 3D artist reference sheet for the post-apocalyptic game Kromka. Create a NEW design from the description only. A coherent realistic PBR game collectible, hand-sized about 20 cm, rich physically plausible weathered microdetail, sculpted intermediate forms, distinctive readable silhouette, grounded organic/mineral anomaly aesthetic. Three views of exactly the same object on a neutral charcoal gray studio background: a large three-quarter hero view on the left, a front orthographic view at upper right, and a side orthographic view at lower right. The shapes, count of major parts and materials must stay consistent in all views. Soft neutral key and rim lighting, realistic specular response, subtle emissive seams only where specified. Object fully visible and separated from the background with generous margins. No pedestal, no hands, no scenery, no text, no labels, no logos, no watermark, no UI frame. Do not use any existing game asset as an input. Subject: A flattened pearlescent smoky-lilac crystal oval enclosing three offset concentric glass lamellae, like nested echoes around an off-center dark eye. Thin jagged outer rim and two small broken protrusions at one end. Subtle violet internal reflection. Not a diamond jewel.",
+      "modelReference": "docs/art/artifacts/memory/model-reference.png",
+      "modelSha256": "68c3979bc366b1b35a87476630830565b6e37c55524dea0d0843b7fce30f6c2c",
+      "referenceSha256": "67722a0c8fc48dae7ee83f16ab66fb53977e435f615d673e1a004bcbccec40fd",
+      "blend": "source-assets/artifacts-rodin/blend/memory.blend",
+      "sourceModel": "source-assets/artifacts-rodin/raw/memory.glb",
+      "sourceModelSha256": "dc793a2e30d99ebcea7446426a127b6f51e4bc746f8aae305db69e184b16220c",
+      "rodinGenerationId": "1a9f2b9b-b7a9-495e-892b-0c00c4d3131d",
+      "rodinResultUrl": "https://hyper3d.ai/workspace/rodin/1a9f2b9b-b7a9-495e-892b-0c00c4d3131d",
+      "rodinInput": "source-assets/artifacts-rodin/inputs/memory.png",
+      "rodinInputSha256": "c95d57fab2cfc545534cdb75f25408c78dc0cfd714e0690b042e47e67a7d155e",
+      "physicalSizeMeters": 0.2,
+      "materialTintLinear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "displayName": "Память",
+      "anomalyIds": [
+        "mute"
+      ],
+      "activeAbility": {
+        "name": "Эхо движения",
+        "cooldownSeconds": 90,
+        "radius": 12,
+        "duration": 3
+      },
+      "triangles": 18000,
+      "bytes": 19296404,
+      "dimensionsCm": [
+        13.3,
+        8.9,
+        20
+      ],
+      "modelReferenceSha256": "bec1e42db848b95c7b9f9212fe3ded1199511c4290ca0cf9cefb9b42e1a933be",
+      "iconSha256": "e99bb167c055ffd6391da7b1d5fb5befec128781f7a73dfd4e552f4513a4ced8"
+    }
+  ]
+}

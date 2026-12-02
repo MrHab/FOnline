@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "reviewer": "independent lair_blend_critic",
+  "scope": "Three representative native Unity sites, not all 46 placements",
+  "scores": {"raider":8.5,"burned":8.3},
+  "requiredChanges": [],
+  "findings": [
+    "Raider soil apron joins both terrain types; fence, sandbags, foliage, canvas, metal and furniture remain readable.",
+    "Burned camp no longer has a continuous outer rim. Brick, plaster, soot, beams and roofing retain their materials; no floating foundation visible.",
+    "Human scale reviewed with the unchanged 1.899 metre adult in Blender; Unity passage height is supported by the separate native mesh ray probe, not by screenshots alone."
+  ],
+  "optionalPolish": [
+    "Burned shelter forecourt has a somewhat straight colour boundary inside the retained ash area.",
+    "At lair_z_13_13_0 a tree partly obscures the fence in the front view; this is not a soil blending defect."
+  ],
+  "reviewed": {
+    "sites": ["lair_z_06_02_0","lair_z_13_13_0","lair_z_07_06_1"],
+    "desktopAfterViews": ["close","front","reverse","context","dusk"],
+    "mobileAfterViews": ["close"],
+    "beforeViews": ["front"],
+    "blenderScaleFrames": 4
+  }
+}

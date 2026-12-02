@@ -1,0 +1,48 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "burned",
+  "factor": 6,
+  "sourceGLBSHA256": "9ea81106342f68ad311516748310812e5860c7debf2e90d80a44211ec2b689be",
+  "sourceBlendSHA256": "8ccbe50ec9aee8601ff30da1a32cc4f7fd4aa591e5bfa377b782d124eb37e3d6",
+  "file": "burned-lair.glb",
+  "sha256": "7d731f84c842366dadfc083e0a8ba8ba03665853b863b16d80380e4378319e65",
+  "dimensionsBlenderXYZ": [
+    10.201207160949707,
+    11.348705291748047,
+    4.438732624053955
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -5.1006035804748535,
+      -5.674352645874023,
+      -0.07199996709823608
+    ],
+    "max": [
+      5.1006035804748535,
+      5.674352645874023,
+      4.366732597351074
+    ]
+  },
+  "creature": "art/models/burned-bare/npc_burned_bare.glb",
+  "creatureSHA256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    0.9686316251754761,
+    0.394161581993103,
+    1.8988603353500366
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity.",
+  "earthContact": {
+    "method": "Low flat soil and buried footing only; original attributes/PBR unchanged",
+    "earthTriangles": 16964,
+    "nativeTriangles": 83036,
+    "flatHeight": 0.13,
+    "edgeHeight": 0.025
+  }
+}

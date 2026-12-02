@@ -18,43 +18,6 @@
   },
   "files": [
     {
-      "id": "brahmin",
-      "category": "creature",
-      "species": "brahmin",
-      "label": "Брамин",
-      "file": "/assets/models/wasteland/brahmin.glb",
-      "sha256": "F61FCA471CAAFE50A592697E075CAC253840F944C81CE4F54626D15D35D94F66",
-      "approvedReviewSha256": "B12B53B02C502CD0007FDEF70295CF09E81732458F468BE2A600C8E9ED263EA5",
-      "runtimeScaleMultiplier": 1,
-      "runtimeScaleCompensation": "component_square_root_for_threejs_skinned_bounds",
-      "bytes": 4334436,
-      "meshes": 1,
-      "vertices": 7078,
-      "triangles": 3478,
-      "materials": 9,
-      "images": 27,
-      "animations": [
-        "attack",
-        "death",
-        "hurt",
-        "idle",
-        "run",
-        "walk"
-      ],
-      "animationChannels": 924,
-      "skins": 1,
-      "boundsMeters": {
-        "x": 1.695023,
-        "y": 1.087041,
-        "z": 1.238178
-      },
-      "centerMeters": {
-        "x": 0,
-        "y": 0.570542,
-        "z": 0.157249
-      }
-    },
-    {
       "id": "npc_gecko",
       "category": "creature",
       "species": "gecko",

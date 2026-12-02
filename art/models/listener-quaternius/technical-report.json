@@ -1,0 +1,98 @@
+{
+  "species": "listener",
+  "label": "Слухач",
+  "file": "npc_listener_quaternius.glb",
+  "sha256": "9fc5fa5653597841469d58509d39ae8aa778a25482bc5b27afb871d33451d0b0",
+  "bytes": 5413120,
+  "topology": {
+    "vertices": 6294,
+    "triangles": 12372,
+    "connectedComponents": 54,
+    "materialSlots": 1
+  },
+  "joints": 54,
+  "maxInfluences": 4,
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "groundContact": {
+    "idle": {
+      "frames": 81,
+      "contactMetres": 0.001
+    },
+    "walk": {
+      "frames": 26,
+      "contactMetres": 0.001
+    },
+    "run": {
+      "frames": 14,
+      "contactMetres": 0.001
+    },
+    "attack": {
+      "frames": 33,
+      "contactMetres": 0.001
+    },
+    "hurt": {
+      "frames": 17,
+      "contactMetres": 0.001
+    },
+    "death": {
+      "frames": 26,
+      "contactMetres": 0.001
+    }
+  },
+  "source": "Quaternius Wolf CC0 via approved npc_ash_wolf.glb; native body, weights, size and six animal clips; project organic pinnae and blind face",
+  "donorSHA256": "60489f6e6f0ff2a374dc3db7da374728aa3976bceef2ac7230de92184f5646f8",
+  "nativeTopology": {
+    "vertices": 1007,
+    "triangles": 1990,
+    "connectedComponents": 6,
+    "materialSlots": 7
+  },
+  "nativeRootScalePreserved": [
+    0.7937253713607788,
+    0.6164414286613464,
+    0.7092249393463135
+  ],
+  "pinnae": [
+    {
+      "side": "L",
+      "replacedNativeTipVertices": 27,
+      "attachmentVertices": 66,
+      "shellSections": 11,
+      "cartilageFolds": 10,
+      "bone": "Hearing.L"
+    },
+    {
+      "side": "R",
+      "replacedNativeTipVertices": 27,
+      "attachmentVertices": 66,
+      "shellSections": 11,
+      "cartilageFolds": 10,
+      "bone": "Hearing.R"
+    }
+  ],
+  "anatomicalDetails": {
+    "sculptedHeadVertices": 1036,
+    "digitsAndClaws": 14,
+    "additionalTeeth": 20,
+    "features": [
+      "cranial wedge and channels",
+      "scapular and rib contours",
+      "tapered lowered tail",
+      "four front digits, three hind digits"
+    ]
+  },
+  "stance": {
+    "headPitchRadians": 0.16,
+    "forelimbSplayRadians": 0.22,
+    "footHeightPreserved": true,
+    "revision": 1
+  },
+  "status": "pilot candidate; artistic acceptance pending"
+}

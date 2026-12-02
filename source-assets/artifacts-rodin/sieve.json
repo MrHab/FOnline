@@ -1,0 +1,15 @@
+{
+  "id": "sieve",
+  "provider": "Hyper3D Rodin",
+  "generationId": "f03e353c-7de1-4035-9be2-46ec3933f1f3",
+  "reference_upload_ids": [
+    "312983bb-c605-44f4-b0ad-530ab1391a30"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A porous yellow-green mineral disk with seven large irregular through-holes and many small pores, a thick uneven outer rim, sponge-like oxidized ceramic and dark mineral crust. A thin pale lime light inside pores; flattened oval silhouette. No metal pipe ring. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/sieve.png"
+}

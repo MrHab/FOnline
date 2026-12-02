@@ -1,0 +1,134 @@
+{
+  "species": "listener",
+  "label": "Слухач",
+  "file": "npc_kromka_listener.glb",
+  "sha256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+  "bytes": 3438964,
+  "topology": {
+    "vertices": 7228,
+    "triangles": 13983,
+    "connectedComponents": 20,
+    "materialSlots": 1
+  },
+  "joints": 24,
+  "maxInfluences": 4,
+  "animations": [
+    "attack",
+    "death",
+    "echo_pounce",
+    "hurt",
+    "idle",
+    "run",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 81,
+      "minimumBeforeMetres": -0.000135,
+      "maximumBeforeMetres": -0.000134,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001135
+    },
+    "walk": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": -0.000135,
+      "maximumBeforeMetres": 0.019781,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.018781
+    },
+    "run": {
+      "sampledFrames": 15,
+      "minimumBeforeMetres": 0.000225,
+      "maximumBeforeMetres": 0.09229,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.09129
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.000135,
+      "maximumBeforeMetres": 0.003754,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.002754
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.000135,
+      "maximumBeforeMetres": -0.000134,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001135
+    },
+    "death": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": -0.668093,
+      "maximumBeforeMetres": 0.001388,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.669093
+    },
+    "echo_pounce": {
+      "sampledFrames": 27,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.0
+    }
+  },
+  "source": "Rodin Sketch from three project concept views; project anatomical rig and skin; Quaternius Wolf CC0 gait trajectories",
+  "rawSourceSHA256": "a3b795c69e0fa6d55e2e74846946ab7f3d558e6c008091bf58eebe43566ed8d2",
+  "nativeTopology": {
+    "vertices": 11668,
+    "triangles": 23332,
+    "connectedComponents": 2,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "referenceDetail": {
+    "nativeSurfaceRetopologyRatio": 0.55,
+    "curvedLamellae": 18,
+    "lamellaEdges": "embedded in native inner pinnae",
+    "surfaceShading": "faceted"
+  },
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.999200562387517e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "trajectorySource": "Quaternius Wolf CC0 foot cycles",
+    "retargeting": "anatomical two-bone IK with native target segment lengths",
+    "authoredActions": [
+      "idle breathing and listening",
+      "attack bite",
+      "hurt",
+      "side fall death"
+    ],
+    "boneCount": 24,
+    "deathStandingAxisDotUp": 0.110569
+  },
+  "status": "owner accepted appearance; runtime integration verified",
+  "sourceDirectory": "art/models/listener-reference",
+  "combatAnimations": {
+    "echo_pounce": {
+      "clip": "echo_pounce",
+      "impact01": 0.65,
+      "seconds": 1.1,
+      "motion": "pinnae spread, crouch and two forelimbs strike forward"
+    }
+  },
+  "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+  "combatBlend": "listener-combat.blend",
+  "subframeRunGround": {
+    "samples": 110,
+    "subframes": 8,
+    "maximumAbsoluteCorrectionMetres": 0.1112576966881752
+  }
+}

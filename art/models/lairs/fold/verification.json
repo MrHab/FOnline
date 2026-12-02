@@ -1,0 +1,18 @@
+{
+  "species": "fold",
+  "status": "pass",
+  "deliveredSHA256": "0363d8bbbc23fed85cb6c4f764e196106bc25a1c695359a3f1b266f2e5a67598",
+  "sourceSHA256": "179290fbfe045d4f8b2d5cdad0a39b96c218450922d09195eda44e30e7cf46e9",
+  "triangles": 64418,
+  "dimensionsGltfXYZ": [
+    2.5212,
+    1.1442,
+    2.3926
+  ],
+  "components": 1,
+  "largestComponentFraction": 1,
+  "sharedMaterialEdges": 2011,
+  "embeddedImages": 5,
+  "nativeScalePreserved": true,
+  "clearance": "not accepted for full-size creatures; authored scale decision and Unity integration remain separate"
+}

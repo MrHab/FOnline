@@ -1,0 +1,155 @@
+{
+  "schema": "kromka.mourner-pond-lair-asset.v1",
+  "sourceSHA256": "88306467629700db75b1f24eba89c804a8a469213f4bb7bcac033d6424cfd185",
+  "glbSHA256": "c1a10f5deea6d2bfee2c0a68c87f4ea4e7731e3aecac21311c84ba5861b8162c",
+  "bytes": 22252764,
+  "nativeRootDimensionsBlenderXYZ": [
+    1.897589921951294,
+    1.7254594564437866,
+    0.9517303109169006
+  ],
+  "deliveredRootDimensionsBlenderXYZ": [
+    3.795179843902588,
+    3.450918674468994,
+    1.9034606218338013
+  ],
+  "groundUnion": {
+    "method": "exact volume union with relaxed soil collar",
+    "intersectionEdges": 2410,
+    "relaxedVertices": 12570,
+    "componentVertices": [
+      45945
+    ],
+    "boundaryEdges": 0
+  },
+  "outline": {
+    "centerXY": [
+      0.2,
+      0.5
+    ],
+    "radiiXY": [
+      4.2,
+      5.5
+    ],
+    "rootMaxNormalizedRadius": 0.8158017358746961
+  },
+  "dimensionsBlenderXYZ": [
+    8.399999618530273,
+    11.0,
+    2.4984607696533203
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -4.0,
+      -5.0,
+      -0.6499999761581421
+    ],
+    "max": [
+      4.400000095367432,
+      6.0,
+      1.8484606742858887
+    ]
+  },
+  "transform": "owner-requested 2x den enlargement, 180 degree turn away from water; closed continuous root/bank earth with relaxed union collar and shared baked soil",
+  "rootAuthorScale": 2.0,
+  "rootYawDegrees": 180,
+  "rootBaseHeight": -0.055,
+  "stones": {
+    "stones": 66,
+    "surfaceSamples": 1452,
+    "maxAirGap": -0.005999999999999998,
+    "surface": "final fused earth triangles",
+    "placement": "translation only; entire base embedded at least 6 mm"
+  },
+  "meshes": 6,
+  "triangles": 104664,
+  "vertices": 56604,
+  "exportedVertices": 77353,
+  "materials": 8,
+  "textures": [
+    {
+      "name": "dirt_albedo.jpg",
+      "width": 1024,
+      "height": 1024,
+      "packed": true
+    },
+    {
+      "name": "dirt_normal.jpg",
+      "width": 1024,
+      "height": 1024,
+      "packed": true
+    },
+    {
+      "name": "Habitat water albedo",
+      "width": 512,
+      "height": 512,
+      "packed": true
+    },
+    {
+      "name": "Habitat water normal",
+      "width": 512,
+      "height": 512,
+      "packed": true
+    },
+    {
+      "name": "Mourner den bank-matched albedo",
+      "width": 2048,
+      "height": 2048,
+      "packed": true
+    },
+    {
+      "name": "muddy_tracks_albedo.jpg",
+      "width": 1024,
+      "height": 1024,
+      "packed": true
+    },
+    {
+      "name": "muddy_tracks_normal.jpg",
+      "width": 1024,
+      "height": 1024,
+      "packed": true
+    },
+    {
+      "name": "Rocks007_1K_Color.jpg",
+      "width": 1024,
+      "height": 1024,
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "width": 2048,
+      "height": 2048,
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "width": 2048,
+      "height": 2048,
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "width": 2048,
+      "height": 2048,
+      "packed": true
+    }
+  ],
+  "water": {
+    "object": "Pond_Water_Independent",
+    "level": -0.129,
+    "horizontal": true
+  },
+  "entrance": {
+    "clearWidth": 0.6,
+    "clearHeight": 0.82,
+    "probeRays": 208,
+    "blockedRays": 0,
+    "pathY": [
+      4.8,
+      3.55
+    ],
+    "faces": "away from pond"
+  },
+  "pivot": "outer bank grade near z=0; basin extends below grade",
+  "integration": "standalone asset; not placed in live lairs yet"
+}

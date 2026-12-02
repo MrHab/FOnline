@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactSpring",
+  "modelSha256": "d239755bd6197a5db10e5760f7bcfcafb5ab47ae8ab1d2815d45f0aa7f54b7cb",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.058757394552230835,
+      -0.06508142501115799,
+      0.0
+    ],
+    "max": [
+      0.058757394552230835,
+      0.06508141756057739,
+      0.23999999463558197
+    ]
+  },
+  "orthographicScaleMeters": 0.3479999899864197,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

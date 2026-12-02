@@ -1,0 +1,179 @@
+{
+  "schema": "kromka.lair-candidate.v1",
+  "species": "dustling",
+  "file": "dustling-lair.glb",
+  "sha256": "11bfba5150881250ac05274378e8f203bd25d3e27d822854087ea1e9fbf48e9c",
+  "sourceSHA256": "d964851b722f6de9b3826949b0c3d632ee7dafd011fb54c352452e5997b4b546",
+  "bytes": 19468020,
+  "nativeDimensionsBlenderXYZ": [
+    1.9010324478149414,
+    1.8599940538406372,
+    0.9214687943458557
+  ],
+  "dimensionsBlenderXYZ": [
+    3.193422794342041,
+    3.269174575805664,
+    0.9855906963348389
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -1.57759690284729,
+      -1.7092554569244385,
+      -0.06412190198898315
+    ],
+    "max": [
+      1.6158260107040405,
+      1.5599191188812256,
+      0.9214687943458557
+    ]
+  },
+  "triangles": 55510,
+  "vertices": 27595,
+  "materials": 2,
+  "nativeTriangles": 60000,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "collapseRepair": false,
+  "coreDimensionsBlenderXYZ": [
+    1.9010324478149414,
+    1.8599940538406372,
+    0.9214687943458557
+  ],
+  "sculpt": {
+    "rescaled": false,
+    "edits": []
+  },
+  "ground": {
+    "method": "exact volume union with shared world-aligned baked soil at native rim",
+    "boundaryEdges": 0,
+    "materialSeamEdges": 2067,
+    "radiiXY": [
+      1.5683517694473266,
+      1.6274947971105576
+    ],
+    "bottom": -0.055,
+    "outerGrade": -0.004,
+    "soil": "gravelly_sand",
+    "scale": 1,
+    "sourceStructureResized": false
+  },
+  "unionCleanup": {
+    "method": "remove detached positive-volume boolean fragments; retain valid negative-volume inner cavity shells",
+    "removed": [
+      {
+        "vertices": 8,
+        "minZ": 0.2122628539800644,
+        "maxZ": 0.2271074652671814
+      }
+    ],
+    "retainedCavities": [],
+    "keptVertices": 27595
+  },
+  "nativeEntrance": null,
+  "materialDetail": [
+    {
+      "method": "spatially masked native albedo with baked fine surface and roughness",
+      "heightRegion": [
+        0.11979094326496124,
+        0.43309033334255215
+      ],
+      "palette": [
+        [
+          0.77,
+          0.64,
+          0.4,
+          1
+        ],
+        [
+          0.89,
+          0.72,
+          0.47,
+          1
+        ]
+      ],
+      "albedo": "dustling_habitat_albedo",
+      "normal": "dustling_habitat_normal",
+      "roughness": "dustling_habitat_roughness",
+      "size": 2048,
+      "sourceAtlasPreserved": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "dustling_continuous_ground_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "dustling_habitat_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "dustling_habitat_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "dustling_habitat_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "gravelly_sand_albedo.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "gravelly_sand_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "standalone native sculpture; habitat clearance and Unity publication remain to be reviewed"
+}

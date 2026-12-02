@@ -1,0 +1,15 @@
+{
+  "id": "thunderer",
+  "provider": "Hyper3D Rodin",
+  "generationId": "57b2be6f-6611-4dfd-81b7-80783f32a25c",
+  "reference_upload_ids": [
+    "042389e5-d0cb-4c1f-aed8-1a1adcc01270"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A conductive dark blue-black mineral core between three tall curved prongs of oxidized silver metal grown into the stone. Unequal prongs form an open crown, fine cobalt crystalline deposits and a thin electric-blue inner vein. No generator box or cables, no large lightning outside the object. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/thunderer.png"
+}

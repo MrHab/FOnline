@@ -1,0 +1,109 @@
+{
+  "species": "fold",
+  "label": "Складень",
+  "file": "npc_kromka_fold.glb",
+  "sha256": "f2b1af178c739f10ceb8a7adf46d0eee204de05f36ea051fafe26bd67eca19f4",
+  "bytes": 589872,
+  "topology": {
+    "vertices": 1694,
+    "triangles": 3264,
+    "connectedComponents": 31,
+    "materialSlots": 7
+  },
+  "joints": 16,
+  "maxInfluences": 2,
+  "animations": [
+    "attack",
+    "death",
+    "fold_slam",
+    "hurt",
+    "idle",
+    "run",
+    "tissue_grab",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032014,
+      "maximumBeforeMetres": 0.032014,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031014
+    },
+    "walk": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032014,
+      "maximumBeforeMetres": 0.032014,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031014
+    },
+    "run": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032014,
+      "maximumBeforeMetres": 0.032014,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031014
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032014,
+      "maximumBeforeMetres": 0.032014,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031014
+    },
+    "hurt": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032014,
+      "maximumBeforeMetres": 0.032014,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031014
+    },
+    "death": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.032014,
+      "maximumBeforeMetres": 0.032014,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.031014
+    },
+    "fold_slam": {
+      "sampledFrames": 39,
+      "minimumBeforeMetres": -0.278216,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.279216
+    },
+    "tissue_grab": {
+      "sampledFrames": 32,
+      "minimumBeforeMetres": -0.328687,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.329687
+    }
+  },
+  "source": "Original project geometry, rig and animations; no external mesh donor",
+  "status": "candidate; requires visual and Unity acceptance",
+  "combatAnimations": {
+    "fold_slam": {
+      "clip": "fold_slam",
+      "impact01": 0.65,
+      "seconds": 1.6,
+      "motion": "both forelimbs raised then heavy downward slam"
+    },
+    "tissue_grab": {
+      "clip": "tissue_grab",
+      "impact01": 0.65,
+      "seconds": 1.3,
+      "motion": "one forelimb reaches, closes and pulls back"
+    }
+  },
+  "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+  "combatBlend": "fold-combat.blend"
+}

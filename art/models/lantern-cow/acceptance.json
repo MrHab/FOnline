@@ -1,0 +1,18 @@
+{
+  "status": "standalone static cow candidate; owner artistic acceptance pending",
+  "candidateSHA256": "ad09aef63afa7752679cb22e425be2183ccfda6a604f6e380aeaa1971d73d2c5",
+  "checks": {
+    "scope": "actual exported GLB: hashes, dimensions, unit scale, finite positions/normals/UVs and indices; embedded images decoded; three separated anchors on actual cyan surfaces; opaque matte hide and isolated smoother translucent pod membranes",
+    "command": "node tools/check-lantern-cow.js",
+    "status": "passed"
+  },
+  "visuals": {
+    "renderer": "Blender Cycles",
+    "status": "cow anatomy and exactly three head pods reviewed on three-quarter and side renders; front, back and head views included"
+  },
+  "unity": {
+    "reason": "static review candidate not published to game",
+    "status": "not run"
+  },
+  "rigAndAnimations": "not included in this static model"
+}

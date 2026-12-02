@@ -47,6 +47,7 @@ namespace RealmOfAshes.World
         [JsonProperty("worldZones")] public List<WorldZone> WorldZones = new List<WorldZone>();
         [JsonProperty("objects")] public List<LocationObject> Objects = new List<LocationObject>();
         [JsonProperty("containers")] public JArray Containers;
+        [JsonProperty("alifeLairs")] public JArray AlifeLairs;
         [JsonProperty("storage")] public JObject Storage;
 
         /// <summary>Зона мира, собранная конструктором: сцены Unity у неё нет, объекты — префабы набора.</summary>
@@ -112,7 +113,8 @@ namespace RealmOfAshes.World
         [JsonIgnore]
         public float TileStep
         {
-            get { return Grid != null && Grid.Step > 0.001f ? Grid.Step : RoaCoords.Tile; }
+            // grid.step controls authoring snap; server snapshots always use TILE=2.
+            get { return RoaCoords.Tile; }
         }
 
         [JsonIgnore]
@@ -123,7 +125,7 @@ namespace RealmOfAshes.World
                 float metres = Map != null && Map.TechnicalWidth > 0
                     ? Map.TechnicalWidth
                     : (Map != null && Map.Width > 0 ? Map.Width : 76f);
-                return System.Math.Max(1, (int)System.Math.Round(metres / TileStep));
+                return System.Math.Max(1, (int)System.Math.Floor(metres / RoaCoords.Tile + 0.5f));
             }
         }
 
@@ -135,7 +137,7 @@ namespace RealmOfAshes.World
                 float metres = Map != null && Map.TechnicalDepth > 0
                     ? Map.TechnicalDepth
                     : (Map != null && Map.Depth > 0 ? Map.Depth : 76f);
-                return System.Math.Max(1, (int)System.Math.Round(metres / TileStep));
+                return System.Math.Max(1, (int)System.Math.Floor(metres / RoaCoords.Tile + 0.5f));
             }
         }
 
@@ -231,6 +233,7 @@ namespace RealmOfAshes.World
         [JsonProperty("auto")] public bool Auto;
         [JsonProperty("direction")] public string Direction;
         [JsonProperty("label")] public string Label;
+        [JsonProperty("sceneVisual")] public bool SceneVisual;
         [JsonProperty("to")] public string To;
         [JsonProperty("entryKey")] public string EntryKey;
         [JsonProperty("tx")] public int Tx;
@@ -242,6 +245,7 @@ namespace RealmOfAshes.World
         /// (переход в соседнюю зону), «portal» — светящимся порталом (город).
         /// </summary>
         [JsonProperty("crossing")] public string Crossing;
+        [JsonProperty("activationBounds")] public LocationTransitionBounds ActivationBounds;
 
         [JsonIgnore] public bool IsEdgeStrip { get { return string.Equals(Crossing, "edge", StringComparison.Ordinal); } }
 
@@ -250,6 +254,37 @@ namespace RealmOfAshes.World
 
         /// <summary>Полные правила зоны за переходом (потери, PvP, доступ).</summary>
         [JsonProperty("targetZoneRules")] public JObject TargetZoneRules;
+    }
+
+    [Serializable]
+    public sealed class LocationTransitionBounds
+    {
+        [JsonProperty("minX")] public float MinX;
+        [JsonProperty("maxX")] public float MaxX;
+        [JsonProperty("minZ")] public float MinZ;
+        [JsonProperty("maxZ")] public float MaxZ;
+        [JsonProperty("yawDegrees")] public float YawDegrees;
+        [JsonIgnore] public bool IsValid => !float.IsNaN(MinX) && !float.IsNaN(MaxX) && !float.IsNaN(MinZ) && !float.IsNaN(MaxZ)
+            && !float.IsInfinity(MinX) && !float.IsInfinity(MaxX) && !float.IsInfinity(MinZ) && !float.IsInfinity(MaxZ)
+            && !float.IsNaN(YawDegrees) && !float.IsInfinity(YawDegrees) && MaxX > MinX && MaxZ > MinZ;
+        private UnityEngine.Vector3 InBoundsAxes(UnityEngine.Vector3 p)
+        {
+            if (YawDegrees == 0f) return p;
+            var center = new UnityEngine.Vector3((MinX + MaxX) * .5f, p.y, (MinZ + MaxZ) * .5f);
+            return center + UnityEngine.Quaternion.AngleAxis(-YawDegrees, UnityEngine.Vector3.up) * (p - center);
+        }
+        public bool Contains(UnityEngine.Vector3 p)
+        {
+            p = InBoundsAxes(p);
+            return IsValid && p.x >= MinX && p.x <= MaxX && p.z >= MinZ && p.z <= MaxZ;
+        }
+        public float Distance(UnityEngine.Vector3 p)
+        {
+            p = InBoundsAxes(p);
+            return UnityEngine.Vector2.Distance(new UnityEngine.Vector2(p.x, p.z),
+                new UnityEngine.Vector2(UnityEngine.Mathf.Clamp(p.x, MinX, MaxX), UnityEngine.Mathf.Clamp(p.z, MinZ, MaxZ)));
+        }
+        public UnityEngine.Vector3 Center => RoaCoords.ToUnity((MinX + MaxX) / 2, (MinZ + MaxZ) / 2);
     }
 
     public sealed class Vec3
@@ -345,8 +380,7 @@ namespace RealmOfAshes.World
             string model = (Model ?? string.Empty).ToLowerInvariant();
             return model.StartsWith("enemy") || model.StartsWith("npc") || model.StartsWith("tradernpc")
                 || model.StartsWith("caravanmerchant") || model.StartsWith("caravanguard")
-                || model.StartsWith("klimpatrolguard") || model.StartsWith("wastelandsettler")
-                || model.StartsWith("friendlybrahmin");
+                || model.StartsWith("klimpatrolguard") || model.StartsWith("wastelandsettler");
         }
     }
 }

@@ -7,18 +7,8 @@ using UnityEngine.Rendering;
 namespace RealmOfAshes.World
 {
     /// <summary>
-    /// Мелкий покров сгенерированной зоны: кусты и щебень между объектами.
-    /// Объекты сервера (≈700 на зону) дают укрытия и точки интереса, а с игровой камеры
-    /// в 11 м их видно по одному‑два; покров заполняет землю между ними.
-    ///
-    /// Раскладка детерминирована зерном зоны и считается один раз, а на сцене стоят только
-    /// слоты 40×40 м вокруг точки, куда смотрит камера: экземпляры — простые рендеры из
-    /// пула, при переходе камеры в соседний слот уходящие слоты отдают их входящим.
-    /// Материалы — те же, что у префабов набора, поэтому их берёт SRP Batcher без
-    /// вариантов шейдера с инстансингом (в WebGL‑сборке они вырезаются).
-    ///
-    /// Сервер о покрове не знает: он не мешает ходьбе и обзору, поэтому не ложится на
-    /// тропы, ворота, входы и объекты зоны.
+    /// Disabled render-only augmentation. Authored plants/rocks retain their
+    /// native size, source IDs and authoritative collision/visibility contracts.
     /// </summary>
     public sealed class RoaZoneGroundCover : MonoBehaviour
     {
@@ -77,88 +67,22 @@ namespace RealmOfAshes.World
         private int _centerZ = int.MinValue;
         private int _radius = -1;
 
+#if UNITY_EDITOR
+        public readonly List<Matrix4x4> EditorRootMatrices = new List<Matrix4x4>();
+#endif
         public int InstanceCount { get; private set; }
         public int ActivePieces { get; private set; }
         public int CreatedPieces { get; private set; }
         public int ShownSlots { get { return _shown.Count; } }
 
-        public void Build(LocationDefinition zone, bool mobile)
+        // The measured kit bush/rock are 2.58m/2.45m high. Render-only instances
+        // would create opaque walk-through objects absent from server collision/LoS.
+        // Keep the authored native source objects and offline ecology; add no cover.
+        public const bool RenderOnlyAugmentationEnabled = false;
+        public void Build(LocationDefinition zone, bool mobile, IReadOnlyDictionary<string, GameObject> nativeRoots = null)
         {
             Clear();
-            RoaZoneKitCatalog kit = RoaZoneKitCatalog.Instance;
-            if (zone == null || kit == null) return;
-            _halfWidth = zone.WorldWidth * 0.5f;
-            _halfDepth = zone.WorldDepth * 0.5f;
-            _slotsX = Mathf.Max(1, Mathf.CeilToInt(zone.WorldWidth / SlotMetres));
-            _slotsZ = Mathf.Max(1, Mathf.CeilToInt(zone.WorldDepth / SlotMetres));
-            _slots = new List<Piece>[_slotsX * _slotsZ];
-            for (int s = 0; s < _slots.Length; s++) _slots[s] = new List<Piece>();
-
-            // Меши видов и их размер в осях префаба.
-            var kindParts = new List<int>[Kinds.Length];
-            var kindRadius = new float[Kinds.Length];
-            var kindBase = new float[Kinds.Length];
-            float weightTotal = 0f;
-            for (int k = 0; k < Kinds.Length; k++)
-            {
-                kindParts[k] = ExtractParts(kit.Find(Kinds[k].Prefab), out Bounds bounds);
-                if (kindParts[k].Count == 0) continue;
-                kindRadius[k] = Mathf.Max(0.01f, Mathf.Max(bounds.extents.x, bounds.extents.z));
-                kindBase[k] = bounds.min.y;
-                weightTotal += Kinds[k].Weight;
-            }
-            if (weightTotal <= 0f) return;
-
-            Dictionary<long, List<Blocker>> blockers = CollectBlockers(zone);
-            var nodes = new List<Vector2>();
-            var trails = new List<KeyValuePair<Vector2, Vector2>>();
-            CollectTrails(zone, nodes, trails);
-            Rect? walled = CityWall(zone);
-
-            uint state = unchecked((uint)(zone.Seed ^ (zone.Seed >> 32)) ^ 0x9E3779B9u);
-            if (state == 0) state = 0x6C8E9CF5u;
-            int perSlot = mobile ? MobilePerSlot : DesktopPerSlot;
-            for (int sz = 0; sz < _slotsZ; sz++)
-            {
-                for (int sx = 0; sx < _slotsX; sx++)
-                {
-                    List<Piece> slot = _slots[sz * _slotsX + sx];
-                    // Плотность меняется от слота к слоту: пустошь не выглядит ровным ковром.
-                    float density = 0.45f + Next(ref state) * 0.75f;
-                    int count = Mathf.RoundToInt(perSlot * density);
-                    for (int n = 0; n < count; n++)
-                    {
-                        float x = -_halfWidth + (sx + Next(ref state)) * SlotMetres;
-                        float z = -_halfDepth + (sz + Next(ref state)) * SlotMetres;
-                        float pick = Next(ref state) * weightTotal;
-                        float yaw = Next(ref state) * 360f;
-                        float size = Next(ref state);
-                        int kind = -1;
-                        for (int k = 0; k < Kinds.Length; k++)
-                        {
-                            if (kindParts[k].Count == 0) continue;
-                            kind = k;
-                            pick -= Kinds[k].Weight;
-                            if (pick <= 0f) break;
-                        }
-                        if (kind < 0 || Mathf.Abs(x) > _halfWidth - 2f || Mathf.Abs(z) > _halfDepth - 2f) continue;
-                        var point = new Vector2(x, z);
-                        if (walled.HasValue && walled.Value.Contains(point)) continue;
-                        if (RoaZoneSites.Contains(zone.Sites, point.x, point.y, 2f)) continue;
-                        if (RoaDamRoadWaterProjection.Contains(x, z)) continue;
-                        if (Blocked(blockers, point) || NearTrail(point, nodes, trails)) continue;
-                        float radius = Mathf.Lerp(Kinds[kind].MinRadius, Kinds[kind].MaxRadius, size * size);
-                        float scale = radius / kindRadius[kind];
-                        float groundHeight = RoaZoneReliefProjection.GroundHeightAt(x, z);
-                        Matrix4x4 placement = Matrix4x4.TRS(new Vector3(x,
-                                groundHeight - kindBase[kind] * scale - 0.02f, z),
-                            Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale);
-                        foreach (int part in kindParts[kind])
-                            slot.Add(new Piece { Part = part, Matrix = placement * _parts[part].Local });
-                        InstanceCount++;
-                    }
-                }
-            }
+            enabled = false;
         }
 
         private void LateUpdate()
@@ -267,6 +191,9 @@ namespace RealmOfAshes.World
                 if (Application.isPlaying) Destroy(child);
                 else DestroyImmediate(child);
             }
+#if UNITY_EDITOR
+            EditorRootMatrices.Clear();
+#endif
             _parts.Clear();
             _shown.Clear();
             _slots = Array.Empty<List<Piece>>();
@@ -366,34 +293,20 @@ namespace RealmOfAshes.World
             return cells;
         }
 
-        private static bool Blocked(Dictionary<long, List<Blocker>> cells, Vector2 point)
+        private static bool Blocked(Dictionary<long, List<Blocker>> cells, Vector2 point, float radius = 0, float maxPeerRadius = 5f)
         {
             int cx = Mathf.FloorToInt(point.x / CellMetres), cz = Mathf.FloorToInt(point.y / CellMetres);
-            for (int dz = -1; dz <= 1; dz++)
+            int reach = Mathf.CeilToInt((radius + maxPeerRadius) / CellMetres);
+            for (int dz = -reach; dz <= reach; dz++)
             {
-                for (int dx = -1; dx <= 1; dx++)
+                for (int dx = -reach; dx <= reach; dx++)
                 {
                     if (!cells.TryGetValue(Pack(cx + dx, cz + dz), out List<Blocker> list)) continue;
                     foreach (Blocker row in list)
-                        if ((row.Point - point).sqrMagnitude < row.Radius * row.Radius) return true;
+                        if ((row.Point - point).sqrMagnitude < (row.Radius + radius) * (row.Radius + radius)) return true;
                 }
             }
             return false;
-        }
-
-        /// <summary>
-        /// Город за стеной: внутри неё покрова нет. Там улицы, площадь и дворы —
-        /// бурьян между домами читался бы как заброшенность, а город живой.
-        /// </summary>
-        private static Rect? CityWall(LocationDefinition zone)
-        {
-            if (!(zone.Zone?["cityWall"] is JObject wall)) return null;
-            float minX = (float?)wall["minX"] ?? 0f;
-            float minZ = (float?)wall["minZ"] ?? 0f;
-            float maxX = (float?)wall["maxX"] ?? 0f;
-            float maxZ = (float?)wall["maxZ"] ?? 0f;
-            if (maxX <= minX || maxZ <= minZ) return null;
-            return new Rect(minX, minZ, maxX - minX, maxZ - minZ);
         }
 
         // Тропы зоны — рёбра графа nav: покров их не закрывает, тропа читается на земле.

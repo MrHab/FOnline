@@ -45,7 +45,7 @@ namespace RealmOfAshes.Game
         /// <summary>Наложить погоду на свет часа сейчас (каждый кадр; пробы зовут сами).</summary>
         public void RefreshWeather()
         {
-            bool active = _localWorldActive && (_weatherStorm > 0.001f || _weatherFlash > 0.001f);
+            bool active = _localWorldActive && !ArtificialInteriorActive && (_weatherStorm > 0.001f || _weatherFlash > 0.001f);
             if (active) ApplyWeather();
             else if (_weatherApplied) ClearWeather();
         }

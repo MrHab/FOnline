@@ -208,13 +208,13 @@ namespace RealmOfAshes.Game
         private static void AddOffset(Transform bone, Vector3 radians)
         {
             if (bone == null || radians.sqrMagnitude < 1e-8f) return;
-            bone.localRotation = bone.localRotation * Quaternion.Euler(radians * Mathf.Rad2Deg);
+            RoaBoneSpace.AddLocal(bone, Quaternion.Euler(radians * Mathf.Rad2Deg));
         }
 
         private static Transform FindDeep(Transform root, string name)
         {
             if (root == null) return null;
-            if (root.name == name) return root;
+            if (root.name == name || RoaApocalypseCharacterSkin.RetargetKey(root, true) == name) return root;
             for (int i = 0; i < root.childCount; i++)
             {
                 Transform found = FindDeep(root.GetChild(i), name);

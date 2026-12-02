@@ -12,6 +12,14 @@ namespace RealmOfAshes.Game
         public const float PresentationMoveSpeed = 0.08f;
         private const float VisualVelocityFloor = 0.04f;
 
+        public static Vector3 GroundedPosition(Vector3 position, float previousFeet)
+        {
+            // Preserve the occupied layer when roads pass above another surface.
+            position.y = RealmOfAshes.World.RoaZoneReliefProjection.GroundHeightAt(
+                position.x, position.z, previousFeet);
+            return position;
+        }
+
         public struct Sample
         {
             public Vector3 Position;

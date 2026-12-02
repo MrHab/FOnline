@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.Net;
@@ -75,7 +76,7 @@ namespace RealmOfAshes.Game
 
         private enum TargetKind { None, LabNode, Actor, Container, Storage, Resource, CraftingStation, JobBoard, QuestObject, Transition, PlotBoard }
         private enum PanelKind { None, Npc, Service, Trade, Storage, Corpse, Container, Crafting, JobBoard }
-        private enum QuantityKind { None, TradeBuy, TradeSell, StorageDeposit, StorageWithdraw, Loot }
+        private enum QuantityKind { None, TradeBuy, TradeSell, StorageDeposit, StorageWithdraw, Loot, Drop }
 
         private sealed class ContainerView
         {
@@ -92,6 +93,7 @@ namespace RealmOfAshes.Game
             public Vector3 Position;
             public float Range;
             public GameObject Marker;
+            public LocationTransitionBounds ActivationBounds;
         }
 
         private sealed class ResourceView
@@ -118,6 +120,7 @@ namespace RealmOfAshes.Game
         private JObject _active;
         private JObject _market;
         private JObject _self;
+        private bool _seekingMagneticCore;
         private JObject _quests = new JObject();
         private JObject _world = new JObject();
         private Vector2 _scroll;
@@ -125,6 +128,7 @@ namespace RealmOfAshes.Game
         private float _statusUntil;
         private float _nextCorpseHoldAt;
         private float _nextDialogueFocusAt;
+        private float _caravanTradeEndsAt;
         private int _mapWidth = 40;
         private int _mapDepth = 40;
         private string _locationId = string.Empty;
@@ -152,10 +156,13 @@ namespace RealmOfAshes.Game
         private int _quantityMax = 1;
         private string _quantityTitle = string.Empty;
 
-        /// <summary>Открытое окно блокирует прямой подбор, пока игрок не закроет его.</summary>
+        private bool MagneticCoreSelected => _candidateKind == TargetKind.QuestObject
+            && _candidate?["questObjective"]?.Value<string>() == "recover_magnetic_core";
+
+        /// <summary>Подбор не должен перехватывать открытое окно или извлечение сердечника.</summary>
         public bool BlocksGroundPickup
         {
-            get { return _panel != PanelKind.None; }
+            get { return _panel != PanelKind.None || MagneticCoreSelected; }
         }
 
         public bool IsPanelOpen { get { return _panel != PanelKind.None; } }
@@ -184,7 +191,7 @@ namespace RealmOfAshes.Game
         public bool CraftPending { get { return _craftPending; } }
         public bool PlotPending { get { return _plotPending; } }
 
-        public bool CanCraft(RoaCraftRecipe recipe) { return HasCraftIngredients(recipe) && ProfessionAllows(recipe); }
+        public bool CanCraft(RoaCraftRecipe recipe) { return HasCraftIngredients(recipe) && ProfessionAllows(recipe) && RoaCraftingPlots.TierAllows(recipe); }
 
         /// <summary>Тир рецепта открыт уровнем профессии (решает сервер, клиент не шлёт заведомый отказ).</summary>
         public bool ProfessionAllows(RoaCraftRecipe recipe) { return RoaCraftingData.ProfessionAllows(_self, recipe); }
@@ -211,6 +218,17 @@ namespace RealmOfAshes.Game
         public void CraftRecipe(RoaCraftRecipe recipe) { Craft(recipe); }
         public void CraftingClose() { ClosePanel(true); }
 
+        /// <summary>У построенного станка табличку заменяет сам станок: управление остаётся доступным из его окна.</summary>
+        public void OpenCraftingPlotBoard()
+        {
+            JObject plot = CraftingPlot;
+            if (!CraftingOpen || plot == null) return;
+            string objectId = plot["objectId"]?.ToString() ?? _active?["plotId"]?.ToString();
+            if (string.IsNullOrEmpty(objectId)) return;
+            CraftingClose();
+            OpenPlotBoard(new JObject { ["plotId"] = objectId });
+        }
+
         public void PlotBid(int amount)
         {
             PlotAction("bid", CraftingPlot, new Dictionary<string, object> { ["amount"] = amount });
@@ -230,6 +248,10 @@ namespace RealmOfAshes.Game
         public bool TradeCanvasDriven { get; set; }
 
         public bool TradeOpen { get { return _panel == PanelKind.Trade; } }
+        public bool CaravanTradeOpen { get { return TradeOpen && _active?["caravanMerchant"]?.ToObject<bool>() == true; } }
+        public bool TradeCanRob { get { return CaravanTradeOpen && _active?["canRob"]?.ToObject<bool>() == true; } }
+        public int CaravanTradeSecondsLeft { get { return CaravanTradeOpen ? Mathf.Max(0, Mathf.CeilToInt(_caravanTradeEndsAt - Time.unscaledTime)) : 0; } }
+        public void TradeRobCaravan() { SubmitRobEncounterActor(_active?["id"]?.ToString()); }
         public bool TradePending { get { return _tradePending; } }
         public JObject TradeMarket { get { return _market; } }
         public JObject TradeSelf { get { return _self; } }
@@ -288,7 +310,7 @@ namespace RealmOfAshes.Game
         /// <summary>Канва показывает подсказку и статус сама; IMGUI-бокс и статус молчат.</summary>
         public bool HintCanvasDriven { get; set; }
 
-        /// <summary>Подсказка как setReadout в web: «E — поговорить: Старый Клим».</summary>
+        /// <summary>Подсказка как setReadout в web: «E — поговорить: Дозорный Управы».</summary>
         public string InteractionHint
         {
             get
@@ -419,13 +441,13 @@ namespace RealmOfAshes.Game
 
             string supplies = QuestState("klimSupplies");
             if (supplies == "available") return "Дежурный снабженец Управы смотрит поверх прилавка: \"Если ищешь работу, Ключам нужны припасы. Платить буду честно, но без роскоши.\"";
-            if (supplies == "active") return HasQuestItems(("ore", 3), ("wood", 3), ("water", 1))
+            if (supplies == "active") return HasQuestItems(("ore", 3), ("wood", 3), ("culinaryHerbs", 2))
                 ? "\"Вижу, рюкзак потяжелел. Принёс всё, о чём я просил?\""
-                : "\"Руда, древесина и вода. Без этого люди здесь долго не протянут.\"";
+                : "\"Руда, древесина и травы. Без этого людям здесь не обойтись.\"";
             string terminal = QuestState("klimTerminal");
             if (terminal == "available") return "\"Есть ещё дело. В Полосе №8 уцелел служебный терминал. Кто вскроет его аккуратно, тот принесёт мне данные.\"";
             if (terminal == "active") return "\"Терминал ждёт в Полосе №8. Не ломай его кулаками — ему нужна голова.\"";
-            return "\"Пока новых поручений нет. Но торговля открыта, если нужны патроны или вода.\"";
+            return "\"Пока новых поручений нет. У каравана можно пополнить расходники.\"";
         }
 
         public string NpcPersonality
@@ -526,7 +548,7 @@ namespace RealmOfAshes.Game
                     _self["kromkaOnboarding"] = onboarding.DeepClone();
                 Show(ok ? "Этап подтверждён в диалоге."
                     : (ack?["error"]?.ToString() ?? "Сервер отклонил действие обучения."));
-                if (ok && ack?["transition"] != null) ClosePanel(false);
+                if (ok && ack?["transition"] is JObject) ClosePanel(false);
             });
         }
 
@@ -720,6 +742,20 @@ namespace RealmOfAshes.Game
             return rows;
         }
 
+        public string ActiveStoryObjective(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !(_quests[id] is JObject quest)) return null;
+            string status = QuestState(id);
+            if (status == "ready")
+            {
+                string giver = quest.Value<string>("title");
+                return string.IsNullOrEmpty(giver) ? "Сдайте задание заказчику" : "Сдать задание · " + giver;
+            }
+            if (status != "active") return null;
+            string text = StoryQuestObjective(quest);
+            return string.IsNullOrEmpty(text) ? quest.Value<string>("name") : text;
+        }
+
         private static string StoryQuestObjective(JObject definition)
         {
             JObject requirements = definition?["requirements"] as JObject;
@@ -870,156 +906,7 @@ namespace RealmOfAshes.Game
             SubmitQuickWorldActivity(_active?["boardSiteId"]?.ToString() ?? _locationId, _ => JobBoardRefresh());
         }
 
-        // --- Фасад для страницы CONTRACTS PIP-ASH (pipboyWorldTaskCard, 03a:1309). ---
-
-        public sealed class WorldTaskCard
-        {
-            public string Id;
-            public string Label;        // Контракт / Взято / Метка / Выполнено / Решено миром / Провалено
-            public string Title;
-            public string Text;         // текст + «Осталось около N ч.»
-            public string Route;        // Где взять / Цель / Координаты
-            public string Reward;       // «Награда: …»
-            public string JoinHint;     // «После принятия: …»
-            public string AcceptLabel;  // null — кнопки нет
-            public bool CanAccept;
-            public string AcceptHint;
-            public string TrackLabel;   // Отслеживать / Снять метку
-            public bool CanCancel;
-            public bool CanClaim;
-            public bool Accepted;
-            public bool Tracked;
-        }
-
-        /// <summary>Контракты пустоши для PIP-ASH: active — 8 активных, иначе 6 завершённых.</summary>
-        public List<WorldTaskCard> PipboyWorldTasks(bool active)
-        {
-            var rows = new List<WorldTaskCard>();
-            var seenOffers = new HashSet<string>();
-            float worldHour = _world?["worldHour"]?.ToObject<float>() ?? 0f;
-            foreach (JObject task in WorldTaskRowsForPlayer())
-            {
-                if (task == null) continue;
-                string status = task["status"]?.ToString() ?? "active";
-                if (active ? status != "active" : status == "active") continue;
-
-                string id = task["id"]?.ToString() ?? string.Empty;
-                string type = (task["type"]?.ToString() ?? string.Empty).ToLowerInvariant();
-                bool statusOnly = type == "patrol_mission"
-                    || task["statusOnly"]?.ToObject<bool>() == true
-                    || task["actionMode"]?.ToString() == "status_only";
-                bool accepted = SelfArrayContains("worldTaskAccepted", id);
-                bool tracked = _self?["worldTaskTrackedId"]?.ToString() == id;
-                string semanticKey = WorldTaskSemanticKey(task);
-                if (active && accepted && !string.IsNullOrEmpty(semanticKey)) seenOffers.Add(semanticKey);
-                if (active && !accepted && !string.IsNullOrEmpty(semanticKey) && !seenOffers.Add(semanticKey)) continue;
-                if (rows.Count >= (active ? 8 : 6)) break;
-                var card = new WorldTaskCard { Id = id, Accepted = accepted, Tracked = tracked };
-                card.Label = tracked ? "Метка"
-                    : status == "completed" ? "Выполнено"
-                    : status == "resolved" ? "Решено миром"
-                    : status == "expired" ? "Провалено"
-                    : accepted ? "Взято" : "Контракт";
-                card.Title = RoaPipboy.KromkaPublicText(task["title"]?.ToString() ?? "Контракт пустоши");
-
-                float expires = task["expiresHour"]?.ToObject<float>() ?? worldHour;
-                int hoursLeft = status == "active" ? Mathf.Max(0, Mathf.CeilToInt(expires - worldHour)) : 0;
-                string text = RoaPipboy.KromkaPublicText(task["text"]?.ToString() ?? string.Empty);
-                if (status == "active" && hoursLeft > 0) text = (text + " Осталось около " + hoursLeft + " ч.").Trim();
-                card.Text = text;
-
-                // pipboyWorldTaskRouteText
-                string issuer = RoaPipboy.KromkaPublicText(task["issuerSiteName"]?.ToString() ?? string.Empty);
-                string target = RoaPipboy.KromkaPublicText(task["targetSiteName"]?.ToString() ?? task["siteName"]?.ToString() ?? string.Empty);
-                string party = RoaPipboy.KromkaPublicText(task["targetPartyName"]?.ToString() ?? task["joinPartyName"]?.ToString() ?? string.Empty);
-                var route = new List<string>();
-                if (!string.IsNullOrEmpty(issuer)) route.Add("Где взять: " + issuer + ".");
-                if (type == "deliver_supplies") { if (!string.IsNullOrEmpty(target)) route.Add("Куда сдать ресурсы: " + target + "."); }
-                else if (type == "clear_lair") route.Add("Цель: зачистить " + (!string.IsNullOrEmpty(party) ? party : !string.IsNullOrEmpty(target) ? target : "логово") + ".");
-                else if (type == "escort_caravan") route.Add("Цель: сопроводить " + (!string.IsNullOrEmpty(party) ? party : "караван") + ".");
-                else if (type == "join_patrol") route.Add("Цель: присоединиться к " + (!string.IsNullOrEmpty(party) ? party : "патрулю") + ".");
-                else if (!string.IsNullOrEmpty(target)) route.Add("Место выполнения: " + target + ".");
-                else if (!string.IsNullOrEmpty(party)) route.Add("Цель: " + party + ".");
-                JToken px = task["targetX"] ?? task["x"] ?? task["details"]?["x"];
-                JToken py = task["targetY"] ?? task["y"] ?? task["details"]?["y"];
-                if (px != null && py != null && px.Type != JTokenType.Null && py.Type != JTokenType.Null)
-                    route.Add("Координаты: " + Mathf.RoundToInt(px.ToObject<float>()) + ":" + Mathf.RoundToInt(py.ToObject<float>()) + ".");
-                card.Route = string.Join(" ", route);
-
-                card.Reward = statusOnly ? string.Empty : WorldTaskRewardText(task);
-
-                string joinName = RoaPipboy.KromkaPublicText(task["joinPartyName"]?.ToString());
-                card.JoinHint = task["actionMode"]?.ToString() == "join_party" && !string.IsNullOrEmpty(joinName)
-                    ? "После принятия: присоединиться к группе " + joinName + "."
-                    : type == "clear_lair" ? "Зачистку можно выполнить одному или собрать группу игроков." : string.Empty;
-
-                if (status == "active" && !accepted)
-                {
-                    if (statusOnly)
-                    {
-                        card.Label = "Операция фракции";
-                        card.CanAccept = false;
-                        card.AcceptLabel = null;
-                        card.AcceptHint = "Поручение выполняет патруль НПС. Его статус можно смотреть на карте активностей.";
-                        rows.Add(card);
-                        continue;
-                    }
-                    // worldTaskAcceptancePlaceStatus + worldTaskAccessStatus
-                    string boardSiteId = task["issuerSiteId"]?.ToString() ?? task["boardSiteId"]?.ToString() ?? task["siteId"]?.ToString() ?? string.Empty;
-                    JObject site = WorldSite(boardSiteId);
-                    string siteName = task["issuerSiteName"]?.ToString() ?? site?["name"]?.ToString() ?? "доска контрактов";
-                    bool placeOk = !string.IsNullOrEmpty(boardSiteId) && PlayerAtSite(boardSiteId, site);
-                    string placeText = string.IsNullOrEmpty(boardSiteId) ? "Доска контрактов не найдена."
-                        : placeOk ? "Вы у доски: " + siteName + "." : "Взять можно у доски: " + siteName + ".";
-                    bool accessOk = true;
-                    string accessText = string.Empty;
-                    if ((type == "escort_caravan" || type == "join_patrol")
-                        && (string.IsNullOrEmpty(task["joinPartyId"]?.ToString()) || task["actionMode"]?.ToString() != "join_party"))
-                    {
-                        accessOk = false;
-                        accessText = "Отряд еще не готов. Дождитесь выхода каравана или патруля.";
-                    }
-                    else
-                    {
-                        string factionId = WorldTaskFactionId(task, site);
-                        bool requires = type == "escort_caravan" || type == "join_patrol" || type == "defend_resource" || type == "retake_site";
-                        int reputation = _self?["worldFactionReputation"]?[factionId]?.ToObject<int>() ?? 0;
-                        if (requires && !string.IsNullOrEmpty(factionId) && reputation < -25)
-                        {
-                            accessOk = false;
-                            accessText = "Заказчик отказал: репутация у стороны «" + FactionLabel(factionId) + "» слишком низкая.";
-                        }
-                        else if (!string.IsNullOrEmpty(factionId))
-                            accessText = "При принятии будет выдан временный контракт стороны «" + FactionLabel(factionId) + "».";
-                    }
-                    card.CanAccept = placeOk && accessOk;
-                    card.AcceptLabel = !placeOk ? "Нужна доска" : !accessOk ? "Недоступно" : "Взять контракт";
-                    card.AcceptHint = (placeText + " " + accessText).Trim();
-                }
-                if (status == "active" && accepted)
-                {
-                    card.TrackLabel = tracked ? "Снять метку" : "Отслеживать";
-                    card.CanCancel = true;
-                }
-                card.CanClaim = status == "completed" && !SelfArrayContains("worldTaskRewardClaims", id) && WorldTaskRewardEligible(id);
-                rows.Add(card);
-            }
-            return rows;
-        }
-
-        public void PipboyWorldTaskAction(string taskId, string action) { SubmitWorldTaskAction(taskId, action); }
-
-        /// <summary>Страница CONTRACTS открыта вне доски — подтянуть состояние пустоши, если его ещё нет.</summary>
-        public void EnsureWorldState()
-        {
-            if (_world?["worldTasks"] is JArray || _worldRequestPending) return;
-            StartCoroutine(LoadWastelandState());
-        }
-
-        /// <summary>
-        /// Персональные записи идут первыми: принятый или отслеживаемый контракт
-        /// не должен исчезнуть, если его публичный дубль убран из общей витрины.
-        /// </summary>
+        // Записи контрактов нужны доске работ и отслеживанию задания.
         private List<JObject> WorldTaskRowsForPlayer()
         {
             var rows = new List<JObject>();
@@ -1037,67 +924,6 @@ namespace RealmOfAshes.Game
                 if (task != null && (string.IsNullOrEmpty(id) || ids.Add(id))) rows.Add(task);
             }
             return rows;
-        }
-
-        private static string WorldTaskSemanticKey(JObject task)
-        {
-            if (task == null) return string.Empty;
-            string direct = task["contractKey"]?.ToString() ?? task["key"]?.ToString() ?? string.Empty;
-            if (!string.IsNullOrEmpty(direct)) return direct.Trim().ToLowerInvariant();
-
-            JObject details = task["details"] as JObject;
-            JObject operation = task["operation"] as JObject ?? details?["operation"] as JObject;
-            string type = task["type"]?.ToString() ?? "contract";
-            string objective = task["objective"]?.ToString()
-                ?? details?["objective"]?.ToString()
-                ?? details?["activityKind"]?.ToString()
-                ?? operation?["goal"]?["kind"]?.ToString()
-                ?? operation?["kind"]?.ToString()
-                ?? type;
-            string faction = task["joinPartyFaction"]?.ToString()
-                ?? task["faction"]?.ToString()
-                ?? details?["factionId"]?.ToString()
-                ?? string.Empty;
-            string actionMode = task["actionMode"]?.ToString() ?? string.Empty;
-            string reason = details?["supportReason"]?.ToString()
-                ?? details?["resourceSupport"]?["reason"]?.ToString()
-                ?? string.Empty;
-
-            var mechanics = new List<string>();
-            JObject demand = details?["demand"] as JObject
-                ?? details?["supportDemand"] as JObject
-                ?? details?["resourceSupport"]?["demand"] as JObject;
-            if (demand != null)
-            {
-                var demandParts = new List<string>();
-                foreach (JProperty item in demand.Properties())
-                    if ((item.Value?.ToObject<float>() ?? 0f) > 0f)
-                        demandParts.Add(item.Name.ToLowerInvariant() + ":" + item.Value.ToString());
-                demandParts.Sort(StringComparer.Ordinal);
-                mechanics.AddRange(demandParts);
-            }
-            JArray resourceTypes = details?["resourceTypes"] as JArray;
-            if (resourceTypes != null)
-            {
-                var resourceParts = new List<string>();
-                foreach (JToken token in resourceTypes)
-                    if (!string.IsNullOrEmpty(token?.ToString())) resourceParts.Add(token.ToString().ToLowerInvariant());
-                resourceParts.Sort(StringComparer.Ordinal);
-                mechanics.AddRange(resourceParts);
-            }
-            return string.Join("|", new[]
-            {
-                type, objective, faction, actionMode, reason, string.Join(",", mechanics)
-            }).Trim().ToLowerInvariant();
-        }
-
-        /// <summary>worldTaskPlayerAtSite web: текущая локация совпадает с locationId площадки или с её id.</summary>
-        private bool PlayerAtSite(string siteId, JObject site)
-        {
-            if (string.IsNullOrEmpty(siteId)) return false;
-            string siteLocation = site?["locationId"]?.ToString();
-            if (!string.IsNullOrEmpty(siteLocation)) return _locationId == siteLocation;
-            return _locationId == siteId;
         }
 
         private string WorldTaskFactionId(JObject task, JObject boardSite)
@@ -1273,9 +1099,15 @@ namespace RealmOfAshes.Game
         public void SetLocation(LocationDefinition location)
         {
             ClearStaticTargets();
+            RegisterWorkshopMasters(location);
             // Новое место: игрок появляется у входа, а не в проёме, из которого пришёл.
             _autoGateInside = string.Empty;
+            _autoGateWarned = string.Empty;
+            _autoGateLeftSinceWarning = false;
             _autoGateRetryAt = 0f;
+            _zoneWarningTarget = string.Empty;
+            _zoneWarningUntil = 0f;
+            _acknowledgedZoneMode = location?.PvpMode ?? string.Empty;
             _authoredResourceIds.Clear();
             _locationReady = location != null;
             _locationId = location?.Id ?? string.Empty;
@@ -1284,6 +1116,7 @@ namespace RealmOfAshes.Game
             _mapDepth = location?.TileDepth ?? 38;
             if (location == null)
             {
+                RefreshContainerPositions();
                 RefreshResourceViews();
                 return;
             }
@@ -1304,11 +1137,14 @@ namespace RealmOfAshes.Game
             }
 
             var transitionIds = new HashSet<string>();
-            AddTransitionTarget(location.Exit, transitionIds);
+            // A compatibility exit can duplicate an authored transition but
+            // omit its id, arrival key and radius. Keep the complete door first.
             if (location.Transitions != null)
                 foreach (LocationTransition transition in location.Transitions)
                     AddTransitionTarget(transition, transitionIds);
+            AddTransitionTarget(location.Exit, transitionIds);
 
+            RefreshContainerPositions();
             RefreshResourceViews();
         }
 
@@ -1358,6 +1194,13 @@ namespace RealmOfAshes.Game
         public void RefreshPlotBuildings(LocationDefinition location)
         {
             if (location == null || !string.Equals(location.Id, _locationId, StringComparison.Ordinal)) return;
+            RegisterWorkshopMasters(location);
+            if (_panel == PanelKind.Crafting && !string.IsNullOrEmpty(_active?.Value<string>("craftingNpcId")))
+            {
+                _panel = PanelKind.None;
+                _active = null;
+                Show("Мастерская обновлена. Обратитесь к мастеру ещё раз.");
+            }
             _staticTargets.RemoveAll(target => target.Kind == TargetKind.CraftingStation
                 && (target.Data?["id"]?.ToString() ?? string.Empty).StartsWith("station_plot_", StringComparison.Ordinal));
             foreach (LocationObject entry in location.Objects ?? new List<LocationObject>())
@@ -1372,10 +1215,13 @@ namespace RealmOfAshes.Game
             if (!seen.Add(key)) return;
 
             Vector3 position = RoaCoords.TileToWorld(transition.Tx, transition.Tz, _mapWidth, _mapDepth);
+            var bounds = transition.ActivationBounds?.IsValid == true ? transition.ActivationBounds : null;
+            if (bounds != null) position = bounds.Center;
             var target = new StaticTarget
             {
                 Kind = TargetKind.Transition,
                 Position = position,
+                ActivationBounds = bounds,
                 Range = Mathf.Max(1.5f, transition.Radius > 0f ? transition.Radius : 2.4f),
                 Data = new JObject
                 {
@@ -1395,7 +1241,8 @@ namespace RealmOfAshes.Game
                 }
             };
             // Полоса края зоны рисуется границей локации, а не точкой: переход — вся сторона.
-            if (!transition.IsEdgeStrip) target.Marker = CreatePortalMarker(position, target.Range, transition.Direction);
+            if (!transition.IsEdgeStrip && !transition.SceneVisual)
+                target.Marker = CreatePortalMarker(position, target.Range, transition.Direction, bounds);
             _staticTargets.Add(target);
         }
 
@@ -1403,12 +1250,19 @@ namespace RealmOfAshes.Game
         /// Портал перехода: светящееся пятно с искрами. У ворот (есть сторона) оно
         /// вытянуто вдоль края, у портала места — квадратное.
         /// </summary>
-        private GameObject CreatePortalMarker(Vector3 position, float range, string direction)
+        private GameObject CreatePortalMarker(Vector3 position, float range, string direction, LocationTransitionBounds bounds = null)
         {
             Vector3 across = direction == "north" || direction == "south" ? Vector3.right
                 : direction == "east" || direction == "west" ? Vector3.forward : Vector3.zero;
-            return RoaPortalGlow.Create(transform, position, range, across, RoaPortalGlow.PortalGold).gameObject;
+            bool alongX = direction == "north" || direction == "south";
+            return RoaPortalGlow.Create(transform, position, range, across, RoaPortalGlow.PortalGold,
+                bounds == null ? 0 : alongX ? bounds.MaxX - bounds.MinX : bounds.MaxZ - bounds.MinZ,
+                bounds == null ? 0 : alongX ? bounds.MaxZ - bounds.MinZ : bounds.MaxX - bounds.MinX).gameObject;
         }
+
+#if UNITY_EDITOR
+        public new Coroutine StartCoroutine(IEnumerator routine) => base.StartCoroutine(RoaStartupCoroutineObserver.WrapIfOwned(this, routine));
+#endif
 
         private void Start()
         {
@@ -1435,6 +1289,7 @@ namespace RealmOfAshes.Game
             Socket.OnWorldContainers += HandleContainerSnapshot;
             Socket.OnWorldContainerUpdated += HandleContainerUpdated;
             Socket.OnEnemyTradeUpdated += HandleEnemyTradeUpdated;
+            Socket.OnCaravanTradeClosed += HandleCaravanTradeClosed;
             Socket.OnResourceUpdated += HandleResourceUpdated;
             _attached = true;
         }
@@ -1448,6 +1303,7 @@ namespace RealmOfAshes.Game
             Socket.OnWorldContainers -= HandleContainerSnapshot;
             Socket.OnWorldContainerUpdated -= HandleContainerUpdated;
             Socket.OnEnemyTradeUpdated -= HandleEnemyTradeUpdated;
+            Socket.OnCaravanTradeClosed -= HandleCaravanTradeClosed;
             Socket.OnResourceUpdated -= HandleResourceUpdated;
             _attached = false;
         }
@@ -1545,6 +1401,16 @@ namespace RealmOfAshes.Game
             PlotAction("build", plot, new Dictionary<string, object> { ["station"] = station });
         }
 
+        public void PlotBoardUpgrade()
+        {
+            JObject plot = PlotBoardPlot;
+            if (plot == null || plot["nextUpgrade"]?["ok"]?.Value<bool>() != true) return;
+            PlotAction("upgrade", plot, new Dictionary<string, object>
+            {
+                ["expectedFromTier"] = plot["buildingTier"]?.Value<int>() ?? 1
+            });
+        }
+
         /// <summary>Снести станок участка: город ничего не возвращает.</summary>
         public void PlotBoardDemolish()
         {
@@ -1593,6 +1459,7 @@ namespace RealmOfAshes.Game
         {
             if (self == null) return;
             _self = (JObject)self.DeepClone();
+            _seekingMagneticCore = KromkaQuestJournalRow("side_iron_argument")?["currentObjective"]?.Value<string>() == "recover_magnetic_core";
             ReconcileTradeQueue();
         }
 
@@ -1625,6 +1492,13 @@ namespace RealmOfAshes.Game
                 _active = (JObject)row.DeepClone();
                 if (_panel == PanelKind.Trade && _market != null)
                 {
+                    if (payload["market"] is JObject authoritativeMarket)
+                    {
+                        _market = (JObject)authoritativeMarket.DeepClone();
+                        ReconcileTradeQueue();
+                        return;
+                    }
+                    if (_market["sharedRewardMarket"]?.ToObject<bool>() == true) return;
                     if (row["traderStock"] is JArray stock)
                         _market["stock"] = stock.DeepClone();
                     int caps = InventoryQuantity(row["inventory"] as JArray, "silver");
@@ -1632,6 +1506,16 @@ namespace RealmOfAshes.Game
                     ReconcileTradeQueue();
                 }
             }
+        }
+
+        private void HandleCaravanTradeClosed(JObject payload)
+        {
+            if (!CaravanTradeOpen || payload?["enemyId"]?.ToString() != _active?["id"]?.ToString()) return;
+            string reason = payload["reason"]?.ToString();
+            ClosePanel(false);
+            Show(reason == "combat" ? "На караван напали. Торговля прервана."
+                : reason == "timeout" ? "Время торговли истекло. Караван продолжает путь."
+                : "Торговля с караваном завершена.", 4f);
         }
 
         private void HandleResourceUpdated(JObject payload)
@@ -1685,9 +1569,6 @@ namespace RealmOfAshes.Game
         {
             string id = row?["id"]?.ToString();
             if (string.IsNullOrEmpty(id)) return;
-            int tx = row["tx"]?.ToObject<int>() ?? 0;
-            int tz = row["tz"]?.ToObject<int>() ?? 0;
-
             ResourceView view;
             if (!_resources.TryGetValue(id, out view))
             {
@@ -1699,7 +1580,7 @@ namespace RealmOfAshes.Game
             // Тир узла — тир зоны: «Руда T3» сразу говорит, какой нужен инструмент.
             int resourceTier = row["tier"]?.ToObject<int?>() ?? 0;
             view.Data["name"] = ResourceLabel(row["type"]?.ToString()) + (resourceTier > 0 ? " T" + resourceTier : string.Empty);
-            view.Position = IsCarcass(row) ? CarcassPosition(row) : RoaCoords.TileToWorld(tx, tz, _mapWidth, _mapDepth);
+            view.Position = ResourceSurfacePosition(row);
             bool available = row["hp"]?.ToObject<float>() > 0f;
             if (id == _gatherId)
             {
@@ -1708,7 +1589,7 @@ namespace RealmOfAshes.Game
             }
 
             bool loaderOwnsVisual = Loader != null && Loader.TryGetObjectRoot(id, out GameObject _);
-            if (_locationReady && (_authoredResourceIds.Contains(id) || loaderOwnsVisual))
+            if (_locationReady && loaderOwnsVisual)
             {
                 if (view.Marker != null) Destroy(view.Marker);
                 view.Marker = null;
@@ -1806,14 +1687,29 @@ namespace RealmOfAshes.Game
             }
 
             view.Data = (JObject)row.DeepClone();
-            Vector3 position = RoaCoords.ToUnity(Value(row, "x"), Value(row, "z"));
-            if (view.Root != null) view.Root.transform.position = position;
+            PositionContainer(view);
+        }
+
+        private void RefreshContainerPositions()
+        {
+            // The join snapshot arrives before the new scene has projected its
+            // terrain. Seat cached containers only after SetLocation runs.
+            foreach (ContainerView view in _containers.Values) PositionContainer(view);
+        }
+
+        private void PositionContainer(ContainerView view)
+        {
+            if (view?.Root == null || view.Data == null) return;
+            if (_locationReady)
+                view.Root.transform.position = RoaCoords.ToUnity(Value(view.Data, "x"), Value(view.Data, "z"));
+            view.Root.SetActive(_locationReady);
         }
 
         private ContainerView CreateContainer(string id, JObject row)
         {
             var root = new GameObject("WorldContainer:" + id);
             root.transform.SetParent(transform, false);
+            root.SetActive(_locationReady);
 
             var view = new ContainerView
             {
@@ -1868,8 +1764,19 @@ namespace RealmOfAshes.Game
             }
 
             UpdateGathering();
+            if (_quantityKind == QuantityKind.Drop)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) CloseQuantity();
+                return;
+            }
             if (_panel != PanelKind.None)
             {
+                if (CaravanTradeOpen && Time.unscaledTime >= _caravanTradeEndsAt)
+                {
+                    ClosePanel(true);
+                    Show("Время торговли истекло. Караван продолжает путь.", 4f);
+                    return;
+                }
                 MaintainServerHolds();
                 if (_quantityKind != QuantityKind.None)
                 {
@@ -1880,9 +1787,10 @@ namespace RealmOfAshes.Game
                 return;
             }
 
+            if (_locationReady && !_transitionPending) Loader?.PrefetchNear(Player.transform.position);
             FindCandidate();
             UpdateAutoGates();
-            if (KeyboardInputEnabled && Input.GetKeyDown(InteractKey))
+            if (KeyboardInputEnabled && Input.GetKeyDown(InteractKey) && !_autoGateConsumedInteractThisFrame)
             {
                 if (!TryPickupGroundBeforeInteract()) Interact();
             }
@@ -1893,9 +1801,11 @@ namespace RealmOfAshes.Game
         private string _autoGateWarned = string.Empty;
         private bool _autoGateLeftSinceWarning;
         private float _autoGateRetryAt;
+        private bool _autoGateConsumedInteractThisFrame;
 
         private void UpdateAutoGates()
         {
+            _autoGateConsumedInteractThisFrame = false;
             JObject inside = null;
             Vector3 position = Player.transform.position;
             foreach (StaticTarget target in _staticTargets)
@@ -1910,7 +1820,7 @@ namespace RealmOfAshes.Game
                 }
                 Vector3 delta = target.Position - position;
                 delta.y = 0f;
-                if (delta.magnitude <= target.Range) { inside = target.Data; break; }
+                if (target.ActivationBounds != null ? target.ActivationBounds.Contains(position) : delta.magnitude <= target.Range) { inside = target.Data; break; }
             }
             StepIntoAutoTransition(inside);
         }
@@ -1942,19 +1852,28 @@ namespace RealmOfAshes.Game
                 _autoGateInside = string.Empty;
                 return;
             }
-            if (target == _autoGateInside || _transitionPending || Socket == null) return;
+            // Пока игрок остаётся в полосе, подтверждение не истекает вместе с
+            // кратким показом подсказки. После выхода нужен новый показ правил.
+            bool confirmWithKey = KeyboardInputEnabled && Input.GetKeyDown(InteractKey)
+                && _autoGateWarned == target
+                && (_autoGateInside == target || Time.realtimeSinceStartup <= _zoneWarningUntil);
+            if (confirmWithKey) _autoGateConsumedInteractThisFrame = true;
+            if ((target == _autoGateInside && !confirmWithKey) || _transitionPending || Socket == null) return;
             if (Time.realtimeSinceStartup < _autoGateRetryAt) return;
             _autoGateInside = target;
 
-            // В более опасную зону — только со второго шага в проём: первый показывает правила.
+            // Правила опасной зоны подтверждаются клавишей взаимодействия прямо в проходе.
+            // Повторный шаг сохраняем для игроков, уже привыкших к этому управлению.
             JObject rules = data["targetZoneRules"] as JObject;
-            bool confirmed = _autoGateWarned == target && _autoGateLeftSinceWarning && Time.realtimeSinceStartup <= _zoneWarningUntil;
+            bool confirmed = confirmWithKey || (_autoGateWarned == target && _autoGateLeftSinceWarning
+                && Time.realtimeSinceStartup <= _zoneWarningUntil);
             if (TransitionNeedsConfirmation(rules, _acknowledgedZoneMode) && !confirmed)
             {
                 _autoGateWarned = target;
                 _autoGateLeftSinceWarning = false;
                 _zoneWarningUntil = Time.realtimeSinceStartup + ZoneWarningWindowSeconds;
-                Show(TransitionZoneWarning(rules, data["name"]?.ToString()) + "\nШагните в проход ещё раз, чтобы войти.", ZoneWarningWindowSeconds);
+                Show(TransitionZoneWarning(rules, data["name"]?.ToString(),
+                    "Нажмите " + InteractKey + " в проходе, чтобы войти."), ZoneWarningWindowSeconds);
                 return;
             }
             _autoGateWarned = string.Empty;
@@ -1989,6 +1908,12 @@ namespace RealmOfAshes.Game
         public void CollectMinimapMarkers(List<RoaMinimap.Marker> markers)
         {
             if (markers == null) return;
+            string objective = RoaGameBootstrap.Active?.HudCanvas?.TrackedObjectiveId;
+            if (!string.IsNullOrEmpty(objective))
+                foreach (StaticTarget target in _staticTargets)
+                    if (target.Kind == TargetKind.QuestObject && target.Data.Value<string>("questObjective") == objective
+                        && (Fog == null || Fog.IsVisible(target.Position)))
+                        markers.Add(new RoaMinimap.Marker(RoaMinimap.MarkerKind.Objective, target.Position, tracked: true));
             foreach (ContainerView view in _containers.Values)
             {
                 if (view == null || view.Root == null) continue;
@@ -2091,12 +2016,25 @@ namespace RealmOfAshes.Game
                     : (target.Kind == TargetKind.Storage ? 4.5f : 5.0f);
                 Vector3 delta = target.Position - origin;
                 delta.y = 0f;
-                float distance = delta.sqrMagnitude;
-                if (distance > range * range || distance >= best) continue;
+                // Inside a gate strip, E confirms that exit even near a guard
+                // at a jamb; distance to the old center must not choose the NPC.
+                float distance = target.ActivationBounds != null ? 0f : delta.sqrMagnitude;
+                if (target.ActivationBounds != null ? !target.ActivationBounds.Contains(origin) : distance > range * range) continue;
+                if (distance >= best) continue;
                 best = distance;
                 _candidateKind = target.Kind;
                 _candidate = (JObject)target.Data.DeepClone();
                 _candidatePosition = target.Position;
+            }
+            var anomalies = RoaGameBootstrap.Active?.Anomalies;
+            if (_seekingMagneticCore && anomalies != null && anomalies.RoomId == Socket?.Session?.RoomId
+                && anomalies.TryFindMagneticCore(_self["id"]?.Value<string>(), origin, Mathf.Min(best, 4.6f * 4.6f), out string fieldId, out Vector3 core)
+                && (Fog == null || Fog.IsVisible(core)))
+            {
+                _candidateKind = TargetKind.QuestObject;
+                _candidate = new JObject { ["id"] = "chime-core:" + fieldId, ["name"] = "Магнитный сердечник",
+                    ["questObjective"] = "recover_magnetic_core", ["roomId"] = anomalies.RoomId };
+                _candidatePosition = core;
             }
         }
 
@@ -2121,6 +2059,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         private bool TryPickupGroundBeforeInteract()
         {
+            if (MagneticCoreSelected) return false;
             RoaGroundItems groundItems = GroundItems != null
                 ? GroundItems
                 : GetComponent<RoaGroundItems>();
@@ -2188,7 +2127,15 @@ namespace RealmOfAshes.Game
             if (_candidate["dead"]?.ToObject<bool>() == true) InspectCorpse(_candidate);
             else if (TryOpenMasterStation(_candidate)) return;
             else if (IsConductor(_candidate)) OpenConductor();
-            else if (IsQuestNpc(_candidate) || HasDialogueService(_candidate)) OpenNpc(_candidate);
+            else if (_candidate["caravanMerchant"]?.ToObject<bool>() == true && NpcHasTrade(_candidate))
+            {
+                _active = (JObject)_candidate.DeepClone();
+                _market = null;
+                ClearTradeQueue();
+                RequestTrade();
+            }
+            else if (IsQuestNpc(_candidate) || HasDialogueService(_candidate)
+                || _candidate["canRob"]?.ToObject<bool>() == true) OpenNpc(_candidate);
             else if (NpcHasTrade(_candidate))
             {
                 _active = (JObject)_candidate.DeepClone();
@@ -2205,7 +2152,7 @@ namespace RealmOfAshes.Game
         /// Сердцевина → лаборатория) не случается молча, как это было при
         /// переходе через платформу метро.
         /// </summary>
-        public static string TransitionZoneWarning(JObject rules, string label)
+        public static string TransitionZoneWarning(JObject rules, string label, string confirmationHint = null)
         {
             if (rules == null) return string.Empty;
             var sb = new StringBuilder(string.IsNullOrEmpty(label) ? "Переход" : label).Append(": ");
@@ -2214,7 +2161,7 @@ namespace RealmOfAshes.Game
             if (!string.IsNullOrEmpty(loss)) sb.Append(". ").Append(loss);
             string pvp = rules["pvpLabel"]?.ToString();
             if (!string.IsNullOrEmpty(pvp)) sb.Append(' ').Append(pvp);
-            sb.Append(" Нажмите ещё раз, чтобы войти.");
+            sb.Append(' ').Append(confirmationHint ?? "Нажмите ещё раз, чтобы войти.");
             return sb.ToString();
         }
 
@@ -2252,14 +2199,39 @@ namespace RealmOfAshes.Game
 
         private void SendLocationTransition(JObject transition, Action<bool> onFinished)
         {
+            if (_transitionPending) return;
+            _transitionPending = true;
+            StartCoroutine(PrepareAndSendTransition(transition, onFinished));
+        }
+
+        private IEnumerator PrepareAndSendTransition(JObject transition, Action<bool> onFinished)
+        {
+            string target = transition["to"]?.ToString() ?? string.Empty;
+            string origin = Loader?.Current?.Id;
+            string room = Socket?.Session?.RoomId;
+            if (Loader != null)
+                yield return Loader.PrepareTransition(target, null);
+            if (Player == null || !Player.gameObject.activeInHierarchy || Socket?.Session?.RoomId != room
+                || Loader?.Current?.Id != origin)
+            {
+                _transitionPending = false;
+                onFinished?.Invoke(true);
+                yield break;
+            }
+            SendPreparedLocationTransition(transition, onFinished);
+        }
+
+        private void SendPreparedLocationTransition(JObject transition, Action<bool> onFinished)
+        {
             string target = transition["to"]?.ToString() ?? string.Empty;
             string entryKey = transition["entryKey"]?.ToString() ?? string.Empty;
             if (string.IsNullOrEmpty(entryKey))
                 entryKey = target == "settlement" ? "entryFromWasteland" : "entryFromSettlement";
 
             _transitionPending = true;
-            bool seamless = transition["crossing"]?.ToString() == "edge";
-            // Край зоны — продолжение пути, а не телепорт: без сообщения и экрана загрузки.
+            bool seamless = Loader != null && Loader.HasPreparedLocation(target);
+            // The old room stays authoritative throughout preparation. Only a
+            // complete inactive destination can be adopted without a loading veil.
             if (!seamless) Show("Переход: " + (transition["name"]?.ToString() ?? "локация") + "…", 3f);
             var payload = new Dictionary<string, object>
             {
@@ -2268,50 +2240,41 @@ namespace RealmOfAshes.Game
                 ["deviceType"] = Application.isMobilePlatform ? "mobile" : "desktop",
                 ["controlType"] = Application.isMobilePlatform ? "touch" : "keyboard_mouse"
             };
-            Socket.EmitWithAck("changeLocation", payload, ack =>
+            // The server must acknowledge the final position before validating
+            // the edge. A queued movement frame may otherwise arrive too late.
+            if (Player == null)
             {
                 _transitionPending = false;
-                if (ack?["ok"]?.ToObject<bool>() != true)
+                onFinished?.Invoke(true);
+                return;
+            }
+            Player.SendStateImmediately(stateAck =>
+            {
+                if (stateAck?["ok"]?.ToObject<bool>() != true)
                 {
-                    // Портал Сердцевины без контракта: окно выбора фракции, после подписи — тот же переход.
-                    if (ack?["contractRequired"]?.ToObject<bool>() == true && ack["contract"] is JObject contract)
-                    {
-                        RoaTerritoryContractCanvas.Ensure(gameObject, Socket).Open(contract, ack["error"]?.ToString(),
-                            () => SendLocationTransition(transition, onFinished));
-                        onFinished?.Invoke(true);
-                        return;
-                    }
-                    Show(ack?["error"]?.ToString() ?? "Сервер не разрешил переход.", 4f);
+                    _transitionPending = false;
+                    Show(stateAck?["error"]?.ToString() ?? "Не удалось подтвердить положение у перехода.", 4f);
                     onFinished?.Invoke(true);
                     return;
                 }
-                if (seamless) RoaGameBootstrap.Active?.BeginSeamlessCrossing();
-                if (Socket.ApplyLocationTransitionAck(ack) == null)
+                Socket.EmitWithAck("changeLocation", payload, ack =>
                 {
-                    RoaGameBootstrap.Active?.CancelSeamlessCrossing();
-                    Show("Ответ перехода не удалось разобрать.", 4f);
-                }
-                onFinished?.Invoke(false);
+                    _transitionPending = false;
+                    if (ack?["ok"]?.ToObject<bool>() != true)
+                    {
+                        Show(ack?["error"]?.ToString() ?? "Сервер не разрешил переход.", 4f);
+                        onFinished?.Invoke(true);
+                        return;
+                    }
+                    if (seamless) RoaGameBootstrap.Active?.BeginSeamlessCrossing();
+                    if (Socket.ApplyLocationTransitionAck(ack) == null)
+                    {
+                        RoaGameBootstrap.Active?.CancelSeamlessCrossing();
+                        Show("Ответ перехода не удалось разобрать.", 4f);
+                    }
+                    onFinished?.Invoke(false);
+                });
             });
-        }
-
-        /// <summary>
-        /// Мастер участка стоит у своей мастерской, как в Albion: разговор с ним
-        /// открывает её станок. Крафт уходит от имени станка — сервер меряет
-        /// расстояние до мастерской и берёт с неё участок и плату.
-        /// </summary>
-        private bool TryOpenMasterStation(JObject actor)
-        {
-            string stationId = actor?["stationObjectId"]?.ToString();
-            if (string.IsNullOrEmpty(stationId)) return false;
-            foreach (StaticTarget target in _staticTargets)
-            {
-                if (target.Kind != TargetKind.CraftingStation) continue;
-                if (target.Data?["id"]?.ToString() != stationId) continue;
-                OpenCrafting(target.Data);
-                return true;
-            }
-            return false;
         }
 
         private void OpenCrafting(JObject station)
@@ -2500,7 +2463,7 @@ namespace RealmOfAshes.Game
                     }, ApplyEnemyAck);
             }
 
-            if ((_panel == PanelKind.Npc || _panel == PanelKind.Trade)
+            if ((_panel == PanelKind.Npc || (_panel == PanelKind.Trade && !CaravanTradeOpen))
                 && Time.unscaledTime >= _nextDialogueFocusAt)
                 FocusNpc(true);
         }
@@ -2523,6 +2486,7 @@ namespace RealmOfAshes.Game
             _panel = PanelKind.None;
             _active = null;
             _market = null;
+            _caravanTradeEndsAt = 0f;
             ClearTradeQueue();
             _scroll = Vector2.zero;
             _nextCorpseHoldAt = 0f;
@@ -2548,6 +2512,8 @@ namespace RealmOfAshes.Game
                 }
                 ApplyEnemyAck(ack);
                 _market = ack["market"] as JObject;
+                _caravanTradeEndsAt = ack["caravanTradeRemainingMs"]?.ToObject<float>() > 0f
+                    ? Time.unscaledTime + ack["caravanTradeRemainingMs"].ToObject<float>() / 1000f : 0f;
                 ClearTradeQueue();
                 _panel = PanelKind.Trade;
                 _scroll = Vector2.zero;
@@ -2571,7 +2537,9 @@ namespace RealmOfAshes.Game
             int added = Mathf.Min(Mathf.Max(1, qty), available);
             if (added <= 0)
             {
-                Show("Этот товар больше недоступен для обмена.");
+                Show(QueuedTradeQuantity(itemRuntimeId, buy) > 0
+                    ? "Весь доступный товар уже добавлен в обмен."
+                    : "Этот товар больше недоступен для обмена.");
                 return;
             }
 
@@ -2635,8 +2603,26 @@ namespace RealmOfAshes.Game
 
         private int InventoryRuntimeQuantity(string itemRuntimeId)
         {
-            JArray inventory = _self?["inventory"] as JArray;
+            return InventoryRuntimeQuantityFromSelf(_self, itemRuntimeId);
+        }
+
+        // The server publishes aggregate bag rows and a separate bag-only
+        // weapon-instance DTO. The visible weapon row uses its physical ID.
+        public static int InventoryRuntimeQuantityFromSelf(JObject self, string itemRuntimeId)
+        {
+            JArray inventory = self?["inventory"] as JArray;
             if (inventory == null || string.IsNullOrEmpty(itemRuntimeId)) return 0;
+            string baseId = BaseItemId(itemRuntimeId);
+            if (baseId != itemRuntimeId)
+            {
+                foreach (JToken equipment in new[] { self["equipmentRuntime"], self["equipment"] })
+                    if (equipment is JObject slots && slots.Properties().Any(slot =>
+                        (slot.Value is JObject record ? (record["id"] ?? record["itemRuntimeId"])?.ToString() : slot.Value?.ToString()) == itemRuntimeId)) return 0;
+                if (!inventory.Any(row => row["id"]?.ToString() == baseId && (row["qty"]?.ToObject<int>() ?? 0) > 0)) return 0;
+                return (self["weaponInventoryRuntime"] as JArray ?? new JArray()).Any(row =>
+                    row["id"]?.ToString() == itemRuntimeId && row["baseId"]?.ToString() == baseId
+                    && (row["qty"]?.ToObject<int>() ?? 0) > 0) ? 1 : 0;
+            }
             int total = 0;
             foreach (JToken row in inventory)
                 if (row?["id"]?.ToString() == itemRuntimeId)
@@ -2694,6 +2680,23 @@ namespace RealmOfAshes.Game
                 ["sells"] = sells
             };
             payload["enemyId"] = actorId;
+            if (_market?["sharedRewardMarket"]?.ToObject<bool>() == true)
+            {
+                payload["marketRevision"] = _market["blackMarket"]?["revision"]?.ToObject<int>() ?? 0;
+                int buyTotal = 0, sellTotal = 0;
+                foreach (KeyValuePair<string, int> entry in _tradeBuys)
+                    foreach (JToken offer in _market["stock"] as JArray ?? new JArray())
+                        if (offer["id"]?.ToString() == BaseItemId(entry.Key))
+                            buyTotal += (offer["price"]?.ToObject<int>() ?? 0) * entry.Value;
+                foreach (KeyValuePair<string, int> entry in _tradeSells)
+                {
+                    JToken price = _market["sellPricesByItem"]?[entry.Key]
+                        ?? _market["sellPrices"]?[BaseItemId(entry.Key)];
+                    sellTotal += (price?.ToObject<int>() ?? 0) * entry.Value;
+                }
+                payload["expectedBuyTotal"] = buyTotal;
+                payload["expectedSellTotal"] = sellTotal;
+            }
             if (_self?["inventory"] != null) payload["inventory"] = _self["inventory"].DeepClone();
             if (_self?["carry"] != null) payload["carry"] = _self["carry"].DeepClone();
             if (_self?["special"] != null) payload["special"] = _self["special"].DeepClone();
@@ -2759,7 +2762,7 @@ namespace RealmOfAshes.Game
             if (string.IsNullOrEmpty(stationObjectId) || station != recipe.Station) return;
 
             _craftPending = true;
-            Show("Станок выполняет заказ…", 3f);
+            Show("Выполняется заказ…", 3f);
             Socket.EmitWithAck("craftingStationUsed", new Dictionary<string, object>
             {
                 ["requestId"] = Guid.NewGuid().ToString("N"),
@@ -2768,6 +2771,7 @@ namespace RealmOfAshes.Game
                 ["fee"] = recipe.Fee,
                 ["locationId"] = _locationId,
                 ["stationObjectId"] = stationObjectId,
+                ["craftingNpcId"] = _active["craftingNpcId"]?.ToString() ?? string.Empty,
                 ["useFocus"] = RoaCraftingPlots.WantsFocus(recipe, _self?["account"] as JObject)
             }, ack =>
             {
@@ -3057,16 +3061,24 @@ namespace RealmOfAshes.Game
             string objectId = target["id"]?.ToString() ?? string.Empty;
             if (string.IsNullOrEmpty(objectId)) return;
             Show("Проверяем объект…", 2f);
-            Socket.EmitWithAck("kromkaQuestObjectInteract", new Dictionary<string, object>
-            {
-                ["objectId"] = objectId
-            }, ack =>
+            var request = new Dictionary<string, object> { ["objectId"] = objectId };
+            if (target["roomId"] != null) request["roomId"] = target["roomId"].Value<string>();
+            Socket.EmitWithAck("kromkaQuestObjectInteract", request, ack =>
             {
                 ApplyActionAck(ack);
                 bool ok = ack?["ok"]?.ToObject<bool>() == true;
                 string success = "Цель задания подтверждена.";
+                bool recoveredCore = false;
                 foreach (JObject row in ack?["questProgress"] as JArray ?? new JArray())
                 {
+                    if (ok && row?.Value<string>("questId") == "side_iron_argument"
+                        && row.Value<string>("objective") == "recover_magnetic_core"
+                        && row.Value<bool?>("awaitingTurnIn") == true)
+                    {
+                        success = "Сердечник извлечён. Вернитесь к Авениру в Ключи.";
+                        recoveredCore = true;
+                        break;
+                    }
                     if (row?["partial"]?.ToObject<bool>() != true) continue;
                     int current = row?["current"]?.ToObject<int>() ?? 0;
                     int targetCount = row?["target"]?.ToObject<int>() ?? 0;
@@ -3074,12 +3086,18 @@ namespace RealmOfAshes.Game
                     break;
                 }
                 Show(ok ? success : (ack?["error"]?.ToString() ?? "Сервер отклонил взаимодействие."), 4f);
+                if (recoveredCore)
+                    GetComponent<RoaCombatFeedbackCanvas>()?.ShowNotice(success, new Color(0.97f, 0.72f, 0.3f));
             });
         }
 
         private JObject KromkaQuestJournalRow(string questId)
         {
-            JObject journal = _self?["kromkaQuestJournal"] as JObject;
+            return KromkaQuestJournalRow(_self?["kromkaQuestJournal"] as JObject, questId);
+        }
+
+        internal static JObject KromkaQuestJournalRow(JObject journal, string questId)
+        {
             if (journal == null || string.IsNullOrEmpty(questId)) return null;
             foreach (string section in new[] { "campaign", "mechanic", "personal" })
             {
@@ -3117,9 +3135,10 @@ namespace RealmOfAshes.Game
 
         private bool CanRobEncounterActor(JObject actor)
         {
-            if (!_encounterLocation || actor == null) return false;
+            if (actor == null || (!_encounterLocation && actor["canRob"]?.ToObject<bool>() != true)) return false;
             if (actor["dead"]?.ToObject<bool>() == true) return false;
             if (actor["hostileToPlayer"]?.ToObject<bool>() != false) return false;
+            if (actor["canRob"]?.ToObject<bool>() == true) return true;
 
             string role = (actor["encounterRole"]?.ToString() ?? actor["role"]?.ToString() ?? string.Empty).ToLowerInvariant();
             string faction = (actor["faction"]?.ToString() ?? string.Empty).ToLowerInvariant();
@@ -3190,6 +3209,18 @@ namespace RealmOfAshes.Game
         public void QuantityCancel() { CloseQuantity(); }
 
         private string _quantitySub = string.Empty;
+        private Action<int> _dropQuantityConfirmed;
+
+        /// <summary>Choose how much of an inventory stack to put into a nearby loot bag.</summary>
+        public void DropRequest(string runtimeId, int available, Action<int> confirmed)
+        {
+            if (string.IsNullOrEmpty(runtimeId) || available <= 0 || confirmed == null) return;
+            if (available == 1) { confirmed(1); return; }
+            _dropQuantityConfirmed = confirmed;
+            OpenQuantity(QuantityKind.Drop, runtimeId, available,
+                "Выбросить: " + RoaItemData.Name(BaseItemId(runtimeId)),
+                "В рюкзаке: " + available + ". Рядом — одна сумка.", 1);
+        }
 
         /// <summary>requestStorageTransfer web: стопка &gt; 1 — выбор количества, иначе сразу перенос.</summary>
         public void StorageRequest(string runtimeId, bool deposit, int available, int carryMax)
@@ -3250,6 +3281,7 @@ namespace RealmOfAshes.Game
         private void CloseQuantity()
         {
             _quantityKind = QuantityKind.None;
+            _dropQuantityConfirmed = null;
             _quantityItemId = string.Empty;
             _quantityValue = 1;
             _quantityMax = 1;
@@ -3261,12 +3293,14 @@ namespace RealmOfAshes.Game
             QuantityKind kind = _quantityKind;
             string itemId = _quantityItemId;
             int qty = Mathf.Clamp(_quantityValue, 1, _quantityMax);
+            Action<int> dropConfirmed = _dropQuantityConfirmed;
             CloseQuantity();
             if (kind == QuantityKind.TradeBuy) QueueTradeItem(itemId, true, qty);
             else if (kind == QuantityKind.TradeSell) QueueTradeItem(itemId, false, qty);
             else if (kind == QuantityKind.StorageDeposit) StorageTransfer(itemId, true, qty);
             else if (kind == QuantityKind.StorageWithdraw) StorageTransfer(itemId, false, qty);
             else if (kind == QuantityKind.Loot) Loot(itemId, false, qty);
+            else if (kind == QuantityKind.Drop) dropConfirmed?.Invoke(qty);
         }
 
         private string PanelTitle()
@@ -3358,8 +3392,12 @@ namespace RealmOfAshes.Game
 
         private static TargetKind StaticTargetKind(LocationObject entry)
         {
+            if (IsWorkshopDecoration(entry) || entry.Entity?["service"]?.ToString() == "stationMaster")
+                return TargetKind.None;
             string model = (entry.Model ?? string.Empty).ToLowerInvariant();
             string kind = (entry.Interactive?["kind"]?.ToString() ?? string.Empty).ToLowerInvariant();
+            // The authored transition registers its own target at the doorway bounds.
+            if (kind == "transition") return TargetKind.None;
             string role = (entry.Interactive?["role"]?.ToString() ?? string.Empty).ToLowerInvariant();
             string containerType = (entry.Interactive?["containerType"]?.ToString() ?? string.Empty).ToLowerInvariant();
 
@@ -3392,7 +3430,7 @@ namespace RealmOfAshes.Game
         // сравнивается с recipe.Station. Сырой синоним ломал бы это сравнение.
         private static string CraftingStationId(LocationObject entry)
         {
-            if (entry == null) return string.Empty;
+            if (entry == null || IsWorkshopDecoration(entry)) return string.Empty;
             string station;
             if (entry.CraftingStations != null)
                 foreach (string value in entry.CraftingStations)
@@ -3444,6 +3482,7 @@ namespace RealmOfAshes.Game
 
         private int InventoryQty(string itemId)
         {
+            if (itemId == "silver" && RoaEconomyFeedback.TryAccountMarks(_self, out int marks)) return marks;
             int total = 0;
             foreach (JToken row in _self?["inventory"] as JArray ?? new JArray())
                 if (BaseItemId(row?["id"]?.ToString()) == itemId)
@@ -3463,8 +3502,10 @@ namespace RealmOfAshes.Game
         {
             string error = ack?["error"]?.ToString() ?? "Сервер отклонил заказ.";
             if (error == "unknown_recipe") return "Сервер не знает этот рецепт.";
+            if (error == "crafting_npc_required" || error == "crafting_npc_unavailable") return "Обратитесь к мастеру этой мастерской.";
+            if (error == "wrong_workshop_master") return "У этого мастера нет нужного рецепта.";
             if (error == "wrong_station" || error == "missing_station") return "Для рецепта нужен другой станок.";
-            if (error == "too_far_from_station") return "Подойдите ближе к станку.";
+            if (error == "too_far_from_station") return "Подойдите ближе.";
             if (error == "missing_site") return "Мастерская не связана с действующим поселением.";
             if (error == "fee_too_low") return "Комиссия станка изменилась; обновите клиент.";
             return error;
@@ -3517,11 +3558,6 @@ namespace RealmOfAshes.Game
             return false;
         }
 
-        private static bool IsJoinableFaction(string factionId)
-        {
-            return RoaPipboy.IsJoinableFaction(factionId);
-        }
-
         private static string FactionLabel(string factionId)
         {
             return RoaPipboy.FactionLabel(factionId);
@@ -3539,6 +3575,7 @@ namespace RealmOfAshes.Game
         {
             _status = message ?? string.Empty;
             _statusUntil = Time.unscaledTime + seconds;
+            RoaChatCanvas.WriteSystem(_status);
         }
 
         private static string BaseItemId(string runtimeId)

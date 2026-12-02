@@ -26,12 +26,13 @@ namespace RealmOfAshes.Game
             { "medkit", "ICON_SM_Item_HealthKit_01" },
             { "stim", "ICON_SM_Item_Pills_01" },
             { "antibiotics", "ICON_SM_Item_Pills_01" },
+            { "radioprotector", "ICON_SM_Item_Pills_01" },
+            { "sorbent", "ICON_SM_Item_Pills_01" },
+            { "strongAntirad", "ICON_SM_Item_Bottle_01" },
             { "wood", "ICON_SM_Prop_Wood_Stack_01" },
-            { "scrap", "ICON_SM_Prop_Scav_Scrap_13" },
             { "oil", "ICON_SM_Prop_GasCan_01" },
             { "chemicals", "ICON_SM_Item_Bottle_01" },
             { "food", "ICON_SM_Item_Meat_Cooked_01" },
-            { "water", "ICON_SM_Item_Drink_Bottle_02" },
             { "silver", "ICON_SM_Prop_Money_Strapped_04" },
             { "backpack", "ICON_SM_Chr_Attach_Backpack_01" }
         };
@@ -39,6 +40,25 @@ namespace RealmOfAshes.Game
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
         private static readonly Dictionary<string, Sprite> TierCache = new Dictionary<string, Sprite>();
+
+        private static readonly Dictionary<Texture2D, Sprite> InventoryFallbacks = new Dictionary<Texture2D, Sprite>();
+
+        public static Sprite ForInventory(string itemOrRuntimeId)
+        {
+            if (string.IsNullOrEmpty(itemOrRuntimeId)) return null;
+            Sprite icon = For(itemOrRuntimeId);
+            if (icon != null) return icon;
+
+            Texture2D art = RoaItemCategories.Art(itemOrRuntimeId);
+            if (art == null) return null;
+            if (!InventoryFallbacks.TryGetValue(art, out icon) || icon == null)
+            {
+                icon = Sprite.Create(art, new Rect(0, 0, art.width, art.height), Vector2.one * .5f,
+                    100f, 0, SpriteMeshType.FullRect);
+                InventoryFallbacks[art] = icon;
+            }
+            return icon;
+        }
 
         /// <summary>Значок предмета; у предмета с тиром — с точкой цвета тира в углу.</summary>
         public static Sprite For(string itemOrRuntimeId)
@@ -70,3 +90,4 @@ namespace RealmOfAshes.Game
         }
     }
 }
+

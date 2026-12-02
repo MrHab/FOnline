@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.IO;
 using System.Collections.Generic;
 using RealmOfAshes.World;
 using UnityEditor;
@@ -49,6 +50,8 @@ namespace RealmOfAshes.EditorTools
             "Environment/SM_Env_Rubble_Pebbles_01",
             "Environment/SM_Env_GroundLeaves_03",
             "Environment/SM_Env_Tree_Dead_02",
+            "Props/SM_Prop_Log_01",
+            "Props/SM_Prop_Log_Big_Shards_01",
             "Props/SM_Prop_Skull_Silver_01",
             "Props/SM_Prop_Glass_Shard_02",
             "Props/SM_Prop_Bed_Gurney_BodySheet_01",
@@ -67,6 +70,9 @@ namespace RealmOfAshes.EditorTools
         [MenuItem("Realm of Ashes/PolygonApocalypse/Build lair prefab references")]
         public static void Build()
         {
+            File.Copy(Path.GetFullPath("../data/kromka/mourner-lair.json"),
+                "Assets/Resources/RealmOfAshes/MournerLair.json", true);
+            AssetDatabase.ImportAsset("Assets/Resources/RealmOfAshes/MournerLair.json");
             var entries = new List<RoaLairPropCatalog.Entry>();
             foreach (string path in Paths)
             {
@@ -77,6 +83,13 @@ namespace RealmOfAshes.EditorTools
                     key = path.Substring(path.LastIndexOf('/') + 1),
                     prefab = prefab
                 });
+            }
+            foreach (string key in new[] { "SM_Gen_Env_Root_01", "SM_Gen_Env_Root_02" })
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Synty/PolygonGeneric/Prefabs/Environment/" + key + ".prefab");
+                if (prefab == null) throw new InvalidOperationException("Missing PolygonGeneric prefab: " + key);
+                entries.Add(new RoaLairPropCatalog.Entry { key = key, prefab = prefab });
             }
             RoaLairPropCatalog catalog = AssetDatabase.LoadAssetAtPath<RoaLairPropCatalog>(Output);
             if (catalog == null)

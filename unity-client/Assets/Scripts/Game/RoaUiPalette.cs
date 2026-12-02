@@ -2,38 +2,23 @@ using UnityEngine;
 
 namespace RealmOfAshes.Game
 {
-    /// <summary>
-    /// Смысловые имена для цвета ПУТНИКа и процедурная скруглённая плитка.
-    ///
-    /// Значения намеренно те же, что у констант RoaPipboyCanvas: фосфорно-зелёный
-    /// терминал остаётся, меняется только раскладка. Файл нужен ради того, чтобы
-    /// новая вёрстка ссылалась на роль цвета («подпись», «граница плитки»), а не
-    /// плодила литералы: в старом экране их набралось под восемьдесят.
-    ///
-    /// Плитка подписи скругляется через 9-slice.
-    /// </summary>
+    /// <summary>Матовые поверхности, текст и состояния полевого терминала.</summary>
     public static class RoaUiPalette
     {
-        // --- Ink: текст -----------------------------------------------------
-        /// <summary>Имя предмета, значение стата — самое яркое, что есть на экране.</summary>
-        public static readonly Color InkPrimary = new Color(0.827f, 0.933f, 0.541f, 1f);   // #d3ee8a
-        /// <summary>Подпись слева от значения, тип слота, категория.</summary>
-        public static readonly Color InkLabel = new Color(0.624f, 0.859f, 0.478f, 0.55f);
-        /// <summary>Честный ноль: защиты нет, но строку показать обязаны.</summary>
-        public static readonly Color InkMuted = new Color(0.624f, 0.859f, 0.478f, 0.32f);
-        /// <summary>Тёплый акцент: вес, состояние, активная вкладка.</summary>
-        public static readonly Color Accent = new Color(1f, 0.82f, 0.42f, 1f);
-        /// <summary>Перегруз и прочее, о чём игрок обязан споткнуться взглядом.</summary>
-        public static readonly Color Negative = new Color(0.898f, 0.412f, 0.318f, 1f);
-
-        // --- Поверхности ----------------------------------------------------
-        public static readonly Color TileBg = new Color(0.055f, 0.125f, 0.078f, 0.92f);
-        public static readonly Color TileSelected = new Color(0.145f, 0.267f, 0.129f, 0.98f);
-        public static readonly Color TileBorder = new Color(0.533f, 0.686f, 0.396f, 0.34f);
-        public static readonly Color EquippedEdge = new Color(1f, 0.82f, 0.42f, 1f);
-        public static readonly Color PanelBg = new Color(0.03f, 0.07f, 0.04f, 1f);
-        public static readonly Color PanelBorder = new Color(0.49f, 0.804f, 0.369f, 0.32f);
-        public static readonly Color Divider = new Color(0.49f, 0.804f, 0.369f, 0.22f);
+        public static readonly Color InkPrimary = new Color32(242, 240, 229, 255);
+        public static readonly Color InkLabel = new Color32(186, 199, 198, 255);
+        public static readonly Color InkMuted = new Color32(141, 156, 157, 255);
+        public static readonly Color Accent = new Color32(244, 187, 102, 255);
+        public static readonly Color Negative = new Color32(244, 149, 125, 255);
+        public static readonly Color Positive = new Color32(157, 204, 174, 255);
+        public static readonly Color CanvasBg = new Color32(19, 27, 29, 255);
+        public static readonly Color PanelBg = new Color32(26, 36, 39, 255);
+        public static readonly Color TileBg = new Color32(38, 50, 53, 255);
+        public static readonly Color TileSelected = new Color32(71, 58, 39, 255);
+        public static readonly Color TileBorder = new Color32(103, 123, 124, 110);
+        public static readonly Color PanelBorder = new Color32(100, 120, 122, 115);
+        public static readonly Color EquippedEdge = Accent;
+        public static readonly Color Divider = new Color32(110, 131, 132, 108);
 
         /// <summary>
         /// Цвет имени предмета по тиру. RoaGearData.TierTint для нулевого тира отдаёт
@@ -44,10 +29,12 @@ namespace RealmOfAshes.Game
         {
             if (tier < 1 || tier > 5) return InkPrimary;
             Color tint = RoaGearData.TierTint(tier);
-            return tint.a > 0.01f ? tint : InkPrimary;
+            return Color.Lerp(tint, InkPrimary, .4f);
         }
 
-        private static Sprite _plate;
+        private static Sprite _plate, _pill;
+
+        public static Sprite Pill() => _pill != null ? _pill : _pill = RoundedPlate(64, 31f);
 
         /// <summary>
         /// Белая плитка со скруглением под 9-slice: итоговый цвет задаёт Image.color.
@@ -56,8 +43,11 @@ namespace RealmOfAshes.Game
         public static Sprite Plate()
         {
             if (_plate != null) return _plate;
-            const int size = 24;
-            const float radius = 5f;
+            return _plate = RoundedPlate(24, 5f);
+        }
+
+        private static Sprite RoundedPlate(int size, float radius)
+        {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
                 wrapMode = TextureWrapMode.Clamp,
@@ -78,9 +68,8 @@ namespace RealmOfAshes.Game
             }
             texture.SetPixels(pixels);
             texture.Apply(false, false);
-            _plate = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f),
-                                   100f, 0, SpriteMeshType.FullRect, new Vector4(6f, 6f, 6f, 6f));
-            return _plate;
+            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f),
+                                   100f, 0, SpriteMeshType.FullRect, Vector4.one * (radius + 1f));
         }
     }
 }

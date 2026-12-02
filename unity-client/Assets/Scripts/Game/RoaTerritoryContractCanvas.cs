@@ -9,15 +9,12 @@ using UnityEngine.UI;
 namespace RealmOfAshes.Game
 {
     /// <summary>
-    /// Окно контракта с фракцией на входе в Сердцевину. Портал Сердцевины в её
-    /// зоне без подписанного контракта отказывает с предложением
-    /// (`contractRequired`): доли фракций среди персонажей, база каждой и
-    /// причина отказа. Здесь игрок выбирает сторону и подписывает; после подписи
-    /// переход повторяется — уже на базу фракции.
+    /// Окно просмотра городского предложения членства. Подпись допускается
+    /// только у регистратора местной фракции по серверному canSign.
     /// </summary>
     public sealed class RoaTerritoryContractCanvas : MonoBehaviour
     {
-        private const int RowCount = 4;
+        private const int RowCount = 5;
         private static readonly Color Ink = new Color(0.937f, 0.867f, 0.678f, 1f);
         private static readonly Color MutedInk = new Color(0.62f, 0.62f, 0.58f, 1f);
         private static readonly Color RowBg = new Color(0.13f, 0.12f, 0.09f, 0.95f);
@@ -55,7 +52,8 @@ namespace RealmOfAshes.Game
             _afterSign = afterSign;
             _signing = false;
             _error = reason ?? string.Empty;
-            if (FindFaction(_factionId) == null) _factionId = FirstSignableFactionId();
+            if (FindFaction(_factionId)?["canSign"]?.ToObject<bool>() != true)
+                _factionId = FirstSignableFactionId();
             _modal.SetActive(true);
             Refresh();
         }
@@ -72,6 +70,12 @@ namespace RealmOfAshes.Game
             if (string.IsNullOrEmpty(_factionId))
             {
                 _error = "Выберите фракцию.";
+                Refresh();
+                return;
+            }
+            if (FindFaction(_factionId)?["canSign"]?.ToObject<bool>() != true)
+            {
+                _error = "Вступайте у регистратора города этой фракции.";
                 Refresh();
                 return;
             }
@@ -137,7 +141,8 @@ namespace RealmOfAshes.Game
             int signed = contract?["signedCharacters"]?.ToObject<int>() ?? 0;
             string territory = contract?["displayName"]?.ToString();
             if (string.IsNullOrWhiteSpace(territory)) territory = "Сердцевина";
-            string head = territory + " пускает только по контракту. Выберите сторону — вы появитесь на её базе.";
+            string head = "Вступление во фракцию оформляют у регистратора её города. В "
+                + territory + " входят пешком из её зоны мира.";
             long cooldownMs = contract?["changeCooldownMs"]?.ToObject<long>() ?? 0L;
             string bind = cooldownMs > 0
                 ? "\nВыбор связывает: сменить фракцию можно будет только через "
@@ -147,7 +152,7 @@ namespace RealmOfAshes.Game
             return head + "\nКонтракт подписали персонажей: " + signed + ". Доли ниже — от этого числа." + bind;
         }
 
-        /// <summary>Строка фракции в окне контракта: доля, люди и база.</summary>
+        /// <summary>Строка фракции в городском предложении.</summary>
         public static string ContractRowText(JObject faction, bool selected)
         {
             if (faction == null) return string.Empty;
@@ -155,10 +160,8 @@ namespace RealmOfAshes.Game
             if (string.IsNullOrWhiteSpace(name)) name = faction["factionId"]?.ToString() ?? "фракция";
             float share = faction["sharePct"]?.ToObject<float>() ?? 0f;
             int characters = faction["characters"]?.ToObject<int>() ?? 0;
-            string baseName = faction["baseDisplayName"]?.ToString() ?? string.Empty;
             string row = (selected ? "> " : "  ") + name + " — " + share.ToString("0.#", CultureInfo.InvariantCulture) + "% ("
                 + characters + " чел.)";
-            if (!string.IsNullOrWhiteSpace(baseName)) row += " · " + baseName;
             string reason = faction["reason"]?.ToString();
             if (faction["canSign"]?.ToObject<bool>() != true && !string.IsNullOrWhiteSpace(reason)) row += " · " + reason;
             return row;
@@ -175,12 +178,14 @@ namespace RealmOfAshes.Game
                 if (row == null) continue;
                 bool selected = string.Equals(row["factionId"]?.ToString(), _factionId, StringComparison.Ordinal);
                 _rowLabels[index].text = ContractRowText(row, selected);
-                _rowLabels[index].color = row["canSign"]?.ToObject<bool>() == true ? Ink : MutedInk;
+                bool canSign = row["canSign"]?.ToObject<bool>() == true;
+                _rows[index].interactable = canSign;
+                _rowLabels[index].color = canSign ? Ink : MutedInk;
                 if (_rows[index].targetGraphic is Image background) background.color = selected ? RowSelected : RowBg;
             }
             _signLabel.text = _signing ? "ПОДПИСЬ…" : "ПОДПИСАТЬ КОНТРАКТ";
             _hint.text = string.IsNullOrEmpty(_error)
-                ? "Контракт подписывают у ворот; сменить фракцию потом можно у регистратора на её базе."
+                ? "Подписать можно только местную фракцию. Смена фракции доступна у её городского регистратора."
                 : _error;
         }
 

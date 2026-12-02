@@ -179,7 +179,7 @@ namespace RealmOfAshes.Game
             foreach (SlotState state in _states.Values)
             {
                 state.Request++;
-                if (state.Root != null) { state.Root.SetActive(false); Object.Destroy(state.Root); }
+                if (state.Root != null) { state.Root.SetActive(false); DestroyModel(state.Root); }
                 state.Root = null;
                 state.ItemId = string.Empty;
                 state.BodyKey = string.Empty;
@@ -214,7 +214,7 @@ namespace RealmOfAshes.Game
             state.ArmorFit = armorFit;
             state.CharacterRoot = characterRoot;
             state.RetryScheduled = false;
-            if (state.Root != null) { state.Root.SetActive(false); Object.Destroy(state.Root); }
+            if (state.Root != null) { state.Root.SetActive(false); DestroyModel(state.Root); }
             state.Root = null;
             UpdateBuiltinFootwear();
             VisualChanged?.Invoke();
@@ -250,19 +250,19 @@ namespace RealmOfAshes.Game
                 sourceRoot.transform.SetParent(characterRoot, false);
                 if (!await import.InstantiateMainSceneAsync(sourceRoot.transform))
                 {
-                    Object.Destroy(sourceRoot);
+                    DestroyModel(sourceRoot);
                     ScheduleRetry(state, baseUrl, bodyKey, slot, itemId, characterRoot, bones, request);
                     Debug.LogWarning("[ROA] Не создан экземпляр экипировки: " + itemId);
                     return;
                 }
                 if (!Current(state, itemId, request, characterRoot))
                 {
-                    Object.Destroy(sourceRoot);
+                    DestroyModel(sourceRoot);
                     return;
                 }
 
                 GameObject instance = BindSkinnedMeshes(sourceRoot, characterRoot, bones, itemId);
-                Object.Destroy(sourceRoot);
+                DestroyModel(sourceRoot);
                 if (instance == null)
                 {
                     ScheduleRetry(state, baseUrl, bodyKey, slot, itemId, characterRoot, bones, request);
@@ -272,7 +272,7 @@ namespace RealmOfAshes.Game
                 }
                 if (!Current(state, itemId, request, characterRoot))
                 {
-                    Object.Destroy(instance);
+                    DestroyModel(instance);
                     return;
                 }
 
@@ -394,6 +394,13 @@ namespace RealmOfAshes.Game
                 new Vector3(matrix.m02, matrix.m12, matrix.m22).magnitude);
         }
 
+        private static void DestroyModel(Object model)
+        {
+            if (model == null) return;
+            if (Application.isPlaying) Object.Destroy(model);
+            else Object.DestroyImmediate(model);
+        }
+
         private static bool Current(SlotState state, string itemId, int request, Transform root)
         {
             return state != null && root != null && state.Request == request && state.ItemId == itemId
@@ -412,7 +419,7 @@ namespace RealmOfAshes.Game
 
         private static async Task<GltfImport> LoadImport(string url)
         {
-            var import = new GltfImport();
+            var import = RoaModelImport.Create();
             var settings = new ImportSettings { AnimationMethod = AnimationMethod.None };
             if (await import.Load(RoaModelUrl.Lite(url), settings)) return import;
             import.Dispose();

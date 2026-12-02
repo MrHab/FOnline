@@ -1,7 +1,10 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.World;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace RealmOfAshes.Game
 {
@@ -22,7 +25,15 @@ namespace RealmOfAshes.Game
             Resource,
             Objective,
             Threat,
-            Extraction
+            Extraction,
+            Lair,
+            HuntingGround,
+            Outpost,
+            Caravan,
+            Patrol,
+            RaiderBase,
+            AnomalyCluster,
+            Death
         }
 
         public struct Marker
@@ -31,12 +42,18 @@ namespace RealmOfAshes.Game
             public Vector3 Position;
             /// <summary>Тир узла добычи (0 — не узел): метка рисуется цветом тира.</summary>
             public int Tier;
+            public bool Tracked;
+            public string SpeciesId;
+            public string FactionId;
 
-            public Marker(MarkerKind kind, Vector3 position, int tier = 0)
+            public Marker(MarkerKind kind, Vector3 position, int tier = 0, string speciesId = null, string factionId = null, bool tracked = false)
             {
+                Tracked = tracked;
                 Kind = kind;
                 Position = position;
                 Tier = tier;
+                SpeciesId = speciesId;
+                FactionId = factionId;
             }
         }
 
@@ -46,14 +63,15 @@ namespace RealmOfAshes.Game
         public RoaGroundItems GroundItems;
         public RoaInteraction Interaction;
         public RoaWorldActivityCanvas WorldActivity;
+        public RoaWorldEventsPresentation WorldEvents;
 
         [Range(140f, 280f)] public float Size = 190f;
         [Min(0.05f)] public float RefreshSeconds = 0.12f;
-        /// <summary>Сколько ждать после загрузки, прежде чем снимать локацию сверху.</summary>
+        /// <summary>Время выдержки сцены при запекании карты в редакторе.</summary>
         public const float SnapshotDelaySeconds = 1.2f;
 
         /// <summary>
-        /// Приближение миникарты. 1 — вся локация в окне, как было; дальше окно
+        /// Приближение миникарты. 1 — исходный масштаб; дальше окно
         /// показывает кусок карты крупнее и ведёт за игроком. Шаг целый: колесо
         /// мыши над миникартой и кнопки «+»/«−» переключают ярусы, выбранный
         /// ярус переживает перезапуск.
@@ -79,7 +97,7 @@ namespace RealmOfAshes.Game
         }
 
         /// <summary>
-        /// Окно миникарты на ярусе приближения: во сколько раз растянут слой карты и
+        /// Окно карты на ярусе приближения: во сколько раз растянут слой карты и
         /// куда он сдвинут в пикселях рамки. Сдвиг ведёт за точкой focus (0..1 по карте)
         /// и упирается в края карты — за рамкой не открывается пустота. Пока карта
         /// мельче окна (ярус 1), сдвигать некуда и она стоит по центру.
@@ -88,13 +106,22 @@ namespace RealmOfAshes.Game
         public static void Viewport(float zoom, Vector2 focus, float framePixels,
                                     out float scale, out Vector2 offset)
         {
+            Viewport(zoom, focus, framePixels, true, out scale, out offset);
+        }
+
+        /// <summary>При false HUD удерживает игрока в центре, включая край карты.</summary>
+        public static void Viewport(float zoom, Vector2 focus, float framePixels,
+                                    bool keepMapInsideFrame, out float scale, out Vector2 offset)
+        {
             scale = CameraAlignScale * Mathf.Clamp(zoom, MinZoom, MaxZoom);
             Vector2 fromCentre = (focus - new Vector2(0.5f, 0.5f)) * framePixels * scale;
             // Половина карты в пикселях рамки против половины её диагонали: рамка
             // повёрнута к карте на 45°, поэтому в углы она заглядывает дальше всего.
             float limit = Mathf.Max(0f, framePixels * 0.5f * scale - framePixels * 0.70710678f);
-            var shift = new Vector2(Mathf.Clamp(-fromCentre.x, -limit, limit),
-                                    Mathf.Clamp(-fromCentre.y, -limit, limit));
+            var shift = keepMapInsideFrame
+                ? new Vector2(Mathf.Clamp(-fromCentre.x, -limit, limit),
+                              Mathf.Clamp(-fromCentre.y, -limit, limit))
+                : -fromCentre;
             float radians = CameraAlignDeg * Mathf.Deg2Rad;
             float sin = Mathf.Sin(radians);
             float cos = Mathf.Cos(radians);
@@ -106,6 +133,7 @@ namespace RealmOfAshes.Game
         public int StaticFeatureCount { get; private set; }
         public int MarkerCount { get { return _markers.Count; } }
         public string LocationName { get; private set; } = string.Empty;
+        public string LocationId => _location?.Id ?? string.Empty;
         /// <summary>Тир локации из worldState: ресурсы и враги здесь этого тира (0 — неизвестен).</summary>
         public int LocationTier { get; set; }
         /// <summary>Заголовок карты: имя локации и значок её тира.</summary>
@@ -116,23 +144,15 @@ namespace RealmOfAshes.Game
         }
         public Texture2D StaticTexture { get { return _staticTexture; } }
 
-        /// <summary>Снимок локации сверху; пока он не снят — миникарта рисует схему.</summary>
-        public Texture MapTexture
-        {
-            get
-            {
-                RenderTexture snapshot = _snapshot != null && _snapshot.CapturedLocationId == (_location?.Id ?? string.Empty)
-                    ? _snapshot.Texture : null;
-                return snapshot != null ? (Texture)snapshot : _staticTexture;
-            }
-        }
+        /// <summary>Запечённый снимок зоны; схема служит фоном, пока он загружается.</summary>
+        public Texture MapTexture => _bakedMap != null ? (Texture)_bakedMap : _staticTexture;
 
-        public bool HasSnapshot { get { return MapTexture is RenderTexture; } }
+        public bool HasSnapshot => _bakedMap != null;
         public bool CanvasDriven { get; set; }
         public IReadOnlyList<Marker> Markers { get { return _markers; } }
         public bool IsReady { get { return _location != null && _staticTexture != null; } }
         public bool HasPlayer { get { return Player != null && Player.gameObject.activeInHierarchy; } }
-        public Vector2 PlayerMapNormalized { get { return Player == null ? Vector2.zero : WorldToMapNormalized(Player.transform.position); } }
+        public Vector2 PlayerMapNormalized { get { return Player == null ? Vector2.zero : WorldToMapContinuousNormalized(Player.transform.position); } }
         public float PlayerHeading { get { return Player == null ? 0f : Player.transform.eulerAngles.y; } }
         public string CellLabel
         {
@@ -152,8 +172,17 @@ namespace RealmOfAshes.Game
         private Texture2D _staticTexture;
         private bool _edgeExitAllowed = true;
         private float _nextRefresh;
-        private RoaMinimapSnapshot _snapshot;
-        private float _snapshotAt;
+        // Older deployments marked the unqualified manifest URL immutable for 30 days.
+        internal const string BakedMapManifestPath = "manifest.json?cache=2";
+        private const int BakedMapCacheSize = 4;
+        private Texture2D _bakedMap;
+        private JObject _bakedMapHashes;
+        private bool _manifestLoading;
+        private bool _manifestFailed;
+        private readonly Dictionary<string, Texture2D> _bakedMaps = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+        private readonly List<string> _bakedMapOrder = new List<string>();
+        private readonly HashSet<string> _bakedMapLoading = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _missingBakedMaps = new HashSet<string>(StringComparer.Ordinal);
 
         public void Configure(RoaEnemies enemies, RoaRemotePlayers remotePlayers,
                               RoaGroundItems groundItems, RoaInteraction interaction)
@@ -188,16 +217,36 @@ namespace RealmOfAshes.Game
             _staticTexture = null;
             if (location != null && MapWidth > 0 && MapDepth > 0) BuildStaticTexture(location);
             _nextRefresh = 0f;
-            // Снимок снимаем не сразу: сначала загрузчик должен доставить модели и собрать мир.
-            _snapshot?.Forget();
-            _snapshotAt = location != null ? Time.unscaledTime + SnapshotDelaySeconds : 0f;
+            _bakedMap = null;
+            if (location != null && _bakedMaps.TryGetValue(location.Id ?? string.Empty, out Texture2D cached))
+            {
+                _bakedMap = cached;
+                _bakedMapOrder.Remove(location.Id);
+                _bakedMapOrder.Add(location.Id);
+            }
+            RequestBakedMap();
         }
 
-        /// <summary>Пересобрать снимок локации (например, после правки мира).</summary>
-        public void RequestSnapshot()
+#if UNITY_EDITOR
+        public void SetBakedMapForProbe(string id, Texture2D texture)
         {
-            _snapshot?.Forget();
-            _snapshotAt = Time.unscaledTime;
+            StoreBakedMap(id, texture);
+        }
+#endif
+
+        private void OnEnable()
+        {
+            RequestBakedMap();
+        }
+
+        /// <summary>Карты HUD и M используют один авторский снимок без съёмки живой сцены.</summary>
+        public void RequestBakedMap()
+        {
+            string id = _location?.Id;
+            if (!Application.isPlaying || !isActiveAndEnabled || string.IsNullOrEmpty(id)
+                || _bakedMap != null || _bakedMapLoading.Contains(id)
+                || _missingBakedMaps.Contains(id) || _manifestFailed) return;
+            StartCoroutine(LoadBakedMap(id));
         }
 
         public void SetWorldMap(JArray worldMap)
@@ -253,6 +302,15 @@ namespace RealmOfAshes.Game
             return new Vector2((tx + 0.5f) / MapWidth, (tz + 0.5f) / MapDepth);
         }
 
+        /// <summary>Точное положение игрока между тайлами для плавного слежения карты.</summary>
+        public Vector2 WorldToMapContinuousNormalized(Vector3 world)
+        {
+            if (MapWidth <= 0 || MapDepth <= 0) return Vector2.zero;
+            RoaCoords.ToServer(world, out float x, out float z);
+            return new Vector2(0.5f + x / (MapWidth * RoaCoords.Tile),
+                0.5f + z / (MapDepth * RoaCoords.Tile));
+        }
+
         private void Awake()
         {
             Zoom = Mathf.Clamp(Mathf.Round(PlayerPrefs.GetFloat(ZoomPrefsKey, MinZoom)), MinZoom, MaxZoom);
@@ -261,40 +319,101 @@ namespace RealmOfAshes.Game
         private void OnDestroy()
         {
             DestroyRuntime(_staticTexture);
+            foreach (Texture2D texture in _bakedMaps.Values) DestroyRuntime(texture);
+            _bakedMaps.Clear();
         }
 
         private void Update()
         {
             if (_location == null || Player == null) return;
-            TakeSnapshotWhenWorldIsReady();
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + Mathf.Max(0.05f, RefreshSeconds);
             RefreshMarkers();
         }
 
-        /// <summary>
-        /// Снимок снимается один раз на локацию — когда загрузчик закончил и мир стоит
-        /// на месте. До этого миникарта показывает схему из данных локации.
-        /// </summary>
-        private void TakeSnapshotWhenWorldIsReady()
+        private IEnumerator LoadBakedMap(string id)
         {
-            if (_snapshotAt <= 0f || Time.unscaledTime < _snapshotAt) return;
-            RoaLocationLoader loader = RoaGameBootstrap.Active != null ? RoaGameBootstrap.Active.Loader : null;
-            if (loader != null && (loader.IsLoading || loader.Current != _location)) return;
-            if (_snapshot == null) _snapshot = gameObject.AddComponent<RoaMinimapSnapshot>();
-            Color ground = GroundColor(_location.Ground?.Preset);
-            ground.a = 1f;
-            _snapshotAt = _snapshot.Capture(_location, ground) ? 0f : Time.unscaledTime + SnapshotDelaySeconds;
+            _bakedMapLoading.Add(id);
+            string root = (RoaGameBootstrap.ActiveBaseUrl ?? "http://127.0.0.1:3000").TrimEnd('/')
+                + "/assets/zone-maps/";
+            try
+            {
+                while (_manifestLoading) yield return null;
+                if (_bakedMapHashes == null && !_manifestFailed)
+                {
+                    _manifestLoading = true;
+                    using (UnityWebRequest request = UnityWebRequest.Get(root + BakedMapManifestPath))
+                    {
+                        yield return request.SendWebRequest();
+                        if (request.result == UnityWebRequest.Result.Success)
+                        {
+                            try { _bakedMapHashes = JObject.Parse(request.downloadHandler.text)["zones"] as JObject; }
+                            catch (Exception) { _bakedMapHashes = null; }
+                        }
+                        if (_bakedMapHashes == null) _manifestFailed = true;
+                    }
+                    _manifestLoading = false;
+                }
+                string hash = _bakedMapHashes?[id]?.ToString();
+                if (string.IsNullOrEmpty(hash))
+                {
+                    _missingBakedMaps.Add(id);
+                    yield break;
+                }
+                using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(
+                    root + Uri.EscapeDataString(id) + ".jpg?v=" + hash, true))
+                {
+                    yield return request.SendWebRequest();
+                    if (request.result != UnityWebRequest.Result.Success)
+                    {
+                        _missingBakedMaps.Add(id);
+                        yield break;
+                    }
+                    Texture2D texture = DownloadHandlerTexture.GetContent(request);
+                    if (texture == null) yield break;
+                    texture.name = "LocalMap:" + id;
+                    texture.wrapMode = TextureWrapMode.Clamp;
+                    StoreBakedMap(id, texture);
+                }
+            }
+            finally { _bakedMapLoading.Remove(id); }
+        }
+
+        private void StoreBakedMap(string id, Texture2D texture)
+        {
+            if (string.IsNullOrEmpty(id) || texture == null) return;
+            if (_bakedMaps.TryGetValue(id, out Texture2D previous) && previous != texture)
+                DestroyRuntime(previous);
+            _bakedMaps[id] = texture;
+            _bakedMapOrder.Remove(id);
+            _bakedMapOrder.Add(id);
+            if (_location?.Id == id) _bakedMap = texture;
+            while (_bakedMapOrder.Count > BakedMapCacheSize)
+            {
+                string oldest = _bakedMapOrder[0];
+                _bakedMapOrder.RemoveAt(0);
+                if (_bakedMaps.TryGetValue(oldest, out Texture2D stale)) DestroyRuntime(stale);
+                _bakedMaps.Remove(oldest);
+            }
         }
 
         private void RefreshMarkers()
         {
             _markers.Clear();
+            JObject self = Player?.Socket?.Session?.Self;
+            if (RoaDeathMapMarker.TryRead(self, out JObject death)
+                && death["locationId"]?.ToString() == LocationId)
+            {
+                float x = death["x"]?.Value<float>() ?? 0f;
+                float z = death["z"]?.Value<float>() ?? 0f;
+                _markers.Add(new Marker(MarkerKind.Death, RoaCoords.ToUnity(x, z)));
+            }
             Enemies?.CollectMinimapMarkers(_markers);
             RemotePlayers?.CollectMinimapMarkers(_markers);
             GroundItems?.CollectMinimapMarkers(_markers);
             Interaction?.CollectMinimapMarkers(_markers);
             WorldActivity?.CollectMinimapMarkers(_markers);
+            WorldEvents?.CollectMinimapMarkers(_markers);
         }
 
         private void BuildStaticTexture(LocationDefinition location)
@@ -418,28 +537,28 @@ namespace RealmOfAshes.Game
             string model = (entry.Model ?? string.Empty).ToLowerInvariant();
             if (!string.IsNullOrEmpty(resource) || entry.HasTag("resource"))
             {
-                color = new Color32(158, 124, 60, 210);
+                color = new Color32(181, 147, 89, 255);
                 return true;
             }
             if (entry.HasTag("water") || model.Contains("water"))
             {
-                color = new Color32(23, 83, 100, 210);
+                color = new Color32(45, 91, 114, 255);
                 return true;
             }
             if (entry.HasTag("path") || entry.HasTag("road") || model.Contains("road"))
             {
-                color = new Color32(129, 102, 57, 210);
+                color = new Color32(155, 143, 115, 255);
                 return true;
             }
             if (entry.HasTag("tree") || model.Contains("tree") || model.Contains("bush"))
             {
-                color = new Color32(45, 86, 37, 210);
+                color = new Color32(56, 88, 71, 255);
                 return true;
             }
             if (RoaAuthoredVision.Resolve(entry) != RoaAuthoredVision.Kind.Clear
                 || entry.HasTag("wall") || entry.HasTag("roof") || entry.HasTag("structure"))
             {
-                color = new Color32(102, 103, 93, 220);
+                color = new Color32(108, 129, 132, 255);
                 return true;
             }
             color = default;
@@ -462,16 +581,16 @@ namespace RealmOfAshes.Game
         {
             switch (preset)
             {
-                case "ashForest": return new Color32(52, 70, 42, 230);
-                case "scrapDust": return new Color32(78, 65, 43, 230);
-                case "relayConcrete": return new Color32(72, 73, 68, 230);
-                case "dryBasin": return new Color32(88, 72, 43, 230);
-                case "ruinedRoad": return new Color32(63, 59, 49, 230);
-                default: return new Color32(55, 74, 36, 230);
+                case "ashForest": return new Color32(39, 55, 47, 255);
+                case "scrapDust": return new Color32(58, 53, 45, 255);
+                case "relayConcrete": return new Color32(53, 59, 61, 255);
+                case "dryBasin": return new Color32(64, 57, 45, 255);
+                case "ruinedRoad": return new Color32(50, 54, 55, 255);
+                default: return new Color32(44, 53, 54, 255);
             }
         }
 
-        private static void DestroyRuntime(Object target)
+        private static void DestroyRuntime(UnityEngine.Object target)
         {
             if (target == null) return;
             if (Application.isPlaying) Destroy(target);

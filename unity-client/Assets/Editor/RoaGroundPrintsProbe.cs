@@ -68,6 +68,16 @@ namespace RealmOfAshes.EditorTools
         private static void CheckRules(RoaGroundPrints prints, List<string> lines)
         {
             prints.SetLocation("probe_loam", "river_loam");
+            Require(prints.Active && prints.PrintCount == 0 && prints.DrawCount == 0, "прогрев создал игровой отпечаток");
+            var initialMap = ReadMap(prints.Map);
+            try
+            {
+                for (int y = -2; y <= 2; y++)
+                    for (int x = -2; x <= 2; x++)
+                        Require(initialMap.GetPixel(initialMap.width / 2 + x, initialMap.height / 2 + y).r == 0f,
+                            "прогрев оставил отметку в центре карты следов");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(initialMap); }
             float loam = RoaGroundTextures.Info(RoaGroundTextures.SetForPreset("river_loam")).Prints;
             Require(Mathf.Approximately(prints.Softness, loam), "мягкость суглинка не из каталога: " + prints.Softness);
             prints.SetConditions(0f, 0f, 0f);

@@ -46,6 +46,9 @@ namespace RealmOfAshes.Game
         private Canvas _canvas;
         private Image _shiftPanel;
         private Text _shiftText;
+        private RectTransform _layoutCompass;
+        private Canvas _layoutHudCanvas;
+        private float _shiftTextHeightLimit = ShiftBannerMaxHeight;
         private string _roomId = string.Empty;
         private string _nearestRevealedId = string.Empty;
         private float _nextBeepAt;
@@ -53,13 +56,41 @@ namespace RealmOfAshes.Game
         private string _shiftPhase = "calm";
         private bool _sheltered;
         private bool _hasDetector;
-        private LineRenderer _shiftWave;
-        private float _shiftWaveStartedAt = -10f;
         private Material _artifactRingMaterial;
         private RoaRadiationStorm _storm;
 
-        /// <summary>Буря выброса: путь, рамка сцены, свет, звук и стены в зоне.</summary>
+        /// <summary>Буря выброса: путь, рамка сцены, свет, звук и объёмная пыль в зоне.</summary>
         public RoaRadiationStorm Storm { get { return _storm; } }
+        /// <summary>The existing server warning, reused verbatim by map chrome.</summary>
+        private Color _warningPlateColor;
+        private string _fullWarning = string.Empty;
+        private float _phaseDeadline;
+        private int _touchWarningSecond = -1;
+        private bool _touchWarning, _localStormInside, _localStormPassed, _hasStormPath;
+        private const double StormPassedSeconds = 10d;
+        private double _passedNoticeUntil;
+        private string _noticeShiftId = string.Empty;
+        private RoaWorldEventsPresentation _worldEvents;
+        public string WarningText => _shiftPanel != null && _shiftPanel.gameObject.activeSelf && _shiftText != null
+            ? _fullWarning : string.Empty;
+        public Color WarningColor => _shiftPanel != null ? _warningPlateColor : Color.clear;
+
+        private readonly Vector3[] _noticeOccupiedCorners = new Vector3[4];
+        // Same top-left screen coordinate contract as RoaHudCanvas.
+        public int CollectOccupiedScreenRects(List<Rect> output)
+        {
+            if (output == null) throw new ArgumentNullException(nameof(output));
+            if (_canvas == null || !_canvas.isActiveAndEnabled || _shiftPanel == null
+                || !_shiftPanel.gameObject.activeInHierarchy) return 0;
+            _shiftPanel.rectTransform.GetWorldCorners(_noticeOccupiedCorners);
+            Camera camera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
+            Vector2 a = RectTransformUtility.WorldToScreenPoint(camera, _noticeOccupiedCorners[0]);
+            Vector2 b = RectTransformUtility.WorldToScreenPoint(camera, _noticeOccupiedCorners[2]);
+            if (b.x <= a.x || b.y <= a.y) return 0;
+            output.Add(new Rect(a.x, Screen.height - b.y, b.x - a.x, b.y - a.y));
+            return 1;
+        }
+
 
         public void Configure(RoaGameBootstrap bootstrap, RoaSocketClient socket)
         {
@@ -72,9 +103,7 @@ namespace RealmOfAshes.Game
             {
                 _storm = GetComponent<RoaRadiationStorm>();
                 if (_storm == null) _storm = gameObject.AddComponent<RoaRadiationStorm>();
-                // Кольцо волны — когда до игрока дошла стена бури, а не когда буря
-                // вошла в мир где-то за сотни километров.
-                _storm.StormReachedPlayer += StartShiftWave;
+
             }
             _storm.Configure(bootstrap);
             Subscribe();
@@ -83,7 +112,6 @@ namespace RealmOfAshes.Game
         private void OnDestroy()
         {
             Unsubscribe();
-            if (_storm != null) _storm.StormReachedPlayer -= StartShiftWave;
             foreach (ArtifactView view in _views.Values) if (view.Root != null) Destroy(view.Root);
             _views.Clear();
             if (_artifactRingMaterial != null) Destroy(_artifactRingMaterial);
@@ -295,17 +323,40 @@ namespace RealmOfAshes.Game
         private void ApplyShift(JObject shift, string locationId)
         {
             if (shift == null) return;
-            string previous = _shiftPhase;
             _shiftPhase = shift["phase"]?.ToString() ?? "calm";
             if (!string.IsNullOrEmpty(locationId)) _sheltered = shift["sheltered"]?.Value<bool>() == true;
             if (_storm != null) _storm.ApplyShift(shift, locationId);
             JObject here = (shift["storm"] as JObject)?["here"] as JObject;
             if (_shiftPanel != null)
             {
+                JObject storm = shift["storm"] as JObject;
+                string shiftId = shift.Value<string>("shiftId") ?? storm?.Value<string>("id") ?? string.Empty;
+                // A join snapshot may precede the player-specific position for the
+                // same storm. Keep its original expiry until that position arrives.
+                if (here == null && locationId == null && _localStormPassed && shiftId == _noticeShiftId
+                    && (_shiftPhase == "active" || _shiftPhase == "afterglow")) return;
                 string line = ShiftLine(shift);
-                bool visible = !string.IsNullOrEmpty(line);
-                _shiftPanel.gameObject.SetActive(visible);
-                if (visible)
+                _fullWarning = line;
+                _phaseDeadline = Time.unscaledTime + (shift.Value<long?>("remainingMs") ?? 0L) / 1000f;
+                _hasStormPath = storm != null;
+                _localStormInside = here?.Value<bool?>("inside") == true;
+                bool passed = !_localStormInside && (_shiftPhase == "active" && here?.Value<bool?>("passed") == true
+                    || _shiftPhase == "afterglow" && storm != null);
+                double now = Time.realtimeSinceStartupAsDouble;
+                if (passed && (!_localStormPassed || _noticeShiftId != shiftId))
+                {
+                    double age = 0d;
+                    if (_shiftPhase == "afterglow" && shift.Value<long?>("phaseStartedAt") is long start && shift.Value<long?>("serverNow") is long serverNow)
+                        age = Math.Max(0d, (serverNow - start) / 1000d);
+                    _passedNoticeUntil = now + Math.Max(0d, StormPassedSeconds - age);
+                }
+                _localStormPassed = passed;
+                _noticeShiftId = shiftId;
+                if (!_localStormInside && here?.Value<int?>("etaSeconds") is int eta && eta >= 0)
+                    _phaseDeadline = Time.unscaledTime + eta;
+                _touchWarningSecond = -1;
+                RefreshShiftVisibility(now);
+                if (!string.IsNullOrEmpty(line))
                 {
                     _shiftText.text = line;
                     ResizeShiftBanner();
@@ -314,12 +365,19 @@ namespace RealmOfAshes.Game
                     bool danger = here != null
                         ? here["inside"]?.Value<bool>() == true && !_sheltered
                         : _shiftPhase == "active" && shift["storm"] == null;
-                    _shiftPanel.color = danger
+                    _warningPlateColor = danger
                         ? new Color(0.48f, 0.08f, 0.12f, 0.92f)
                         : new Color(0.42f, 0.28f, 0.08f, 0.9f);
+                    _shiftPanel.color = _warningPlateColor;
                 }
             }
-            if (shift["storm"] == null && previous != "active" && _shiftPhase == "active") StartShiftWave();
+        }
+
+        private void RefreshShiftVisibility(double now)
+        {
+            bool visible = _fullWarning.Length != 0 && (!_localStormPassed || now < _passedNoticeUntil)
+                && _worldEvents?.CurrentLabHall?.Value<bool?>("telegraph") != true;
+            if (_shiftPanel.gameObject.activeSelf != visible) _shiftPanel.gameObject.SetActive(visible);
         }
 
         /// <summary>
@@ -347,11 +405,132 @@ namespace RealmOfAshes.Game
             settings.fontSize = _shiftText.resizeTextForBestFit ? _shiftText.resizeTextMaxSize : _shiftText.fontSize;
             float lines = _shiftText.cachedTextGeneratorForLayout.GetPreferredHeight(_shiftText.text, settings) / _shiftText.pixelsPerUnit;
             float needed = Mathf.Ceil(lines) + ShiftTextInsetY * 2f;
-            panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Clamp(needed, ShiftBannerMinHeight, ShiftBannerMaxHeight));
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Clamp(needed, ShiftBannerMinHeight, _shiftTextHeightLimit));
+        }
+
+        private static readonly Color ActionWarningInk = new Color32(247, 187, 92, 255);
+
+        private void LateUpdate()
+        {
+            if (_canvas == null || !_canvas.isActiveAndEnabled || _shiftPanel == null || !_shiftPanel.gameObject.activeInHierarchy) return;
+            bool desktop = _bootstrap?.HudCanvas?.DesktopField == true;
+            if (desktop || _bootstrap?.MobileControls?.ControlsEnabled == true)
+            {
+                _touchWarning = true;
+                _shiftPanel.sprite = desktop ? RoaHudCanvas.DesktopArt("warning") : RoaTouchSkin.Art("warning");
+                _shiftPanel.type = Image.Type.Simple;
+                _shiftPanel.color = _localStormInside && !_sheltered ? new Color(1f,.65f,.58f) : Color.white;
+                _shiftText.color = RoaTouchSkin.Ink;
+                int second = Mathf.Max(0, Mathf.CeilToInt(_phaseDeadline - Time.unscaledTime));
+                if (_touchWarningSecond != second)
+                {
+                    _touchWarningSecond = second;
+                    _shiftText.text = _localStormPassed ? "Буря прошла" : !_localStormInside && (_shiftPhase == "warning" || (_shiftPhase == "active" && _hasStormPath)) ? $"Сдвиг · {second / 60:00}:{second % 60:00}"
+                        : _shiftPhase == "active" ? (_sheltered ? "Сдвиг · в укрытии" : "Сдвиг · в укрытие!")
+                        : _fullWarning.Split('•')[0].Trim();
+                }
+                float factor = Mathf.Max(.01f, _canvas.scaleFactor);
+                float unit = RoaUiViewport.PixelsPerCssPixel(_canvas) / factor;
+                Rect area = Screen.safeArea;
+                RectTransform plate = _shiftPanel.rectTransform;
+                plate.anchorMin = plate.anchorMax = plate.pivot = new Vector2(.5f, 1f);
+                float art = RoaTouchSkin.CanvasUnit(_canvas);
+                plate.anchoredPosition = new Vector2(area.center.x - Screen.width * .5f, area.yMax - Screen.height) / factor
+                    + new Vector2(-15f, -RoaTouchSkin.TopInset) * art;
+                plate.sizeDelta = new Vector2(318f, 49f) * art;
+                _shiftText.rectTransform.offsetMin = new Vector2(88f, 1.5f) * art;
+                _shiftText.rectTransform.offsetMax = new Vector2(-20f, 5.5f) * art;
+                _shiftText.resizeTextForBestFit = true;
+                _shiftText.resizeTextMinSize = Mathf.Max(1, Mathf.RoundToInt(24f * art));
+                _shiftText.resizeTextMaxSize = Mathf.Max(_shiftText.resizeTextMinSize, Mathf.RoundToInt(31f * art));
+                _shiftText.fontSize = _shiftText.resizeTextMaxSize;
+                if (desktop)
+                {
+                    art = RoaHudCanvas.DesktopUnit(_canvas);
+                    plate.anchoredPosition = new Vector2(area.center.x-Screen.width*.5f,area.yMax-Screen.height)/factor + new Vector2(0,-80)*art;
+                    plate.sizeDelta = new Vector2(212,41)*art;
+                    _shiftText.rectTransform.offsetMin = new Vector2(50,0)*art;
+                    _shiftText.rectTransform.offsetMax = new Vector2(-12,2)*art;
+                    _shiftText.resizeTextMinSize = Mathf.Max(1,Mathf.RoundToInt(13*art));
+                    _shiftText.resizeTextMaxSize = Mathf.Max(_shiftText.resizeTextMinSize,Mathf.RoundToInt(21*art));
+                    _shiftText.fontSize = _shiftText.resizeTextMaxSize;
+                    _shiftText.color = ActionWarningInk;
+                }
+                return;
+            }
+            if (_touchWarning)
+            {
+                _touchWarning = false;
+                _shiftPanel.sprite = null;
+                _shiftPanel.type = Image.Type.Simple;
+                _shiftPanel.color = _warningPlateColor;
+                _shiftText.color = Color.white;
+                Stretch(_shiftText.rectTransform, ShiftTextInsetX, ShiftTextInsetY);
+                _shiftText.resizeTextMinSize = 15;
+                _shiftText.resizeTextMaxSize = 20;
+                _shiftText.text = _fullWarning;
+                _shiftText.resizeTextForBestFit = true;
+                ResizeShiftBanner();
+            }
+            var hud = _bootstrap?.HudCanvas;
+            RectTransform status = hud?.PlayerStatusRect;
+            RectTransform compass = hud?.NavigationCompassRect;
+            if (status == null || compass == null || !status.gameObject.activeInHierarchy
+                || !compass.gameObject.activeInHierarchy) return;
+
+            // These panels are on the camera HUD while the warning uses its own overlay.
+            // Map the visible edges into the overlay before measuring wrapped text.
+            if (_layoutCompass != compass)
+            {
+                _layoutCompass = compass;
+                _layoutHudCanvas = compass.GetComponentInParent<Canvas>()?.rootCanvas;
+            }
+            Camera camera = _layoutHudCanvas != null && _layoutHudCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? _layoutHudCanvas.worldCamera : null;
+            status.GetWorldCorners(_noticeOccupiedCorners);
+            float statusRight = RectTransformUtility.WorldToScreenPoint(camera, _noticeOccupiedCorners[2]).x;
+            compass.GetWorldCorners(_noticeOccupiedCorners);
+            Vector2 compassLeft = RectTransformUtility.WorldToScreenPoint(camera, _noticeOccupiedCorners[0]);
+            float ratio = RoaUiViewport.PixelsPerCssPixel(_canvas);
+            float scale = Mathf.Max(.01f, _canvas.scaleFactor);
+            Rect safe = Screen.safeArea;
+            float left = Mathf.Max(safe.xMin, statusRight) + 6f * ratio;
+            float right = Mathf.Min(safe.xMax, compassLeft.x) - 6f * ratio;
+            float top = safe.yMax - 6f * ratio;
+            if (right - left < 96f * ratio)
+            {
+                // A moved or very narrow compass can consume the entire gap.
+                // Keep the warning in the left column below the status panel.
+                left = safe.xMin + 6f * ratio;
+                right = Mathf.Clamp(statusRight, left + 96f * ratio, safe.xMax - 6f * ratio);
+                status.GetWorldCorners(_noticeOccupiedCorners);
+                top = RectTransformUtility.WorldToScreenPoint(camera, _noticeOccupiedCorners[0]).y - 6f * ratio;
+            }
+            float width = Mathf.Min(760f, (right - left) / scale);
+            RectTransform panel = _shiftPanel.rectTransform;
+            Vector2 position = new Vector2((left - _canvas.pixelRect.center.x) / scale + width * .5f,
+                (top - _canvas.pixelRect.yMax) / scale);
+            int fontSize = Mathf.Max(20, Mathf.CeilToInt(11f * ratio / scale));
+            _shiftTextHeightLimit = Mathf.Max(ShiftBannerMaxHeight, 104f * ratio / scale);
+            if (panel.anchoredPosition != position) panel.anchoredPosition = position;
+            if (Mathf.Abs(panel.sizeDelta.x - width) < .05f && _shiftText.resizeTextMaxSize == fontSize) return;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            _shiftText.resizeTextMaxSize = fontSize;
+            ResizeShiftBanner();
         }
 
         private void Update()
         {
+            // The map mirrors the same text/color in its own strip. Do not leave a second warning behind its header.
+            // Only the presentation canvas changes; detector updates, shift state and server events continue unchanged.
+            if (_canvas != null)
+            {
+                if (_worldEvents == null && _bootstrap != null) _worldEvents = _bootstrap.GetComponent<RoaWorldEventsPresentation>();
+                RefreshShiftVisibility(Time.realtimeSinceStartupAsDouble);
+                bool urgent = _shiftPhase == "warning" || _shiftPhase == "active" || _localStormPassed;
+                bool details = _bootstrap?.HudCanvas == null || _bootstrap.HudCanvas.DetailsVisible;
+                _canvas.enabled = (urgent || details && _bootstrap?.HudCanvas?.DesktopField != true) && !(_bootstrap?.WorldOverview?.PresentsShiftWarning ?? false);
+            }
             if (_hasDetector && _strongestSignal > 0.001f && Time.unscaledTime >= _nextBeepAt)
             {
                 _nextBeepAt = Time.unscaledTime + Mathf.Lerp(1.35f, 0.16f, _strongestSignal);
@@ -370,25 +549,6 @@ namespace RealmOfAshes.Game
                 float pulse = 1f + Mathf.Sin(Time.time * 5.2f + view.Signal * 4f) * 0.04f;
                 view.Root.transform.localScale = Vector3.one * pulse * (view.Trace ? 0.65f : 1f);
                 view.Root.transform.Rotate(Vector3.up, 28f * Time.deltaTime, Space.World);
-            }
-            if (_shiftWave != null && _shiftWave.gameObject.activeSelf)
-            {
-                float t = (Time.unscaledTime - _shiftWaveStartedAt) / 2.4f;
-                if (t >= 1f) _shiftWave.gameObject.SetActive(false);
-                else
-                {
-                    float radius = Mathf.Lerp(1f, 22f, t);
-                    for (int i = 0; i < _shiftWave.positionCount; i++)
-                    {
-                        float angle = i / (float)(_shiftWave.positionCount - 1) * Mathf.PI * 2f;
-                        _shiftWave.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, 0.16f, Mathf.Sin(angle) * radius));
-                    }
-                    Color color = new Color(0.5f, 0.85f, 1f, 1f - t);
-                    _shiftWave.startColor = color;
-                    _shiftWave.endColor = color;
-                    Transform player = _bootstrap?.PlayerView?.transform;
-                    if (player != null) _shiftWave.transform.position = player.position;
-                }
             }
             if (Input.GetKeyDown(KeyCode.G) && !string.IsNullOrEmpty(_nearestRevealedId)) PickupNearest();
         }
@@ -528,21 +688,7 @@ namespace RealmOfAshes.Game
             model.SetActive(true);
         }
 
-        private void StartShiftWave()
-        {
-            if (_shiftWave == null)
-            {
-                GameObject wave = new GameObject("KromkaShiftWave");
-                _shiftWave = wave.AddComponent<LineRenderer>();
-                _shiftWave.useWorldSpace = false;
-                _shiftWave.loop = true;
-                _shiftWave.positionCount = 49;
-                _shiftWave.startWidth = _shiftWave.endWidth = 0.18f;
-                _shiftWave.material = new Material(Shader.Find("Sprites/Default"));
-            }
-            _shiftWave.gameObject.SetActive(true);
-            _shiftWaveStartedAt = Time.unscaledTime;
-        }
+
 
         private void ClearViews()
         {
@@ -578,7 +724,8 @@ namespace RealmOfAshes.Game
             canvasObject.transform.SetParent(transform, false);
             _canvas = canvasObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = 235;
+            // Keep world warnings visible in play and below modal windows.
+            _canvas.sortingOrder = 35;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600f, 900f);
@@ -586,6 +733,8 @@ namespace RealmOfAshes.Game
 
             _shiftPanel = Panel(canvasObject.transform, "ShiftWarning", new Vector2(0.5f, 1f), new Vector2(0f, -ShiftBannerTop), new Vector2(760f, ShiftBannerMinHeight), new Color(0.42f, 0.28f, 0.08f, 0.9f));
             _shiftText = Label(_shiftPanel.transform, "ShiftText", 20, TextAnchor.MiddleCenter, Color.white);
+            _shiftPanel.raycastTarget = false;
+            _shiftText.raycastTarget = false;
             // Строка Noto Sans в 20 пт — 27–28 ед.: прежний отступ 12 со всех
             // сторон оставлял ей 24 ед., и обрезание гасило её целиком.
             Stretch(_shiftText.rectTransform, ShiftTextInsetX, ShiftTextInsetY);

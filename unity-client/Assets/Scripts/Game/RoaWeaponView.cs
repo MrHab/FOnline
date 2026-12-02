@@ -327,6 +327,12 @@ namespace RealmOfAshes.Game
             get { return _socketGrip != null ? _socketGrip.position.y : 0f; }
         }
 
+        public bool TryGetGripHeight(out float height)
+        {
+            height = _socketGrip != null ? _socketGrip.position.y : 0f;
+            return _socketGrip != null;
+        }
+
         public bool TryGetMuzzle(out Vector3 worldPosition)
         {
             if (_socketMuzzle != null)
@@ -338,9 +344,37 @@ namespace RealmOfAshes.Game
             return false;
         }
         private Transform _weapon;
+        private readonly RoaAuthoredSocketPose _socketPose=new RoaAuthoredSocketPose();
+        private GameObject _modVisual;
+        private Transform _baseVisualMuzzle;
+        private Transform _baseVisualSupport;
+        private Newtonsoft.Json.Linq.JObject _weaponMods = new Newtonsoft.Json.Linq.JObject();
+
+        public void ApplyModifications(Newtonsoft.Json.Linq.JObject mods)
+        {
+            _weaponMods = mods != null ? (Newtonsoft.Json.Linq.JObject)mods.DeepClone() : new Newtonsoft.Json.Linq.JObject();
+            if (_modVisual == null) return;
+            var visual = _modVisual.GetComponent<RoaWeaponModificationVisual>();
+            if (visual == null) visual = _modVisual.AddComponent<RoaWeaponModificationVisual>();
+            visual.Apply(WeaponId, _weaponMods);
+            _socketMuzzle = visual.Muzzle != null ? visual.Muzzle : _baseVisualMuzzle;
+            _visualSupportGrip = visual.SupportGrip != null ? visual.SupportGrip : _baseVisualSupport;
+        }
         private Transform _socketGrip;
         private Transform _socketMuzzle;
         private Transform _hand;
+        private Transform _corpseHand, _corpseWeapon;
+        private Matrix4x4 _corpseHandToWeapon;
+        public Transform DeathDropVisual => Ready && !Stowed && WeaponId != "medkit" ? _weapon : null;
+
+        public void FollowCorpseHand(Transform hand)
+        {
+            if (hand == null) { _corpseHand = _corpseWeapon = null; return; }
+            if (_weapon == null) return;
+            if (_corpseHand != hand || _corpseWeapon != _weapon)
+                _corpseHandToWeapon = hand.worldToLocalMatrix * _weapon.localToWorldMatrix;
+            _corpseHand = hand; _corpseWeapon = _weapon;
+        }
 
         /// <summary>Корень персонажа — по нему щуп отличает свои коллайдеры от чужих.</summary>
         private Transform _owner;
@@ -394,7 +428,7 @@ namespace RealmOfAshes.Game
 
         private void ClearWeapon()
         {
-            if (_weapon != null) { _weapon.gameObject.SetActive(false); Object.Destroy(_weapon.gameObject); }
+            if (_weapon != null) { _weapon.gameObject.SetActive(false); DestroyModel(_weapon.gameObject); }
 
             _weapon = null;
             _socketGrip = null;
@@ -442,6 +476,13 @@ namespace RealmOfAshes.Game
             finally { if (request == _loadRequest) LoadingId = string.Empty; }
         }
 
+        private static void DestroyModel(Object model)
+        {
+            if (model == null) return;
+            if (Application.isPlaying) Object.Destroy(model);
+            else Object.DestroyImmediate(model);
+        }
+
         private async Task LoadModel(int request, string baseUrl, string weaponId, Transform characterRoot,
                                      Dictionary<string, Transform> bones)
         {
@@ -459,7 +500,7 @@ namespace RealmOfAshes.Game
                 if (request != _loadRequest || characterRoot == null || medical == null
                     || !RoaItemModelCatalog.MountMedicalCase(medical, medicalHand))
                 {
-                    if (medical != null) Object.Destroy(medical);
+                    if (medical != null) DestroyModel(medical);
                     return;
                 }
                 _weapon = medical.transform;
@@ -497,13 +538,13 @@ namespace RealmOfAshes.Game
             }
 
             await RoaWeaponGrip.Ensure(baseUrl);
-            if (request != _loadRequest || !RoaWeaponGrip.Ready) return;
+            if (request != _loadRequest || characterRoot == null || !RoaWeaponGrip.Ready) return;
 
             string rigId = RoaApocalypseModels.WeaponRig(weaponId);
             _shortGun = rigId.Contains("istol") || rigId.Contains("revolver") || rigId.Contains("sawedOff");
             string url = baseUrl.TrimEnd('/') + "/assets/models/weapons/weapon_" + rigId + ".glb";
             GltfImport import = await LoadCached(rigId, url);
-            if (request != _loadRequest) return;
+            if (request != _loadRequest || characterRoot == null) return;
             if (import == null)
             {
                 Debug.LogError("[ROA] Модель оружия не загрузилась: " + url);
@@ -520,12 +561,12 @@ namespace RealmOfAshes.Game
             if (!await import.InstantiateMainSceneAsync(holder.transform))
             {
                 Debug.LogError("[ROA] Экземпляр оружия не создан: " + weaponId);
-                Object.Destroy(holder);
+                DestroyModel(holder);
                 return;
             }
             if (request != _loadRequest || characterRoot == null)
             {
-                Object.Destroy(holder);
+                DestroyModel(holder);
                 return;
             }
 
@@ -582,12 +623,13 @@ namespace RealmOfAshes.Game
                 // Помечаем как обработанное, иначе смена оружия будет пытаться
                 // загрузить его заново каждый серверный снимок.
                 WeaponId = weaponId;
-                Object.Destroy(holder);
+                DestroyModel(holder);
                 return;
             }
 
             GameObject visual = RoaApocalypseVisuals.AttachStatic(
                 _weapon, RoaApocalypseModels.Weapon(weaponId), 180f);
+            _modVisual = visual;
             if (visual != null)
             {
                 RoaApocalypseModels.MarkItem(visual, weaponId);
@@ -599,7 +641,10 @@ namespace RealmOfAshes.Game
                 if (handholds.Reload != null) _reloadNode = handholds.Reload;
             }
             BindHold(weaponId, rigId, visual);
+            _baseVisualMuzzle = _socketMuzzle;
+            _baseVisualSupport = _visualSupportGrip;
             WeaponId = weaponId;
+            ApplyModifications(_weaponMods);
             Ready = true;
             if (Stowed) holder.SetActive(false);
             Debug.Log("[ROA] Оружие " + weaponId + " подключено.");
@@ -607,11 +652,14 @@ namespace RealmOfAshes.Game
 
         internal static async Task<GltfImport> LoadCached(string key, string url)
         {
+            // Runtime-created clips are released when Play ends. Editor
+            // previews must not reuse those imports with domain reload off.
+            if (!Application.isPlaying) key = "editor:" + key;
             int session = _weaponCacheSession;
             GltfImport cached;
             if (WeaponCache.TryGetValue(key, out cached)) return cached;
 
-            var import = new GltfImport();
+            var import = RoaModelImport.Create();
             if (!await import.Load(RoaModelUrl.Lite(url)))
             {
                 import.Dispose();
@@ -656,6 +704,12 @@ namespace RealmOfAshes.Game
             HoldRight = default;
             HoldLeft = default;
             if (!Ready || Stowed || _weapon == null || _hand == null) return;
+            if (_corpseHand != null && _corpseWeapon == _weapon)
+            {
+                Matrix4x4 pose = _corpseHand.localToWorldMatrix * _corpseHandToWeapon;
+                _weapon.SetPositionAndRotation(pose.GetColumn(3), pose.rotation);
+                return;
+            }
             if (WeaponId == "medkit") return;
             if (HoldActive) { PlaceHoldInHand(); return; }
             Mount();
@@ -884,7 +938,7 @@ namespace RealmOfAshes.Game
 
             // Направление оружия в его собственных координатах: у двуручного —
             // от рукояти к цевью, у одноручного — заданная ось.
-            Matrix4x4 primaryLocal = _weapon.worldToLocalMatrix * _socketGrip.localToWorldMatrix;
+            Matrix4x4 primaryLocal = _socketPose.Local(_weapon,_socketGrip);
             Vector3 source = _melee.SourceAxis;
 
             if (_melee.TwoHanded && _socketGripLeft != null)
@@ -917,7 +971,7 @@ namespace RealmOfAshes.Game
                 Matrix4x4 socketWorld = Matrix4x4.TRS(_socketGrip.position,
                     _socketGrip.rotation, Vector3.one);
                 Matrix4x4 handWorld = socketWorld * handToSocket.inverse;
-                PrimaryHandSolved = _primaryArm.Solve(handWorld.GetColumn(3), handWorld.rotation, ArmPole(false));
+                PrimaryHandSolved = _primaryArm.Solve(handWorld.GetColumn(3), RoaBoneSpace.NativeRotation(_primaryArm.End,handWorld.rotation), ArmPole(false));
             }
 
             if (!_melee.TwoHanded || _socketGripLeft == null) return;
@@ -935,7 +989,7 @@ namespace RealmOfAshes.Game
                     _melee.SupportRotation.z * Mathf.Rad2Deg);
 
                 Matrix4x4 handWorld = _weapon.localToWorldMatrix * Matrix4x4.TRS(position, rot, Vector3.one);
-                SupportHandSolved = _supportArm.Solve(handWorld.GetColumn(3), handWorld.rotation, ArmPole(true));
+                SupportHandSolved = _supportArm.Solve(handWorld.GetColumn(3), RoaBoneSpace.NativeRotation(_supportArm.End,handWorld.rotation), ArmPole(true));
             }
         }
 
@@ -952,10 +1006,10 @@ namespace RealmOfAshes.Game
                 if (_spine[i] == null) continue;
 
                 float weight = RoaMeleeGrip.SpineWeights[i];
-                _spine[i].localRotation = _spine[i].localRotation * Quaternion.Euler(
+                RoaBoneSpace.AddLocal(_spine[i], Quaternion.Euler(
                     rotation.x * weight * Mathf.Rad2Deg,
                     rotation.y * weight * Mathf.Rad2Deg,
-                    rotation.z * weight * Mathf.Rad2Deg);
+                    rotation.z * weight * Mathf.Rad2Deg));
             }
         }
 
@@ -1003,7 +1057,7 @@ namespace RealmOfAshes.Game
                 Vector3 radians = RecoilOffsets[i] * weight;
                 radians.y *= _recoilSide;
                 radians.z *= _recoilSide;
-                bone.localRotation = bone.localRotation * Quaternion.Euler(radians * Mathf.Rad2Deg);
+                RoaBoneSpace.AddLocal(bone, Quaternion.Euler(radians * Mathf.Rad2Deg));
             }
         }
 
@@ -1030,7 +1084,7 @@ namespace RealmOfAshes.Game
 
             Transform root = _weapon.parent;
             if (root == null) return;
-            Matrix4x4 handLocal = root.worldToLocalMatrix * _hand.localToWorldMatrix;
+            Matrix4x4 handLocal = root.worldToLocalMatrix * RoaBoneSpace.LegacyWorld(_hand);
             Vector3 position = (Vector3)handLocal.GetColumn(3)
                 + new Vector3(-0.10f, -0.14f, -0.09f) * blend;
             Quaternion rotation = handLocal.rotation
@@ -1038,7 +1092,7 @@ namespace RealmOfAshes.Game
             Matrix4x4 handWorld = root.localToWorldMatrix
                 * Matrix4x4.TRS(position, rotation, Vector3.one);
             PrimaryHandSolved = _primaryArm.Solve(
-                handWorld.GetColumn(3), handWorld.rotation, ArmPole(false));
+                handWorld.GetColumn(3), RoaBoneSpace.NativeRotation(_hand,handWorld.rotation), ArmPole(false));
         }
 
         /// <summary>
@@ -1099,7 +1153,7 @@ namespace RealmOfAshes.Game
             Matrix4x4 handLocal = Matrix4x4.TRS(localPosition, localRotation, Vector3.one);
             Matrix4x4 handWorld = _weapon.localToWorldMatrix * handLocal;
 
-            SupportHandSolved = _supportArm.Solve(handWorld.GetColumn(3), handWorld.rotation, ArmPole(true));
+            SupportHandSolved = _supportArm.Solve(handWorld.GetColumn(3), RoaBoneSpace.NativeRotation(_supportArm.End,handWorld.rotation), ArmPole(true));
         }
 
         /// <summary>
@@ -1125,17 +1179,11 @@ namespace RealmOfAshes.Game
         /// <summary>Поставить оружие так, чтобы его сокет хвата пришёл в кисть. 04d:1414.</summary>
         private void Mount()
         {
-            Matrix4x4 mountWorld = _hand.localToWorldMatrix * RoaWeaponGrip.HandToMount;
+            Matrix4x4 mountWorld = RoaBoneSpace.LegacyWorld(_hand) * RoaWeaponGrip.HandToMount;
             Matrix4x4 targetWorld = mountWorld * Matrix4x4.Translate(PrimarySocketOffset);
 
             // Поза сокета внутри самого оружия — её и надо «вычесть».
-            Matrix4x4 socketLocal = _weapon.worldToLocalMatrix * _socketGrip.localToWorldMatrix;
-            Matrix4x4 socketLocalRigid = Matrix4x4.TRS(
-                socketLocal.GetColumn(3),
-                socketLocal.rotation,
-                Vector3.one);
-
-            Matrix4x4 weaponWorld = targetWorld * socketLocalRigid.inverse;
+            Matrix4x4 weaponWorld = targetWorld * _socketPose.Inverse(_weapon,_socketGrip);
 
             _weapon.SetPositionAndRotation(weaponWorld.GetColumn(3), weaponWorld.rotation);
         }

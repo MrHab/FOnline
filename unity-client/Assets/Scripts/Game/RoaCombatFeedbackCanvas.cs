@@ -10,7 +10,7 @@ namespace RealmOfAshes.Game
     /// projects already accepted results into the scaled overlay Canvas.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class RoaCombatFeedbackCanvas : MonoBehaviour
+    public sealed partial class RoaCombatFeedbackCanvas : MonoBehaviour
     {
         public struct FloatingFrame
         {
@@ -84,6 +84,9 @@ namespace RealmOfAshes.Game
         {
             get
             {
+                if (_noticeLabel != null && _noticeLabel.raycastTarget) return false;
+                if (_noticeBackground != null && _noticeBackground.raycastTarget) return false;
+                if (_noticeGroup != null && (_noticeGroup.blocksRaycasts || _noticeGroup.interactable)) return false;
                 for (int i = 0; i < _floating.Count; i++)
                     if (_floating[i].Label.raycastTarget) return false;
                 for (int i = 0; i < _markers.Count; i++)
@@ -153,6 +156,7 @@ namespace RealmOfAshes.Game
 
         public void Clear()
         {
+            ClearNotices();
             for (int i = 0; i < _floating.Count; i++)
             {
                 _floating[i].Active = false;
@@ -350,6 +354,7 @@ namespace RealmOfAshes.Game
             EnsureCanvas();
             bool show = !RoaGameBootstrap.BlocksWorldHud;
             _canvas.enabled = show;
+            RefreshNotices(now, show && (RoaGameBootstrap.Active == null || RoaGameBootstrap.Active.InGame));
             Camera camera = WorldCamera != null ? WorldCamera : Camera.main;
 
             for (int i = 0; i < _floating.Count; i++)

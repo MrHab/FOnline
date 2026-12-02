@@ -40,6 +40,7 @@ namespace RealmOfAshes.Game
         private JObject _injuries = new JObject();
 
         private string _weapon = string.Empty;
+        public JObject WeaponMods { get; private set; } = new JObject();
         private string _ammoType = string.Empty;
         private int _armorThreshold;
         private readonly System.Collections.Generic.Dictionary<string, int> _skillPercents =
@@ -77,24 +78,28 @@ namespace RealmOfAshes.Game
                 _injuries = (JObject)injuries.DeepClone();
         }
         public float Ap { get { return _ap; } }
-        public float Hydration { get; private set; } = 100f;
         private float _stimUntil, _wetUntil, _stunUntil;
+        private float _radiation, _radiationRate;
+        public float Radiation { get { return _radiation; } }
+        public float RadiationRate { get { return _radiationRate; } }
         public string ArtifactStatus
         {
             get
             {
-                string text = "Вода " + Hydration.ToString("0") + "%";
-                if (_stimUntil > Time.unscaledTime) text += " · Стим " + Mathf.CeilToInt(_stimUntil - Time.unscaledTime) + "с";
-                if (_wetUntil > Time.unscaledTime) text += " · Намокание";
-                if (_stunUntil > Time.unscaledTime) text += " · Оглушение";
-                return text;
+                var statuses = new System.Collections.Generic.List<string>();
+                if (_stimUntil > Time.unscaledTime) statuses.Add("Стим " + Mathf.CeilToInt(_stimUntil - Time.unscaledTime) + "с");
+                if (_wetUntil > Time.unscaledTime) statuses.Add("Намокание");
+                if (_stunUntil > Time.unscaledTime) statuses.Add("Оглушение" );
+                if (_radiation > 0f || _radiationRate > 0f) statuses.Add("Рад " + _radiation.ToString("0.#") + "/500" + (_radiationRate > 0f ? " · +" + _radiationRate.ToString("0.#") + " рад/с" : string.Empty));
+                return string.Join(" · ", statuses);
             }
         }
 
         private void HandleArtifactRuntime(JObject payload)
         {
+            if (payload?["radiation"] != null) _radiation = Mathf.Clamp(payload["radiation"].Value<float>(), 0f, 500f);
+            if (payload?["radiationRate"] != null) _radiationRate = Mathf.Max(0f, payload["radiationRate"].Value<float>());
             if (!(payload?["artifactRuntime"] is JObject runtime)) return;
-            Hydration = Mathf.Clamp(runtime["hydration"]?.Value<float>() ?? 100f, 0f, 100f);
             _stimUntil = Time.unscaledTime + (runtime["stimSeconds"]?.Value<float>() ?? 0f);
             _wetUntil = Time.unscaledTime + (runtime["wetSeconds"]?.Value<float>() ?? 0f);
             _stunUntil = Time.unscaledTime + (runtime["stunSeconds"]?.Value<float>() ?? 0f);
@@ -149,6 +154,7 @@ namespace RealmOfAshes.Game
             if (Socket == null) return;
             Socket.OnJoined += HandleJoined;
             Socket.OnRoomSnapshot += HandleSnapshot;
+            Socket.OnPlayerVitals += HandleVitals;
             Socket.OnPlayerDamaged += HandleDamaged;
             Socket.OnPlayerHealed += HandleHealed;
             Socket.OnPlayerStatusEffect += HandleStatusEffect;
@@ -164,6 +170,7 @@ namespace RealmOfAshes.Game
             if (Socket == null) return;
             Socket.OnJoined -= HandleJoined;
             Socket.OnRoomSnapshot -= HandleSnapshot;
+            Socket.OnPlayerVitals -= HandleVitals;
             Socket.OnPlayerDamaged -= HandleDamaged;
             Socket.OnPlayerHealed -= HandleHealed;
             Socket.OnPlayerStatusEffect -= HandleStatusEffect;
@@ -235,6 +242,12 @@ namespace RealmOfAshes.Game
                 if (!string.IsNullOrEmpty(player.Weapon)) _weapon = player.Weapon;
                 return;
             }
+        }
+
+        private void HandleVitals(PlayerVitals player)
+        {
+            if (player==null || player.Id!=_selfId) return;
+            _hp=player.Hp; _maxHp=player.MaxHp; _ap=player.Ap; _maxAp=player.MaxAp; _dead=player.Dead;
         }
 
         /// <summary>
@@ -345,6 +358,7 @@ namespace RealmOfAshes.Game
             if (combat == null) return;
 
             _weapon = combat["weapon"]?.ToString() ?? _weapon;
+            if (combat["weaponMods"] is JObject mods) WeaponMods = (JObject)mods.DeepClone();
             _ammoType = combat["ammoType"]?.ToString() ?? _ammoType;
             _loaded = combat["loaded"]?.ToObject<int>() ?? _loaded;
             _magSize = combat["magSize"]?.ToObject<int>() ?? _magSize;

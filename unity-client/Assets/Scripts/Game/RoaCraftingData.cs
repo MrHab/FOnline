@@ -20,6 +20,9 @@ namespace RealmOfAshes.Game
         public int WorkSeconds;
         /// <summary>Тир рецепта (0 — без тира), группа его вариантов, профессия и уровень доступа.</summary>
         public int Tier;
+        /// <summary>Требование станка из серверного DTO; старый каталог сохраняет прежний тир.</summary>
+        public int RequiredStationTier;
+        public int StationTierRequirement { get { return RequiredStationTier > 0 ? RequiredStationTier : System.Math.Max(1, Tier); } }
         public string RecipeGroup = string.Empty;
         public string Profession = string.Empty;
         public int Level;
@@ -60,10 +63,13 @@ namespace RealmOfAshes.Game
             { "shellcraft", "Боеприпасы для дробовика." },
             { "rocketammocraft", "Боеприпасы для ракетницы." },
             { "stimcraft", "Быстрое средство первой помощи." },
+            { "radioprotectorcraft", "Снижает поступление радиации на пять минут." },
+            { "sorbentcraft", "Постепенно выводит накопленную дозу." },
+            { "strongantiradcraft", "Аварийно выводит большую дозу." },
             { "medkitcraft", "Комплект для восстановления здоровья." },
             { "doctorbagcraft", "Медицинский набор для лечения тяжёлых травм." },
             { "antibioticscraft", "Препарат для лечения инфекции." },
-            { "reagentcraft", "Промышленные реагенты из масла, воды и очищенного лома." },
+            { "reagentcraft", "Промышленные реагенты из нефти и растительного сырья." },
             { "repairkitcraft", "Набор для ремонта оружия и брони." },
             { "knifecraft", "Запасное оружие ближнего боя." },
             { "pistolcraft", "Лёгкий одноручный пистолет." },
@@ -97,7 +103,7 @@ namespace RealmOfAshes.Game
             { "backpackcraft", "Рюкзак, увеличивающий переносимый вес." },
             { "pickaxecraft", "Инструмент для добычи руды." },
             { "axecraft", "Инструмент для заготовки древесины." },
-            { "handpumpcraft", "Инструмент для откачки воды и нефти." },
+            { "handpumpcraft", "Инструмент для добычи нефти." },
             { "weaponpartscraft", "Пружины, штифты и заготовки стволов. Нужны почти для любой модификации оружия." },
             { "electronicscraft", "Платы и датчики. Нужны для прицелов и энергетических модификаций." },
         };
@@ -107,18 +113,21 @@ namespace RealmOfAshes.Game
             Recipe("ammo9craft", "Патроны 9mm", "ammo9", 8, "ammo_bench", "ore", 1, "wood", 1),
             Recipe("ammo556craft", "Патроны .223", "ammo556", 5, "ammo_bench", "ore", 2, "wood", 1),
             Recipe("energycellcraft", "Энергозаряды", "energyCell", 8, "energy_bench", "ore", 2, "wood", 1),
-            Recipe("napalmcraft", "Напалм", "napalm", 12, "chem_station", "oil", 2, "scrap", 1, "wood", 1),
+            Recipe("napalmcraft", "Напалм", "napalm", 12, "chem_station", "oil", 2, "metalBar", 1, "wood", 1),
             Recipe("shellcraft", "Патроны 12 калибра", "shotgunShell", 6, "ammo_bench", "ore", 2, "wood", 1),
             Recipe("rocketammocraft", "Ракета", "rocketAmmo", 2, "ammo_bench", "ore", 5, "wood", 1, "oil", 1, "silver", 4),
             Recipe("stimcraft", "Стимулятор", "stim", 3, "chem_station", "medicine", 2, "chemicals", 1),
-            Recipe("medkitcraft", "Аптечка", "medkit", 2, "chem_station", "medicine", 4, "chemicals", 1, "scrap", 1),
-            Recipe("doctorbagcraft", "Набор доктора", "doctorBag", 1, "chem_station", "medicine", 5, "electronics", 1, "scrap", 2),
+            Recipe("radioprotectorcraft", "Радиопротектор", "radioprotector", 1, "chem_station", "medicine", 2, "chemicals", 2),
+            Recipe("sorbentcraft", "Сорбент", "sorbent", 1, "chem_station", "medicine", 2, "chemicals", 1),
+            Recipe("strongantiradcraft", "Сильный антирад", "strongAntirad", 1, "chem_station", "medicine", 5, "chemicals", 4),
+            Recipe("medkitcraft", "Аптечка", "medkit", 2, "chem_station", "medicine", 4, "chemicals", 1, "metalBar", 1),
+            Recipe("doctorbagcraft", "Набор доктора", "doctorBag", 1, "chem_station", "medicine", 5, "electronics", 1, "metalBar", 1),
             Recipe("antibioticscraft", "Антибиотики", "antibiotics", 2, "chem_station", "medicine", 3, "chemicals", 2),
-            Recipe("medicinecraft", "Медикаменты", "medicine", 3, "chem_station", "chemicals", 2, "water", 1),
-            Recipe("reagentcraft", "Химикаты", "chemicals", 3, "chem_station", "oil", 2, "water", 1, "scrap", 1),
-            Recipe("repairkitcraft", "Ремкомплект", "repairKit", 1, "repair_bench", "ore", 2, "wood", 2),
-            Recipe("weaponpartscraft", "Оружейные детали", "weaponParts", 2, "weapon_bench", "ore", 6, "scrap", 5),
-            Recipe("electronicscraft", "Электроника", "electronics", 2, "energy_bench", "scrap", 3, "chemicals", 1)
+            Recipe("medicinecraft", "Медикаменты", "medicine", 3, "chem_station", "chemicals", 2, "culinaryHerbs", 2),
+            Recipe("reagentcraft", "Химикаты", "chemicals", 3, "chem_station", "oil", 2, "culinaryHerbs", 3),
+            Recipe("repairkitcraft", "Ремкомплект", "repairKit", 1, "tool_bench", "ore", 2, "wood", 2),
+            Recipe("weaponpartscraft", "Оружейные детали", "weaponParts", 2, "weapon_bench", "metalBar", 3),
+            Recipe("electronicscraft", "Электроника", "electronics", 2, "energy_bench", "metalBar", 1, "chemicals", 1)
         };
 
         public static IReadOnlyList<RoaCraftRecipe> Recipes { get { return _recipes; } }
@@ -210,6 +219,15 @@ namespace RealmOfAshes.Game
                     error = "Рецепт не содержит материалов: " + id;
                     return false;
                 }
+                int requiredStationTier = 0;
+                JToken requiredStation = row?["requiredStationTier"];
+                if (requiredStation != null && (requiredStation.Type != JTokenType.Integer
+                    || !int.TryParse(requiredStation.ToString(), out requiredStationTier)
+                    || requiredStationTier < 1 || requiredStationTier > 5))
+                {
+                    error = "Повреждено требование станка: " + id;
+                    return false;
+                }
                 next.Add(new RoaCraftRecipe
                 {
                     Id = id,
@@ -222,6 +240,7 @@ namespace RealmOfAshes.Game
                     SilverFee = System.Math.Max(0, row?["silverFee"]?.ToObject<int?>() ?? 0),
                     WorkSeconds = System.Math.Max(1, row?["workSeconds"]?.ToObject<int?>() ?? 1),
                     Tier = System.Math.Max(0, row?["tier"]?.ToObject<int?>() ?? 0),
+                    RequiredStationTier = requiredStationTier,
                     RecipeGroup = row?["recipeGroup"]?.ToString() ?? string.Empty,
                     Profession = row?["profession"]?.ToString() ?? string.Empty,
                     Level = System.Math.Max(0, row?["level"]?.ToObject<int?>() ?? 0)
@@ -240,9 +259,9 @@ namespace RealmOfAshes.Game
             if (station == "ammo_bench") return "craftStationAmmo";
             if (station == "weapon_bench") return "craftStationWeapon";
             if (station == "tool_bench") return "craftStationTools";
-            if (station == "repair_bench") return "craftStationRepair";
             if (station == "energy_bench") return "craftStationEnergy";
             if (station == "chem_station") return "craftStationChem";
+            if (station == "cooking_station") return "craftStationKitchen";
             return string.Empty;
         }
 
@@ -265,12 +284,12 @@ namespace RealmOfAshes.Game
                     return "weapon_bench";
                 case "tool_bench": case "tool":
                     return "tool_bench";
-                case "repair_bench": case "repair":
-                    return "repair_bench";
                 case "energy_bench": case "energy": case "relay": case "electronics":
                     return "energy_bench";
                 case "chem_station": case "chem": case "lab": case "medicine":
                     return "chem_station";
+                case "cooking_station": case "cooking": case "kitchen":
+                    return "cooking_station";
                 default:
                     return string.Empty;
             }
@@ -281,9 +300,9 @@ namespace RealmOfAshes.Game
             if (id == "ammo_bench") return "Патронный станок";
             if (id == "weapon_bench") return "Оружейный верстак";
             if (id == "tool_bench") return "Инструментальный верстак";
-            if (id == "repair_bench") return "Ремонтный верстак";
             if (id == "energy_bench") return "Энергетический стенд";
             if (id == "chem_station") return "Химический стол";
+            if (id == "cooking_station") return "Кухня";
             return "Станок";
         }
 

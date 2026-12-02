@@ -148,6 +148,7 @@ namespace RealmOfAshes.Game
             {
                 if (_root != null && _root.activeSelf)
                 {
+                    RoaItemInspectionCanvas.Instance?.Close();
                     _root.SetActive(false);
                     _state = null;
                     _sinAccount = null;
@@ -182,11 +183,12 @@ namespace RealmOfAshes.Game
                 TickTimers();
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && !RoaPipboyCanvas.TypingInInputField()) Close();
+            if (!RoaItemInspectionCanvas.IsOpen && Input.GetKeyDown(KeyCode.Escape) && !RoaPipboyCanvas.TypingInInputField()) Close();
         }
 
         private void Close()
         {
+            RoaItemInspectionCanvas.Instance?.Close();
             if (Interaction != null) Interaction.DialogueClose();
             if (_root != null) _root.SetActive(false);
         }
@@ -951,7 +953,7 @@ namespace RealmOfAshes.Game
             _modalQty.gameObject.SetActive(true);
             _modalPrice.gameObject.SetActive(_modalMode >= 2);
             string itemName = RoaItemData.Name(_itemId);
-            GameObject itemTile = AddItemTile(_marketModal, _itemId, 20f, 0f, 54f);
+            GameObject itemTile = AddItemTile(_marketModal, _itemId, 20f, 0f, 54f,Orders.OfType<JObject>().FirstOrDefault(o=>o.Value<string>("id")==_orderId));
             RectTransform tileRect = (RectTransform)itemTile.transform;
             tileRect.anchorMin = tileRect.anchorMax = new Vector2(0f, 1f);
             tileRect.pivot = new Vector2(0f, 1f);
@@ -1420,7 +1422,7 @@ namespace RealmOfAshes.Game
             button.targetGraphic = back;
             var rect = (RectTransform)go.transform;
 
-            AddItemTile(rect, itemId, 9f, 6f, 47f);
+            AddItemTile(rect, itemId, 9f, 6f, 47f,row);
             Text name = Label("Name", rect, 14, TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
             Place(name.rectTransform, 0f, 0f, 0.45f, 1f, new Vector2(66f, 11f), new Vector2(-4f, -5f));
             name.text = RoaItemData.Name(itemId);
@@ -1453,7 +1455,7 @@ namespace RealmOfAshes.Game
             SelectOrder(row, false);
         }
 
-        private GameObject AddItemTile(RectTransform parent, string itemId, float x, float y, float size)
+        private GameObject AddItemTile(RectTransform parent, string itemId, float x, float y, float size,JObject lot=null)
         {
             RectTransform tile = Child("ItemTile", parent);
             tile.anchorMin = tile.anchorMax = new Vector2(0f, 0f);
@@ -1462,13 +1464,12 @@ namespace RealmOfAshes.Game
             tile.sizeDelta = new Vector2(size, size);
             tile.gameObject.AddComponent<Image>().color = RowSelected;
             tile.gameObject.AddComponent<Outline>().effectColor = PanelBorder;
-            string category = RoaItemData.Category(itemId);
-            string initials = category == "weapons" ? "ОР" : category == "armor" ? "БР"
-                : category == "ammo" ? "ПТ" : category == "artifacts" ? "АР"
-                : category == "aid" ? "МД" : category == "materials" ? "РС" : "ВЩ";
-            Text glyph = Label("Symbol", tile, 15, TextAnchor.MiddleCenter, Accent, FontStyle.Bold);
-            Stretch(glyph.rectTransform, 0f);
-            glyph.text = initials;
+            Sprite sprite=RoaApocalypseItemIcons.For(itemId);
+            var art=Child("ItemIcon",tile);Stretch(art,4f);
+            var image=art.gameObject.AddComponent<Image>();image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;
+            var button=tile.gameObject.AddComponent<Button>();button.targetGraphic=tile.GetComponent<Image>();
+            button.onClick.AddListener(()=>RoaItemInspectionCanvas.Show(gameObject,itemId,lot));
+            RoaItemPopups.Bind(tile.gameObject,itemId);
             return tile.gameObject;
         }
 
@@ -1536,15 +1537,16 @@ namespace RealmOfAshes.Game
         {
             var go = new GameObject("Backpack", typeof(RectTransform));
             go.transform.SetParent(_list, false);
-            go.AddComponent<LayoutElement>().preferredHeight = 34f;
+            go.AddComponent<LayoutElement>().preferredHeight = 44f;
             var back = go.AddComponent<Image>();
             back.color = RowBg;
             var button = go.AddComponent<Button>();
             button.targetGraphic = back;
             var rect = (RectTransform)go.transform;
 
+            AddItemTile(rect,itemId,5f,4f,36f);
             Text name = Label("Name", rect, 13, TextAnchor.MiddleLeft, Ink);
-            Place(name.rectTransform, 0f, 0f, 0.55f, 1f, new Vector2(10f, 0f), new Vector2(-4f, 0f));
+            Place(name.rectTransform, 0f, 0f, 0.55f, 1f, new Vector2(49f, 0f), new Vector2(-4f, 0f));
             name.text = RoaItemData.Name(itemId) + " ×" + qty;
 
             int best = BestPrice(itemId, "buy");
@@ -1603,7 +1605,7 @@ namespace RealmOfAshes.Game
 
             Text qtyText = Label("Qty", rect, 11, TextAnchor.LowerLeft, InkDim);
             Place(qtyText.rectTransform, 0f, 0f, 0.3f, 1f, new Vector2(10f, 4f), new Vector2(-4f, -22f));
-            qtyText.text = qty + " шт · всего " + (qty * price);
+            qtyText.text = qty + " шт · всего " + ((long)qty * price);
 
             Text owner = Label("Owner", rect, 12, TextAnchor.UpperLeft, InkDim);
             Place(owner.rectTransform, 0.3f, 0f, 0.62f, 1f, new Vector2(0f, 20f), new Vector2(-4f, -3f));
@@ -1687,17 +1689,18 @@ namespace RealmOfAshes.Game
             button.targetGraphic = back;
             var rect = (RectTransform)go.transform;
 
+            AddItemTile(rect,order["itemId"]?.ToString(),5f,4f,36f,order);
             Text name = Label("Name", rect, 14, TextAnchor.UpperLeft, sell ? Ink : Good, FontStyle.Bold);
-            Place(name.rectTransform, 0f, 0f, 0.5f, 1f, new Vector2(10f, 20f), new Vector2(-4f, -3f));
+            Place(name.rectTransform, 0f, 0f, 0.5f, 1f, new Vector2(49f, 20f), new Vector2(-4f, -3f));
             name.text = (sell ? "Продажа: " : "Выкуп: ") + RoaItemData.Name(order["itemId"]?.ToString());
 
             Text detail = Label("Detail", rect, 11, TextAnchor.LowerLeft, InkDim);
-            Place(detail.rectTransform, 0f, 0f, 0.5f, 1f, new Vector2(10f, 4f), new Vector2(-4f, -22f));
+            Place(detail.rectTransform, 0f, 0f, 0.5f, 1f, new Vector2(49f, 4f), new Vector2(-4f, -22f));
             detail.text = qty + " шт по " + price + " · исполнено " + (order["filled"]?.Value<int>() ?? 0);
 
             Text total = Label("Total", rect, 12, TextAnchor.UpperLeft, InkDim);
             Place(total.rectTransform, 0.5f, 0f, 0.78f, 1f, new Vector2(0f, 20f), new Vector2(-4f, -3f));
-            total.text = sell ? "в книге на " + (qty * price) : "заморожено " + (qty * price);
+            total.text = sell ? "в книге на " + ((long)qty * price) : "заморожено " + ((long)qty * price);
 
             Text timer = Label("Timer", rect, 11, TextAnchor.UpperRight, InkDim);
             Place(timer.rectTransform, 0.78f, 0f, 1f, 1f, new Vector2(0f, 20f), new Vector2(-10f, -3f));
@@ -1758,7 +1761,7 @@ namespace RealmOfAshes.Game
                 JObject row = token as JObject;
                 if (row == null) continue;
                 AddShelfRow(RoaItemData.Name(row["itemId"]?.ToString()), row["qty"]?.Value<int>() ?? 0,
-                    ShelfReason(row["reason"]?.ToString()));
+                    ShelfReason(row["reason"]?.ToString()),row["itemId"]?.ToString());
             }
         }
 
@@ -1773,16 +1776,17 @@ namespace RealmOfAshes.Game
             }
         }
 
-        private void AddShelfRow(string title, int qty, string reason)
+        private void AddShelfRow(string title, int qty, string reason,string itemId="silver")
         {
             var go = new GameObject("ShelfRow", typeof(RectTransform));
             go.transform.SetParent(_list, false);
-            go.AddComponent<LayoutElement>().preferredHeight = 32f;
+            go.AddComponent<LayoutElement>().preferredHeight = 44f;
             go.AddComponent<Image>().color = RowBg;
             var rect = (RectTransform)go.transform;
 
+            AddItemTile(rect,itemId,5f,4f,36f);
             Text name = Label("Name", rect, 13, TextAnchor.MiddleLeft, Ink);
-            Place(name.rectTransform, 0f, 0f, 0.7f, 1f, new Vector2(10f, 0f), new Vector2(-4f, 0f));
+            Place(name.rectTransform, 0f, 0f, 0.7f, 1f, new Vector2(49f, 0f), new Vector2(-4f, 0f));
             name.text = title + " ×" + qty;
 
             Text hint = Label("Reason", rect, 11, TextAnchor.MiddleRight, InkDim);
@@ -1814,8 +1818,10 @@ namespace RealmOfAshes.Game
                     + (_sinAccount["premiumDays"]?.Value<int>() ?? 0) + " д");
             if (SinPremium || (_sinAccount["focus"]?.Value<int>() ?? 0) > 0)
                 AddInfoRow("Фокус", (_sinAccount["focus"]?.Value<int>() ?? 0) + " из " + (_sinAccount["focusCap"]?.Value<int>() ?? 0));
-            AddNote("Премиум: налог рынка ниже, +50% опыта, марок с NPC и добычи при сборе, фокус для возврата "
-                + "материалов на станках участков, работы на личной базе быстрее.");
+            AddNote("Премиум: +50% опыта и марок PvE, +50% добычи PvE и при сборе. "
+                + "Шанс готовых вещей +50% при наличии на складе.");
+            AddNote("Налог рынка ниже; фокус для возврата материалов на станках участков; "
+                + "работы личной базы быстрее.");
 
             List<JObject> sells = SinBook("sell");
             List<JObject> buys = SinBook("buy");
@@ -1870,7 +1876,7 @@ namespace RealmOfAshes.Game
 
             Text qtyText = Label("Qty", rect, 11, TextAnchor.LowerLeft, InkDim);
             Place(qtyText.rectTransform, 0f, 0f, 0.34f, 1f, new Vector2(10f, 4f), new Vector2(-4f, -22f));
-            qtyText.text = qty + " сини · всего " + (qty * price);
+            qtyText.text = qty + " сини · всего " + ((long)qty * price);
 
             Text owner = Label("Owner", rect, 12, TextAnchor.UpperLeft, InkDim);
             Place(owner.rectTransform, 0.34f, 0f, 0.62f, 1f, new Vector2(0f, 20f), new Vector2(-4f, -3f));

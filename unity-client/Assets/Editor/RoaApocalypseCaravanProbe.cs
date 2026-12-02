@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using RealmOfAshes.Game;
 using UnityEditor;
@@ -50,16 +51,36 @@ namespace RealmOfAshes.EditorTools
                 Task completed = await Task.WhenAny(stage.Loading, Task.Delay(90000));
                 if (completed != stage.Loading || !stage.Ready)
                     throw new InvalidOperationException("Caravan cast: " + stage.LoadError
-                        + "; people=" + stage.LoadedPeople
-                        + "; brahmins=" + stage.LoadedBrahmins);
-                int visuals = 0;
-                foreach (Transform node in host.GetComponentsInChildren<Transform>(true))
-                    if (node.name == RoaApocalypseVisuals.ChildName) visuals++;
-                if (visuals < 11)
-                    throw new InvalidOperationException("Only " + visuals
-                        + " cast members have PolygonApocalypse visuals.");
+                        + "; people=" + stage.LoadedPeople);
+                if (stage.LoadedPeople != RoaCaravanAmbushStage.Cast.Length
+                    || host.transform.childCount != RoaCaravanAmbushStage.Cast.Length + 1
+                    || host.transform.Find("AmbushAftermath_Scorch_Smoke") == null)
+                    throw new InvalidOperationException("Caravan stage contains missing or extra actors.");
+                foreach (RoaCaravanAmbushStage.Role role in RoaCaravanAmbushStage.Cast)
+                {
+                    Transform actor = host.transform.Find(role.Id);
+                    if (actor == null)
+                        throw new InvalidOperationException("Missing caravan actor: " + role.Id);
+                    int visuals = 0;
+                    foreach (Transform node in actor.GetComponentsInChildren<Transform>(true))
+                        if (node.name == RoaApocalypseVisuals.ChildName) visuals++;
+                    if (visuals == 0)
+                        throw new InvalidOperationException("Missing character visual: " + role.Id);
+                }
+                RoaCharacterView[] views = host.GetComponentsInChildren<RoaCharacterView>(true);
+                if (RoaCaravanAmbushStage.Cast.Length != 9 || stage.LoadedPeople != 9
+                    || views.Length != 9 || views.Any(view => !view.Ready || !view.WeaponReady
+                        || view.LoadedEquipmentSlotCount < 3))
+                    throw new InvalidOperationException("The nine authored people need ready bodies, weapons and equipment.");
+                foreach (RoaCharacterView view in views)
+                    if (!view.GetComponentsInChildren<Renderer>(true).Any(renderer => renderer.enabled
+                        && (renderer is SkinnedMeshRenderer skinned && skinned.sharedMesh != null
+                            && skinned.sharedMesh.vertexCount > 0
+                            || renderer is MeshRenderer && renderer.GetComponent<MeshFilter>()?.sharedMesh != null
+                                && renderer.GetComponent<MeshFilter>().sharedMesh.vertexCount > 0)))
+                        throw new InvalidOperationException("Missing native character mesh: " + view.transform.parent.name);
                 Debug.Log("[ROA APOCALYPSE] Caravan cast PASS: " + stage.LoadedPeople
-                    + " people, " + stage.LoadedBrahmins + " beasts, " + visuals + " pack visuals.");
+                    + " equipped people with native character meshes.");
             }
             catch (Exception error) { Debug.LogError("[ROA APOCALYPSE] Caravan cast FAIL " + error); }
             finally

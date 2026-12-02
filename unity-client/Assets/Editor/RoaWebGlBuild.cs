@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using Newtonsoft.Json.Linq;
@@ -61,6 +62,11 @@ namespace RealmOfAshes.EditorTools
 
         private static void BuildCore(WebGLCompressionFormat compression)
         {
+            RoaSkinningBuildPolicy.WithMode(RoaSkinningBuildPolicy.ForTarget(BuildTarget.WebGL),()=>BuildConfigured(compression));
+        }
+
+        private static void BuildConfigured(WebGLCompressionFormat compression)
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer)
                 throw new System.InvalidOperationException("Build requires idle Edit mode.");
             for (int i=0;i<UnityEngine.SceneManagement.SceneManager.sceneCount;i++)
@@ -73,6 +79,7 @@ namespace RealmOfAshes.EditorTools
             var receipt = new JObject {
                 ["startedAt"] = System.DateTime.UtcNow.ToString("O"), ["result"] = "RUNNING",
                 ["compression"] = compression.ToString(),
+                ["nameFilesAsHashes"] = !Application.isBatchMode,
                 ["clientSourceHash"] = ClientSourceFingerprint(),
                 // Текстуры окружения без предела размера ложатся в player data
                 // несжатыми: в чеке видно, держится ли бюджет (меню
@@ -102,9 +109,10 @@ namespace RealmOfAshes.EditorTools
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
             PlayerSettings.SplashScreen.show = false; // логотип Unity — 2,7 МБ в данных
-            // Имена файлов — хэши содержимого: кеш браузера и IndexedDB-кеш Unity никогда не
-            // смешают framework/wasm разных сборок (иначе LinkError при обновлении).
-            PlayerSettings.WebGL.nameFilesAsHashes = true;
+            // Unity 6000.5 batch builds can loop in Bee with hashed filenames
+            // (UUM-149003). Keep hashes for interactive builds; restore the setting below.
+            bool previousNameFilesAsHashes = PlayerSettings.WebGL.nameFilesAsHashes;
+            PlayerSettings.WebGL.nameFilesAsHashes = !Application.isBatchMode;
             PlayerSettings.WebGL.template = "PROJECT:RealmOfAshes";
             PlayerSettings.productName = "Кромка";
             PlayerSettings.companyName = "Kromka Studio";
@@ -122,7 +130,22 @@ namespace RealmOfAshes.EditorTools
                 target = BuildTarget.WebGL,
                 options = BuildOptions.None
             };
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report;
+            RoaWorldMapStreamedModelsBaker.TilePublication mapTiles;
+            try
+            {
+                mapTiles = RoaWorldMapStreamedModelsBaker.PrepareWebBundles();
+                using(var sectors=new RoaRuntimeSectorCatalogBuild())
+                {
+                    // Release the complete authoring catalog and parity comparison
+                    // temporaries before the native builder loads scene geometry.
+                    System.GC.Collect();
+                    System.GC.WaitForPendingFinalizers();
+                    EditorUtility.UnloadUnusedAssetsImmediate();
+                    report = BuildPipeline.BuildPlayer(options);
+                }
+            }
+            finally { PlayerSettings.WebGL.nameFilesAsHashes = previousNameFilesAsHashes; }
             BuildSummary summary = report.summary;
             receipt["result"] = summary.result.ToString();
             receipt["finishedAt"] = System.DateTime.UtcNow.ToString("O");
@@ -134,18 +157,13 @@ namespace RealmOfAshes.EditorTools
             receipt["clientSourceHashAtFinish"] = ClientSourceFingerprint();
             if (summary.result == BuildResult.Succeeded)
             {
-                // Unity hashes the uncompressed framework; switching compression
-                // can otherwise reuse an incompatible browser-cached response.
-                string index = Path.Combine(output, "index.html");
-                string html = File.ReadAllText(index);
-                html = System.Text.RegularExpressions.Regex.Replace(html,
-                    @"(\.framework\.js\.(?:unityweb|gz|br))(?="")",
-                    "$1?v=" + compression.ToString().ToLowerInvariant() + "-" + RoaWornUtilityCatalog.CatalogVersion);
-                File.WriteAllText(index, html);
+                receipt["contentVersions"] = RoaWebGlContentVersions.Stamp(output);
+                mapTiles.Publish();
             }
             File.WriteAllText(receiptPath, receipt.ToString());
             Debug.Log("[ROA] WebGL build " + summary.result + ": " + summary.totalSize / (1024 * 1024) + " MB, " + summary.totalTime + " → " + output);
-            if (summary.result != BuildResult.Succeeded) Debug.LogError("[ROA] WebGL build failed: " + summary.totalErrors + " error(s)");
+            if (summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("[ROA] WebGL build " + summary.result + ": " + summary.totalErrors + " error(s); receipt: " + receiptPath);
         }
     }
 }

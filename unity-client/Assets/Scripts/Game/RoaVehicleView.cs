@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GLTFast;
+using RealmOfAshes.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,14 +12,12 @@ namespace RealmOfAshes.Game
     /// Транспорт под седоком: вращение колёс по пройденному пути, руль по
     /// скорости поворота и наклон в вираже (у двухколёсных).
     ///
-    /// Модели два вида. Мотоцикл — GLB из /assets/models/vehicles, узлы которого
-    /// собирает tools/blender/build_vehicle_models.py: body, steer (вилка, фара и
-    /// руль; его локальная Y — рулевая ось), wheel_front под steer, wheel_rear и
-    /// пустые точки seat, grip_l/r, peg_l/r. Мопед, пикап и грузовик — префабы
-    /// пакета (RoaApocalypseModels.Vehicle): их колёса и руль находятся по именам
-    /// узлов, а точки седока задаёт разметка PackRig, снятая с моделей в
-    /// натуральную величину. Начало транспорта — земля под бёдрами седока, поэтому
-    /// транспорт ставится прямо в узел персонажа.
+    /// Мотоцикл, мопед, пикап и грузовик используют видимые префабы пакета
+    /// RoaApocalypseModels.Vehicle: колёса и руль находятся по именам узлов,
+    /// точки седока задаёт разметка PackRig в натуральную величину. Если палитра
+    /// ещё не загружена, мотоцикл может взять GLB из /assets/models/vehicles;
+    /// его колёса, руль и точки посадки создаёт tools/blender/build_vehicle_models.py.
+    /// Начало транспорта — земля под бёдрами седока.
     ///
     /// Вид ничего не решает: едет тот, кто его несёт (RoaCharacterView), со
     /// скоростью, которую держит сервер.
@@ -42,7 +42,7 @@ namespace RealmOfAshes.Game
         /// <summary>
         /// Разметка транспорта из префаба пакета, в метрах пространства префаба
         /// (+Z — вперёд, начало — земля под центром). Точки сняты с моделей
-        /// пакета PolygonApocalypse: седло и подножка мопеда — по верхней
+        /// пакета PolygonApocalypse: седло и подножка двухколёсных — по верхней
         /// поверхности меша, в машинах — от обода руля (салон пакет не моделирует,
         /// кузов закрыт, поэтому водитель посажен по размерам человека).
         /// </summary>
@@ -68,6 +68,21 @@ namespace RealmOfAshes.Game
         {
             new PackRig
             {
+                // SM_Veh_Motorbike_Apoco_01: седло y≈0.90; концы рукояток
+                // x≈±0.42, y≈1.27, z≈0.23 после импортного поворота меша руля;
+                // выступающие подножки над нижней рамой y≈0.32, z≈-0.12;
+                // круглая крышка двигателя на y≈0.45 не служит опорой стоп.
+                Kind = "motorcycle", Cab = false, MaxLeanDeg = 17f, MaxSteerDeg = 26f, SteeringRatio = 1f,
+                SteerNode = "SM_Veh_Motorbike_Apoco_HandleBars_01",
+                SteerFollowers = new[] { "SM_Veh_Motorbike_Apoco_Front_Shock_01" },
+                Seat = new Vector3(0f, 0.95f, -0.25f),
+                GripLeft = new Vector3(-0.42f, 1.27f, 0.23f),
+                GripRight = new Vector3(0.42f, 1.27f, 0.23f),
+                PegLeft = new Vector3(-0.20f, 0.32f, -0.12f),
+                PegRight = new Vector3(0.20f, 0.32f, -0.12f)
+            },
+            new PackRig
+            {
                 // SM_Veh_Moped_01: седло 0,9 м на z −0,45…−0,1, пол-подножка 0,36 м на
                 // z 0…0,2, рукояти на концах руля (узел Handles, ширина 0,76 м).
                 Kind = "moped", Cab = false, MaxLeanDeg = 15f, MaxSteerDeg = 28f, SteeringRatio = 1f,
@@ -88,8 +103,10 @@ namespace RealmOfAshes.Game
                 Seat = new Vector3(-0.44f, 1.2f, 0.17f),
                 GripLeft = new Vector3(-0.67f, 1.65f, 0.69f),
                 GripRight = new Vector3(-0.21f, 1.65f, 0.69f),
-                PegLeft = new Vector3(-0.56f, 0.9f, 1.0f),
-                PegRight = new Vector3(-0.32f, 0.9f, 1.0f)
+                // Pedals sit in the footwell below the steering wheel, within
+                // reach of the authored native driver (no limb stretching).
+                PegLeft = new Vector3(-0.56f, 0.9f, 0.78f),
+                PegRight = new Vector3(-0.32f, 0.9f, 0.78f)
             },
             new PackRig
             {
@@ -100,8 +117,8 @@ namespace RealmOfAshes.Game
                 Seat = new Vector3(-0.43f, 1.4f, 0.72f),
                 GripLeft = new Vector3(-0.69f, 1.84f, 1.235f),
                 GripRight = new Vector3(-0.17f, 1.84f, 1.235f),
-                PegLeft = new Vector3(-0.55f, 1.1f, 1.55f),
-                PegRight = new Vector3(-0.31f, 1.1f, 1.55f)
+                PegLeft = new Vector3(-0.55f, 1.1f, 1.33f),
+                PegRight = new Vector3(-0.31f, 1.1f, 1.33f)
             }
         };
 
@@ -113,6 +130,12 @@ namespace RealmOfAshes.Game
         private static readonly Dictionary<string, Task<GltfImport>> ModelCache =
             new Dictionary<string, Task<GltfImport>>();
 
+#if UNITY_EDITOR
+        // The rider editor probe supplies a measured test slope without loading
+        // or modifying the user's open location scene.
+        public static Func<float, float, float, float> EditorGroundHeight;
+#endif
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetModelCache() => RoaModelImportLifetime.Clear(ModelCache);
 
@@ -121,6 +144,12 @@ namespace RealmOfAshes.Game
             public Transform Node;
             public Quaternion Base;
             public bool Steers;
+            public float Radius;
+            public float Angle;
+            public Vector3 Center;
+            public Vector3 RestLocalPosition;
+            public Transform SuspensionFollower;
+            public Vector3 FollowerRestLocalPosition;
         }
 
         private Transform _model;
@@ -130,6 +159,8 @@ namespace RealmOfAshes.Game
         private readonly List<Transform> _steerFollowers = new List<Transform>();
         private readonly List<Quaternion> _steerFollowerBases = new List<Quaternion>();
         private readonly List<Wheel> _wheels = new List<Wheel>();
+        private Vector3[] _groundCenters = new Vector3[0];
+        private float[] _groundHeights = new float[0];
         private Transform _seat;
         private Transform _gripLeft;
         private Transform _gripRight;
@@ -168,17 +199,18 @@ namespace RealmOfAshes.Game
         public static RoaVehicleView Create(Transform parent, string baseUrl, string itemId)
         {
             RoaVehicleView view = CreateRoot(parent, itemId);
-            if (string.IsNullOrEmpty(RoaVehicleCatalog.ModelPath(itemId)))
+            GameObject prefab = RoaApocalypseModels.Vehicle(itemId);
+            if (prefab != null)
             {
-                // Транспорт пакета грузится сразу: его префаб уже в сборке.
-                GameObject prefab = RoaApocalypseModels.Vehicle(itemId);
-                if (prefab == null) Debug.LogWarning("[ROA] Нет модели транспорта для " + itemId);
-                else view.BindPack(prefab);
+                // Bind the moving parts on the visible model itself. A static
+                // replacement over the GLB hid the motorcycle's spinning wheels.
+                view.BindPack(prefab);
             }
-            else
+            else if (!string.IsNullOrEmpty(RoaVehicleCatalog.ModelPath(itemId)))
             {
                 _ = view.Load(baseUrl);
             }
+            else Debug.LogWarning("[ROA] Нет модели транспорта для " + itemId);
             return view;
         }
 
@@ -310,8 +342,10 @@ namespace RealmOfAshes.Game
             _steerBase = _steer.localRotation;
             _steerAxis = Vector3.up;
             _wheels.Clear();
-            _wheels.Add(new Wheel { Node = wheelFront, Base = wheelFront.localRotation });
-            _wheels.Add(new Wheel { Node = wheelRear, Base = wheelRear.localRotation });
+            _wheels.Add(new Wheel { Node = wheelFront, Base = wheelFront.localRotation, Radius = 0.3235f,
+                Center = transform.InverseTransformPoint(wheelFront.position) });
+            _wheels.Add(new Wheel { Node = wheelRear, Base = wheelRear.localRotation, Radius = 0.3235f,
+                Center = transform.InverseTransformPoint(wheelRear.position) });
             _bodyBase = _model.localPosition;
             // Ось колеса стоит на высоте радиуса: земля — начало модели.
             _wheelRadius = Mathf.Max(0.12f, transform.InverseTransformPoint(wheelRear.position).y);
@@ -321,7 +355,6 @@ namespace RealmOfAshes.Game
             _steeringRatio = 1f;
             _cab = false;
 
-            RoaApocalypseVisuals.AttachStatic(model, RoaApocalypseModels.Vehicle(ItemId));
             FinishBind(model);
             return true;
         }
@@ -385,7 +418,10 @@ namespace RealmOfAshes.Game
                 if (renderer == null) continue;
                 float z = _model.InverseTransformPoint(node.position).z;
                 bool front = z > rig.Seat.z;
-                _wheels.Add(new Wheel { Node = node, Base = node.localRotation, Steers = rig.Cab && front });
+                float wheelRadius = Mathf.Max(0.12f,
+                    renderer.bounds.extents.y / Mathf.Max(0.0001f, transform.lossyScale.y));
+                _wheels.Add(new Wheel { Node = node, Base = node.localRotation, Steers = rig.Cab && front,
+                    Radius = wheelRadius, Center = transform.InverseTransformPoint(node.position) });
                 if (!front) rearZ = Mathf.Min(rearZ, z);
                 radius = Mathf.Max(radius, renderer.bounds.extents.y / Mathf.Max(0.0001f, transform.lossyScale.y));
             }
@@ -429,6 +465,7 @@ namespace RealmOfAshes.Game
                 renderer.shadowCastingMode = ShadowCastingMode.On;
                 renderer.receiveShadows = true;
             }
+            BindWheelSuspension(model);
             Ready = true;
             VisualChanged?.Invoke();
         }
@@ -462,6 +499,259 @@ namespace RealmOfAshes.Game
         }
 
         /// <summary>
+        /// Visual suspension only. Sample the same authored surface as actor feet
+        /// under every wheel, then raise the whole rider/vehicle rig enough that
+        /// no wheel enters an uphill slope. Server movement is left untouched.
+        /// </summary>
+        public bool TryGroundPose(Vector3 basePosition, Quaternion yaw, Quaternion previousSlope,
+                                  Quaternion leanRotation, float dt,
+                                  out Quaternion slopeRotation, out float lift, bool settleContactSlope = false)
+        {
+            slopeRotation = Quaternion.identity;
+            lift = 0f;
+            bool hasSurface = RoaSectorSurface.Active || RoaRoomSurface.Active
+                || RoaZoneReliefProjection.LegacyActive;
+#if UNITY_EDITOR
+            hasSurface |= EditorGroundHeight != null;
+#endif
+            if (!Ready || _wheels.Count < 2 || !hasSurface) return false;
+            if (_groundCenters.Length != _wheels.Count)
+            {
+                _groundCenters = new Vector3[_wheels.Count];
+                _groundHeights = new float[_wheels.Count];
+            }
+
+            for (int i = 0; i < _wheels.Count; i++)
+            {
+                Vector3 center = _wheels[i].Center;
+                Vector3 flat = basePosition + yaw * new Vector3(center.x, 0f, center.z);
+                _groundCenters[i] = center;
+                // Fit tyre contact, not axle height: imported front and rear
+                // wheel pivots need not sit at exactly the same local Y.
+                _groundHeights[i] = SampleGround(flat.x, flat.z, basePosition.y)
+                    + _wheels[i].Radius - center.y;
+            }
+            Quaternion targetSlope = FitGroundPlane(_groundCenters, _groundHeights);
+            slopeRotation = settleContactSlope ? targetSlope : Quaternion.Slerp(previousSlope, targetSlope,
+                1f - Mathf.Exp(-12f * Mathf.Max(0f, dt)));
+
+            Quaternion appliedRotation = slopeRotation * leanRotation;
+            float cosTilt = Mathf.Max(0.64f,
+                Mathf.Cos(Quaternion.Angle(Quaternion.identity, appliedRotation) * Mathf.Deg2Rad));
+            float required = float.NegativeInfinity;
+            for (int i = 0; i < _wheels.Count; i++)
+            {
+                Vector3 rotated = appliedRotation * _wheels[i].Center;
+                Vector3 at = basePosition + yaw * rotated;
+                float ground = SampleGround(at.x, at.z, basePosition.y);
+                // A tilted circular tyre touches a slope slightly above its
+                // vertical radius; keep a small visible clearance for the tread.
+                float radius = _wheels[i].Radius / cosTilt;
+                required = Mathf.Max(required, ground + radius + 0.025f - basePosition.y - rotated.y);
+            }
+            lift = Mathf.Max(-0.15f, required);
+            return true;
+        }
+
+        public bool ApplyRiderGroundPose(Transform pose, Vector3 localRest, Vector3 basePosition,
+                                         Quaternion yaw, Quaternion lean, float dt,
+                                         ref Quaternion slope, ref float groundLift)
+        {
+            bool supported = TryGroundPose(basePosition, yaw, slope, lean, dt, out slope, out float lift);
+            // Raise the chassis immediately to clear uphill tread. Smooth the descent.
+            groundLift = lift > groundLift ? lift : Mathf.Lerp(groundLift, lift, 1f - Mathf.Exp(-10f * dt));
+            if (!supported) groundLift = 0f;
+            ApplyRiderPose(pose, localRest, slope * lean, groundLift);
+
+            // Finite droop should not be spent on avoidable lift hysteresis.
+            if (SaturatedWheelSuspensionCount > 0 && groundLift > lift)
+            {
+                groundLift = lift;
+                ApplyRiderPose(pose, localRest, slope * lean, groundLift);
+            }
+            if (SaturatedWheelSuspensionCount == 0) return supported;
+
+            // Try the fresh contact plane if the smoothed plane exceeds the
+            // authored suspension travel. Keep it only when demand falls.
+            float previousDemand = MaximumRequestedWheelSuspensionTravel;
+            if (TryGroundPose(basePosition, yaw, slope, lean, dt,
+                    out Quaternion contactSlope, out float contactLift, true))
+            {
+                ApplyRiderPose(pose, localRest, contactSlope * lean, contactLift);
+                if (MaximumRequestedWheelSuspensionTravel < previousDemand)
+                {
+                    slope = contactSlope;
+                    groundLift = contactLift;
+                }
+                else ApplyRiderPose(pose, localRest, slope * lean, groundLift);
+            }
+            return supported;
+        }
+
+        private void ApplyRiderPose(Transform pose, Vector3 localRest, Quaternion rotation, float lift)
+        {
+            pose.localRotation = rotation;
+            pose.localPosition = localRest + Vector3.up * lift;
+            ApplyWheelSuspension();
+        }
+
+        // Bounded unsprung travel of the actual imported nodes. The body and rider
+        // retain the authoritative rigid ground pose; original mesh scales,
+        // collision hull, seat and hand/foot anchors are never changed here.
+        private void BindWheelSuspension(Transform model)
+        {
+            foreach (Wheel wheel in _wheels)
+            {
+                wheel.RestLocalPosition = wheel.Node.localPosition;
+                string followerName = wheel.Node.name == "SM_Veh_Moped_FrontWheel_01"
+                    ? "SM_Veh_Moped_FrontWheel_Cover_01"
+                    : wheel.Node.name == "SM_Veh_Motorbike_Apoco_Front_Wheel_01"
+                    ? "SM_Veh_Motorbike_Apoco_Front_Shock_01"
+                    : wheel.Node.name == "SM_Veh_Motorbike_Apoco_Rear_Wheel_01"
+                    ? "SM_Veh_Motorbike_Apoco_Rear_Shock_01" : null;
+                Transform follower = followerName == null ? null : FindDeep(model, followerName);
+                // Descendants inherit wheel motion. Do not displace an ancestor
+                // twice or move another authored assembly with it.
+                if (follower != null && !follower.IsChildOf(wheel.Node) && !wheel.Node.IsChildOf(follower))
+                {
+                    wheel.SuspensionFollower = follower;
+                    wheel.FollowerRestLocalPosition = follower.localPosition;
+                }
+            }
+        }
+
+        public float MaximumWheelSuspensionTravel { get; private set; }
+        public int SaturatedWheelSuspensionCount { get; private set; }
+        public float MaximumRequestedWheelSuspensionTravel { get; private set; }
+
+        /// <summary>Apply finite wheel droop after the final chassis yaw, slope,
+        /// smoothed lift and visual bob. This is a production render operation,
+        /// not a contact-test tolerance or a change to actor/server movement.</summary>
+        public void ApplyWheelSuspension()
+        {
+            MaximumWheelSuspensionTravel = 0f;
+            SaturatedWheelSuspensionCount = 0;
+            MaximumRequestedWheelSuspensionTravel = 0f;
+            if (!Ready || _wheels.Count < 2) return;
+            float travelLimit = Kind == "truck" ? 0.30f : Kind == "pickup" ? 0.19f : 0.16f;
+            Vector3 axis = transform.up.normalized;
+            float axisY = Mathf.Max(0.64f, Vector3.Dot(axis, Vector3.up));
+            float cosTilt = Mathf.Max(0.64f,
+                Mathf.Cos(Quaternion.Angle(Quaternion.identity, transform.parent.localRotation) * Mathf.Deg2Rad));
+            // Rebuild each frame from immutable authored positions, never from
+            // the previously extended wheel. Steering and spin rotations stay.
+            foreach (Wheel wheel in _wheels)
+            {
+                wheel.Node.localPosition = wheel.RestLocalPosition;
+                if (wheel.SuspensionFollower != null)
+                    wheel.SuspensionFollower.localPosition = wheel.FollowerRestLocalPosition;
+            }
+            bool hasSurface = RoaSectorSurface.Active || RoaRoomSurface.Active
+                || RoaZoneReliefProjection.LegacyActive;
+#if UNITY_EDITOR
+            hasSurface |= EditorGroundHeight != null;
+#endif
+            if (!hasSurface) return;
+            foreach (Wheel wheel in _wheels)
+            {
+                Vector3 rest = wheel.Node.position;
+                float travel = 0f;
+                for (int iteration = 0; iteration < 4; iteration++)
+                {
+                    Vector3 at = rest + axis * travel;
+                    float ground = SampleGround(at.x, at.z, at.y);
+                    float error = ground + wheel.Radius / cosTilt + 0.025f - at.y;
+                    // Chassis clearance already prevents penetration. Only
+                    // bounded extension is allowed; never push a wheel up into
+                    // its original arch to conceal excessive terrain demand.
+                    float requested = travel + error / axisY;
+                    MaximumRequestedWheelSuspensionTravel = Mathf.Max(MaximumRequestedWheelSuspensionTravel, -requested);
+                    travel = Mathf.Clamp(requested, -travelLimit, 0f);
+                }
+                Vector3 shift = axis * travel;
+                wheel.Node.position = rest + shift;
+                if (wheel.SuspensionFollower != null)
+                    wheel.SuspensionFollower.position += shift;
+                MaximumWheelSuspensionTravel = Mathf.Max(MaximumWheelSuspensionTravel, -travel);
+                if (travel <= -travelLimit + 0.00001f) SaturatedWheelSuspensionCount++;
+            }
+        }
+
+        private static float SampleGround(float x, float z, float referenceFeet)
+        {
+#if UNITY_EDITOR
+            if (EditorGroundHeight != null) return EditorGroundHeight(x, z, referenceFeet);
+#endif
+            return RoaZoneReliefProjection.GroundHeightAt(x, z, referenceFeet);
+        }
+
+#if UNITY_EDITOR
+        public Vector2 EditorWheelClearanceRange()
+        {
+            float minimum = float.PositiveInfinity;
+            float maximum = float.NegativeInfinity;
+            float cosTilt = Mathf.Max(0.64f,
+                Mathf.Cos(Quaternion.Angle(Quaternion.identity, transform.parent.localRotation) * Mathf.Deg2Rad));
+            foreach (Wheel wheel in _wheels)
+            {
+                Vector3 center = wheel.Node.position;
+                float ground = SampleGround(center.x, center.z, center.y);
+                float clearance = center.y - wheel.Radius / cosTilt - ground;
+                minimum = Mathf.Min(minimum, clearance);
+                maximum = Mathf.Max(maximum, clearance);
+            }
+            return new Vector2(minimum, maximum);
+        }
+#endif
+
+        /// <summary>Best-fit plane for wheel contacts in vehicle-local XZ.</summary>
+        public static Quaternion FitGroundPlane(IReadOnlyList<Vector3> centers, IReadOnlyList<float> heights)
+        {
+            if (centers == null || heights == null || centers.Count < 2 || centers.Count != heights.Count)
+                return Quaternion.identity;
+            float x = 0f, z = 0f, y = 0f;
+            for (int i = 0; i < centers.Count; i++)
+            {
+                x += centers[i].x;
+                z += centers[i].z;
+                y += heights[i];
+            }
+            x /= centers.Count;
+            z /= centers.Count;
+            y /= centers.Count;
+            float xx = 0f, xz = 0f, zz = 0f, xy = 0f, zy = 0f;
+            for (int i = 0; i < centers.Count; i++)
+            {
+                float dx = centers[i].x - x, dz = centers[i].z - z, dy = heights[i] - y;
+                xx += dx * dx;
+                xz += dx * dz;
+                zz += dz * dz;
+                xy += dx * dy;
+                zy += dz * dy;
+            }
+            float determinant = xx * zz - xz * xz;
+            float slopeX, slopeZ;
+            if (determinant > 0.0001f)
+            {
+                slopeX = (xy * zz - zy * xz) / determinant;
+                slopeZ = (zy * xx - xy * xz) / determinant;
+            }
+            else if (zz >= xx && zz > 0.0001f)
+            {
+                slopeX = 0f;
+                slopeZ = zy / zz;
+            }
+            else
+            {
+                slopeX = xx > 0.0001f ? xy / xx : 0f;
+                slopeZ = 0f;
+            }
+            Quaternion fitted = Quaternion.FromToRotation(Vector3.up,
+                new Vector3(-slopeX, 1f, -slopeZ).normalized);
+            return Quaternion.RotateTowards(Quaternion.identity, fitted, 50f);
+        }
+
+        /// <summary>
         /// Анимация езды за кадр. speed — ход вдоль транспорта со знаком, м/с: он
         /// смотрит на курсор и может катиться назад (колёса крутятся назад) или
         /// боком (колёса стоят). yawRateDeg — скорость поворота корпуса, град/с
@@ -487,7 +777,8 @@ namespace RealmOfAshes.Game
                 _steerFollowers[i].localRotation = _steerFollowerBases[i] * Quaternion.AngleAxis(SteerDeg, Vector3.up);
             foreach (Wheel wheel in _wheels)
             {
-                Quaternion spin = Quaternion.AngleAxis(_wheelAngle, Vector3.right);
+                wheel.Angle = Mathf.Repeat(wheel.Angle + speed * dt / wheel.Radius * Mathf.Rad2Deg, 360f);
+                Quaternion spin = Quaternion.AngleAxis(wheel.Angle, Vector3.right);
                 wheel.Node.localRotation = wheel.Steers
                     ? wheel.Base * Quaternion.AngleAxis(SteerDeg, Vector3.up) * spin
                     : wheel.Base * spin;

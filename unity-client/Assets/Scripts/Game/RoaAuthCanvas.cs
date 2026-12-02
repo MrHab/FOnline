@@ -6,47 +6,35 @@ using UnityEngine.UI;
 
 namespace RealmOfAshes.Game
 {
-    /// <summary>
-    /// Экран аккаунта в структуре web-клиента (#character-screen, index.html:467;
-    /// стили 01_base_layout_hud.css:561–715).
-    ///
-    /// Тёмная подложка на весь экран, карточка #character-card с заголовком
-    /// «Вход в игру» / «Выбор персонажа», пояснением и панелью текущего шага:
-    /// вход, регистрация, восстановление пароля (в Unity — по коду, как в
-    /// RoaAuthClient), подтверждение нового пароля, список персонажей с
-    /// карточками «Играть / Удалить» и подтверждением удаления, как
-    /// openGameConfirmPanel в web (01_bootstrap_online_save.js:729).
-    ///
-    /// Вся логика (запросы, этапы, проверки) остаётся в RoaGameBootstrap —
-    /// это окно только рисует и дёргает его фасад Auth*.
-    /// Создание персонажа также собирается здесь: SPECIAL, навыки, перки и живой предпросмотр.
-    /// </summary>
+    /// <summary>Account controls on the physical courtyard terminal. Authentication remains server-authoritative.</summary>
     public sealed class RoaAuthCanvas : MonoBehaviour
     {
-        // Цвета из CSS.
-        private static readonly Color ScreenBg = new Color(0.03f, 0.035f, 0.04f, 0.95f);
-        private static readonly Color ScreenGlow = new Color(0.165f, 0.133f, 0.075f, 0.6f);
-        private static readonly Color CardBg = new Color(0.051f, 0.063f, 0.063f, 0.92f);
-        private static readonly Color CardBorder = new Color(0.682f, 0.545f, 0.282f, 0.45f);
-        private static readonly Color PanelBg = new Color(0.024f, 0.031f, 0.031f, 0.6f);
-        private static readonly Color PanelBorder = new Color(0.537f, 0.439f, 0.263f, 0.42f);
-        private static readonly Color Title = new Color(0.941f, 0.824f, 0.541f, 1f);      // #f0d28a
-        private static readonly Color Subtitle = new Color(0.663f, 0.6f, 0.439f, 1f);     // #a99970
-        private static readonly Color PanelTitle = new Color(0.851f, 0.722f, 0.427f, 1f); // #d9b86d
-        private static readonly Color InputBg = new Color(0.051f, 0.063f, 0.063f, 0.95f);
-        private static readonly Color InputInk = new Color(0.945f, 0.867f, 0.667f, 1f);   // #f1ddaa
-        private static readonly Color InputHint = new Color(0.945f, 0.867f, 0.667f, 0.45f);
-        private static readonly Color ButtonBg = new Color(0.137f, 0.114f, 0.071f, 0.96f);
-        private static readonly Color ButtonInk = new Color(0.906f, 0.757f, 0.443f, 1f);  // #e7c171
-        private static readonly Color LinkInk = new Color(0.682f, 0.729f, 0.573f, 1f);    // #aeba92
-        private static readonly Color StatusInk = new Color(0.557f, 0.627f, 0.49f, 1f);   // #8ea07d
-        private static readonly Color StatusOk = new Color(0.58f, 0.725f, 0.506f, 1f);    // #94b981
-        private static readonly Color StatusErr = new Color(0.878f, 0.584f, 0.447f, 1f);  // #e09572
-        private static readonly Color RowBg = new Color(0.094f, 0.106f, 0.094f, 0.88f);
-        private static readonly Color RowBorder = new Color(0.537f, 0.439f, 0.263f, 0.42f);
-        private static readonly Color MetaInk = new Color(0.569f, 0.627f, 0.482f, 1f);    // #91a07b
-        private static readonly Color DeleteBg = new Color(0.255f, 0.098f, 0.078f, 0.82f);
-        private static readonly Color DeleteInk = new Color(0.91f, 0.627f, 0.518f, 1f);   // #e8a084
+        private static readonly Color TerminalBg = new Color32(19, 27, 29, 255);
+        private static readonly Color CardBg = new Color32(37, 50, 54, 255);
+        private static readonly Color CardBorder = new Color32(82, 100, 103, 255);
+        private static readonly Color PanelBg = new Color32(27, 38, 41, 255);
+        private static readonly Color PanelBorder = new Color32(56, 73, 76, 255);
+        private static readonly Color Title = new Color32(240, 240, 232, 255);
+        private static readonly Color Subtitle = new Color32(177, 193, 194, 255);
+        private static readonly Color PanelTitle = new Color32(208, 220, 218, 255);
+        private static readonly Color Primary = new Color32(237, 183, 111, 255);
+        private static readonly Color Paper = new Color32(215, 210, 190, 255);
+        private static readonly Color PaperInk = new Color32(35, 48, 49, 255);
+        private static readonly Color InputBg = new Color32(17, 26, 29, 255);
+        private static readonly Color InputInk = new Color32(237, 236, 227, 255);
+        private static readonly Color InputHint = new Color32(164, 182, 184, 255);
+        private static readonly Color ButtonBg = new Color32(51, 69, 73, 255);
+        private static readonly Color ButtonInk = new Color32(228, 235, 231, 255);
+        private static readonly Color LinkInk = new Color32(196, 210, 208, 255);
+        private static readonly Color StatusInk = new Color32(180, 199, 185, 255);
+        private static readonly Color StatusOk = new Color32(175, 212, 185, 255);
+        private static readonly Color StatusErr = new Color32(239, 172, 145, 255);
+        private static readonly Color RowBg = new Color32(36, 49, 53, 255);
+        private static readonly Color SelectedRowBg = new Color32(52, 65, 68, 255);
+        private static readonly Color RowBorder = new Color32(64, 83, 87, 255);
+        private static readonly Color MetaInk = new Color32(179, 196, 196, 255);
+        private static readonly Color DeleteBg = new Color32(99, 59, 49, 255);
+        private static readonly Color DeleteInk = new Color32(255, 193, 165, 255);
 
         public RoaGameBootstrap Bootstrap;
 
@@ -72,6 +60,7 @@ namespace RealmOfAshes.Game
         private RectTransform _body;
         private float _bodyTop;
         private RectTransform _panel;
+        private Text _scrollHint;
         private readonly List<GameObject> _bodyObjects = new List<GameObject>();
         private string _builtStep = string.Empty;
         private int _builtCharacters = -1;
@@ -79,6 +68,16 @@ namespace RealmOfAshes.Game
         private float _statusTop;
         private string _statusMeasured;
         private float _refreshAt;
+        private Text _brand, _sceneCaption;
+        private RectTransform _masthead, _brandMark;
+        private Texture2D _checkpointPrint;
+        private RawImage _mastheadPrint;
+        private RoaFrontendPresentation _presentation;
+        private string _selectedCharacterId = string.Empty;
+        private readonly Dictionary<string, (Image surface, Image selection, Button play)> _characterRows =
+            new Dictionary<string, (Image, Image, Button)>();
+        public string SelectedCharacterId => _selectedCharacterId;
+        public RoaFrontendPresentation Presentation => _presentation;
 
         // Подтверждение удаления — как модалка openGameConfirmPanel в web.
         private CharacterSummary _deleteCandidate;
@@ -91,6 +90,7 @@ namespace RealmOfAshes.Game
             bool visible = Bootstrap != null && Bootstrap.AuthCanvasDriven && Bootstrap.FrontendVisible;
             if (!visible)
             {
+                if (_presentation != null) _presentation.Hide();
                 if (_root != null && _root.activeSelf)
                 {
                     _root.SetActive(false);
@@ -100,9 +100,11 @@ namespace RealmOfAshes.Game
             }
 
             EnsureBuilt();
-            if (!_root.activeSelf) _root.SetActive(true);
-
             string step = Bootstrap.AuthStep;
+            UpdatePresentation(step);
+            bool ready = _presentation != null && _presentation.Ready;
+            if (_root.activeSelf != ready) _root.SetActive(ready);
+            if (!ready) return;
             int characters = Bootstrap.AuthCharacters.Count * 100000
                 + Bootstrap.AuthCatalogVersion * 100
                 + Bootstrap.ProgressionCatalogVersion;
@@ -111,7 +113,6 @@ namespace RealmOfAshes.Game
                 _builtCharacters = characters;
                 RebuildBody(step);
             }
-
             if (step == "creator")
             {
                 string signature = CreatorSignature();
@@ -147,37 +148,57 @@ namespace RealmOfAshes.Game
             }
 
             var canvasGo = new GameObject("AuthCanvas", typeof(RectTransform), typeof(Canvas),
-                                          typeof(CanvasScaler), typeof(GraphicRaycaster));
+                                          typeof(GraphicRaycaster));
             canvasGo.transform.SetParent(transform, false);
             _canvas = canvasGo.GetComponent<Canvas>();
-            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = 60; // z-index 300 в web — выше всех игровых окон
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            RoaUiScale.Apply(scaler);
+            _canvas.renderMode = RenderMode.WorldSpace;
+            _canvas.sortingOrder = 60;
             _canvasRect = (RectTransform)canvasGo.transform;
+            _canvasRect.sizeDelta = RoaFrontendStage.PanelResolution;
+            _canvasRect.localScale = Vector3.one * (RoaFrontendStage.PanelWidth / RoaFrontendStage.PanelResolution.x);
 
             _root = new GameObject("CharacterScreen", typeof(RectTransform));
             var rootRect = (RectTransform)_root.transform;
             rootRect.SetParent(canvasGo.transform, false);
             Stretch(rootRect, 0f);
-            _root.AddComponent<Image>().color = ScreenBg;
+            _root.AddComponent<Image>().color = TerminalBg;
 
-            // Радиальное свечение в центре — ближе к radial-gradient web.
-            RectTransform glow = Child("Glow", rootRect);
-            glow.anchorMin = glow.anchorMax = new Vector2(0.5f, 0.45f);
-            glow.sizeDelta = new Vector2(1400f, 900f);
-            var glowImage = glow.gameObject.AddComponent<Image>();
-            glowImage.sprite = RadialSprite();
-            glowImage.color = ScreenGlow;
-            glowImage.raycastTarget = false;
+            // A single masthead belongs to the physical terminal across all account steps.
+            RectTransform masthead = _masthead = Surface("Masthead", rootRect, PanelBg);
+            Place(masthead, 0f, 1f, 1f, 1f, new Vector2(0f, -62f), Vector2.zero);
+            _checkpointPrint = Resources.Load<Texture2D>("RealmUi/checkpoint-print");
+            if (_checkpointPrint != null)
+            {
+                float artWidth = RoaFrontendStage.PanelResolution.x * .34f;
+                _mastheadPrint = PlacePrint(masthead, RoaFrontendStage.PanelResolution.x - artWidth,
+                    0f, artWidth, 62f);
+            }
+            RectTransform seam = Surface("MastheadSeam", masthead, PanelBorder);
+            Place(seam, 0f, 0f, 1f, 0f, Vector2.zero, new Vector2(0f, 2f));
+            RectTransform mark = _brandMark = Surface("BrandMark", masthead, Primary);
+            PlaceTop(mark, 29f, 12f, 37f, 37f);
+            BrandStroke(mark, 10f, 8f, 3f, 22f, 0f);
+            BrandStroke(mark, 20f, 6f, 3f, 17f, -43f);
+            BrandStroke(mark, 20f, 16f, 3f, 17f, 43f);
+            _brand = Label("KromkaTitle", masthead, 33, TextAnchor.MiddleLeft, Title, FontStyle.Bold);
+            PlaceTop(_brand.rectTransform, 76f, 6f, 330f, 48f);
+            _brand.text = "КРОМКА"; _brand.raycastTarget = false;
+            _sceneCaption = Label("CourtyardCaption", rootRect, 16, TextAnchor.LowerLeft, Subtitle);
+            _sceneCaption.raycastTarget = false;
+            if (Application.isPlaying)
+            {
+                _presentation = Bootstrap.GetComponent<RoaFrontendPresentation>();
+                if (_presentation == null) _presentation = Bootstrap.gameObject.AddComponent<RoaFrontendPresentation>();
+                _presentation.Bootstrap = Bootstrap;
+            }
 
             _card = Child("CharacterCard", rootRect);
             _card.anchorMin = _card.anchorMax = new Vector2(0.5f, 0.5f);
             _card.sizeDelta = new Vector2(1180f, 700f);
             var cardImage = _card.gameObject.AddComponent<Image>();
-            cardImage.color = CardBg;
+            cardImage.color = Color.clear;
             var cardOutline = _card.gameObject.AddComponent<Outline>();
-            cardOutline.effectColor = CardBorder;
+            cardOutline.effectColor = Color.clear;
             cardOutline.effectDistance = new Vector2(1f, -1f);
 
             // Кегль и место шапке даёт ApplyFrame: они зависят от раскладки шага под экран.
@@ -186,6 +207,41 @@ namespace RealmOfAshes.Game
             _subtitle.horizontalOverflow = HorizontalWrapMode.Wrap;
             _note = Label("OnlineNote", _card, 11, TextAnchor.UpperRight, StatusInk);
             _body = Child("Body", _card);
+        }
+
+        private CharacterSummary SelectedCharacter()
+        {
+            CharacterSummary first = null;
+            foreach (var row in Bootstrap.AuthCharacters)
+            {
+                if (first == null) first = row;
+                if (row.CharacterId == _selectedCharacterId) return row;
+            }
+            _selectedCharacterId = first?.CharacterId ?? string.Empty;
+            return first;
+        }
+
+        private void SelectCharacter(CharacterSummary character)
+        {
+            _selectedCharacterId = character?.CharacterId ?? string.Empty;
+            foreach (var pair in _characterRows)
+                if (pair.Value.surface != null)
+                    StyleCharacterRow(pair.Value.surface, pair.Value.selection, pair.Value.play, pair.Key == _selectedCharacterId);
+            UpdatePresentation(Bootstrap.AuthStep);
+        }
+
+        private void UpdatePresentation(string step)
+        {
+            if (_presentation == null) return;
+            _presentation.Show(step, SelectedCharacter());
+            if (!_presentation.Ready) return;
+            _canvas.worldCamera = _presentation.Camera;
+            if (_canvas.gameObject.layer != _presentation.AccountLayer) ApplyAccountLayer();
+            _presentation.PlaceAccountPanel(_canvasRect, RoaUiViewport.PixelsPerCssPixel(_canvas));
+            // Keep this persistent canvas outside the additive scene: unloading a
+            // stage must not destroy account controls or an in-flight input edit.
+            _brand.gameObject.SetActive(true);
+            _sceneCaption.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -204,18 +260,33 @@ namespace RealmOfAshes.Game
             _title.alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft;
             if (!creator)
             {
-                _title.fontSize = Fs(26f);
+                _note.gameObject.SetActive(false);
+                if (CinematicLogin)
+                {
+                    _subtitle.gameObject.SetActive(false);
+                    _title.fontSize = CompactAccount ? 25 : 34;
+                    float headingTop = CompactAccount ? 3f : 9f;
+                    float headingHeight = CompactAccount ? 33f : 44f;
+                    PlaceTop(_title.rectTransform, AccountPad + 12f, headingTop,
+                        _layout.Card.x - 2f * (AccountPad + 12f), headingHeight);
+                    _bodyTop = headingTop + headingHeight + (CompactAccount ? 2f : 9f);
+                    Place(_body, 0f, 0f, 1f, 1f, new Vector2(AccountPad, AccountPad), new Vector2(-AccountPad, -_bodyTop));
+                    return;
+                }
+                _subtitle.gameObject.SetActive(!CompactAccount);
+                _title.fontSize = Fs(CompactAccount ? 20f : 29f);
                 _subtitle.fontSize = Fs(12f);
                 _note.fontSize = Fs(11f);
                 float width = _layout.Card.x - 2f * AccountPad;
-                float titleWidth = Mathf.Min(width, Mathf.Ceil(_title.preferredWidth) + U(12f));
-                float titleHeight = U(36f);
-                PlaceTop(_title.rectTransform, AccountPad, AccountPad, titleWidth, titleHeight);
+                float titleWidth = width;
+                float titleHeight = U(CompactAccount ? 26f : 40f);
+                float headerPad = CompactAccount ? U(6f) : AccountPad;
+                PlaceTop(_title.rectTransform, AccountPad, headerPad, titleWidth, titleHeight);
                 PlaceTop(_note.rectTransform, AccountPad + titleWidth, AccountPad + U(2f), width - titleWidth, U(20f));
                 float subtitleWidth = Mathf.Min(width, U(582f));
-                float subtitleHeight = WrappedHeight(_subtitle, subtitleWidth);
+                float subtitleHeight = CompactAccount ? 0f : WrappedHeight(_subtitle, subtitleWidth);
                 PlaceTop(_subtitle.rectTransform, AccountPad, AccountPad + titleHeight, subtitleWidth, subtitleHeight);
-                _bodyTop = AccountPad + titleHeight + subtitleHeight + U(12f);
+                _bodyTop = headerPad + titleHeight + subtitleHeight + U(CompactAccount ? 4f : 12f);
                 Place(_body, 0f, 0f, 1f, 1f, new Vector2(AccountPad, AccountPad), new Vector2(-AccountPad, -_bodyTop));
                 return;
             }
@@ -255,6 +326,7 @@ namespace RealmOfAshes.Game
 
             foreach (GameObject go in _bodyObjects) Discard(go);
             _bodyObjects.Clear();
+            _characterRows.Clear();
             _inputs.Clear();
             _status = null;
             _panel = null;
@@ -265,7 +337,13 @@ namespace RealmOfAshes.Game
             _builtStep = step;
             bool creator = step == "creator";
             _layout = ComputeLayout(creator);
+            StyleAccountFrame();
+            if (_mastheadPrint != null)
+                _mastheadPrint.enabled = !CinematicLogin && (step != "login" || !WideLogin);
             _card.localScale = Vector3.one * _layout.CardScale;
+            _card.anchorMin = _card.anchorMax = new Vector2(.5f, .5f);
+            _card.pivot = new Vector2(.5f, .5f);
+            _card.anchoredPosition = new Vector2(0f, CinematicLogin ? -LoginMastheadHeight * .5f : -32f);
             HeaderTexts(step); // шапка меряет свой текст
             ApplyFrame(creator);
 
@@ -279,9 +357,19 @@ namespace RealmOfAshes.Game
                 case "connecting": BuildConnecting(); break;
                 default: BuildLogin(); break;
             }
+            ApplyAccountLayer();
+            foreach (Outline outline in _canvasRect.GetComponentsInChildren<Outline>(true))
+                outline.effectDistance = new Vector2(1.25f, -1.25f) / EffectivePixelScale;
             // На телефоне фокус поднял бы экранную клавиатуру поверх формы, а у редактора
             // поле имени ещё и лежит на закрытой вкладке.
             if (_inputs.Count > 0 && !_layout.Touch) _inputs[Mathf.Min(focused, _inputs.Count - 1)].ActivateInputField();
+        }
+
+        private void ApplyAccountLayer()
+        {
+            int layer = _presentation != null ? _presentation.AccountLayer : RoaFrontendStage.PresentationLayer;
+            foreach (Transform part in _canvasRect.GetComponentsInChildren<Transform>(true))
+                part.gameObject.layer = layer;
         }
 
         /// <summary>Экран строит и редакторская проба раскладки: в edit mode Destroy — ошибка в логе.</summary>
@@ -294,6 +382,26 @@ namespace RealmOfAshes.Game
         // --- Панель шага аккаунта: всё расставляется сверху вниз, метрики — через U() ---
 
         private float PanelWidth { get { return _layout.Card.x - 2f * AccountPad; } }
+        private bool CinematicLogin => _presentation != null && _presentation.CinematicLogin;
+        private float LoginMastheadHeight => _canvasRect.rect.height < 420f ? 42f : 54f;
+        private bool CompactAccount => _layout.Compact && _builtStep != "creator";
+        private bool WideLogin => !CompactAccount && PanelWidth * EffectivePixelScale >= 640f;
+        private float ActionHeight => CinematicLogin ? (CompactAccount ? 44f : 48f) : CompactAccount
+            ? Mathf.Max(U(32f), 44f / EffectivePixelScale) : U(32f);
+        private float InputHeight => CinematicLogin ? ActionHeight : CompactAccount ? Mathf.Max(U(36f), ActionHeight) : U(36f);
+
+        private void StyleAccountFrame()
+        {
+            bool cinematic = CinematicLogin;
+            float height = cinematic ? LoginMastheadHeight : 62f;
+            _root.GetComponent<Image>().color = cinematic ? new Color32(15, 23, 30, 250) : TerminalBg;
+            _masthead.GetComponent<Image>().color = cinematic ? new Color32(23, 33, 41, 255) : PanelBg;
+            Place(_masthead, 0f, 1f, 1f, 1f, new Vector2(0f, -height), Vector2.zero);
+            _brandMark.localScale = cinematic ? Vector3.one * .65f : Vector3.one;
+            PlaceTop(_brandMark, cinematic ? 38f : 29f, cinematic ? (height - 24f) * .5f : 12f, 37f, 37f);
+            _brand.fontSize = cinematic ? 21 : 33;
+            PlaceTop(_brand.rectTransform, cinematic ? 73f : 76f, cinematic ? 0f : 6f, 240f, cinematic ? height : 48f);
+        }
 
         /// <summary>
         /// Панель шага лежит в прокрутке на всё поле карточки. Высоту панели даёт её
@@ -306,11 +414,20 @@ namespace RealmOfAshes.Game
             RectTransform content = ScrollColumn(_body, 0f, 0f, PanelWidth, 0f);
             _bodyObjects.Add(content.parent.gameObject);
             _panel = Child(name, content);
+            _scrollHint = Label("ScrollHint", _body, Fs(11f), TextAnchor.LowerRight, LinkInk);
+            _scrollHint.text = "Прокрутите ↓";
+            _scrollHint.raycastTarget = false;
+            Text hint = _scrollHint;
+            content.parent.GetComponent<ScrollRect>().onValueChanged.AddListener(position =>
+            {
+                hint.text = position.y <= .02f ? "Прокрутите ↑"
+                    : position.y >= .98f ? "Прокрутите ↓" : "↑  Прокрутка  ↓";
+            });
+            _bodyObjects.Add(_scrollHint.gameObject);
             var image = _panel.gameObject.AddComponent<Image>();
-            image.color = PanelBg;
-            var outline = _panel.gameObject.AddComponent<Outline>();
-            outline.effectColor = PanelBorder;
-            outline.effectDistance = new Vector2(1f, -1f);
+            image.color = CinematicLogin ? new Color32(15, 23, 30, 255)
+                : name == "LoginPanel" || name == "SelectPanel" ? TerminalBg : PanelBg;
+            image.raycastTarget = CinematicLogin;
             return _panel;
         }
 
@@ -319,21 +436,34 @@ namespace RealmOfAshes.Game
             PlaceTop(_panel, 0f, 0f, PanelWidth, height);
             var content = (RectTransform)_panel.parent;
             content.sizeDelta = new Vector2(0f, height);
-            float cardHeight = Mathf.Min(_bodyTop + height + AccountPad, _layout.Card.y);
+            float cardHeight = _layout.Card.y;
             _card.sizeDelta = new Vector2(_layout.Card.x, cardHeight);
-            ((RectTransform)content.parent).sizeDelta = new Vector2(PanelWidth, cardHeight - _bodyTop - AccountPad);
+            float room = cardHeight - _bodyTop - AccountPad;
+            bool overflow = height > room;
+            float hintHeight = overflow ? U(22f) : 0f;
+            ((RectTransform)content.parent).sizeDelta = new Vector2(PanelWidth, room - hintHeight);
+            if (_scrollHint != null)
+            {
+                _scrollHint.gameObject.SetActive(overflow);
+                Place(_scrollHint.rectTransform, 0f, 0f, 1f, 0f, Vector2.zero, new Vector2(0f, hintHeight));
+            }
         }
 
         /// <summary>Название панели слева, пояснение справа; right — место, занятое кнопкой в той же строке.</summary>
         private float PanelTitleRow(RectTransform panel, string caption, string small, float top, float height, float right)
         {
-            float half = Mathf.Floor(PanelWidth * 0.5f);
+            // The sidebar already names the account step in its header.
+            if (CompactAccount) return U(2f);
             Text title = Label("PanelTitle", panel, Fs(12f), TextAnchor.MiddleLeft, PanelTitle, FontStyle.Bold);
             title.text = caption.ToUpperInvariant();
-            PlaceTop(title.rectTransform, 12f, top, half - 12f, height);
+            float available = Mathf.Max(40f, PanelWidth - right - 12f);
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            height = Mathf.Max(height, WrappedHeight(title, available));
+            PlaceTop(title.rectTransform, 12f, top, available, height);
             Text smallText = Label("PanelSmall", panel, Fs(11f), TextAnchor.MiddleRight, PanelTitle);
             smallText.text = small;
-            PlaceTop(smallText.rectTransform, half, top, PanelWidth - half - right, height);
+            smallText.gameObject.SetActive(false);
+            PlaceTop(smallText.rectTransform, 12f, top, available, height);
             return top + height;
         }
 
@@ -362,13 +492,103 @@ namespace RealmOfAshes.Game
         private float TextInput(RectTransform panel, string key, float top, string placeholder, string value,
                                 bool password, System.Action<string> onChanged)
         {
-            RectTransform rect = Child("Input-" + key, panel);
-            PlaceTop(rect, 12f, top, InputWidth, U(36f));
-            InputBox(rect, Fs(14f), placeholder, value, password, onChanged);
-            return top + U(36f);
+            return AccountInput(panel, key, top, InputWidth, placeholder, value, password, onChanged);
         }
 
-        private float InputWidth { get { return Mathf.Min(U(460f), PanelWidth - 24f); } }
+        private float AccountInput(RectTransform parent, string key, float top, float width, string caption,
+                                   string value, bool password, System.Action<string> onChanged, float left = 12f)
+        {
+            // The label stays visible after typing and when the password is masked.
+            Text label = Label("InputLabel-" + key, parent, Fs(11f), TextAnchor.UpperLeft, Subtitle, FontStyle.Bold);
+            label.text = caption;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            top = FlowText(label, left, top, width) + U(3f);
+            RectTransform rect = Child("Input-" + key, parent);
+            PlaceTop(rect, left, top, width, InputHeight);
+            string hint = CinematicLogin || password && CompactAccount ? string.Empty : password ? "Введите пароль" : caption;
+            InputBox(rect, Fs(14f), hint, value, password, onChanged);
+            return top + InputHeight;
+        }
+
+        private void PrimaryAction(Button button)
+        {
+            button.GetComponent<Image>().color = Primary;
+            button.GetComponentInChildren<Text>().color = TerminalBg;
+            button.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, .96f, .84f, 1f);
+            colors.pressedColor = new Color(.75f, .71f, .58f, 1f);
+            colors.selectedColor = Color.white;
+            button.colors = colors;
+        }
+
+        private static RectTransform Surface(string name, RectTransform parent, Color color)
+        {
+            RectTransform rect = Child(name, parent);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return rect;
+        }
+
+        // Crop the print to the panel without stretching the architecture or intercepting input.
+        private RawImage PlacePrint(RectTransform parent, float left, float top, float width, float height)
+        {
+            RectTransform rect = Child("CheckpointPrint", parent);
+            PlaceTop(rect, left, top, width, height);
+            var print = rect.gameObject.AddComponent<RawImage>();
+            print.texture = _checkpointPrint;
+            print.raycastTarget = false;
+            float relativeAspect = width * _checkpointPrint.height / (height * _checkpointPrint.width);
+            float visibleWidth = Mathf.Min(1f, relativeAspect);
+            float visibleHeight = Mathf.Min(1f, 1f / relativeAspect);
+            print.uvRect = new Rect((1f - visibleWidth) * .82f, (1f - visibleHeight) * .78f,
+                visibleWidth, visibleHeight);
+            return print;
+        }
+
+        private static void BrandStroke(RectTransform parent, float x, float y, float width, float height, float angle)
+        {
+            RectTransform rect = Surface("Stroke", parent, PaperInk);
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = new Vector2(x, -y - height * .5f);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.localRotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        private void DirectionalAction(Button button, Color ink)
+        {
+            Text text = button.GetComponentInChildren<Text>();
+            text.alignment = TextAnchor.MiddleLeft;
+            Place(text.rectTransform, 0f, 0f, 1f, 1f, new Vector2(U(12f), 0f), new Vector2(-U(31f), 0f));
+            RectTransform arrow = Child("EntryArrow", (RectTransform)button.transform);
+            arrow.anchorMin = arrow.anchorMax = new Vector2(1f, .5f);
+            arrow.anchoredPosition = new Vector2(-U(16f), 0f);
+            arrow.sizeDelta = new Vector2(U(12f), U(12f));
+            RectTransform stem = Surface("Stem", arrow, ink);
+            Place(stem, 0f, .5f, 1f, .5f, new Vector2(0f, -U(.8f)), new Vector2(0f, U(.8f)));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                RectTransform wing = Surface("Arrowhead", arrow, ink);
+                wing.anchorMin = wing.anchorMax = new Vector2(1f, .5f);
+                wing.pivot = new Vector2(1f, .5f);
+                wing.sizeDelta = new Vector2(U(7f), U(1.6f));
+                wing.anchoredPosition = Vector2.zero;
+                wing.localRotation = Quaternion.Euler(0f, 0f, side * 45f);
+            }
+        }
+
+        private float AccountSectionTitle(RectTransform parent, string caption, float top, float width)
+        {
+            Text label = Label("SectionTitle", parent, Fs(11f), TextAnchor.UpperLeft, PanelTitle, FontStyle.Bold);
+            label.text = caption;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            return FlowText(label, 12f, top, width - 24f) + U(10f);
+        }
+
+        private float InputWidth { get { return PanelWidth - 24f; } }
 
         /// <summary>Поле ввода в готовом прямоугольнике: место и кегль задаёт вызывающий.</summary>
         private InputField InputBox(RectTransform rect, int fontSize, string placeholder, string value,
@@ -376,18 +596,30 @@ namespace RealmOfAshes.Game
         {
             var back = rect.gameObject.AddComponent<Image>();
             back.color = InputBg;
-            var outline = rect.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.682f, 0.545f, 0.282f, 0.45f);
-            outline.effectDistance = new Vector2(1f, -1f);
+            RectTransform rule = Surface("FocusRule", rect, Color.white);
+            Place(rule, 0f, 0f, 1f, 0f, Vector2.zero, new Vector2(0f, 2f / EffectivePixelScale));
 
             var field = rect.gameObject.AddComponent<InputField>();
+            // Dark green keeps the ivory glyphs readable inside the selected range.
+            field.selectionColor = new Color(45f / 255f, 78f / 255f, 66f / 255f, 1f);
             Text text = Label("Text", rect, fontSize, TextAnchor.MiddleLeft, InputInk);
             Stretch(text.rectTransform, 10f);
             text.supportRichText = false;
             field.textComponent = text;
+            field.targetGraphic = rule.GetComponent<Image>();
+            field.customCaretColor = true;
+            field.caretColor = InputInk;
+            var inputColors = field.colors;
+            inputColors.normalColor = CardBorder;
+            inputColors.highlightedColor = PanelTitle;
+            inputColors.pressedColor = Primary;
+            inputColors.selectedColor = Primary;
+            field.colors = inputColors;
             Text hint = Label("Placeholder", rect, fontSize, TextAnchor.MiddleLeft, InputHint);
             Stretch(hint.rectTransform, 10f);
-            hint.text = placeholder;
+            // A phone field identifies email without repeating the recovery
+            // explanation, which otherwise overflows the one-line placeholder.
+            hint.text = CompactAccount && placeholder.StartsWith("Email") ? "Email" : placeholder;
             field.placeholder = hint;
             field.characterLimit = 128;
             if (password) field.contentType = InputField.ContentType.Password;
@@ -406,11 +638,11 @@ namespace RealmOfAshes.Game
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = new Vector2(-right, -top);
-            rect.sizeDelta = new Vector2(width, U(32f));
+            rect.sizeDelta = new Vector2(width, ActionHeight);
             var image = go.AddComponent<Image>();
             image.color = link ? new Color(0f, 0f, 0f, 0f) : ButtonBg;
             var outline = go.AddComponent<Outline>();
-            outline.effectColor = link ? new Color(0.682f, 0.545f, 0.282f, 0.35f) : new Color(0.682f, 0.545f, 0.282f, 0.55f);
+            outline.effectColor = link ? Color.clear : RowBorder;
             outline.effectDistance = new Vector2(1f, -1f);
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
@@ -431,8 +663,8 @@ namespace RealmOfAshes.Game
         {
             Button button = ActionButton(panel, caption, 0f, 0f, 0f, link, onClick);
             button.name = name;
-            float width = Mathf.Max(U(minWidth), Mathf.Ceil(button.GetComponentInChildren<Text>().preferredWidth) + U(36f));
-            ((RectTransform)button.transform).sizeDelta = new Vector2(width, U(32f));
+            float width = Mathf.Max(U(minWidth), Mathf.Ceil(button.GetComponentInChildren<Text>().preferredWidth) + U(CompactAccount ? 20f : 36f));
+            ((RectTransform)button.transform).sizeDelta = new Vector2(width, ActionHeight);
             return button;
         }
 
@@ -469,7 +701,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         private void StatusLine(RectTransform panel, float top, string fallback)
         {
-            _status = Label("Status", panel, Fs(11f), TextAnchor.UpperLeft, StatusInk);
+            if (_status == null) _status = Label("Status", panel, Fs(11f), TextAnchor.UpperLeft, StatusInk);
             _status.horizontalOverflow = HorizontalWrapMode.Wrap;
             _statusFallback = fallback;
             _statusTop = top;
@@ -484,12 +716,38 @@ namespace RealmOfAshes.Game
             _status.color = Bootstrap.AuthFailed ? StatusErr : (string.IsNullOrEmpty(status) ? StatusInk : StatusOk);
             if (_status.text == _statusMeasured) return;
             _statusMeasured = _status.text;
+            if (CinematicLogin && string.IsNullOrEmpty(_status.text))
+            {
+                _status.gameObject.SetActive(false);
+                ClosePanel(_statusTop);
+                return;
+            }
+            _status.gameObject.SetActive(true);
+            FitSelectionStatus(WrappedHeight(_status, PanelWidth - 24f));
             ClosePanel(FlowText(_status, 12f, _statusTop, PanelWidth - 24f) + U(10f));
             // Панель выше поля карточки (вход с полем сервера на телефоне): ответ сервера не
             // должен остаться под нижним краем. Статус в панели последний — она докручивается до низа.
             var content = (RectTransform)_panel.parent;
             float hidden = content.sizeDelta.y - ((RectTransform)content.parent).sizeDelta.y;
-            if (hidden > 0f && !string.IsNullOrEmpty(status)) content.anchoredPosition = new Vector2(0f, hidden);
+            if (hidden > 0f && !string.IsNullOrEmpty(status) && _builtStep != "select") content.anchoredPosition = new Vector2(0f, hidden);
+        }
+
+        private void FitSelectionStatus(float statusHeight)
+        {
+            if (_builtStep != "select" || _panel == null) return;
+            float overflow = _bodyTop + _statusTop + statusHeight + U(10f) + AccountPad - _layout.Card.y;
+            if (overflow <= .01f) return;
+            ScrollRect list = _panel.GetComponentInChildren<ScrollRect>();
+            if (list == null || list.content == null || list.content.childCount == 0) return;
+            var viewport = (RectTransform)list.transform;
+            var first = (RectTransform)list.content.GetChild(0);
+            float reduction = Mathf.Min(overflow, Mathf.Max(0f, viewport.sizeDelta.y - first.rect.height));
+            if (reduction <= 0f) return;
+            viewport.sizeDelta -= new Vector2(0f, reduction);
+            _statusTop -= reduction;
+            foreach (Button button in _panel.GetComponentsInChildren<Button>())
+                if (button.name == "CreateNew" || (CompactAccount && button.name == "Logout"))
+                    ((RectTransform)button.transform).anchoredPosition += Vector2.up * reduction;
         }
 
         private string _statusFallback = string.Empty;
@@ -498,53 +756,123 @@ namespace RealmOfAshes.Game
 
         private void BuildLogin()
         {
+            if (CinematicLogin)
+            {
+                BuildCinematicLogin();
+                return;
+            }
             RectTransform panel = Panel("LoginPanel");
             float width = PanelWidth;
-
-            // .quick-start-panel web (01:680): кикер, «Сразу в пустошь», подпись и «Начать сразу».
-            // Подписи идут во всю ширину слева от кнопки: пояснение в одну строку экономит
-            // телефону высоту, а блок получает высоту своего текста.
-            RectTransform quick = Child("QuickStartPanel", panel);
-            float quickWidth = width - 24f;
-            var quickBg = quick.gameObject.AddComponent<Image>();
-            quickBg.color = new Color(0.18f, 0.15f, 0.08f, 1f);
-            var quickBorder = quick.gameObject.AddComponent<Outline>();
-            quickBorder.effectColor = new Color(0.78f, 0.604f, 0.275f, 0.78f);
-            quickBorder.effectDistance = new Vector2(1f, -1f);
-            Button start = ActionButton(quick, "QuickStart", "Начать сразу", false, () => Bootstrap.AuthQuickStart(), 150f);
-            float quickPad = U(14f);
-            float textWidth = quickWidth - quickPad * 2f - ((RectTransform)start.transform).sizeDelta.x - U(16f);
-            Text kicker = Label("Kicker", quick, Fs(9f), TextAnchor.UpperLeft, new Color(0.851f, 0.678f, 0.345f, 1f), FontStyle.Bold);
-            kicker.text = "БЫСТРЫЙ СТАРТ";
-            float y = FlowText(kicker, quickPad, U(10f), textWidth);
-            Text strong = Label("Title", quick, Fs(16f), TextAnchor.UpperLeft, new Color(0.949f, 0.824f, 0.529f, 1f), FontStyle.Bold);
-            strong.text = "Сразу в пустошь";
-            y = FlowText(strong, quickPad, y, textWidth);
-            Text small = Label("Small", quick, Fs(10f), TextAnchor.UpperLeft, new Color(0.722f, 0.753f, 0.639f, 1f));
-            small.text = "Готовый выживший, пистолет и сохранение прогресса на этом устройстве.";
-            small.horizontalOverflow = HorizontalWrapMode.Wrap;
-            float quickHeight = FlowText(small, quickPad, y + U(2f), textWidth) + U(10f);
-            PlaceTop(quick, 12f, U(8f), quickWidth, quickHeight);
-            ButtonRow((quickHeight - U(32f)) * 0.5f, quickPad, quickWidth, start);
-
-            Text divider = Label("Divider", panel, Fs(10f), TextAnchor.MiddleCenter, new Color(0.6f, 0.6f, 0.5f, 1f));
-            divider.text = "— или войдите в постоянный аккаунт —";
-            float top = FlowText(divider, 12f, U(8f) + quickHeight + U(8f), InputWidth);
-
-            top = PanelTitleRow(panel, "Вход", "не выполнен вход", top + U(4f), U(20f), 12f) + U(10f);
-            top = TextInput(panel, "login", top, "Логин", Bootstrap.AuthLogin, false, v => Bootstrap.AuthLogin = v) + U(8f);
-            top = TextInput(panel, "password", top, "Пароль", Bootstrap.AuthPassword, true, v => Bootstrap.AuthPassword = v) + U(8f);
-            // В браузере адрес берётся из адреса страницы, поэтому поле там только
-            // технический шум и лишний способ случайно сломать вход. В остальных
-            // сборках оно нужно: сервер задаётся вручную.
+            // A wide terminal has a clear account form and a separate guest card.
+            // Narrow screens keep the same reading order in the existing scroll view.
+            bool columns = WideLogin;
+            float gap = U(14f);
+            float accountWidth = columns ? Mathf.Floor((width - gap) * .59f) : width;
+            RectTransform account = Surface("AccountSection", panel, PanelBg);
+            PlaceTop(account, 0f, 0f, accountWidth, 0f);
+            float top = CompactAccount ? U(7f) : AccountSectionTitle(account, "Ваш аккаунт", U(12f), accountWidth);
+            // Landscape phones use one labelled row, leaving the primary action
+            // visible when the terminal first opens. Narrower screens retain scroll.
+            if (CompactAccount && accountWidth * EffectivePixelScale >= 280f)
+            {
+                float fieldGap = U(10f);
+                float fieldWidth = (accountWidth - 24f - fieldGap) * .5f;
+                float loginBottom = AccountInput(account, "login", top, fieldWidth, "Логин", Bootstrap.AuthLogin,
+                    false, v => Bootstrap.AuthLogin = v);
+                float passwordBottom = AccountInput(account, "password", top, fieldWidth, "Пароль", Bootstrap.AuthPassword,
+                    true, v => Bootstrap.AuthPassword = v, 12f + fieldWidth + fieldGap);
+                top = Mathf.Max(loginBottom, passwordBottom) + U(9f);
+            }
+            else
+            {
+                top = AccountInput(account, "login", top, accountWidth - 24f, "Логин", Bootstrap.AuthLogin,
+                    false, v => Bootstrap.AuthLogin = v) + U(9f);
+                top = AccountInput(account, "password", top, accountWidth - 24f, "Пароль", Bootstrap.AuthPassword,
+                    true, v => Bootstrap.AuthPassword = v) + U(9f);
+            }
             if (ServerFieldOverride ?? ServerFieldInBuild)
-                top = TextInput(panel, "server", top, "Сервер (http://host:port)", Bootstrap.AuthServerUrl, false, v => Bootstrap.AuthServerUrl = v) + U(8f);
+                top = AccountInput(account, "server", top, accountWidth - 24f, "Сервер (http://host:port)", Bootstrap.AuthServerUrl,
+                    false, v => Bootstrap.AuthServerUrl = v) + U(9f);
+            Button submit = ActionButton(account, "SubmitLogin", "Войти в игру", false, () => Bootstrap.AuthSubmitLogin(), 120f);
+            PrimaryAction(submit);
+            DirectionalAction(submit, TerminalBg);
+            PlaceTop((RectTransform)submit.transform, 12f, top + U(4f), accountWidth - 24f, ActionHeight);
+            top += U(4f) + ActionHeight;
+            top = ButtonRow(top + U(8f), 12f, accountWidth,
+                ActionButton(account, "ShowRegister", "Регистрация", true, () => Bootstrap.AuthShowPanel("register")),
+                ActionButton(account, "ShowReset", "Забыли пароль?", true, () => Bootstrap.AuthShowPanel("reset")));
+            account.sizeDelta = new Vector2(accountWidth, top + U(12f));
 
-            top = ButtonRow(top + U(4f), 12f, width,
-                ActionButton(panel, "SubmitLogin", "Войти", false, () => Bootstrap.AuthSubmitLogin(), 120f),
-                ActionButton(panel, "ShowRegister", "Зарегистрироваться", true, () => Bootstrap.AuthShowPanel("register")),
-                ActionButton(panel, "ShowReset", "Забыли пароль?", true, () => Bootstrap.AuthShowPanel("reset")));
-            StatusLine(panel, top + U(4f), "Войдите, чтобы загрузить персонажей с сервера.");
+            float guestWidth = columns ? width - accountWidth - gap : width;
+            float guestTop = columns ? 0f : top + U(18f);
+            RectTransform guest = Surface("GuestSection", panel, Paper);
+            PlaceTop(guest, columns ? accountWidth + gap : 0f, guestTop, guestWidth, 0f);
+            float guestY = U(12f);
+            if (columns && _checkpointPrint != null)
+            {
+                float artHeight = Mathf.Min(guestWidth * .55f, U(108f));
+                PlacePrint(guest, 0f, 0f, guestWidth, artHeight);
+                guestY += artHeight;
+            }
+            bool sidePrint = CompactAccount && _checkpointPrint != null && guestWidth * EffectivePixelScale >= 280f;
+            float printWidth = sidePrint ? guestWidth * .29f : 0f;
+            float guestTextWidth = guestWidth - 24f - printWidth;
+            Text guestTitle = Label("SectionTitle", guest, Fs(17f), TextAnchor.UpperLeft, PaperInk, FontStyle.Bold);
+            guestTitle.text = "Без регистрации";
+            guestTitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            guestY = FlowText(guestTitle, 12f, guestY, guestTextWidth) + U(5f);
+            Text description = Label("QuickStartDescription", guest, Fs(12f), TextAnchor.UpperLeft, PaperInk);
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            description.text = "Начните с готовым персонажем. Продолжить можно на этом устройстве.";
+            guestY = FlowText(description, 12f, guestY, guestTextWidth);
+            if (sidePrint)
+                PlacePrint(guest, guestWidth - printWidth, 0f, printWidth, guestY);
+            guestY += U(12f);
+            Button quick = ActionButton(guest, "QuickStart", "Начать сразу", false, () => Bootstrap.AuthQuickStart(), 150f);
+            quick.image.color = PaperInk;
+            DirectionalAction(quick, ButtonInk);
+            PlaceTop((RectTransform)quick.transform, 12f, guestY, guestWidth - 24f, ActionHeight);
+            guestY += ActionHeight + U(12f);
+            guest.sizeDelta = new Vector2(guestWidth, guestY);
+            StatusLine(panel, Mathf.Max(top, guestTop + guestY) + U(12f), string.Empty);
+        }
+
+        private void BuildCinematicLogin()
+        {
+            RectTransform panel = Panel("LoginPanel");
+            const float inset = 12f;
+            const float gap = 10f;
+            float width = PanelWidth - 2f * inset;
+            bool sideBySide = CompactAccount && width >= 270f;
+            float fieldWidth = sideBySide ? (width - gap) * .5f : width;
+            float loginBottom = AccountInput(panel, "login", 2f, fieldWidth, "Логин", Bootstrap.AuthLogin,
+                false, value => Bootstrap.AuthLogin = value);
+            float passwordBottom = AccountInput(panel, "password", sideBySide ? 2f : loginBottom + gap, fieldWidth,
+                "Пароль", Bootstrap.AuthPassword, true, value => Bootstrap.AuthPassword = value,
+                sideBySide ? inset + fieldWidth + gap : inset);
+            float top = passwordBottom + gap;
+            if (ServerFieldOverride ?? ServerFieldInBuild)
+                top = AccountInput(panel, "server", top, width, "Сервер (http://host:port)", Bootstrap.AuthServerUrl,
+                    false, value => Bootstrap.AuthServerUrl = value) + gap;
+
+            Button submit = ActionButton(panel, "SubmitLogin", "Войти в игру", false, Bootstrap.AuthSubmitLogin);
+            PrimaryAction(submit);
+            DirectionalAction(submit, TerminalBg);
+            PlaceTop((RectTransform)submit.transform, inset, top, width, ActionHeight);
+            top += ActionHeight + 4f;
+
+            Button register = ActionButton(panel, "ShowRegister", "Регистрация", true, () => Bootstrap.AuthShowPanel("register"));
+            Button reset = ActionButton(panel, "ShowReset", "Забыли пароль?", true, () => Bootstrap.AuthShowPanel("reset"));
+            PlaceTop((RectTransform)register.transform, inset, top, (width - gap) * .5f, ActionHeight);
+            PlaceTop((RectTransform)reset.transform, inset + (width + gap) * .5f, top, (width - gap) * .5f, ActionHeight);
+            top += ActionHeight + 2f;
+
+            RectTransform divider = Surface("GuestDivider", panel, PanelBorder);
+            PlaceTop(divider, inset, top, width, 1f);
+            Button quick = ActionButton(panel, "QuickStart", "Войти без регистрации", false, Bootstrap.AuthQuickStart);
+            DirectionalAction(quick, ButtonInk);
+            PlaceTop((RectTransform)quick.transform, inset, top + 8f, width, ActionHeight);
+            StatusLine(panel, top + 14f + ActionHeight, string.Empty);
         }
 
 #if !UNITY_WEBGL || UNITY_EDITOR
@@ -564,7 +892,7 @@ namespace RealmOfAshes.Game
             top = ButtonRow(top + U(12f), 12f, PanelWidth,
                 ActionButton(panel, "SubmitRegister", "Создать аккаунт", false, () => Bootstrap.AuthSubmitRegister()),
                 ActionButton(panel, "BackToLogin", "Назад ко входу", true, () => Bootstrap.AuthShowPanel("login")));
-            StatusLine(panel, top + U(4f), "После регистрации откроется выбор персонажа.");
+            StatusLine(panel, top + U(4f), CompactAccount ? string.Empty : "После регистрации откроется выбор персонажа.");
         }
 
         private void BuildReset()
@@ -574,7 +902,7 @@ namespace RealmOfAshes.Game
             top = TextInput(panel, "email", top, "Email аккаунта", Bootstrap.AuthEmail, false, v => Bootstrap.AuthEmail = v);
             top = ButtonRow(top + U(12f), 12f, PanelWidth,
                 ActionButton(panel, "SubmitReset", "Отправить код", false, () => Bootstrap.AuthSubmitResetRequest()),
-                ActionButton(panel, "ShowResetConfirm", "У меня уже есть код", true, () => Bootstrap.AuthShowPanel("resetConfirm")),
+                ActionButton(panel, "ShowResetConfirm", CompactAccount ? "Есть код" : "У меня уже есть код", true, () => Bootstrap.AuthShowPanel("resetConfirm")),
                 ActionButton(panel, "BackToLogin", "Назад ко входу", true, () => Bootstrap.AuthShowPanel("login")));
             StatusLine(panel, top + U(10f), "Введите email, указанный при регистрации.");
         }
@@ -588,7 +916,7 @@ namespace RealmOfAshes.Game
             top = TextInput(panel, "newPassword", top, "Новый пароль", Bootstrap.AuthNewPassword, true, v => Bootstrap.AuthNewPassword = v) + U(8f);
             top = TextInput(panel, "passwordConfirm", top, "Повторите новый пароль", Bootstrap.AuthPasswordConfirm, true, v => Bootstrap.AuthPasswordConfirm = v);
             top = ButtonRow(top + U(12f), 12f, PanelWidth,
-                ActionButton(panel, "SubmitResetConfirm", "Сохранить новый пароль", false, () => Bootstrap.AuthSubmitResetConfirm()),
+                ActionButton(panel, "SubmitResetConfirm", CompactAccount ? "Сохранить пароль" : "Сохранить новый пароль", false, () => Bootstrap.AuthSubmitResetConfirm()),
                 ActionButton(panel, "BackToLogin", "Назад ко входу", true, () => Bootstrap.AuthShowPanel("login")));
             StatusLine(panel, top + U(4f), "Введите новый пароль длиной не менее 8 символов.");
         }
@@ -603,20 +931,26 @@ namespace RealmOfAshes.Game
         private void BuildSelect()
         {
             IReadOnlyList<CharacterSummary> characters = Bootstrap.AuthCharacters;
+            SelectedCharacter();
             RectTransform panel = Panel("SelectPanel");
             float width = PanelWidth;
 
             // Название панели стоит в одну строку с «Выйти» и по её высоте.
             Button logout = ActionButton(panel, "Logout", "Выйти", true, () => Bootstrap.AuthLogout());
             Vector2 logoutSize = ((RectTransform)logout.transform).sizeDelta;
-            float top = ButtonRow(U(10f), 12f, width, logout);
-            PanelTitleRow(panel, "Выбор персонажа", Bootstrap.AuthLogin, U(10f), logoutSize.y, 12f + logoutSize.x + U(10f));
-            top += U(8f);
+            float top = CompactAccount ? U(3f) : ButtonRow(U(10f), 12f, width, logout);
+            if (!CompactAccount)
+            {
+                top = Mathf.Max(top, PanelTitleRow(panel, "СОХРАНЁННЫЕ ВЫЖИВШИЕ", Bootstrap.AuthLogin, U(10f), logoutSize.y, 12f + logoutSize.x + U(10f)));
+                top += U(8f);
+            }
 
             // Список карточек (.character-list). Высоту карточке даёт её текст, поэтому
             // расставляет их этот код, а не LayoutGroup.
             float listWidth = width - 24f;
-            RectTransform list = ScrollColumn(panel, 12f, top, listWidth, 0f);
+            // On a phone the whole roster page scrolls as one surface, including its footer.
+            // A wheel or touch drag must never move two vertical viewports for the same gesture.
+            RectTransform list = CompactAccount ? Child("List", panel) : ScrollColumn(panel, 12f, top, listWidth, 0f);
             float gap = U(8f);
             float firstRow = 0f;
             float bottom = 0f;
@@ -626,22 +960,26 @@ namespace RealmOfAshes.Game
                 bottom = AddCharacterRow(list, character, bottom > 0f ? bottom + gap : 0f, listWidth);
                 if (firstRow <= 0f) firstRow = bottom;
             }
-            list.sizeDelta = new Vector2(0f, bottom);
+            if (CompactAccount) PlaceTop(list, 12f, top, listWidth, bottom);
+            else list.sizeDelta = new Vector2(0f, bottom);
 
             // Под списком — кнопка и статус, которому отмерено две строки; всё остальное
             // поле карточки достаётся списку. Карточки, которым не хватило места,
             // прокручиваются в нём, а не вместе со всей панелью; меньше одной карточки
             // список не бывает — тогда уже прокручивается панель.
-            float below = U(10f) + U(32f) + U(4f) + 2f * U(18f) + U(10f);
+            string fallback = characters.Count > 0 ? (CompactAccount ? string.Empty : "Выберите персонажа для продолжения.")
+                : (CompactAccount ? "Создайте первого персонажа." : "Персонажей пока нет. Создайте нового.");
+            StatusLine(panel, 0f, fallback);
+            float statusHeight = WrappedHeight(_status, width - 24f);
+            float below = U(10f) + ActionHeight + U(4f) + statusHeight + U(10f);
             float room = _layout.Card.y - _bodyTop - AccountPad - top - below;
-            float listHeight = Mathf.Min(bottom, Mathf.Max(room, firstRow));
-            ((RectTransform)list.parent).sizeDelta = new Vector2(listWidth, listHeight);
+            float listHeight = CompactAccount ? bottom : Mathf.Min(bottom, Mathf.Max(room, firstRow));
+            if (!CompactAccount) ((RectTransform)list.parent).sizeDelta = new Vector2(listWidth, listHeight);
 
-            top = ButtonRow(top + listHeight + U(10f), 12f, width,
-                ActionButton(panel, "CreateNew", "Создать нового персонажа", false, () => Bootstrap.AuthOpenCreator()));
-            StatusLine(panel, top + U(4f), characters.Count > 0
-                ? "Выберите персонажа для продолжения."
-                : "Персонажей пока нет. Создайте нового.");
+            Button create = ActionButton(panel, "CreateNew", CompactAccount ? "Создать персонажа" : "Создать нового персонажа", false, () => Bootstrap.AuthOpenCreator());
+            top = CompactAccount ? ButtonRow(top + listHeight + U(10f), 12f, width, create, logout)
+                : ButtonRow(top + listHeight + U(10f), 12f, width, create);
+            StatusLine(panel, top + U(4f), fallback);
         }
 
         private float AddEmptyRow(RectTransform list, float width)
@@ -663,53 +1001,88 @@ namespace RealmOfAshes.Game
         private float AddCharacterRow(RectTransform list, CharacterSummary character, float top, float width)
         {
             RectTransform rect = Child("Row", list);
-            rect.gameObject.AddComponent<Image>().color = RowBg;
-            var outline = rect.gameObject.AddComponent<Outline>();
-            outline.effectColor = RowBorder;
-            outline.effectDistance = new Vector2(1f, -1f);
+            Image background = rect.gameObject.AddComponent<Image>();
+            RectTransform rail = Surface("SelectionRail", rect, Primary);
+            Place(rail, 0f, 0f, 0f, 1f, Vector2.zero, new Vector2(U(3f), 0f));
+            var selector = rect.gameObject.AddComponent<Button>();
+            selector.targetGraphic = background; selector.transition = Selectable.Transition.None;
+            selector.onClick.AddListener(() => SelectCharacter(character));
 
-            Button delete = ActionButton(rect, "Delete", "Удалить", false, () => OpenConfirm(character));
-            delete.GetComponent<Image>().color = DeleteBg;
+            Button delete = ActionButton(rect, "Delete", "Удалить", true, () => { SelectCharacter(character); OpenConfirm(character); });
+            delete.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
             delete.GetComponentInChildren<Text>().color = DeleteInk;
-            Button play = ActionButton(rect, "Play", "Играть", false, () => Bootstrap.AuthPlayCharacter(character.CharacterId));
+            Button play = ActionButton(rect, "Play", "Играть", false, () => { SelectCharacter(character); Bootstrap.AuthPlayCharacter(character.CharacterId); });
+            PrimaryAction(play);
+            Image selection = rail.GetComponent<Image>();
+            _characterRows[character.CharacterId] = (background, selection, play);
+            StyleCharacterRow(background, selection, play, character.CharacterId == _selectedCharacterId);
             float pad = U(10f);
             float buttons = ((RectTransform)delete.transform).sizeDelta.x + U(8f) + ((RectTransform)play.transform).sizeDelta.x;
-            float textWidth = width - pad * 3f - buttons;
+            bool stacked = _layout.Touch || width < U(530f);
+            float textWidth = stacked ? width - pad * 2f : width - pad * 3f - buttons;
 
-            Text name = Label("Name", rect, Fs(14f), TextAnchor.UpperLeft, Title, FontStyle.Bold);
+            // Separate the level from the character name and long location text.
+            float badgeWidth = U(stacked ? 44f : 48f);
+            RectTransform badge = Surface("LevelBadge", rect, TerminalBg);
+            float badgeHeight = U(stacked ? 27f : 36f);
+            PlaceTop(badge, pad, pad, badgeWidth, badgeHeight);
+            Text level = Label("Level", badge, Fs(11f), TextAnchor.MiddleCenter, PanelTitle, FontStyle.Bold);
+            level.text = "Ур. " + Mathf.Max(1, character.Level);
+            Stretch(level.rectTransform, 0f);
+            float nameLeft = pad + badgeWidth + U(8f);
+            Text name = Label("Name", rect, Fs(stacked ? 14f : 17f), TextAnchor.MiddleLeft, Title, FontStyle.Bold);
+            name.horizontalOverflow = HorizontalWrapMode.Wrap;
             // Значка радиации, как в web, перед именем нет: во вложенном шрифте такого глифа
             // нет, а в WebGL подставить его неоткуда — имя начиналось бы с пустого места.
             name.text = string.IsNullOrEmpty(character.Name) ? "Без имени" : character.Name;
-            float y = FlowText(name, pad, pad, textWidth);
+            float nameWidth = textWidth - (nameLeft - pad);
+            float nameHeight = Mathf.Max(badgeHeight, WrappedHeight(name, nameWidth));
+            PlaceTop(name.rectTransform, nameLeft, pad, nameWidth, nameHeight);
+            float y = pad + nameHeight;
             // Название локации приходит из каталога и бывает длинным: строка переносится,
             // а не уходит под кнопки.
-            Text meta = Label("Meta", rect, Fs(11f), TextAnchor.UpperLeft, MetaInk);
+            Text meta = Label("Meta", rect, Fs(12f), TextAnchor.UpperLeft, MetaInk);
             meta.horizontalOverflow = HorizontalWrapMode.Wrap;
             meta.text = CharacterMeta(character);
-            float height = Mathf.Max(U(66f), FlowText(meta, pad, y + U(4f), textWidth) + pad);
+            float height = Mathf.Max(U(64f), FlowText(meta, pad, y + U(5f), textWidth) + pad);
+            if (stacked) height += ((RectTransform)play.transform).sizeDelta.y + U(8f);
             PlaceTop(rect, 0f, top, width, height);
-            ButtonRow((height - U(32f)) * 0.5f, pad, width, delete, play);
+            ButtonRow(stacked ? height - pad - ((RectTransform)play.transform).sizeDelta.y : (height - U(32f)) * 0.5f, pad, width, play, delete);
             return top + height;
         }
 
-        /// <summary>Строка .character-card-meta: внешность · уровень · локация · обновлён.</summary>
+        private static void StyleCharacterRow(Image surface, Image rail, Button play, bool selected)
+        {
+            surface.color = selected ? SelectedRowBg : RowBg;
+            rail.enabled = selected;
+            play.image.color = selected ? Primary : ButtonBg;
+            play.GetComponentInChildren<Text>().color = selected ? TerminalBg : ButtonInk;
+        }
+
         private string CharacterMeta(CharacterSummary character)
         {
+            string location = Bootstrap.AuthLocationLabel(character.LocationId);
+            if (CompactAccount) return location;
             string appearance = AppearanceLabel(character.Appearance);
-            string updated = character.UpdatedAt > 0
-                ? System.DateTimeOffset.FromUnixTimeMilliseconds(character.UpdatedAt).ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-                : "нет даты";
-            return (string.IsNullOrEmpty(appearance) ? string.Empty : appearance + " · ")
-                + "Уровень " + Mathf.Max(1, character.Level)
-                + " · Локация: " + Bootstrap.AuthLocationLabel(character.LocationId)
-                + " · обновлён: " + updated;
+            if (character.UpdatedAt > 0 && character.UpdatedAt <= 253402300799999L)
+            {
+                string updated = System.DateTimeOffset.FromUnixTimeMilliseconds(character.UpdatedAt)
+                    .ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+                appearance = (string.IsNullOrEmpty(appearance) ? string.Empty : appearance + "  ·  ") + "Обновлён " + updated;
+            }
+            if (string.IsNullOrEmpty(location)) return appearance;
+            return string.IsNullOrEmpty(appearance) ? location : location + "\n" + appearance;
         }
 
         /// <summary>characterAppearanceLabel — пол персонажа в списке сохранений.</summary>
         private static string AppearanceLabel(Newtonsoft.Json.Linq.JObject appearance)
         {
-            if (appearance == null) return string.Empty;
-            return appearance["sex"]?.ToString() == "female" ? "Женский" : "Мужской";
+            switch (appearance?["sex"]?.ToString())
+            {
+                case "female": return "Женский";
+                case "male": return "Мужской";
+                default: return string.Empty;
+            }
         }
 
         // --- Раскладка под экран: общая для шагов аккаунта и создания персонажа ---
@@ -796,20 +1169,53 @@ namespace RealmOfAshes.Game
                 || (Bootstrap != null && Bootstrap.MobileControls != null && Bootstrap.MobileControls.ControlsEnabled);
         }
 
+        // Measure projected CSS pixels per world-canvas unit. Browser density
+        // changes framebuffer resolution without changing the size of a finger target.
+        private float EffectivePixelScale
+        {
+            get
+            {
+                Camera camera = _canvas != null ? _canvas.worldCamera : null;
+                if (camera == null || _canvasRect == null) return 1f;
+                Vector3 origin = camera.WorldToScreenPoint(_canvasRect.position);
+                Vector3 x = camera.WorldToScreenPoint(_canvasRect.TransformPoint(Vector3.right * 100f));
+                Vector3 y = camera.WorldToScreenPoint(_canvasRect.TransformPoint(Vector3.up * 100f));
+                float projectedPixels = Mathf.Min(Vector2.Distance(origin, x), Vector2.Distance(origin, y)) / 100f;
+                return Mathf.Max(.01f, projectedPixels / RoaUiViewport.PixelsPerCssPixel(_canvas));
+            }
+        }
+
         private ScreenLayout ComputeLayout(bool creator)
         {
             Rect viewport = _canvasRect.rect;
             if (viewport.width <= 1f || viewport.height <= 1f) viewport = new Rect(Vector2.zero, RoaUiScale.Reference);
-            float canvasScale = _canvas != null ? Mathf.Max(0.01f, _canvas.scaleFactor) : 1f;
+            float canvasScale = EffectivePixelScale;
             var layout = new ScreenLayout { Touch = TouchLayout() };
+            if (CinematicLogin && !creator)
+            {
+                layout.Compact = layout.Touch || viewport.height < 420f || viewport.width < 390f;
+                layout.CardScale = layout.Zoom = 1f;
+                layout.MinFont = layout.Compact ? 14 : 16;
+                layout.Card = new Vector2(viewport.width - 16f, Mathf.Max(1f, viewport.height - LoginMastheadHeight - 10f));
+                return layout;
+            }
             layout.CardScale = Mathf.Clamp((viewport.width - CardMargin) / CompactMinWidth, 0.35f, 1f);
             layout.MinFont = Mathf.CeilToInt(MinTextPixels / (canvasScale * layout.CardScale) - 0.001f);
             layout.Zoom = Mathf.Max(layout.Touch ? TouchZoom : 1f, layout.MinFont / (float)DesignFont);
             float roomX = (viewport.width - CardMargin) / layout.CardScale;
-            float roomY = (viewport.height - CardMargin) / layout.CardScale;
+            float roomY = (viewport.height - 88f) / layout.CardScale;
             if (!creator)
             {
-                layout.Card = new Vector2(Mathf.Floor(Mathf.Min(roomX, AccountCardWidth)), Mathf.Floor(roomY));
+                layout.CardScale = 1f;
+                // The account terminal is projected into the scene. A desktop window
+                // can have the same usable form width as a landscape phone.
+                float panelPixels = (viewport.width - 24f - 2f * AccountPad) * canvasScale;
+                layout.Compact = layout.Touch || panelPixels < 560f;
+                layout.MinFont = Mathf.CeilToInt((layout.Touch ? 14f : 16f) / canvasScale - .001f);
+                // Text and spacing follow readability. Interactive rectangles
+                // independently preserve 44 physical pixels in ActionHeight.
+                layout.Zoom = Mathf.Max(layout.MinFont / (float)DesignFont, layout.Touch ? TouchZoom : 1f);
+                layout.Card = new Vector2(Mathf.Floor(viewport.width - 24f), Mathf.Floor(viewport.height - 88f));
                 return layout;
             }
             layout.Compact = layout.Touch || roomX < WideMinWidth * layout.Zoom;
@@ -840,7 +1246,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         private float WrappedHeight(Text text, float width)
         {
-            float slack = 2f / (_canvas != null ? Mathf.Max(0.01f, _canvas.scaleFactor) : 1f);
+            float slack = 2f / EffectivePixelScale;
             TextGenerationSettings settings = text.GetGenerationSettings(new Vector2(Mathf.Max(1f, width - slack), 0f));
             float pixels = text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings);
             return Mathf.Ceil(pixels / text.pixelsPerUnit) + 1f;
@@ -894,7 +1300,9 @@ namespace RealmOfAshes.Game
         }
 
         private float CreatorPad { get { return _layout.Compact ? 12f : 18f; } }
-        private float CreatorBodyTop { get { return _layout.Compact ? 12f + U(36f) + 8f : 22f + U(58f); } }
+        private float CreatorTouchHeight => 46f / (EffectivePixelScale * Mathf.Max(.01f, _layout.CardScale));
+        private float CreatorTabsHeight => _layout.Touch ? Mathf.Max(U(36f), CreatorTouchHeight) : U(36f);
+        private float CreatorBodyTop { get { return _layout.Compact ? 12f + CreatorTabsHeight + 8f : 22f + U(58f); } }
         private float StepperArrowWidth { get { return U(_layout.Compact ? 56f : 40f); } }
         private string CreatorTitle { get { return _layout.Compact ? "НОВЫЙ ПЕРСОНАЖ" : "КРОМКА · НОВЫЙ ПЕРСОНАЖ"; } }
 
@@ -921,7 +1329,7 @@ namespace RealmOfAshes.Game
             Stretch(panel, 0f);
             _bodyObjects.Add(panel.gameObject);
 
-            float actionsHeight = U(compact ? 36f : 56f);
+            float actionsHeight = _layout.Touch ? CreatorTouchHeight + U(28f) : U(compact ? 36f : 56f);
             BuildCreatorActions(panel, width, height - actionsHeight, actionsHeight);
             float pagesHeight = height - actionsHeight - gap;
 
@@ -959,7 +1367,7 @@ namespace RealmOfAshes.Game
         {
             float pad = CreatorPad;
             float gap = 8f;
-            float height = U(36f);
+            float height = CreatorTabsHeight;
             float labelWidth = 0f;
             for (int i = 0; i < PageIds.Length; i++)
             {
@@ -975,7 +1383,8 @@ namespace RealmOfAshes.Game
                 tab.Label = Label("Label", rect, Fs(13f), TextAnchor.MiddleCenter, ButtonInk, FontStyle.Bold);
                 Stretch(tab.Label.rectTransform, 2f);
                 // Самая длинная подпись вкладки — со счётчиком выбранного.
-                tab.Label.text = PageTitles[i] + (i >= 2 ? " 2/2" : string.Empty);
+                tab.Label.text = (_layout.Touch && i == 0 ? "ВИД" : _layout.Touch && i == 1 ? "СТАТЫ" : PageTitles[i])
+                    + (i >= 2 ? " 2/2" : string.Empty);
                 labelWidth = Mathf.Max(labelWidth, tab.Label.preferredWidth);
                 _tabs.Add(tab);
                 _bodyObjects.Add(go);
@@ -1017,12 +1426,13 @@ namespace RealmOfAshes.Game
         // --- .char-actions: подсказка готовности и две кнопки, всегда на виду ---
         private void BuildCreatorActions(RectTransform panel, float width, float top, float height)
         {
-            float buttonHeight = U(_layout.Compact ? 36f : 38f);
-            float buttonTop = top + (height - buttonHeight) * 0.5f;
+            float buttonHeight = _layout.Touch ? Mathf.Max(U(36f), CreatorTouchHeight) : U(_layout.Compact ? 36f : 38f);
+            float buttonTop = _layout.Touch ? top + height - buttonHeight : top + (height - buttonHeight) * 0.5f;
             float createWidth = U(190f);
             float backWidth = U(110f);
             float gap = 10f;
-            _createButton = ActionButton(panel, "СОЗДАТЬ И НАЧАТЬ", 0f, buttonTop, createWidth, false, () => Bootstrap.CreatorSubmit());
+            if (_layout.Touch) { createWidth = width * .57f; backWidth = width * .37f; }
+            _createButton = ActionButton(panel, _layout.Touch ? "СОЗДАТЬ" : "СОЗДАТЬ И НАЧАТЬ", 0f, buttonTop, createWidth, false, () => Bootstrap.CreatorSubmit());
             _createButton.name = "CreateCharacter";
             SizeButton(_createButton, createWidth, buttonHeight);
             Button back = ActionButton(panel, "НАЗАД", createWidth + gap, buttonTop, backWidth, true, () => Bootstrap.CreatorCancel());
@@ -1031,7 +1441,8 @@ namespace RealmOfAshes.Game
 
             _readiness = Label("Readiness", panel, Fs(12f), TextAnchor.MiddleLeft, SmallNote);
             _readiness.horizontalOverflow = HorizontalWrapMode.Wrap;
-            PlaceTop(_readiness.rectTransform, 0f, top, width - createWidth - backWidth - gap * 3f, height);
+            PlaceTop(_readiness.rectTransform, 0f, top, _layout.Touch ? width : width - createWidth - backWidth - gap * 3f,
+                _layout.Touch ? U(24f) : height);
         }
 
         private void SizeButton(Button button, float width, float height)
@@ -1047,6 +1458,7 @@ namespace RealmOfAshes.Game
             string[] titles = { "Пол", "Причёска", "Цвет волос" };
             string[] keys = { "sex", "hair", "hairColor" };
             float rowHeight = U(compact ? 40f : 36f);
+            if (_layout.Touch) rowHeight = Mathf.Max(rowHeight, CreatorTouchHeight);
             float rowGap = U(6f);
             float steppersHeight = keys.Length * (rowHeight + rowGap) - rowGap;
 
@@ -1121,10 +1533,20 @@ namespace RealmOfAshes.Game
             captionOutline.effectDistance = new Vector2(1f, -1f);
             Text captionLabel = Label("Label", caption, Fs(12f), TextAnchor.MiddleLeft, StatusInk);
             captionLabel.text = "БАЗОВАЯ МОДЕЛЬ";
+            captionLabel.gameObject.SetActive(!_layout.Touch);
             Place(captionLabel.rectTransform, 0f, 0f, 0.5f, 1f, new Vector2(10f, 0f), Vector2.zero);
             _previewSummary = Label("Summary", caption, Fs(12f), TextAnchor.MiddleRight, Title, FontStyle.Bold);
             Place(_previewSummary.rectTransform, 0.4f, 0f, 1f, 1f, Vector2.zero, new Vector2(-10f, 0f));
+            if (_layout.Touch)
+            {
+                Place(caption, 0f, 0f, 1f, 0f, new Vector2(8f, 8f), new Vector2(-8f, 8f + U(44f)));
+                Stretch(_previewSummary.rectTransform, 4f);
+                _previewSummary.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _previewSummary.alignment = TextAnchor.MiddleCenter;
+                _previewSummary.fontSize = Fs(10f);
+            }
             _previewStatus = Label("Status", shell, Fs(12f), TextAnchor.UpperLeft, MetaInk);
+            _previewStatus.gameObject.SetActive(!_layout.Touch);
             Place(_previewStatus.rectTransform, 0f, 1f, 1f, 1f, new Vector2(10f, -10f - U(20f)), new Vector2(-10f, -10f));
         }
 
@@ -1154,6 +1576,18 @@ namespace RealmOfAshes.Game
             Place(value.rectTransform, 0f, 0f, 1f, 1f,
                 new Vector2(arrow + 10f + captionWidth + 10f + (swatch > 0f ? swatch + U(6f) : 0f), 0f), new Vector2(-arrow - 10f, 0f));
             _stepperValues[key] = value;
+            if (_layout.Touch)
+            {
+                caption.alignment = TextAnchor.MiddleCenter;
+                caption.fontSize = Fs(10f);
+                caption.horizontalOverflow = HorizontalWrapMode.Wrap;
+                Place(caption.rectTransform, 0f, .5f, 1f, 1f, new Vector2(arrow + 4f, 0f), new Vector2(-arrow - 4f, 0f));
+                value.alignment = TextAnchor.MiddleCenter;
+                value.fontSize = Fs(11f);
+                value.horizontalOverflow = HorizontalWrapMode.Wrap;
+                Place(value.rectTransform, 0f, 0f, 1f, .5f, new Vector2(arrow + 4f, 0f), new Vector2(-arrow - 4f, 0f));
+                swatch = 0f;
+            }
             if (swatch <= 0f) return;
 
             RectTransform swatchRect = Child("Swatch", row);
@@ -1212,6 +1646,7 @@ namespace RealmOfAshes.Game
             float pointsHeight = U(22f);
             _statPitch = U(compact ? 41f : 30f);
             _statRow = U(compact ? 37f : 24f);
+            if (_layout.Touch) _statRow = Mathf.Max(_statRow, CreatorTouchHeight);
             float statsHeight = RoaCharacterCreator.Stats.Length * _statPitch - (_statPitch - _statRow);
 
             if (compact)
@@ -1261,7 +1696,7 @@ namespace RealmOfAshes.Game
             RectTransform rect = Child("Input", parent);
             PlaceTop(rect, left, top, width, height);
             InputField field = InputBox(rect, Fs(14f), "Имя персонажа", Bootstrap.NewCharacterName, false, v => Bootstrap.NewCharacterName = v);
-            field.characterLimit = 18;
+            field.characterLimit = RoaCharacterCreator.MaxNameLength;
         }
 
         /// <summary>
@@ -1537,6 +1972,7 @@ namespace RealmOfAshes.Game
                                            float width, System.Action onClick)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = list.gameObject.layer;
             var rect = (RectTransform)go.transform;
             rect.SetParent(list, false);
             PlaceTop(rect, 0f, 0f, width, 10f);
@@ -1642,12 +2078,12 @@ namespace RealmOfAshes.Game
             var dim = (RectTransform)_confirm.transform;
             dim.SetParent(_root.transform, false);
             Stretch(dim, 0f);
-            _confirm.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+            _confirm.AddComponent<Image>().color = new Color32(7, 13, 15, 190);
 
             // Окно собирается сверху вниз, как панель шага: высоту ему дают его подписи.
             RectTransform box = Child("Box", dim);
             box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
-            float width = Mathf.Min(U(460f), _layout.Card.x);
+            float width = Mathf.Min(U(460f), _canvasRect.rect.width - CardMargin);
             box.sizeDelta = new Vector2(width, 0f);
             box.gameObject.AddComponent<Image>().color = CardBg;
             var outline = box.gameObject.AddComponent<Outline>();
@@ -1656,7 +2092,9 @@ namespace RealmOfAshes.Game
 
             float pad = U(16f);
             float inner = width - pad * 2f;
-            Text kicker = Label("Kicker", box, Fs(11f), TextAnchor.UpperLeft, PanelTitle, FontStyle.Bold);
+            RectTransform warningRule = Surface("WarningRule", box, DeleteInk);
+            Place(warningRule, 0f, 1f, 1f, 1f, new Vector2(0f, -U(2f)), Vector2.zero);
+            Text kicker = Label("Kicker", box, Fs(11f), TextAnchor.UpperLeft, DeleteInk, FontStyle.Bold);
             kicker.text = "УДАЛЕНИЕ ПЕРСОНАЖА";
             float top = FlowText(kicker, pad, U(14f), inner);
             Text title = Label("Title", box, Fs(18f), TextAnchor.UpperLeft, Title, FontStyle.Bold);
@@ -1682,7 +2120,7 @@ namespace RealmOfAshes.Game
             }, 120f);
             confirm.GetComponent<Image>().color = DeleteBg;
             confirm.GetComponentInChildren<Text>().color = DeleteInk;
-            Button cancel = ActionButton(box, "CancelDelete", "Оставить", true, CloseConfirm, 120f);
+            Button cancel = ActionButton(box, "CancelDelete", "Оставить", false, CloseConfirm, 120f);
             top = ButtonRow(top + U(16f), pad, width, confirm, cancel);
             box.sizeDelta = new Vector2(width, top + pad);
         }
@@ -1708,13 +2146,14 @@ namespace RealmOfAshes.Game
         {
             bool select = step == "select";
             bool creator = step == "creator";
-            _title.text = creator ? CreatorTitle : "КРОМКА · "
-                + (select ? "ВЫБОР ПЕРСОНАЖА" : (step == "connecting" ? "ПОДКЛЮЧЕНИЕ" : "ВХОД В ИГРУ"));
+            _title.text = creator ? CreatorTitle : select ? "Выбор персонажа"
+                : step == "register" ? "Создать аккаунт" : step == "reset" ? "Восстановление"
+                : step == "resetConfirm" ? "Новый пароль" : step == "connecting" ? "Подключение" : "Вход в игру";
             _subtitle.text = creator
                 ? "Соберите внешность, распределите характеристики и выберите профильный навык и стартовый перк. Персонаж хранится на сервере."
                 : select
-                ? "Выберите персонажа, чтобы войти в мир, или создайте нового. Прогресс, карта, инвентарь и хранилище привязаны к серверному аккаунту."
-                : "Войдите в серверный аккаунт, чтобы выбрать уже созданного персонажа или создать нового. Прогресс, карта, инвентарь и хранилище привязаны к серверному аккаунту.";
+                ? "Продолжите путь или создайте нового выжившего."
+                : "Войдите в аккаунт, чтобы продолжить путь.";
             _note.text = select || creator ? "Сервер: " + Bootstrap.AuthLogin : "Сервер: " + Bootstrap.AuthServerUrl;
         }
 
@@ -1772,6 +2211,7 @@ namespace RealmOfAshes.Game
         private static RectTransform Child(string name, RectTransform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             return rect;

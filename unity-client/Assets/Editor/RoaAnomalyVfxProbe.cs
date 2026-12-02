@@ -292,8 +292,9 @@ namespace RealmOfAshes.EditorTools
                 Require(renderer.VisibleFieldCount == 8, "All eight types exist without a detector");
                 for (int i=0;i<8;i++) {
                     Require(renderer.TryGetField("probe_"+Types[i],out var field), "Missing field");
-                    Require(Vector3.Distance(field.Position, RoaCoords.ToUnity((i%4-1.5f)*7,.075f,i<4?-4.2f:4.2f)) < .001f,
-                        "VFX position must match server collision through RoaCoords, independently of its parent");
+                    Require(Vector3.Distance(field.Position, RoaCoords.ToUnity((i%4-1.5f)*7,i<4?-4.2f:4.2f)
+                        +Vector3.up*.075f) < .001f,
+                        "VFX must sit on the active terrain at server XZ, independently of its parent");
                     Require(field.Active && field.Layers >= 4 && field.ParticleBudget <= 110, "Layer/budget contract");
                 }
                 var discharged=Snapshot(true); renderer.ApplyAnomalyState(discharged);

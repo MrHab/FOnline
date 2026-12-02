@@ -154,7 +154,7 @@ namespace RealmOfAshes.EditorTools
                 {
                     new JObject
                     {
-                        ["id"] = "scrap",
+                        ["id"] = "ore",
                         ["label"] = "Собрать металлолом",
                         ["current"] = current,
                         ["target"] = 8,

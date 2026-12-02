@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.Net.SocketIo;
 using UnityEngine;
+using Unity.Profiling;
 
 namespace RealmOfAshes.Net
 {
@@ -21,6 +23,9 @@ namespace RealmOfAshes.Net
     /// </summary>
     public sealed class RoaSocketClient : MonoBehaviour
     {
+        private static readonly ProfilerMarker InboxMarker = new ProfilerMarker("ROA.NetworkInbox");
+        private static readonly ProfilerMarker PlayerFrameMarker = new ProfilerMarker("ROA.PlayerFrame");
+        private static readonly ProfilerMarker PlayerVitalsMarker = new ProfilerMarker("ROA.PlayerVitals");
         /// <summary>Таймаут join. Значение из docs/wiki/SOCKET_EVENTS.md (v7.76.5): 5000 мс.</summary>
         public const float JoinTimeoutSeconds = 5f;
 
@@ -84,10 +89,16 @@ namespace RealmOfAshes.Net
         /// <summary>Другой игрок начал или закончил сбор ресурса (type пуст — закончил).</summary>
         public event Action<JObject> OnPlayerGathering;
         public event Action<JObject> OnArtifactState;
+        public event Action<JObject> OnArtifactAbilityUsed;
         public event Action<JObject> OnPersonalBaseState;
         public event Action<JObject> OnKromkaClanState;
         public event Action<JObject> OnKromkaSiegeState;
         public event Action<JObject> OnTerritoryOutpostState;
+        /// <summary>Версионированный полный снимок A-Life текущей локации.</summary>
+        public event Action<JObject> OnAlifeUpdate;
+        /// <summary>Small authoritative caravan positions for all map views.</summary>
+        public event Action<JObject> OnCaravanPositions;
+        public event Action<JObject> OnRaiderBaseSites;
         public event Action<JObject> OnPveAreaState;
         public event Action<JObject> OnDangerCellNotice;
         public event Action<JObject> OnPublicEventState;
@@ -96,6 +107,7 @@ namespace RealmOfAshes.Net
         public event Action<JObject> OnKromkaOnboardingState;
         public event Action<JObject> OnWorldActivityFeedChanged;
         public event Action<JObject> OnPlayerChatMessage;
+        public event Action<JObject> OnSystemNotice;
 
         /// <summary>Полный снимок серверных контейнеров текущей комнаты.</summary>
         public event Action<JObject> OnWorldContainers;
@@ -105,6 +117,7 @@ namespace RealmOfAshes.Net
 
         /// <summary>Ассортимент/состояние NPC изменились после сделки или квеста.</summary>
         public event Action<JObject> OnEnemyTradeUpdated;
+        public event Action<JObject> OnCaravanTradeClosed;
 
         /// <summary>Игрок спровоцировал мирную группу в случайной встрече.</summary>
         public event Action<JObject> OnEncounterFactionHostile;
@@ -112,11 +125,12 @@ namespace RealmOfAshes.Net
         /// <summary>Точечное серверное изменение ресурсного узла после добычи или респауна.</summary>
         public event Action<JObject> OnResourceUpdated;
 
-        public event Action<JObject> OnGroundItemDropped;
         public event Action<JObject> OnGroundItemPicked;
         public event Action<JObject> OnEnemyMelee;
         public event Action<JObject> OnEnemyAttack;
         public event Action<JObject> OnEnemyAttackMiss;
+        public event Action<JObject> OnEnemyGrenadeTelegraph;
+        public event Action<JObject> OnEnemyGrenadeDetonate;
         public event Action<JObject> OnEnemyKilled;
         public event Action<JObject> OnPlayerStatusEffect;
 
@@ -147,6 +161,7 @@ namespace RealmOfAshes.Net
         /// в authoritativePlayerState их нет (server.js:21996).
         /// </summary>
         public event Action<List<PublicPlayer>> OnRoomSnapshot;
+        public event Action<PlayerVitals> OnPlayerVitals;
 
         /// <summary>Авторитетный урон по игроку: HP, источник, эффекты.</summary>
         public event Action<JObject> OnPlayerDamaged;
@@ -199,6 +214,18 @@ namespace RealmOfAshes.Net
             public string EventName;
             public float Deadline;
             public Action<JObject> Callback;
+            private const int Waiting = 0, Received = 1, TimedOut = 2;
+            private int _completion;
+
+            public bool TryReceiveResponse()
+            {
+                return System.Threading.Interlocked.CompareExchange(ref _completion, Received, Waiting) == Waiting;
+            }
+            public bool TryTimeout(float now)
+            {
+                return AckRequestExpired(now, Deadline)
+                    && System.Threading.Interlocked.CompareExchange(ref _completion, TimedOut, Waiting) == Waiting;
+            }
         }
 
         private readonly Dictionary<long, PendingAckRequest> _pendingAcks =
@@ -207,6 +234,8 @@ namespace RealmOfAshes.Net
 
         private long _stateSeq;
         private float _stateCooldown;
+        private Task _stateSendTask;
+        private RoaSocketIoConnection _stateSendConnection;
         private bool _lastSentMoving;
         private bool _lastSentCrouching;
 
@@ -308,6 +337,8 @@ namespace RealmOfAshes.Net
 
             RoaSocketIoConnection previous = _connection;
             _connection = null;
+            _stateSendTask = null;
+            _stateSendConnection = null;
             FailPendingAcks(false, true);
             previous?.Dispose();
 
@@ -394,18 +425,52 @@ namespace RealmOfAshes.Net
             {
                 var evt = First<PlayerStateEvent>(args);
                 if (evt?.Player == null || !IsForCurrentRoom(evt.RoomId)) return;
-                OnRemotePlayerMoved?.Invoke(evt.Player);
+                OnRemotePlayerMoved?.Invoke(evt.Player.Value);
             }));
+
+            var playerFrames = new RoaPlayerFrameInbox();
+            var binaryFrames = new RoaBinaryPlayerFrameInbox();
+            var binaryFrameRows = new List<RoaPlayerFrameBinary.Row>(256);
+            _connection.OnBorrowedMovement += frame =>
+            {
+                if (_connection != registeredConnection || !IsForCurrentRoom(frame.RoomId) || !binaryFrames.Offer(frame)) return;
+                _mainThread.Enqueue(() =>
+                {
+                    binaryFrames.Take(binaryFrameRows,out string room);
+                    if (_connection == registeredConnection) ApplyBinaryPlayerFrameRows(room, binaryFrameRows);
+                });
+            };
+            _connection.On("playerFrame", args =>
+            {
+                var payload = args?.Count > 0 ? args[0] as JObject : null;
+                if (payload == null) return;
+                RoaPlayerFrameCompression.ReadPlayers(payload, framePlayers =>
+                {
+                    if (_connection != registeredConnection || !IsForCurrentRoom(payload["roomId"]?.Value<string>())
+                        || !playerFrames.Offer(payload["roomId"]?.Value<string>(), framePlayers)) return;
+                    _mainThread.Enqueue(() =>
+                    {
+                        var rows = playerFrames.Take(out string roomId);
+                        if (_connection == registeredConnection) ApplyPlayerFrameRows(roomId, rows);
+                    });
+                });
+            });
 
             _connection.On("playerJoined", args => _mainThread.Enqueue(() =>
             {
+                if (_connection != registeredConnection) return;
                 var player = First<PublicPlayer>(args);
+                RememberMovementIdentity(player);
                 if (player != null) OnPlayerJoined?.Invoke(player);
             }));
 
             _connection.On("playerLeft", args => _mainThread.Enqueue(() =>
             {
-                string id = First<JObject>(args)?["id"]?.ToString();
+                if (_connection != registeredConnection) return;
+                var payload = First<JObject>(args);
+                if (payload?["roomId"] != null && !IsForCurrentRoom(payload["roomId"].Value<string>())) return;
+                string id = payload?["id"]?.ToString();
+                ForgetMovementIdentity(id);
                 if (!string.IsNullOrEmpty(id)) OnPlayerLeft?.Invoke(id);
             }));
 
@@ -497,6 +562,13 @@ namespace RealmOfAshes.Net
                     OnPlayerGathering?.Invoke(payload);
             }));
 
+            _connection.On("artifactAbilityUsed", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload != null && IsForCurrentRoom(payload["roomId"]?.ToString()))
+                    OnArtifactAbilityUsed?.Invoke(payload);
+            }));
+
             _connection.On("artifactState", args => _mainThread.Enqueue(() =>
             {
                 var payload = First<JObject>(args);
@@ -506,6 +578,7 @@ namespace RealmOfAshes.Net
 
             _connection.On("personalBaseState", args => _mainThread.Enqueue(() =>
             {
+                if (_connection != registeredConnection) return;
                 var payload = First<JObject>(args);
                 JObject state = payload?["state"] as JObject ?? payload;
                 if (state != null) OnPersonalBaseState?.Invoke(state);
@@ -532,6 +605,26 @@ namespace RealmOfAshes.Net
                 if (payload != null) OnTerritoryOutpostState?.Invoke(payload);
             }));
 
+            _connection.On("alife:update", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                string locationId = payload?["locationId"]?.ToString();
+                if (payload != null && !string.IsNullOrEmpty(locationId)
+                    && string.Equals(locationId, Session?.LocationId, StringComparison.Ordinal))
+                    OnAlifeUpdate?.Invoke(payload);
+            }));
+
+            _connection.On("caravan:positions", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload?["sites"] is JArray) OnCaravanPositions?.Invoke(payload);
+            }));
+            _connection.On("raiderBase:sites", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload?["sites"] is JArray) OnRaiderBaseSites?.Invoke(payload);
+            }));
+
             // PvE-области: состояние личной встречи (затишье, следы, группы)
             // приходит всей комнате после каждой серверной проверки.
             _connection.On("pveAreaState", args => _mainThread.Enqueue(() =>
@@ -540,7 +633,7 @@ namespace RealmOfAshes.Net
                 if (payload != null) OnPveAreaState?.Invoke(payload);
             }));
 
-            // A-Life опасных клеток: группа подходит к сцене или отступает —
+            // A-Life опасных клеток: группа подходит к сцене или следует маршруту —
             // строка приходит всей комнате.
             _connection.On("dangerCellNotice", args => _mainThread.Enqueue(() =>
             {
@@ -590,6 +683,12 @@ namespace RealmOfAshes.Net
                 if (payload != null) OnPlayerChatMessage?.Invoke(payload);
             }));
 
+            _connection.On("systemNotice", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload != null) OnSystemNotice?.Invoke(payload);
+            }));
+
             _connection.On("worldContainersSnapshot", args => _mainThread.Enqueue(() =>
             {
                 var payload = First<JObject>(args);
@@ -609,6 +708,13 @@ namespace RealmOfAshes.Net
                 var payload = First<JObject>(args);
                 if (payload == null || !IsForCurrentRoom(payload["roomId"]?.ToString())) return;
                 OnEnemyTradeUpdated?.Invoke(payload);
+            }));
+
+            _connection.On("caravanTradeClosed", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload == null || !IsForCurrentRoom(payload["roomId"]?.ToString())) return;
+                OnCaravanTradeClosed?.Invoke(payload);
             }));
 
             _connection.On("encounterFactionHostile", args => _mainThread.Enqueue(() =>
@@ -651,14 +757,30 @@ namespace RealmOfAshes.Net
                 if (payload != null) OnPlayerReloaded?.Invoke(payload);
             }));
 
+            _connection.OnTypedSnapshot += frame => _mainThread.Enqueue(() =>
+            {
+                if(_connection==registeredConnection)ApplyTypedRoomSnapshotFrame(frame);
+            });
             _connection.On("snapshot", args => _mainThread.Enqueue(() =>
             {
+                if (_connection != registeredConnection) return;
                 var payload = First<JObject>(args);
                 if (payload == null) return;
                 if (!IsForCurrentRoom(payload["roomId"]?.ToString())) return;
 
                 var players = payload["players"]?.ToObject<List<PublicPlayer>>();
+                if (players != null) foreach (var player in players) RememberMovementIdentity(player);
                 if (players != null) OnRoomSnapshot?.Invoke(players);
+            }));
+            _connection.OnTypedVitals += frame => _mainThread.Enqueue(() =>
+            {
+                if(_connection==registeredConnection)ApplyTypedPlayerVitalsFrame(frame);
+            });
+            _connection.On("playerVitals", args => _mainThread.Enqueue(() =>
+            {
+                if (_connection != registeredConnection) return;
+                var payload = First<JObject>(args);
+                if (payload != null) ApplyPlayerVitalsFrame(payload);
             }));
 
             _connection.On("playerDamaged", args => _mainThread.Enqueue(() =>
@@ -722,13 +844,6 @@ namespace RealmOfAshes.Net
                 OnGroundItems?.Invoke(payload);
             }));
 
-            _connection.On("groundItemDropped", args => _mainThread.Enqueue(() =>
-            {
-                var payload = First<JObject>(args);
-                if (payload == null || !IsForCurrentRoom(payload["roomId"]?.ToString())) return;
-                OnGroundItemDropped?.Invoke(payload);
-            }));
-
             _connection.On("groundItemPicked", args => _mainThread.Enqueue(() =>
             {
                 var payload = First<JObject>(args);
@@ -772,6 +887,20 @@ namespace RealmOfAshes.Net
                 }
             }));
 
+            _connection.On("enemyGrenadeTelegraph", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload != null && IsForCurrentLocation(payload["locationId"]?.ToString()))
+                    OnEnemyGrenadeTelegraph?.Invoke(payload);
+            }));
+
+            _connection.On("enemyGrenadeDetonate", args => _mainThread.Enqueue(() =>
+            {
+                var payload = First<JObject>(args);
+                if (payload != null && IsForCurrentLocation(payload["locationId"]?.ToString()))
+                    OnEnemyGrenadeDetonate?.Invoke(payload);
+            }));
+
             _connection.On("playerStatusEffect", args => _mainThread.Enqueue(() =>
             {
                 var payload = First<JObject>(args);
@@ -792,6 +921,9 @@ namespace RealmOfAshes.Net
         private T First<T>(JArray args) where T : class
         {
             if (args == null || args.Count == 0) return null;
+            // Raw JSON events already have the requested representation. Going
+            // through a serializer copies the full tree on the Unity thread.
+            if (args[0] is T ready) return ready;
 
             try
             {
@@ -843,6 +975,9 @@ namespace RealmOfAshes.Net
                 ControlType = _auth.ControlType,
                 CharacterId = _characterId,
                 EnemyFrameVersion = 1,
+                PlayerFrameVersion = 1,
+                PlayerFrameCompressionVersion = RoaPlayerFrameCompression.CapabilityVersion,
+                PlayerSnapshotVersion = 1,
 
                 // Для существующего персонажа остаются null и не сериализуются.
                 Name = _newCharacterName,
@@ -878,6 +1013,9 @@ namespace RealmOfAshes.Net
                 _rejoinScheduled = false;
 
                 Session = ack;
+                _stateSeq = Math.Max(ack.Self?.Value<long?>("movementSequenceBase") ?? 0,
+                    ack.Self?.Value<long?>("movementSequenceAccepted") ?? 0);
+                ResetMovementIdentities();
                 Phase = ConnectionPhase.Joined;
                 LastError = string.Empty;
                 _lastEnemyFrameSeq = 0;
@@ -1040,14 +1178,19 @@ namespace RealmOfAshes.Net
             };
             _pendingAcks[requestId] = pending;
 
-            _connection.EmitAsync(eventName, payload, args => _mainThread.Enqueue(() =>
+            _connection.EmitAsync(eventName, payload, args =>
             {
-                PendingAckRequest request;
-                if (!_pendingAcks.TryGetValue(requestId, out request)) return;
-                _pendingAcks.Remove(requestId);
-                var result = First<JObject>(args);
-                request.Callback?.Invoke(result ?? AckFailure(request.EventName, false, false));
-            }));
+                // Receipt is independent of the main-thread scene/UI work ahead of this ACK.
+                if (!pending.TryReceiveResponse()) return;
+                _mainThread.Enqueue(() =>
+                {
+                    PendingAckRequest request;
+                    if (!_pendingAcks.TryGetValue(requestId, out request)) return;
+                    _pendingAcks.Remove(requestId);
+                    var result = First<JObject>(args);
+                    request.Callback?.Invoke(result ?? AckFailure(request.EventName, false, false));
+                });
+            });
         }
 
         public static bool AckRequestExpired(float now, float deadline)
@@ -1082,7 +1225,7 @@ namespace RealmOfAshes.Net
                 if (AckRequestExpired(now, request.Deadline)) expired.Add(request);
             foreach (PendingAckRequest request in expired)
             {
-                if (!_pendingAcks.Remove(request.Id)) continue;
+                if (!request.TryTimeout(now) || !_pendingAcks.Remove(request.Id)) continue;
                 request.Callback?.Invoke(AckFailure(request.EventName, true, false));
             }
         }
@@ -1205,6 +1348,7 @@ namespace RealmOfAshes.Net
             }
 
             if (update == null || !update.Ok) return null;
+            _stateSeq = Math.Max(_stateSeq, update.Self?.Value<long?>("movementSequenceBase") ?? 0);
             if (Session == null) Session = update;
             else
             {
@@ -1223,6 +1367,7 @@ namespace RealmOfAshes.Net
             }
 
             _lastEnemyFrameSeq = 0;
+            ResetMovementIdentities();
             OnJoined?.Invoke(Session);
             return Session;
         }
@@ -1235,6 +1380,7 @@ namespace RealmOfAshes.Net
         public JoinAck ApplyServerRoomTransfer(JObject payload)
         {
             if (payload == null) return null;
+            _stateSeq = Math.Max(_stateSeq, payload.Value<long?>("movementSequenceBase") ?? 0);
             if (Session == null) Session = new JoinAck { Ok = true };
 
             Session.Ok = true;
@@ -1248,6 +1394,7 @@ namespace RealmOfAshes.Net
             Session.Players = payload["players"]?.ToObject<List<PublicPlayer>>() ?? new List<PublicPlayer>();
             Session.ServerAuthoritativeEnemies = payload["serverAuthoritativeEnemies"]?.ToObject<bool>() ?? true;
             _lastEnemyFrameSeq = 0;
+            ResetMovementIdentities();
             OnJoined?.Invoke(Session);
             return Session;
         }
@@ -1268,24 +1415,50 @@ namespace RealmOfAshes.Net
         /// </summary>
         public void SendStateImmediately(Vector3 unityPosition, float unityYawDeg,
                                          Vector3 unityVelocity, bool moving,
-                                         bool crouching, bool turning)
+                                         bool crouching, bool turning, Action<JObject> onAck = null)
         {
-            SendStateInternal(unityPosition, unityYawDeg, unityVelocity, moving, crouching, turning, true);
+            SendStateInternal(unityPosition, unityYawDeg, unityVelocity, moving, crouching, turning, true, onAck);
         }
 
         private void SendStateInternal(Vector3 unityPosition, float unityYawDeg,
                                        Vector3 unityVelocity, bool moving,
-                                       bool crouching, bool turning, bool force)
+                                       bool crouching, bool turning, bool force, Action<JObject> onAck = null)
         {
             // Транспорт мог быть уничтожен раньше контроллера игрока — при выходе
             // из Play Mode порядок OnDestroy не определён. Проверять только Phase
             // недостаточно: она остаётся Joined до следующего кадра.
-            if (Phase != ConnectionPhase.Joined || _connection == null) return;
+            if (Phase != ConnectionPhase.Joined || _connection == null)
+            {
+                onAck?.Invoke(AckFailure("state", false, true));
+                return;
+            }
+
+            // A room acknowledgement changes the server position before the
+            // destination is loaded and SpawnPlayer places the local body.
+            // InputEnabled=false still sends idle state: those old coordinates
+            // must not pull the player away from the authoritative arrival.
+            // Use the actual lifecycle, including seamless loads without a veil.
+            var game = RealmOfAshes.Game.RoaGameBootstrap.Active;
+            if (game != null && game.Socket == this && !game.InGame)
+            {
+                onAck?.Invoke(new JObject { ["ok"] = false, ["eventName"] = "state",
+                    ["loading"] = true, ["error"] = "Дождитесь завершения перехода в локацию." });
+                return;
+            }
 
             // Начало и остановка движения — надёжные переходы, их сервер должен
             // получить сразу, иначе персонаж «залипает» в беге у других игроков.
             bool isTransition = moving != _lastSentMoving || crouching != _lastSentCrouching;
             if (!force && !isTransition && _stateCooldown > 0f) return;
+            // The transport serializes websocket writes. Never queue a new 20 Hz
+            // movement frame behind an unfinished one: a slow connection would
+            // otherwise accumulate old positions ahead of a location transition.
+            if (!force && _stateSendConnection == _connection
+                && _stateSendTask != null && !_stateSendTask.IsCompleted) return;
+            // WebGL's SendAsync completes when bytes enter the browser's own
+            // websocket buffer. Drop intermediate movement samples if that
+            // buffer grows; the next free slot sends the current position.
+            if (!force && _connection.BufferedBytes >= 8192) return;
 
             _stateCooldown = StateSendIntervalSeconds;
             _lastSentMoving = moving;
@@ -1307,7 +1480,11 @@ namespace RealmOfAshes.Net
                 Turning = turning
             };
 
-            _connection.EmitAsync("state", payload);
+            _stateSendConnection = _connection;
+            if (onAck != null)
+                EmitWithAck("state", payload, onAck);
+            else
+                _stateSendTask = _connection.EmitAsync("state", payload);
         }
 
         /// <summary>
@@ -1332,19 +1509,125 @@ namespace RealmOfAshes.Net
             });
         }
 
+        private void ApplyPlayerFrame(PlayerFrameEvent frame)
+        {
+            if (frame?.Players == null || !IsForCurrentRoom(frame.RoomId)) return;
+            var rows = new List<JArray>();
+            foreach (JToken token in frame.Players) if (token is JArray row) rows.Add(row);
+            ApplyPlayerFrameRows(frame.RoomId, rows);
+        }
+
+        private readonly Dictionary<long, string> _movementIdentities = new Dictionary<long, string>();
+        private readonly Dictionary<string, long> _movementKeys = new Dictionary<string, long>();
+        private void RememberMovementIdentity(PublicPlayer player)
+        {
+            if (player == null || string.IsNullOrEmpty(player.Id) || player.MovementWireId <= 0) return;
+            ForgetMovementIdentity(player.Id);
+            _movementIdentities[player.MovementWireId] = player.Id;
+            _movementKeys[player.Id] = player.MovementWireId;
+        }
+        private void ForgetMovementIdentity(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !_movementKeys.TryGetValue(id, out long key)) return;
+            _movementKeys.Remove(id); _movementIdentities.Remove(key);
+        }
+        private void ResetMovementIdentities()
+        {
+            _movementIdentities.Clear(); _movementKeys.Clear();
+            if (Session?.Players != null) foreach (var player in Session.Players) RememberMovementIdentity(player);
+        }
+
+        private void ApplyBinaryPlayerFrameRows(string roomId, IReadOnlyList<RoaPlayerFrameBinary.Row> rows)
+        {
+            if (Session == null || !IsForCurrentRoom(roomId)) return;
+            using (PlayerFrameMarker.Auto())
+            for(int i=0;i<rows.Count;i++)
+            {
+                var row=rows[i];
+                if (!_movementIdentities.TryGetValue(row.Key, out string id) || id == Session.Id) continue;
+                OnRemotePlayerMoved?.Invoke(new PlayerMovement { Id = id, Seq = row.Seq,
+                    X = (float)row.X, Z = (float)row.Z, Vx = (float)row.Vx, Vz = (float)row.Vz, Angle = (float)row.Angle,
+                    Moving = (row.Flags & 1) != 0, Crouching = (row.Flags & 2) != 0, Turning = (row.Flags & 4) != 0 });
+            }
+        }
+
+        private void ApplyPlayerFrameRows(string roomId, List<JArray> rows)
+        {
+            if (Session == null || !IsForCurrentRoom(roomId)) return;
+            using (PlayerFrameMarker.Auto())
+            {
+            foreach (JArray row in rows)
+            {
+                if (row.Count != 8) continue;
+                string id;
+                if (row[0].Type == JTokenType.Integer)
+                {
+                    if (!_movementIdentities.TryGetValue(row[0].Value<long>(), out id)) continue;
+                }
+                else id = row[0].Value<string>();
+                if (string.IsNullOrEmpty(id) || id == Session?.Id) continue;
+                int flags = row[7].Value<int>();
+                OnRemotePlayerMoved?.Invoke(new PlayerMovement
+                {
+                    Id = id, Seq = row[1].Value<long>(), X = row[2].Value<float>(), Z = row[3].Value<float>(),
+                    Vx = row[4].Value<float>(), Vz = row[5].Value<float>(), Angle = row[6].Value<float>(),
+                    Moving = (flags & 1) != 0, Crouching = (flags & 2) != 0, Turning = (flags & 4) != 0
+                });
+            }
+            }
+        }
+
+        private void ApplyTypedRoomSnapshotFrame(RoaRoomSnapshotFrame.Frame frame)
+        {
+            if(frame?.Players==null||!IsForCurrentRoom(frame.RoomId))return;
+            foreach(var player in frame.Players)RememberMovementIdentity(player);
+            OnRoomSnapshot?.Invoke(frame.Players);
+        }
+        private void ApplyTypedPlayerVitalsFrame(RoaPlayerVitalsFrame.Frame frame)
+        {
+            if(Session==null||frame?.Players==null||!IsForCurrentRoom(frame.RoomId))return;
+            using(PlayerVitalsMarker.Auto())foreach(var player in frame.Players)OnPlayerVitals?.Invoke(player);
+        }
+
+        private void ApplyPlayerVitalsFrame(JObject payload)
+        {
+            if (Session == null || !IsForCurrentRoom(payload["roomId"]?.Value<string>())
+                || !(payload["players"] is JArray rows)) return;
+            using (PlayerVitalsMarker.Auto())
+            {
+            foreach (JToken token in rows)
+            {
+                if (!(token is JArray row) || row.Count != 8) continue;
+                string id = row[0].Value<string>();
+                if (string.IsNullOrEmpty(id)) continue;
+                int flags = row[5].Value<int>();
+                OnPlayerVitals?.Invoke(new PlayerVitals { Id=id,Hp=row[1].Value<int>(),MaxHp=row[2].Value<int>(),
+                    Ap=row[3].Value<float>(),MaxAp=row[4].Value<int>(),Dead=(flags&1)!=0,Downed=(flags&2)!=0,
+                    Invisible=(flags&4)!=0,DownedUntil=row[6].Value<long>(),Gathering=row[7].Value<string>()??string.Empty });
+            }
+            }
+        }
+
+        public int LastFrameNetworkActions { get; private set; }
+        public int DeferredNetworkFrames { get; private set; }
+        public int PendingMainThreadActions => _mainThread.Count;
+        private static readonly Action<Action> ExecuteQueuedAction = action =>
+        {
+            try { action(); }
+            catch (Exception error) { Debug.LogException(error); }
+        };
+
         private void Update()
         {
-            while (_mainThread.TryDequeue(out Action action))
+            using (RealmOfAshes.Game.RoaFrameWorkTrace.Measure(RealmOfAshes.Game.RoaFrameWorkTrace.Stage.Network)) UpdateFrame();
+        }
+
+        private void UpdateFrame()
+        {
+            using (InboxMarker.Auto())
             {
-                try
-                {
-                    action();
-                }
-                catch (Exception error)
-                {
-                    // Один сбойный пакет не должен ронять обработку остальных.
-                    Debug.LogException(error);
-                }
+            LastFrameNetworkActions = RoaFrameActionQueue.Drain(_mainThread, ExecuteQueuedAction);
+            if (!_mainThread.IsEmpty) DeferredNetworkFrames++;
             }
 
             if (_stateCooldown > 0f) _stateCooldown -= Time.deltaTime;

@@ -35,6 +35,9 @@ namespace RealmOfAshes.Game
         private RectTransform _menu;
         private readonly List<GameObject> _options = new List<GameObject>();
         private bool _menuOpenedThisFrame;
+        private GameObject _hoverSource;
+        private bool _hasHoverSource;
+        private float _tapTipUntil;
 
         public sealed class Option
         {
@@ -45,11 +48,18 @@ namespace RealmOfAshes.Game
         }
 
         private void Awake() { Instance = this; }
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+        private void OnEnable() { Canvas.willRenderCanvases += PositionTooltipAfterLayout; }
+        private void OnDisable() { Canvas.willRenderCanvases -= PositionTooltipAfterLayout; }
+        private void OnDestroy()
+        {
+            Canvas.willRenderCanvases -= PositionTooltipAfterLayout;
+            if (Instance == this) Instance = null;
+        }
 
         private void Update()
         {
-            if (_tip != null && _tip.gameObject.activeSelf) PositionAtCursor(_tip, 14f);
+            if (_tapTipUntil > 0 && (Time.unscaledTime >= _tapTipUntil || Input.GetKeyDown(KeyCode.Escape))) Hide();
+            // Tooltip position follows CanvasScaler/layout in willRenderCanvases.
             if (_menu != null && _menu.gameObject.activeSelf)
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) HideMenu();
@@ -58,6 +68,13 @@ namespace RealmOfAshes.Game
                     HideMenu();
             }
             _menuOpenedThisFrame = false;
+        }
+
+        private void LateUpdate()
+        {
+            // Unity не посылает PointerExit, когда наведённая карточка уничтожена
+            // при обновлении списка или скрыта вместе с окном инвентаря.
+            if (_hasHoverSource && (_hoverSource == null || !_hoverSource.activeInHierarchy)) Hide();
         }
 
         // ------------------------------------------------------------------ подсказка
@@ -76,6 +93,9 @@ namespace RealmOfAshes.Game
         public void Show(string name, string desc, string stat)
         {
             EnsureBuilt();
+            _tapTipUntil = 0;
+            _hoverSource = null;
+            _hasHoverSource = false;
             _tipName.text = name ?? string.Empty;
             _tipDesc.text = desc ?? string.Empty;
             _tipDesc.gameObject.SetActive(!string.IsNullOrEmpty(desc));
@@ -88,7 +108,29 @@ namespace RealmOfAshes.Game
 
         public void Hide()
         {
+            _tapTipUntil = 0;
+            _hoverSource = null;
+            _hasHoverSource = false;
             if (_tip != null) _tip.gameObject.SetActive(false);
+        }
+
+        public void ShowItemForTap(string itemOrRuntimeId)
+        {
+            ShowItem(itemOrRuntimeId);
+            _tapTipUntil = Time.unscaledTime + 6f;
+        }
+
+        public void ShowItemFrom(GameObject source, string itemOrRuntimeId, string extraStat = null)
+        {
+            if (source == null || !source.activeInHierarchy) return;
+            ShowItem(itemOrRuntimeId, extraStat);
+            _hoverSource = source;
+            _hasHoverSource = true;
+        }
+
+        public void HideFrom(GameObject source)
+        {
+            if (_hasHoverSource && _hoverSource == source) Hide();
         }
 
         /// <summary>Навесить показ подсказки на карточку (mouseenter/mouseleave web).</summary>
@@ -96,8 +138,17 @@ namespace RealmOfAshes.Game
         {
             if (card == null) return;
             HoverRelay relay = card.GetComponent<HoverRelay>() ?? card.AddComponent<HoverRelay>();
-            relay.OnEnter += () => { if (Instance != null) Instance.ShowItem(itemOrRuntimeId, extraStat); };
-            relay.OnExit += () => { if (Instance != null) Instance.Hide(); };
+            relay.OnEnter += () => { if (Instance != null) Instance.ShowItemFrom(card, itemOrRuntimeId, extraStat); };
+            relay.OnExit += () => { if (Instance != null) Instance.HideFrom(card); };
+        }
+
+        /// <summary>One relay for a slot whose authoritative item changes over time.</summary>
+        public static void BindDynamic(GameObject card, System.Func<string> itemId)
+        {
+            if (card == null || itemId == null) return;
+            HoverRelay relay = card.GetComponent<HoverRelay>() ?? card.AddComponent<HoverRelay>();
+            relay.OnEnter += () => { string id = itemId(); if (!string.IsNullOrEmpty(id)) Instance?.ShowItemFrom(card, id); };
+            relay.OnExit += () => Instance?.HideFrom(card);
         }
 
         /// <summary>
@@ -110,6 +161,7 @@ namespace RealmOfAshes.Game
             public System.Action OnEnter, OnExit;
             public void OnPointerEnter(PointerEventData eventData) { OnEnter?.Invoke(); }
             public void OnPointerExit(PointerEventData eventData) { OnExit?.Invoke(); }
+            private void OnDisable() { OnExit?.Invoke(); }
         }
 
         /// <summary>Только клик правой кнопкой — по той же причине, что и HoverRelay.</summary>
@@ -127,8 +179,14 @@ namespace RealmOfAshes.Game
         {
             if (target == null) return;
             HoverRelay relay = target.GetComponent<HoverRelay>() ?? target.AddComponent<HoverRelay>();
-            relay.OnEnter += () => { if (Instance != null) Instance.Show(title, hint, null); };
-            relay.OnExit += () => { if (Instance != null) Instance.Hide(); };
+            relay.OnEnter += () =>
+            {
+                if (Instance == null || !target.activeInHierarchy) return;
+                Instance.Show(title, hint, null);
+                Instance._hoverSource = target;
+                Instance._hasHoverSource = true;
+            };
+            relay.OnExit += () => { if (Instance != null) Instance.HideFrom(target); };
         }
 
         // ------------------------------------------------------------------ контекстное меню
@@ -199,6 +257,13 @@ namespace RealmOfAshes.Game
 
         // ------------------------------------------------------------------ постройка
 
+        private void PositionTooltipAfterLayout()
+        {
+            // CanvasScaler applies resize/orientation in preWillRenderCanvases.
+            // Position against the resulting canvas, including an unchanged pointer.
+            if (_tip != null && _tip.gameObject.activeSelf) PositionAtCursor(_tip, 14f);
+        }
+
         private void PositionAtCursor(RectTransform rect, float pad)
         {
             Vector2 local;
@@ -265,6 +330,11 @@ namespace RealmOfAshes.Game
             menuBorder.effectColor = MenuBorder;
             menuBorder.effectDistance = new Vector2(1f, -1f);
             _menu.gameObject.SetActive(false);
+            // Register after uGUI layout initialization, so positioning observes final bounds.
+            // One initial flush applies the newly configured CanvasScaler before first Show.
+            Canvas.willRenderCanvases -= PositionTooltipAfterLayout;
+            if (isActiveAndEnabled) Canvas.willRenderCanvases += PositionTooltipAfterLayout;
+            Canvas.ForceUpdateCanvases();
         }
 
         private static RectTransform Child(string name, RectTransform parent)

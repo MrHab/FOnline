@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using RealmOfAshes.World;
 
 namespace RealmOfAshes.Game
 {
@@ -16,9 +17,11 @@ namespace RealmOfAshes.Game
 
         private const int TextureSize = 64;
         private static Texture2D _patchTexture;
+        private static Texture2D _gateStripTexture;
         private static Material _sparkMaterial;
 
         private Material _patchMaterial;
+        private Mesh _groundedStripMesh;
         private Transform _player;
         private float _nextPlayerLookupAt;
         private float _reach;
@@ -26,6 +29,7 @@ namespace RealmOfAshes.Game
 
         public float Width { get; private set; }
         public float Depth { get; private set; }
+        public bool FullWidthStrip { get; private set; }
         public ParticleSystem Sparks { get; private set; }
 
         /// <summary>
@@ -33,7 +37,7 @@ namespace RealmOfAshes.Game
         /// пятно покрывает его. `across` — ось ширины (для ворот — вдоль проёма);
         /// нулевой вектор — пятно квадратное.
         /// </summary>
-        public static RoaPortalGlow Create(Transform parent, Vector3 position, float radius, Vector3 across, Color color)
+        public static RoaPortalGlow Create(Transform parent, Vector3 position, float radius, Vector3 across, Color color, float width = 0, float depth = 0)
         {
             radius = Mathf.Max(0.8f, radius);
             bool gate = across.sqrMagnitude > 0.0001f;
@@ -43,9 +47,10 @@ namespace RealmOfAshes.Game
             if (gate) root.transform.rotation = Quaternion.LookRotation(Vector3.Cross(across.normalized, Vector3.up), Vector3.up);
             var glow = root.AddComponent<RoaPortalGlow>();
             glow._color = color;
-            glow.Width = radius * 2f;
-            glow.Depth = gate ? radius * 1.1f : radius * 2f;
-            glow._reach = radius + 10f;
+            glow.FullWidthStrip = gate && width > 0f && depth > 0f;
+            glow.Width = width > 0 ? width : radius * 2f;
+            glow.Depth = depth > 0 ? depth : gate ? radius * 1.1f : radius * 2f;
+            glow._reach = Mathf.Max(radius, glow.Width / 2) + 10f;
             glow.BuildPatch();
             glow.BuildSparks();
             return glow;
@@ -59,13 +64,42 @@ namespace RealmOfAshes.Game
             patch.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             patch.transform.localScale = new Vector3(Width, Depth, 1f);
             var mesh = patch.AddComponent<MeshFilter>();
-            mesh.sharedMesh = QuadMesh;
+            // Point entrances can sit on ramps too. A flat quad sampled only at
+            // its centre disappears into the uphill half of an authored floor.
+            mesh.sharedMesh = BuildGroundedStrip(patch.transform);
             var renderer = patch.AddComponent<MeshRenderer>();
-            _patchMaterial = CreatePatchMaterial();
+            _patchMaterial = CreatePatchMaterial(FullWidthStrip);
             renderer.sharedMaterial = _patchMaterial;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             ApplyPatchColor(0.55f);
+        }
+
+        private Mesh BuildGroundedStrip(Transform patch)
+        {
+            int columns = Mathf.Clamp(Mathf.CeilToInt(Width / .5f), 1, 160);
+            int rows = Mathf.Clamp(Mathf.CeilToInt(Depth / .5f), 1, 24);
+            var vertices = new Vector3[(columns + 1) * (rows + 1)];
+            var uv = new Vector2[vertices.Length];
+            var triangles = new int[columns * rows * 6];
+            for (int z = 0; z <= rows; z++)
+            for (int x = 0; x <= columns; x++)
+            {
+                int index = z * (columns + 1) + x;
+                float u = x / (float)columns, v = z / (float)rows;
+                Vector3 point = patch.TransformPoint(new Vector3(u - .5f, v - .5f, 0f));
+                point.y = RoaZoneReliefProjection.GroundHeightAt(point.x, point.z) + .06f;
+                vertices[index] = patch.InverseTransformPoint(point);
+                uv[index] = new Vector2(u, v);
+                if (x == columns || z == rows) continue;
+                int at = (z * columns + x) * 6, next = index + columns + 1;
+                triangles[at] = index; triangles[at + 1] = next + 1; triangles[at + 2] = index + 1;
+                triangles[at + 3] = index; triangles[at + 4] = next; triangles[at + 5] = next + 1;
+            }
+            _groundedStripMesh = new Mesh { name = "RoaGroundedGateStrip", hideFlags = HideFlags.DontSave };
+            _groundedStripMesh.vertices = vertices; _groundedStripMesh.uv = uv; _groundedStripMesh.triangles = triangles;
+            _groundedStripMesh.RecalculateNormals(); _groundedStripMesh.RecalculateBounds();
+            return _groundedStripMesh;
         }
 
         private void BuildSparks()
@@ -99,7 +133,7 @@ namespace RealmOfAshes.Game
             // Искры родятся по всему пятну, а не кольцом: видно, где именно проход.
             ParticleSystem.ShapeModule shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(Width * 0.92f, 0.05f, Depth * 0.92f);
+            shape.scale = new Vector3(FullWidthStrip ? Width : Width * 0.92f, 0.05f, Depth * 0.92f);
 
             ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
             velocity.enabled = true;
@@ -165,16 +199,23 @@ namespace RealmOfAshes.Game
 
         private void OnDestroy()
         {
-            if (_patchMaterial == null) return;
-            if (Application.isPlaying) Destroy(_patchMaterial);
-            else DestroyImmediate(_patchMaterial);
+            if (_patchMaterial != null)
+            {
+                if (Application.isPlaying) Destroy(_patchMaterial);
+                else DestroyImmediate(_patchMaterial);
+            }
+            if (_groundedStripMesh != null)
+            {
+                if (Application.isPlaying) Destroy(_groundedStripMesh);
+                else DestroyImmediate(_groundedStripMesh);
+            }
         }
 
-        private static Material CreatePatchMaterial()
+        private static Material CreatePatchMaterial(bool fullWidthStrip)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent");
             var material = new Material(shader) { name = "RoaPortalPatch", hideFlags = HideFlags.DontSave };
-            Texture2D texture = PatchTexture;
+            Texture2D texture = fullWidthStrip ? GateStripTexture : PatchTexture;
             material.mainTexture = texture;
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
             if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
@@ -219,6 +260,34 @@ namespace RealmOfAshes.Game
                 _patchTexture.SetPixels32(pixels);
                 _patchTexture.Apply(false, true);
                 return _patchTexture;
+            }
+        }
+
+        // A gate ends against its jambs. Feather only across the strip's depth;
+        // rounded corners and a transparent X edge would visually shorten the
+        // opening even when the quad and activation bounds have the right width.
+        private static Texture2D GateStripTexture
+        {
+            get
+            {
+                if (_gateStripTexture != null) return _gateStripTexture;
+                _gateStripTexture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false)
+                {
+                    name = "RoaPortalFullWidthStrip", wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+                };
+                var pixels = new Color32[TextureSize * TextureSize];
+                for (int y = 0; y < TextureSize; y++)
+                {
+                    float edge = Mathf.Abs((y + .5f) / TextureSize * 2f - 1f);
+                    float rim = Mathf.Exp(-Mathf.Pow((edge - .86f) / .07f, 2f));
+                    float body = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.2f, 1f, edge)) * .45f;
+                    byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(Mathf.Max(rim, body)) * 255f);
+                    for (int x = 0; x < TextureSize; x++) pixels[y * TextureSize + x] = new Color32(255, 255, 255, alpha);
+                }
+                _gateStripTexture.SetPixels32(pixels);
+                _gateStripTexture.Apply(false, true);
+                return _gateStripTexture;
             }
         }
 

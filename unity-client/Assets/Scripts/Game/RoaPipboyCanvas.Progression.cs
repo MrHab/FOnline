@@ -19,15 +19,15 @@ namespace RealmOfAshes.Game
     /// </summary>
     public sealed partial class RoaPipboyCanvas
     {
-        private static readonly Color Gold = new Color(0.835f, 0.722f, 0.392f, 1f);      // #d5b864
-        private static readonly Color GoldBright = new Color(0.937f, 0.816f, 0.471f, 1f); // #efd078
-        private static readonly Color LimeInk = new Color(0.788f, 0.91f, 0.514f, 1f);     // #c9e883
-        private static readonly Color BtnBg = new Color(0.169f, 0.125f, 0.059f, 1f);     // rgba(43,32,15,.78) на тёмном
-        private static readonly Color BtnBorder = new Color(0.835f, 0.722f, 0.392f, 0.58f);
-        private static readonly Color BtnInk = new Color(0.898f, 0.765f, 0.427f, 1f);    // #e5c36d
-        private static readonly Color CardBgDark = new Color(0.03f, 0.075f, 0.042f, 1f);
-        private static readonly Color CardBorderGreen = new Color(0.494f, 0.784f, 0.357f, 0.34f);
-        private static readonly Color FormulaInk = new Color(0.89f, 0.761f, 0.412f, 0.82f); // #e3c269
+        private static readonly Color Gold = RoaUiPalette.InkLabel;
+        private static readonly Color GoldBright = RoaUiPalette.Accent;
+        private static readonly Color ProgressionInk = RoaUiPalette.InkPrimary;
+        private static readonly Color BtnBg = RoaUiPalette.TileSelected;
+        private static readonly Color BtnBorder = RoaUiPalette.TileBorder;
+        private static readonly Color BtnInk = RoaUiPalette.Accent;
+        private static readonly Color CardBgDark = RoaUiPalette.PanelBg;
+        private static readonly Color ProgressionBorder = RoaUiPalette.PanelBorder;
+        private static readonly Color FormulaInk = RoaUiPalette.InkLabel;
 
         // ---- Навыки ----
         private Text _skillsHeaderPoints;
@@ -78,16 +78,12 @@ namespace RealmOfAshes.Game
             RectTransform page = Page_(Page.Skills, parent);
             SectionTitle(page, "НАВЫКИ");
 
-            // #skills-header: «НАВЫКИ  очков: N»
-            Text header = Label("Header", page, 15, TextAnchor.MiddleLeft, Gold, FontStyle.Bold);
-            header.text = "НАВЫКИ";
-            Place_(header.rectTransform, 0f, 1f, 0.5f, 1f, new Vector2(4f, -60f), new Vector2(0f, -36f));
-            _skillsHeaderPoints = Label("Points", page, 11, TextAnchor.MiddleLeft, ScreenInkDim);
-            Place_(_skillsHeaderPoints.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(86f, -60f), new Vector2(0f, -36f));
+            _skillsHeaderPoints = Label("Points", page, 13, TextAnchor.MiddleRight, Gold);
+            Place_(_skillsHeaderPoints.rectTransform, .5f, 1f, 1f, 1f, new Vector2(0f, -30f), new Vector2(-8f, 0f));
 
             // .skill-plan-controls
-            RectTransform plan = Panel_(page, CardBgDark, CardBorderGreen);
-            Place_(plan, 0f, 1f, 1f, 1f, new Vector2(4f, -114f), new Vector2(-4f, -64f));
+            RectTransform plan = Panel_(page, CardBgDark, ProgressionBorder);
+            Place_(plan, 0f, 1f, 1f, 1f, new Vector2(4f, -88f), new Vector2(-4f, -38f));
             Text freeLabel = Label("FreeLabel", plan, 12, TextAnchor.MiddleLeft, ScreenInkDim);
             freeLabel.text = "Свободно";
             Place_(freeLabel.rectTransform, 0f, 0f, 0f, 1f, new Vector2(10f, 0f), new Vector2(80f, 0f));
@@ -103,7 +99,7 @@ namespace RealmOfAshes.Game
 
             // #skill-grid: две колонки карточек.
             RectTransform scrollArea = Child("Scroll", page);
-            Place_(scrollArea, 0f, 0f, 1f, 1f, new Vector2(4f, 30f), new Vector2(-4f, -120f));
+            Place_(scrollArea, 0f, 0f, 1f, 1f, new Vector2(4f, 30f), new Vector2(-4f, -94f));
             var scroll = scrollArea.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             RoaUiScroll.Configure(scroll);
@@ -242,7 +238,7 @@ namespace RealmOfAshes.Game
             back.color = CardBgDark;
             back.raycastTarget = false;
             var outline = card.AddComponent<Outline>();
-            outline.effectColor = plannedSteps > 0 ? new Color(GoldBright.r, GoldBright.g, GoldBright.b, 0.8f) : CardBorderGreen;
+            outline.effectColor = plannedSteps > 0 ? new Color(GoldBright.r, GoldBright.g, GoldBright.b, 0.8f) : ProgressionBorder;
             outline.effectDistance = new Vector2(1f, -1f);
 
             Text name = Label("Name", rect, 11, TextAnchor.UpperLeft, SlotName, FontStyle.Bold);
@@ -296,7 +292,7 @@ namespace RealmOfAshes.Game
             back.color = CardBgDark;
             back.raycastTarget = false;
             var outline = card.AddComponent<Outline>();
-            outline.effectColor = CardBorderGreen;
+            outline.effectColor = ProgressionBorder;
             outline.effectDistance = new Vector2(1f, -1f);
 
             Text name = Label("Name", rect, 11, TextAnchor.UpperLeft, SlotName, FontStyle.Bold);
@@ -422,7 +418,7 @@ namespace RealmOfAshes.Game
             searchLabel.text = "ПОИСК";
             Place_(searchLabel.rectTransform, 0f, 0f, 0f, 1f, new Vector2(8f, 0f), new Vector2(56f, 0f));
             _perkSearch = search.gameObject.AddComponent<InputField>();
-            Text searchText = Label("Text", search, 12, TextAnchor.MiddleLeft, LimeInk);
+            Text searchText = Label("Text", search, 12, TextAnchor.MiddleLeft, ProgressionInk);
             searchText.supportRichText = false;
             Place_(searchText.rectTransform, 0f, 0f, 1f, 1f, new Vector2(58f, 0f), new Vector2(-8f, 0f));
             _perkSearch.textComponent = searchText;
@@ -654,14 +650,14 @@ namespace RealmOfAshes.Game
             name.text = talent.Name;
             name.verticalOverflow = VerticalWrapMode.Truncate;
             Place_(name.rectTransform, 0f, 1f, 1f, 1f, new Vector2(60f, -26f), new Vector2(-70f, -10f));
-            Text stateText = Label("State", rect, 9, TextAnchor.UpperRight, state == "ready" ? LimeInk : state == "done" ? new Color(0.6f, 0.85f, 1f) : ScreenInkDim, FontStyle.Bold);
+            Text stateText = Label("State", rect, 9, TextAnchor.UpperRight, state == "ready" ? ProgressionInk : state == "done" ? new Color(0.6f, 0.85f, 1f) : ScreenInkDim, FontStyle.Bold);
             stateText.text = PerkStateLabel(state).ToUpperInvariant();
             Place_(stateText.rectTransform, 1f, 1f, 1f, 1f, new Vector2(-70f, -24f), new Vector2(-10f, -10f));
             Text meta = Label("Meta", rect, 10, TextAnchor.UpperLeft, new Color(ScreenInk.r, ScreenInk.g, ScreenInk.b, 0.7f), FontStyle.Bold);
             meta.text = talent.Group + " · ур. " + talent.Level + " · " + (rank >= talent.MaxRank ? "Максимум " + rank + "/" + talent.MaxRank : "Следующий ранг " + (rank + 1) + "/" + talent.MaxRank);
             meta.verticalOverflow = VerticalWrapMode.Truncate;
             Place_(meta.rectTransform, 0f, 1f, 1f, 1f, new Vector2(60f, -42f), new Vector2(-10f, -28f));
-            Text desc = Label("Desc", rect, 10, TextAnchor.UpperLeft, new Color(LimeInk.r, LimeInk.g, LimeInk.b, 0.86f));
+            Text desc = Label("Desc", rect, 10, TextAnchor.UpperLeft, new Color(ProgressionInk.r, ProgressionInk.g, ProgressionInk.b, 0.86f));
             desc.text = talent.Description;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
             Place_(desc.rectTransform, 0f, 0f, 1f, 1f, new Vector2(60f, 8f), new Vector2(-10f, -44f));
@@ -685,7 +681,11 @@ namespace RealmOfAshes.Game
         /// <summary>.perk-detail-panel: kicker, заголовок, чипы состояния, «следующий ранг», эффект, требования, кнопка.</summary>
         private void RefreshPerkDetail(JObject self, Dictionary<string, string> stateById, Dictionary<string, int> rankById, int points)
         {
-            foreach (GameObject row in _perkDetailRows) Destroy(row);
+            foreach (GameObject row in _perkDetailRows)
+            {
+                row.SetActive(false);
+                Destroy(row);
+            }
             _perkDetailRows.Clear();
             RoaProgressionData.TalentDef talent = null;
             foreach (RoaProgressionData.TalentDef t in RoaProgressionData.Talents) if (t.Id == _perkSelected) talent = t;
@@ -746,7 +746,7 @@ namespace RealmOfAshes.Game
             Place_(effectTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(14f, -y - 12f), new Vector2(-14f, -y));
             _perkDetailRows.Add(effectTitle.gameObject);
             y += 14f;
-            Text effect = Label("Effect", _perkDetail, 11, TextAnchor.UpperLeft, new Color(LimeInk.r, LimeInk.g, LimeInk.b, 0.86f));
+            Text effect = Label("Effect", _perkDetail, 11, TextAnchor.UpperLeft, new Color(ProgressionInk.r, ProgressionInk.g, ProgressionInk.b, 0.86f));
             effect.text = talent.Description;
             Place_(effect.rectTransform, 0f, 1f, 1f, 1f, new Vector2(14f, -y - 64f), new Vector2(-14f, -y));
             _perkDetailRows.Add(effect.gameObject);
@@ -758,7 +758,7 @@ namespace RealmOfAshes.Game
             _perkDetailRows.Add(reqTitle.gameObject);
             y += 14f;
             bool met = Pipboy.TalentRequirementsMet(talent);
-            Text req = Label("Req", _perkDetail, 11, TextAnchor.UpperLeft, met ? LimeInk : new Color(0.93f, 0.55f, 0.42f, 1f));
+            Text req = Label("Req", _perkDetail, 11, TextAnchor.UpperLeft, met ? ProgressionInk : new Color(0.93f, 0.55f, 0.42f, 1f));
             req.text = (met ? "+ " : "× ") + Pipboy.RequirementText(talent);
             Place_(req.rectTransform, 0f, 1f, 1f, 1f, new Vector2(14f, -y - 30f), new Vector2(-14f, -y));
             _perkDetailRows.Add(req.gameObject);

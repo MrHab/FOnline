@@ -86,6 +86,7 @@ namespace RealmOfAshes.Game
             foreach (RoaEconomyNotice notice in notices)
             {
                 QueueEconomyNotice(notice);
+                RoaChatCanvas.WriteSystem(RoaEconomyFeedback.Text(notice));
                 levelUp |= notice.Kind == RoaEconomyNoticeKind.LevelUp;
                 positive |= notice.Kind != RoaEconomyNoticeKind.Spend;
             }

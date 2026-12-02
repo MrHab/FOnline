@@ -1,4 +1,5 @@
 using Newtonsoft.Json.Linq;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -25,9 +26,11 @@ namespace RealmOfAshes.World
         private LocationDefinition _location;
         private Mesh _mesh;
         private Material _material;
+        private readonly System.Collections.Generic.List<Object> _earthworkRuntimeAssets = new System.Collections.Generic.List<Object>();
         private Texture2D _albedo;
         private Texture2D _microDetail;
         private Texture2D _surfaceMask;
+        private bool _borrowedSurfaceMask;
         private Texture2D _riverBankMask;
         private Color32[] _riverBankPixels;
         // Маска поверхности на время покраски: R — тропа, G — гарь, B — вода (шейдер земли).
@@ -39,6 +42,26 @@ namespace RealmOfAshes.World
         private float _visualWidth;
         private float _visualDepth;
         private bool _authoredSurface;
+        private bool _usesPreparedSurface;
+#if UNITY_EDITOR
+        private bool? _editorSurfaceMobile;
+#endif
+        private bool SurfaceMobile
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return _editorSurfaceMobile??Application.isMobilePlatform;
+#else
+                return Application.isMobilePlatform;
+#endif
+            }
+        }
+        public bool UsesPreparedSurface => _usesPreparedSurface;
+        public bool UsesPreparedUvMirror { get; private set; }
+#if UNITY_EDITOR
+        public int LegacyUvMirrorScanCount { get; private set; }
+#endif
         private bool _mirrorAlbedoX;
         private bool _mirrorAlbedoZ;
         private int _mapSignature = int.MinValue;
@@ -72,6 +95,12 @@ namespace RealmOfAshes.World
             if (_mirrorAlbedoZ) v = 1f - v;
             return _surfaceMask.GetPixelBilinear(u, v);
         }
+        /// <summary>Same map coordinates used by the rendered ground, including authored mirrors.</summary>
+        public Vector2 SurfaceUv(Vector3 world)
+        {
+            float u = world.x / _visualWidth + .5f, v = world.z / _visualDepth + .5f;
+            return new Vector2(_mirrorAlbedoX ? 1f-u : u, _mirrorAlbedoZ ? 1f-v : v);
+        }
         public int PathConnectionCount { get; private set; }
         public bool UsesAuthoredEnvironment { get { return _groundDressing != null && _groundDressing.UsesAuthoredPrefabs; } }
         public int AuthoredEnvironmentPrefabCount { get { return _groundDressing != null ? _groundDressing.AuthoredPrefabCount : 0; } }
@@ -88,7 +117,7 @@ namespace RealmOfAshes.World
             float edgeBorder = settlement ? 40f : 32f;
             _visualWidth = worldWidth + edgeBorder * 2f;
             _visualDepth = worldDepth + edgeBorder * 2f;
-            _textureSize = AlbedoResolution(Application.isMobilePlatform);
+            _textureSize = AlbedoResolution(SurfaceMobile);
 
             _mesh = BuildReliefMesh(_visualWidth, _visualDepth, settlement ? 48 : 12,
                 location != null ? location.Seed : 1L, settlement);
@@ -109,7 +138,7 @@ namespace RealmOfAshes.World
             if (_groundDressing == null) _groundDressing = gameObject.AddComponent<RoaGroundDressing>();
 
             _material = RoaGroundTextures.CreateMaterial(location?.Ground?.Preset,
-                "RuntimeLocalGround:" + (location?.Id ?? "unknown"), Application.isMobilePlatform);
+                "RuntimeLocalGround:" + (location?.Id ?? "unknown"), SurfaceMobile);
             if (_material != null) renderer.sharedMaterial = _material;
             Shader shader = _material != null ? null : (Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
             if (shader != null)
@@ -119,8 +148,8 @@ namespace RealmOfAshes.World
                 if (_material.HasProperty("_Smoothness")) _material.SetFloat("_Smoothness", 0.015f);
                 if (_material.HasProperty("_Glossiness")) _material.SetFloat("_Glossiness", 0.015f);
                 renderer.sharedMaterial = _material;
-                ApplyMicroDetail(_material, location != null ? location.Seed : 1L);
             }
+            ApplyMicroDetail(_material, location != null ? location.Seed : 1L);
 
             ApplyMap(stateMap, true);
         }
@@ -143,23 +172,61 @@ namespace RealmOfAshes.World
         /// рельефный меш рисуется с полем вокруг.
         /// </summary>
         public void InitializeAuthoredSurface(LocationDefinition location, JArray stateMap, Renderer target)
+            => InitializeAuthoredSurfaceCore(location,stateMap,target,true);
+#if UNITY_EDITOR
+        // Material-only editor refresh of an already surveyed, saved surface.
+        // Running the infrastructure builders here would invalidate its geometry proof.
+        public void RepaintAuthoredGround(LocationDefinition location, Renderer target)
+            => InitializeAuthoredSurfaceCore(location,null,target,false);
+        // Explicit same-producer resolution/material choice, scoped to this
+        // editor-owned painter. It never changes a global platform preference.
+        public void RepaintAuthoredGroundForBake(LocationDefinition location,Renderer target,bool mobile)
+        {
+            bool? prior=_editorSurfaceMobile;
+            try { _editorSurfaceMobile=mobile;InitializeAuthoredSurfaceCore(location,null,target,false); }
+            finally { _editorSurfaceMobile=prior; }
+        }
+#endif
+        private void InitializeAuthoredSurfaceCore(LocationDefinition location,JArray stateMap,Renderer target,bool prepareGeometry)
         {
             if (target == null) return;
             _location = location;
             _authoredSurface = true;
             _visualWidth = location != null ? location.WorldWidth : 76f;
             _visualDepth = location != null ? location.WorldDepth : 76f;
-            _textureSize = AlbedoResolution(Application.isMobilePlatform);
-            if (RoaZoneReliefProjection.Supports(location?.Id))
-                RoaZoneReliefProjection.Project(target, _visualWidth, _visualDepth);
-            GroundUvMirror(target, out _mirrorAlbedoX, out _mirrorAlbedoZ);
+            _textureSize = AlbedoResolution(SurfaceMobile);
+            if(prepareGeometry)
+            {
+#if UNITY_EDITOR
+                using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "LocalTerrain.Project"))
+#endif
+                if (RoaZoneReliefProjection.Supports(location?.Id))
+                    RoaZoneReliefProjection.Project(target, _visualWidth, _visualDepth);
+                else if(!RoaSectorSurface.Project(location?.Id,target))RoaRoomSurface.Project(location?.Id,target);
+            }
+            var preparedMirror=target.GetComponent<RoaPreparedGroundSurface>();
+            UsesPreparedUvMirror=Application.isPlaying&&preparedMirror!=null
+                &&preparedMirror.TrySelectUvMirror(location,SurfaceMobile,target,out _mirrorAlbedoX,out _mirrorAlbedoZ);
+            if(!UsesPreparedUvMirror)
+            {
+#if UNITY_EDITOR
+                LegacyUvMirrorScanCount++;
+#endif
+                GroundUvMirror(target,out _mirrorAlbedoX,out _mirrorAlbedoZ);
+            }
+
+            // The saved sector already contains the deterministic soil/route/bank
+            // textures. Tile snapshots do not paint these sectors (see ApplyMap).
+            // Keep offline authoring on the producer path; only the player reuses it.
+            bool prepared = (Application.isPlaying || location?.Id == "personalBase")
+                && TryUsePreparedSurface(location, target);
 
             // Материал — копия авторского: сохраняются шейдер и его настройки, а
             // цвет уходит в белый, иначе URP помножил бы запечённое альбедо на
             // заливку региона и погасил бы его.
             // Шейдер земли с бесшовными наборами, если он есть; иначе — копия авторского.
-            _material = RoaGroundTextures.CreateMaterial(location?.Ground?.Preset,
-                "AuthoredLocalGround:" + (location?.Id ?? "unknown"), Application.isMobilePlatform);
+            if (!prepared) _material = RoaGroundTextures.CreateMaterial(location?.Ground?.Preset,
+                "AuthoredLocalGround:" + (location?.Id ?? "unknown"), SurfaceMobile);
             if (_material == null)
             {
                 Material source = target.sharedMaterial;
@@ -173,11 +240,303 @@ namespace RealmOfAshes.World
             SetMaterialColor(_material, Color.white);
             if (_material.HasProperty("_Smoothness")) _material.SetFloat("_Smoothness", 0.015f);
             if (_material.HasProperty("_Glossiness")) _material.SetFloat("_Glossiness", 0.015f);
+            if (location?.Id == RoaCircuitStairwell.LocationId && _material.HasProperty("_ServicePath"))
+            {
+                var path = Resources.Load<Texture2D>("RealmOfAshes/CircuitServicePath");
+                if (path != null)
+                {
+                    _material.SetTexture("_ServicePath", path);
+                    _material.SetTexture("_ServicePathNormal", Resources.Load<Texture2D>("RealmOfAshes/CircuitServicePathNormal"));
+                    _material.SetVector("_ServicePathRect", new Vector4(-68f, 64f, 1f / 8f, 1f / 16f));
+                    _material.EnableKeyword("_KROMKA_SERVICE_PATH");
+                }
+            }
             target.sharedMaterial = _material;
+            if (location?.Id == "personalBase" && target.transform.Find(YardBackdropName) is Transform backdrop
+                && backdrop.TryGetComponent(out MeshRenderer continuation))
+                continuation.sharedMaterial = _material;
             GroundRenderer = target;
+            // A visual repaint must retain the saved native mesh and normals.
+            // The bounded editor caller binds its persisted finish to covers.
+            if(prepareGeometry)
+#if UNITY_EDITOR
+                using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "LocalTerrain.BindTerrainMaterial"))
+#endif
+                RoaSectorRailInfrastructure.BindTerrainMaterial(target.transform.root,_material,target);
 
-            ApplyMicroDetail(_material, location != null ? location.Seed : 1L);
+            if (!prepared)
+#if UNITY_EDITOR
+                using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "LocalTerrain.ApplyMicroDetail"))
+#endif
+                ApplyMicroDetail(_material, location != null ? location.Seed : 1L);
+            // The route painter reads the actual concrete top footprints. Keep
+            // the existing producer before painting, including on a fresh bake.
+            if(prepareGeometry)
+#if UNITY_EDITOR
+                using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "LocalTerrain.EnsureHydraulic"))
+#endif
+                RoaStvorHydraulicInfrastructure.Ensure(location,target);
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "LocalTerrain.ApplyMap"))
+#endif
             ApplyMap(stateMap, true);
+            if(!prepareGeometry)return;
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "LocalTerrain.RemainingBinds"))
+            {
+#endif
+            BindExcavatedEarth(target);
+            BindCityPaving(target);
+            BindFacilityConcrete(target);
+            RoaRoomEarthworkShape.Bind(location?.Id, target, _material, _earthworkRuntimeAssets);
+            RoaRoomMasonryFooting.Bind(location?.Id, target, _earthworkRuntimeAssets);
+            RoaOilExtraction.Ensure(location,target);
+            RoaWaterCistern.Ensure(location,target);
+            RoaDamSafetySource.ApplyPrepared(target.GetComponentInParent<RoaUnityLocationScene>()?.transform);
+            RoaStvorConcreteFinish.Apply(target.GetComponentInParent<RoaUnityLocationScene>()?.transform);
+#if UNITY_EDITOR
+            }
+#endif
+        }
+
+        private bool TryUsePreparedSurface(LocationDefinition location, Renderer target)
+        {
+            if (!TryPreparedSource(location,target,SurfaceMobile,out Material source,out int pathConnections)) return false;
+            var albedo = source.GetTexture("_BaseMap") as Texture2D;
+            var mask = source.GetTexture(SurfaceMaskId) as Texture2D;
+            // The shared GPU mask stays borrowed; footprints receive their own
+            // readable linear copy, released with this runtime painter.
+            bool shelter = location.Id == "personalBase";
+            _borrowedSurfaceMask = shelter && mask.isReadable;
+            _surfaceMask = _borrowedSurfaceMask ? mask : ReadableMask(mask);
+            if (_surfaceMask == null) return false;
+            _material = new Material(source) { name = "PreparedLocalGround:" + location.Id };
+            if (shelter)
+            {
+                // This painting is registered in world metres, including the
+                // unplayable margin outside the yard. Imported cube UVs can be mirrored.
+                AlignYardMaterial(_material, target.bounds, _mirrorAlbedoX, _mirrorAlbedoZ);
+                _visualWidth = _visualDepth = YardPaintSpan;
+                _mirrorAlbedoX = _mirrorAlbedoZ = false;
+            }
+            if (SurfaceMobile) _material.EnableKeyword(RoaGroundTextures.LiteKeyword);
+            else _material.DisableKeyword(RoaGroundTextures.LiteKeyword);
+            _albedo = albedo;
+            _textureSize = albedo.width;
+            _usesPreparedSurface = true;
+            if(!shelter && location.Id!="settlement")
+                pathConnections=(target.GetComponent<RoaSectorSurface>().Sector.roads??System.Array.Empty<RoaSectorSurface.Route>())
+                    .Count(r=>!r.blocked&&r.type!="pipeline"&&r.type!="railway");
+            PathConnectionCount = pathConnections;
+            return true;
+        }
+
+        private const float YardPaintSpan = 76f;
+        public const string YardBackdropName = "YardBackdrop";
+
+        private static void AlignYardMaterial(Material material, Bounds bounds, bool mirrorX, bool mirrorZ)
+        {
+            Vector2 scale = new Vector2(bounds.size.x * (mirrorX ? -1f : 1f),
+                bounds.size.z * (mirrorZ ? -1f : 1f)) / YardPaintSpan;
+            Vector2 center = new Vector2(bounds.center.x, bounds.center.z) / YardPaintSpan + Vector2.one * .5f;
+            material.SetTextureScale("_BaseMap", scale);
+            material.SetTextureOffset("_BaseMap", center - scale * .5f);
+        }
+
+#if UNITY_EDITOR
+        public static void AlignYardMaterialForBake(Renderer target)
+        {
+            GroundUvMirror(target, out bool mirrorX, out bool mirrorZ);
+            AlignYardMaterial(target.sharedMaterial, target.bounds, mirrorX, mirrorZ);
+        }
+#endif
+
+        public static bool CanUsePreparedSurface(LocationDefinition location, Renderer target)
+            =>TryPreparedSource(location,target,Application.isMobilePlatform,out _,out _);
+
+        private static bool TryPreparedSource(LocationDefinition location,Renderer target,bool mobile,out Material source,out int pathConnections)
+        {
+            source=null;pathConnections=0;
+            if (location == null || target == null) return false;
+            if (location.Id == "personalBase")
+            {
+                source = target.sharedMaterial;
+                if (source == null || source.shader == null || source.shader.name != RoaGroundTextures.ShaderName
+                    || (source.name != "AuthoredLocalGround:personalBase_ServiceYard"
+                        && source.name != "PreparedLocalGround:personalBase")
+                    || !(source.GetTexture("_BaseMap") is Texture2D) || !(source.GetTexture(SurfaceMaskId) is Texture2D))
+                    return false;
+                pathConnections = 3;
+                return true;
+            }
+            var sector = target.GetComponent<RoaSectorSurface>();
+            var profile = sector != null ? sector.Sector : null;
+            if(profile==null||profile.legacyDam)return false;
+            if(location.Id=="settlement")
+            {
+                if(profile.locationId!=location.Id||profile.width!=location.WorldWidth||profile.depth!=location.WorldDepth)return false;
+                var binding=target.GetComponent<RoaPreparedGroundSurface>();
+                return binding!=null&&binding.TrySelect(location,mobile,out source,out pathConnections);
+            }
+            source=target.sharedMaterial;
+            if (source == null || source.shader == null
+                || source.shader.name != RoaGroundTextures.ShaderName
+                || !source.name.StartsWith("AuthoredLocalGround:" + location.Id + "_", System.StringComparison.Ordinal)) return false;
+            var albedo = source.GetTexture("_BaseMap") as Texture2D;
+            var mask = source.GetTexture(SurfaceMaskId) as Texture2D;
+            if (albedo == null || mask == null || albedo.width < 512 || mask.width != albedo.width || mask.height != albedo.height) return false;
+            return true;
+        }
+
+        private static Texture2D ReadableMask(Texture2D source)
+        {
+            var copy = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false, true)
+                { name = "PreparedReadableMask:" + source.name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            if (source.isReadable) { copy.SetPixels32(source.GetPixels32()); copy.Apply(false, false); return copy; }
+            RenderTexture previous = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            try { Graphics.Blit(source, target); RenderTexture.active = target; copy.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0); copy.Apply(false, false); return copy; }
+            catch (System.Exception error) { DestroyRuntime(copy); Debug.LogWarning("[ROA] Prepared ground mask unavailable; repainting ground: " + error.Message); return null; }
+            finally { RenderTexture.active = previous; RenderTexture.ReleaseTemporary(target); }
+        }
+
+        // Earthwork rims share the surrounding sector's PBR soil and map coordinates.
+        // Only authored nest entrances are bound; native vertices, TRS and colliders stay intact.
+        private void BindExcavatedEarth(Renderer ground)
+        {
+            RoaSectorSurface.Profile profile = RoaSectorSurface.Find(_location?.Id);
+            if (profile == null || profile.legacyDam || _material == null) return;
+            foreach (var marker in ground.transform.root.GetComponentsInChildren<Kromka.Authoring.KromkaPlacedObjectAuthoring>(true))
+            {
+                string id = marker.StableObjectId;
+                if (id != "facility_radscorpionNest_physical_door" && id != "facility_radscorpionNest_nest"
+                    && id != "facility_mutantCrater_physical_door" && id != "facility_geckoCanyon_physical_door") continue;
+                foreach (var renderer in marker.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    bool lip = renderer.name == "ExcavatedEarthLip", floor = renderer.name == "NestDarkSoil";
+                    if (!lip && !floor) continue;
+                    MeshFilter filter = renderer.GetComponent<MeshFilter>();
+                    Mesh native = filter != null ? filter.sharedMesh : null;
+#if UNITY_EDITOR
+                    if (native == null && filter != null)
+                    {
+                        var sourceFilter = UnityEditor.PrefabUtility.GetCorrespondingObjectFromSource(filter);
+                        native = sourceFilter != null ? sourceFilter.sharedMesh : null;
+                        if (native != null) filter.sharedMesh = native;
+                    }
+#endif
+                    if (native == null || !native.isReadable || native.vertexCount != (lip ? 99 : 34))
+                        throw new System.InvalidOperationException("Unexpected authored earthwork mesh " + id + "/" + renderer.name);
+                    Vector3[] vertices = native.vertices;
+                    Vector2[] mapped = new Vector2[vertices.Length], previous = native.uv;
+                    bool changed = previous.Length != vertices.Length;
+                    for (int i = 0; i < vertices.Length; i++)
+                    {
+                        Vector3 point = renderer.transform.TransformPoint(vertices[i]);
+                        mapped[i] = new Vector2(point.x / profile.width + .5f, point.z / profile.depth + .5f);
+                        if (_mirrorAlbedoX) mapped[i].x = 1f - mapped[i].x;
+                        if (_mirrorAlbedoZ) mapped[i].y = 1f - mapped[i].y;
+                        if (!changed && (mapped[i] - previous[i]).sqrMagnitude > 1e-12f) changed = true;
+                    }
+                    // The baker replaces its previous asset bundle. Detach an already
+                    // mapped mesh as well, so deleting the old bundle cannot remove it.
+                    if (changed || native.name.StartsWith(renderer.name + "_SectorSoilMapped", System.StringComparison.Ordinal))
+                    {
+                        Mesh visible = Instantiate(native);
+                        visible.name = renderer.name + "_SectorSoilMapped";
+                        visible.uv = mapped;
+                        filter.sharedMesh = visible;
+                        _earthworkRuntimeAssets.Add(visible);
+                    }
+                    if (lip) renderer.sharedMaterial = _material;
+                    else
+                    {
+                        Material subsoil = new Material(_material) { name = "AuthoredNestSubsoil:" + _location.Id };
+                        SetMaterialColor(subsoil, new Color(.38f, .38f, .38f, 1f));
+                        renderer.sharedMaterial = subsoil;
+                        _earthworkRuntimeAssets.Add(subsoil);
+                    }
+                }
+            }
+        }
+
+        private void BindFacilityConcrete(Renderer ground)
+        {
+            if (!RoaGroundTextures.Available) return;
+            foreach (var marker in ground.transform.root.GetComponentsInChildren<Kromka.Authoring.KromkaPlacedObjectAuthoring>(true))
+            {
+                if (!marker.GameplayTags.Contains("facility-kit")) continue;
+                foreach (var renderer in marker.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (renderer.name != "SM_Bld_Bunker_Wall_Concrete_x2_01"
+                        && renderer.name != "SM_Bld_Bunker_Floor_Stone_x2_01") continue;
+                    Material source = renderer.sharedMaterial;
+                    if (source == null) throw new System.InvalidOperationException("Missing native facility material " + marker.StableObjectId);
+                    Material concrete = RoaGroundTextures.CreateMaterial("wet_concrete",
+                        "AuthoredFacilityConcrete:" + _location.Id + ":" + marker.StableObjectId, SurfaceMobile);
+                    if (concrete == null) throw new System.InvalidOperationException("Missing facility concrete textures " + marker.StableObjectId);
+                    // Preserve the native palette UVs and tint while adding grain in world metres.
+                    Texture palette = source.HasProperty("_BaseMap") ? source.GetTexture("_BaseMap")
+                        : source.HasProperty("_MainTex") ? source.GetTexture("_MainTex") : null;
+                    if (palette != null) concrete.SetTexture("_BaseMap", palette);
+                    concrete.SetFloat("_MacroStrength", palette != null ? 1f : 0f);
+                    concrete.SetColor("_MacroMean", new Color(.45f, .45f, .45f, 1f));
+                    concrete.SetFloat("_GroundTiling", 2.3f);
+                    concrete.SetFloat("_GroundSaturation", .3f);
+                    concrete.SetFloat("_NormalStrength", .55f);
+                    concrete.SetFloat("_DrySmoothness", .12f);
+                    concrete.SetColor("_BaseColor", source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : Color.white);
+                    renderer.sharedMaterial = concrete;
+                    _earthworkRuntimeAssets.Add(concrete);
+                }
+            }
+        }
+
+        private void BindCityPaving(Renderer ground)
+        {
+            RoaSectorSurface.Profile profile = RoaSectorSurface.Find(_location?.Id);
+            if (profile == null || profile.locationId == profile.zoneId || !RoaGroundTextures.Available) return;
+            // The rebuilt terrain already carries the current road network. The
+            // older municipal slabs would paint a second, brighter road over it.
+            bool terrainRoads = profile.roads != null && profile.roads.Any(r => !r.blocked && r.type != "pipeline" && r.type != "railway")
+                && _material != null && _material.HasProperty(SurfaceMaskId);
+            if (terrainRoads) RoaUrbanGroundPresentation.RetireLegacyStreetOverlays(ground.transform.root);
+            Material roads = null, plots = null, bank = null;
+            foreach (var marker in ground.transform.root.GetComponentsInChildren<Kromka.Authoring.KromkaPlacedObjectAuthoring>(true))
+            {
+                if (marker.ServerArchetypeId != "roadTile") continue;
+                if (terrainRoads && marker.GameplayTags.Contains("city-street")) continue;
+                Material paving;
+                if (marker.StableObjectId == "bank_ground")
+                    paving = bank ?? (bank = CityPavingMaterial("wet_concrete", "Bank", new Color(.85f, .84f, .8f)));
+                else if (marker.StableObjectId.StartsWith("plot_", System.StringComparison.Ordinal))
+                    paving = plots ?? (plots = CityPavingMaterial(_location.Ground?.Preset, "Plot", new Color(.86f, .83f, .77f)));
+                else
+                    paving = roads ?? (roads = CityPavingMaterial("tract_dust", "Road", new Color(.9f, .87f, .81f)));
+                if (paving == null) throw new System.InvalidOperationException("City paving textures unavailable " + _location.Id);
+                foreach (var renderer in marker.GetComponentsInChildren<MeshRenderer>(true)) renderer.sharedMaterial = paving;
+            }
+        }
+
+        private Material CityPavingMaterial(string preset, string purpose, Color tint)
+        {
+            Material material = RoaGroundTextures.CreateMaterial(preset,
+                "AuthoredCityPaving:" + _location.Id + ":" + purpose, SurfaceMobile);
+            if (material == null) return null;
+            if (purpose == "Road")
+            {
+                // Use the gravel set itself, rather than the dusty zone's base layer.
+                foreach (string channel in new[] { "Albedo", "Normal", "Mask" })
+                    material.SetTexture("_Ground" + channel, material.GetTexture("_Path" + channel));
+                material.SetFloat("_GroundTiling", material.GetFloat("_PathTiling"));
+                material.SetFloat("_GroundSaturation", material.GetFloat("_PathSaturation"));
+                material.SetColor("_GroundTint", material.GetColor("_PathTint"));
+            }
+            material.SetFloat("_MacroStrength", 0f);
+            material.SetFloat("_DrySmoothness", .12f);
+            SetMaterialColor(material, tint);
+            _earthworkRuntimeAssets.Add(material);
+            return material;
         }
 
         public static int AlbedoResolution(bool mobile)
@@ -195,11 +554,23 @@ namespace RealmOfAshes.World
             ReadMapSize(stateMap, out int mapWidth, out int mapDepth);
             AuthoritativeMapWidth = mapWidth;
             AuthoritativeMapDepth = mapDepth;
+            if (_usesPreparedSurface) return true;
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.Prepare"))
+            {
+#endif
             PathConnectionCount = 0;
             if (!_authoredSurface) BuildTileMovementColliders(stateMap, mapWidth, mapDepth);
             if (_groundDressing != null)
                 _groundDressing.Build(_location, stateMap, mapWidth, mapDepth, _visualWidth, _visualDepth);
 
+#if UNITY_EDITOR
+            }
+#endif
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.EnsureAlbedo"))
+            {
+#endif
             if (_albedo == null || _albedo.width != _textureSize)
             {
                 DestroyRuntime(_albedo);
@@ -208,19 +579,79 @@ namespace RealmOfAshes.World
                     name = "RuntimeLocalGroundAlbedo:" + (_location?.Id ?? "unknown"),
                     filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp,
-                    anisoLevel = Application.isMobilePlatform ? 2 : 8
+                    anisoLevel = SurfaceMobile ? 2 : 8
                 };
             }
 
+#if UNITY_EDITOR
+            }
+#endif
+#if UNITY_EDITOR
+            Color32[] pixels;
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.BuildBasePixels"))
+                pixels = BuildBasePixels();
+#else
             Color32[] pixels = BuildBasePixels();
+#endif
             bool withMask = _material != null && _material.HasProperty(SurfaceMaskId);
             _maskPixels = withMask ? new Color32[pixels.Length] : null;
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.SettlementOrAuthoritativeLayers"))
+            {
+#endif
             if (IsSettlement) PaintSettlementLayers(pixels);
-            else PaintAuthoritativeTiles(pixels, stateMap, mapWidth, mapDepth);
+            else if(RoaSectorSurface.Find(_location?.Id)==null || RoaZoneReliefProjection.Supports(_location?.Id))
+                PaintAuthoritativeTiles(pixels, stateMap, mapWidth, mapDepth);
+#if UNITY_EDITOR
+            }
+#endif
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.AmbientAge"))
+#endif
             PaintAmbientAge(pixels);
-            _riverBankPixels = RoaZoneReliefProjection.Supports(_location?.Id)
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.RoomGeologyAndRoutes"))
+            {
+#endif
+            RoaRoomSurface.Profile roomSurface=RoaRoomSurface.Find(_location?.Id);
+            if(roomSurface!=null)
+            {
+                PaintRoomGeology(pixels,roomSurface);
+                PaintSectorRoutes(pixels,new RoaSectorSurface.Profile{roads=roomSurface.routes??System.Array.Empty<RoaSectorSurface.Route>()});
+            }
+#if UNITY_EDITOR
+            }
+#endif
+#if UNITY_EDITOR
+            RoaSectorSurface.Profile sector;
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.FindSectorProfile"))
+                sector=RoaSectorSurface.Find(_location?.Id);
+#else
+            RoaSectorSurface.Profile sector=RoaSectorSurface.Find(_location?.Id);
+#endif
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.SectorRoutes"))
+#endif
+            if(sector!=null)PaintSectorRoutes(pixels,sector);
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.BanksAndShoreSand"))
+            {
+#endif
+            _riverBankPixels = RoaZoneReliefProjection.Supports(_location?.Id) || (sector!=null && sector.waterIndices.Length>0)
                 ? new Color32[pixels.Length] : null;
-            if (_riverBankPixels != null) PaintRiverBanks(pixels);
+            if (_riverBankPixels != null)
+            {
+                if(sector!=null && !sector.legacyDam)PaintSectorBanks(pixels,sector);
+                else PaintRiverBanks(pixels);
+                if (sector != null) RoaStvorShoreSand.Paint(sector, _riverBankPixels, _textureSize, _material);
+            }
+#if UNITY_EDITOR
+            }
+#endif
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.MirrorPixels"))
+            {
+#endif
             if (_mirrorAlbedoX || _mirrorAlbedoZ)
             {
                 MirrorPixels(pixels, _textureSize, _mirrorAlbedoX, _mirrorAlbedoZ);
@@ -228,18 +659,38 @@ namespace RealmOfAshes.World
                 if (_riverBankPixels != null) MirrorPixels(_riverBankPixels, _textureSize, _mirrorAlbedoX, _mirrorAlbedoZ);
             }
 
+#if UNITY_EDITOR
+            }
+#endif
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.UploadAlbedo"))
+            {
+#endif
             _albedo.SetPixels32(pixels);
             _albedo.Apply(true, false);
+#if UNITY_EDITOR
+            }
+#endif
             if (_material != null)
             {
                 if (_material.HasProperty("_BaseMap")) _material.SetTexture("_BaseMap", _albedo);
                 if (_material.HasProperty("_MainTex")) _material.SetTexture("_MainTex", _albedo);
                 if (_maskPixels != null)
                 {
+#if UNITY_EDITOR
+                    using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.UploadSurfaceMask"))
+#endif
                     UploadSurfaceMask();
                     _material.SetTexture(SurfaceMaskId, _surfaceMask);
+#if UNITY_EDITOR
+                    using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.MeanColor"))
+#endif
                     _material.SetColor(MacroMeanId, MeanColor(pixels));
                 }
+#if UNITY_EDITOR
+            using (RealmOfAshes.Game.RoaStartupCoroutineObserver.PhaseIfOwned(RealmOfAshes.Game.RoaGameBootstrap.Active?.Loader, "ApplyMap.UploadRiverBankMask"))
+            {
+#endif
                 if (_riverBankPixels != null && _material.HasProperty(RiverBankMaskId))
                 {
                     if (_riverBankMask == null || _riverBankMask.width != _textureSize)
@@ -257,10 +708,156 @@ namespace RealmOfAshes.World
                     _riverBankMask.Apply(true, false);
                     _material.SetTexture(RiverBankMaskId, _riverBankMask);
                 }
+#if UNITY_EDITOR
+            }
+#endif
             }
             _maskPixels = null;
             _riverBankPixels = null;
             return true;
+        }
+
+        private void PaintSectorBanks(Color32[] pixels,RoaSectorSurface.Profile sector)
+        {
+            const float band=6;
+            var distances=new float[pixels.Length];var levels=new float[pixels.Length];
+            for(int i=0;i<distances.Length;i++)distances[i]=band;
+            foreach(RoaSectorSurface.Edge edge in sector.visibleShore??sector.waterEdges)
+            {
+                int left=Mathf.Max(0,Mathf.FloorToInt(((Mathf.Min(edge.a.x,edge.b.x)-band)/_visualWidth+.5f)*(_textureSize-1)));
+                int right=Mathf.Min(_textureSize-1,Mathf.CeilToInt(((Mathf.Max(edge.a.x,edge.b.x)+band)/_visualWidth+.5f)*(_textureSize-1)));
+                int bottom=Mathf.Max(0,Mathf.FloorToInt(((Mathf.Min(edge.a.z,edge.b.z)-band)/_visualDepth+.5f)*(_textureSize-1)));
+                int top=Mathf.Min(_textureSize-1,Mathf.CeilToInt(((Mathf.Max(edge.a.z,edge.b.z)+band)/_visualDepth+.5f)*(_textureSize-1)));
+                Vector2 a=new Vector2(edge.a.x,edge.a.z),delta=new Vector2(edge.b.x-edge.a.x,edge.b.z-edge.a.z);
+                for(int row=bottom;row<=top;row++)for(int column=left;column<=right;column++)
+                {
+                    Vector2 point=new Vector2((column/(_textureSize-1f)-.5f)*_visualWidth,(row/(_textureSize-1f)-.5f)*_visualDepth);
+                    float t=Mathf.Clamp01(Vector2.Dot(point-a,delta)/Mathf.Max(.00001f,delta.sqrMagnitude));
+                    float d=Vector2.Distance(point,a+delta*t);int index=row*_textureSize+column;
+                    if(d<distances[index]){distances[index]=d;levels[index]=Mathf.Lerp(edge.a.h,edge.b.h,t);}
+                }
+            }
+            RoaGlobalMapRelief relief=Resources.Load<RoaGlobalMapRelief>(RoaGlobalMapRelief.ResourceKey);
+            var heightQuery=new RoaSectorSurface.BankHeightQuery();
+            for(int i=0;i<pixels.Length;i++)
+            {
+                if(distances[i]>=band)continue;
+                float x=(i%_textureSize/(_textureSize-1f)-.5f)*_visualWidth,z=(i/_textureSize/(_textureSize-1f)-.5f)*_visualDepth;
+                float height=RoaSectorSurface.HeightForBank(sector,relief,x,z,heightQuery),rise=height-levels[i];
+                if(rise<-.1f || rise>2)continue;
+                float variation=Mathf.PerlinNoise(x*.23f,z*.19f),d=distances[i];
+                float wet=(1-Mathf.SmoothStep(0,1,d/Mathf.Lerp(1.4f,2.3f,variation)))*(1-Mathf.SmoothStep(0,1,rise/1.2f));
+                float deposit=(1-Mathf.SmoothStep(0,1,d/Mathf.Lerp(4.2f,5.8f,variation)))*.88f;
+                _riverBankPixels[i]=new Color32((byte)(wet*255),(byte)(deposit*255),0,255);
+                Color32 c=pixels[i];float stain=wet*.24f;
+                pixels[i]=new Color32((byte)(c.r*(1-stain)),(byte)(c.g*(1-stain*.88f)),(byte)(c.b*(1-stain*.72f)),c.a);
+            }
+        }
+
+        private void PaintRoomGeology(Color32[] pixels,RoaRoomSurface.Profile room)
+        {
+            for(int row=0;row<_textureSize;row++)for(int column=0;column<_textureSize;column++)
+            {
+                float x=(column/(_textureSize-1f)-.5f)*_visualWidth,z=(row/(_textureSize-1f)-.5f)*_visualDepth;
+                float h=RoaRoomSurface.Height(room,x,z),noise=Mathf.PerlinNoise(x*.31f+17,z*.27f+31);
+                int index=row*_textureSize+column;Color color=pixels[index];
+                if(room.surfaceStyle=="chalk")
+                {
+                    float slope=new Vector2(RoaRoomSurface.Height(room,x+.2f,z)-RoaRoomSurface.Height(room,x-.2f,z),RoaRoomSurface.Height(room,x,z+.2f)-RoaRoomSurface.Height(room,x,z-.2f)).magnitude/.4f;
+                    float exposure=Mathf.SmoothStep(0,1,(slope-.15f)/.45f);
+                    Color chalk=Color.Lerp(new Color(.57f,.53f,.41f),new Color(.77f,.73f,.60f),noise*.45f+.3f);
+                    color=Color.Lerp(color,chalk,exposure*.84f);
+                    if(h<-.7f)color=Color.Lerp(color,new Color(.62f,.58f,.45f)*(noise*.13f+.93f),.48f);
+                }
+                else if(room.surfaceStyle=="burnt")
+                {
+                    float distance=Mathf.Abs(x-Mathf.Sin(z*.13f)*3.8f),along=1-Mathf.SmoothStep(20,26,Mathf.Abs(z-10));
+                    float scorch=(1-Mathf.SmoothStep(1,7,distance))*along;
+                    color=Color.Lerp(color,new Color(.14f,.13f,.105f)*(noise*.3f+.9f),scorch*.9f);
+                    if(_maskPixels!=null){Color32 mask=_maskPixels[index];mask.g=(byte)Mathf.Max(mask.g,scorch*255);_maskPixels[index]=mask;}
+                }
+                else if(room.surfaceStyle=="woodland")color=Color.Lerp(color,new Color(.30f,.29f,.19f),Mathf.SmoothStep(13,25,Mathf.Abs(x))*.55f);
+                else if(room.surfaceStyle=="settling"||room.surfaceStyle=="crater"||room.surfaceStyle=="nest")
+                {
+                    float deposit=Mathf.SmoothStep(0,2,-h);
+                    Color earth=room.surfaceStyle=="settling"?new Color(.47f,.43f,.33f):new Color(.34f,.28f,.185f);
+                    color=Color.Lerp(color,earth*(noise*.18f+.92f),deposit*.55f);
+                    if(room.surfaceStyle=="nest")foreach(float nestZ in new[]{9f,22f})
+                    {
+                        float distance=new Vector2(x,z-nestZ).magnitude;
+                        float aperture=1-Mathf.SmoothStep(2.35f,3.1f,distance);
+                        color=Color.Lerp(color,new Color(.105f,.08f,.05f),aperture);
+                        if(_maskPixels!=null){Color32 mask=_maskPixels[index];mask.g=(byte)Mathf.Max(mask.g,aperture*220);_maskPixels[index]=mask;}
+                    }
+                }
+                pixels[index]=color;
+            }
+        }
+        private void PaintSectorRoutes(Color32[] pixels,RoaSectorSurface.Profile sector)
+        {
+            var owner=GroundRenderer!=null?GroundRenderer.GetComponentInParent<RoaUnityLocationScene>()?.transform:null;
+            var concrete=RoaPreparedConcreteRoadExclusion.Collect(owner,owner);
+            var bridges=RoaPreparedBridgeRoadExclusion.Collect(owner,owner,id=>!RoaRoadPresentation.GroundedBridge(sector.zoneId,id));
+            var preparedMesh=GroundRenderer!=null?GroundRenderer.GetComponent<MeshFilter>()?.sharedMesh:null;
+            RoaMeshSurfaceHeight bridgeGround=null;
+            if(bridges.TriangleCount>0&&preparedMesh!=null&&owner!=null)
+            {
+                // Deck/water snapshots use the location owner's native frame.
+                // Saved ground meshes may have a translation relative to it.
+                var frame=owner.worldToLocalMatrix*GroundRenderer.transform.localToWorldMatrix;
+                var vertices=preparedMesh.vertices;
+                for(int i=0;i<vertices.Length;i++)vertices[i]=frame.MultiplyPoint3x4(vertices[i]);
+                bridgeGround=new RoaMeshSurfaceHeight(vertices,preparedMesh.triangles);
+            }
+            // All strips query the same immutable snapshot at the same pixel XZ.
+            // Cache only bridge exclusion; route weights and colour still run in order.
+            var bridgeExclusions=bridgeGround==null?null:new byte[pixels.Length];
+            foreach(RoaSectorSurface.Route route in RoaRoadPresentation.Routes(sector))
+            {
+                if(route.blocked || route.type=="pipeline" || route.type=="railway")continue;
+                RoaSectorSurface.Point[] points=route.points!=null && route.points.Length>1?route.points:new[]{route.a,route.b};
+                bool variableWidth=RoaRoadPresentation.HasVariableWidth(route);
+                for(int j=1;j<points.Length;j++)
+                {
+                    float startWidth=RoaRoadPresentation.HalfWidthAt(route,j-1),endWidth=RoaRoadPresentation.HalfWidthAt(route,j);
+                    float band=Mathf.Max(startWidth,endWidth)+(variableWidth?0f:.5f);
+                    Vector2 a=new Vector2(points[j-1].x,points[j-1].z),b=new Vector2(points[j].x,points[j].z),delta=b-a;
+                    int left=Mathf.Max(0,Mathf.FloorToInt(((Mathf.Min(a.x,b.x)-band)/_visualWidth+.5f)*(_textureSize-1))),right=Mathf.Min(_textureSize-1,Mathf.CeilToInt(((Mathf.Max(a.x,b.x)+band)/_visualWidth+.5f)*(_textureSize-1)));
+                    int bottom=Mathf.Max(0,Mathf.FloorToInt(((Mathf.Min(a.y,b.y)-band)/_visualDepth+.5f)*(_textureSize-1))),top=Mathf.Min(_textureSize-1,Mathf.CeilToInt(((Mathf.Max(a.y,b.y)+band)/_visualDepth+.5f)*(_textureSize-1)));
+                    for(int row=bottom;row<=top;row++)for(int column=left;column<=right;column++)
+                    {
+                        Vector2 point=new Vector2((column/(_textureSize-1f)-.5f)*_visualWidth,(row/(_textureSize-1f)-.5f)*_visualDepth);
+                        // Suppress both baked macro colour and the shader's R
+                        // road layer; clearing R alone leaves a brown road stain.
+                        if(concrete.Contains(point.x,point.y))continue;
+                        if(bridgeGround!=null)
+                        {
+                            int bridgeIndex=row*_textureSize+column;byte decision=bridgeExclusions[bridgeIndex];
+                            if(decision==0)
+                            {
+                                decision=bridges.ContainsFootprint(point.x,point.y)&&bridgeGround.TryHeight(point.x,point.y,out float groundY)&&bridges.Contains(point.x,groundY,point.y)?(byte)2:(byte)1;
+                                bridgeExclusions[bridgeIndex]=decision;
+                            }
+                            if(decision==2)continue;
+                        }
+                        float t=Mathf.Clamp01(Vector2.Dot(point-a,delta)/Mathf.Max(.0001f,delta.sqrMagnitude)),distance=Vector2.Distance(point,a+delta*t);
+                        if(distance>band)continue;
+                        float halfWidth=Mathf.Lerp(startWidth,endWidth,t);
+                        // Keep the feather inside the surveyed foot passage.
+                        // At the normal sector width preserve the usual total fade.
+                        float feather=variableWidth?Mathf.Min(.7f,halfWidth*.35f):.7f;
+                        float weight=1-Mathf.SmoothStep(0,1,variableWidth
+                            ? (distance-halfWidth+feather)/feather
+                            : (distance-halfWidth+.2f)/.7f);
+                        float noise=Mathf.PerlinNoise(point.x*.31f,point.y*.31f),rut=1-Mathf.SmoothStep(0,1,Mathf.Abs(distance-1.1f)/.22f);
+                        Color surface=route.type=="track"?new Color(.36f,.30f,.22f):new Color(.17f,.18f,.17f);
+                        surface*=Mathf.Lerp(.9f,1.12f,noise)*(1-rut*.13f);
+                        int index=row*_textureSize+column;pixels[index]=Color.Lerp(pixels[index],surface,weight*.92f);
+                        if(_maskPixels!=null){Color32 mask=_maskPixels[index];mask.r=(byte)Mathf.Max(mask.r,weight*255);_maskPixels[index]=mask;}
+                    }
+                }
+                PathConnectionCount++;
+            }
         }
 
         private void PaintRiverBanks(Color32[] pixels)
@@ -737,7 +1334,7 @@ namespace RealmOfAshes.World
 
         private void PaintAmbientAge(Color32[] pixels)
         {
-            int count = Application.isMobilePlatform ? 70 : 150;
+            int count = SurfaceMobile ? 70 : 150;
             int seed = unchecked((int)(_location != null ? _location.Seed : 1L));
             for (int i = 0; i < count; i++)
             {
@@ -944,14 +1541,16 @@ namespace RealmOfAshes.World
 
         private void ApplyMicroDetail(Material material, long seedValue)
         {
+            if (material != null && material.HasProperty("_GrainMacroContrast"))
+                material.SetFloat("_GrainMacroContrast", .2f);
             if (material == null || !material.HasProperty("_DetailAlbedoMap")) return;
-            int size = Application.isMobilePlatform ? 64 : 128;
+            int size = SurfaceMobile ? 64 : 128;
             _microDetail = new Texture2D(size, size, TextureFormat.RGB24, true, true)
             {
                 name = "RuntimeLocalGroundMicroDetail:" + (_location?.Id ?? "unknown"),
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Repeat,
-                anisoLevel = Application.isMobilePlatform ? 2 : 8
+                anisoLevel = SurfaceMobile ? 2 : 8
             };
             int seed = unchecked((int)seedValue);
             var pixels = new Color32[size * size];
@@ -990,9 +1589,11 @@ namespace RealmOfAshes.World
 
         private void OnDestroy()
         {
-            DestroyRuntime(_albedo);
+            foreach (Object asset in _earthworkRuntimeAssets) DestroyRuntime(asset);
+            _earthworkRuntimeAssets.Clear();
+            if (!_usesPreparedSurface) DestroyRuntime(_albedo);
             DestroyRuntime(_microDetail);
-            DestroyRuntime(_surfaceMask);
+            if (!_borrowedSurfaceMask) DestroyRuntime(_surfaceMask);
             DestroyRuntime(_riverBankMask);
             DestroyRuntime(_material);
             DestroyRuntime(_mesh);

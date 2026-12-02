@@ -64,6 +64,21 @@ namespace RealmOfAshes.EditorTools
                 if (authored != null) break;
             }
             Require(authored != null, "the world map scene has no RoaUnityGlobalMapScene");
+            int compactSectors = 0;
+            int sampledHeights = 0;
+            foreach (RoaWorldMapSectorAppearance sector in authored.GetComponentsInChildren<RoaWorldMapSectorAppearance>(true))
+            {
+                if (sector.DesktopGround == null || sector.MobileGround == null) continue;
+                Require(sector.HeightSide == 0 && (sector.Heights == null || sector.Heights.Length == 0),
+                    "mesh-backed sector retains a redundant height grid: " + sector.name);
+                compactSectors++;
+                if (sector.TryHeight((sector.MapMin + sector.MapMax) * 0.5f, out float height)
+                    && !float.IsNaN(height) && !float.IsInfinity(height)) sampledHeights++;
+            }
+            report.AppendLine($"mesh-backed sectors without redundant grids {compactSectors}");
+            report.AppendLine($"mesh-backed centre height samples {sampledHeights}");
+            Require(sampledHeights == compactSectors && compactSectors > 0,
+                "a mesh-backed sector no longer provides its centre height");
             var map = new GameObject("WorldMapProbe").AddComponent<RoaWorldMap3D>();
             map.SetWorldSize(cols * zoneKm, rows * zoneKm);
             map.AttachForProbe(scene, authored, false);

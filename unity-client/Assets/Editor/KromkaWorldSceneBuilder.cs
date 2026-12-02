@@ -62,6 +62,7 @@ namespace Kromka.EditorTools
             foreach (JObject location in (JArray)catalog["locations"])
             {
                 string id = Text(location, "id");
+                if (!KromkaLocationSceneCatalog.Contains(id) || ReadProjectJson("data/locations/" + id + ".json")?.Value<string>("runtimeMode") == "zone-site") continue;
                 RequireGeneratedScene(KromkaLocationSceneCatalog.ScenePath(id),
                     "m_Name: KromkaLocation_" + id);
             }
@@ -88,6 +89,11 @@ namespace Kromka.EditorTools
             foreach (JObject location in (JArray)catalog["locations"])
             {
                 string id = Text(location, "id");
+                if (!KromkaLocationSceneCatalog.Contains(id)) continue; // unknown or deleted IDs never create scenes
+                JObject sizedDefinition = ReadProjectJson("data/locations/" + id + ".json");
+                // Integrated sites are authored by their sector baker. Rebuilding
+                // the old place must never replace the host sector with a room.
+                if (sizedDefinition?.Value<string>("runtimeMode") == "zone-site") continue;
                 string scenePath = KromkaLocationSceneCatalog.ScenePath(id);
                 if (!overwriteExisting && SceneAssetExists(scenePath)) continue;
                 Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -114,7 +120,6 @@ namespace Kromka.EditorTools
                 Color regionColor = RegionColor(regionId);
                 // Размер сцены берётся из авторского определения: большие сцены
                 // (Сердцевина) объявляют map.width/depth в метрах.
-                JObject sizedDefinition = ReadProjectJson("data/locations/" + id + ".json");
                 float mapWidth = sizedDefinition?["map"]?["width"]?.Value<float>() ?? 76f;
                 float mapDepth = sizedDefinition?["map"]?["depth"]?.Value<float>() ?? 76f;
                 if (sizedDefinition?["spawn"] is JObject authoredSpawn)
@@ -129,6 +134,7 @@ namespace Kromka.EditorTools
                     MaterialFor("Kromka_Local_" + regionId, regionColor));
                 ground.AddComponent<KromkaPlacedObjectAuthoring>().Configure(
                     id + "-ground", "ground", "terrain", new[] { regionId }, false, false, false);
+                if (id == "personalBase") BindPersonalBaseGround(ground.GetComponent<Renderer>());
 
                 if (id == "tutorialCaravanYard")
                 {
@@ -154,6 +160,7 @@ namespace Kromka.EditorTools
                     ((JArray)location["landmarkTags"]).Values<string>().ToArray());
                 authoring.ConfigureRoots(staticContent, dynamicAnchors, arrival, migration);
                 runtime.Configure(id, null, ground.GetComponent<Renderer>(), true);
+                if (id == "personalBase") RealmOfAshes.EditorTools.RoaShelterServiceFinish.Apply(runtime);
                 ConfigureAtmosphere(regionId, regionColor);
 
                 EditorSceneManager.SaveScene(scene, scenePath);
@@ -259,7 +266,7 @@ namespace Kromka.EditorTools
                 if (added != missing.Length)
                     throw new InvalidOperationException(id + ": в сцену внесено " + added + " из " + missing.Length
                         + " строк (" + string.Join(", ", missing) + "). Остальные импорт отбрасывает: у строки нет"
-                        + " роли, тегов геймплея или это снятый вид Старого Клима — дайте ей роль или удалите её.");
+                        + " роли, тегов геймплея или это снятый вид Ключей — дайте ей роль или удалите её.");
                 EditorSceneManager.SaveScene(scene);
                 KromkaWorldSceneExporter.ExportPlacedObjects(scene, missing);
                 report.Add(id + ": " + string.Join(", ", missing));
@@ -312,7 +319,9 @@ namespace Kromka.EditorTools
                     || !KeepLegacyGameplayObject(row))
                     continue;
 
-                GameObject instance = TryInstantiateLocationPrefab(row, parent, id);
+                bool personalSocket = locationId == "personalBase" && row["tags"] is JArray socketTags
+                    && socketTags.Values<string>().Contains("personal-build-socket");
+                GameObject instance = personalSocket ? Child(parent, id).gameObject : TryInstantiateLocationPrefab(row, parent, id);
                 if (instance == null)
                 {
                     Vector2 footprint = PairFromObject(row["footprint"] as JObject, 1.6f);
@@ -507,12 +516,19 @@ namespace Kromka.EditorTools
         {
             // 3D-карта мира — отдельная сцена, которую окно «КАРТА МИРА» грузит поверх зоны.
             var paths = new List<string> { "Assets/Scenes/Wasteland.unity", KromkaLocationSceneCatalog.WorldMapScenePath };
+            // The complete visible map can open before additive atmosphere finishes loading.
+            const string worldMapDetails = RealmOfAshes.EditorTools.RoaWorldMapSceneSplitBaker.DetailPath;
+            if (SceneAssetExists(worldMapDetails)) paths.Add(worldMapDetails);
             // Build Settings must follow the catalog alias (wasteland -> KromkaGloomDetour),
             // never the raw location id: LoadSceneAsync ignores case and the raw name
             // collides with the Wasteland bootstrap scene.
             paths.AddRange(((JArray)catalog["locations"]).OfType<JObject>()
                 .Select(row => KromkaLocationSceneCatalog.ScenePath(Text(row, "id"))));
-            EditorBuildSettings.scenes = paths.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+            // Private siege instances have a saved scene but no global-map location row.
+            string siegeScene = KromkaLocationSceneCatalog.ScenePath("clanSiege");
+            if (SceneAssetExists(siegeScene)) paths.Add(siegeScene);
+            EditorBuildSettings.scenes = paths.Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
             // Секторы мира перечислены не в каталоге локаций, а своими файлами:
             // без этого пересборка мира выбросила бы их сцены из сборки клиента.
             RealmOfAshes.EditorTools.KromkaZoneSceneBuilder.RegisterScenes();
@@ -585,6 +601,17 @@ namespace Kromka.EditorTools
             GameObject child = new GameObject(name);
             child.transform.SetParent(parent, false);
             return child.transform;
+        }
+
+        internal static void BindPersonalBaseGround(Renderer ground)
+        {
+            const string path = "Assets/Art/Kromka/PreparedGround/personalBase/Yard.mat";
+            Material yard = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (yard == null || ground == null) throw new InvalidOperationException("Missing personal yard ground or material: " + path);
+            ground.sharedMaterial = yard;
+            RoaLocalTerrain.AlignYardMaterialForBake(ground);
+            RoaShelterVergeAuthoring.Apply(ground);
+            EditorUtility.SetDirty(yard);
         }
 
         internal static Material MaterialFor(string name, Color color)

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Kromka;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.Game;
@@ -48,6 +49,47 @@ namespace RealmOfAshes.EditorTools
             catch (Exception error)
             {
                 Debug.LogError("[RADIATION STORM FRAMES] FAIL " + error);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [InitializeOnLoadMethod]
+        private static void InstallPlayCapture()
+        {
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool("Roa.StormVolumeCapture", false)) return;
+                SessionState.SetBool("Roa.StormVolumeCapture", false);
+                EditorApplication.delayCall += RunVolumes;
+            };
+        }
+
+        public static void RunVolumesPlay()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Kromka/Locations/" + ZoneId + ".unity", OpenSceneMode.Single);
+            SessionState.SetBool("Roa.StormVolumeCapture", true);
+            EditorApplication.EnterPlaymode();
+        }
+
+        public static void RunVolumes()
+        {
+            string outDir = Environment.GetEnvironmentVariable("ROA_STORM_CAPTURE_DIR");
+            if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Path.GetTempPath(), "roa-storm-volume");
+            Directory.CreateDirectory(outDir);
+            try
+            {
+                RoaRadiationStormProbe.Run();
+                JObject storm = JObject.Parse(Fixture);
+                CaptureZone(storm, RoaRadiationStormPath.Parse(storm), outDir);
+                Shader shader = Resources.Load<Shader>("RealmOfAshes/StormVolume");
+                if (shader == null || !shader.isSupported || ShaderUtil.GetShaderMessages(shader).Any(m => m.severity.ToString() == "Error"))
+                    throw new Exception("Storm volume GPU shader failed: " + string.Join("; ", ShaderUtil.GetShaderMessages(shader).Select(m => m.message)));
+                Debug.Log("[STORM VOLUME] PASS desktop/mobile GPU captures: " + outDir);
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+            }
+            catch (Exception error)
+            {
+                Debug.LogError("[STORM VOLUME] FAIL " + error);
                 if (Application.isBatchMode) EditorApplication.Exit(1);
             }
         }
@@ -101,14 +143,10 @@ namespace RealmOfAshes.EditorTools
 
         private static void CaptureZone(JObject storm, RoaRadiationStormPath path, string outDir)
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/Kromka/Locations/" + ZoneId + ".unity", OpenSceneMode.Single);
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "StormProbeGround";
-            ground.transform.position = new Vector3(0f, -0.04f, 0f);
-            ground.transform.localScale = new Vector3(40f, 1f, 40f);
-            var groundMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "StormProbeGround" };
-            groundMaterial.SetColor("_BaseColor", new Color(0.56f, 0.49f, 0.37f, 1f));
-            ground.GetComponent<Renderer>().sharedMaterial = groundMaterial;
+            if (!Application.isPlaying) EditorSceneManager.OpenScene("Assets/Scenes/Kromka/Locations/" + ZoneId + ".unity", OpenSceneMode.Single);
+            // Capture the authored terrain; an extra plane would intersect its slopes.
+            Renderer ground = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
+                .OrderByDescending(r => r.bounds.size.x * r.bounds.size.z).FirstOrDefault();
 
             var cameraObject = new GameObject("StormProbeCamera") { tag = "MainCamera" };
             Camera camera = cameraObject.AddComponent<Camera>();
@@ -128,7 +166,7 @@ namespace RealmOfAshes.EditorTools
             RoaWorldLighting lighting = lightingHost.AddComponent<RoaWorldLighting>();
             lighting.Sun = sunObject.GetComponent<Light>();
             lighting.FixedWorldHour = RoaWorldLighting.WebFixedWorldHour;
-            lighting.SetLocation(new LocationDefinition { Id = ZoneId, Kind = "zone" }, ground.GetComponent<Renderer>());
+            lighting.SetLocation(new LocationDefinition { Id = ZoneId, Kind = "zone" }, ground);
             lighting.SetLocalWorldActive(true);
 
             var host = new GameObject("StormProbeHost");
@@ -137,6 +175,7 @@ namespace RealmOfAshes.EditorTools
             if (!component.LocalAxes(out Vector2 dl, out _, out float kmPerMetre)) throw new Exception("no storm axes");
 
             var player = new Vector3(18f, 0f, 26f);
+            if (Physics.Raycast(player + Vector3.up * 180f, Vector3.down, out RaycastHit groundHit, 360f)) player.y = groundHit.point.y;
             Vector2 global = component.Frame.LocalToGlobal(player.x, player.z);
             RoaRadiationStormPath.Sample early = path.SampleAt(global.x, global.y, path.ActiveStartAt);
             double reachedAt = path.ActiveStartAt + early.EtaMs;
@@ -150,6 +189,10 @@ namespace RealmOfAshes.EditorTools
                 ("zone_inside_strike", reachedAt + 62d / metresPerMs, true)
             };
             Quaternion orbit = Quaternion.Euler(55f, 45f, 0f);
+            int quality = QualitySettings.GetQualityLevel();
+            foreach (bool mobile in new[] { false, true })
+            {
+            QualitySettings.SetQualityLevel(mobile ? 0 : Mathf.Min(2, QualitySettings.names.Length - 1), false);
             foreach (var shot in shots)
             {
                 Vector3 focus = player + Vector3.up;
@@ -161,16 +204,39 @@ namespace RealmOfAshes.EditorTools
                         system.Simulate(3f, true, true, true);
                 lighting.SetWeather(component.Presence, component.Flash);
                 lighting.RefreshWeather();
-                string file = Path.Combine(outDir, shot.name + ".png");
-                Capture(camera, file, 1280, 720);
+                var volumes = root.GetComponentsInChildren<Renderer>(true).Where(r => r.sharedMaterial != null && r.sharedMaterial.shader.name == "RealmOfAshes/Storm Volume").ToArray();
+                if (volumes.Length != 2 || volumes.Any(r => r.GetComponent<Collider>() != null && r.GetComponent<Collider>().enabled)) throw new Exception("Storm must use two volumes without colliders");
+                var properties = new MaterialPropertyBlock(); volumes[0].GetPropertyBlock(properties);
+                if (properties.GetVector("_FrontSettings").z != (mobile ? 10f : 24f)) throw new Exception("Incorrect mobile sample budget");
+                string file = Path.Combine(outDir, (mobile ? "mobile-" : "desktop-") + shot.name + ".png");
+                Color32[] rendered = Capture(camera, file, mobile ? 896 : 1280, mobile ? 414 : 720);
+                if (shot.name == "zone_wall")
+                {
+                    bool[] enabled = volumes.Select(r => r.enabled).ToArray();
+                    foreach (Renderer volume in volumes) volume.enabled = false;
+                    Color32[] baseline = Capture(camera, null, mobile ? 896 : 1280, mobile ? 414 : 720);
+                    for (int v = 0; v < volumes.Length; v++) volumes[v].enabled = enabled[v];
+                    double difference = 0;
+                    for (int p = 0; p < rendered.Length; p++) difference += Math.Abs(rendered[p].r-baseline[p].r)
+                        + Math.Abs(rendered[p].g-baseline[p].g) + Math.Abs(rendered[p].b-baseline[p].b);
+                    difference /= rendered.Length * 3d * 255d;
+                    if (difference < .002) throw new Exception("The storm volume made no visible contribution: " + difference);
+                    Debug.Log("[STORM VOLUME] rendered contribution " + (mobile ? "mobile " : "desktop ") + difference);
+                }
+                if (shot.name == "zone_approach" || shot.name == "zone_wall")
+                {
+                    camera.transform.position = focus - orbit * Vector3.forward * 74f;
+                    Capture(camera, Path.Combine(outDir, (mobile ? "mobile-" : "desktop-") + shot.name + "-wide.png"), mobile ? 896 : 1280, mobile ? 414 : 720);
+                }
                 Debug.Log($"[RADIATION STORM FRAMES] {shot.name}: inside {component.Here.Inside}, ahead {component.Here.AheadKm:0.00} km, presence {component.Presence:0.00}, flash {component.Flash:0.00}");
             }
+            }
+            QualitySettings.SetQualityLevel(quality, false);
             UnityEngine.Object.DestroyImmediate(host);
             UnityEngine.Object.DestroyImmediate(lightingHost);
-            UnityEngine.Object.DestroyImmediate(groundMaterial);
         }
 
-        private static void Capture(Camera camera, string path, int width, int height)
+        private static Color32[] Capture(Camera camera, string path, int width, int height)
         {
             var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             target.Create();
@@ -184,8 +250,10 @@ namespace RealmOfAshes.EditorTools
                 var image = new Texture2D(width, height, TextureFormat.RGB24, false);
                 image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 image.Apply();
-                File.WriteAllBytes(path, image.EncodeToPNG());
+                if (path != null) File.WriteAllBytes(path, image.EncodeToPNG());
+                Color32[] pixels = image.GetPixels32();
                 UnityEngine.Object.DestroyImmediate(image);
+                return pixels;
             }
             finally
             {

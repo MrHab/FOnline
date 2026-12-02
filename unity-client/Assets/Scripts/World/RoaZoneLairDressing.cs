@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Kromka.Authoring;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -17,9 +19,17 @@ namespace RealmOfAshes.World
         public static int ThemeCount => Species.Count;
         public static bool HasTheme(string speciesId) => speciesId != null && Species.Contains(speciesId);
 
+        internal static GameObject BuildSite(Transform parent,string id,string species,float x,float z,float yaw)
+        {
+            var group=new GameObject("Lair_"+species+"_"+id);group.transform.SetParent(parent,false);
+            group.transform.localPosition=RoaCoords.ToUnity(x,z);group.transform.localRotation=Quaternion.Euler(0,yaw,0);
+            if(!RoaLairModels.Build(species,id,group.transform))Dress(species,group.transform,RoaLairPropCatalog.Instance);
+            group.AddComponent<RoaLairSiteState>().Initialize(id,species,x,z,yaw);return group;
+        }
+
         public static int Build(LocationDefinition definition, Transform parent)
         {
-            JArray lairs = definition?.Zone?["lairs"] as JArray;
+            JArray lairs = definition?.AlifeLairs ?? definition?.Zone?["lairs"] as JArray;
             if (lairs == null || parent == null) return 0;
             RoaLairPropCatalog catalog = RoaLairPropCatalog.Instance;
             if (catalog == null)
@@ -41,11 +51,7 @@ namespace RealmOfAshes.World
                 float x = (tx - definition.TileWidth / 2f + 0.5f) * definition.TileStep;
                 float z = (tz - definition.TileDepth / 2f + 0.5f) * definition.TileStep;
                 string anchorId = row["id"]?.ToString() ?? built.ToString();
-                var group = new GameObject("Lair_" + speciesId + "_" + anchorId);
-                group.transform.SetParent(root.transform, false);
-                group.transform.localPosition = RoaCoords.ToUnity(x, z);
-                group.transform.localRotation = Quaternion.Euler(0f, StableYaw(anchorId), 0f);
-                Dress(speciesId, group.transform, catalog);
+                BuildSite(root.transform,anchorId,speciesId,x,z,row["yawDegrees"]?.Value<float>() ?? StableYaw(anchorId));
                 built++;
             }
             return built;
@@ -53,9 +59,7 @@ namespace RealmOfAshes.World
 
         private static float StableYaw(string id)
         {
-            uint hash = 2166136261;
-            foreach (char c in id) hash = unchecked((hash ^ c) * 16777619);
-            return (hash % 4) * 90f;
+            return RoaLairModels.Yaw(id);
         }
 
         private static void Dress(string id, Transform root, RoaLairPropCatalog kit)
@@ -82,11 +86,11 @@ namespace RealmOfAshes.World
                     Place(kit, root, "SM_Env_Rock_01", -3.8f, -2.9f);
                     break;
                 case "mourner_flock":
-                    Place(kit, root, "SM_Env_Tree_Dead_02", 0f, 1.7f);
-                    Place(kit, root, "SM_Env_GroundLeaves_03", -2.7f, -1.8f);
-                    Place(kit, root, "SM_Prop_Skull_Silver_01", -0.7f, -0.8f);
-                    Place(kit, root, "SM_Prop_Glass_Shard_02", 1.2f, -1.4f);
-                    Place(kit, root, "SM_Prop_DeadBody_Laying_Male_01", 2.8f, -2.9f, 80f);
+                    // Natural roots and flood-carried timber keep their authored size.
+                    foreach (JObject prop in RoaMournerLairState.Layout["props"])
+                        Place(kit, root, prop["key"].Value<string>(), prop["x"].Value<float>(),
+                            prop["z"].Value<float>(), prop["yaw"].Value<float>(), prop["height"].Value<float>(),
+                            prop["pitch"]?.Value<float>() ?? 0);
                     break;
                 case "fold_cluster":
                     Place(kit, root, "SM_Prop_BodyBag_Pile_01", 0f, 1.5f);
@@ -196,7 +200,7 @@ namespace RealmOfAshes.World
         }
 
         private static GameObject Place(RoaLairPropCatalog kit, Transform parent, string key,
-            float x, float z, float yaw = 0f, float height = 0f)
+            float x, float z, float yaw = 0f, float height = 0f, float pitch = 0f)
         {
             GameObject prefab = kit.Find(key);
             if (prefab == null)
@@ -208,7 +212,7 @@ namespace RealmOfAshes.World
             visual.name = "LairProp_" + key;
             visual.transform.localPosition = new Vector3(x, height, z);
             AlignToTerrain(visual.transform, parent);
-            visual.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            visual.transform.localRotation = Quaternion.Euler(pitch, yaw, 0f);
             foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
                 collider.enabled = false;
             return visual;
@@ -240,6 +244,57 @@ namespace RealmOfAshes.World
             {
                 ParticleSystem.MainModule main = particles.main;
                 main.startSizeMultiplier *= 1.6f;
+            }
+        }
+    }
+
+    /// <summary>Atomically follows a server-authored relocation at the next refill.</summary>
+    public sealed class RoaLairSiteState : MonoBehaviour
+    {
+        static readonly HashSet<RoaLairSiteState> Instances=new HashSet<RoaLairSiteState>();
+        string _id,_species;float _x,_z,_yaw;
+        readonly List<GameObject> _hidden=new List<GameObject>();
+        public int ClearedDecorations=>_hidden.Count;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]static void Reset()=>Instances.Clear();
+        void OnEnable()=>Instances.Add(this);
+        void OnDisable(){Instances.Remove(this);foreach(var prop in _hidden)if(prop!=null)prop.SetActive(true);_hidden.Clear();}
+        public void Initialize(string id,string species,float x,float z,float yaw)
+        {
+            _id=id;_species=species;_x=x;_z=z;_yaw=yaw;
+            JObject model=RoaLairModels.Find(species);float radius=7;
+            if(model!=null){var min=(JArray)model["bounds"]["min"];var max=(JArray)model["bounds"]["max"];radius=Mathf.Sqrt(Mathf.Pow(Mathf.Max(Mathf.Abs(min[0].Value<float>()),Mathf.Abs(max[0].Value<float>())),2)+Mathf.Pow(Mathf.Max(Mathf.Abs(min[2].Value<float>()),Mathf.Abs(max[2].Value<float>())),2));}
+            foreach(var marker in transform.root.GetComponentsInChildren<KromkaPlacedObjectAuthoring>(true))
+            {
+                if(!marker.gameObject.activeSelf||marker.BlocksMovement||marker.BlocksVision||!marker.GameplayTags.Contains("scatter")||!new[]{"scenery","cover"}.Contains(marker.Role))continue;
+                bool overlaps=false;
+                foreach(var renderer in marker.GetComponentsInChildren<Renderer>(true))
+                {
+                    Bounds b=renderer.bounds;Vector3 q=b.ClosestPoint(new Vector3(x,b.center.y,z));
+                    if(new Vector2(q.x-x,q.z-z).sqrMagnitude<(radius+.5f)*(radius+.5f)){overlaps=true;break;}
+                    if(model!=null){Vector3 a=transform.TransformPoint(new Vector3(model["spawn"]["x"].Value<float>(),0,model["spawn"]["z"].Value<float>())),end=transform.TransformPoint(new Vector3(model["guard"]["x"].Value<float>(),0,model["guard"]["z"].Value<float>()));
+                        for(int i=0;i<=8;i++){Vector3 p=Vector3.Lerp(a,end,i/8f);Vector3 nearest=b.ClosestPoint(new Vector3(p.x,b.center.y,p.z));if(new Vector2(nearest.x-p.x,nearest.z-p.z).sqrMagnitude<2.25f){overlaps=true;break;}}
+                    }
+                    if(overlaps)break;
+                }
+                if(overlaps){_hidden.Add(marker.gameObject);marker.gameObject.SetActive(false);}
+            }
+        }
+        public static void ApplySites(JArray sites)
+        {
+            if(sites==null)return;
+            foreach(var instance in new List<RoaLairSiteState>(Instances))
+            {
+                if(instance==null||instance._id==null)continue;
+                JObject site=null;foreach(JObject row in sites)if(row["id"]?.ToString()==instance._id){site=row;break;}
+                bool remove=site==null;
+                string species=site?["speciesId"]?.ToString();
+                float x=site?["x"]?.Value<float>()??instance._x,z=site?["z"]?.Value<float>()??instance._z;
+                float yaw=site?["yawDegrees"]?.Value<float>()??RoaLairModels.Yaw(instance._id);
+                if(!remove&&species==instance._species&&Mathf.Abs(x-instance._x)<.001f&&Mathf.Abs(z-instance._z)<.001f&&Mathf.Abs(Mathf.DeltaAngle(yaw,instance._yaw))<.001f)continue;
+                Transform parent=instance.transform.parent;string id=instance._id;
+                instance.gameObject.SetActive(false);
+                if(Application.isPlaying)Destroy(instance.gameObject);else DestroyImmediate(instance.gameObject);
+                if(!remove&&RoaZoneLairDressing.HasTheme(species))RoaZoneLairDressing.BuildSite(parent,id,species,x,z,yaw);
             }
         }
     }

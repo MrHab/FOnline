@@ -39,6 +39,17 @@ namespace RealmOfAshes.Game
             }
         }
 
+        /// <summary>The local map keeps movement available while world actions remain blocked.</summary>
+        public static bool BlocksPlayerMovement
+        {
+            get
+            {
+                return Active != null && (Active._cinematicActive
+                    || (!RoaHudLayout.Editing && (Active._gameMenuOpen || Active._tutorialOpen
+                        || Active._graphicsOpen || Active.AnyGameplayPanelOpen(false))));
+            }
+        }
+
         public bool ShowsFrontendBackdrop
         {
             get
@@ -48,6 +59,7 @@ namespace RealmOfAshes.Game
                 if (AuthCanvasDriven && FrontendVisible) return false;
                 // Экран загрузки — тоже канва (RoaLoadingCanvas).
                 if (LoadingCanvasDriven && LoadingVisible) return false;
+                if (_seamless && _stage == Stage.LoadingLocation) return false;
                 return _stage != Stage.InWorld;
             }
         }
@@ -185,6 +197,7 @@ namespace RealmOfAshes.Game
         private GameObject _player;
         private RoaPlayerController _controller;
         private RoaCharacterView _playerView;
+        private System.Threading.Tasks.Task _playerVisualTask;
 
         public RoaCharacterView PlayerView { get { return _playerView; } }
         private bool _automationForceMobile;
@@ -193,6 +206,8 @@ namespace RealmOfAshes.Game
         {
             if (RoaLocalModelReview.TryStart()) return;
             Active = this;
+            RoaMainThreadScheduling.Ensure();
+            RoaIncrementalGcBudget.Ensure();
             RoaUiTheme.Ensure(gameObject);
             ApplyAutomationEnvironment();
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -261,7 +276,7 @@ namespace RealmOfAshes.Game
 
             if (RoofCutaway == null) RoofCutaway = GetComponent<RoaRoofCutaway>();
             if (RoofCutaway == null) RoofCutaway = gameObject.AddComponent<RoaRoofCutaway>();
-            RoofCutaway.Configure(Fog, CameraRig);
+            RoofCutaway.Configure(Fog, CameraRig, Combat, WetSurfaces);
 
             if (CombatPresentation == null) CombatPresentation = GetComponent<RoaCombatPresentationFx>();
             if (CombatPresentation == null) CombatPresentation = gameObject.AddComponent<RoaCombatPresentationFx>();
@@ -272,6 +287,8 @@ namespace RealmOfAshes.Game
             CombatFx.Audio = Audio;
             CombatFx.Polish = CombatPresentation;
             CombatFx.Fog = Fog;
+            CombatFx.RemotePlayers = RemotePlayers;
+            CombatFx.Loader = Loader;
             CombatFx.Configure(Socket, Enemies);
 
             Camera movementFxCamera = CameraRig != null ? CameraRig.GetComponent<Camera>() : Camera.main;
@@ -375,6 +392,7 @@ namespace RealmOfAshes.Game
             var worldEvents = GetComponent<RoaWorldEventsPresentation>();
             if (worldEvents == null) worldEvents = gameObject.AddComponent<RoaWorldEventsPresentation>();
             worldEvents.Configure(Socket);
+            if (Minimap != null) Minimap.WorldEvents = worldEvents;
 
             var mobileCanvas = GetComponent<RoaMobileControlsCanvas>();
             if (mobileCanvas == null) mobileCanvas = gameObject.AddComponent<RoaMobileControlsCanvas>();
@@ -384,6 +402,7 @@ namespace RealmOfAshes.Game
             if (Quickbar == null) Quickbar = GetComponent<RoaQuickbar>();
             if (Quickbar == null) Quickbar = gameObject.AddComponent<RoaQuickbar>();
             Quickbar.Configure(_auth, Socket, Inventory, Combat, MobileControls, Interaction);
+            mobileCanvas.Quickbar = Quickbar;
             if (Inventory != null) Inventory.Quickbar = Quickbar;
 
             if (Hud == null) Hud = GetComponent<RoaHud>();
@@ -481,10 +500,6 @@ namespace RealmOfAshes.Game
             dialogue.Interaction = Interaction;
             if (Interaction != null) Interaction.DialogueCanvasDriven = true;
 
-            var subtitles = GetComponent<RoaSubtitlesCanvas>();
-            if (subtitles == null) subtitles = gameObject.AddComponent<RoaSubtitlesCanvas>();
-            subtitles.Configure(this, Interaction);
-
             // Меню, графика, обучение и панель редактирования HUD в web-виде.
             var system = GetComponent<RoaSystemCanvas>();
             if (system == null) system = gameObject.AddComponent<RoaSystemCanvas>();
@@ -556,6 +571,10 @@ namespace RealmOfAshes.Game
             _characterPreview = GetComponent<RoaCharacterPreview>();
             if (_characterPreview == null) _characterPreview = gameObject.AddComponent<RoaCharacterPreview>();
         }
+
+#if UNITY_EDITOR
+        public new Coroutine StartCoroutine(IEnumerator routine) => base.StartCoroutine(RoaStartupCoroutineObserver.WrapIfOwned(this, routine));
+#endif
 
         private void Start()
         {
@@ -708,12 +727,13 @@ namespace RealmOfAshes.Game
                 SetTutorialOpen(!_tutorialOpen);
 
             if (!_cinematicActive && _stage == Stage.InWorld
-                && Input.GetKeyDown(KeyCode.Escape))
+                && Input.GetKeyDown(KeyCode.Escape) && PersonalBaseCanvas?.CapturesPlacementInput != true)
             {
                 if (RoaHudLayout.Editing) EndHudEdit();
                 else if (_graphicsOpen) SetGraphicsOpen(false);
                 else if (_tutorialOpen) SetTutorialOpen(false);
                 else if (_gameMenuOpen) SetGameMenuOpen(false);
+                else if (PersonalBaseCanvas != null && PersonalBaseCanvas.IsOpen) PersonalBaseCanvas.Close();
                 else if (WorldOverview != null && WorldOverview.IsOpen) WorldOverview.Close();
                 else if (MapWindow != null && MapWindow.IsOpen) MapWindow.Close();
                 else if (WorkbenchCanvas != null && WorkbenchCanvas.IsOpen) Inventory.CloseWorkbench();
@@ -756,12 +776,11 @@ namespace RealmOfAshes.Game
             SetGameMenuOpen(!_gameMenuOpen);
         }
 
-        private float _edgeExitRetryAt;
-
         /// <summary>
         /// Край места внутри зоны: игрок в полосе выхода (2 клетки от края играбельной
         /// области) и ни одно окно не открыто — переход в родительскую зону
-        /// запрашивается сам, без клавиши. Отказ сервера повторяется через 0.75 с.
+        /// запрашивается сам, без клавиши. Проверка идёт каждый кадр, чтобы
+        /// выход из полосы всегда сбрасывал состояние входа в переход.
         /// </summary>
         private void UpdatePlaceEdgeExit()
         {
@@ -769,14 +788,16 @@ namespace RealmOfAshes.Game
             ParentZoneInfo parentZone = Loader != null ? Loader.Current?.ExitZone : null;
             if (parentZone == null || !CurrentLocationHasEdgeExit) return;
             if (_cinematicActive || _gameMenuOpen || _tutorialOpen || _graphicsOpen
-                || RoaHudLayout.Editing || AnyGameplayPanelOpen()) return;
-            if (Time.unscaledTime < _edgeExitRetryAt) return;
+                || RoaHudLayout.Editing || AnyGameplayPanelOpen())
+            {
+                Interaction.UpdateZoneEdge(parentZone, false);
+                return;
+            }
             int width = Minimap.MapWidth, depth = Minimap.MapDepth;
             if (width <= 0 || depth <= 0) return;
             Vector3 position = _controller.transform.position;
             bool inBand = RoaWorldExitBoundary.IsInExitBand(position, width, depth);
             Interaction.UpdateZoneEdge(parentZone, inBand);
-            if (inBand) _edgeExitRetryAt = Time.unscaledTime + 0.75f;
         }
 
         private void SetGameMenuOpen(bool open)
@@ -860,6 +881,9 @@ namespace RealmOfAshes.Game
         {
             RoaGameBootstrap active = Active;
             if (active == null) return;
+            if (active.PersonalBaseCanvas != null && !ReferenceEquals(active.PersonalBaseCanvas, opening)
+                && (active.PersonalBaseCanvas.IsOpen || active.PersonalBaseCanvas.CapturesPlacementInput))
+                active.PersonalBaseCanvas.Close();
             if (active.PipboyCanvas != null && !ReferenceEquals(active.PipboyCanvas, opening) && active.PipboyCanvas.IsOpen)
                 active.PipboyCanvas.Close();
             if (active.MapWindow != null && !ReferenceEquals(active.MapWindow, opening) && active.MapWindow.IsOpen)
@@ -870,25 +894,28 @@ namespace RealmOfAshes.Game
                 active.Inventory?.CloseWorkbench();
         }
 
-        private bool AnyGameplayPanelOpen()
+        internal bool AnyGameplayPanelOpen(bool includeLocalMap = true, bool includeQuickbar = true)
         {
-            return (MapWindow != null && MapWindow.IsOpen)
+            return (includeLocalMap && MapWindow != null && MapWindow.IsOpen)
                 || (WorldOverview != null && WorldOverview.IsOpen)
+                || (PersonalBaseCanvas != null && PersonalBaseCanvas.IsOpen)
                 || (WorkbenchCanvas != null && WorkbenchCanvas.IsOpen)
                 || (PipboyCanvas != null && PipboyCanvas.IsOpen)
                 || (Inventory != null && Inventory.IsOpen)
                 || (Pipboy != null && Pipboy.IsOpen)
                 || (Interaction != null && Interaction.IsPanelOpen)
-                || (Quickbar != null && Quickbar.IsRadialOpen);
+                || (includeQuickbar && Quickbar != null && Quickbar.IsRadialOpen);
         }
 
         private static void ApplySavedQuality()
         {
             string[] names = QualitySettings.names;
             if (names == null || names.Length == 0) return;
-            int fallback = Application.isMobilePlatform ? Mathf.Min(2, names.Length - 1) : QualitySettings.GetQualityLevel();
+            int fallback = RoaGraphicsQuality.RecommendedIndex(Application.isMobilePlatform,
+                SystemInfo.systemMemorySize, SystemInfo.graphicsMemorySize, SystemInfo.processorCount,
+                QualitySettings.GetQualityLevel());
             int selected = Mathf.Clamp(PlayerPrefs.GetInt(QualityPrefsKey, fallback), 0, names.Length - 1);
-            QualitySettings.SetQualityLevel(selected, true);
+            RoaGraphicsQuality.Apply(selected);
         }
 
         private static void SetQualityPreset(int index)
@@ -896,7 +923,7 @@ namespace RealmOfAshes.Game
             string[] names = QualitySettings.names;
             if (names == null || names.Length == 0) return;
             index = Mathf.Clamp(index, 0, names.Length - 1);
-            QualitySettings.SetQualityLevel(index, true);
+            RoaGraphicsQuality.Apply(index);
             PlayerPrefs.SetInt(QualityPrefsKey, index);
             PlayerPrefs.Save();
         }
@@ -1211,19 +1238,20 @@ namespace RealmOfAshes.Game
             string id = string.IsNullOrEmpty(locationId) ? "settlement" : locationId;
             LocationDefinition definition = Loader != null ? Loader.GetDefinition(id) : null;
             if (definition != null && !string.IsNullOrEmpty(definition.Name)) return definition.Name;
-            if (!_catalogRequested && Loader != null && !string.IsNullOrEmpty(BaseUrl))
+            if (!_authLocationRequests.Contains(id) && Loader != null && !string.IsNullOrEmpty(BaseUrl))
             {
-                _catalogRequested = true;
+                _authLocationRequests.Add(id);
                 Loader.BaseUrl = BaseUrl;
-                StartCoroutine(Loader.FetchLocationCatalog((ok, error) =>
+                StartCoroutine(Loader.FetchDefinition(id, (ok, error) =>
                 {
-                    if (ok) AuthCatalogVersion++; else _catalogRequested = false;
-                }));
+                    _authLocationRequests.Remove(id);
+                    if (ok) AuthCatalogVersion++;
+                }, true));
             }
-            return id;
+            return RoaPipboy.KromkaLocationLabel(id, string.Empty);
         }
 
-        private bool _catalogRequested;
+        private readonly System.Collections.Generic.HashSet<string> _authLocationRequests = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
 
         /// <summary>Растёт при загрузке каталога локаций — канва перестраивает карточки.</summary>
         public int AuthCatalogVersion { get; private set; }
@@ -1505,6 +1533,7 @@ namespace RealmOfAshes.Game
             SetTutorialOpen(false);
             ClearLocalWorld();
             Quickbar?.SetWorldActive(false);
+            PersonalBaseCanvas?.Close();
             PipboyCanvas?.Close();
             MapWindow?.Close();
             WorldOverview?.Close();
@@ -1528,6 +1557,7 @@ namespace RealmOfAshes.Game
             _stage = Stage.Joining;
             _status = "Вход в мир персонажем " + character.Name + "...";
             Socket.Connect(BaseUrl, _auth, character.CharacterId);
+            if (Loader.Current == null) StartCoroutine(Loader.PrepareInitialLocation(character.LocationId));
         }
 
         private void JoinNew()
@@ -1576,46 +1606,50 @@ namespace RealmOfAshes.Game
             _status = "Вошли в " + ack.LocationId + " (комната '" + ack.RoomId + "')";
             Debug.Log("[ROA] " + _status + ", lease=" + ack.CharacterLeaseId);
 
-            // Бесшовен только тот вход, что начался переходом краем зоны.
-            _seamless = _seamlessPending;
+            // A preloaded native scene can be adopted in the same frame as the
+            // authoritative acknowledgement. Login and uncached rooms still load.
+            _seamless = _seamlessPending && !_loadingStartup && ack.WorldState != null
+                && Loader.HasPreparedLocation(ack.LocationId);
             _seamlessPending = false;
-            _seamlessStartedAt = Time.unscaledTime;
-            _seamlessReadyAt = -1f;
             _stage = Stage.LoadingLocation;
             StartCoroutine(EnterWorld(ack));
         }
 
-        // --- бесшовный переход краем зоны: короткое затемнение вместо экрана загрузки ----------
+        // --- Prepared native transition: no loading card, backdrop or veil. ---
         private bool _seamlessPending;
         private bool _seamless;
-        private float _seamlessStartedAt;
-        private float _seamlessReadyAt = -1f;
-        private const float SeamlessFadeIn = 0.12f;
-        private const float SeamlessFadeOut = 0.35f;
+        private float _crossingMapFeet = float.NaN;
+
+        public static float CrossingReferenceFeet(float mapFeet, RoaSectorSurface.Profile destination)
+            => destination == null || float.IsNaN(mapFeet) ? float.NaN : (mapFeet - destination.datum) * destination.gain;
 
         /// <summary>
-        /// Следующий вход — продолжение пути через край зоны: без карточки загрузки,
-        /// лишь короткое затемнение; игрок и камера сохраняют направление.
+        /// Mark the next server-authorized entry for prepared scene adoption.
         /// </summary>
-        public void BeginSeamlessCrossing() { _seamlessPending = true; }
+        public void BeginSeamlessCrossing()
+        {
+            _seamlessPending = true;
+            _crossingMapFeet = float.NaN;
+            var source = RoaSectorSurface.Find(Loader?.Current?.Id);
+            if (source != null && source.gain > 0 && _controller != null)
+            {
+                var body = _controller.GetComponent<CharacterController>();
+                float feet = body != null ? body.bounds.min.y : _controller.transform.position.y - PlayerHeight * .5f;
+                _crossingMapFeet = source.datum + feet / source.gain;
+            }
+        }
 
-        public void CancelSeamlessCrossing() { _seamlessPending = false; }
+        public void CancelSeamlessCrossing() { _seamlessPending = false; _crossingMapFeet = float.NaN; }
 
         public bool LoadingSeamless { get { return _seamless; } }
 
-        /// <summary>Непрозрачность затемнения бесшовного перехода: быстро темнеет, затем светлеет.</summary>
-        public float SeamlessVeilAlpha
-        {
-            get
-            {
-                if (_seamlessReadyAt > 0f) return 1f - Mathf.Clamp01((Time.unscaledTime - _seamlessReadyAt) / SeamlessFadeOut);
-                return Mathf.Clamp01((Time.unscaledTime - _seamlessStartedAt) / SeamlessFadeIn);
-            }
-        }
+        public float SeamlessVeilAlpha => 0f;
 
         /// <summary>Убрать локальную сцену и её сущности (выход к экрану персонажей).</summary>
         private void ClearLocalWorld()
         {
+            _seamless = _seamlessPending = false;
+            _crossingMapFeet = float.NaN;
             if (Lighting != null)
             {
                 Lighting.SetLocalWorldActive(false);
@@ -1638,6 +1672,7 @@ namespace RealmOfAshes.Game
                 RoofCutaway.Clear();
             }
             if (CombatFx != null) CombatFx.Clear();
+            GetComponent<RoaCombatFeedbackCanvas>()?.Clear();
             if (MobileControls != null)
             {
                 MobileControls.SetPlayer(null);
@@ -1691,18 +1726,15 @@ namespace RealmOfAshes.Game
         private string _loadingStep = string.Empty;
         private float _loadingProgress;
         private bool _loadingStartup = true;   // первый вход после экрана персонажей — режим startup web
-        private float _loadingShownAt;
-        private const float LoadingMinVisible = 0.36f; // LOCATION_LOADING_MIN_VISIBLE_MS
 
-        /// <summary>Экран загрузки виден, пока строится локация или карта (и не меньше 360 мс).</summary>
+        /// <summary>Keep the loading screen only while the entry is actually preparing the world.</summary>
         public bool LoadingVisible
         {
             get
             {
                 bool loading = _stage == Stage.Joining || _stage == Stage.LoadingLocation;
-                if (_seamless)
-                    return loading || (_seamlessReadyAt > 0f && Time.unscaledTime - _seamlessReadyAt < SeamlessFadeOut);
-                return loading || (Time.unscaledTime - _loadingShownAt < LoadingMinVisible && _loadingShownAt > 0f && _stage == Stage.InWorld);
+                if (_seamless) return false;
+                return loading;
             }
         }
         public bool LoadingStartup { get { return _loadingStartup; } }
@@ -1747,16 +1779,21 @@ namespace RealmOfAshes.Game
         {
             LocationDefinition known = Loader.GetDefinition(ack.LocationId);
             _loadingTitle = known != null && !string.IsNullOrEmpty(known.Name) ? known.Name : ack.LocationId;
-            _loadingShownAt = Time.unscaledTime;
             SetLoading(_loadingStartup ? "Подготовка персонажа..." : "Подготовка перехода...", 0.04f);
-            if (_player != null) _player.SetActive(true);
+            // Start location I/O before constructing the player's native rig.
+            // Prefab-based body/equipment preparation may complete synchronously
+            // and otherwise prevents any scene download/read from starting.
+            bool firstPlayer = _player == null;
+            if (_player != null && !firstPlayer) _player.SetActive(true);
             if (Fog != null) Fog.enabled = true;
 
             if (Loader.GetDefinition(ack.LocationId) == null)
             {
                 // Зона мира не входит в общий каталог — сначала она одна, по id.
                 bool fetched = false;
-                yield return StartCoroutine(Loader.FetchDefinition(ack.LocationId, (success, error) => fetched = success));
+                Coroutine fetch = StartCoroutine(Loader.FetchDefinition(ack.LocationId, (success, error) => fetched = success));
+                if (firstPlayer) CreateLocalPlayer(ack);
+                yield return fetch;
                 if (!fetched)
                 {
                     bool ok = false;
@@ -1809,61 +1846,119 @@ namespace RealmOfAshes.Game
             if (known != null && !string.IsNullOrEmpty(known.Name)) _loadingTitle = known.Name;
             SetLoading("Подготавливаю графику и модели мира...", 0.12f);
 
-            yield return StartCoroutine(Loader.LoadLocation(ack.LocationId,
+            IEnumerator load = Loader.LoadLocation(ack.LocationId,
                 ack.WorldState?["map"] as JArray, (ok, summary) =>
             {
                 _status = ok ? summary : "Локация не загрузилась: " + summary;
                 if (!ok) _stage = Stage.Failed;
-            }));
+            });
+            // Do not yield a completed Coroutine: that would expose the new
+            // ground for one frame before the authoritative spawn/camera snap.
+            if (_seamless)
+            {
+                if (firstPlayer && _player == null) CreateLocalPlayer(ack);
+                while (true)
+                {
+                    bool more;
+#if UNITY_EDITOR
+                    using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.LoadLocation.MoveNext", ack.LocationId))
+#endif
+                    more = load.MoveNext();
+                    if (!more) break;
+                    yield return load.Current;
+                }
+            }
+            else
+            {
+                Coroutine locationLoad = StartCoroutine(load);
+                if (firstPlayer && _player == null) CreateLocalPlayer(ack);
+                yield return locationLoad;
+            }
 
             if (_stage == Stage.Failed) { SetLoading("Ошибка загрузки мира.", 1f); yield break; }
+            if (firstPlayer && _playerVisualTask != null)
+            {
+                SetLoading("Подготовка модели персонажа...", .76f);
+                while (!_playerVisualTask.IsCompleted) yield return null;
+                if (_playerVisualTask.IsFaulted || _playerView == null || !_playerView.Ready)
+                {
+                    _stage = Stage.Failed; _status = "Не удалось подготовить модель персонажа.";
+                    Debug.LogError("[ROA] " + _status + " " + _playerVisualTask.Exception?.GetBaseException().Message);
+                    yield break;
+                }
+            }
             SetLoading("Прогреваю крышу, тени и шейдеры...", 0.78f);
-            yield return null;
+            if (!_seamless) yield return null;
 
             // Карта препятствий строится по авторской разметке локации — до
             // спавна, чтобы первый же кадр в мире был с правильной видимостью.
             LocationDefinition location = Loader.GetDefinition(ack.LocationId);
-            if (Lighting != null)
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.EnvironmentAndMinimap", ack.LocationId))
+#endif
             {
-                Lighting.SetLocation(location, Loader.CurrentGroundRenderer);
-                Lighting.SetLocalWorldActive(true);
+                if (Lighting != null)
+                {
+                    Lighting.SetLocation(location, Loader.CurrentGroundRenderer);
+                    Lighting.SetLocalWorldActive(true);
+                }
+                GroundPrints?.SetLocation(ack.LocationId, location?.Ground?.Preset);
+                RoaGroundWater.Terrain = Loader.CurrentTerrain;
+                WetSurfaces?.SetLocalWorldActive(true);
+                // Новая комната — сразу её погода, без перетекания из прошлой.
+                Weather?.SetActive(true);
+                Weather?.ApplyWorldState(ack.WorldState);
+                SettlementLifePresentation?.SetLocalWorldActive(true);
+                Anomalies?.SetLocalWorldActive(true);
+                if (Minimap != null)
+                {
+                    Minimap.SetLocation(location, ack.WorldState?["map"] as JArray);
+                    Minimap.LocationTier = ack.WorldState?["tier"]?.ToObject<int?>() ?? 0;
+                    RefreshEdgeExitAvailability();
+                }
             }
-            GroundPrints?.SetLocation(ack.LocationId, location?.Ground?.Preset);
-            RoaGroundWater.Terrain = Loader.CurrentTerrain;
-            WetSurfaces?.SetLocalWorldActive(true);
-            // Новая комната — сразу её погода, без перетекания из прошлой.
-            Weather?.SetActive(true);
-            Weather?.ApplyWorldState(ack.WorldState);
-            SettlementLifePresentation?.SetLocalWorldActive(true);
-            Anomalies?.SetLocalWorldActive(true);
-            if (Minimap != null)
-            {
-                Minimap.SetLocation(location, ack.WorldState?["map"] as JArray);
-                Minimap.LocationTier = ack.WorldState?["tier"]?.ToObject<int?>() ?? 0;
-                RefreshEdgeExitAvailability();
-            }
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.Fog.Build", ack.LocationId))
+#endif
             if (Fog != null) Fog.Build(location, ack.WorldState?["map"] as JArray);
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.Interaction.SetLocation", ack.LocationId))
+#endif
             if (Interaction != null) Interaction.SetLocation(location);
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.RoofCutaway.Build", ack.LocationId))
+#endif
             if (RoofCutaway != null) RoofCutaway.Build(location, Loader);
-            Anomalies?.ApplyWorldState(ack.WorldState);
-            SettlementLifePresentation?.ApplyWorldState(ack.WorldState);
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.ApplyWorldState", ack.LocationId))
+#endif
+            {
+                Anomalies?.ApplyWorldState(ack.WorldState);
+                SettlementLifePresentation?.ApplyWorldState(ack.WorldState);
+            }
 
             SetLoading("Синхронизирую локацию с сервером...", 0.9f);
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.SpawnPlayer", ack.LocationId))
+#endif
             SpawnPlayer(ack);
             SetLoading("Готовлю первый кадр мира...", 0.97f);
-            yield return null;
-            if (RoofCutaway != null) RoofCutaway.SetPlayer(_controller);
-            if (MobileControls != null) MobileControls.SetPlayer(_controller);
-            if (Quickbar != null) Quickbar.SetWorldActive(true);
-            RoaHudLayout.SetEditing(false);
-            SetGraphicsOpen(false);
-            SetTutorialOpen(false);
-            SetGameMenuOpen(false);
-            SetLoading("Мир готов.", 1f);
-            _loadingShownAt = Time.unscaledTime; // минимум 360 мс показа готового экрана
-            if (_seamless) _seamlessReadyAt = Time.unscaledTime;
-            _loadingStartup = false;
-            _stage = Stage.InWorld;
+            if (!_seamless) yield return null;
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "EnterWorld.FinalUIAndStage", ack.LocationId))
+#endif
+            {
+                if (RoofCutaway != null) RoofCutaway.SetPlayer(_controller);
+                if (MobileControls != null) MobileControls.SetPlayer(_controller);
+                if (Quickbar != null) Quickbar.SetWorldActive(true);
+                RoaHudLayout.SetEditing(false);
+                SetGraphicsOpen(false);
+                SetTutorialOpen(false);
+                SetGameMenuOpen(false);
+                SetLoading("Мир готов.", 1f);
+                _loadingStartup = false;
+                _stage = Stage.InWorld;
+            }
         }
 
         /// <summary>
@@ -1879,6 +1974,7 @@ namespace RealmOfAshes.Game
             await System.Threading.Tasks.Task.WhenAll(
                 view.EquipWeapon(BaseUrl, weaponId),
                 view.EquipItems(BaseUrl, equipment));
+            view.ApplyWeaponModifications(Socket?.Session?.Self?["weaponVisuals"] as JObject);
         }
 
         /// <summary>Достать id оружия из блока combat серверного ответа.</summary>
@@ -1915,6 +2011,7 @@ namespace RealmOfAshes.Game
             // так лечение/травма/смена ботинок немедленно меняют скорость и обзор.
             if (_controller != null) _controller.ApplySpecial(payload);
             if (_playerView == null) return;
+            _playerView.ApplyWeaponModifications(payload["weaponVisuals"] as JObject);
 
             JObject equipment = EquipmentFromSelf(payload);
             _ = _playerView.EquipItems(BaseUrl, equipment);
@@ -1937,13 +2034,13 @@ namespace RealmOfAshes.Game
                 ?? self?["equipment"] as JObject
                 ?? new JObject();
             var result = new JObject();
-            foreach (string slot in new[] { "weapon", "offhand", "armor", "helmet", "boots", "backpack" })
+            foreach (string slot in new[] { "weapon", "offhand", "armor", "helmet", "boots", "backpack", "detector", "artifactBelt" })
                 result[slot] = BaseItemId(source[slot]?.ToString() ?? string.Empty);
             if (string.IsNullOrEmpty(result["weapon"]?.ToString())) result["weapon"] = "fists";
             return result;
         }
 
-        private void SpawnPlayer(JoinAck ack)
+        private void CreateLocalPlayer(JoinAck ack)
         {
             if (_player == null)
             {
@@ -1975,67 +2072,109 @@ namespace RealmOfAshes.Game
                 _controller.Audio = Audio;
                 _controller.Weather = Weather;
 
-                // Бой и подбор знают о персонаже только после спавна: до входа
-                // в мир стрелять не из чего и подбирать некому.
-                if (Combat != null) Combat.Player = _controller;
-                if (GroundItems != null) GroundItems.Player = _controller;
-                if (Interaction != null) Interaction.SetPlayer(_controller);
-                if (Pipboy != null) Pipboy.SetPlayer(_controller);
-                if (ActorNameplates != null) ActorNameplates.SetPlayer(_controller);
-                if (Fog != null) Fog.Observer = _controller;
-                if (PipboyCanvas != null) PipboyCanvas.Player = _controller;
-                if (MapWindow != null) MapWindow.Player = _controller;
-                if (Minimap != null) Minimap.SetPlayer(_controller);
-
                 JObject appearance = ack.Self != null ? ack.Self["appearance"] as JObject : null;
                 _playerView = view;
-                _ = LoadPlayerVisuals(view, appearance, WeaponIdFrom(ack.Combat), EquipmentFromSelf(ack.Self));
+                _player.SetActive(false);
+                _playerVisualTask = LoadPlayerVisuals(view, appearance, WeaponIdFrom(ack.Combat), EquipmentFromSelf(ack.Self));
             }
-            else if (ack.Self != null)
+        }
+
+        private void SpawnPlayer(JoinAck ack)
+        {
+            if (_player == null) CreateLocalPlayer(ack);
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "SpawnPlayer.AuthoritativeSelf", ack.LocationId))
+#endif
+            if (ack.Self != null)
             {
                 HandleAuthoritativeSelf(ack.Self);
             }
-
-            // После смены персонажа объект игрока переиспользуется,
-            // но Observer был снят при очистке локальной сцены.
-            if (_controller != null)
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "SpawnPlayer.ActivationBindingsAndApplySpecial", ack.LocationId))
+#endif
             {
-                _controller.Pipboy = Pipboy;
-                _controller.Inventory = Inventory;
-                _controller.Audio = Audio;
-                _controller.Weather = Weather;
-            }
-            if (Fog != null) Fog.Observer = _controller;
-            if (Interaction != null) Interaction.SetPlayer(_controller);
-            if (Pipboy != null) Pipboy.SetPlayer(_controller);
-            if (ActorNameplates != null) ActorNameplates.SetPlayer(_controller);
-            if (Minimap != null) Minimap.SetPlayer(_controller);
-            if (GroundPrints != null) GroundPrints.Player = _controller;
-            if (Enemies != null) Enemies.SetLocalPlayer(_controller);
-            if (Vehicles != null)
-            {
-                Vehicles.SetBaseUrl(BaseUrl);
-                Vehicles.SetPlayer(_controller);
-            }
+                _player.SetActive(true);
+                if (Combat != null) Combat.Player = _controller;
+                if (GroundItems != null) GroundItems.Player = _controller;
+                if (PipboyCanvas != null) PipboyCanvas.Player = _controller;
+                if (MapWindow != null) MapWindow.Player = _controller;
 
-            // Скорость зависит от SPECIAL: без этого персонаж бежал бы со скоростью
-            // по умолчанию, и походка разошлась бы с web-клиентом.
-            _controller.ApplySpecial(ack.Self);
+                // После смены персонажа объект игрока переиспользуется,
+                // но Observer был снят при очистке локальной сцены.
+                if (_controller != null)
+                {
+                    _controller.Pipboy = Pipboy;
+                    _controller.Inventory = Inventory;
+                    _controller.Audio = Audio;
+                    _controller.Weather = Weather;
+                }
+                if (Fog != null) Fog.Observer = _controller;
+                if (Interaction != null) Interaction.SetPlayer(_controller);
+                if (Pipboy != null) Pipboy.SetPlayer(_controller);
+                if (ActorNameplates != null) ActorNameplates.SetPlayer(_controller);
+                if (Minimap != null) Minimap.SetPlayer(_controller);
+                GetComponent<RoaWorldEventsPresentation>()?.SetPlayer(_controller);
+                if (GroundPrints != null) GroundPrints.Player = _controller;
+                if (Enemies != null) Enemies.SetLocalPlayer(_controller);
+                if (Vehicles != null)
+                {
+                    Vehicles.SetBaseUrl(BaseUrl);
+                    Vehicles.SetPlayer(_controller);
+                }
 
-            Vector3 spawn = RoaCoords.ToUnity(ack.X, ack.Z);
-            spawn.y += PlayerHeight * 0.5f + 0.1f;
-            bool spawnAdjusted = _controller.TeleportToSafeSpawn(spawn);
-            Vector3 placed = _controller.transform.position;
-            if (spawnAdjusted)
-                Debug.LogWarning("[ROA] Safe spawn adjusted: " + spawn + " -> " + placed + ".");
-
-            if (CameraRig != null)
-            {
-                CameraRig.Target = _player.transform;
-                CameraRig.SnapToTarget();
+                // Скорость зависит от SPECIAL: без этого персонаж бежал бы со скоростью
+                // по умолчанию, и походка разошлась бы с web-клиентом.
+                _controller.ApplySpecial(ack.Self);
             }
 
-            Debug.Log("[ROA] Игрок поставлен в " + placed + " (сервер: x=" + ack.X + " z=" + ack.Z + ")");
+            Vector3 spawn;
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "SpawnPlayer.CoordsToUnityDefaultGround", ack.LocationId))
+#endif
+            {
+#if UNITY_EDITOR
+                object groundObservation = RoaTransitionPhaseTrace.BeforeDefaultGround(this, ack.X, ack.Z);
+                long groundQueryStart = groundObservation != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+#endif
+            spawn = RoaCoords.ToUnity(ack.X, ack.Z);
+#if UNITY_EDITOR
+                long groundQueryEnd = groundObservation != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+                RoaTransitionPhaseTrace.AfterDefaultGround(this, groundObservation, groundQueryStart, groundQueryEnd);
+#endif
+            }
+            // Carry the physical layer across adjacent sector frames. A
+            // default height query would put a traveller on the tunnel roof.
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "SpawnPlayer.CrossingGround", ack.LocationId))
+#endif
+            {
+                float crossingFeet = CrossingReferenceFeet(_crossingMapFeet, RoaSectorSurface.Find(ack.LocationId));
+                if (!float.IsNaN(crossingFeet))
+                    spawn.y = RoaZoneReliefProjection.GroundHeightAt(spawn.x, spawn.z, crossingFeet);
+                _crossingMapFeet = float.NaN;
+                spawn.y += PlayerHeight * 0.5f + 0.1f;
+            }
+            bool spawnAdjusted;
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "SpawnPlayer.TeleportToSafeSpawn", ack.LocationId))
+#endif
+            spawnAdjusted = _controller.TeleportToSafeSpawn(spawn);
+#if UNITY_EDITOR
+            using (RoaTransitionPhaseTrace.Measure(this, "SpawnPlayer.CameraSnapAndPlacementLog", ack.LocationId))
+#endif
+            {
+                Vector3 placed = _controller.transform.position;
+                if (spawnAdjusted)
+                    Debug.LogWarning("[ROA] Safe spawn adjusted: " + spawn + " -> " + placed + ".");
+
+                if (CameraRig != null)
+                {
+                    CameraRig.Target = _player.transform;
+                    CameraRig.SnapToTarget();
+                }
+
+                Debug.Log("[ROA] Игрок поставлен в " + placed + " (сервер: x=" + ack.X + " z=" + ack.Z + ")");
+            }
         }
 
         #endregion

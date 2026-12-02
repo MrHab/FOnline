@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using Kromka;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.World;
@@ -51,21 +53,40 @@ namespace RealmOfAshes.Game
 
         public bool IsOpen { get; private set; }
         public bool IsLoading { get; private set; }
-        public bool Ready { get { return _root != null; } }
+        public bool Ready => _prepared && _root != null && (!_packedHeightsRequired
+            || _packedHeightLease != null && _packedCatalogRevision == RoaWorldMapPackedHeightCatalog.Revision
+                && _packedSourceRevision == RoaWorldMapHeightCatalog.Revision && RoaWorldMapPackedHeightCache.IsPublicationReady);
         public string FailReason { get; private set; } = string.Empty;
         public Camera MapCamera { get { return _camera; } }
         public float Distance { get { return _distance; } }
         public float Pitch { get { return _pitch; } }
         public bool InputEnabled = true;
         public bool HasZones { get { return _zonesView != null; } }
+        public bool IsBuildingZones { get; private set; }
+        private int _zonesBuildGeneration;
+        public float PreparationProgress { get; private set; }
+        public string PreparationStage { get; private set; } = string.Empty;
+        public float SceneLoadMilliseconds { get; private set; }
+        public float SceneActivationMilliseconds { get; private set; }
+        public bool SceneReachedActivation { get; private set; }
+        public float IsolationMilliseconds { get; private set; }
+        public float SetupMilliseconds { get; private set; }
 
         /// <summary>Клик (или касание) по карте: точка карты в километрах.</summary>
         public event Action<Vector2> PointPicked;
 
         private Scene _scene;
+        private Scene _detailsScene;
+        private bool _detailsRequested;
+        private bool _foreignLightsInitialized;
         private Transform _root;
         private RoaGlobalMapRelief _relief;
         private RoaWorldMapSectorAppearance[] _sectorAppearances;
+        private Dictionary<long, List<RoaWorldMapSectorAppearance>> _sectorIndex;
+        private RoaWorldExteriorSurface _exteriorSurface;
+        private bool _prepared, _packedHeightsRequired;
+        private IDisposable _packedHeightLease;
+        private int _packedCatalogRevision = -1, _packedSourceRevision = -1;
         private Camera _camera;
         private Camera _previewCamera;
         private Camera _hiddenMain;
@@ -79,6 +100,8 @@ namespace RealmOfAshes.Game
         private GameObject _zonesView;
         private GameObject _routeView;
         private GameObject _highlightView;
+        private string _routeSignature;
+        private string _highlightSignature;
         private Transform _playerMarker;
         private Transform _selectionMarker;
         private Material _overlayMaterial;
@@ -95,6 +118,8 @@ namespace RealmOfAshes.Game
         private float _pressTime;
         private bool _pressOverUi;
         private bool _dragging;
+        private int _mapFogDepth;
+        private float _sceneFogDensity, _sceneFogStart, _sceneFogEnd;
         private float _pinchDistance;
         private float _pinchAngle;
         private Vector2 _pinchCentre;
@@ -104,18 +129,27 @@ namespace RealmOfAshes.Game
         /// <summary>Загрузить сцену (один раз) и показать карту. mobile — упрощённая детализация.</summary>
         public IEnumerator Open(bool mobile)
         {
-            if (IsOpen || IsLoading) yield break;
-            _mobile = mobile;
-            FailReason = string.Empty;
-            if (_root == null)
-            {
-                IsLoading = true;
-                yield return LoadScene();
-                IsLoading = false;
-                if (_root == null) yield break;
-            }
-            SetSceneActive(true);
+            if (IsOpen) yield break;
+            int revision = _preparedViewRevision;
+            if (!Ready) yield return Prepare(mobile);
+            if (revision != _preparedViewRevision) yield break;
+            yield return PrepareRenderView();
+            if (revision != _preparedViewRevision) yield break;
+            OpenPrepared();
+        }
+
+        /// <summary>Already prepared maps open without a coroutine frame or allocation.</summary>
+        public bool OpenPrepared()
+        {
+            if (IsOpen) return true;
+            if (!Ready || IsLoading) return false;
             EnsureCamera();
+            // Another map controller may have seen this camera during a render
+            // callback while the additive scene was loading. Restore its layer
+            // before the first visible frame as well as on subsequent opens.
+            _camera.cullingMask = 1 << MapLayer;
+            ApplyCamera();
+            if (!TryPreparedCameraPresentation()) return false;
             // Главная камера остаётся включённой (на неё смотрят подписи и туман войны), но
             // ничего не рисует: мир под картой не тратит кадр.
             _hiddenMain = Camera.main != _camera ? Camera.main : null;
@@ -125,7 +159,7 @@ namespace RealmOfAshes.Game
                 _hiddenMain.cullingMask = 0;
             }
             _camera.enabled = true;
-            ExcludeForeignLights();
+            if (!_foreignLightsInitialized) ExcludeForeignLights();
             _savedFog = RenderSettings.fog;
             _savedAmbientMode = RenderSettings.ambientMode;
             _savedAmbient = RenderSettings.ambientLight;
@@ -133,87 +167,229 @@ namespace RealmOfAshes.Game
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.5f, 0.49f, 0.45f, 1f);
             IsOpen = true;
-            ApplyCamera();
+            ApplyCameraWithPreparedCoverage();
+            if (Application.isPlaying) StartStreamedModels();
+            if (!_detailsRequested && Application.isPlaying) StartCoroutine(LoadDetailsDeferred());
+            return true;
+        }
+
+        /// <summary>Prepare once while gameplay continues; never changes the local camera or lighting.</summary>
+        public IEnumerator Prepare(bool mobile)
+        {
+            while (IsLoading) yield return null;
+            if (Ready) yield break;
+            // WebGL ships one overview LOD: retaining both terrain copies can
+            // exhaust the browser's heap while the local scene is still loaded.
+            _mobile = mobile || Application.platform == RuntimePlatform.WebGLPlayer;
+            FailReason = string.Empty;
+            _prepared = false;
+            IsLoading = true;
+            SceneLoadMilliseconds = SceneActivationMilliseconds = IsolationMilliseconds = SetupMilliseconds = 0f;
+            SceneReachedActivation = false;
+            SetPreparation(0f, "Загрузка сцены");
+            var preparation = new RoaWorldMapPreparationRoutine(PrepareCore(), PreparationFailed);
+            try
+            {
+                while (preparation.MoveNext()) yield return preparation.Current;
+            }
+            finally
+            {
+                try { preparation.Dispose(); }
+                finally
+                {
+                    IsLoading = false;
+                    if (Ready) SetPreparation(1f, "Готово");
+                    else ResetFailedPreparation();
+                }
+            }
+        }
+
+        // Drive nested managed iterators here so their exceptions reach the normal error UI.
+        private IEnumerator PrepareCore()
+        {
+            EnsureCamera();
+            if (_root == null) yield return LoadScene();
+            if (_root == null) yield break;
+            yield return PreparePackedHeights();
+            if (_packedHeightsRequired && (_packedHeightLease == null || !RoaWorldMapPackedHeightCache.IsPublicationReady)) yield break;
+            SetPreparation(0.98f, "Маркеры карты");
+            if (_playerMarker == null) _playerMarker = Marker("WorldMapPlayer", PlayerColor, 0.22f);
+            if (_selectionMarker == null)
+            {
+                _selectionMarker = Marker("WorldMapSelection", SelectionColor, 0.16f);
+                _selectionMarker.gameObject.SetActive(false);
+            }
+            _prepared = true;
+        }
+
+        private void PreparationFailed(Exception error)
+        {
+            FailReason = "Закройте карту и откройте её ещё раз.";
+            UnityEngine.Debug.LogException(error, this);
+        }
+
+        private void ResetFailedPreparation()
+        {
+            _prepared = false;
+            try { _packedHeightLease?.Dispose(); }
+            finally
+            {
+                _packedHeightLease = null;
+                _packedCatalogRevision = _packedSourceRevision = -1;
+                _preparedFarNear?.StopForClose();
+                _preparedFarNear = null;
+                // Keep the already loaded additive scene; retry must rebind its partial setup.
+                _root = null; _relief = null; _sectorAppearances = null; _sectorIndex = null;
+                _exteriorSurface = null; _packedHeightsRequired = false;
+            }
+        }
+
+        private IEnumerator PreparePackedHeights()
+        {
+            if (!_packedHeightsRequired) yield break;
+            RoaWorldMapPackedHeightCatalog.Entry[] publication = null;
+            try
+            {
+                var sources = new List<RoaWorldMapPackedHeightCatalog.Entry>();
+                foreach (var sector in _sectorAppearances) if (sector != null) sector.CollectPackedHeightEntries(sources);
+                if (_exteriorSurface == null) throw new InvalidOperationException("Packed world-map exterior is absent.");
+                _exteriorSurface.CollectPackedHeightEntries(sources);
+                publication = RoaWorldMapPackedHeightCatalog.GetEntries();
+                var contexts = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var entry in sources)
+                    if (!contexts.Add(entry.Context)) throw new InvalidOperationException("Duplicate packed world-map source context.");
+                if (contexts.Count != publication.Length) throw new InvalidOperationException("Packed height publication does not cover this complete map.");
+                foreach (var entry in publication)
+                    if (!contexts.Contains(entry.Context)) throw new InvalidOperationException("Packed height publication contains a foreign source.");
+                if (_packedHeightLease != null && (_packedCatalogRevision != RoaWorldMapPackedHeightCatalog.Revision
+                    || _packedSourceRevision != RoaWorldMapHeightCatalog.Revision))
+                { _packedHeightLease.Dispose(); _packedHeightLease = null; }
+                if (_packedHeightLease == null) _packedHeightLease = RoaWorldMapPackedHeightCache.RetainPublication(publication);
+                _packedCatalogRevision = RoaWorldMapPackedHeightCatalog.Revision;
+                _packedSourceRevision = RoaWorldMapHeightCatalog.Revision;
+            }
+            catch (Exception error) when (!(error is OutOfMemoryException))
+            {
+                FailReason = "Данные высот карты недоступны: " + error.Message;
+                yield break;
+            }
+            int generation = RoaWorldMapPackedHeightCache.ResidentGeneration;
+            for (int i = 0; i < publication.Length; i++)
+            {
+                SetPreparation(0.82f + 0.15f * i / publication.Length, "Загрузка готовых высот");
+                yield return RoaWorldMapPackedHeightCache.Prefetch(publication[i]);
+                Bounds bounds = publication[i].SourceBounds;
+                if (generation != RoaWorldMapPackedHeightCache.ResidentGeneration
+                    || _packedCatalogRevision != RoaWorldMapPackedHeightCatalog.Revision
+                    || _packedSourceRevision != RoaWorldMapHeightCatalog.Revision
+                    || !RoaWorldMapPackedHeightCache.TryQuery(publication[i], bounds.center.x, bounds.center.z, out _, out _))
+                {
+                    FailReason = "Не удалось загрузить готовые высоты карты: " + (RoaWorldMapPackedHeightCache.LastIssue ?? publication[i].Context);
+                    yield break;
+                }
+            }
+        }
+
+        private void SetPreparation(float progress, string stage)
+        {
+            PreparationProgress = Mathf.Clamp01(progress);
+            PreparationStage = stage;
         }
 
         public void Close()
         {
+            _preparedViewRevision++; _hasPresentedPreparedPose = false;
+            if (_camera != null) _camera.enabled = false;
+            if (_previewCamera != null) _previewCamera.enabled = false;
+            _preparedFarNear?.StopForClose();
             if (!IsOpen) return;
             IsOpen = false;
+            _zonesBuildGeneration++;
+            RoaWorldMapHeightCache.Clear();
             _dragging = false;
             if (_camera != null) _camera.enabled = false;
-            if (_hiddenMain != null) _hiddenMain.cullingMask = _hiddenMainMask;
+            if (_hiddenMain != null) _hiddenMain.cullingMask = _hiddenMainMask & ~(1 << MapLayer);
             _hiddenMain = null;
             RenderSettings.fog = _savedFog;
             RenderSettings.ambientMode = _savedAmbientMode;
             RenderSettings.ambientLight = _savedAmbient;
-            if (_root == null) return;
-            // На телефоне память дороже мгновенного повторного открытия.
-            if (_mobile)
-            {
-                ReleaseOverlays();
-                SceneManager.UnloadSceneAsync(_scene);
-                _root = null;
-                _playerMarker = _selectionMarker = null;
-            }
-            else
-            {
-                SetSceneActive(false);
-            }
-        }
-
-        private void SetSceneActive(bool active)
-        {
-            if (!_scene.IsValid() || !_scene.isLoaded) return;
-            foreach (GameObject top in _scene.GetRootGameObjects())
-            {
-                // Маркеры и слои карты живут под корнем сцены и переключаются вместе с ним.
-                if (top.activeSelf != active) top.SetActive(active);
-            }
+            // The authored scene is static and isolated on MapLayer. Keeping it active
+            // avoids thousands of OnEnable/OnDisable calls on every map toggle; the
+            // disabled map camera makes it invisible and the colliders were disabled
+            // by Isolate when the scene was loaded.
         }
 
         /// <summary>Пробы редактора: подключить уже открытую сцену карты без загрузки и открыть вид.</summary>
         public void AttachForProbe(Scene scene, RoaUnityGlobalMapScene authored, bool mobile)
         {
-            _mobile = mobile;
+            _mobile = mobile || Application.platform == RuntimePlatform.WebGLPlayer;
             _scene = scene;
             _root = authored.transform;
+            _preparedFarNear = _root.GetComponent<RoaWorldMapPreparedFarNear>();
             _relief = Resources.Load<RoaGlobalMapRelief>(RoaGlobalMapRelief.ResourceKey);
             _sectorAppearances = null;
-            Isolate(scene);
-            if (mobile) ReduceDetail();
+            _sectorIndex = null;
+            _exteriorSurface = null;
+            if (!authored.RuntimeIsolationBaked) Isolate(scene);
+            BuildSectorIndex();
+            if (_mobile) ReduceDetail();
+            if (_packedHeightsRequired)
+            {
+                if (!RoaWorldMapPackedHeightCache.IsPublicationReady)
+                    throw new InvalidOperationException("Packed map probe requires its complete resident publication first.");
+                _packedHeightLease = RoaWorldMapPackedHeightCache.RetainPublication(RoaWorldMapPackedHeightCatalog.GetEntries());
+                _packedCatalogRevision = RoaWorldMapPackedHeightCatalog.Revision;
+                _packedSourceRevision = RoaWorldMapHeightCatalog.Revision;
+            }
+            _prepared = true;
             _playerMarker = Marker("WorldMapPlayer", PlayerColor, 0.22f);
+            _playerMarker.gameObject.SetActive(false); // A scene probe has no actual player position.
             _selectionMarker = Marker("WorldMapSelection", SelectionColor, 0.16f);
             _selectionMarker.gameObject.SetActive(false);
             EnsureCamera();
             IsOpen = true;
-            ApplyCamera();
+            ApplyCameraWithPreparedCoverage();
+#if UNITY_EDITOR
+            LoadEditorTilesForProbe();
+#endif
         }
 
         /// <summary>Снять кадр камеры карты в PNG (пробы).</summary>
+        /// <summary>Stable requested pose/dimensions must be retried by the caller until true or its deadline/cancellation.
+        /// False writes no file and releases the capture target; a concurrent gameplay view may supersede the request.</summary>
+        public bool TryCaptureTo(string file, int width, int height)
+        {
+            if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException("capture dimensions");
+            RenderTexture previousTarget = _camera.targetTexture, previousActive = RenderTexture.active;
+            var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32); Texture2D image = null;
+            try
+            {
+                // Actual destination resolution/aspect must precede Far density admission.
+                _camera.targetTexture = target;
+                if (!ApplyCameraWithPreparedCoverage()) return false;
+                BeginMapFog(default, _camera);
+                try { _camera.Render(); } finally { EndMapFog(default, _camera); }
+                RenderTexture.active = target; image = new Texture2D(width, height, TextureFormat.RGB24, false);
+                image.ReadPixels(new Rect(0, 0, width, height), 0, 0); image.Apply();
+                System.IO.File.WriteAllBytes(file, image.EncodeToPNG()); return true;
+            }
+            finally
+            {
+                _camera.targetTexture = previousTarget; RenderTexture.active = previousActive;
+                DestroyImmediate(target); if (image != null) DestroyImmediate(image);
+            }
+        }
         public void CaptureTo(string file, int width, int height)
         {
-            ApplyCamera();
-            var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            _camera.targetTexture = target;
-            _camera.Render();
-            RenderTexture previous = RenderTexture.active;
-            RenderTexture.active = target;
-            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
-            image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            image.Apply();
-            RenderTexture.active = previous;
-            System.IO.File.WriteAllBytes(file, image.EncodeToPNG());
-            _camera.targetTexture = null;
-            DestroyImmediate(target);
-            DestroyImmediate(image);
+            if (!TryCaptureTo(file, width, height))
+                throw new InvalidOperationException("Prepared map capture is pending complete geometry at the requested destination size; retry with caller deadline/cancellation.");
         }
 
         public void SetView(float yaw, float pitch)
         {
             _yaw = yaw;
             _pitch = Mathf.Clamp(pitch, MinPitch, MaxPitch);
-            ApplyCamera();
+            ApplyCameraWithPreparedCoverage();
         }
 
         private IEnumerator LoadScene()
@@ -222,15 +398,33 @@ namespace RealmOfAshes.Game
             Scene scene = SceneManager.GetSceneByName(name);
             if (!scene.IsValid() || !scene.isLoaded)
             {
+                SetPreparation(0.02f, "Загрузка сцены");
+                long sceneStarted = Stopwatch.GetTimestamp();
+                long activationStarted = 0;
                 AsyncOperation load = SceneManager.LoadSceneAsync(name, LoadSceneMode.Additive);
                 if (load == null)
                 {
                     FailReason = "Сцена карты мира не входит в сборку.";
                     yield break;
                 }
-                while (!load.isDone) yield return null;
+                while (!load.isDone)
+                {
+                    if (activationStarted == 0 && load.progress >= 0.9f)
+                    {
+                        activationStarted = Stopwatch.GetTimestamp();
+                        SceneReachedActivation = true;
+                        SceneLoadMilliseconds = Milliseconds(sceneStarted, activationStarted);
+                    }
+                    SetPreparation(0.02f + Mathf.Clamp01(load.progress / 0.9f) * 0.78f,
+                        "Загрузка сцены");
+                    yield return null;
+                }
+                long sceneFinished = Stopwatch.GetTimestamp();
+                if (activationStarted == 0) SceneLoadMilliseconds = Milliseconds(sceneStarted, sceneFinished);
+                else SceneActivationMilliseconds = Milliseconds(activationStarted, sceneFinished);
                 scene = SceneManager.GetSceneByName(name);
             }
+            SetPreparation(0.8f, "Подготовка объектов");
             RoaUnityGlobalMapScene authored = null;
             foreach (GameObject top in scene.GetRootGameObjects())
             {
@@ -245,13 +439,72 @@ namespace RealmOfAshes.Game
             }
             _scene = scene;
             _root = authored.transform;
+            _preparedFarNear = _root.GetComponent<RoaWorldMapPreparedFarNear>();
             _relief = Resources.Load<RoaGlobalMapRelief>(RoaGlobalMapRelief.ResourceKey);
             _sectorAppearances = null;
-            Isolate(scene);
+            _sectorIndex = null;
+            _exteriorSurface = null;
+            long isolationStarted = Stopwatch.GetTimestamp();
+            if (!authored.RuntimeIsolationBaked) yield return IsolateIncrementally(scene);
+            IsolationMilliseconds = Milliseconds(isolationStarted, Stopwatch.GetTimestamp());
+            long setupStarted = Stopwatch.GetTimestamp();
+            BuildSectorIndex();
+            SetPreparation(0.96f, "Настройка карты");
+            yield return null;
             if (_mobile) ReduceDetail();
-            _playerMarker = Marker("WorldMapPlayer", PlayerColor, 0.22f);
-            _selectionMarker = Marker("WorldMapSelection", SelectionColor, 0.16f);
-            _selectionMarker.gameObject.SetActive(false);
+            SetupMilliseconds = Milliseconds(setupStarted, Stopwatch.GetTimestamp());
+        }
+
+        private static float Milliseconds(long start, long end) =>
+            (float)((end - start) * 1000.0 / Stopwatch.Frequency);
+
+        // The detail scene is intentionally requested after the first usable base-map frame.
+        private IEnumerator LoadDetailsDeferred()
+        {
+            _detailsRequested = true;
+            yield return null;
+            string name = KromkaLocationSceneCatalog.WorldMapDetailsSceneName;
+            Scene existing = SceneManager.GetSceneByName(name);
+            if (existing.IsValid() && existing.isLoaded) { _detailsScene = existing; yield break; }
+            if (!Application.CanStreamedLevelBeLoaded(name)) yield break;
+            AsyncOperation load = SceneManager.LoadSceneAsync(name, LoadSceneMode.Additive);
+            if (load == null) yield break;
+            while (!load.isDone) yield return null;
+            _detailsScene = SceneManager.GetSceneByName(name);
+            if (_mobile) ReduceSceneRendering(_detailsScene);
+        }
+
+        private IEnumerator IsolateIncrementally(Scene scene)
+        {
+            GameObject[] roots = scene.GetRootGameObjects();
+            var transforms = new List<Transform[]>();
+            int total = 0;
+            foreach (GameObject root in roots)
+            {
+                // Disable simulation and scene cameras before spreading visual
+                // layer changes across frames. The opaque UI hides partial work.
+                foreach (Collider collider in root.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+                foreach (Camera camera in root.GetComponentsInChildren<Camera>(true)) camera.enabled = false;
+                foreach (AudioListener listener in root.GetComponentsInChildren<AudioListener>(true)) listener.enabled = false;
+                foreach (Light light in root.GetComponentsInChildren<Light>(true)) light.cullingMask = 1 << MapLayer;
+                Transform[] nodes = root.GetComponentsInChildren<Transform>(true);
+                transforms.Add(nodes);
+                total += nodes.Length;
+            }
+            int processed = 0;
+            foreach (Transform[] nodes in transforms)
+            {
+                foreach (Transform node in nodes)
+                {
+                    GameObject item = node.gameObject;
+                    item.layer = MapLayer;
+                    processed++;
+                    if ((processed & 127) != 0) continue;
+                    SetPreparation(0.8f + 0.16f * processed / Mathf.Max(1, total),
+                        "Подготовка объектов");
+                    yield return null;
+                }
+            }
         }
 
         /// <summary>
@@ -275,19 +528,42 @@ namespace RealmOfAshes.Game
         {
             foreach (Light light in FindObjectsByType<Light>(FindObjectsInactive.Include))
             {
-                if (light == null || light.gameObject.scene == _scene) continue;
+                if (light == null || light.gameObject.scene == _scene || light.gameObject.scene == _detailsScene) continue;
                 light.cullingMask &= ~(1 << MapLayer);
             }
+            _foreignLightsInitialized = true;
+        }
+
+        private void OnSceneLoadedForLighting(Scene scene, LoadSceneMode mode)
+        {
+            if (!_foreignLightsInitialized || scene == _scene || scene == _detailsScene ||
+                scene.name == KromkaLocationSceneCatalog.WorldMapDetailsSceneName) return;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (Light light in root.GetComponentsInChildren<Light>(true))
+                    light.cullingMask &= ~(1 << MapLayer);
         }
 
         /// <summary>Телефон: без края мира, частиц и теней — рельеф, реки, дороги и города остаются.</summary>
         private void ReduceDetail()
         {
+            if (_sectorAppearances == null) BuildSectorIndex();
+            foreach (var appearance in _sectorAppearances) if (appearance != null) appearance.SetMobile(true);
+            if (_exteriorSurface != null) _exteriorSurface.SetMobile(true);
+            foreach(var storm in _root.GetComponentsInChildren<RoaBoundaryStorm>(true))storm.SetMobile(true);
             Transform edge = FindDeep(_root, "WorldEdge_AUTHORED");
             if (edge != null) edge.gameObject.SetActive(false);
-            foreach (ParticleSystem particles in _root.GetComponentsInChildren<ParticleSystem>(true)) particles.gameObject.SetActive(false);
-            foreach (Light light in _root.GetComponentsInChildren<Light>(true)) light.shadows = LightShadows.None;
-            foreach (Renderer renderer in _root.GetComponentsInChildren<Renderer>(true)) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            ReduceSceneRendering(_scene);
+        }
+
+        private static void ReduceSceneRendering(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (ParticleSystem particles in root.GetComponentsInChildren<ParticleSystem>(true)) particles.gameObject.SetActive(false);
+                foreach (Light light in root.GetComponentsInChildren<Light>(true)) light.shadows = LightShadows.None;
+                foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true)) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
         }
 
         private void EnsureCamera()
@@ -304,6 +580,44 @@ namespace RealmOfAshes.Game
             _camera.fieldOfView = 40f;
             _camera.depth = 40f;
             _camera.enabled = false;
+            RenderPipelineManager.beginCameraRendering += BeginMapFog;
+            RenderPipelineManager.endCameraRendering += EndMapFog;
+            SceneManager.sceneLoaded += OnSceneLoadedForLighting;
+        }
+
+        // Fog distances are authored in map units; its presentation root is enlarged.
+        // Scope the compensation to map cameras, restoring the local game's settings after rendering.
+        private void BeginMapFog(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _camera && camera != _previewCamera)
+            {
+                // The map stays active between openings. New gameplay cameras must
+                // never render its isolated layer, including after a location load.
+                // Other map controllers can also receive this render callback;
+                // stripping their camera's only layer makes the map go black.
+                if (camera != null && camera.cameraType == CameraType.Game &&
+                    camera.GetComponentInParent<RoaWorldMap3D>() == null)
+                    camera.cullingMask &= ~(1 << MapLayer);
+                return;
+            }
+            if (_root == null) return;
+            if (_mapFogDepth++ != 0) return;
+            _sceneFogDensity = RenderSettings.fogDensity;
+            _sceneFogStart = RenderSettings.fogStartDistance;
+            _sceneFogEnd = RenderSettings.fogEndDistance;
+            float scale = Mathf.Max(1f, _root.lossyScale.x);
+            RenderSettings.fogDensity = _sceneFogDensity / scale;
+            RenderSettings.fogStartDistance = _sceneFogStart * scale;
+            RenderSettings.fogEndDistance = _sceneFogEnd * scale;
+        }
+
+        private void EndMapFog(ScriptableRenderContext context, Camera camera)
+        {
+            if ((camera != _camera && camera != _previewCamera) || _mapFogDepth == 0) return;
+            if (--_mapFogDepth != 0) return;
+            RenderSettings.fogDensity = _sceneFogDensity;
+            RenderSettings.fogStartDistance = _sceneFogStart;
+            RenderSettings.fogEndDistance = _sceneFogEnd;
         }
 
         // --- координаты ---------------------------------------------------------------------------------
@@ -316,12 +630,49 @@ namespace RealmOfAshes.Game
 
         public float ReliefAt(Vector2 point)
         {
-            if (_sectorAppearances == null && _root != null)
-                _sectorAppearances = _root.GetComponentsInChildren<RoaWorldMapSectorAppearance>(true);
-            if (_sectorAppearances != null)
-                foreach (var appearance in _sectorAppearances)
+            if (_sectorIndex == null && _root != null) BuildSectorIndex();
+            if (_sectorIndex != null && _sectorIndex.TryGetValue(SectorKey(point), out var candidates))
+                foreach (var appearance in candidates)
                     if (appearance != null && appearance.TryHeight(point, out float height)) return height;
+            if (_exteriorSurface != null && _exteriorSurface.TryHeight(point, out float exteriorHeight))
+                return exteriorHeight;
             return _relief != null && _relief.Ready ? _relief.HeightAt(point.x, point.y) : 0f;
+        }
+
+        private static long SectorKey(Vector2 point) => SectorKey(
+            Mathf.FloorToInt(point.x / 20f), Mathf.FloorToInt(point.y / 20f));
+
+        private static long SectorKey(int col, int row) => ((long)col << 32) | (uint)row;
+
+        private void BuildSectorIndex()
+        {
+            var authored = _root.GetComponent<RoaUnityGlobalMapScene>();
+            _sectorAppearances = authored != null && authored.SectorAppearances != null && authored.SectorAppearances.Length > 0
+                ? authored.SectorAppearances : _root.GetComponentsInChildren<RoaWorldMapSectorAppearance>(true);
+            _exteriorSurface = _root.GetComponentInChildren<RoaWorldExteriorSurface>(true);
+            _packedHeightsRequired = _exteriorSurface != null && _exteriorSurface.PackedHeights;
+            foreach (var appearance in _sectorAppearances) if (appearance != null && appearance.PackedHeights) _packedHeightsRequired = true;
+            if (_exteriorSurface != null) _exteriorSurface.SetMobile(_mobile);
+            foreach(var storm in _root.GetComponentsInChildren<RoaBoundaryStorm>(true))storm.SetMobile(_mobile);
+            _sectorIndex = new Dictionary<long, List<RoaWorldMapSectorAppearance>>();
+            foreach (var appearance in _sectorAppearances)
+            {
+                if (appearance == null) continue;
+                appearance.SetMobile(_mobile);
+                int minCol = Mathf.FloorToInt(appearance.MapMin.x / 20f);
+                int maxCol = Mathf.FloorToInt(appearance.MapMax.x / 20f);
+                int minRow = Mathf.FloorToInt(appearance.MapMin.y / 20f);
+                int maxRow = Mathf.FloorToInt(appearance.MapMax.y / 20f);
+                for (int col = minCol; col <= maxCol; col++)
+                    for (int row = minRow; row <= maxRow; row++)
+                    {
+                        long key = SectorKey(col, row);
+                        if (!_sectorIndex.TryGetValue(key, out var bucket))
+                            _sectorIndex[key] = bucket = new List<RoaWorldMapSectorAppearance>(2);
+                        bucket.Add(appearance);
+                    }
+            }
+            CaptureStaticOverlaySources();
         }
 
         /// <summary>Точка карты (км) в локальных координатах сцены с подъёмом над рельефом.</summary>
@@ -411,11 +762,92 @@ namespace RealmOfAshes.Game
             AddMesh(_zonesView.transform, "Borders", lines, 3002);
         }
 
+        /// <summary>Render the base 3D map first, then build zone overlays over several frames.</summary>
+        public IEnumerator BuildZonesIncrementally(ICollection<JObject> zones, float zoneKm, Func<string, Color> colorOf)
+        {
+            if (_root == null || zones == null || _zonesView != null || IsBuildingZones) yield break;
+            yield return BuildZoneOverlay(zones, zoneKm, colorOf);
+        }
+
+        private IEnumerator BuildZoneOverlay(ICollection<JObject> zones, float zoneKm, Func<string, Color> colorOf)
+        {
+            if (_root == null || zones == null || IsBuildingZones) yield break;
+            IsBuildingZones = true;
+            try
+            {
+                Dictionary<int, JObject> cells = RoaWorldMapRoute.CellIndex(zones);
+                var fill = new MeshBuilder();
+                var lines = new MeshBuilder();
+                var budget = new OverlayBuildBudget(this, _zonesBuildGeneration);
+                yield return LoadStaticOverlay(budget);
+                if (budget.Cancelled) yield break;
+                if (StaticOverlayReady(zones, zoneKm))
+                {
+                    foreach (JObject zone in zones)
+                    {
+                        if (budget.Cancelled) yield break;
+                        AppendStaticCell(zone, cells, zoneKm, colorOf, fill, lines);
+                        if (!budget.Expired) continue;
+                        yield return null; budget.Restart();
+                    }
+                    if (budget.Cancelled) yield break;
+                    PublishZoneOverlay(fill, lines);
+                    _zoneOverlaySignature = ZoneOverlaySignature(zones, zoneKm, colorOf);
+                    StaticOverlayBuildCount++;
+                    yield break;
+                }
+                var sample = new RoaWorldMapHeightCache.HeightSample();
+                foreach (JObject zone in zones)
+                {
+                    if (budget.Cancelled) yield break;
+                    int col = RoaWorldMapRoute.Col(zone), row = RoaWorldMapRoute.Row(zone);
+                    Color color = colorOf(zone["mode"]?.ToString());
+                    // The async sampler prefetches each actual ground/cover source
+                    // before the first height query. A whole-zone warmup could
+                    // evict earlier sources when its neighbours exceed 64 MiB.
+                    yield return AddDrapedCellIncrementally(fill, new Vector2(col * zoneKm, row * zoneKm), zoneKm,
+                        new Color(color.r, color.g, color.b, FillTint.a), FillLift, budget, sample);
+                    if (sample.Cancelled || _root == null) yield break;
+                    yield return AddEdgeIncrementally(lines, zone, cells, col, row, 'n', zoneKm, budget, sample);
+                    if (sample.Cancelled || _root == null) yield break;
+                    yield return AddEdgeIncrementally(lines, zone, cells, col, row, 'w', zoneKm, budget, sample);
+                    if (sample.Cancelled || _root == null) yield break;
+                    if (!cells.ContainsKey((col + 1) * 1000 + row))
+                    {
+                        yield return AddEdgeIncrementally(lines, zone, cells, col, row, 'e', zoneKm, budget, sample);
+                        if (sample.Cancelled || _root == null) yield break;
+                    }
+                    if (!cells.ContainsKey(col * 1000 + row + 1))
+                    {
+                        yield return AddEdgeIncrementally(lines, zone, cells, col, row, 's', zoneKm, budget, sample);
+                        if (sample.Cancelled || _root == null) yield break;
+                    }
+                    if (!budget.Expired) continue;
+                    yield return null; budget.Restart();
+                }
+                if (budget.Cancelled) yield break;
+                PublishZoneOverlay(fill, lines);
+                _zoneOverlaySignature = ZoneOverlaySignature(zones, zoneKm, colorOf);
+            }
+            finally { IsBuildingZones = false; RoaWorldMapHeightCache.Clear(); }
+        }
+
+        private static string ZoneListSignature(IReadOnlyList<JObject> zones, float zoneKm)
+        {
+            if (zones == null || zones.Count == 0) return string.Empty;
+            var key = new System.Text.StringBuilder(zoneKm.ToString("R", CultureInfo.InvariantCulture));
+            foreach (JObject zone in zones) key.Append('|').Append(RoaWorldMapRoute.Id(zone));
+            return key.ToString();
+        }
+
         /// <summary>Путь по зонам: золотая заливка зон пути и линия через их центры.</summary>
         public void ShowRoute(IReadOnlyList<JObject> path, float zoneKm)
         {
+            string signature = ZoneListSignature(path, zoneKm);
+            if (signature == _routeSignature && (_routeView != null) == !string.IsNullOrEmpty(signature)) return;
             if (_routeView != null) Discard(_routeView);
             _routeView = null;
+            _routeSignature = signature;
             if (_root == null || path == null || path.Count == 0) return;
             _routeView = new GameObject("WorldMapRoute");
             _routeView.layer = MapLayer;
@@ -442,8 +874,11 @@ namespace RealmOfAshes.Game
         /// </summary>
         public void ShowHighlights(IReadOnlyList<JObject> zones, float zoneKm)
         {
+            string signature = ZoneListSignature(zones, zoneKm);
+            if (signature == _highlightSignature && (_highlightView != null) == !string.IsNullOrEmpty(signature)) return;
             if (_highlightView != null) Discard(_highlightView);
             _highlightView = null;
+            _highlightSignature = signature;
             if (_root == null || zones == null || zones.Count == 0) return;
             _highlightView = new GameObject("WorldMapHighlights");
             _highlightView.layer = MapLayer;
@@ -517,6 +952,14 @@ namespace RealmOfAshes.Game
             _previewCamera.nearClipPlane = 0.05f;
             _previewCamera.farClipPlane = 120f * scale;
             _previewCamera.transform.SetPositionAndRotation(centre + _root.up * (50f * scale), _root.rotation * Quaternion.Euler(90f, 0f, 0f));
+            if (_preparedFarNear != null)
+            {
+                _previewCamera.targetTexture = target;
+                _preparedFarNear.SetAreaRequest(_previewCamera);
+                // Main input pose remains authoritative while the previously
+                // accepted pose is retained for presentation during Near I/O.
+                if (!ApplyCameraWithPreparedCoverage()) return false;
+            }
             bool player = _playerMarker != null && _playerMarker.gameObject.activeSelf;
             bool selection = _selectionMarker != null && _selectionMarker.gameObject.activeSelf;
             // Буря в кадр местности не попадает: окно зоны кладёт её своим слоем.
@@ -539,15 +982,20 @@ namespace RealmOfAshes.Game
             if (player) _playerMarker.gameObject.SetActive(true);
             if (selection) _selectionMarker.gameObject.SetActive(true);
             if (storm) _stormView.SetActive(true);
+            _preparedFarNear?.ReleaseAreaRequest();
+            if (_preparedFarNear != null) _previewCamera.targetTexture = null;
             return true;
         }
+
+        public void CancelPreparedAreaView()
+        { _preparedFarNear?.ReleaseAreaRequest(); if (_previewCamera != null && _preparedFarNear != null) _previewCamera.targetTexture = null; }
 
         /// <summary>Навести камеру на точку карты.</summary>
         public void FocusOn(Vector2 point, float distance = -1f)
         {
             _anchor = PointToLocal(point, 0f);
             if (distance > 0f) _distance = Mathf.Clamp(distance, MinDistance, MaxDistance);
-            ApplyCamera();
+            ApplyCameraWithPreparedCoverage();
         }
 
         // --- камера и ввод --------------------------------------------------------------------------------
@@ -561,7 +1009,7 @@ namespace RealmOfAshes.Game
                 else UpdateMouse();
                 UpdateKeys();
             }
-            ApplyCamera();
+            ApplyCameraWithPreparedCoverage();
         }
 
         private void UpdateMouse()
@@ -694,6 +1142,119 @@ namespace RealmOfAshes.Game
         }
 
         // --- сетка --------------------------------------------------------------------------------------
+
+        // Bound cooperative work after each sampled fill vertex / ribbon pair,
+        // rather than after an entire zone. A single index open/query remains an
+        // atomic operation; its actual maximum is measured by the runtime probes.
+        private sealed class OverlayBuildBudget
+        {
+            private readonly RoaWorldMap3D _owner;
+            private readonly int _generation;
+            private double _started = Time.realtimeSinceStartupAsDouble;
+            public OverlayBuildBudget(RoaWorldMap3D owner, int generation) { _owner = owner; _generation = generation; }
+            public bool Cancelled => _owner == null || _owner._root == null || _owner._zonesBuildGeneration != _generation;
+            public bool Expired => Time.realtimeSinceStartupAsDouble - _started >= .004d;
+            public void Restart() => _started = Time.realtimeSinceStartupAsDouble;
+        }
+
+        private IEnumerator SampleReliefIncrementally(Vector2 point, RoaWorldMapHeightCache.HeightSample result)
+        {
+            result.Reset();
+            if (_sectorIndex == null && _root != null) BuildSectorIndex();
+            if (_sectorIndex != null && _sectorIndex.TryGetValue(SectorKey(point), out var candidates))
+                foreach (var appearance in candidates)
+                {
+                    if (appearance == null) continue;
+                    yield return appearance.SampleHeight(point, result);
+                    if (result.Cancelled || result.Found) yield break;
+                }
+            if (_exteriorSurface != null)
+            {
+                yield return _exteriorSurface.SampleHeight(point, result);
+                if (result.Cancelled || result.Found) yield break;
+            }
+            result.Found = true;
+            result.Height = _relief != null && _relief.Ready ? _relief.HeightAt(point.x, point.y) : 0f;
+        }
+
+        private Vector3 SampledPointToLocal(Vector2 point, float lift, float height) =>
+            new Vector3((point.x - _widthKm * .5f) * WorldScale, height + lift, (_heightKm * .5f - point.y) * WorldScale);
+
+        private static void AddOverlayTriangle(MeshBuilder mesh, int a, int b, int c)
+        { mesh.Triangles.Add(a); mesh.Triangles.Add(b); mesh.Triangles.Add(c); }
+
+        private IEnumerator AddDrapedCellIncrementally(MeshBuilder mesh, Vector2 corner, float size, Color color, float lift,
+            OverlayBuildBudget budget, RoaWorldMapHeightCache.HeightSample sample)
+        {
+            int first = mesh.Vertices.Count;
+            for (int j = 0; j <= FillSteps; j++) for (int i = 0; i <= FillSteps; i++)
+            {
+                if (budget.Cancelled) { sample.Cancelled = true; yield break; }
+                Vector2 point = corner + new Vector2(size * i / FillSteps, size * j / FillSteps);
+                yield return SampleReliefIncrementally(point, sample);
+                if (sample.Cancelled || _root == null) yield break;
+                mesh.Vertices.Add(SampledPointToLocal(point, lift, sample.Height)); mesh.Colors.Add(color);
+                if (!budget.Expired) continue;
+                yield return null; budget.Restart();
+            }
+            int stride = FillSteps + 1;
+            for (int j = 0; j < FillSteps; j++) for (int i = 0; i < FillSteps; i++)
+            {
+                int a = first + j * stride + i;
+                AddOverlayTriangle(mesh, a, a + stride, a + 1);
+                AddOverlayTriangle(mesh, a + 1, a + stride, a + stride + 1);
+            }
+        }
+
+        private IEnumerator AddEdgeIncrementally(MeshBuilder mesh, JObject zone, Dictionary<int, JObject> cells,
+            int col, int row, char side, float size, OverlayBuildBudget budget, RoaWorldMapHeightCache.HeightSample sample)
+        {
+            if (budget.Cancelled) { sample.Cancelled = true; yield break; }
+            Vector2 a, b;
+            switch (side)
+            {
+                case 'n': a = new Vector2(col * size, row * size); b = new Vector2((col + 1) * size, row * size); break;
+                case 's': a = new Vector2(col * size, (row + 1) * size); b = new Vector2((col + 1) * size, (row + 1) * size); break;
+                case 'w': a = new Vector2(col * size, row * size); b = new Vector2(col * size, (row + 1) * size); break;
+                default: a = new Vector2((col + 1) * size, row * size); b = new Vector2((col + 1) * size, (row + 1) * size); break;
+            }
+            RoaWorldMapRoute.Step(col, row, side, out int nc, out int nr);
+            bool open = RoaWorldMapRoute.IsOpen(zone, side) && cells.ContainsKey(nc * 1000 + nr);
+            if (!open)
+            {
+                yield return AddDrapedRibbonIncrementally(mesh, a, b, .35f, LineColor, LineLift, budget, sample); yield break;
+            }
+            yield return AddDrapedRibbonIncrementally(mesh, a, Vector2.Lerp(a, b, .36f), .35f, LineColor, LineLift, budget, sample);
+            if (sample.Cancelled || _root == null) yield break;
+            yield return AddDrapedRibbonIncrementally(mesh, Vector2.Lerp(a, b, .64f), b, .35f, LineColor, LineLift, budget, sample);
+        }
+
+        private IEnumerator AddDrapedRibbonIncrementally(MeshBuilder mesh, Vector2 from, Vector2 to, float widthKm, Color color, float lift,
+            OverlayBuildBudget budget, RoaWorldMapHeightCache.HeightSample sample)
+        {
+            Vector2 along = to - from; float length = along.magnitude;
+            if (length < .01f) yield break;
+            Vector2 side = new Vector2(-along.y, along.x) / length * (widthKm * .5f);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(length / 2.5f)); int first = mesh.Vertices.Count;
+            for (int i = 0; i <= steps; i++)
+            {
+                if (budget.Cancelled) { sample.Cancelled = true; yield break; }
+                Vector2 at = Vector2.Lerp(from, to, (float)i / steps), left = at - side, right = at + side;
+                yield return SampleReliefIncrementally(left, sample);
+                if (sample.Cancelled || _root == null) yield break;
+                mesh.Vertices.Add(SampledPointToLocal(left, lift, sample.Height)); mesh.Colors.Add(color);
+                yield return SampleReliefIncrementally(right, sample);
+                if (sample.Cancelled || _root == null) yield break;
+                mesh.Vertices.Add(SampledPointToLocal(right, lift, sample.Height)); mesh.Colors.Add(color);
+                if (!budget.Expired) continue;
+                yield return null; budget.Restart();
+            }
+            for (int i = 0; i < steps; i++)
+            {
+                int a = first + i * 2;
+                AddOverlayTriangle(mesh, a, a + 2, a + 1); AddOverlayTriangle(mesh, a + 1, a + 2, a + 3);
+            }
+        }
 
         /// <summary>Клетка зоны, лежащая на рельефе: сетка FillSteps×FillSteps с высотой в каждом узле.</summary>
         private void AddDrapedCell(MeshBuilder mesh, Vector2 corner, float size, Color color, float lift)
@@ -866,10 +1427,12 @@ namespace RealmOfAshes.Game
         private void ReleaseOverlays()
         {
             ReleaseStorm();
+            ReleaseHunting();
             if (_zonesView != null) Destroy(_zonesView);
             if (_routeView != null) Destroy(_routeView);
             if (_highlightView != null) Destroy(_highlightView);
             _zonesView = _routeView = _highlightView = null;
+            _routeSignature = _highlightSignature = null;
             foreach (Mesh mesh in _meshes) if (mesh != null) Destroy(mesh);
             _meshes.Clear();
             foreach (Material material in _materials) if (material != null) Destroy(material);
@@ -878,6 +1441,19 @@ namespace RealmOfAshes.Game
 
         private void OnDestroy()
         {
+            _preparedViewRevision++; _preparedFarNear?.StopForClose();
+            _zonesBuildGeneration++;
+            _prepared = false;
+            _packedHeightLease?.Dispose(); _packedHeightLease = null;
+            RoaWorldMapHeightCache.Clear();
+            Close();
+            ReleaseStreamedModels();
+            SceneManager.sceneLoaded -= OnSceneLoadedForLighting;
+            if (Application.isPlaying && _detailsScene.IsValid() && _detailsScene.isLoaded) SceneManager.UnloadSceneAsync(_detailsScene);
+            if (Application.isPlaying && _scene.IsValid() && _scene.isLoaded) SceneManager.UnloadSceneAsync(_scene);
+            RenderPipelineManager.beginCameraRendering -= BeginMapFog;
+            RenderPipelineManager.endCameraRendering -= EndMapFog;
+            while (_mapFogDepth > 0) EndMapFog(default, _camera);
             ReleaseOverlays();
             if (_overlayMaterial != null) Destroy(_overlayMaterial);
             if (_markerMaterial != null) Destroy(_markerMaterial);
@@ -889,5 +1465,73 @@ namespace RealmOfAshes.Game
             public readonly List<Color> Colors = new List<Color>();
             public readonly List<int> Triangles = new List<int>();
         }
+    }
+
+    /// <summary>One preparation attempt; native yield objects still belong to Unity.</summary>
+    internal sealed class RoaWorldMapPreparationRoutine : IEnumerator, IDisposable
+    {
+        private readonly Stack<IEnumerator> _pending = new Stack<IEnumerator>();
+        private readonly Action<Exception> _failed;
+        private object _current;
+        private bool _disposed;
+
+        public RoaWorldMapPreparationRoutine(IEnumerator routine, Action<Exception> failed)
+        {
+            _pending.Push(routine ?? throw new ArgumentNullException(nameof(routine)));
+            _failed = failed ?? throw new ArgumentNullException(nameof(failed));
+        }
+
+        public object Current => _current;
+
+        public bool MoveNext()
+        {
+            if (_disposed) return false;
+            try
+            {
+                while (_pending.Count != 0)
+                {
+                    IEnumerator next = _pending.Peek();
+                    if (!next.MoveNext())
+                    {
+                        _pending.Pop();
+                        (next as IDisposable)?.Dispose();
+                        continue;
+                    }
+                    object value = next.Current;
+                    if (value is IEnumerator nested) { _pending.Push(nested); continue; }
+                    _current = value;
+                    return true;
+                }
+                _disposed = true;
+                _current = null;
+                return false;
+            }
+            catch (Exception error) when (!(error is OutOfMemoryException))
+            {
+                Finish(error);
+                return false;
+            }
+        }
+
+        public void Dispose() => Finish(null);
+
+        private void Finish(Exception error)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _current = null;
+            while (_pending.Count != 0)
+            {
+                IEnumerator next = _pending.Pop();
+                try { (next as IDisposable)?.Dispose(); }
+                catch (Exception cleanup) when (!(cleanup is OutOfMemoryException))
+                {
+                    error = error == null ? cleanup : new AggregateException(error, cleanup);
+                }
+            }
+            if (error != null) _failed(error);
+        }
+
+        public void Reset() => throw new NotSupportedException();
     }
 }

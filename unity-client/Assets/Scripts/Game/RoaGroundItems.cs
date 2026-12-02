@@ -60,9 +60,9 @@ namespace RealmOfAshes.Game
         private static readonly HashSet<string> LibraryItems = new HashSet<string>(new[]
         {
             "ammo9", "ammo556", "energyCell", "napalm", "shotgunShell", "rocketAmmo",
-            "medkit", "stim", "doctorBag", "antibiotics", "ore", "wood", "scrap", "oil",
-            "chemicals", "medicine", "electronics", "ammoParts", "food", "weaponParts",
-            "silver", "trophy", "water", "repairKit",
+            "medkit", "stim", "doctorBag", "antibiotics", "ore", "wood", "oil",
+            "chemicals", "medicine", "electronics", "food", "weaponParts",
+            "silver", "trophy", "repairKit",
             "bioReagent", "circuitModule", "alloyPlate", "spectrumSample", "stabilizerCatalyst"
         });
 
@@ -73,7 +73,7 @@ namespace RealmOfAshes.Game
             {
                 { "bioReagent", "medicine" },
                 { "circuitModule", "electronics" },
-                { "alloyPlate", "scrap" },
+                { "alloyPlate", "ore" },
                 { "spectrumSample", "chemicals" },
                 { "stabilizerCatalyst", "chemicals" }
             };
@@ -152,7 +152,6 @@ namespace RealmOfAshes.Game
         {
             if (Socket == null) return;
             Socket.OnGroundItems += HandleSnapshot;
-            Socket.OnGroundItemDropped += HandleDropped;
             Socket.OnGroundItemPicked += HandlePicked;
             Socket.OnJoined += HandleJoined;
         }
@@ -161,7 +160,6 @@ namespace RealmOfAshes.Game
         {
             if (Socket == null) return;
             Socket.OnGroundItems -= HandleSnapshot;
-            Socket.OnGroundItemDropped -= HandleDropped;
             Socket.OnGroundItemPicked -= HandlePicked;
             Socket.OnJoined -= HandleJoined;
         }
@@ -194,16 +192,7 @@ namespace RealmOfAshes.Game
             foreach (string id in stale) Remove(id);
         }
 
-        private void HandleDropped(JObject payload)
-        {
-            Upsert(payload?["item"] as JObject);
-        }
-
-        /// <summary>
-        /// The dropping client already receives the authoritative public item in
-        /// the ACK. Apply it immediately; the room event/snapshot will safely
-        /// upsert the same id again for reconciliation and other clients.
-        /// </summary>
+        /// <summary>Apply an authoritative ground-item row in editor fixtures and legacy item snapshots.</summary>
         public void ApplyDropAck(JObject ack)
         {
             if (ack?["ok"]?.ToObject<bool>() != true) return;
@@ -460,6 +449,21 @@ namespace RealmOfAshes.Game
             return string.Empty;
         }
 
+        /// <summary>Same authoritative visual catalogue as drops, with no world-marker fit or scale.</summary>
+        public static async Task<GameObject> InstantiateInspectionModel(string origin,string itemId,Transform parent)
+        {
+            GameObject prefab=RoaApocalypseModels.Weapon(itemId)??RoaApocalypseModels.Vehicle(itemId)??RoaApocalypseModels.Item(itemId);
+            if(prefab!=null){var result=Object.Instantiate(prefab,parent,false);result.SetActive(true);RoaApocalypseModels.MarkItem(result,itemId);return result;}
+            string path=ModelPath(itemId,out string kind);if(string.IsNullOrEmpty(path)||parent==null)return null;
+            var url=(origin??string.Empty).TrimEnd('/')+path;
+            if(System.Uri.TryCreate(url,System.UriKind.Absolute,out var uri)&&uri.IsFile)url=uri.GetLeftPart(System.UriPartial.Path);
+            var import=await LoadCached(url);if(import==null||parent==null)return null;
+            var holder=new GameObject("InspectionItem:"+itemId);holder.transform.SetParent(parent,false);
+            if(!await import.InstantiateMainSceneAsync(holder.transform)){Object.Destroy(holder);return null;}
+            if(parent==null){Object.Destroy(holder);return null;}
+            if(kind=="library"){var isolated=IsolateLibraryItem(holder,itemId);if(isolated==null)Object.Destroy(holder);holder=isolated;}
+            return holder;
+        }
         private static async Task<GltfImport> LoadCached(string url)
         {
             if (ModelCache.TryGetValue(url, out Task<GltfImport> cached)) return await cached;
@@ -472,7 +476,7 @@ namespace RealmOfAshes.Game
 
         private static async Task<GltfImport> LoadImport(string url)
         {
-            var import = new GltfImport();
+            var import = RoaModelImport.Create();
             var settings = new ImportSettings { AnimationMethod = AnimationMethod.None };
             if (await import.Load(RoaModelUrl.Lite(url), settings)) return import;
             import.Dispose();
@@ -723,6 +727,7 @@ namespace RealmOfAshes.Game
 
         private void Show(string text)
         {
+            RoaChatCanvas.WriteSystem(text);
             _status = text;
             _statusUntil = Time.time + 2.5f;
         }

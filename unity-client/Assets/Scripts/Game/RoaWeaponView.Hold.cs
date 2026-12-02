@@ -28,6 +28,7 @@ namespace RealmOfAshes.Game
         private const float MeleeWeightShift = 0.45f;
 
         private RoaHold _hold;
+        private RoaApocalypseCharacterSkin _characterSkin;
         private Transform _visualRoot;
         private Transform _chest;
         // Персонаж (стопы, лицом по +Z): от него считается стойка. Не корень
@@ -73,6 +74,7 @@ namespace RealmOfAshes.Game
             _visualRoot = visual.transform;
             RoaCharacterView view = _weapon.GetComponentInParent<RoaCharacterView>();
             _characterView = view;
+            _characterSkin = view != null ? view.GetComponent<RoaApocalypseCharacterSkin>() : null;
             _frame = view != null ? view.transform : _owner;
             _carry = 0f;
             _raise = 0f;
@@ -87,6 +89,15 @@ namespace RealmOfAshes.Game
             _chest = Bone(_bones, "spine_03");
             _shoulder = Bone(_bones, "upperarm_r");
             if (_chest == null || _frame == null) return;
+            // Native clips use the source-aligned rest pose, which differs
+            // from the FBX's bind pose. Measuring travel from the latter moves
+            // the weapon forward even at rest and can put its support grip out of reach.
+            if(_characterSkin!=null && _characterSkin.NativeAnimation)
+            {
+                _chestRestKnown=RoaBoneSpace.TryRestPose(_chest,out _chestRestPosition,out _chestRestRotation);
+                _shoulderRestKnown=RoaBoneSpace.TryRestPose(_shoulder,out _shoulderRestPosition,out _);
+                return;
+            }
             foreach (SkinnedMeshRenderer skin in _frame.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (skin.sharedMesh == null) continue;
@@ -404,6 +415,7 @@ namespace RealmOfAshes.Game
 
         private RoaHandGrip SourceGrip(bool left)
         {
+            if (_characterSkin != null && _characterSkin.NativeAnimation) return _characterSkin.NativeHandGrip(left);
             RoaHandGrip grip = left ? _sourceLeftGrip : _sourceRightGrip;
             if (grip != null) return grip;
             string side = left ? "_l" : "_r";
@@ -608,6 +620,9 @@ namespace RealmOfAshes.Game
         /// <summary>Скрытые руки тянутся туда же, куда видимые: снаряды и травмы берут их кисти.</summary>
         private void SolveSourceHands()
         {
+            // The visible native hands are solved once by the skin's anatomy/
+            // armor-aware IK. There is no longer a hidden source hand to solve.
+            if (_characterSkin != null && _characterSkin.NativeAnimation) return;
             RoaHandGrip right = SourceGrip(false), left = SourceGrip(true);
             if (HoldRight.Active && _primaryArm != null && _primaryArm.Ready && right != null && right.Ready)
             {

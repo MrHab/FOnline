@@ -8,18 +8,18 @@ namespace RealmOfAshes.Game
     /// <summary>
     /// Окно таблички участка: торги за место в городе и постройка станка.
     ///
-    /// Город станков не ставит — участок выигрывают на торгах, и только его
-    /// владелец ставит на нём один станок за материалы. Дальше владелец
+    /// В Створе общественные мастерские доступны до постройки игроком.
+    /// Участок выигрывают на торгах, и его владелец ставит станок за материалы. Дальше владелец
     /// назначает плату за работу у своего станка, а сам работает бесплатно.
     /// Уйдёт участок другому — станок останется на месте, а строителю город
-    /// вернёт половину нынешней цены его материалов. Снос не возвращает ничего.
+    /// вернёт зафиксированную долю цены оплаченных материалов. Снос без возврата.
     /// </summary>
     public sealed class RoaPlotCanvas : MonoBehaviour
     {
         public RoaInteraction Interaction;
 
-        private static readonly string[] Stations = { "weapon_bench", "ammo_bench", "tool_bench", "repair_bench", "energy_bench", "chem_station" };
-        private static readonly string[] StationNames = { "Оружейный", "Патронный", "Инструментальный", "Ремонтный", "Энергетический", "Химический" };
+        private static readonly string[] Stations = { "weapon_bench", "ammo_bench", "tool_bench", "energy_bench", "chem_station", "cooking_station" };
+        private static readonly string[] StationNames = { "Оружейный", "Патронный", "Инструментальный", "Энергетический", "Химический", "Кухня" };
 
         private static readonly Color Veil = new Color(0f, 0f, 0f, 0.38f);
         private static readonly Color PanelBg = new Color(0.051f, 0.063f, 0.063f, 0.97f);
@@ -34,9 +34,10 @@ namespace RealmOfAshes.Game
         private GameObject _root;
         private Text _title, _state, _auction, _bidValue, _hint;
         private RectTransform _buildRow;
-        private Button _bidButton, _razeButton;
-        private readonly Button[] _buildButtons = new Button[6];
-        private readonly Text[] _buildLabels = new Text[6];
+        private Button _bidButton, _razeButton, _upgradeButton;
+        private Text _upgradeInfo;
+        private readonly Button[] _buildButtons = new Button[Stations.Length];
+        private readonly Text[] _buildLabels = new Text[Stations.Length];
         private int _bid;
         private int _minBid = 100;
 
@@ -70,6 +71,7 @@ namespace RealmOfAshes.Game
             bool leased = plot["leased"]?.ToObject<bool>() == true;
             bool mine = plot["mine"]?.ToObject<bool>() == true;
             string station = plot["station"]?.ToString() ?? string.Empty;
+            bool municipal = plot["municipal"]?.Value<bool>() == true;
             JObject auction = plot["auction"] as JObject;
             bool auctionOpen = auction?["open"]?.ToObject<bool>() == true;
             int highest = auction?["highestBid"]?.ToObject<int>() ?? 0;
@@ -81,7 +83,8 @@ namespace RealmOfAshes.Game
             if (leased) state.Append(mine ? "Участок ваш" : "Держит: " + (plot["lesseeName"]?.ToString() ?? "другой игрок"));
             else state.Append("Участок свободен");
             state.Append(" · строить можно только станок");
-            if (!string.IsNullOrEmpty(station)) state.Append(" · стоит ").Append(StationName(station));
+            if (!string.IsNullOrEmpty(station)) state.Append(" · ").Append(StationName(station)).Append(" T").Append(plot["buildingTier"] ?? 5);
+            if (municipal) state.Append(" · общественная мастерская");
             _state.text = state.ToString();
 
             _auction.text = auctionOpen
@@ -92,7 +95,7 @@ namespace RealmOfAshes.Game
             _bidValue.text = _bid.ToString();
             _bidButton.interactable = auctionOpen && !Interaction.PlotBoardBusy;
 
-            bool canBuild = mine && string.IsNullOrEmpty(station);
+            bool canBuild = mine && (municipal || string.IsNullOrEmpty(station));
             SetBuildVisible(canBuild);
             for (int i = 0; i < _buildButtons.Length; i++)
             {
@@ -101,7 +104,7 @@ namespace RealmOfAshes.Game
                 if (_buildLabels[i] != null) _buildLabels[i].text = StationNames[i] + BuildPriceSuffix(Stations[i]);
             }
 
-            bool canRaze = mine && !string.IsNullOrEmpty(station);
+            bool canRaze = mine && !municipal && !string.IsNullOrEmpty(station);
             if (_razeButton != null)
             {
                 if (_razeButton.gameObject.activeSelf != canRaze) _razeButton.gameObject.SetActive(canRaze);
@@ -109,11 +112,16 @@ namespace RealmOfAshes.Game
             }
 
             bool stationMine = plot["stationMine"]?.ToObject<bool>() == true;
+            JObject nextUpgrade = plot["nextUpgrade"] as JObject;
+            _upgradeButton.gameObject.SetActive(canRaze);
+            _upgradeButton.interactable = canRaze && nextUpgrade?["ok"]?.Value<bool>() == true && !Interaction.PlotBoardBusy;
+            _upgradeInfo.gameObject.SetActive(canRaze);
+            _upgradeInfo.text = RoaBuildingTierUi.Upgrade(nextUpgrade);
             _hint.text = canBuild
-                ? "Участок ваш: выберите станок — его построят за ваши материалы."
+                ? (municipal ? "Выберите свою мастерскую: она заменит общественную. Материалы оплачивает строитель." : "Участок ваш: выберите станок — его построят за ваши материалы.")
                 : canRaze
                     ? (stationMine
-                        ? "Уйдёт участок другому — город вернёт вам половину нынешней цены материалов. Снос не вернёт ничего."
+                        ? "При смене арендатора вернётся зафиксированная доля цены оплаченных материалов. Плата за улучшение сгорает. Снос без возврата."
                         : "Станок достался вам от прежнего владельца: снести можно, но материалов за него не вернут.")
                     : "Ставка сгорает как плата за место; перебитую ставку город вернёт.";
         }
@@ -129,6 +137,7 @@ namespace RealmOfAshes.Game
 
         private static string StationName(string station)
         {
+            if (station == "cooking_station") return "Кухня";
             for (int i = 0; i < Stations.Length; i++) if (Stations[i] == station) return StationNames[i] + " станок";
             return "станок";
         }
@@ -161,7 +170,7 @@ namespace RealmOfAshes.Game
 
             RectTransform panel = Child("Panel", root);
             panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(420f, 300f);
+            panel.sizeDelta = new Vector2(420f, 336f);
             var bg = panel.gameObject.AddComponent<Image>();
             bg.color = PanelBg;
             RoaApocalypseUiKit.StyleWindow(bg, true);
@@ -171,7 +180,7 @@ namespace RealmOfAshes.Game
 
             float y = -14f;
             _title = Label("Title", panel, 15, TitleInk, FontStyle.Bold);
-            Place(_title.rectTransform, 14f, y - 20f, -44f, y);
+            Place(_title.rectTransform, 14f, y - 26f, -44f, y);
             UiButton(panel, "X", -38f, y - 22f, -14f, y, () => Interaction.PlotBoardClose());
             y -= 28f;
             _state = Label("State", panel, 12, BodyInk);
@@ -197,7 +206,7 @@ namespace RealmOfAshes.Game
             y -= 40f;
 
             _buildRow = Child("Build", panel);
-            Place(_buildRow, 14f, y - 70f, -14f, y);
+            Place(_buildRow, 14f, y - 106f, -14f, y);
             for (int i = 0; i < Stations.Length; i++)
             {
                 int index = i;
@@ -209,7 +218,11 @@ namespace RealmOfAshes.Game
             }
             _razeButton = UiButton(panel, "Снести станок", 14f, y - 30f, 150f, y, () => Interaction.PlotBoardDemolish());
             _razeButton.gameObject.SetActive(false);
-            y -= 78f;
+            _upgradeButton = UiButton(panel, "Улучшить станок", 160f, y - 30f, -14f, y, () => Interaction.PlotBoardUpgrade());
+            _upgradeInfo = Label("UpgradeInfo", panel, 11, BodyInk);
+            _upgradeInfo.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(_upgradeInfo.rectTransform, 14f, y - 108f, -14f, y - 36f);
+            y -= 114f;
 
             _hint = Label("Hint", panel, 11, SubInk);
             _hint.horizontalOverflow = HorizontalWrapMode.Wrap;

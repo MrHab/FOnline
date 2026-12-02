@@ -16,15 +16,12 @@ namespace RealmOfAshes.EditorTools
         [MenuItem("Realm of Ashes/Проверить Visual Cohesion 4.9")]
         public static void Run()
         {
-            Require(RoaHudCanvas.FocusLayerAlpha(RoaHudCanvas.HudFocusMode.Combat,
-                        RoaHudCanvas.HudVisualLayer.Minimap)
-                    > RoaHudCanvas.FocusLayerAlpha(RoaHudCanvas.HudFocusMode.Activity,
-                        RoaHudCanvas.HudVisualLayer.Minimap)
-                    && RoaHudCanvas.FocusLayerAlpha(RoaHudCanvas.HudFocusMode.Combat,
-                        RoaHudCanvas.HudVisualLayer.WeaponConsole)
-                    > RoaHudCanvas.FocusLayerAlpha(RoaHudCanvas.HudFocusMode.Exploration,
-                        RoaHudCanvas.HudVisualLayer.WeaponConsole),
-                "HUD context no longer controls visual emphasis");
+            // Gameplay HUD now remains fully visible in every context. Combat
+            // and activities must not fade the map, weapon console or quickbar.
+            foreach(RoaHudCanvas.HudFocusMode focus in Enum.GetValues(typeof(RoaHudCanvas.HudFocusMode)))
+                foreach(RoaHudCanvas.HudVisualLayer layer in Enum.GetValues(typeof(RoaHudCanvas.HudVisualLayer)))
+                    Require(Mathf.Approximately(RoaHudCanvas.FocusLayerAlpha(focus,layer),1f),
+                        "always-visible HUD layer faded: "+focus+"/"+layer);
 
             GameObject hudHost = null;
             try
@@ -53,7 +50,7 @@ namespace RealmOfAshes.EditorTools
                 if (hudHost != null) UnityEngine.Object.DestroyImmediate(hudHost);
             }
 
-            Debug.Log("[VISUAL COHESION 4.9] готово: HUD=контекстная громкость, текст=pixel-perfect+1px shadow.");
+            Debug.Log("[VISUAL COHESION 4.9] готово: HUD=постоянная видимость, текст=pixel-perfect+1px shadow.");
         }
 
         private static void Require(bool condition, string message)

@@ -13,6 +13,8 @@ namespace RealmOfAshes.EditorTools
     public static class RoaApocalypseEquipmentProbe
     {
         private const string RequestName = "../Library/roa-apocalypse-equipment-probe.request";
+        private static string ModelOrigin => Environment.GetEnvironmentVariable("ROA_EQUIPMENT_BASE_URL")
+            ?? "http://127.0.0.1:3000";
         private static bool _enteredPlayMode;
 
         [InitializeOnLoadMethod]
@@ -53,7 +55,7 @@ namespace RealmOfAshes.EditorTools
                     throw new InvalidOperationException("Equipment probe requires Play Mode.");
                 host = new GameObject("ApocalypseEquipmentProbe");
                 var preview = host.AddComponent<RoaCharacterPreview>();
-                preview.Show("http://127.0.0.1:3000", new CharacterAppearance
+                preview.Show(ModelOrigin, new CharacterAppearance
                     { Sex = "male", HairId = "short_crop", HairColorId = "hair_08" }, 480, 540);
                 DateTime deadline = DateTime.UtcNow.AddSeconds(60);
                 while (!preview.IsReady && DateTime.UtcNow < deadline) await Task.Delay(100);
@@ -76,7 +78,7 @@ namespace RealmOfAshes.EditorTools
                 // Outfits can change after the player has travelled. Keep the
                 // preview camera with the actor while moving both in world space.
                 host.transform.position = new Vector3(13f, 0f, -9f);
-                await character.EquipItems("http://127.0.0.1:3000", new JObject
+                await character.EquipItems(ModelOrigin, new JObject
                 {
                     ["armor"] = "combatArmor",
                     ["helmet"] = "tacticalHelmet",
@@ -177,7 +179,7 @@ namespace RealmOfAshes.EditorTools
                 var skin = character.GetComponent<RoaApocalypseCharacterSkin>();
                 Transform baseVisual = character.transform.Find(RoaApocalypseVisuals.ChildName);
                 GameObject basePrefab = skin.ActivePrefab;
-                await character.EquipWeapon("http://127.0.0.1:3000", "polygonAssaultRifle02");
+                await character.EquipWeapon(ModelOrigin, "polygonAssaultRifle02");
                 await Task.Delay(180);
                 AssertWeaponVisible(character, "polygonAssaultRifle02");
                 string[] armorSamples =
@@ -187,7 +189,7 @@ namespace RealmOfAshes.EditorTools
                 };
                 foreach (string armorId in armorSamples)
                 {
-                    await character.EquipItems("http://127.0.0.1:3000", new JObject
+                    await character.EquipItems(ModelOrigin, new JObject
                     {
                         ["armor"] = armorId, ["helmet"] = "helmet",
                         ["backpack"] = "backpack", ["boots"] = "boots"
@@ -227,7 +229,7 @@ namespace RealmOfAshes.EditorTools
                 var seenHelmets = new HashSet<GameObject>();
                 foreach (string helmetId in helmetSamples)
                 {
-                    await character.EquipItems("http://127.0.0.1:3000", new JObject
+                    await character.EquipItems(ModelOrigin, new JObject
                     {
                         ["armor"] = "combatArmor", ["helmet"] = helmetId,
                         ["backpack"] = "backpack", ["boots"] = "boots"
@@ -245,7 +247,7 @@ namespace RealmOfAshes.EditorTools
                 var footwearMeshes = new HashSet<Mesh>();
                 for (int i = 0; i < bootSamples.Length; i++)
                 {
-                    await character.EquipItems("http://127.0.0.1:3000", new JObject
+                    await character.EquipItems(ModelOrigin, new JObject
                     {
                         ["armor"] = "combatArmor", ["helmet"] = "helmet",
                         ["backpack"] = "backpack", ["boots"] = bootSamples[i]
@@ -289,7 +291,7 @@ namespace RealmOfAshes.EditorTools
                 };
                 foreach (string weaponId in weaponSamples)
                 {
-                    await character.EquipWeapon("http://127.0.0.1:3000", weaponId);
+                    await character.EquipWeapon(ModelOrigin, weaponId);
                     await Task.Delay(180);
                     if (character.WeaponId != weaponId)
                         throw new InvalidOperationException("Pack weapon did not equip: " + weaponId);
@@ -320,7 +322,7 @@ namespace RealmOfAshes.EditorTools
                 var gripLines = new List<string>();
                 foreach (RoaApocalypseModels.WeaponEntry entry in RoaApocalypseModels.WeaponEntries)
                 {
-                    await character.EquipWeapon("http://127.0.0.1:3000", entry.itemId);
+                    await character.EquipWeapon(ModelOrigin, entry.itemId);
                     await Task.Delay(100);
                     if (!character.WeaponReady)
                         throw new InvalidOperationException("Weapon did not load: " + entry.itemId);
@@ -359,16 +361,31 @@ namespace RealmOfAshes.EditorTools
                         + ", sourcePalm " + character.transform.InverseTransformPoint(sourcePalm.position).ToString("F3")
                         + ", visiblePalm " + character.transform.InverseTransformPoint(palm.position).ToString("F3"));
                     File.WriteAllLines(gripReport, gripLines);
-                    if (retargetGap > 0.10f || leftGap > 0.10f)
-                        throw new InvalidOperationException("Visible hand misses " + entry.itemId
+                    // Authored holds target the visible palm on the weapon,
+                    // rather than the old rig's wrist. Both paths must keep
+                    // their actual target; a detached/missing hand still fails.
+                    var held = character.HeldWeapon;
+                    bool authoredHold = held != null && held.HoldActive && (held.HoldRight.Active || held.HoldLeft.Active);
+                    bool supportGrip = held != null && (bool)typeof(RoaWeaponView).GetProperty("LeftOnWeapon",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(held);
+                    gripLines.Add("  hold " + skin.HoldArchetype + " " + skin.HoldMissPrimary.ToString("F3")
+                        + "/" + skin.HoldMissSupport.ToString("F3") + " m");
+                    File.WriteAllLines(gripReport, gripLines);
+                    bool misses = authoredHold
+                        ? (held.HoldRight.Active && (skin.HoldMissPrimary < 0f || skin.HoldMissPrimary > .05f))
+                            || (supportGrip && held.HoldLeft.Active && (skin.HoldMissSupport < 0f || skin.HoldMissSupport > .05f))
+                        : retargetGap > .10f || leftGap > .10f;
+                    if (misses)
+                        throw new InvalidOperationException((authoredHold ? "Authored palm hold misses " : "Visible hand misses ") + entry.itemId
                             + " source palm by " + retargetGap.ToString("F3")
-                            + "/" + leftGap.ToString("F3") + " m");
+                            + "/" + leftGap.ToString("F3") + " m; grip targets "
+                            + skin.HoldMissPrimary.ToString("F3") + "/" + skin.HoldMissSupport.ToString("F3") + " m");
                     if (entry.itemId == "shotgun")
                         Capture(preview, readback, "ApocalypseShotgun.png");
                     if (entry.itemId == "sawedOffShotgun")
                         Capture(preview, readback, "ApocalypseSawedOffShotgun.png");
                 }
-                await character.EquipWeapon("http://127.0.0.1:3000", "medkit");
+                await character.EquipWeapon(ModelOrigin, "medkit");
                 await Task.Delay(180);
                 Transform medical = null;
                 foreach (Transform node in character.GetComponentsInChildren<Transform>(true))
@@ -410,7 +427,7 @@ namespace RealmOfAshes.EditorTools
             {
                 host = new GameObject("ApocalypseFemaleWardrobeProbe");
                 var preview = host.AddComponent<RoaCharacterPreview>();
-                preview.Show("http://127.0.0.1:3000", new CharacterAppearance
+                preview.Show(ModelOrigin, new CharacterAppearance
                     { Sex = "female", HairId = "short_crop", HairColorId = "hair_08" }, 360, 450);
                 DateTime deadline = DateTime.UtcNow.AddSeconds(60);
                 while (!preview.IsReady && DateTime.UtcNow < deadline) await Task.Delay(100);
@@ -430,7 +447,7 @@ namespace RealmOfAshes.EditorTools
                     { "leather", "metalArmor", "ballisticVest", "combatArmor",
                       "heavyArmor", "hazmatSuit", "energySuit" })
                 {
-                    await character.EquipItems("http://127.0.0.1:3000", new JObject
+                    await character.EquipItems(ModelOrigin, new JObject
                     {
                         ["armor"] = armorId, ["helmet"] = "helmet",
                         ["backpack"] = "backpack", ["boots"] = "boots"

@@ -27,16 +27,24 @@ namespace RealmOfAshes.World
         private const int Segments = 256;
 
         private Mesh _mesh;
+        private Mesh _visibleMesh;
         private RoaGlobalMapRelief _relief;
         private float _width;
         private float _depth;
+        private RoaMeshSurfaceHeight _tunnelCoverHeights;
         private static RoaZoneReliefProjection _active;
+        public static bool LegacyActive=>_active!=null;
 
-        public static float GroundHeightAt(float localX, float localZ)
+        public static float GroundHeightAt(float localX, float localZ,float referenceFeet=float.NaN)
         {
+            if(RoaSectorSurface.Active)return RoaAuthoredWalkFloor.HeightAt(localX,localZ,RoaSectorSurface.GroundHeightAt(localX,localZ,referenceFeet));
+            if(RoaRoomSurface.Active)return RoaRoomSurface.GroundHeightAt(localX,localZ);
             if (_active == null || _active._relief == null) return 0f;
             if (Mathf.Abs(localX) > _active._width * 0.5f
                 || Mathf.Abs(localZ) > _active._depth * 0.5f) return 0f;
+            var profile=RoaSectorSurface.Find(DamRoadZone);
+            if(_active._tunnelCoverHeights!=null && _active._tunnelCoverHeights.TryHeight(localX,localZ,out float roof) && (float.IsNaN(referenceFeet)||referenceFeet>=roof-2))return roof+.05f;
+            if(profile?.railInfrastructure!=null && RoaSectorSurface.TryRailLayer(profile,_active._relief,localX,localZ,referenceFeet,out float rail))return rail;
             return RoaDamRoadWaterProjection.IsBridgeDeck(localX, localZ)
                 ? RoaDamRoadWaterProjection.BridgeWalkHeightAt(localX, localZ)
                 : HeightAt(_active._relief, localX, localZ, _active._width, _active._depth);
@@ -58,6 +66,9 @@ namespace RealmOfAshes.World
                                      float worldWidth, float worldDepth)
         {
             RoaDamRoadWaterProjection.Prepare(relief, worldWidth, worldDepth);
+            var profile=RoaSectorSurface.Find(DamRoadZone);
+            if(profile!=null&&RoaSectorSurface.LegacyDamBedPolicy(profile))return RoaSectorSurface.OutdoorHeight(profile,relief,localX,localZ);
+            if(profile?.railInfrastructure?.Length>0)return RoaSectorSurface.OutdoorHeight(profile,relief,localX,localZ);
             return RoaDamRoadWaterProjection.BedHeightAt(relief, localX, localZ,
                 worldWidth, worldDepth);
         }
@@ -70,7 +81,9 @@ namespace RealmOfAshes.World
             Vector2 origin = MapPoint(DamRoadCenterX, DamRoadCenterZ, worldWidth, worldDepth);
             float dx = Mathf.Max(0f, Mathf.Abs(localX - DamRoadCenterX) - LevelHalfWidth);
             float dz = Mathf.Max(0f, Mathf.Abs(localZ - DamRoadCenterZ) - LevelHalfDepth);
-            float t = Mathf.Clamp01(new Vector2(dx, dz).magnitude / BlendWidth);
+            var profile=RoaSectorSurface.Find(DamRoadZone);
+            float apronWidth=profile!=null&&RoaSectorSurface.LegacyDamBedPolicy(profile)?profile.legacyDamApronBlend:BlendWidth;
+            float t = Mathf.Clamp01(new Vector2(dx, dz).magnitude / apronWidth);
             float apronBlend = t * t * (3f - 2f * t);
             return (relief.HeightAt(point.x, point.y)
                     - relief.HeightAt(origin.x, origin.y)) * VerticalGain * apronBlend;
@@ -100,7 +113,22 @@ namespace RealmOfAshes.World
             surface.sharedMesh = projection._mesh;
             _active = projection;
             RoaDamRoadWaterProjection.Build(ground, relief, worldWidth, worldDepth);
-            RoaDamRoadRailProjection.Build(ground);
+            var freight=RoaSectorSurface.Find(DamRoadZone);
+            if(freight?.railInfrastructure?.Length>0)
+            {
+                // Hide the excavated floor under the public tunnel roof. Keep
+                // the full sampling mesh separately for river and relief queries.
+                Mesh visible=RoaSectorRailInfrastructure.VisibleTerrain(projection._mesh,freight,ground.transform);
+                if(visible!=projection._mesh){filter.sharedMesh=visible;surface.sharedMesh=visible;projection._visibleMesh=visible;}
+                RoaSectorRailInfrastructure.Build(ground.transform.parent,freight,relief,projection._mesh,ground.transform);
+                foreach(var cover in ground.transform.parent.GetComponentsInChildren<MeshFilter>(true))
+                    if(cover.name==RoaSectorRailInfrastructure.CoverName)
+                    {
+                        var vertices=cover.sharedMesh.vertices;for(int i=0;i<vertices.Length;i++)vertices[i]=ground.transform.parent.InverseTransformPoint(cover.transform.TransformPoint(vertices[i]));
+                        projection._tunnelCoverHeights=new RoaMeshSurfaceHeight(vertices,cover.sharedMesh.triangles);
+                    }
+            }
+            else RoaDamRoadRailProjection.Build(ground);
 
             // Static models elsewhere in the zone follow the projected surface.
             // The checkpoint and bridge keep their authored heights and collision.
@@ -141,7 +169,8 @@ namespace RealmOfAshes.World
                 // Pin one ground vertex to each exact bank at every river row.
                 // The terrain and water then share a continuous shoreline even
                 // where the regular grid would otherwise cut across the river.
-                if (RoaDamRoadWaterProjection.TryBanksAt(worldZ,
+                // Outer columns belong to the neighbouring terrain seam.
+                if (x > 0 && x < Segments && RoaDamRoadWaterProjection.TryBanksAt(worldZ,
                     out float leftBank, out float rightBank))
                 {
                     int leftColumn = Mathf.RoundToInt((leftBank / width + 0.5f) * Segments);
@@ -150,10 +179,16 @@ namespace RealmOfAshes.World
                     else if (x == rightColumn) worldX = rightBank;
                 }
                 int index = z * side + x;
+                float height=HeightAt(relief,worldX,worldZ,width,depth);
+                var profile=RoaSectorSurface.Find(DamRoadZone);
+                if((z==0||z==Segments)&&profile?.railInfrastructure?.Length>0&&x>0&&x<Segments)
+                    worldX=RoaSectorSurface.SnapGridX(profile,(u-.5f)*width,worldZ,Segments);
+                if((x==0||x==Segments||z==0||z==Segments)&&profile?.railInfrastructure?.Length>0)
+                    height=RoaSectorSurface.GridHeight(profile,relief,worldX,worldZ,applyRail:true,outdoorTerrain:true);
                 // The authored ground is a 320 x 0.5 x 320 cube at y = -0.3.
                 // Its top is -0.05, so local 0.5 remains the visual baseline.
                 vertices[index] = new Vector3(worldX / width,
-                    0.5f + HeightAt(relief, worldX, worldZ, width, depth) * 2f, v - 0.5f);
+                    0.5f + height * 2f, v - 0.5f);
                 uv[index] = new Vector2(worldX / width + 0.5f, v);
             }
             int next = 0;
@@ -182,6 +217,7 @@ namespace RealmOfAshes.World
         private void OnDestroy()
         {
             if (_active == this) _active = null;
+            if(_visibleMesh!=null){if(Application.isPlaying)Destroy(_visibleMesh);else DestroyImmediate(_visibleMesh);}
             if (_mesh == null) return;
             if (Application.isPlaying) Destroy(_mesh);
             else DestroyImmediate(_mesh);

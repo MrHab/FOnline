@@ -6,11 +6,16 @@ using UnityEngine;
 
 namespace RealmOfAshes.Game
 {
-    /// <summary>Shared metre-scale CC0 item models for drops, hands and artifact fields.</summary>
+    /// <summary>Native metre-scale item models, including original concept-based artifacts.</summary>
     public static class RoaItemModelCatalog
     {
         // Updated together with models-lite by tools/build-free-item-models.js.
         public const string CatalogVersion = "1-e97f4e39";
+        public const string ArtifactCatalogVersion = "rodin-1-4be4ee13";
+        private static readonly HashSet<string> OriginalArtifacts = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "artifactSpring", "artifactVein", "artifactNode", "artifactDrop", "artifactBloodkin", "artifactShell", "artifactWarmer", "artifactSieve", "artifactThunderer", "artifactHusher", "artifactAnchor", "artifactDew", "artifactMemory"
+        };
         public static readonly Vector3 MedicalPalmOffset = new Vector3(0f, .085f, .02f);
         private static readonly HashSet<string> Items = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -30,6 +35,8 @@ namespace RealmOfAshes.Game
 
         public static string ModelPath(string itemId)
         {
+            if (itemId != null && OriginalArtifacts.Contains(itemId))
+                return "/assets/models/items/artifacts-rodin/item_" + itemId + ".glb?v=" + ArtifactCatalogVersion;
             return Contains(itemId) ? "/assets/models/items/kromka/item_" + itemId
                 + ".glb?v=item-catalog-" + CatalogVersion : string.Empty;
         }

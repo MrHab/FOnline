@@ -8,7 +8,7 @@ namespace RealmOfAshes.Game
     /// Радиационная буря выброса в клиенте. Сервер присылает путь бури и рамку
     /// сцены игрока (artifactState.shift.storm), компонент сам двигает фронт по
     /// серверным часам и показывает его там же, где он стоит на карте мира:
-    /// стена пыли на передней и задней кромке, песок и тучи вокруг игрока, молнии
+    /// объёмная пыль на передней и задней кромке, песок и тучи вокруг игрока, молнии
     /// и гром, темнота и зелёный отсвет (RoaWorldLighting.SetWeather), ветер и
     /// треск дозиметра. Урон считает сервер — здесь только то, что видно и слышно.
     ///
@@ -47,6 +47,7 @@ namespace RealmOfAshes.Game
         private double _clockOffsetMs;
         private bool _hasClock;
         private bool _wasInside;
+        private float _radiationRate;
 
         public static double UnixNowMs { get { return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); } }
 
@@ -55,7 +56,17 @@ namespace RealmOfAshes.Game
 
         public void Configure(RoaGameBootstrap bootstrap)
         {
+            if (_bootstrap != null && _bootstrap.Socket != null)
+            {
+                _bootstrap.Socket.OnArtifactState -= ApplyRadiationState;
+                _bootstrap.Socket.OnAuthoritativeSelf -= ApplyRadiationState;
+            }
             _bootstrap = bootstrap;
+            if (_bootstrap != null && _bootstrap.Socket != null)
+            {
+                _bootstrap.Socket.OnArtifactState += ApplyRadiationState;
+                _bootstrap.Socket.OnAuthoritativeSelf += ApplyRadiationState;
+            }
             Active = this;
         }
 
@@ -70,6 +81,11 @@ namespace RealmOfAshes.Game
             if (_bootstrap != null && _bootstrap.Lighting != null) _bootstrap.Lighting.SetWeather(0f, 0f);
             ReleaseVisuals();
             ReleaseAudio();
+            if (_bootstrap != null && _bootstrap.Socket != null)
+            {
+                _bootstrap.Socket.OnArtifactState -= ApplyRadiationState;
+                _bootstrap.Socket.OnAuthoritativeSelf -= ApplyRadiationState;
+            }
         }
 
         /// <summary>
@@ -93,6 +109,12 @@ namespace RealmOfAshes.Game
                     FrameLocationId = locationId;
                 }
             }
+        }
+
+        private void ApplyRadiationState(JObject payload)
+        {
+            if (payload?["radiationRate"] != null)
+                _radiationRate = Mathf.Max(0f, payload["radiationRate"].Value<float>());
         }
 
         private void SyncClock(long serverNow)
@@ -130,7 +152,8 @@ namespace RealmOfAshes.Game
         {
             bool inWorld = _bootstrap != null && _bootstrap.InGame;
             Transform player = inWorld && _bootstrap.PlayerView != null ? _bootstrap.PlayerView.transform : null;
-            bool local = Path != null && player != null && FrameMatchesScene;
+            bool sealedHall = RoaWorldLighting.IsCircuitHall(_bootstrap?.Loader?.Current);
+            bool local = !sealedHall && Path != null && player != null && FrameMatchesScene;
             double now = ServerNowMs;
             if (local)
             {
@@ -141,6 +164,18 @@ namespace RealmOfAshes.Game
             else Here = default;
             HasHere = local;
 
+            if (sealedHall)
+            {
+                Presence = 0f;
+                _flash = 0f;
+                _thunder.Clear();
+                if (_thunderSource != null && _thunderSource.isPlaying) _thunderSource.Stop();
+                if (_windSource != null && _windSource.isPlaying)
+                {
+                    _windSource.Stop();
+                    _windSource.volume = 0f;
+                }
+            }
             float target = local ? PresenceOf(Here) : 0f;
             // Смена сцены и приход стены — не скачком: стена «ударяет» за пару десятых секунды.
             Presence = Mathf.MoveTowards(Presence, target, Time.deltaTime * (target > Presence ? 0.9f : 0.45f));
@@ -168,6 +203,11 @@ namespace RealmOfAshes.Game
             Presence = PresenceOf(Here);
             // В редакторе время не идёт: вспышка прошлого кадра не погасла бы сама.
             _flash = 0f;
+            if (_bolts != null) foreach (Bolt bolt in _bolts)
+            {
+                bolt.StartedAt = -10f;
+                if (bolt.Root != null) bolt.Root.SetActive(false);
+            }
             _nextStrikeAt = float.MaxValue;
             UpdateVisuals(player, true, serverNowMs);
             if (strike)

@@ -179,6 +179,7 @@ namespace RealmOfAshes.EditorTools
             foreach (JObject row in (definition["objects"] as JArray ?? new JArray()).OfType<JObject>())
             {
                 if (row["entity"] is not JObject entity || Text(entity, "kind") != "npc") continue;
+                if (entity["scenePlaced"]?.Type == JTokenType.Boolean && !entity["scenePlaced"].Value<bool>()) continue;
                 if (entity["hostileToPlayer"]?.Type == JTokenType.Boolean && entity["hostileToPlayer"].Value<bool>()) continue;
                 string role = Text(entity, "role");
                 if (role == "monster" || role == "raider") continue;

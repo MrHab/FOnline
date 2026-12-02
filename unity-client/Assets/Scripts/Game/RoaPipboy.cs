@@ -22,7 +22,6 @@ namespace RealmOfAshes.Game
         {
             "uprava", "free_artels", "contour", "tract_league", "seconds", "continuity"
         };
-        public const string FactionGroupsExplanation = "Наёмник не вступает во фракцию навсегда: репутация открывает временные контракты, но работа на одну сторону может ухудшить отношения с другой.";
 
         public RoaSocketClient Socket;
         public RoaRemotePlayers RemotePlayers;
@@ -31,20 +30,7 @@ namespace RealmOfAshes.Game
         public KeyCode ToggleKey = KeyCode.P;
         public bool InputEnabled = true;
 
-        private enum Tab
-        {
-            Status,
-            Skills,
-            Talents,
-            Tasks,
-            Social,
-            World,
-            Factions,
-            Radio
-        }
-
         private JObject _self;
-        private Tab _tab;
         private bool _open;
         private bool _pending;
         private bool _pendingProgression;
@@ -55,10 +41,8 @@ namespace RealmOfAshes.Game
         private string _status = string.Empty;
         private string _clanName = string.Empty;
         private JObject _wasteland;
-        private JArray _factionCatalog = new JArray();
         private bool _worldRequestPending;
         private float _worldRefreshAt;
-        private string _worldError = string.Empty;
         private int _radioChannel;
         private JObject _medicalConsentRequest;
         private JObject _playerTrade;
@@ -93,18 +77,14 @@ namespace RealmOfAshes.Game
 
         /// <summary>Авторитетная сводка пустоши (/api/wasteland → sim); null, пока не получена.</summary>
         public JObject Wasteland { get { return _wasteland; } }
-        public JArray FactionCatalog { get { return _factionCatalog; } }
-        public string WorldError { get { return _worldError ?? string.Empty; } }
-        public bool WorldRequestPending { get { return _worldRequestPending; } }
 
         /// <summary>
-        /// Держать сводку свежей, пока открыта страница мира/фракций: старое
-        /// окно делало это только для своих вкладок. Раз в 5 с, как и там.
+        /// Держать сводку свежей для каравана и радио. Раз в 5 с.
         /// </summary>
         public void EnsureWorldData(bool force = false)
         {
             if (_worldRequestPending) return;
-            if (!force && _wasteland != null && Time.unscaledTime < _worldRefreshAt) return;
+            if (!force && Time.unscaledTime < _worldRefreshAt) return;
             _worldRefreshAt = Time.unscaledTime + 5f;
             StartCoroutine(FetchWasteland());
         }
@@ -393,13 +373,7 @@ namespace RealmOfAshes.Game
             if (!CanvasDriven && InputEnabled && Input.GetKeyDown(ToggleKey) && GUIUtility.keyboardControl == 0)
                 Toggle();
 
-            bool needsWorld = (_open && (_tab == Tab.World || _tab == Tab.Factions)) || HasStagingCaravan();
-            if (needsWorld
-                && !_worldRequestPending && Time.unscaledTime >= _worldRefreshAt)
-            {
-                _worldRefreshAt = Time.unscaledTime + 5f;
-                StartCoroutine(FetchWasteland());
-            }
+            if (!CanvasDriven && HasStagingCaravan()) EnsureWorldData();
 
             if (_pending && Time.unscaledTime >= _pendingUntil)
             {
@@ -423,7 +397,6 @@ namespace RealmOfAshes.Game
                 OpenSocialCanvas?.Invoke();
                 return;
             }
-            _tab = Tab.Social;
             _open = true;
         }
 
@@ -572,7 +545,8 @@ namespace RealmOfAshes.Game
 
         private JObject AcceptedCaravanTask()
         {
-            foreach (JToken token in _self?["worldTaskRecords"] as JArray ?? new JArray())
+            if (!(_self?["worldTaskRecords"] is JArray records)) return null;
+            foreach (JToken token in records)
             {
                 JObject task = token as JObject;
                 if (task == null || task["type"]?.ToString() != "escort_caravan"
@@ -622,14 +596,13 @@ namespace RealmOfAshes.Game
         private IEnumerator FetchWasteland()
         {
             _worldRequestPending = true;
-            string url = (BaseUrl ?? string.Empty).TrimEnd('/') + "/api/wasteland";
+            string url = (BaseUrl ?? string.Empty).TrimEnd('/') + "/api/wasteland?view=terminal";
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
                 request.SetRequestHeader("Cache-Control", "no-store");
                 yield return request.SendWebRequest();
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    _worldError = "Сводка пустоши временно недоступна: " + request.error;
                     _worldRequestPending = false;
                     yield break;
                 }
@@ -640,12 +613,10 @@ namespace RealmOfAshes.Game
                     JObject sim = payload["sim"] as JObject;
                     if (sim == null) throw new Exception("в ответе нет поля sim");
                     _wasteland = sim;
-                    _factionCatalog = payload["factions"] as JArray ?? new JArray();
-                    _worldError = string.Empty;
                 }
                 catch (Exception error)
                 {
-                    _worldError = "Не удалось прочитать сводку пустоши: " + error.Message;
+                    Debug.LogWarning("Не удалось прочитать сводку пустоши: " + error.Message);
                 }
             }
             _worldRequestPending = false;
@@ -970,7 +941,7 @@ namespace RealmOfAshes.Game
                 .Replace("Вольные караваны", "Лига Тракта");
         }
 
-        private static string KromkaLocationLabel(string id, string fallback)
+        internal static string KromkaLocationLabel(string id, string fallback)
         {
             switch (id ?? string.Empty)
             {
@@ -984,21 +955,7 @@ namespace RealmOfAshes.Game
             }
         }
 
-        public static string SiteTypeLabel(string type)
-        {
-            string key = (type ?? string.Empty).ToLowerInvariant();
-            if (key == "settlement") return "поселение";
-            if (key == "resource") return "ресурс";
-            if (key == "outpost") return "аванпост";
-            if (key == "production") return "производство";
-            if (key == "pointofinterest") return "точка интереса";
-            return "точка мира";
-        }
-
-        /// <summary>
-        /// Процент навыка — skillPercent() web (04_player_model_visuals.js:223): ранг
-        /// из self.skillRanks, иначе база по SPECIAL (skillBasePercent) с бонусом тега.
-        /// </summary>
+        /// <summary>Процент навыка из вложенных очков или базы SPECIAL с бонусом профильного навыка.</summary>
         public static int SkillPercent(JObject self, string id)
         {
             JToken rank = self?["skillRanks"]?[id];
@@ -1033,7 +990,6 @@ namespace RealmOfAshes.Game
             return Mathf.Min(100, baseValue + (tagged ? 5 : 0));
         }
 
-        /// <summary>Класс карточки площадки web: danger / safe / warning / stable.</summary>
         /// <summary>Строка «Формула» карточки навыка: база по SPECIAL и бонус тега, как skill-formula web.</summary>
         public static string SkillFormulaText(JObject self, string id)
         {
@@ -1070,179 +1026,6 @@ namespace RealmOfAshes.Game
                 + (ranks > 0 ? "; вложено очков до " + ranks + "%" : "") + ". Каждое очко навыка даёт +5%, максимум 100%.";
         }
 
-        public static string SiteStatusTone(JObject site, float worldHour)
-        {
-            if (Float(site?["supplyDisruptedUntil"]) > worldHour) return "danger";
-            if (Float(site?["threatSuppressedUntil"]) > worldHour) return "safe";
-            if (Mathf.Abs(Float(site?["controlPressure"])) > 8f) return "warning";
-            float security = Float(site?["security"], 100f);
-            if (security != 0f && security < 35f) return "warning";
-            return "stable";
-        }
-
-        public static string SiteStatusLabel(JObject site, float worldHour)
-        {
-            if (Float(site?["supplyDisruptedUntil"]) > worldHour) return "дефицит снабжения";
-            if (Float(site?["threatSuppressedUntil"]) > worldHour) return "угроза подавлена";
-            if (Mathf.Abs(Float(site?["controlPressure"])) > 8f) return "идёт борьба за контроль";
-            // Web: Number(site.security || 100) — нулевая безопасность читается как 100.
-            float security = Float(site?["security"], 100f);
-            if (security != 0f && security < 35f) return "низкая безопасность";
-            return "стабильно";
-        }
-
-        public static string StockText(JObject stock)
-        {
-            if (stock == null) return "запасов нет";
-            var rows = new List<string>();
-            foreach (KeyValuePair<string, JToken> entry in stock)
-            {
-                float value = Float(entry.Value);
-                if (value <= 0.01f) continue;
-                rows.Add(StockLabel(entry.Key) + " " + CompactNumber(value));
-                if (rows.Count >= 5) break;
-            }
-            return rows.Count == 0 ? "запасов нет" : string.Join(" · ", rows);
-        }
-
-        /// <summary>
-        /// Число для карточек мира. Mathf.RoundToInt на значении больше
-        /// int.MaxValue возвращает int.MinValue — так «крышки −2147483648» и
-        /// появились у Ретранслятора, когда сервер отдал 2.9e+74. Большие числа
-        /// сворачиваются в тыс./млн/млрд, совсем дикие — в экспоненту.
-        /// </summary>
-        public static string CompactNumber(float value)
-        {
-            if (float.IsNaN(value) || float.IsInfinity(value)) return "∞";
-            float abs = Mathf.Abs(value);
-            if (abs >= 1e12f) return value.ToString("0.0e0");
-            if (abs >= 1e9f) return (value / 1e9f).ToString("0.0") + " млрд";
-            if (abs >= 1e6f) return (value / 1e6f).ToString("0.0") + " млн";
-            if (abs >= 1e4f) return (value / 1e3f).ToString("0.0") + " тыс.";
-            return Mathf.RoundToInt(value).ToString();
-        }
-
-        private static string StockLabel(string id)
-        {
-            if (id == "silver") return "марки";
-            if (id == "water") return "вода";
-            if (id == "ore") return "руда";
-            if (id == "scrap") return "лом";
-            if (id == "oil") return "нефть";
-            if (id == "chemicals") return "химикаты";
-            if (id == "medicine") return "медикаменты";
-            if (id == "electronics") return "электроника";
-            if (id == "ammoParts") return "детали";
-            if (id == "food") return "еда";
-            if (id == "weaponParts") return "оруж. детали";
-            return RoaItemData.Name(id);
-        }
-
-        public static string PartyKindLabel(string kind)
-        {
-            string key = (kind ?? string.Empty).ToLowerInvariant();
-            if (key == "caravan") return "Караван";
-            if (key == "patrol") return "Патруль";
-            if (key == "refugees") return "Беженцы";
-            if (key == "raider") return "Рейдеры";
-            if (key == "monster") return "Монстры";
-            return "Группа";
-        }
-
-        public static string PartyStateLabel(string state)
-        {
-            string key = (state ?? string.Empty).ToLowerInvariant();
-            if (key == "idle") return "на стоянке";
-            if (key == "moving") return "в пути";
-            if (key == "assembling") return "собираются у выхода";
-            if (key == "stranded") return "застряли без маршрута";
-            if (key == "staging") return "собирается в путь";
-            if (key == "returning") return "возвращается на базу";
-            if (key == "onsite") return "работает на точке";
-            if (key == "engaged") return "участвует во встрече";
-            if (key == "recovering") return "восстанавливается";
-            if (key == "waiting") return "ожидает";
-            if (key == "destroyed") return "уничтожена";
-            return "следует своим маршрутом";
-        }
-
-        public static string EventTypeLabel(string type)
-        {
-            string key = (type ?? string.Empty).ToLowerInvariant();
-            if (key.Contains("task")) return "Работа";
-            if (key.Contains("caravan")) return "Караван";
-            if (key.Contains("party") || key.Contains("battle")) return "Отряд";
-            if (key.Contains("raid") || key.Contains("ambush") || key.Contains("threat")) return "Опасность";
-            if (key.Contains("site") || key.Contains("resource") || key.Contains("control")) return "Точка";
-            if (key.Contains("trade") || key.Contains("production") || key.Contains("supply")) return "Экономика";
-            if (key.Contains("lair")) return "Логово";
-            return "Событие";
-        }
-
-        public string WorldFactionId()
-        {
-            string id = _self?["worldFactionId"]?.ToString() ?? _self?["factionId"]?.ToString() ?? string.Empty;
-            return IsKnownFaction(id) ? CanonicalFactionId(id) : string.Empty;
-        }
-
-        public int FactionRelation(string id, string playerFaction)
-        {
-            string player = string.IsNullOrEmpty(playerFaction) ? "neutral" : playerFaction;
-            if (id == player) return 100;
-            JObject factions = _wasteland?["factions"] as JObject;
-            float? direct = NullableFloat(factions?[id]?["relations"]?[player]);
-            float? reverse = NullableFloat(factions?[player]?["relations"]?[id]);
-            if (direct.HasValue && reverse.HasValue) return Mathf.RoundToInt((direct.Value + reverse.Value) * 0.5f);
-            if (direct.HasValue) return Mathf.RoundToInt(direct.Value);
-            if (reverse.HasValue) return Mathf.RoundToInt(reverse.Value);
-            if (id == "raiders" || id == "mutants" || id == "wild") return -70;
-            if (id == "neutral") return player == "neutral" ? 100 : 0;
-            return player == "neutral" ? 0 : 10;
-        }
-
-        /// <summary>JSON null или отсутствие поля — false, а не исключение.</summary>
-        private static bool Flag(JToken token)
-        {
-            return token != null && token.Type == JTokenType.Boolean && token.ToObject<bool>();
-        }
-
-        public void FactionStats(string factionId, out int sites, out int parties, out int contested)
-        {
-            sites = 0;
-            parties = 0;
-            contested = 0;
-            foreach (JToken token in _wasteland?["sites"] as JArray ?? new JArray())
-            {
-                if (CanonicalFactionId(token?["owner"]?.ToString()) != factionId) continue;
-                sites++;
-                string state = token["controlState"]?.ToString() ?? string.Empty;
-                if (state == "critical" || state == "contested" || state == "threatened"
-                    || Mathf.Abs(Float(token["controlPressure"])) > 8f
-                    || Flag(token["activeConflict"])) contested++;
-            }
-            foreach (JToken token in _wasteland?["parties"] as JArray ?? new JArray())
-                if (CanonicalFactionId(token?["faction"]?.ToString()) == factionId
-                    && !Flag(token?["destroyed"])
-                    && token?["state"]?.ToString() != "destroyed") parties++;
-        }
-
-        public static string RelationLabel(string id, string playerFaction, int value)
-        {
-            string player = string.IsNullOrEmpty(playerFaction) ? "neutral" : playerFaction;
-            if (id == player) return player == "neutral" ? "Вы нейтральны" : "Ваша фракция";
-            string number = value > 0 ? "+" + value : value.ToString();
-            if (value >= 70) return "Союзники · " + number;
-            if (value >= 25) return "Дружественно · " + number;
-            if (value > -25) return "Нейтрально · " + number;
-            if (value > -60) return "Напряжённо · " + number;
-            return "Враждебны · " + number;
-        }
-
-        public static bool IsJoinableFaction(string id)
-        {
-            return false;
-        }
-
         public static bool IsKnownFaction(string id)
         {
             string canonical = CanonicalFactionId(id);
@@ -1257,17 +1040,6 @@ namespace RealmOfAshes.Game
             if (key == "relay_order" || key == "relay" || key == "relay_station") return "contour";
             if (key == "caravan" || key == "caravans") return "tract_league";
             return key;
-        }
-
-        public JObject FactionLore(string id)
-        {
-            string canonical = CanonicalFactionId(id);
-            foreach (JToken token in _factionCatalog)
-            {
-                JObject row = token as JObject;
-                if (row != null && CanonicalFactionId(row["id"]?.ToString()) == canonical) return row;
-            }
-            return null;
         }
 
         public static string FactionLabel(string id)
@@ -1318,13 +1090,6 @@ namespace RealmOfAshes.Game
             if (token == null) return fallback;
             try { return token.ToObject<float>(); }
             catch { return float.TryParse(token.ToString(), out float value) ? value : fallback; }
-        }
-
-        private static float? NullableFloat(JToken token)
-        {
-            if (token == null) return null;
-            try { return token.ToObject<float>(); }
-            catch { return float.TryParse(token.ToString(), out float value) ? value : (float?)null; }
         }
 
         private static double Double(JToken token, double fallback = 0d)

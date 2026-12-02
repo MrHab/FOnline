@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using RealmOfAshes.World;
 
 namespace RealmOfAshes.Game
 {
@@ -84,6 +85,8 @@ namespace RealmOfAshes.Game
             if (_ring == null) return;
 
             _ring.enabled = true;
+            _ring.loop = true;
+            _ring.positionCount = RingSegments;
             _ring.startWidth = frame.Width;
             _ring.endWidth = frame.Width;
             _ring.startColor = frame.Color;
@@ -128,6 +131,33 @@ namespace RealmOfAshes.Game
 
             _ring = CreateLine("ThreatRing", true, RingSegments);
             _aim = CreateLine("ThreatAim", false, 2);
+        }
+
+        public void PresentCone(Frame frame, Vector3 origin, Vector3 aimPoint,
+            float range, float degrees, bool worldVisible)
+        {
+            if (!frame.Visible || !worldVisible) { SetVisible(false, false); return; }
+            EnsureRenderers();
+            if (_ring == null) return;
+            _aim.enabled = false;
+            _ring.enabled = true; _ring.loop = false; _ring.positionCount = RingSegments + 3;
+            _ring.startWidth = _ring.endWidth = frame.Width;
+            _ring.startColor = _ring.endColor = frame.Color;
+            Vector3 direction = aimPoint - origin; direction.y = 0;
+            float angle = Mathf.Atan2(direction.x, direction.z);
+            float half = degrees * Mathf.Deg2Rad * .5f;
+            _ring.SetPosition(0, SurfacePoint(origin));
+            for (int i = 0; i <= RingSegments; i++) {
+                float theta = angle - half + 2f * half * i / RingSegments;
+                _ring.SetPosition(i + 1, SurfacePoint(origin + new Vector3(Mathf.Sin(theta), 0, Mathf.Cos(theta)) * range));
+            }
+            _ring.SetPosition(RingSegments + 2, SurfacePoint(origin));
+        }
+
+        static Vector3 SurfacePoint(Vector3 point)
+        {
+            point.y = RoaZoneReliefProjection.GroundHeightAt(point.x, point.z) + .065f;
+            return point;
         }
 
         private LineRenderer CreateLine(string objectName, bool loop, int positions)

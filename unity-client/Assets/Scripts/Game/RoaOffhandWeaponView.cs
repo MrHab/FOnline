@@ -30,6 +30,19 @@ namespace RealmOfAshes.Game
         private Transform _characterRoot;
         private Transform _owner;
         private Transform _weapon;
+        private readonly RoaAuthoredSocketPose _socketPose=new RoaAuthoredSocketPose();
+        private Transform _corpseHand, _corpseWeapon;
+        private Matrix4x4 _corpseHandToWeapon;
+        public Transform DeathDropVisual => Ready && !Stowed && WeaponId != "medkit" ? _weapon : null;
+
+        public void FollowCorpseHand(Transform hand)
+        {
+            if (hand == null) { _corpseHand = _corpseWeapon = null; return; }
+            if (_weapon == null) return;
+            if (_corpseHand != hand || _corpseWeapon != _weapon)
+                _corpseHandToWeapon = hand.worldToLocalMatrix * _weapon.localToWorldMatrix;
+            _corpseHand=hand;_corpseWeapon=_weapon;
+        }
         private Transform _socketGrip;
         private Transform _socketMuzzle;
         private Transform _leftHand;
@@ -46,6 +59,18 @@ namespace RealmOfAshes.Game
         public string WeaponId { get; private set; }
         private RoaHold _hold;
         private Transform _visualRoot;
+        private Transform _baseMuzzle;
+        private Newtonsoft.Json.Linq.JObject _weaponMods = new Newtonsoft.Json.Linq.JObject();
+
+        public void ApplyModifications(Newtonsoft.Json.Linq.JObject mods)
+        {
+            _weaponMods = mods != null ? (Newtonsoft.Json.Linq.JObject)mods.DeepClone() : new Newtonsoft.Json.Linq.JObject();
+            if (_visualRoot == null) return;
+            var visual = _visualRoot.GetComponent<RoaWeaponModificationVisual>();
+            if (visual == null) visual = _visualRoot.gameObject.AddComponent<RoaWeaponModificationVisual>();
+            visual.Apply(WeaponId, _weaponMods);
+            _socketMuzzle = visual.Muzzle != null ? visual.Muzzle : _baseMuzzle;
+        }
         /// <summary>Куда положить видимую левую кисть (пистолет парой), иначе неактивно.</summary>
         public RoaHandTarget HoldLeft { get; private set; }
         public bool Ready { get; private set; }
@@ -222,6 +247,8 @@ namespace RealmOfAshes.Game
                 _visualRoot = visual.transform;
             }
             WeaponId = weaponId;
+            _baseMuzzle = _socketMuzzle;
+            ApplyModifications(_weaponMods);
             Ready = _leftArm.Ready;
             Mount();
             RoaVisibilityGate gate = characterRoot.GetComponentInParent<RoaVisibilityGate>();
@@ -235,6 +262,12 @@ namespace RealmOfAshes.Game
         {
             if (WeaponId == "medkit") return;
             if (!Ready || Stowed || _weapon == null || _leftHand == null) return;
+            if (_corpseHand != null && _corpseWeapon == _weapon)
+            {
+                Matrix4x4 pose=_corpseHand.localToWorldMatrix*_corpseHandToWeapon;
+                _weapon.SetPositionAndRotation(pose.GetColumn(3),pose.rotation);
+                return;
+            }
             Mount();
         }
 
@@ -276,7 +309,7 @@ namespace RealmOfAshes.Game
 
             RoaWeaponGrip.ApplyFingersTo(_bones);
             Matrix4x4 targetHandWorld = MirroredRightHandPose();
-            ArmSolved = _leftArm.Solve(targetHandWorld.GetColumn(3), targetHandWorld.rotation, ArmPole());
+            ArmSolved = _leftArm.Solve(targetHandWorld.GetColumn(3), RoaBoneSpace.NativeRotation(_leftArm.End,targetHandWorld.rotation), ArmPole());
 
             Mount();
             UpdateObstruction();
@@ -294,7 +327,7 @@ namespace RealmOfAshes.Game
 
         private Matrix4x4 MirroredRightHandPose()
         {
-            Matrix4x4 rightLocal = _characterRoot.worldToLocalMatrix * _rightHand.localToWorldMatrix;
+            Matrix4x4 rightLocal = _characterRoot.worldToLocalMatrix * RoaBoneSpace.LegacyWorld(_rightHand);
             Matrix4x4 mirrored = MirrorRigid(rightLocal);
 
             float reload = ReloadEnvelope();
@@ -313,11 +346,9 @@ namespace RealmOfAshes.Game
         private void Mount()
         {
             Matrix4x4 handToMount = MirrorRigid(RoaWeaponGrip.HandToMount);
-            Matrix4x4 targetWorld = _leftHand.localToWorldMatrix * handToMount
+            Matrix4x4 targetWorld = RoaBoneSpace.LegacyWorld(_leftHand) * handToMount
                 * Matrix4x4.Translate(MirroredSocketOffset);
-            Matrix4x4 socketLocal = _weapon.worldToLocalMatrix * _socketGrip.localToWorldMatrix;
-            Matrix4x4 socketRigid = Matrix4x4.TRS(socketLocal.GetColumn(3), socketLocal.rotation, Vector3.one);
-            Matrix4x4 weaponWorld = targetWorld * socketRigid.inverse;
+            Matrix4x4 weaponWorld = targetWorld * _socketPose.Inverse(_weapon,_socketGrip);
             _weapon.SetPositionAndRotation(weaponWorld.GetColumn(3), weaponWorld.rotation);
         }
 

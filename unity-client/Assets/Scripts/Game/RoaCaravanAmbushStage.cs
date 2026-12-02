@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using GLTFast;
 using Newtonsoft.Json.Linq;
-using RealmOfAshes.World;
 using UnityEngine;
 
 namespace RealmOfAshes.Game
@@ -16,7 +14,6 @@ namespace RealmOfAshes.Game
     public sealed class RoaCaravanAmbushStage : MonoBehaviour
     {
         public const float Duration = 25f;
-        public const int BrahminCount = 2;
         public const int AlliedCasualties = 3;
         public const int RaiderCasualties = 3;
         // The authored bridge occupies the middle of the map. Stage the attack
@@ -42,7 +39,7 @@ namespace RealmOfAshes.Game
             new Role("raider_ridge", "rifle", true, P(15,-3), P(8,-6), 14.3f),
             new Role("raider_flank", "pistol", true, P(16,-10), P(9,-11), 16.1f),
             new Role("raider_rusher", "shotgun", true, P(14,-18), P(7,-15), 11.4f),
-            new Role("raider_retreat", "rifle", true, P(-16,-4), P(-10,-9), 0f)
+            new Role("raider_survivor", "rifle", true, P(-16,-4), P(-10,-9), 0f)
         };
 
         private sealed class Performer
@@ -54,7 +51,6 @@ namespace RealmOfAshes.Game
         }
 
         private readonly List<Performer> _people = new List<Performer>();
-        private readonly List<Transform> _brahmins = new List<Transform>();
         private readonly List<Material> _materials = new List<Material>();
         private Transform _scars;
         private readonly List<Transform> _blood = new List<Transform>();
@@ -68,7 +64,6 @@ namespace RealmOfAshes.Game
         public bool Aftermath { get; private set; }
         public string LoadError { get; private set; }
         public int LoadedPeople { get { return _people.FindAll(p => p.View != null && p.View.Ready).Count; } }
-        public int LoadedBrahmins { get { return _brahmins.Count; } }
         public int FallenCount { get { return _people.FindAll(p => p.Fallen).Count; } }
 
         public void BeginLoad(string baseUrl, RoaCombatPresentationFx fx, RoaAudio audio)
@@ -95,41 +90,10 @@ namespace RealmOfAshes.Game
                     _people.Add(performer);
                     loads.Add(LoadPerson(performer, baseUrl, i));
                 }
-                // Брамин грузится по URL, как и всякая другая тварь: в каталоге
-                // Resources он стоил бы 37 МБ распакованных текстур в сборке у
-                // каждого игрока. Импорт делается один раз на обоих животных.
-                GltfImport brahminImport = null;
-                string brahminRelative = RoaEnemyModels.Url("brahmin");
-                for (int i = 0; i < BrahminCount; i++)
-                {
-                    var root = new GameObject("PackBrahmin_" + (i + 1));
-                    root.transform.SetParent(transform, false);
-                    if (!RoaModelPrefabCatalog.TryInstantiate(brahminRelative, root.transform, out GameObject model))
-                    {
-                        if (brahminImport == null)
-                        {
-                            string url = RoaModelUrl.Lite(baseUrl.TrimEnd('/') + brahminRelative);
-                            brahminImport = new GltfImport();
-                            if (!await brahminImport.Load(url, new ImportSettings { AnimationMethod = AnimationMethod.Legacy }))
-                                throw new InvalidOperationException("The caravan brahmin did not load: " + url);
-                        }
-                        if (_disposed || this == null) return;
-                        model = new GameObject("Brahmin");
-                        model.transform.SetParent(root.transform, false);
-                        if (!await brahminImport.InstantiateMainSceneAsync(model.transform))
-                            throw new InvalidOperationException("Could not instantiate the caravan brahmin.");
-                        if (_disposed || this == null) return;
-                    }
-                    foreach (Collider collider in model.GetComponentsInChildren<Collider>(true))
-                        collider.enabled = false;
-                    RoaEnemyModels.RestoreApprovedScale("brahmin", model.transform);
-                    AddPacks(root.transform);
-                    _brahmins.Add(root.transform);
-                }
                 BuildScars();
                 await Task.WhenAll(loads);
                 if (_disposed || this == null) return;
-                Ready = LoadedPeople == Cast.Length && LoadedBrahmins == BrahminCount;
+                Ready = LoadedPeople == Cast.Length;
                 if (!Ready) throw new InvalidOperationException("Incomplete caravan cast.");
                 // The owner chooses a pose only after activating this hidden
                 // prewarm root. Starting a legacy clip while inactive would mark
@@ -177,8 +141,6 @@ namespace RealmOfAshes.Game
                 Vector3 from = P(actor.Role.Start.x, 19f + (actor.Role.Start.z - 14f) * -0.7f);
                 Place(actor, from + P(0f, progress * 13f), Vector3.back * 1.6f);
             }
-            for (int i = 0; i < _brahmins.Count; i++)
-                PlaceBrahmin(i, P(1.1f, 15f - i * 4.5f + progress * 13f), true);
         }
 
         public void Sample(float seconds, bool instant = false)
@@ -191,24 +153,20 @@ namespace RealmOfAshes.Game
                 Performer actor = _people[i];
                 Role role = actor.Role;
                 bool dead = role.FallsAt > 0f && time >= role.FallsAt;
-                bool retreat = role.FallsAt == 0f && time >= 18f;
-                actor.Root.gameObject.SetActive((!role.Raider || time >= 4.4f)
-                    && !(retreat && time >= 22f));
+                actor.Root.gameObject.SetActive(!role.Raider || time >= 4.4f);
                 Vector3 march = role.Start + P(0f, Mathf.Min(time,5.2f));
                 float entering = Mathf.Clamp01((time - (role.Raider ? 4.4f : 5.2f)) / 2.8f);
                 Vector3 position = Vector3.Lerp(role.Raider ? role.Start : role.Start + P(0,5.2f),
                     role.Cover, entering);
                 if (!role.Raider && time < 5.2f) position = march;
-                if (retreat) position += P(role.Raider ? -8f : -6f, role.Raider ? 9f : -5f)
-                    * Mathf.Clamp01((time - 18f) / 4f);
                 Vector3 velocity = time < 5.2f && !role.Raider ? Vector3.back
                     : entering > 0f && entering < 1f
                         ? (role.Cover - (role.Raider ? role.Start : role.Start + P(0,5.2f))) / 2.8f
-                    : retreat ? P(-1f, role.Raider ? 1f : -1f) * 2f : Vector3.zero;
+                    : Vector3.zero;
                 if (dead) position = role.Cover;
                 Place(actor, AmbushWorld(position), dead ? Vector3.zero : velocity);
                 Vector3 source = (role.Raider ? _people[3] : _people[5]).Root.position;
-                actor.View.SetAim(source + Vector3.up, time >= 5.2f && !dead && !retreat);
+                actor.View.SetAim(source + Vector3.up, time >= 5.2f && !dead);
                 if (dead && !actor.Fallen)
                 {
                     actor.View.PrepareDeath(source);
@@ -221,13 +179,6 @@ namespace RealmOfAshes.Game
                     actor.Fallen = false;
                 }
                 if (dead && instant) actor.View.SetCorpsePresentationImmediate();
-            }
-            for (int i = 0; i < _brahmins.Count; i++)
-            {
-                Vector3 march = P(1f, -15f - i * 3.2f + Mathf.Min(time, 5.2f));
-                Vector3 shelter = P(1.8f + i * 3.3f, -15f - i * 2f);
-                float bolt = Mathf.Clamp01((time - 5.5f) / 4.5f);
-                PlaceBrahmin(i, AmbushWorld(Vector3.Lerp(march, shelter, bolt)), time < 10f);
             }
             _scars.gameObject.SetActive(time >= 5.3f);
             int casualty = 0;
@@ -250,19 +201,6 @@ namespace RealmOfAshes.Game
                 : actor.Role.Raider ? 270f : 90f;
             if (!actor.Fallen) actor.Root.rotation = Quaternion.Euler(0f,yaw,0f);
             actor.View.UpdateLocomotion(velocity, yaw, velocity.sqrMagnitude > 0.01f, false);
-        }
-
-        private void PlaceBrahmin(int index, Vector3 position, bool moving)
-        {
-            Transform root = _brahmins[index];
-            Vector3 delta = position - root.position;
-            root.position = position;
-            if (moving && delta.sqrMagnitude > 0.00001f)
-                root.rotation = Quaternion.LookRotation(delta.normalized);
-            Animation animation = root.GetComponentInChildren<Animation>();
-            string clip = moving ? "walk" : "idle";
-            if (animation != null && animation.GetClip(clip) != null && !animation.IsPlaying(clip))
-            { animation.wrapMode = WrapMode.Loop; animation.Play(clip); }
         }
 
         private void PlayCrossedCues(float previous, float time)
@@ -355,23 +293,6 @@ namespace RealmOfAshes.Game
             renderer.sharedMaterial = particle;
             _smoke.Play();
             _scars.gameObject.SetActive(false);
-        }
-
-        private void AddPacks(Transform brahmin)
-        {
-            Material canvas = Material(new Color(0.32f,0.29f,0.18f));
-            for (int side = -1; side <= 1; side += 2)
-            {
-                GameObject pack = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                pack.name = "CaravanCanvasPannier";
-                pack.transform.SetParent(brahmin,false);
-                pack.transform.localPosition = new Vector3(side * 0.5f,1.12f,-0.25f);
-                pack.transform.localScale = new Vector3(0.42f,0.55f,0.8f);
-                pack.GetComponent<Renderer>().sharedMaterial = canvas;
-                RoaApocalypseVisuals.AttachStatic(pack.transform, RoaApocalypseModels.Item("backpack"));
-                if (Application.isPlaying) Destroy(pack.GetComponent<Collider>());
-                else DestroyImmediate(pack.GetComponent<Collider>());
-            }
         }
 
         public static Vector3 AmbushWorld(Vector3 authored)

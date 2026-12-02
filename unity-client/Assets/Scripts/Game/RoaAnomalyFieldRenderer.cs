@@ -19,7 +19,7 @@ namespace RealmOfAshes.Game
     {
         private sealed partial class FieldView
         {
-            public string Id, Type;
+            public string Id, Type, CoreOwnerId;
             public Transform Root;
             public float Radius, Seed, Activity = 1f, ActiveAgainAt, MotionTime, PulseAt = -100f;
             public bool Active, PermanentlyDischarged;
@@ -63,6 +63,24 @@ namespace RealmOfAshes.Game
         public int ReactionCount { get; private set; }
         private bool LowQuality => ForceLowQuality || Application.isMobilePlatform || QualitySettings.GetQualityLevel() <= 1;
 
+        public bool TryFindMagneticCore(string playerId, Vector3 origin, float maxDistanceSquared, out string fieldId, out Vector3 position)
+        {
+            fieldId = null;
+            position = default;
+            if (!_localWorldActive || string.IsNullOrEmpty(playerId)) return false;
+            foreach (FieldView field in _fields.Values)
+            {
+                if (field.CoreOwnerId != playerId || field.Active || Time.unscaledTime >= field.ActiveAgainAt) continue;
+                Vector3 delta = field.Root.position - origin;
+                float distanceSquared = delta.x * delta.x + delta.z * delta.z;
+                if (distanceSquared > maxDistanceSquared) continue;
+                maxDistanceSquared = distanceSquared;
+                fieldId = field.Id;
+                position = field.Root.position;
+            }
+            return fieldId != null;
+        }
+
         public bool TryGetField(string id, out FieldDiagnostics result)
         {
             result = default;
@@ -96,6 +114,9 @@ namespace RealmOfAshes.Game
             if(_worldRoot!=null)_worldRoot.gameObject.SetActive(visible);
             if(!visible) { ReleaseCameraBuffers(); ActiveSpillLights=0; ActiveVolumeCount=0; }
             else foreach(FieldView v in _fields.Values) {
+                // A state packet can arrive before the new terrain is ready.
+                // Re-anchor fields after the location surface becomes active.
+                v.Root.position=GroundPosition(v.Root.position.x,v.Root.position.z);
                 if(v.Audio!=null && !v.Audio.isPlaying) v.Audio.Play();
                 // These manually populated systems deliberately have playOnAwake
                 // disabled; reactivating the root alone does not restart them.
@@ -139,15 +160,16 @@ namespace RealmOfAshes.Game
                     if (existing && (v.Type != type || Mathf.Abs(v.Radius - radius) > 0.001f))
                     { DestroyField(id); existing = false; }
                     if (!existing) { v = BuildField(id, type, radius); _fields[id] = v; }
-                    // Server coordinates are the scene's own: the shared adapter passes
-                    // them through, exactly like collision and player movement.
-                    v.Root.position = RoaCoords.ToUnity(Value(row, "x"), Value(row, "y", 0f) + 0.075f, Value(row, "z"));
+                    // The server owns the XZ hazard. Its snapshots do not carry a
+                    // terrain Y, so place the visual on the active Unity surface.
+                    v.Root.position = GroundPosition(Value(row, "x"), Value(row, "z"));
                     long until = row["dischargedUntil"]?.Value<long?>() ?? 0;
                     bool permanent = row["permanentlyDischarged"]?.Value<bool?>() == true;
                     bool active = !permanent && until <= serverNow && row["active"]?.Value<bool?>() != false;
                     if (existing && revision > v.Revision && !active) React(v, Time.unscaledTime);
                     v.Revision = revision;
                     v.ServerStamp = serverNow;
+                    v.CoreOwnerId = row["coreOwnerId"]?.Value<string>();
                     v.PermanentlyDischarged = permanent;
                     // Explicit inactive with no deadline stays inactive; never invent
                     // a reactivation when the server omitted its timer.
@@ -473,5 +495,8 @@ namespace RealmOfAshes.Game
         }
         private static float Value(JObject source,string key,float fallback=0)
         { float value=source?[key]?.Value<float?>()??fallback; return float.IsNaN(value)||float.IsInfinity(value)?fallback:value; }
+
+        private static Vector3 GroundPosition(float x,float z)
+        { return RoaCoords.ToUnity(x,z)+Vector3.up*0.075f; }
     }
 }

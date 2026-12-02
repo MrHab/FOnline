@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace RealmOfAshes.Game
 {
@@ -37,8 +38,10 @@ namespace RealmOfAshes.Game
         public RoaHud Hud;
 
         private GameObject _root;
+        private RectTransform _shell;
         private Text _subtitle;
         private Text _buildCount;
+        private Button _refundButton;
         private RawImage _art;
         private RoaWeaponArt _weaponArt;
         private readonly Dictionary<string, (Button button, Text name, Text icon)> _slotPins = new Dictionary<string, (Button, Text, Text)>();
@@ -58,12 +61,14 @@ namespace RealmOfAshes.Game
         {
             if (!IsOpen)
             {
-                if (_root != null && _root.activeSelf) { _root.SetActive(false); _builtSignature = string.Empty; }
+                if (_root != null && _root.activeSelf) { _root.SetActive(false); _weaponArt.SetVisible(false); _builtSignature = string.Empty; }
                 return;
             }
             EnsureBuilt();
-            if (!_root.activeSelf) { _root.SetActive(true); _refreshAt = 0f; }
+            if (!_root.activeSelf) { _root.SetActive(true); _weaponArt.SetVisible(true); _refreshAt = 0f; }
+            FitShell();
             if (Input.GetKeyDown(KeyCode.Escape)) { Inventory.CloseWorkbench(); return; }
+            if (RoaUiPointerGesture.Active) return;
             if (Time.unscaledTime < _refreshAt) return;
             _refreshAt = Time.unscaledTime + 0.3f;
             Refresh();
@@ -91,6 +96,7 @@ namespace RealmOfAshes.Game
             overlayButton.onClick.AddListener(() => Inventory.CloseWorkbench());
 
             RectTransform shell = Child("Shell", rootRect);
+            _shell = shell;
             shell.anchorMin = shell.anchorMax = new Vector2(0.5f, 0.5f);
             shell.sizeDelta = new Vector2(1180f, 760f);
             var shellImage = shell.gameObject.AddComponent<Image>();
@@ -117,6 +123,13 @@ namespace RealmOfAshes.Game
             closeRect.pivot = new Vector2(1f, 1f);
             closeRect.anchoredPosition = new Vector2(-20f, -22f);
             closeRect.sizeDelta = new Vector2(36f, 34f);
+            _refundButton = UiButton(shell, "Вернуть материалы", 11,
+                () => Inventory.ItemAction("claimWeaponModRefund", Inventory.ModifyWeaponRuntimeId));
+            var refundRect = (RectTransform)_refundButton.transform;
+            refundRect.anchorMin = refundRect.anchorMax = new Vector2(1f, 1f);
+            refundRect.pivot = Vector2.one;
+            refundRect.anchoredPosition = new Vector2(-70f, -50f);
+            refundRect.sizeDelta = new Vector2(200f, 28f);
 
             // --- .wm-body: сцена | панель опций ---
             RectTransform stage = Child("Stage", shell);
@@ -125,10 +138,10 @@ namespace RealmOfAshes.Game
             RectTransform artRect = Child("Art", stage);
             Place(artRect, 0.12f, 0.12f, 0.88f, 0.88f, Vector2.zero, Vector2.zero);
             _art = artRect.gameObject.AddComponent<RawImage>();
-            _art.raycastTarget = false;
+            _art.raycastTarget = true;
             _art.enabled = false;
             Text hint = Label("RotateHint", stage, 10, TextAnchor.LowerLeft, new Color(BodyInk.r, BodyInk.g, BodyInk.b, 0.7f));
-            hint.text = "Модель оружия · узлы сборки по углам";
+            hint.text = "Тянуть — вращение · колесо — масштаб";
             Place(hint.rectTransform, 0f, 0f, 1f, 0f, new Vector2(16f, 10f), new Vector2(-16f, 26f));
 
             // Кнопки-узлы по углам сцены (.wm-slot--left-top …).
@@ -136,6 +149,7 @@ namespace RealmOfAshes.Game
             BuildSlotPin(stage, "scope", "ПРИЦЕЛ", new Vector2(1f, 1f), new Vector2(-18f, -18f));
             BuildSlotPin(stage, "magazine", "МАГАЗИН", new Vector2(1f, 0f), new Vector2(-18f, 40f));
             BuildSlotPin(stage, "forend", "ЦЕВЬЁ", new Vector2(0f, 0f), new Vector2(18f, 40f));
+            BuildSlotPin(stage, "stock", "ПРИКЛАД", new Vector2(0.5f, 0f), new Vector2(0f, 40f));
 
             RectTransform options = Child("Options", shell);
             Place(options, 1f, 0f, 1f, 1f, new Vector2(-360f, 78f), new Vector2(0f, -82f));
@@ -164,6 +178,8 @@ namespace RealmOfAshes.Game
             layout.padding = new RectOffset(0, 4, 0, 8);
             layout.childForceExpandHeight = false;
             layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childControlWidth = true;
             _optionList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = _optionList;
 
@@ -193,10 +209,32 @@ namespace RealmOfAshes.Game
             _status.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(_status.rectTransform, 0.58f, 0f, 1f, 1f, new Vector2(0f, 10f), new Vector2(-16f, -10f));
 
-            _weaponArt = gameObject.GetComponent<RoaWeaponArt>();
-            if (_weaponArt == null) _weaponArt = gameObject.AddComponent<RoaWeaponArt>();
+            var previewHost = new GameObject("WorkbenchWeaponPreview");
+            previewHost.transform.SetParent(transform, false);
+            _weaponArt = previewHost.AddComponent<RoaWeaponArt>();
+            _weaponArt.LivePreview = true;
             _weaponArt.BaseUrl = RoaGameBootstrap.ActiveBaseUrl;
+            _art.gameObject.AddComponent<PreviewDrag>().Preview = _weaponArt;
             _root.SetActive(false);
+        }
+
+        private void FitShell()
+        {
+            if (_shell == null || !(_shell.parent is RectTransform parent)) return;
+            float scale = Mathf.Min(1f, (parent.rect.width - 16f) / 1180f,
+                (parent.rect.height - 16f) / 760f);
+            _shell.localScale = Vector3.one * Mathf.Max(0.1f, scale);
+        }
+
+        private sealed class PreviewDrag : MonoBehaviour, IDragHandler,
+            IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IScrollHandler
+        {
+            public RoaWeaponArt Preview;
+            public void OnDrag(PointerEventData e) => Preview?.Rotate(e.delta);
+            public void OnScroll(PointerEventData e) => Preview?.Zoom(e.scrollDelta.y);
+            public void OnPointerDown(PointerEventData e) { }
+            public void OnPointerUp(PointerEventData e) { }
+            public void OnPointerClick(PointerEventData e) { }
         }
 
         private void BuildSlotPin(RectTransform stage, string slot, string shortLabel, Vector2 anchor, Vector2 offset)
@@ -233,7 +271,9 @@ namespace RealmOfAshes.Game
             _subtitle.text = RoaItemData.Name(weaponId) + " · " + (twoHanded ? "двуручное оружие" : "одноручное оружие")
                 + " · состояние " + Mathf.RoundToInt(Inventory.ConditionOf(runtimeId)) + "%";
             _buildCount.text = installedCount + " / " + slots.Length + " узлов";
-            _weaponArt.Show(weaponId);
+            _refundButton.gameObject.SetActive(Inventory.HasWeaponModRefund);
+            _refundButton.interactable = !Inventory.ActionPending;
+            _weaponArt.Show(weaponId, mods);
             if (_art.texture != _weaponArt.ArtTexture) _art.texture = _weaponArt.ArtTexture;
             _art.enabled = _weaponArt.ArtTexture != null;
 
@@ -246,7 +286,8 @@ namespace RealmOfAshes.Game
                 if (!available) continue;
                 RoaWeaponModificationData.Definition installed = RoaWeaponModificationData.Find(mods[pin.Key]?.ToString());
                 bool selected = pin.Key == active;
-                pin.Value.name.text = installed != null ? installed.Name : "Пусто";
+                pin.Value.name.text = installed != null ? installed.Name : "Штатный узел";
+                pin.Value.button.transform.Find("Short").GetComponent<Text>().text = RoaWeaponModificationData.SlotLabel(pin.Key).ToUpperInvariant();
                 pin.Value.icon.text = installed != null ? "•" : "+";
                 pin.Value.button.GetComponent<Image>().color = selected ? new Color(0.11f, 0.2f, 0.13f, 1f) : SlotBg;
                 var outline = pin.Value.button.GetComponent<Outline>();
@@ -279,8 +320,8 @@ namespace RealmOfAshes.Game
                 dmgMul *= d.DamageMul; rangeMul *= d.RangeMul; accuracy += d.AccuracyBonus; magMul *= d.MagazineMul; magBonus += d.MagazineBonus; rateMul *= d.FireRateMul;
             }
             float range = baseRange * rangeMul;
-            int magazine = Mathf.Max(1, Mathf.RoundToInt(baseMag * magMul) + magBonus);
-            int dmgMin = Mathf.RoundToInt(weapon.DmgMin * dmgMul), dmgMax = Mathf.RoundToInt(weapon.DmgMax * dmgMul);
+            int magazine = Mathf.Max(1, Mathf.FloorToInt(baseMag * magMul + 0.5f) + magBonus);
+            int dmgMin = Mathf.FloorToInt(weapon.DmgMin * dmgMul + 0.5f), dmgMax = Mathf.FloorToInt(weapon.DmgMax * dmgMul + 0.5f);
             SetStat(0, dmgMin + "–" + dmgMax, weapon.DmgMin + "–" + weapon.DmgMax);
             SetStat(1, range.ToString("0.#") + " м", baseRange.ToString("0.#") + " м");
             SetStat(2, magazine.ToString(), baseMag.ToString());
@@ -301,7 +342,7 @@ namespace RealmOfAshes.Game
 
         private void RebuildOptions(string weaponId, string runtimeId, string slot, RoaWeaponModificationData.Definition installed)
         {
-            foreach (GameObject row in _optionRows) Destroy(row);
+            foreach (GameObject row in _optionRows) { row.SetActive(false); Destroy(row); }
             _optionRows.Clear();
             if (installed != null)
                 AddOption("×", "Базовая конфигурация", "Снять установленную деталь. Материалы не возвращаются.", string.Empty, string.Empty,
@@ -336,7 +377,7 @@ namespace RealmOfAshes.Game
         {
             var row = new GameObject("Option:" + name, typeof(RectTransform));
             row.transform.SetParent(_optionList, false);
-            row.AddComponent<LayoutElement>().preferredHeight = string.IsNullOrEmpty(effect) ? 62f : 92f;
+            row.AddComponent<LayoutElement>().preferredHeight = string.IsNullOrEmpty(effect) ? 94f : 136f;
             var image = row.AddComponent<Image>();
             image.color = enabled ? OptionBg : new Color(OptionBg.r, OptionBg.g, OptionBg.b, 0.58f);
             var outline = row.AddComponent<Outline>();
@@ -364,25 +405,24 @@ namespace RealmOfAshes.Game
             Text title = Label("Name", rect, 12, TextAnchor.UpperLeft, TitleInk, FontStyle.Bold);
             title.text = name;
             title.verticalOverflow = VerticalWrapMode.Truncate;
-            Place(title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -24f), new Vector2(-96f, -8f));
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -38f), new Vector2(-12f, -8f));
             Text descText = Label("Desc", rect, 10, TextAnchor.UpperLeft, BodyInk);
             descText.text = desc;
+            descText.horizontalOverflow = HorizontalWrapMode.Wrap;
             descText.verticalOverflow = VerticalWrapMode.Truncate;
-            Place(descText.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -50f), new Vector2(-96f, -26f));
+            Place(descText.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -76f), new Vector2(-12f, -40f));
             if (!string.IsNullOrEmpty(effect))
             {
-                Text effectText = Label("Effect", rect, 10, TextAnchor.UpperLeft, Lime, FontStyle.Bold);
-                effectText.text = effect;
-                effectText.verticalOverflow = VerticalWrapMode.Truncate;
-                Place(effectText.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -64f), new Vector2(-96f, -52f));
                 Text costText = Label("Cost", rect, 9, TextAnchor.UpperLeft, new Color(Gold.r, Gold.g, Gold.b, 0.85f));
                 costText.text = cost;
                 costText.verticalOverflow = VerticalWrapMode.Truncate;
-                Place(costText.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -80f), new Vector2(-96f, -66f));
+                costText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                Place(costText.rectTransform, 0f, 1f, 1f, 1f, new Vector2(62f, -108f), new Vector2(-12f, -78f));
             }
             Text stateText = Label("State", rect, 9, TextAnchor.MiddleRight, isInstalled ? Lime : enabled ? Gold : BodyInk, FontStyle.Bold);
             stateText.text = state;
-            Place(stateText.rectTransform, 1f, 0f, 1f, 1f, new Vector2(-92f, 0f), new Vector2(-10f, 0f));
+            Place(stateText.rectTransform, 1f, 0f, 1f, 0f, new Vector2(-150f, 6f), new Vector2(-12f, 24f));
             _optionRows.Add(row);
         }
 

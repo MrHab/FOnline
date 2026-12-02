@@ -158,8 +158,9 @@ namespace RealmOfAshes.EditorTools
                 if (source != location.GroundRenderer && source.GetComponentInParent<RoaZoneReliefProjection>() == null
                     && source.GetComponentInParent<RoaDamRoadWaterProjection>() == null
                     && source.GetComponentInParent<RoaDamRoadRailProjection>() == null
+                    && source.GetComponentInParent<RoaOilExtraction>() == null
                     && !Parents(source.transform).Any(t => t.TryGetComponent<KromkaPlacedObjectAuthoring>(out var placed)
-                        && placed.StableObjectId.StartsWith("roadOutpost_",StringComparison.Ordinal))) continue;
+                        && (placed.StableObjectId.StartsWith("roadOutpost_",StringComparison.Ordinal)||RoaOilExtraction.IsOilController(placed)))) continue;
                 Mesh mesh = source.GetComponent<MeshFilter>()?.sharedMesh;
                 if (mesh == null || source.bounds.max.x < -160 || source.bounds.min.x > 160
                     || source.bounds.max.z < -160 || source.bounds.min.z > 160) continue;

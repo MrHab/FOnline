@@ -37,6 +37,35 @@ namespace RealmOfAshes.EditorTools
             {
                 RoaCraftingPlots.Clear();
                 Require(knife.Fee == knife.BaseFee, "без участка комиссия не совпадает с рецептом");
+                var t5Recipe = new RoaCraftRecipe { Station = "weapon_bench", Tier = 5 };
+                Require(RoaCraftingPlots.TierAllows(t5Recipe), "авторский станок без участка потерял прежний доступ");
+                RoaCraftingPlots.Apply(JObject.Parse("{'plots':[{'objectId':'tier_bench','station':'weapon_bench','buildingTier':1,'effects':{'craftMaxTier':1}}]}"));
+                Require(!RoaCraftingPlots.TierAllows(t5Recipe), "новый T1 станок разрешил T5 рецепт");
+                RoaCraftingPlots.Apply(JObject.Parse("{'plots':[{'objectId':'tier_bench','station':'weapon_bench','buildingTier':5,'effects':{'craftMaxTier':5}}]}"));
+                Require(RoaCraftingPlots.TierAllows(t5Recipe), "T5 станок не открыл рецепт после улучшения");
+                var refineT2 = new RoaCraftRecipe { Station = "tool_bench", Tier = 2, RequiredStationTier = 1 };
+                var refineT3 = new RoaCraftRecipe { Station = "tool_bench", Tier = 3, RequiredStationTier = 2 };
+                var toolT2 = new RoaCraftRecipe { Station = "tool_bench", Tier = 2 };
+                RoaCraftingPlots.Apply(JObject.Parse("{'plots':[{'objectId':'refiner','station':'tool_bench','buildingTier':1,'effects':{'craftMaxTier':1}}]}"));
+                Require(RoaCraftingPlots.TierAllows(refineT2), "T1 станок не открыл серверный рецепт переработки T2");
+                Require(!RoaCraftingPlots.TierAllows(refineT3), "T1 станок пропустил два тира переработки");
+                Require(!RoaCraftingPlots.TierAllows(toolT2), "T1 станок открыл инструмент T2");
+                var metadata = (JObject)recipes.DeepClone();
+                ((JObject)metadata["recipes"][0])["requiredStationTier"] = 2;
+                Require(RoaCraftingData.ApplyCatalog(metadata, out string metadataError), "серверный DTO отклонён: " + metadataError);
+                Require(RoaCraftingData.Recipes[0].StationTierRequirement == 2, "серверное требование не прочитано");
+                ((JObject)metadata["recipes"][0])["requiredStationTier"] = 0;
+                Require(!RoaCraftingData.ApplyCatalog(metadata, out _), "нулевое требование DTO принято");
+                Require(RoaCraftingData.Recipes[0].StationTierRequirement == 2, "отказ частично заменил каталог");
+                Require(RoaCraftingData.ApplyCatalog(recipes, out _), "старый каталог потерял совместимость");
+                JObject tierPolicy = JObject.Parse(File.ReadAllText(Path.Combine(root, "data/kromka/building-tiers.json")));
+                var upgrade = new JObject { ["ok"] = true, ["fromTier"] = 4, ["toTier"] = 5,
+                    ["cost"] = tierPolicy["profiles"]["cityStation"]["costs"]["5"].DeepClone(),
+                    ["effects"] = tierPolicy["profiles"]["cityStation"]["effects"][4].DeepClone() };
+                string description = RoaBuildingTierUi.Upgrade(upgrade);
+                Require(description.Contains("T4 → T5") && description.Contains("2500") && description.Contains("изделия до T5") && description.Contains("переработка сырья до T5"),
+                    "окно улучшения не показывает фактическую цену и эффект");
+                Require(!RoaBuildingTierUi.Effects(upgrade["effects"] as JObject).Contains("плата"), "неиспользуемая настройка выдана за действующий эффект");
 
                 RoaCraftingPlots.Apply(JObject.Parse(
                     "{\"locationId\":\"scrapTown\",\"payout\":7,\"plots\":["

@@ -44,7 +44,7 @@ namespace RealmOfAshes.Game
             Renderer reloadPart = null;
             foreach (Renderer renderer in renderers)
             {
-                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                if (!renderer.enabled || renderer.forceRenderingOff || !renderer.gameObject.activeInHierarchy) continue;
                 string name = renderer.name;
                 if (body == null || renderer.transform == root) body = renderer;
                 if (trigger == null && name.IndexOf("Trigger", StringComparison.OrdinalIgnoreCase) >= 0)

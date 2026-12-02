@@ -143,6 +143,7 @@ namespace RealmOfAshes.Game
         private bool _pingPlacementReady;
         private string _pingRadialSelection = string.Empty;
         private float _messageUntil;
+        private string _lastPersistentMessageState = string.Empty;
         private string _reviveTargetId = string.Empty;
         private bool _selfDowned;
         private long _selfDownedUntil;
@@ -638,8 +639,10 @@ namespace RealmOfAshes.Game
                 : kind == "distress_signal" ? "ЗАВЕРШИТЬ СПАСЕНИЕ" : "ЭВАКУИРОВАТЬСЯ";
             else _actionLabel.text = string.Empty;
             bool persistentMessage = false;
+            string persistentState = string.Empty;
             if (_selfDowned)
             {
+                persistentState = "downed";
                 int secondsLeft = _selfDownedUntil <= 0L ? 0
                     : Mathf.Max(0, Mathf.CeilToInt((_selfDownedUntil - now) / 1000f));
                 _message.text = "ВЫ РАНЕНЫ · СОЮЗНИК МОЖЕТ ПОДНЯТЬ ВАС"
@@ -650,6 +653,7 @@ namespace RealmOfAshes.Game
             else if (status == "completed")
             {
                 string grade = _activity?["result"]?["grade"]?.ToString() ?? "completed";
+                persistentState = "completed:" + grade;
                 _message.text = grade == "mastered" ? "МАКСИМУМ ВЫПОЛНЕН · Проверяем выплату сервера…"
                     : grade == "bonus" ? "БОНУС ВЫПОЛНЕН · Проверяем выплату сервера…"
                     : "ЦЕЛЬ ВЫПОЛНЕНА · Проверяем выплату сервера…";
@@ -658,6 +662,7 @@ namespace RealmOfAshes.Game
             }
             else if (status == "failed" || status == "expired")
             {
+                persistentState = status;
                 _message.text = "ПРОВАЛ · Дойдите до края локации.";
                 _message.color = Danger;
                 persistentMessage = true;
@@ -665,6 +670,13 @@ namespace RealmOfAshes.Game
             else if (!_pending && Time.unscaledTime >= _messageUntil)
             {
                 _message.text = string.Empty;
+            }
+            if (persistentState != _lastPersistentMessageState)
+            {
+                _lastPersistentMessageState = persistentState;
+                if (persistentState == "downed")
+                    RoaChatCanvas.WriteSystem("ВЫ РАНЕНЫ · СОЮЗНИК МОЖЕТ ПОДНЯТЬ ВАС");
+                else if (persistentMessage) RoaChatCanvas.WriteSystem(_message.text);
             }
             bool messageVisible = persistentMessage || _pending || Time.unscaledTime < _messageUntil;
             _message.gameObject.SetActive(messageVisible);
@@ -1129,6 +1141,7 @@ namespace RealmOfAshes.Game
 
         private void ShowMessage(string value, Color color, float seconds = 4f)
         {
+            RoaChatCanvas.WriteSystem(value);
             if (_message == null) return;
             _message.text = value ?? string.Empty;
             _message.color = color;
@@ -1732,11 +1745,13 @@ namespace RealmOfAshes.Game
             bool claimed = result["rewardClaimed"]?.ToObject<bool>() == true;
             if (!claimed)
                 return result["reason"]?.ToString() == "reward_inventory_full"
-                    ? "НАГРАДА ЖДЁТ: освободите место для марок — сервер начислит её автоматически."
+                    ? "НАГРАДА ЖДЁТ: освободите место для добычи — сервер выдаст её автоматически."
                     : "НАГРАДА ЖДЁТ В КОНТРАКТАХ: " + rewardText;
 
             var confirmed = new List<string>();
-            if (authoritativeSelf?["inventory"] is JArray inventory)
+            if (RoaEconomyFeedback.TryAccountMarks(authoritativeSelf, out int accountMarks))
+                confirmed.Add("баланс " + RoaPlural.Marks(accountMarks));
+            else if (authoritativeSelf?["inventory"] is JArray inventory)
             {
                 int balance = 0;
                 foreach (JToken row in inventory)

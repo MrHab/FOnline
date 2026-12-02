@@ -35,6 +35,8 @@ namespace RealmOfAshes.Game
         public readonly Dictionary<string, int> BagItems = new Dictionary<string, int>();
         public readonly Dictionary<string, int> EquipmentItems = new Dictionary<string, int>();
         public bool HasInventory;
+        public bool HasMarks;
+        public int Marks;
         public bool HasProgress;
         public int Level;
         public int Xp;
@@ -45,6 +47,8 @@ namespace RealmOfAshes.Game
             var copy = new RoaEconomySnapshot
             {
                 HasInventory = HasInventory,
+                HasMarks = HasMarks,
+                Marks = Marks,
                 HasProgress = HasProgress,
                 Level = Level,
                 Xp = Xp,
@@ -81,20 +85,29 @@ namespace RealmOfAshes.Game
         {
             RoaEconomySnapshot next = previous != null ? previous.Copy() : new RoaEconomySnapshot();
             if (payload == null) return next;
+            bool accountBalance = TryAccountMarks(payload, out int marks);
             bool ownershipChanged = false;
             if (payload["inventory"] is JArray inventory)
             {
                 next.BagItems.Clear();
                 next.HasInventory = true;
                 ownershipChanged = true;
+                int legacyMarks = 0;
                 foreach (JToken row in inventory)
                 {
                     string id = RoaInventory.BaseId(row?["id"]?.ToString());
                     if (string.IsNullOrEmpty(id)) continue;
                     int quantity = Mathf.Clamp(row?["qty"]?.ToObject<int>() ?? 0, 0, 1000000);
+                    if (id == "silver")
+                    {
+                        legacyMarks = (int)Math.Min(int.MaxValue, (long)legacyMarks + quantity);
+                        continue;
+                    }
                     AddOwned(next.BagItems, id, quantity);
                 }
+                if (!accountBalance) { next.Marks = legacyMarks; next.HasMarks = true; }
             }
+            if (accountBalance) { next.Marks = marks; next.HasMarks = true; }
             JObject equipment = payload["equipmentRuntime"] as JObject ?? payload["equipment"] as JObject;
             if (equipment != null)
             {
@@ -119,6 +132,16 @@ namespace RealmOfAshes.Game
                 next.XpNeeded = Mathf.Max(1, payload["xpToNext"].ToObject<int>());
             if (hasLevel && hasXp) next.HasProgress = true;
             return next;
+        }
+
+        /// <summary>The account balance is authoritative, including zero; absent balances use legacy rows.</summary>
+        public static bool TryAccountMarks(JObject self, out int marks)
+        {
+            JToken balance = self?["account"]?["marks"];
+            marks = 0;
+            if (balance == null || (balance.Type != JTokenType.Integer && balance.Type != JTokenType.Float)) return false;
+            marks = Mathf.Max(0, balance.ToObject<int>());
+            return true;
         }
 
         public static List<RoaEconomyNotice> Diff(RoaEconomySnapshot previous,
@@ -150,6 +173,12 @@ namespace RealmOfAshes.Game
                     else if (delta < 0 && RoaItemCategories.Category(id) != "ammo")
                         notices.Add(new RoaEconomyNotice(RoaEconomyNoticeKind.Spend, id, -delta));
                 }
+            }
+            if (previous.HasMarks && next.HasMarks)
+            {
+                int delta = next.Marks - previous.Marks;
+                if (delta > 0) notices.Add(new RoaEconomyNotice(RoaEconomyNoticeKind.Gain, "silver", delta));
+                else if (delta < 0) notices.Add(new RoaEconomyNotice(RoaEconomyNoticeKind.Spend, "silver", -delta));
             }
             notices.Sort(Compare);
             return notices;

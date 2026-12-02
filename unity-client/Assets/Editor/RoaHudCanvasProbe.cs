@@ -20,7 +20,7 @@ namespace RealmOfAshes.EditorTools
             Require(RoaInteraction.DisplayNpcName(JObject.Parse(
                     "{\"name\":\"Перекрёсток: ополчение у баррикады [Лиги Тракта]\"}")) == "ополчение"
                 && RoaInteraction.DisplayNpcName(JObject.Parse(
-                    "{\"name\":\"Старый Клим\",\"traderQuests\":[\"supplies\"]}")) == "Старый Клим"
+                    "{\"name\":\"Дозорный Управы\",\"traderQuests\":[\"supplies\"]}")) == "Дозорный Управы"
                 && RoaInteraction.IsQuestNpc(JObject.Parse(
                     "{\"kromkaNamedNpcId\":\"story_guide\"}")),
                 "NPC display names or quest dialogue classification changed");
@@ -53,9 +53,16 @@ namespace RealmOfAshes.EditorTools
                         { IsPlayer = true, Level = 12, Tier = 4 }) == "12",
                 "NPC tiers or player levels use the wrong nameplate badge");
             Require(RoaActorNameplates.DisplayActorName("ремонтник", "Враг") == "Ремонтник"
-                    && RoaActorNameplates.DisplayActorName("  the Wanderer", "Игрок") == "The Wanderer"
-                    && RoaActorNameplates.DisplayActorName("", "Игрок") == "Игрок",
+                    && RoaActorNameplates.DisplayActorName("  the Wanderer", "Игрок", false) == "The Wanderer"
+                    && RoaActorNameplates.DisplayActorName("", "Игрок") == "Игрок"
+                    && RoaActorNameplates.DisplayActorName(
+                        "Очень длинное имя персонажа для проверки", "Игрок", false)
+                        == "Очень длинное имя персонажа для проверки",
                 "actor names must start with a capital letter");
+            Require(RoaActorNameplates.DisplayActorName("Очень длинное имя персонажа для проверки", "NPC", true) == "Очень"
+                && RoaActorNameplates.DisplayActorName("Очень длинное имя персонажа для проверки", "Игрок", false)
+                    == "Очень длинное имя персонажа для проверки",
+                "compact NPC name cache leaked into full player labels");
             GameObject gateRoot = new GameObject("VisibilityGateProbe");
             try
             {
@@ -142,9 +149,8 @@ namespace RealmOfAshes.EditorTools
                     && mobileHud.QuickbarPosition.y > mobileHud.ConsolePosition.y
                         + 253f * mobileHud.ConsoleScale,
                     "quickbar overlaps the compact weapon console");
-            Require(mobileHud.PlayerScale < desktopHud.PlayerScale
-                    && mobileHud.MapScale < desktopHud.MapScale,
-                "mobile identity or minimap panels did not release combat space");
+            Require(mobileHud.PlayerScale < desktopHud.PlayerScale,
+                "the mobile identity panel must leave room around the player");
             Require(RoaHudCanvas.ResolveFocusMode(false, false, false)
                         == RoaHudCanvas.HudFocusMode.Detailed
                     && RoaHudCanvas.ResolveFocusMode(true, false, false)
@@ -211,80 +217,69 @@ namespace RealmOfAshes.EditorTools
                         !readyHealth.GetComponent<UnityEngine.UI.Slider>().interactable,
                         "the Synty health bar was not installed as a read-only live HUD element");
                 }
-                if (Resources.Load<GameObject>("ApocalypseHud/HUD_Apocalypse_Minimap_Box_02") != null)
+                var minimap = (RectTransform)hierarchyProbe.transform.Find("AdaptiveGameplayHud/SafeArea/Minimap");
+                Require(minimap != null, "missing gameplay minimap");
+                float mobileMapLeft = mobileReference.x + mobileHud.MapPosition.x - minimap.rect.width * mobileHud.MapScale;
+                Require(mobileMapLeft > mobileReference.x * .5f && mobileHud.MapPosition.x <= 0f,
+                    "the minimap intrudes into the player's central view or leaves the screen");
+                Transform map = minimap.Find("Map/Rotor");
+                Require(map != null && map.GetComponent<UnityEngine.UI.RawImage>() != null
+                    && map.Find("Markers") != null && map.Find("GridV1") == null
+                    && map.Find("GridH1") == null && map.Find("StormOverlay") == null,
+                    "the live terrain and markers must remain unobscured");
+                var data = hierarchyProbe.AddComponent<RoaMinimap>();
+                Set(hierarchyCanvas, "_minimap", data);
+                minimap.gameObject.SetActive(true);
+                typeof(RoaHudCanvas).GetMethod("RefreshMinimap", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(hierarchyCanvas, null);
+                Require(minimap.Find("Map/MapPlaceholder").gameObject.activeSelf && !map.gameObject.activeSelf
+                    && !minimap.Find("MinimapZoomIn").GetComponent<UnityEngine.UI.Button>().interactable
+                    && !minimap.Find("MinimapZoomOut").GetComponent<UnityEngine.UI.Button>().interactable,
+                    "while the map loads it must show a placeholder and disable zoom");
+                Transform quickbar = hierarchyProbe.transform.Find(
+                    "AdaptiveGameplayHud/SafeArea/Quickbar/ApocalypseHotBar");
+                Transform slots = quickbar != null ? quickbar.Find("ActionBar") : null;
+                Require(slots != null, "the Apocalypse hotbar is missing");
+                for (int i = 0; i < RoaQuickbar.SlotCount; i++)
                 {
-                    Transform minimap = hierarchyProbe.transform.Find(
-                        "AdaptiveGameplayHud/SafeArea/Minimap");
-                    Transform readyFrame = minimap != null
-                        ? minimap.Find("ApocalypseMinimapDevice/SPR_Frame") : null;
-                    Require(readyFrame != null &&
-                        !minimap.Find("ApocalypseMinimapDevice/Minimap_Contents/Map_Container/Map").gameObject.activeSelf
-                        && !minimap.Find("ApocalypseMinimapDevice/Minimap_Contents/Map_Icon_Player").gameObject.activeSelf,
-                        "the Synty minimap must show live map data instead of sample markers");
+                    Transform slot = slots.Find("Item_" + i.ToString("00"));
+                    UnityEngine.UI.Text number = slot?.Find("LiveSlotLabel_" + i)
+                        ?.GetComponent<UnityEngine.UI.Text>();
+                    Require(slot != null && slot.GetComponent<UnityEngine.UI.Button>() != null
+                        && number != null && number.enabled
+                        && number.text == (i + 1).ToString(),
+                        "hotbar slot " + i + " has no button or number plate");
                 }
-                if (Resources.Load<GameObject>("ApocalypseHud/HUD_Apocalypse_HotBar_03") != null)
-                {
-                    Transform quickbar = hierarchyProbe.transform.Find(
-                        "AdaptiveGameplayHud/SafeArea/Quickbar/ApocalypseHotBar");
-                    Transform slots = quickbar != null ? quickbar.Find("ActionBar") : null;
-                    Require(slots != null, "the Apocalypse hotbar is missing");
-                    for (int i = 0; i < RoaQuickbar.SlotCount; i++)
-                    {
-                        Transform slot = slots.Find("Item_" + i.ToString("00"));
-                        UnityEngine.UI.Text number = quickbar.Find("LiveSlotLabel_" + i)
-                            ?.GetComponent<UnityEngine.UI.Text>();
-                        Require(slot != null && slot.GetComponent<UnityEngine.UI.Button>() != null
-                            && number != null && number.enabled
-                            && number.text == (i + 1).ToString(),
-                            "hotbar slot " + i + " has no button or number plate");
-                    }
-                    MethodInfo refreshLamps = typeof(RoaHudCanvas).GetMethod(
-                        "RefreshApocalypseApLamps", BindingFlags.Instance | BindingFlags.NonPublic);
-                    Require(refreshLamps != null, "action-point lamps cannot be updated");
-                    refreshLamps.Invoke(hierarchyCanvas, new object[] { 9, 4.8f });
-                    Transform lamps = quickbar.Find("ActionPointLamps");
-                    Require(lamps != null && lamps.childCount == 9,
-                        "nine maximum action points must produce nine lamps");
-                    for (int i = 0; i < 9; i++)
-                        Require(lamps.GetChild(i).gameObject.activeSelf
-                            && lamps.GetChild(i).Find("Valve_Active").gameObject.activeSelf == (i < 4),
-                            "each lamp must reflect one current action point");
-                    refreshLamps.Invoke(hierarchyCanvas, new object[] { 6, 2f });
-                    for (int i = 0; i < 9; i++)
-                        Require(lamps.GetChild(i).gameObject.activeSelf == (i < 6)
-                            && (!lamps.GetChild(i).gameObject.activeSelf ||
-                                lamps.GetChild(i).Find("Valve_Active").gameObject.activeSelf == (i < 2)),
-                            "lamp count and illumination must follow changed action points");
-                    refreshLamps.Invoke(hierarchyCanvas, new object[] { 26, 13.4f });
-                    Require(lamps.childCount == 26,
-                        "increased maximum action points must add one lamp per point");
-                    for (int i = 0; i < 26; i++)
-                        Require(lamps.GetChild(i).gameObject.activeSelf
-                            && lamps.GetChild(i).Find("Valve_Active").gameObject.activeSelf == (i < 13),
-                            "lamps must show the new current action points after expansion");
-                }
-                else if (Resources.Load<GameObject>("ApocalypseHud/Button_Apocalypse_HotBar_Item_01") != null)
-                {
-                    Transform quickbar = hierarchyProbe.transform.Find(
-                        "AdaptiveGameplayHud/SafeArea/Quickbar");
-                    Require(quickbar != null, "the quickbar is missing");
-                    for (int i = 0; i < RoaQuickbar.SlotCount; i++)
-                    {
-                        Transform slot = quickbar.Find("Slot" + i);
-                        Require(slot != null && slot.GetComponent<UnityEngine.UI.Button>() != null
-                            && slot.Find("Item") != null && slot.Find("Item/Selected") != null,
-                            "quickbar slot " + i + " does not use the Synty button prefab");
-                    }
-                }
-                if (Resources.Load<GameObject>("ApocalypseHud/HUD_Apocalypse_Compass_03") != null)
-                {
-                    Transform compass = hierarchyProbe.transform.Find(
-                        "AdaptiveGameplayHud/SafeArea/ApocalypseCompass");
-                    Require(compass != null && compass.Find("Content/Compass_Content") != null
-                        && compass.Find("Content/Compass_Content/Mask/Icons") != null
-                        && !compass.Find("Content/Compass_Content/Mask/Icons").gameObject.activeSelf,
-                        "the new compass still contains demonstration target markers");
-                }
+                MethodInfo refreshLamps = typeof(RoaHudCanvas).GetMethod(
+                    "RefreshApocalypseApLamps", BindingFlags.Instance | BindingFlags.NonPublic);
+                Require(refreshLamps != null, "action-point lamps cannot be updated");
+                refreshLamps.Invoke(hierarchyCanvas, new object[] { 9, 4.8f });
+                Transform lamps = quickbar.Find("ActionPointLamps");
+                Require(lamps != null && lamps.childCount == 9,
+                    "nine maximum action points must produce nine lamps");
+                for (int i = 0; i < 9; i++)
+                    Require(lamps.GetChild(i).gameObject.activeSelf
+                        && lamps.GetChild(i).Find("Valve_Active").gameObject.activeSelf == (i < 4),
+                        "each lamp must reflect one current action point");
+                refreshLamps.Invoke(hierarchyCanvas, new object[] { 6, 2f });
+                for (int i = 0; i < 9; i++)
+                    Require(lamps.GetChild(i).gameObject.activeSelf == (i < 6)
+                        && (!lamps.GetChild(i).gameObject.activeSelf ||
+                            lamps.GetChild(i).Find("Valve_Active").gameObject.activeSelf == (i < 2)),
+                        "lamp count and illumination must follow changed action points");
+                refreshLamps.Invoke(hierarchyCanvas, new object[] { 26, 13.4f });
+                Require(lamps.childCount == 26,
+                    "increased maximum action points must add one lamp per point");
+                for (int i = 0; i < 26; i++)
+                    Require(lamps.GetChild(i).gameObject.activeSelf
+                        && lamps.GetChild(i).Find("Valve_Active").gameObject.activeSelf == (i < 13),
+                        "lamps must show the new current action points after expansion");
+                Transform compass = hierarchyProbe.transform.Find("AdaptiveGameplayHud/SafeArea/ApocalypseCompass");
+                typeof(RoaHudCanvas).GetMethod("RefreshNavigationCompass", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(hierarchyCanvas, new object[] { false });
+                Require(compass != null && compass.Find("Course").GetComponent<UnityEngine.UI.Text>().text == "—"
+                    && !compass.Find("HeadingTape").gameObject.activeSelf,
+                    "the compass must not show a bearing without a player");
             }
             finally
             {
@@ -318,6 +313,11 @@ namespace RealmOfAshes.EditorTools
             CaptureNameplatesIfRequested();
             Debug.Log("[HUD CLEANUP 4.1] готово: исследование/активность/бой/детали, "
                 + "компактный бой, скрытая личность, приоритетная панель и чёткий Canvas.");
+        }
+
+        public static void CaptureRadiationForReview()
+        {
+            CaptureIfRequested();
         }
 
         private static void CaptureIfRequested()
@@ -356,6 +356,8 @@ namespace RealmOfAshes.EditorTools
                 }
                 Set(hud, "_armorThreshold", 4);
                 Set(hud, "_condition", 0.72f);
+                Set(hud, "_radiation", 248f);
+                Set(hud, "_radiationRate", 2.6f);
 
                 if (string.Equals(Environment.GetEnvironmentVariable(
                         "ROA_HUD_CAPTURE_CONNECTION"), "1", StringComparison.Ordinal))
@@ -375,7 +377,7 @@ namespace RealmOfAshes.EditorTools
                 string[] assigned = (string[])slots.GetValue(quickbar);
                 assigned[0] = "pistol";
                 assigned[1] = "medkit";
-                assigned[2] = "water";
+                assigned[2] = "food";
                 RoaMinimap minimap = host.AddComponent<RoaMinimap>();
                 minimap.enabled = false;
                 RoaMobileControls mobile = null;
@@ -488,9 +490,11 @@ namespace RealmOfAshes.EditorTools
                 {
                     for (int i = 0; i < RoaQuickbar.SlotCount; i++)
                     {
-                        UnityEngine.UI.Text number = captureBar.Find("LiveSlotLabel_" + i)
+                        Transform slot = captureBar.Find("ActionBar/Item_" + i.ToString("00"));
+                        UnityEngine.UI.Text number = slot?.Find("LiveSlotLabel_" + i)
                             ?.GetComponent<UnityEngine.UI.Text>();
-                        Require(number != null && number.cachedTextGenerator.vertexCount > 0,
+                        Require(number != null && number.enabled && number.text == (i + 1).ToString()
+                            && number.cachedTextGenerator.vertexCount > 0,
                             "hotbar slot number " + (i + 1) + " is not rendered");
                     }
                 }
@@ -526,12 +530,27 @@ namespace RealmOfAshes.EditorTools
             }
         }
 
+        [MenuItem("Realm of Ashes/Probe/Actor Nameplates")]
+        public static void CaptureActorNameplates()
+        {
+            string directory = Path.GetFullPath(Path.Combine(Application.dataPath,
+                "..", "Temp", "NameplateReview"));
+            Directory.CreateDirectory(directory);
+            CaptureNameplates(Path.Combine(directory, "desktop.png"), false);
+            CaptureNameplates(Path.Combine(directory, "mobile-landscape.png"), true);
+        }
+
         private static void CaptureNameplatesIfRequested()
         {
             string path = Environment.GetEnvironmentVariable("ROA_NAMEPLATE_CAPTURE");
             if (string.IsNullOrWhiteSpace(path)) return;
             bool mobile = string.Equals(Environment.GetEnvironmentVariable(
                 "ROA_NAMEPLATE_CAPTURE_MOBILE"), "1", StringComparison.Ordinal);
+            CaptureNameplates(path, mobile);
+        }
+
+        private static void CaptureNameplates(string path, bool mobile)
+        {
             Screen.SetResolution(mobile ? 896 : 1280, mobile ? 414 : 720, false);
             GameObject host = null;
             GameObject cameraObject = null;
@@ -547,9 +566,8 @@ namespace RealmOfAshes.EditorTools
                 typeof(RoaActorNameplates).GetMethod("EnsureCanvas", flags).Invoke(owner, null);
                 MethodInfo acquire = typeof(RoaActorNameplates).GetMethod("AcquirePlate", flags);
                 Canvas canvas = host.GetComponentInChildren<Canvas>(true);
-                RectTransform canvasRect = (RectTransform)canvas.transform;
                 Require(acquire != null && canvas != null, "nameplate capture cannot build its canvas");
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < 4; i++)
                 {
                     object plate = acquire.Invoke(owner, new object[] { i });
                     Type type = plate.GetType();
@@ -564,29 +582,80 @@ namespace RealmOfAshes.EditorTools
                         "ApocalypseLevel").GetValue(plate);
                     var health = (UnityEngine.UI.Slider)type.GetField(
                         "ApocalypseHealth").GetValue(plate);
+                    var healthFill = (UnityEngine.UI.Image)type.GetField(
+                        "ApocalypseHealthFill").GetValue(plate);
                     Require(info != null && enemyName != null && allyName != null
-                        && level != null && health != null,
+                        && level != null && health != null && healthFill != null,
                         "the Apocalypse name, tier or health prefab is incomplete");
+                    RectTransform nameRow = (RectTransform)(i != 1
+                        ? enemyName.transform.parent : allyName.transform.parent);
+                    RectTransform bar = (RectTransform)info.transform.Find("Health_Bar");
+                    RectTransform healthTrack = (RectTransform)info.transform.Find(
+                        "Health_Bar/HUD_HealthBar_Enemy");
+                    RectTransform badge = (RectTransform)info.transform.Find(
+                        "Health_Bar/HUD_EnemyInfo_Level");
+                    Bounds healthBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        (RectTransform)info.transform, healthTrack);
+                    Bounds badgeBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        (RectTransform)info.transform, badge);
+                    Bounds fillBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        (RectTransform)info.transform, healthFill.rectTransform);
+                    Require(nameRow.parent == info.transform
+                        && Mathf.Abs(nameRow.rect.width - healthBounds.size.x) < 0.1f
+                        && Mathf.Abs(nameRow.anchoredPosition.x - healthBounds.min.x) < 0.1f
+                        && nameRow.anchoredPosition.y >= badgeBounds.max.y + 2f
+                        && Mathf.Approximately(nameRow.pivot.x, 0f)
+                        && Mathf.Approximately(nameRow.rect.height, 34f)
+                        && Mathf.Approximately(nameRow.localScale.x, 1f)
+                        && enemyName.fontSize == RoaActorNameplates.NameFontSize
+                        && allyName.fontSize == RoaActorNameplates.NameFontSize
+                        && !enemyName.enableAutoSizing && !allyName.enableAutoSizing
+                        && enemyName.overflowMode == TMPro.TextOverflowModes.Masking
+                        && allyName.overflowMode == TMPro.TextOverflowModes.Masking
+                        && enemyName.textWrappingMode == TMPro.TextWrappingModes.NoWrap
+                        && allyName.textWrappingMode == TMPro.TextWrappingModes.NoWrap
+                        && enemyName.alignment == TMPro.TextAlignmentOptions.BottomLeft
+                        && allyName.alignment == TMPro.TextAlignmentOptions.BottomLeft
+                        && level.fontSize == RoaActorNameplates.BadgeFontSize
+                        && ((RectTransform)level.transform.parent).rect.size
+                            == new Vector2(40f, 40f)
+                        && !health.enabled
+                        && fillBounds.min.x >= badgeBounds.max.x + 1f
+                        && fillBounds.max.x <= healthBounds.max.x + 0.1f,
+                        "actor name, badge and health bar layout is inconsistent");
                     root.SetActive(true);
                     rect.sizeDelta = new Vector2(190f, 88f);
                     rect.anchoredPosition = new Vector2(
-                        canvasRect.rect.width * (i == 0 ? 0.35f : 0.65f),
-                        canvasRect.rect.height * 0.48f);
+                        (mobile ? 896f : 1280f) * (i % 2 == 0 ? 0.35f : 0.65f),
+                        (mobile ? 414f : 720f) * (i < 2 ? 0.68f : 0.36f));
                     info.SetActive(true);
-                    enemyName.gameObject.SetActive(i == 0);
-                    enemyName.text = RoaActorNameplates.DisplayActorName("ремонтник", "Враг");
+                    enemyName.gameObject.SetActive(i != 1);
+                    enemyName.text = RoaActorNameplates.DisplayActorName(
+                        i == 0 ? "Охранник каравана" : i == 2 ? "Гуль" : "Мутант", "Враг");
+                    Require(RoaActorNameplates.DisplayActorName("Караванщик", "Игрок", false)
+                        == "Караванщик", "existing player names must not use NPC aliases");
                     allyName.transform.parent.gameObject.SetActive(i == 1);
                     allyName.text = RoaActorNameplates.DisplayActorName("игрок", "Игрок");
-                    level.text = i == 0
-                        ? RoaActorNameplates.BadgeText(new RoaActorNameplates.Entry { Tier = 4 })
-                        : RoaActorNameplates.BadgeText(new RoaActorNameplates.Entry
-                            { IsPlayer = true, Level = 12 });
+                    if (i == 0)
+                        Require(nameRow.rect.height == 34f && enemyName.text.Length <= 9
+                            && !enemyName.text.Contains("…"),
+                            "long actor names need a short single-line label");
+                    level.text = i == 1
+                        ? RoaActorNameplates.BadgeText(new RoaActorNameplates.Entry
+                            { IsPlayer = true, Level = 12 })
+                        : RoaActorNameplates.BadgeText(new RoaActorNameplates.Entry { Tier = 4 });
                     health.minValue = 0f;
                     health.maxValue = 1f;
-                    health.value = i == 0 ? 0.72f : 0.9f;
+                    int sampleHp = i == 0 ? 72 : i == 1 ? 10 : i == 2 ? 1 : 0;
+                    healthFill.fillAmount = RoaActorNameplates.HealthFillFraction(sampleHp, 100);
+                    Require((sampleHp > 0) == (healthFill.fillAmount > 0f),
+                        "a black health bar must mean zero HP");
                     enemyName.ForceMeshUpdate(true, true);
                     allyName.ForceMeshUpdate(true, true);
                     level.ForceMeshUpdate(true, true);
+                    Require((i == 1 ? allyName.textInfo.characterCount
+                        : enemyName.textInfo.characterCount) > 0,
+                        "actor name disappeared from its text mesh");
                 }
 
                 cameraObject = new GameObject("NameplateCaptureCamera");

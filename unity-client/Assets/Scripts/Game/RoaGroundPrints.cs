@@ -498,25 +498,7 @@ namespace RealmOfAshes.Game
             }
             _pending.Clear();
 
-            _mesh.Clear();
-            if (_vertices.Count > 0)
-            {
-                _mesh.SetVertices(_vertices);
-                _mesh.SetUVs(0, _uvs);
-                _mesh.SetTriangles(_indices, 0, false);
-            }
-            _command.Clear();
-            _command.SetRenderTarget(_map);
-            if (full) _command.ClearRenderTarget(false, true, Color.clear);
-            if (_vertices.Count > 0)
-            {
-                float size = WindowSize * 0.5f;
-                Matrix4x4 projection = Matrix4x4.Ortho(_center.x - size, _center.x + size, _center.y - size, _center.y + size, -1f, 1f);
-                // Матрицу под платформу и переворот цели приводит сам SetViewProjectionMatrices.
-                _command.SetViewProjectionMatrices(Matrix4x4.identity, projection);
-                _command.DrawMesh(_mesh, Matrix4x4.identity, _stamp, 0, 0);
-            }
-            Graphics.ExecuteCommandBuffer(_command);
+            SubmitMapDraw(_center, full);
             DrawCount++;
             if (full)
             {
@@ -530,6 +512,29 @@ namespace RealmOfAshes.Game
             Shader.SetGlobalTexture(MapId, _map);
             Shader.SetGlobalVector(WindowId, new Vector4(_center.x, _center.y, 1f / WindowSize, 1f / MapSize));
             Shader.SetGlobalFloat(StrengthId, 1f);
+        }
+
+        private void SubmitMapDraw(Vector2 center, bool clear)
+        {
+            _mesh.Clear();
+            if (_vertices.Count > 0)
+            {
+                _mesh.SetVertices(_vertices);
+                _mesh.SetUVs(0, _uvs);
+                _mesh.SetTriangles(_indices, 0, false);
+            }
+            _command.Clear();
+            _command.SetRenderTarget(_map);
+            if (clear) _command.ClearRenderTarget(false, true, Color.clear);
+            if (_vertices.Count > 0)
+            {
+                float size = WindowSize * 0.5f;
+                Matrix4x4 projection = Matrix4x4.Ortho(center.x - size, center.x + size, center.y - size, center.y + size, -1f, 1f);
+                // Матрицу под платформу и переворот цели приводит сам SetViewProjectionMatrices.
+                _command.SetViewProjectionMatrices(Matrix4x4.identity, projection);
+                _command.DrawMesh(_mesh, Matrix4x4.identity, _stamp, 0, 0);
+            }
+            Graphics.ExecuteCommandBuffer(_command);
         }
 
         private bool Append(int index, float half)
@@ -591,7 +596,23 @@ namespace RealmOfAshes.Game
                 _mesh = new Mesh { name = "KromkaGroundPrints", hideFlags = HideFlags.HideAndDontSave };
                 _mesh.MarkDynamic();
             }
-            if (_command == null) _command = new CommandBuffer { name = "Kromka ground prints" };
+            if (_command == null)
+            {
+                _command = new CommandBuffer { name = "Kromka ground prints" };
+                // Submit the real Stamp pass during location loading. ANGLE otherwise links
+                // it synchronously on the first footprint. Zero impression keeps the map blank.
+                float texel = WindowSize / MapSize;
+                _vertices.Add(new Vector3(-texel, -texel, 0f));
+                _vertices.Add(new Vector3(-texel, texel, 0f));
+                _vertices.Add(new Vector3(texel, -texel, 0f));
+                _uvs.Add(new Vector4(-1f, -1f, 0f, 0f));
+                _uvs.Add(new Vector4(-1f, 1f, 0f, 0f));
+                _uvs.Add(new Vector4(1f, -1f, 0f, 0f));
+                _indices.Add(0);
+                _indices.Add(1);
+                _indices.Add(2);
+                SubmitMapDraw(Vector2.zero, true);
+            }
         }
 
         private static void Dispose(Object value)

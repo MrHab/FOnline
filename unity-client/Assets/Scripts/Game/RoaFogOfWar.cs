@@ -38,9 +38,39 @@ namespace RealmOfAshes.Game
         private Mesh _overlayMesh;
         private Material _fogMaterial;
         private Material _blockMaterial;
+
+        // Local visibility presentation only. This texture never participates in gameplay LOS.
+        private bool _smoothVisualFog;
+        private bool _shelterGround;
+        private Texture2D _smoothFogMask;
+        private Color32[] _smoothMaskPixels, _smoothMaskPrevious;
+        private bool _smoothMaskUploaded;
+        public int VisualMaskUploads { get; private set; }
+
         private readonly List<Vector3> _overlayVertices = new List<Vector3>(2400);
         private readonly List<int> _fogTriangles = new List<int>(3600);
         private readonly List<int> _blockTriangles = new List<int>(1200);
+
+        private RoaSurfaceOverlaySampler _overlaySurface;
+        private float _overlayReferenceFeet = float.NaN;
+        private int _lastFeetLayer = int.MinValue;
+        private readonly Dictionary<Vector2, float> _overlayHeights = new Dictionary<Vector2, float>();
+        private sealed class OverlayTile
+        {
+            public Vector3[] Vertices;
+            public int[] Triangles;
+            public bool Block, ReferenceDependent;
+            public int FeetLayer;
+        }
+        private readonly Dictionary<int, OverlayTile> _tileGeometry = new Dictionary<int, OverlayTile>();
+        private readonly List<OverlayTile> _shownTiles = new List<OverlayTile>();
+        private readonly List<OverlayTile> _nextTiles = new List<OverlayTile>();
+        private readonly List<int> _expiredTiles = new List<int>();
+        private readonly List<Vector3> _tileVertices = new List<Vector3>();
+        private readonly List<int> _tileTriangles = new List<int>();
+        private readonly List<Vector3> _surfaceTriangles = new List<Vector3>();
+        private readonly Dictionary<Vector3Int, int> _tileVertexIndices = new Dictionary<Vector3Int, int>();
+        private bool _buildingReferenceDependent;
 
         private const float OverlayY = 0.16f;
         private const float OverlayScale = 0.985f;
@@ -71,12 +101,15 @@ namespace RealmOfAshes.Game
 
         /// <summary>Число подсвеченных тайлов-препятствий. Для диагностики.</summary>
         public int VisualBlockCount { get; private set; }
+        public int VisualMeshUpdates { get; private set; }
+        public int VisualTileBuilds { get; private set; }
 
         [Tooltip("Показывать мягкое затенение невидимых тайлов на уровне земли.")]
         public bool ShowVisualFog = true;
 
         /// <summary>Восприятие персонажа: приходит из авторитетного SPECIAL.</summary>
         public int Perception { get; set; } = 5;
+        public float FoodPerception { get; set; }
 
         /// <summary>Ранг перка «Бдительность».</summary>
         public int Vigilance { get; set; }
@@ -109,6 +142,7 @@ namespace RealmOfAshes.Game
             DestroyRuntime(_overlayMesh);
             DestroyRuntime(_fogMaterial);
             DestroyRuntime(_blockMaterial);
+            DestroyRuntime(_smoothFogMask);
         }
 
         private void Update()
@@ -131,6 +165,7 @@ namespace RealmOfAshes.Game
             _observerFrame = Time.frameCount;
 
             Perception = Observer.Perception;
+            FoodPerception = Observer.FoodPerception;
             Vigilance = Observer.Vigilance;
 
             Rebuild(Observer.transform.position, Observer.Crouching,
@@ -156,6 +191,12 @@ namespace RealmOfAshes.Game
             _visible.Clear();
             _explored.Clear();
             _lastTx = int.MinValue;
+            _overlaySurface = null;
+            _lastFeetLayer = int.MinValue;
+            _overlayHeights.Clear();
+            _tileGeometry.Clear();
+            _shownTiles.Clear();
+            VisualMeshUpdates = VisualTileBuilds = 0;
             _lastSubTileX = int.MinValue;
             _lastSubTileZ = int.MinValue;
             _nextSubTileRefreshAt = 0f;
@@ -163,6 +204,21 @@ namespace RealmOfAshes.Game
             Ready = false;
             ClearVisualOverlay();
 
+            // Every loaded local location uses the same continuous presentation.
+            // Visibility/exploration and entity LOS still use the exact tile sets below.
+            bool smooth = location != null;
+            _shelterGround = location != null && location.Safe && location.Kind == "personalBase";
+            if (_smoothVisualFog != smooth)
+            {
+                // A location switch must not retain another presentation's shader.
+                DestroyRuntime(_overlayRoot); DestroyRuntime(_overlayMesh);
+                DestroyRuntime(_fogMaterial); DestroyRuntime(_blockMaterial);
+                DestroyRuntime(_smoothFogMask);
+                _overlayRoot = null; _overlayMesh = null; _fogMaterial = null; _blockMaterial = null;
+                _smoothFogMask = null; _smoothMaskPixels = _smoothMaskPrevious = null;
+                _smoothVisualFog = smooth;
+            }
+            _smoothMaskUploaded = false; VisualMaskUploads = 0;
             if (location == null) return;
 
             _mapWidth = location.TileWidth;
@@ -338,7 +394,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         public int ComputeRadius(bool crouching, bool concussion, bool infection)
         {
-            float per = Mathf.Clamp(Perception, 1, 15);
+            float per = Mathf.Clamp(Perception + FoodPerception, 1, 15);
             float radius = 5.5f + per * 0.7f + Vigilance;
 
             if (crouching) radius -= 1f;
@@ -381,6 +437,23 @@ namespace RealmOfAshes.Game
             Vector3 tileCenter = RoaCoords.TileToWorld(tx, tz, _mapWidth, _mapDepth);
             int subTileX = JsRound((playerWorld.x - tileCenter.x) * 10f);
             int subTileZ = JsRound((playerWorld.z - tileCenter.z) * 10f);
+            float feet = playerWorld.y;
+            if (Observer != null)
+            {
+                var controller = Observer.GetComponent<CharacterController>();
+                if (controller != null) feet -= controller.height * 0.5f;
+            }
+            var surface = Loader != null ? Loader.SurfaceOverlay : null;
+            int feetLayer = Mathf.RoundToInt(feet * 4f);
+            bool visualChanged = surface != _overlaySurface || feetLayer != _lastFeetLayer;
+            if (visualChanged)
+            {
+                if (surface != _overlaySurface) _tileGeometry.Clear();
+                _overlaySurface = surface;
+                _lastFeetLayer = feetLayer;
+                _overlayReferenceFeet = feet;
+                _overlayHeights.Clear();
+            }
             float now = Time.realtimeSinceStartup;
             bool hardChanged = tx != _lastTx || tz != _lastTz
                 || crouching != _lastCrouching || radius != _lastRadius;
@@ -390,7 +463,11 @@ namespace RealmOfAshes.Game
             // Exact OBB doorways depend on the observer's position inside a tile.
             // Do not pay for a full fog pass every frame while running, though.
             if (!hardChanged && !safetyRefresh
-                && (!subTileChanged || now < _nextSubTileRefreshAt)) return;
+                && (!subTileChanged || now < _nextSubTileRefreshAt))
+            {
+                if (visualChanged) RebuildVisualOverlay(tx, tz, crouching);
+                return;
+            }
 
             _lastTx = tx;
             _lastTz = tz;
@@ -444,9 +521,13 @@ namespace RealmOfAshes.Game
                 return;
             }
 
-            _overlayVertices.Clear();
-            _fogTriangles.Clear();
-            _blockTriangles.Clear();
+            if (_smoothVisualFog)
+            {
+                RebuildSmoothVisualOverlay(observerTx, observerTz, crouching);
+                return;
+            }
+
+            _nextTiles.Clear();
             VisualFogCount = 0;
             VisualBlockCount = 0;
 
@@ -464,42 +545,239 @@ namespace RealmOfAshes.Game
                     int key = Key(tx, tz);
                     if (!_visible.Contains(key))
                     {
-                        AddOverlayQuad(tx, tz, _fogTriangles, 1f);
+                        _nextTiles.Add(OverlayGeometry(tx, tz, false));
                         VisualFogCount++;
                     }
                     else if (Blocks(key, crouching))
                     {
-                        AddOverlayQuad(tx, tz, _blockTriangles, 0.94f);
+                        _nextTiles.Add(OverlayGeometry(tx, tz, true));
                         VisualBlockCount++;
                     }
                 }
             }
 
+            bool changed = _shownTiles.Count != _nextTiles.Count;
+            if (!changed)
+                for (int i = 0; i < _nextTiles.Count; i++)
+                    if (_shownTiles[i] != _nextTiles[i]) { changed = true; break; }
+            if (!changed) { _overlayRoot.SetActive(true); return; }
+
+            _overlayVertices.Clear(); _fogTriangles.Clear(); _blockTriangles.Clear();
+            _shownTiles.Clear(); _shownTiles.AddRange(_nextTiles);
+            foreach (var tile in _shownTiles)
+            {
+                int first = _overlayVertices.Count;
+                _overlayVertices.AddRange(tile.Vertices);
+                var indices = tile.Block ? _blockTriangles : _fogTriangles;
+                foreach (int index in tile.Triangles) indices.Add(first + index);
+            }
+            // Keep a bounded neighbourhood, rather than the entire visited map.
+            if (_tileGeometry.Count > 1400)
+            {
+                _expiredTiles.Clear(); int keep = cullRadius + 6;
+                foreach (int key in _tileGeometry.Keys)
+                    if (Mathf.Abs(key / 2 % 4096 - observerTx) > keep
+                        || Mathf.Abs(key / 2 / 4096 - observerTz) > keep) _expiredTiles.Add(key);
+                foreach (int key in _expiredTiles) _tileGeometry.Remove(key);
+            }
             _overlayMesh.Clear(false);
+            _overlayMesh.indexFormat = _overlayVertices.Count > 65535
+                ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             _overlayMesh.SetVertices(_overlayVertices);
             _overlayMesh.subMeshCount = 2;
             _overlayMesh.SetTriangles(_fogTriangles, 0, false);
             _overlayMesh.SetTriangles(_blockTriangles, 1, false);
             _overlayMesh.RecalculateBounds();
+            VisualMeshUpdates++;
             _overlayRoot.SetActive(true);
+        }
+
+        private void RebuildSmoothVisualOverlay(int observerTx, int observerTz, bool crouching)
+        {
+            // The known, peaceful yard shows shadows behind obstructions. The extra
+            // unexplored fringe used in field locations would darken open ground twice.
+            int radius = _shelterGround ? Radius : Radius + 4;
+            int extent = radius + 2, size = extent * 2 + 1;
+            if (_smoothFogMask == null || _smoothFogMask.width != size)
+            {
+                DestroyRuntime(_smoothFogMask);
+                _smoothFogMask = new Texture2D(size, size, TextureFormat.RGBA32, false, true)
+                {
+                    name = "Local visibility presentation mask", filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp, anisoLevel = 0
+                };
+                _smoothMaskPixels = new Color32[size * size];
+                _smoothMaskPrevious = new Color32[size * size];
+                _smoothMaskUploaded = false;
+                _fogMaterial.SetTexture("_VisibilityMask", _smoothFogMask);
+            }
+            System.Array.Clear(_smoothMaskPixels, 0, _smoothMaskPixels.Length);
+            VisualFogCount = VisualBlockCount = 0;
+            int radiusSquared = radius * radius;
+            for (int dz = -radius; dz <= radius; dz++)
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                int tx = observerTx + dx, tz = observerTz + dz;
+                if (dx * dx + dz * dz > radiusSquared || !InBounds(tx, tz)) continue;
+                int key = Key(tx, tz), at = (dz + extent) * size + dx + extent;
+                if (!_visible.Contains(key))
+                { _smoothMaskPixels[at] = new Color32(255, 0, 0, 0); VisualFogCount++; }
+                else if (Blocks(key, crouching))
+                { _smoothMaskPixels[at] = new Color32(0, 255, 0, 0); VisualBlockCount++; }
+            }
+            bool upload = !_smoothMaskUploaded;
+            if (!upload)
+                for (int i = 0; i < _smoothMaskPixels.Length; i++)
+                    if (_smoothMaskPixels[i].r != _smoothMaskPrevious[i].r
+                        || _smoothMaskPixels[i].g != _smoothMaskPrevious[i].g) { upload = true; break; }
+            if (upload)
+            {
+                _smoothFogMask.SetPixels32(_smoothMaskPixels);
+                _smoothFogMask.Apply(false, false);
+                System.Array.Copy(_smoothMaskPixels, _smoothMaskPrevious, _smoothMaskPixels.Length);
+                _smoothMaskUploaded = true; VisualMaskUploads++;
+            }
+            Vector3 first = RoaCoords.TileToWorld(observerTx - extent, observerTz - extent, _mapWidth, _mapDepth);
+            float span = size * RoaCoords.Tile;
+            _fogMaterial.SetVector("_MaskWorld", new Vector4(first.x - RoaCoords.Tile * .5f,
+                first.z - RoaCoords.Tile * .5f, 1f / span, 1f / span));
+
+            // Include the visible neighbour strip sampled by bilinear filtering.
+            // Empty interiors do not need transparent geometry. Each tile retains
+            // its saved native floor triangles; no terrain/physics rebuilding.
+            _nextTiles.Clear();
+            for (int dz = -radius - 1; dz <= radius + 1; dz++)
+            for (int dx = -radius - 1; dx <= radius + 1; dx++)
+            {
+                int tx = observerTx + dx, tz = observerTz + dz;
+                if (!InBounds(tx, tz)) continue;
+                bool covered = false;
+                for (int z = -1; z <= 1 && !covered; z++)
+                for (int x = -1; x <= 1; x++)
+                {
+                    Color32 sample = _smoothMaskPixels[(dz + z + extent) * size + dx + x + extent];
+                    if (sample.r != 0 || sample.g != 0) { covered = true; break; }
+                }
+                if (covered) _nextTiles.Add(OverlayGeometry(tx, tz, false));
+            }
+            bool changed = _shownTiles.Count != _nextTiles.Count;
+            if (!changed)
+                for (int i = 0; i < _nextTiles.Count; i++)
+                    if (_shownTiles[i] != _nextTiles[i]) { changed = true; break; }
+            if (!changed) { _overlayRoot.SetActive(true); return; }
+            _overlayVertices.Clear(); _fogTriangles.Clear(); _blockTriangles.Clear();
+            _shownTiles.Clear(); _shownTiles.AddRange(_nextTiles);
+            foreach (var tile in _shownTiles)
+            {
+                int firstVertex = _overlayVertices.Count;
+                _overlayVertices.AddRange(tile.Vertices);
+                foreach (int index in tile.Triangles) _fogTriangles.Add(firstVertex + index);
+            }
+            if (_tileGeometry.Count > 1400)
+            {
+                _expiredTiles.Clear(); int keep = radius + 6;
+                foreach (int key in _tileGeometry.Keys)
+                    if (Mathf.Abs(key / 2 % 4096 - observerTx) > keep || Mathf.Abs(key / 2 / 4096 - observerTz) > keep)
+                        _expiredTiles.Add(key);
+                foreach (int key in _expiredTiles) _tileGeometry.Remove(key);
+            }
+            _overlayMesh.Clear(false);
+            _overlayMesh.indexFormat = _overlayVertices.Count > 65535
+                ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            _overlayMesh.SetVertices(_overlayVertices); _overlayMesh.subMeshCount = 1;
+            _overlayMesh.SetTriangles(_fogTriangles, 0, false); _overlayMesh.RecalculateBounds();
+            VisualMeshUpdates++; _overlayRoot.SetActive(true);
+        }
+
+        private OverlayTile OverlayGeometry(int tx, int tz, bool block)
+        {
+            int key = Key(tx, tz) * 2 + (block ? 1 : 0);
+            if (_tileGeometry.TryGetValue(key, out var tile)
+                && (!tile.ReferenceDependent || tile.FeetLayer == _lastFeetLayer)) return tile;
+            _tileVertices.Clear(); _tileTriangles.Clear(); _tileVertexIndices.Clear(); _overlayHeights.Clear();
+            _surfaceTriangles.Clear();
+            Vector3 center = RoaCoords.TileToWorld(tx, tz, _mapWidth, _mapDepth);
+            float half = RoaCoords.Tile * .5f * (_smoothVisualFog ? 1f : OverlayScale * (block ? .94f : 1f));
+            if (_overlaySurface != null && _overlaySurface.AppendOverlayTriangles(
+                Rect.MinMaxRect(center.x - half, center.z - half, center.x + half, center.z + half), _surfaceTriangles))
+            {
+                foreach (Vector3 point in _surfaceTriangles) _tileTriangles.Add(OverlayVertex(point + Vector3.up * OverlayY));
+                tile = new OverlayTile { Vertices = _tileVertices.ToArray(), Triangles = _tileTriangles.ToArray(), Block = block };
+                _tileGeometry[key] = tile; VisualTileBuilds++;
+                return tile;
+            }
+            // Without a bound saved mesh the legacy provider may have layers.
+            _buildingReferenceDependent = _overlaySurface == null;
+            AddOverlayQuad(tx, tz, _tileTriangles, block ? .94f : 1f);
+            tile = new OverlayTile { Vertices = _tileVertices.ToArray(), Triangles = _tileTriangles.ToArray(),
+                Block = block, ReferenceDependent = _buildingReferenceDependent, FeetLayer = _lastFeetLayer };
+            _tileGeometry[key] = tile; VisualTileBuilds++;
+            return tile;
+        }
+
+        private Vector3 OverlayPoint(float x, float z)
+        {
+            var key = new Vector2(x, z);
+            if (!_overlayHeights.TryGetValue(key, out float height))
+            {
+                if (_overlaySurface != null && _overlaySurface.ReferenceDependentAt(x, z))
+                    _buildingReferenceDependent = true;
+                height = _overlaySurface != null ? _overlaySurface.HeightAt(x, z, _overlayReferenceFeet)
+                    : RoaZoneReliefProjection.GroundHeightAt(x, z, _overlayReferenceFeet);
+                _overlayHeights.Add(key, height);
+            }
+            return new Vector3(x, height + OverlayY, z);
+        }
+
+        private void AddOverlayTriangle(Vector3 a, Vector3 b, Vector3 c, List<int> triangles, int depth)
+        {
+            Vector3 ab = OverlayPoint((a.x + b.x) * 0.5f, (a.z + b.z) * 0.5f);
+            Vector3 bc = OverlayPoint((b.x + c.x) * 0.5f, (b.z + c.z) * 0.5f);
+            Vector3 ca = OverlayPoint((c.x + a.x) * 0.5f, (c.z + a.z) * 0.5f);
+            Vector3 center = OverlayPoint((a.x + b.x + c.x) / 3f, (a.z + b.z + c.z) / 3f);
+            float error = Mathf.Max(Mathf.Abs(ab.y - (a.y + b.y) * 0.5f),
+                Mathf.Abs(bc.y - (b.y + c.y) * 0.5f), Mathf.Abs(ca.y - (c.y + a.y) * 0.5f),
+                Mathf.Abs(center.y - (a.y + b.y + c.y) / 3f));
+            if (depth < 4 && error > 0.025f)
+            {
+                AddOverlayTriangle(a, ab, ca, triangles, depth + 1);
+                AddOverlayTriangle(ab, b, bc, triangles, depth + 1);
+                AddOverlayTriangle(ca, bc, c, triangles, depth + 1);
+                AddOverlayTriangle(ab, bc, ca, triangles, depth + 1);
+                return;
+            }
+            if (error > .045f) return;
+            triangles.Add(OverlayVertex(a)); triangles.Add(OverlayVertex(b)); triangles.Add(OverlayVertex(c));
+        }
+
+        private int OverlayVertex(Vector3 world)
+        {
+            // Clipping neighbouring saved triangles can differ by a float ULP.
+            // Weld those shared edges without rounding the rendered position.
+            Vector3Int key = Vector3Int.RoundToInt(world * 1024f);
+            if (_tileVertexIndices.TryGetValue(key, out int index)) return index;
+            index = _tileVertices.Count;
+            _tileVertexIndices.Add(key, index); _tileVertices.Add(transform.InverseTransformPoint(world));
+            return index;
         }
 
         private void AddOverlayQuad(int tx, int tz, List<int> triangles, float scale)
         {
             Vector3 center = RoaCoords.TileToWorld(tx, tz, _mapWidth, _mapDepth);
-            center.y = OverlayY;
-            float half = RoaCoords.Tile * 0.5f * OverlayScale * scale;
-            int start = _overlayVertices.Count;
-            _overlayVertices.Add(center + new Vector3(-half, 0f, -half));
-            _overlayVertices.Add(center + new Vector3(-half, 0f, half));
-            _overlayVertices.Add(center + new Vector3(half, 0f, half));
-            _overlayVertices.Add(center + new Vector3(half, 0f, -half));
-            triangles.Add(start);
-            triangles.Add(start + 1);
-            triangles.Add(start + 2);
-            triangles.Add(start);
-            triangles.Add(start + 2);
-            triangles.Add(start + 3);
+            float half = RoaCoords.Tile * 0.5f * (_smoothVisualFog ? 1f : OverlayScale * scale);
+            const int divisions = 2;
+            for (int z = 0; z < divisions; z++)
+            for (int x = 0; x < divisions; x++)
+            {
+                float x0 = center.x - half + 2f * half * x / divisions;
+                float x1 = center.x - half + 2f * half * (x + 1) / divisions;
+                float z0 = center.z - half + 2f * half * z / divisions;
+                float z1 = center.z - half + 2f * half * (z + 1) / divisions;
+                Vector3 a = OverlayPoint(x0, z0), b = OverlayPoint(x0, z1);
+                Vector3 c = OverlayPoint(x1, z1), d = OverlayPoint(x1, z0);
+                AddOverlayTriangle(a, b, c, triangles, 0);
+                AddOverlayTriangle(a, c, d, triangles, 0);
+            }
         }
 
         private bool EnsureVisualOverlay()
@@ -517,6 +795,23 @@ namespace RealmOfAshes.Game
             _overlayMesh = new Mesh { name = "VisibilityTileShadingMesh" };
             _overlayMesh.MarkDynamic();
             filter.sharedMesh = _overlayMesh;
+
+            if (_smoothVisualFog)
+            {
+                var shader = Resources.Load<Shader>("RealmOfAshes/VisibilityGroundFog");
+                if (shader == null || !shader.isSupported)
+                {
+                    Debug.LogError("[ROA] Local continuous visibility shader is unavailable.");
+                    DestroyRuntime(_overlayRoot); DestroyRuntime(_overlayMesh);
+                    _overlayRoot = null; _overlayMesh = null;
+                    return false;
+                }
+                _fogMaterial = new Material(shader) { name = "Local continuous visibility", renderQueue = 3000 };
+                _fogMaterial.SetColor("_FogColor", new Color(0.01f, 0.02f, 0.025f, 0.22f));
+                _fogMaterial.SetColor("_BlockColor", new Color(0.478f, 0.29f, 0.18f, 0.045f));
+                renderer.sharedMaterial = _fogMaterial;
+                return true;
+            }
 
             _fogMaterial = CreateOverlayMaterial(new Color(0.01f, 0.02f, 0.025f, 0.22f));
             _blockMaterial = CreateOverlayMaterial(new Color(0.478f, 0.29f, 0.18f, 0.045f));
@@ -559,6 +854,7 @@ namespace RealmOfAshes.Game
 
         private void ClearVisualOverlay()
         {
+            _shownTiles.Clear();
             VisualFogCount = 0;
             VisualBlockCount = 0;
             if (_overlayMesh != null) _overlayMesh.Clear(false);
@@ -685,6 +981,33 @@ namespace RealmOfAshes.Game
             if (targetCrouching && HiddenByLowCover(_lastTx, _lastTz, tx, tz, world)) return false;
 
             return true;
+        }
+
+        /// <summary>Continuous floor triangles for the currently visible cells.
+        /// Presentation only: never expands visibility or uses explored cells.</summary>
+        public void CopyVisibleGroundTriangles(List<Vector3> destination)
+        {
+            destination.Clear();
+            EnsureCurrent();
+            if (!Ready || _lastTx == int.MinValue) return;
+            float feet = Observer != null ? Observer.transform.position.y : 0f;
+            foreach (int key in _visible)
+            {
+                Vector3 c = RoaCoords.TileToWorld(key % 4096, key / 4096, _mapWidth, _mapDepth);
+                if (!IsVisible(c)) continue;
+                float half = RoaCoords.Tile * 0.5f;
+                var cell = new Rect(c.x - half, c.z - half, RoaCoords.Tile, RoaCoords.Tile);
+                if (Loader?.SurfaceOverlay != null && Loader.SurfaceOverlay.AppendOverlayTriangles(cell, destination))
+                    continue;
+                Vector3 a = new Vector3(c.x-half, 0, c.z-half), b = new Vector3(c.x-half, 0, c.z+half);
+                Vector3 d = new Vector3(c.x+half, 0, c.z-half), e = new Vector3(c.x+half, 0, c.z+half);
+                a.y = Loader?.SurfaceOverlay?.HeightAt(a.x,a.z,feet) ?? feet;
+                b.y = Loader?.SurfaceOverlay?.HeightAt(b.x,b.z,feet) ?? feet;
+                d.y = Loader?.SurfaceOverlay?.HeightAt(d.x,d.z,feet) ?? feet;
+                e.y = Loader?.SurfaceOverlay?.HeightAt(e.x,e.z,feet) ?? feet;
+                destination.Add(a); destination.Add(b); destination.Add(d);
+                destination.Add(d); destination.Add(b); destination.Add(e);
+            }
         }
 
         /// <summary>

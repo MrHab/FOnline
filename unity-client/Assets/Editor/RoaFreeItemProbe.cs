@@ -22,6 +22,54 @@ namespace RealmOfAshes.EditorTools
     /// <summary>Exercises production loaders in a temporary Play scene. No account/server mutations.</summary>
     public static class RoaFreeItemProbe
     {
+        [MenuItem("Realm of Ashes/Checks/Runtime TMP resource ownership")]
+        public static void CheckTmpResourceOwnership()
+        {
+            void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+            var source = AssetDatabase.FindAssets("t:TMP_FontAsset")
+                .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path, StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>)
+                .Where(font => font != null && font.material != null && font.atlasTextures?.Length > 0)
+                .OrderByDescending(font => font.atlasTextures.Any(atlas => atlas != null && !atlas.isReadable)).First();
+            var originalMaterial = source.material;
+            var originalAtlases = source.atlasTextures.ToArray();
+            var root = new GameObject("TmpOwnershipProbe", typeof(RectTransform));
+            TMPro.TMP_FontAsset clone = null;
+            try
+            {
+                var label = root.AddComponent<TMPro.TextMeshProUGUI>();
+                label.font = source;
+                RoaApocalypseTmpFonts.Apply(root);
+                clone = label.font;
+                Require(clone != null && clone != source && clone.sourceFontFile == RoaUiFont.Default,
+                    "TMP did not switch to the bundled common UI face");
+                Require(clone.material != source.material, "Runtime font retained an imported material");
+                Require(clone.atlasTextures.Length > 0, "Runtime font has no owned atlas");
+                Require(clone.atlasTexture == clone.atlasTextures[0], "Runtime font retained a cached imported atlas");
+                foreach (var atlas in clone.atlasTextures)
+                    Require(!originalAtlases.Contains(atlas), "Runtime font retained an imported atlas");
+                var second = new GameObject("Mixed alphabet", typeof(RectTransform)).AddComponent<TMPro.TextMeshProUGUI>();
+                second.transform.SetParent(root.transform, false);
+                label.text = "STVOR / Створ 125 Ёё №";
+                second.text = "Ремонт / Repair 200";
+                RoaApocalypseTmpFonts.Apply(root);
+                Require(second.font == clone && label.font == clone, "TMP labels do not share the same face");
+                Require(clone.TryAddCharacters(label.text + second.text, out string missing), "Missing bundled glyphs: " + missing);
+                label.ForceMeshUpdate(true); second.ForceMeshUpdate(true);
+                foreach (var text in new[] { label, second })
+                    for (int i = 0; i < text.textInfo.characterCount; i++)
+                        Require(text.textInfo.characterInfo[i].fontAsset == clone, "A mixed label used another fallback face");
+                label.font = null;
+                second.font = null;
+                Object.DestroyImmediate(clone); clone = null;
+                Require(originalMaterial != null && source.material == originalMaterial, "Font disposal destroyed its imported material");
+                for (int i = 0; i < originalAtlases.Length; i++)
+                    Require(originalAtlases[i] != null && source.atlasTextures[i] == originalAtlases[i], "Font disposal destroyed its imported atlas");
+                Debug.Log("[TMP RESOURCE OWNERSHIP] PASS: one bundled face renders Latin/Cyrillic/numbers; disposal preserves imported resources.");
+            }
+            finally { if (clone != null && clone != source) Object.DestroyImmediate(clone); Object.DestroyImmediate(root); }
+        }
+
         private static bool _suitCandidateRun;
         private static string Origin => Environment.GetEnvironmentVariable("ROA_UNITY_PROBE_ORIGIN")
             ?? (_suitCandidateRun ? "http://127.0.0.1:3002" : "http://127.0.0.1:3000");

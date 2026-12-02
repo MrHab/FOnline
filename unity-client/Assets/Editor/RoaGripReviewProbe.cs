@@ -25,6 +25,13 @@ namespace RealmOfAshes.EditorTools
         private const int W = 300, H = 360, Views = 7, Rows = 4;
         private const float SwingSeconds = 0.6f;
         private static bool _batchOptionsCaptured;
+        private static bool _referenceSource;
+        public static void RunReferenceBatch()
+        {
+            _referenceSource=true;
+            RoaNativeAnimationLibrary.AuthoringSource=true;
+            RunBatch();
+        }
         private static bool _previousEnterPlayModeOptionsEnabled;
         private static EnterPlayModeOptions _previousEnterPlayModeOptions;
 
@@ -127,9 +134,13 @@ namespace RealmOfAshes.EditorTools
 
         private static async void RunBatchAsync()
         {
+            string runtimeError=null;
+            Application.LogCallback checkLog=(message,stack,type)=>{if(type==LogType.Exception || type==LogType.Error)runtimeError=message;};
+            Application.logMessageReceived+=checkLog;
             try
             {
                 await RunAsync();
+                if(runtimeError!=null)throw new InvalidOperationException("Runtime error during grip review: "+runtimeError);
                 Debug.Log("[GRIP REVIEW] PASS " + OutDir);
                 Finish(0);
             }
@@ -138,10 +149,12 @@ namespace RealmOfAshes.EditorTools
                 Debug.LogError("[GRIP REVIEW] FAIL: " + error);
                 Finish(1);
             }
+            finally { Application.logMessageReceived-=checkLog; }
         }
 
         private static void Finish(int code)
         {
+            RoaNativeAnimationLibrary.AuthoringSource=false;
             Time.timeScale = 1f;
             Time.captureDeltaTime = 0f;
             if (_batchOptionsCaptured)
@@ -176,6 +189,8 @@ namespace RealmOfAshes.EditorTools
                 Case item = cases[c];
                 await rig.View.EquipItems(Server, new JObject { ["offhand"] = item.Offhand });
                 await rig.View.EquipWeapon(Server, item.Item);
+                if (!rig.View.WeaponReady || (!string.IsNullOrEmpty(item.Offhand) && !rig.View.OffhandWeaponReady))
+                    throw new InvalidOperationException("Weapon models did not load for grip review: " + item.Name);
                 await Frames(rig, Vector3.zero, 45);
                 FindHands(rig);
                 var sheet = new Texture2D(Views * W, Rows * H, TextureFormat.RGBA32, false);
@@ -232,6 +247,8 @@ namespace RealmOfAshes.EditorTools
             if (!rig.Preview.IsReady) throw new TimeoutException("body did not load from " + Server);
             rig.Preview.enabled = false;
             rig.View = host.GetComponentInChildren<RoaCharacterView>(true);
+            if(!_referenceSource && rig.View.GetComponent<RoaApocalypseCharacterSkin>()?.NativeAnimation!=true)
+                throw new InvalidOperationException("Grip review is not using the single native animation rig");
             rig.Camera = host.GetComponentInChildren<Camera>(true);
             rig.Root = rig.Camera.transform.parent;
             rig.Camera.backgroundColor = new Color(0.34f, 0.37f, 0.36f, 1f);

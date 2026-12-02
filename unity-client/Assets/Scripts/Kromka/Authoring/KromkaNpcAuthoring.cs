@@ -32,6 +32,9 @@ namespace Kromka.Authoring
         [SerializeField] private string _faction = string.Empty;
         [SerializeField] private string[] _quests = Array.Empty<string>();
 
+        [Header("Пост охраны — пустой объект сцены для роли guard")]
+        [SerializeField] private Transform _guardPost;
+
         [Header("Облик — правится здесь, экспорт пишет в entity.appearance")]
         [SerializeField] private KromkaNpcSex _sex;
         [SerializeField] private string _hairId = "short_crop";
@@ -62,6 +65,7 @@ namespace Kromka.Authoring
         public string Service => _service;
         public string Faction => _faction;
         public string[] Quests => _quests;
+        public Transform GuardPost => _guardPost;
 
         public string SexId => _sex == KromkaNpcSex.Female ? "female" : "male";
         /// <summary>У пола одна базовая модель: телосложение и лицо не выбираются.</summary>
@@ -137,6 +141,13 @@ namespace Kromka.Authoring
             Gizmos.DrawLine(origin + forward * 1.1f, origin + forward * 0.8f + transform.right * 0.18f);
             Gizmos.DrawLine(origin + forward * 1.1f, origin + forward * 0.8f - transform.right * 0.18f);
             Gizmos.DrawWireSphere(origin, 0.35f);
+
+            if (_guardPost != null)
+            {
+                Gizmos.color = new Color(0.35f, 0.85f, 1f, 0.9f);
+                Gizmos.DrawLine(transform.position, _guardPost.position);
+                Gizmos.DrawWireSphere(_guardPost.position, 0.45f);
+            }
 
             string label = string.IsNullOrEmpty(_displayName) ? NpcId : _displayName;
             if (!string.IsNullOrEmpty(_service)) label += "\n" + _service;

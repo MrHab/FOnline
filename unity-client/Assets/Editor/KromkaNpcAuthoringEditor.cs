@@ -48,11 +48,17 @@ namespace RealmOfAshes.EditorTools
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("_quests"), new GUIContent("Квесты"), true);
             }
 
+            if (string.Equals(((KromkaNpcAuthoring)target).Role, "guard", StringComparison.OrdinalIgnoreCase))
+            {
+                EditorGUILayout.Space();
+                EditorGUILayout.LabelField("Пост охраны", EditorStyles.boldLabel);
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("_guardPost"),
+                    new GUIContent("Точка поста"));
+            }
+
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Облик", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_sex"), new GUIContent("Пол"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("_build"), new GUIContent("Сложение"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("_face"), new GUIContent("Лицо"));
             Popup(serializedObject.FindProperty("_hairId"), "Причёска", HairIds.Select(id => (id, id)).ToArray());
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_hairColor"), new GUIContent("Цвет волос"));
 

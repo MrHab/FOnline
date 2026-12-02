@@ -11,7 +11,7 @@ namespace RealmOfAshes.Game
     /// </summary>
     public sealed partial class RoaHudCanvas
     {
-        private const float SyntyPromptDesktopScale = 0.36f;
+        private const float SyntyPromptDesktopScale = 0.34f;
         private const float SyntyPromptMobileScale = 0.36f;
         private GameObject _interactionPrompt;
         private CanvasGroup _interactionPromptGroup;
@@ -25,6 +25,7 @@ namespace RealmOfAshes.Game
         private bool _syntyPromptNeedsCenter;
         private bool _syntyPrompt;
         private string _lastInteractionPrompt = string.Empty;
+        private readonly Vector3[] _promptLayoutCorners = new Vector3[4];
 
         public bool InteractionPromptVisible
         {
@@ -72,6 +73,17 @@ namespace RealmOfAshes.Game
                 _syntyPromptAction = sourceRect.Find("Content/Input_Action/txtAction")
                     ?.GetComponent<TextMeshProUGUI>();
                 _syntyPromptBackground = sourceRect.Find("Content/SPR_Background") as RectTransform;
+                if (_syntyPromptObject != null)
+                {
+                    _syntyPromptObject.color = MutedInk;
+                    _syntyPromptObject.fontSize = 44f;
+                }
+                if (_syntyPromptAction != null)
+                {
+                    _syntyPromptAction.color = ActionAmber;
+                    _syntyPromptAction.fontSize = 56f;
+                    _syntyPromptAction.fontStyle |= FontStyles.Bold;
+                }
                 Transform keyButton = sourceRect.Find("Content/Input_Action/Input_KeyButton");
                 _syntyPromptKeyButton = keyButton != null ? keyButton.gameObject : null;
                 Transform controllerKey = keyButton?.Find("Input_Button");
@@ -80,7 +92,16 @@ namespace RealmOfAshes.Game
                 if (darkKey != null) darkKey.gameObject.SetActive(false);
                 Transform keyboardKey = keyButton?.Find("Input_Key_White_Minimal");
                 if (keyboardKey != null) keyboardKey.gameObject.SetActive(true);
+                foreach (Image image in sourceRect.GetComponentsInChildren<Image>(true))
+                {
+                    if (image.transform == _syntyPromptBackground) ApplyMatteSurface(image, Panel);
+                    else if (keyboardKey != null && image.transform.IsChildOf(keyboardKey))
+                        ApplyMatteSurface(image, ActionAmber);
+                    else image.enabled = false;
+                }
                 _syntyPromptKeys = sourceRect.GetComponentsInChildren<TextMeshProUGUI>(true);
+                foreach (var label in _syntyPromptKeys)
+                    if (label.name == "Label_Input_Key") label.color = Panel;
                 foreach (Animator animator in sourceRect.GetComponentsInChildren<Animator>(true))
                     animator.enabled = false;
                 foreach (Graphic graphic in sourceRect.GetComponentsInChildren<Graphic>(true))
@@ -161,6 +182,45 @@ namespace RealmOfAshes.Game
             _syntyPromptNeedsCenter = false;
         }
 
+        private RectTransform _promptSiegeStatus;
+        private RectTransform VisibleInteractionPlate => _syntyPrompt
+            ? _syntyPromptBackground : _interactionPrompt?.transform as RectTransform;
+
+        private void PlaceBelowHudNotices(RectTransform rect, RectTransform visible, RectTransform preceding = null)
+        {
+            if (_safeRoot == null || rect == null || visible == null) return;
+            float ceiling = _safeRoot.rect.yMax - ZoneBannerTop - 32f;
+            void Reserve(RectTransform panel)
+            {
+                if (panel == null || !panel.gameObject.activeInHierarchy) return;
+                panel.GetWorldCorners(_promptLayoutCorners);
+                foreach (var corner in _promptLayoutCorners)
+                    ceiling = Mathf.Min(ceiling, _safeRoot.InverseTransformPoint(corner).y);
+            }
+            Reserve(_pvpPanel != null ? _pvpPanel.transform as RectTransform : null);
+            Reserve(_connectionPanel != null ? _connectionPanel.transform as RectTransform : null);
+            if (_promptSiegeStatus == null)
+                _promptSiegeStatus = RoaGameBootstrap.Active?.SiegePresentation?.transform
+                    .Find("KromkaSiegeCanvas/SiegeStatus") as RectTransform;
+            Reserve(_promptSiegeStatus);
+            Reserve(preceding);
+            visible.GetWorldCorners(_promptLayoutCorners);
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = -min;
+            foreach (var corner in _promptLayoutCorners)
+            {
+                Vector2 local = _safeRoot.InverseTransformPoint(corner);
+                min = Vector2.Min(min, local); max = Vector2.Max(max, local);
+            }
+            // Use the visible prefab plate, not its root pivot. Keeping the
+            // context below top notices clears both the player and bottom HUD.
+            Vector2 position = rect.anchoredPosition + new Vector2(
+                _safeRoot.rect.center.x - (min.x + max.x) * .5f,
+                ceiling - 12f - max.y);
+            if ((position - rect.anchoredPosition).sqrMagnitude > .0001f)
+                rect.anchoredPosition = position;
+        }
+
         private void RefreshInteractionPrompt(bool worldHud)
         {
             if (_interactionPrompt == null || _interactionPromptGroup == null) return;
@@ -206,6 +266,7 @@ namespace RealmOfAshes.Game
                     _syntyPromptNeedsCenter = true;
                 }
                 if (_syntyPrompt && _syntyPromptNeedsCenter) CenterSyntyPrompt();
+                PlaceBelowHudNotices((RectTransform)_interactionPrompt.transform, VisibleInteractionPlate);
             }
             else
             {

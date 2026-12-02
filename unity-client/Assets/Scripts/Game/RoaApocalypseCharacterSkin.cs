@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace RealmOfAshes.Game
 {
     /// <summary>
-    /// Copies the existing animated pose onto a PolygonApocalypse skeleton.
+    /// Presents the native PolygonApocalypse skeleton. Authored native clips
+    /// replace the source rig; pose copying remains for baking and fallback.
     /// Each mapped bone keeps a constant offset from its source bone, measured in
     /// the bind poses of both skins and aligned along the bone: the visible body
     /// follows direction and twist of every limb, neck, feet and fingers. The pelvis
@@ -14,6 +16,10 @@ namespace RealmOfAshes.Game
     [DefaultExecutionOrder(1000)]
     public sealed class RoaApocalypseCharacterSkin : MonoBehaviour
     {
+        private static readonly ProfilerMarker PoseMarker = new ProfilerMarker("ROA.VisiblePose");
+        private static readonly ProfilerMarker AppearanceMarker = new ProfilerMarker("ROA.VisibleAppearance");
+        private static readonly ProfilerMarker RetargetMarker = new ProfilerMarker("ROA.VisibleRetarget");
+        private static readonly ProfilerMarker FeetMarker = new ProfilerMarker("ROA.VisibleFeet");
         private struct BonePair
         {
             public Transform Source;
@@ -24,6 +30,8 @@ namespace RealmOfAshes.Game
             public Transform TargetChild;
             /// <summary>Target rotation = source rotation * Offset (both in character space).</summary>
             public Quaternion Offset;
+            public bool UseLocalRotation;
+            public Quaternion ParentOffsetInverse;
             public bool Pelvis;
             public Vector3 SourceRestPosition;
             public Vector3 TargetRestPosition;
@@ -46,6 +54,13 @@ namespace RealmOfAshes.Game
         private RoaIkChain _rightArm;
         private RoaHandGrip _leftGrip;
         private RoaHandGrip _rightGrip;
+        private string _lastNpcGestureAction = string.Empty;
+        private float _lastNpcGestureElapsed;
+        private GameObject _npcActionProp;
+        private string _npcActionPropKind = string.Empty;
+        private bool _npcActionPropCounted;
+        private static int _activeNpcActionProps;
+        private const int MaxActiveNpcActionProps = 24;
         private Transform _visibleHead;
         private Transform _visibleNeck;
         private RoaIkChain _leftLeg;
@@ -64,6 +79,8 @@ namespace RealmOfAshes.Game
         private Vector3 _visualRestLocalPosition;
         private GameObject _basePrefab;
         private GameObject _activePrefab;
+        private int _appearanceRevision = -1;
+        public int AppearanceRefreshCount { get; private set; }
         private SkinnedMeshRenderer _bodyRenderer;
         private Mesh _originalBodyMesh;
         private GameObject _armorRoot;
@@ -234,6 +251,30 @@ namespace RealmOfAshes.Game
         private static readonly string[] BeltIds = { "artifactBelt2", "artifactBelt3", "artifactBelt4" };
         private readonly List<GameObject> _utilityParts = new List<GameObject>();
         private string _utilityKey;
+        private bool _nativeDetectorMounted,_nativeBeltMounted;
+        public bool NativeCoversHair => _helmet!=null || (_armorId=="hazmatSuit" && _armorLayer!=null);
+        public bool HasNativeEquipment(string slot,string id)
+        {
+            if(string.IsNullOrEmpty(id))return false;
+            id=RoaItemData.VisualId(RoaInventory.BaseId(id));
+            if(RoaItemData.VisualId(_view.EquippedItemId(slot))!=id)return false;
+            switch(slot)
+            {
+                case "armor":return _armorId==id && _armorLayer!=null;
+                case "helmet":return LoadedItem("helmet",HelmetIds)==id && _helmet!=null;
+                case "boots":return _footwearId==id && _footwear.Count>0;
+                case "backpack":return id=="backpack" && _backpack!=null;
+                case "detector":return LoadedItem("detector",DetectorIds)==id && _nativeDetectorMounted;
+                case "artifactBelt":return LoadedItem("artifactBelt",BeltIds)==id && _nativeBeltMounted;
+                default:return false;
+            }
+        }
+        public void CollectNativeEquipmentRenderers(List<SkinnedMeshRenderer> output)
+        {
+            if(output==null)return;
+            if(_armorLayer!=null)output.Add(_armorLayer);
+            if(_footwearRoot!=null)output.AddRange(_footwearRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true));
+        }
         // Headgear authored on the head bone (masks, the helmet with a gas mask)
         // sits there as the pack placed it instead of being centred on the skull.
         private static readonly string[] HeadBoneHelmets = { "weldedHelmet", "preWarHelmet" };
@@ -258,6 +299,7 @@ namespace RealmOfAshes.Game
                 _view = GetComponent<RoaCharacterView>();
             }
             _activePrefab = prefab;
+            _appearanceRevision = -1;
             _rigRoot = rigRoot;
             var source = new Dictionary<string, Transform>();
             var originalRenderers = new List<Renderer>();
@@ -373,7 +415,13 @@ namespace RealmOfAshes.Game
                 _leftGrip = VisualGrip(_visibleLeftHand, true, handRest);
                 _visibleHead = FindVisualBone("Head");
                 _visibleNeck = FindVisualBone("Neck");
-                foreach (Renderer renderer in originalRenderers) renderer.enabled = false;
+                foreach (Renderer renderer in originalRenderers)
+                {
+                    renderer.enabled = false;
+                    // Bones remain driven by AlwaysAnimate; the invisible source
+                    // skin itself never needs an offscreen deformation pass.
+                    if (renderer is SkinnedMeshRenderer sourceSkin) sourceSkin.updateWhenOffscreen = false;
+                }
                 RefreshNativeHair();
                 return true;
             }
@@ -388,8 +436,11 @@ namespace RealmOfAshes.Game
         {
             if (_visual == null || _rigRoot == null) return;
             foreach (Renderer renderer in _rigRoot.GetComponentsInChildren<Renderer>(true))
-                if (HidesOriginalRenderer(renderer) && renderer.enabled)
+                if (HidesOriginalRenderer(renderer))
+                {
                     renderer.enabled = false;
+                    if (renderer is SkinnedMeshRenderer sourceSkin) sourceSkin.updateWhenOffscreen = false;
+                }
         }
 
         // The visibility gate must not revive the hidden source body or armor.
@@ -397,6 +448,7 @@ namespace RealmOfAshes.Game
         {
             return _visual != null && _rigRoot != null && renderer != null
                 && renderer.transform.IsChildOf(_rigRoot)
+                && (!NativeAnimation || !renderer.transform.IsChildOf(_visual.transform))
                 && !IsHeldItem(renderer.transform);
         }
 
@@ -411,6 +463,30 @@ namespace RealmOfAshes.Game
         }
 
         public Transform VisibleHand(bool left) => left ? _visibleLeftHand : _visibleRightHand;
+        public RoaHandGrip NativeHandGrip(bool left) => left ? _leftGrip : _rightGrip;
+
+        public Transform PhysicalRigRoot => _visual != null ? _visual.transform : null;
+
+        public Transform PhysicalBone(string key)
+        {
+            foreach (BonePair pair in _bones)
+                if (pair.Target != null && RetargetKey(pair.Target, true) == key) return pair.Target;
+            // End bones need not participate in animation retargeting. They
+            // still define the actual toe/fingertip extent of anatomical shapes.
+            if(_visual!=null)foreach(Transform bone in _visual.GetComponentsInChildren<Transform>(true))
+            {
+                string candidate=RetargetKey(bone,true);
+                // FBX gives identically named left/right finger links a suffix
+                // such as "Finger_03 1". Normalize only this physical lookup;
+                // do not change the existing animation retargeting contract.
+                int space=candidate.IndexOf(' '),side=candidate.LastIndexOf('_');
+                if(space>0 && side>space)candidate=candidate.Substring(0,space)+candidate.Substring(side);
+                if(candidate==key)return bone;
+            }
+            return null;
+        }
+
+        public void UpdatePhysicalAttachments() => FollowHingedParts();
 
         private Transform FindVisualBone(string name)
         {
@@ -441,12 +517,212 @@ namespace RealmOfAshes.Game
             return result;
         }
 
-        private void LateUpdate() => SyncPose();
+        private RoaRemotePoseCadence _remotePoseCadence;
+        private int _remotePoseSeed;
+        private bool _remotePoseSeedReady;
+        private bool _poseWasHidden;
+        public int PoseSampleCount { get; private set; }
+        public bool NativeAnimation { get; private set; }
+        public string NativeAnimationFallback { get; private set; }
+        private bool _reducedMesh, _crowdMesh, _meshDetailDirty = true;
+        public bool SupportsCrowdMesh { get; private set; }
+        private readonly List<SkinnedMeshRenderer> _detailSkins = new List<SkinnedMeshRenderer>();
+        private readonly List<MeshFilter> _detailMeshes = new List<MeshFilter>();
+        public void SetMeshDetail(bool reduced,bool crowd=false)
+        {
+            crowd&=reduced;
+            if (_reducedMesh == reduced&&_crowdMesh==crowd) return;
+            _reducedMesh = reduced; _crowdMesh=crowd; _meshDetailDirty = true;
+        }
+        public void RefreshMeshDetail() => ApplyMeshDetail();
+        private void ApplyMeshDetail()
+        {
+            if (!_meshDetailDirty || _visual == null) return;
+            _meshDetailDirty = false;
+            _visual.GetComponentsInChildren(true, _detailSkins);
+            _visual.GetComponentsInChildren(true, _detailMeshes);
+            SupportsCrowdMesh=false;
+            foreach (SkinnedMeshRenderer renderer in _detailSkins)
+            {
+                SupportsCrowdMesh|=RoaMeshDetailCatalog.HasCrowdVariant(renderer.sharedMesh);
+                Mesh detail = RoaMeshDetailCatalog.Detail(renderer.sharedMesh, _reducedMesh,_crowdMesh);
+                if (renderer.sharedMesh != detail) renderer.sharedMesh = detail;
+            }
+            foreach (MeshFilter filter in _detailMeshes)
+            {
+                SupportsCrowdMesh|=RoaMeshDetailCatalog.HasCrowdVariant(filter.sharedMesh);
+                Mesh detail = RoaMeshDetailCatalog.Detail(filter.sharedMesh, _reducedMesh,_crowdMesh);
+                if (filter.sharedMesh != detail) filter.sharedMesh = detail;
+            }
+        }
+        public Transform NativeVisualRoot => _visual != null ? _visual.transform : null;
+        public Transform[] AnimatedNativeBones()
+        {
+            var result = new Transform[_bones.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = _bones[i].Target;
+            return result;
+        }
+
+        // Used both by the deterministic editor baker and by native-rig setup.
+        public void SampleRetargetForBake() => RetargetBones();
+
+        public bool InstallNativeAnimation(Animation source, Dictionary<string, Transform> aliases,
+            out Animation animation, out Transform motionRoot)
+        {
+            animation = null; motionRoot = null;
+            AnimationClip[] clips = RoaNativeAnimationLibrary.For(_basePrefab);
+            if (source == null || _visual == null || clips.Length == 0)
+            { NativeAnimationFallback = "Missing source, visible body or baked clips: " + clips.Length; return false; }
+            // Fail closed before changing the actor if the bake is incomplete.
+            foreach (AnimationState state in source)
+            {
+                bool found = false;
+                foreach (AnimationClip clip in clips) if (clip != null && clip.name == state.name) { found = true; break; }
+                if (!found) { NativeAnimationFallback = "Missing clip: " + state.name; return false; }
+            }
+            RetargetBones();
+            var root = new GameObject("NativeHumanoidMotion");
+            root.layer = gameObject.layer;
+            root.transform.SetParent(transform, false);
+            _visual.transform.SetParent(root.transform, true);
+            animation = _visual.AddComponent<Animation>();
+            animation.playAutomatically = false;
+            animation.cullingType = AnimationCullingType.BasedOnRenderers;
+            foreach (AnimationClip clip in clips) animation.AddClip(clip, clip.name);
+            aliases.Clear();
+            foreach (BonePair pair in _bones)
+            {
+                string key = RetargetKey(pair.Target, true);
+                if (!aliases.ContainsKey(key)) aliases[key] = pair.Target;
+                RoaBoneSpace.Register(pair.Target, pair.Source, pair.Offset,transform);
+            }
+            _sourceLeftHand = _visibleLeftHand;
+            _sourceRightHand = _visibleRightHand;
+            // Source animation can live on the imported scene wrapper. Remove
+            // its entire body branch, not the actor, vehicle or held items.
+            Transform old = _rigRoot;
+            while (old.parent != null && old.parent != transform)
+                old = old.parent;
+            source.Stop(); source.enabled = false;
+            old.gameObject.SetActive(false);
+            old.SetParent(null,true);
+            if (Application.isPlaying) Destroy(old.gameObject); else DestroyImmediate(old.gameObject);
+            if (source != null) { if (Application.isPlaying) Destroy(source); else DestroyImmediate(source); }
+            _rigRoot = root.transform;
+            motionRoot = root.transform;
+            NativeAnimation = true;
+            return true;
+        }
+
+        private void LateUpdate()
+        {
+            // The source animation and network state keep their phase while
+            // fog hides the actor. Retarget the current pose as soon as it returns.
+            if (_view != null && _view.PresentationTier == RoaActorPresentationTier.Hidden)
+            {
+                _poseWasHidden = true;
+                return;
+            }
+            bool reappearing = _poseWasHidden;
+            _poseWasHidden = false;
+            if(NativeAnimation && _view!=null && _view.NativeSamplingLimited)
+            {
+                if(_view.NativePoseSampleFrame!=Time.frameCount)return;
+                SyncPose();return;
+            }
+            float interval = _view != null && !_view.Dead && !_view.Riding ? _view.RemotePoseInterval : 0f;
+            if (interval > 0f && !reappearing)
+            {
+                if (!_remotePoseSeedReady) { _remotePoseSeed = GetEntityId().GetHashCode(); _remotePoseSeedReady = true; }
+                if (!_remotePoseCadence.Due(Time.timeAsDouble, interval, _remotePoseSeed)) return;
+            }
+            else _remotePoseCadence.Reset();
+            SyncPose();
+        }
 
         public void SyncPose()
         {
-            SyncBones();
-            FollowHingedParts();
+            using (RoaFrameWorkTrace.Measure(RoaFrameWorkTrace.Stage.Pose))
+            using (PoseMarker.Auto())
+            {
+                PoseSampleCount++;
+                if (_view == null || !_view.PhysicalDeathOwnsPose) SyncBones();
+                FollowHingedParts();
+                UpdateNpcActionProp();
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetNpcActionPropBudget() => _activeNpcActionProps = 0;
+
+        private void OnDisable() => HideNpcActionProp();
+
+        private void OnDestroy()
+        {
+            HideNpcActionProp();
+            if (NativeAnimation) foreach (BonePair pair in _bones) RoaBoneSpace.Remove(pair.Target);
+        }
+
+        private void HideNpcActionProp()
+        {
+            if (_npcActionProp != null) _npcActionProp.SetActive(false);
+            if (!_npcActionPropCounted) return;
+            _activeNpcActionProps = Mathf.Max(0, _activeNpcActionProps - 1);
+            _npcActionPropCounted = false;
+        }
+
+        private void UpdateNpcActionProp()
+        {
+            if (_view == null || _visibleLeftHand == null || !_view.ActivityPresentationCanGesture
+                || _view.ActivityPresentationWeight < 0.25f || _view.Dead)
+            {
+                HideNpcActionProp();
+                return;
+            }
+            string action = _view.ActivityPresentation;
+            bool grenade = action == "grenade" && _view.ActivityPresentationElapsed < 0.64f;
+            bool bandage = action == "heal";
+            if (!grenade && !bandage)
+            {
+                HideNpcActionProp();
+                return;
+            }
+            Camera camera = Camera.main;
+            if (camera != null && (camera.transform.position - transform.position).sqrMagnitude > 24f * 24f)
+            {
+                HideNpcActionProp();
+                return;
+            }
+            RoaVisibilityGate gate = GetComponent<RoaVisibilityGate>();
+            if (gate != null && !gate.IsVisible)
+            {
+                HideNpcActionProp();
+                return;
+            }
+            if (!_npcActionPropCounted && _activeNpcActionProps >= MaxActiveNpcActionProps) return;
+            string kind = grenade ? "grenade" : "bandage";
+            if (_npcActionProp == null || _npcActionPropKind != kind)
+            {
+                if (_npcActionProp != null)
+                {
+                    if (Application.isPlaying) Destroy(_npcActionProp);
+                    else DestroyImmediate(_npcActionProp);
+                }
+                _npcActionProp = grenade
+                    ? RoaNpcActionPropVisual.CreateGrenade(transform)
+                    : RoaNpcActionPropVisual.CreateBandage(transform);
+                _npcActionPropKind = kind;
+                gate?.Invalidate();
+            }
+            if (!_npcActionPropCounted)
+            {
+                _activeNpcActionProps++;
+                _npcActionPropCounted = true;
+            }
+            _npcActionProp.SetActive(true);
+            _npcActionProp.transform.position = _visibleLeftHand.position
+                + transform.forward * 0.035f + transform.up * 0.012f;
+            _npcActionProp.transform.rotation = Quaternion.LookRotation(transform.forward, transform.up);
         }
 
         private void SyncBones()
@@ -454,32 +730,81 @@ namespace RealmOfAshes.Game
             _poseSerial++;
             if (_visual == null) return;
             // The pelvis carries the rig's travel (knee flex, crouch, fall) itself.
-            _visual.transform.position = transform.TransformPoint(_visualRestLocalPosition);
+            if (!NativeAnimation) _visual.transform.position = transform.TransformPoint(_visualRestLocalPosition);
             if (_basePrefab != null && Vector3.Distance(_visual.transform.lossyScale,
                     _basePrefab.transform.localScale) > 0.0001f)
                 RoaApocalypseVisuals.SetNativeWorldScale(_visual.transform, _basePrefab.transform.localScale);
-            RefreshArmor();
-            RefreshAccessories();
-            UpdateIdentityMesh();
-            RefreshNativeHair();
-            Quaternion character = transform.rotation;
-            Quaternion toCharacter = Quaternion.Inverse(character);
+            using (AppearanceMarker.Auto())
+            {
+                if (_view == null || _appearanceRevision != _view.VisualRevision)
+                {
+                    _appearanceRevision = _view != null ? _view.VisualRevision : -1;
+                    AppearanceRefreshCount++;
+                    RefreshArmor();
+                    RefreshAccessories();
+                    UpdateIdentityMesh();
+                    RefreshNativeHair();
+                    _meshDetailDirty = true;
+                }
+            }
+            ApplyMeshDetail();
+            using (RetargetMarker.Auto())
+            {
+                if (!NativeAnimation) RetargetBones();
+            }
+            // The rig drops its root to bend the knees (idle, walk, crouch); the
+            // feet come back onto the floor here, and a toe never cuts into it.
+            if (_view != null && (_view.Dead || _view.CurrentClip == "death")) KeepHandsAboveFloor();
+            LungeStep();
+            if (_view != null && _view.RiderWeight > 0.001f && _view.Vehicle != null
+                && _view.Vehicle.TryGetAnchors(out RoaVehicleView.Anchors rideAnchors))
+            {
+                // The visible and source skeletons have different limb lengths.
+                ApplyVisibleRide(rideAnchors, _view.RiderWeight);
+                Armed = false;
+                HandReachError = -1f;
+                HoldMissPrimary = HoldMissSupport = -1f;
+                HoldArchetype = string.Empty;
+                _gripDepthRight = _gripDepthLeft = 0f;
+                return;
+            }
+            using (FeetMarker.Auto())
+            {
+                float floor=transform.position.y;
+                PlantFoot(_leftLeg, _leftBall,floor);
+                PlantFoot(_rightLeg, _rightBall,floor);
+            }
+            SyncHands();
+        }
+
+        private void RetargetBones()
+        {
             foreach (BonePair pair in _bones)
             {
                 if (pair.Source == null || pair.Target == null) continue;
-                pair.Target.rotation = character * (toCharacter * pair.Source.rotation * pair.Offset);
+                // For matching direct parents, targetParent = sourceParent *
+                // parentOffset. Work locally to avoid rebuilding the world
+                // hierarchy for every finger. Unmatched chains keep world space.
+                if (pair.UseLocalRotation)
+                {
+                    Quaternion rotation = pair.ParentOffsetInverse * pair.Source.localRotation * pair.Offset;
+                    if (pair.Target.localRotation != rotation) pair.Target.localRotation = rotation;
+                }
+                else
+                {
+                    Quaternion rotation = pair.Source.rotation * pair.Offset;
+                    if (pair.Target.rotation != rotation) pair.Target.rotation = rotation;
+                }
                 if (pair.Pelvis)
                 {
                     Vector3 travel = transform.InverseTransformPoint(pair.Source.position) - pair.SourceRestPosition;
                     pair.Target.position = transform.TransformPoint(pair.TargetRestPosition + travel * _legScale);
                 }
             }
-            // The rig drops its root to bend the knees (idle, walk, crouch); the
-            // feet come back onto the floor here, and a toe never cuts into it.
-            if (_view != null && (_view.Dead || _view.CurrentClip == "death")) KeepHandsAboveFloor();
-            LungeStep();
-            PlantFoot(_leftLeg, _leftBall);
-            PlantFoot(_rightLeg, _rightBall);
+        }
+
+        private void SyncHands()
+        {
             // Limb proportions differ: a held weapon hangs on the source hands, so
             // the visible hands reach them, keeping the retargeted wrist and elbow.
             bool armed = _view != null && (!string.IsNullOrEmpty(_view.WeaponId) || _view.OffhandWeaponReady);
@@ -493,6 +818,7 @@ namespace RealmOfAshes.Game
                 RelaxFreeHands();
                 PunchLine();
                 DrinkFromHand();
+                ApplyNpcGesture(true, true);
                 return;
             }
             RoaWeaponView weapon = _view.HeldWeapon;
@@ -592,6 +918,10 @@ namespace RealmOfAshes.Game
                 }
                 TiltHead(weapon.HoldHeadPitch, weapon.HoldHeadRoll);
                 HandReachError = HoldMissPrimary;
+                // A throwing or bandaging NPC briefly releases the support grip.
+                // The gun hand remains on the weapon throughout the action.
+                ApplyNpcGesture(offhand == null || !offhand.HoldLeft.Active,
+                    !weapon.HoldRight.Active);
                 return;
             }
             if (_view.WeaponId == "medkit" && _rightGrip != null)
@@ -616,12 +946,151 @@ namespace RealmOfAshes.Game
                     medical.rotation = want * Quaternion.Inverse(have);
                     medical.position += centre - medical.TransformPoint(_caseGrip);
                 }
+                ApplyNpcGesture(true, false);
                 return;
             }
             ReachHand(_rightArm, _sourceRightHand, _visibleRightHand);
             ReachHand(_leftArm, _sourceLeftHand, _visibleLeftHand);
             HandReachError = _sourceRightHand != null && _visibleRightHand != null
                 ? Vector3.Distance(_sourceRightHand.position, _visibleRightHand.position) : -1f;
+            ApplyNpcGesture(true, true);
+        }
+
+        private void ApplyVisibleRide(RoaVehicleView.Anchors anchors, float weight)
+        {
+            float blend = Mathf.Clamp01(weight);
+            Vector3 forward = anchors.Forward;
+            Vector3 right = anchors.Right;
+            Vector3 up = anchors.Up;
+            RideLeg(_leftLeg, anchors.PegLeft, -right, forward, up, blend);
+            RideLeg(_rightLeg, anchors.PegRight, right, forward, up, blend);
+            RideArm(_leftArm, _leftGrip, anchors.GripLeft, -right, forward, up, blend);
+            RideArm(_rightArm, _rightGrip, anchors.GripRight, right, forward, up, blend);
+        }
+
+        private static void RideLeg(RoaIkChain leg, Vector3 peg, Vector3 side, Vector3 forward,
+                                    Vector3 up, float blend)
+        {
+            if (leg == null || !leg.Ready) return;
+            Transform ankle = leg.End;
+            Vector3 target = peg + up * 0.075f - forward * 0.04f;
+            Vector3 pole = ankle.parent.position + forward * 0.55f + side * 0.16f;
+            leg.Solve(Vector3.Lerp(ankle.position, target, blend), ankle.rotation, pole);
+        }
+
+        private static void RideArm(RoaIkChain arm, RoaHandGrip grip, Vector3 handle, Vector3 side,
+                                    Vector3 forward, Vector3 up, float blend)
+        {
+            if (arm == null || !arm.Ready) return;
+            Transform hand = arm.End;
+            Transform shoulder = hand.parent != null ? hand.parent.parent : null;
+            Vector3 back = shoulder != null ? shoulder.position - handle : -forward;
+            Vector3 wrist = handle + back.normalized * 0.055f;
+            Vector3 pole = hand.parent.position + side * 0.32f - up * 0.18f - forward * 0.08f;
+            arm.Solve(Vector3.Lerp(hand.position, wrist, blend), hand.rotation, pole);
+            grip?.ApplyFingers(RoaFingerPose.Wrap, 0.004f);
+        }
+
+        // The source skeleton's small shoulder offsets get lost when the visible
+        // body's arm lengths and the weapon grip are resolved. These three NPC
+        // actions need a readable hand silhouette on the final rendered body.
+        private void ApplyNpcGesture(bool leftAvailable, bool rightAvailable)
+        {
+            if (_view == null || !_view.ActivityPresentationCanGesture
+                || _view.ActivityPresentationWeight <= 0.01f)
+            {
+                _lastNpcGestureAction = string.Empty;
+                return;
+            }
+            if(_view.HasOccupationalPresentation)
+            {
+                var pose=_view.OccupationalFrame;float occupationWeight=pose.HandsWeight*_view.ActivityPresentationWeight;
+                void Hand(bool left,Vector3 offset,float wrist)
+                {
+                    var hand=left?_visibleLeftHand:_visibleRightHand;var elbow=hand?.parent;var shoulder=elbow?.parent;if(shoulder==null)return;
+                    Vector3 target=shoulder.position+transform.right*offset.x+transform.up*offset.y+transform.forward*offset.z;
+                    Vector3 bend=transform.right*(left?-.65f:.65f)-transform.up*.20f+transform.forward*.20f;
+                    PoseGestureHand(shoulder,elbow,hand,target,bend,occupationWeight);hand.rotation*=Quaternion.AngleAxis(wrist*Mathf.Rad2Deg*occupationWeight,Vector3.forward);(left?_leftGrip:_rightGrip)?.ApplyFingers(RoaFingerPose.Loose,.025f);
+                }
+                if(occupationWeight>.001f){if(leftAvailable)Hand(true,pose.LeftHand,pose.LeftWrist);if(rightAvailable)Hand(false,pose.RightHand,pose.RightWrist);}return;
+            }
+            string action = _view.ActivityPresentation;
+            if (action == "rest" || action == "heal" || action == "grenade")
+            {
+                _lastNpcGestureAction = action;
+                _lastNpcGestureElapsed = _view.ActivityPresentationElapsed;
+            }
+            else if (string.IsNullOrEmpty(action))
+                action = _lastNpcGestureAction;
+            else
+                _lastNpcGestureAction = string.Empty;
+            if (action != "rest" && action != "heal" && action != "grenade") return;
+            float weight = _view.ActivityPresentationWeight;
+            Vector3 forward = transform.forward;
+            Vector3 right = transform.right;
+            Vector3 up = transform.up;
+            float elapsed = _lastNpcGestureElapsed;
+            if (leftAvailable)
+            {
+                Transform hand = _visibleLeftHand;
+                Transform elbow = hand != null ? hand.parent : null;
+                Transform shoulder = elbow != null ? elbow.parent : null;
+                if (shoulder != null)
+                {
+                    Vector3 target;
+                    Vector3 bend;
+                    if (action == "grenade")
+                    {
+                        float release = Mathf.SmoothStep(0f, 1f,
+                            Mathf.Clamp01((elapsed - 0.58f) / 0.34f));
+                        Vector3 windup = shoulder.position - forward * 0.16f
+                            - right * 0.02f + up * 0.26f;
+                        Vector3 throwEnd = shoulder.position + forward * 0.62f
+                            + right * 0.12f + up * 0.13f;
+                        target = Vector3.Lerp(windup, throwEnd, release);
+                        bend = -right * 0.7f + up * (0.35f - release * 0.55f)
+                            + forward * 0.15f;
+                    }
+                    else if (action == "heal")
+                    {
+                        float bandage = Mathf.Sin(elapsed * 7.5f) * 0.025f;
+                        target = shoulder.position + right * 0.32f + forward * 0.20f
+                            - up * (0.17f + bandage);
+                        bend = -right * 0.75f - up * 0.25f + forward * 0.35f;
+                    }
+                    else
+                    {
+                        float breathe = Mathf.Sin(elapsed * 1.1f) * 0.018f;
+                        target = shoulder.position - forward * 0.10f - right * 0.06f
+                            + up * (0.25f + breathe);
+                        bend = -right * 0.8f + up * 0.15f;
+                    }
+                    PoseGestureHand(shoulder, elbow, hand, target, bend, weight);
+                    if (_leftGrip != null)
+                        _leftGrip.ApplyFingers(action == "grenade" && elapsed < 0.9f
+                            ? RoaFingerPose.Wrap : RoaFingerPose.Loose, 0.025f);
+                }
+            }
+            if (rightAvailable && action == "heal")
+            {
+                Transform hand = _visibleRightHand;
+                Transform elbow = hand != null ? hand.parent : null;
+                Transform shoulder = elbow != null ? elbow.parent : null;
+                if (shoulder != null)
+                {
+                    Vector3 target = shoulder.position - right * 0.22f
+                        + forward * 0.20f - up * 0.30f;
+                    PoseGestureHand(shoulder, elbow, hand, target,
+                        right * 0.7f - up * 0.2f + forward * 0.3f, weight);
+                }
+            }
+        }
+
+        private static void PoseGestureHand(Transform shoulder, Transform elbow, Transform hand,
+            Vector3 target, Vector3 bend, float weight)
+        {
+            Vector3 blended = Vector3.Lerp(hand.position, target, weight);
+            TwoBone(shoulder, elbow, hand, blended, hand.rotation, bend);
         }
 
         private Transform _caseRoot;
@@ -683,8 +1152,9 @@ namespace RealmOfAshes.Game
         {
             // Пол — у родителя: мёртвое тело сдвигается по высоте поправкой земли.
             float floor = (transform.parent != null ? transform.parent.position.y : transform.position.y) + 0.03f;
-            foreach (RoaHandGrip grip in new[] { _rightGrip, _leftGrip })
+            for (int side = 0; side < 2; side++)
             {
+                RoaHandGrip grip = side == 0 ? _rightGrip : _leftGrip;
                 if (grip == null || !grip.Ready || grip.Hand.parent == null || grip.Hand.parent.parent == null) continue;
                 Transform shoulder = grip.Hand.parent.parent;
                 Vector3 arm = grip.Hand.position - shoulder.position;
@@ -790,36 +1260,38 @@ namespace RealmOfAshes.Game
                 || clip.StartsWith("crouch_run", System.StringComparison.Ordinal);
         }
 
-        private void PlantFoot(RoaIkChain leg, Transform ball)
+        private void PlantFoot(RoaIkChain leg, Transform ball,float floor)
         {
             if (leg == null || !leg.Ready || _ankleRestHeight < 0f) return;
             Transform ankle = leg.End;
             Transform knee = ankle.parent;
-            float floor = transform.position.y;
+            Vector3 anklePosition=ankle.position;
             float lowest = floor + _ankleRestHeight;
-            if (ankle.position.y < lowest - 0.002f)
+            if (anklePosition.y < lowest - 0.002f)
             {
                 Quaternion footRotation = ankle.rotation;
-                Vector3 target = new Vector3(ankle.position.x, lowest, ankle.position.z);
+                Vector3 target = new Vector3(anklePosition.x, lowest, anklePosition.z);
                 // The knee bends forward, over the toes.
                 Vector3 pole = knee.position + transform.forward * 0.5f;
                 leg.Solve(target, footRotation, pole);
+                anklePosition=ankle.position;
             }
             if (ball == null || _ballRestHeight < 0f) return;
             float ballFloor = floor + _ballRestHeight * 0.6f;
-            Vector3 toe = ball.position - ankle.position;
+            Vector3 ballPosition=ball.position;
+            Vector3 toe = ballPosition - anklePosition;
             if (toe.sqrMagnitude < 1e-4f) return;
             Vector3 axis = Vector3.Cross(toe, Vector3.up);
             if (axis.sqrMagnitude < 1e-6f) return;
-            if (ball.position.y < ballFloor)
+            if (ballPosition.y < ballFloor)
             {
-                float lift = Mathf.Asin(Mathf.Clamp((ballFloor - ball.position.y) / toe.magnitude, 0f, 1f)) * Mathf.Rad2Deg;
+                float lift = Mathf.Asin(Mathf.Clamp((ballFloor - ballPosition.y) / toe.magnitude, 0f, 1f)) * Mathf.Rad2Deg;
                 ankle.rotation = Quaternion.AngleAxis(lift, axis.normalized) * ankle.rotation;
             }
-            else if (ankle.position.y < lowest + 0.05f && ball.position.y < ballFloor + 0.07f)
+            else if (anklePosition.y < lowest + 0.05f && ballPosition.y < ballFloor + 0.07f)
             {
                 // Опорная стопа с зависшим носком (присед, стойка): носок ложится на пол.
-                float press = Mathf.Asin(Mathf.Clamp((ball.position.y - ballFloor) / toe.magnitude, 0f, 1f)) * Mathf.Rad2Deg;
+                float press = Mathf.Asin(Mathf.Clamp((ballPosition.y - ballFloor) / toe.magnitude, 0f, 1f)) * Mathf.Rad2Deg;
                 ankle.rotation = Quaternion.AngleAxis(-press, axis.normalized) * ankle.rotation;
             }
         }
@@ -846,6 +1318,13 @@ namespace RealmOfAshes.Game
                 // Левый локоть под цевьём — внутрь, к оружию; правый — вниз и чуть наружу.
                 : transform.right * (left ? (target.Fingers == RoaFingerPose.Cradle ? 0.45f : 0.15f) : 0.32f)
                     + Vector3.down - transform.forward * 0.12f;
+            // A single native rig has no preceding hidden-arm IK pass to move
+            // the clavicle. Include it when the two-link shoulder chain cannot
+            // reach the support grip, then refine the elbow anatomically.
+            if(NativeAnimation && shoulder!=null && elbow!=null
+                && Vector3.Distance(shoulder.position,wrist)>
+                    (Vector3.Distance(shoulder.position,elbow.position)+Vector3.Distance(elbow.position,grip.Hand.position))*.98f)
+                arm.Solve(wrist,rotation,shoulder.position+bend);
             if (shoulder == null || !TwoBone(shoulder, elbow, grip.Hand, wrist, rotation, bend))
                 arm.Solve(wrist, rotation, (shoulder != null ? shoulder.position : transform.position) + bend);
             // Кисть стоит на рукояти, а плечо или предплечье ушли в броню — локоть
@@ -978,8 +1457,10 @@ namespace RealmOfAshes.Game
                 _hangWeight = Mathf.MoveTowards(_hangWeight, resting ? 1f : 0f, Mathf.Clamp(Time.deltaTime, 0f, 0.1f) * 4f);
             }
             float hang = _hangWeight * _hangWeight * (3f - 2f * _hangWeight);
-            foreach ((RoaHandGrip grip, bool left) in new[] { (_rightGrip, false), (_leftGrip, true) })
+            for (int side = 0; side < 2; side++)
             {
+                bool left = side == 1;
+                RoaHandGrip grip = left ? _leftGrip : _rightGrip;
                 if (grip == null || !grip.Ready) continue;
                 if (hang > 0.001f) HangArm(grip, left, hang);
                 // Удар на ходу ведёт клип удара, а не мах шага.
@@ -1473,6 +1954,18 @@ namespace RealmOfAshes.Game
                     _legScale = Mathf.Clamp(pair.TargetRestPosition.y / pair.SourceRestPosition.y, 0.6f, 1.6f);
                 _bones[i] = pair;
             }
+            var parents = new Dictionary<Transform, BonePair>();
+            foreach (BonePair pair in _bones) parents[pair.Target] = pair;
+            for (int i = 0; i < _bones.Count; i++)
+            {
+                BonePair pair = _bones[i];
+                pair.UseLocalRotation = pair.Target.parent != null
+                    && parents.TryGetValue(pair.Target.parent, out BonePair parent)
+                    && parent.Source == pair.Source.parent;
+                if (pair.UseLocalRotation)
+                    pair.ParentOffsetInverse = Quaternion.Inverse(parents[pair.Target.parent].Offset);
+                _bones[i] = pair;
+            }
         }
 
         private static Dictionary<Transform, Matrix4x4> RestPose(SkinnedMeshRenderer skin)
@@ -1492,7 +1985,7 @@ namespace RealmOfAshes.Game
         /// Hips/Shoulder/Elbow/UpperLeg/Ankle/Toes and side-less finger chains
         /// (IndexFinger, Finger = middle, Thumb under Hand_L or Hand_R).
         /// </summary>
-        private static string RetargetKey(Transform bone, bool pack)
+        public static string RetargetKey(Transform bone, bool pack)
         {
             string name = (bone != null ? bone.name : string.Empty).ToLowerInvariant();
             if (!pack) return name;
@@ -1744,6 +2237,7 @@ namespace RealmOfAshes.Game
                 else DestroyImmediate(part);
             }
             _utilityParts.Clear();
+            _nativeDetectorMounted=_nativeBeltMounted=false;
             if (detector == null && belt == null) return;
             var targetBones = new Dictionary<string, Transform>();
             foreach (Transform node in _visual.GetComponentsInChildren<Transform>(true))
@@ -1752,10 +2246,13 @@ namespace RealmOfAshes.Game
             if (detector == "artifactDetectorMk2" || detector == "artifactDetectorMk3")
                 AttachWornPart(DetectorLarge, targetBones, _utilityParts);
             if (detector == "artifactDetectorMk3") AttachWornPart(DetectorSecond, targetBones, _utilityParts);
+            int detectorParts=_utilityParts.Count;
+            _nativeDetectorMounted=detector!=null && detectorParts>0;
             // artifactBelt2..4 carries two to four pouches.
             int pouches = belt != null ? belt[belt.Length - 1] - '0' : 0;
             for (int i = 0; i < pouches && i < BeltPouches.Length; i++)
                 AttachWornPart(BeltPouches[i], targetBones, _utilityParts);
+            _nativeBeltMounted=belt!=null && _utilityParts.Count>detectorParts;
         }
 
         /// <summary>
@@ -1828,7 +2325,7 @@ namespace RealmOfAshes.Game
         private void RefreshAccessories()
         {
             if (_view == null || _visual == null) return;
-            bool showBackpack = _view.HasLoadedEquipment("backpack", "backpack");
+            bool showBackpack = NativeAnimation ? RoaItemData.VisualId(_view.EquippedItemId("backpack"))=="backpack" : _view.HasLoadedEquipment("backpack", "backpack");
             string helmetId = LoadedItem("helmet", HelmetIds);
             GameObject helmetPrefab = RoaApocalypseModels.Item(helmetId);
             if (_helmet != null && helmetPrefab != _helmetPrefab)
@@ -1849,7 +2346,8 @@ namespace RealmOfAshes.Game
             // The animated pack body has its own hair mesh. The character's
             // appearance controller already knows whether a loaded helmet or
             // hood covers the original hair, so mirror that state here.
-            SetNativeHairVisible(_view == null || _view.AnyHairVisible);
+            SetNativeHairVisible(_view == null || (NativeAnimation
+                ? _view.HairRequested && !NativeCoversHair : _view.AnyHairVisible));
         }
 
         public void SetNativeHairVisible(bool visible)
@@ -1954,7 +2452,7 @@ namespace RealmOfAshes.Game
         private string LoadedItem(string slot, string[] ids)
         {
             foreach (string id in ids)
-                if (_view.HasLoadedEquipment(slot, id)) return id;
+                if (NativeAnimation ? RoaItemData.VisualId(_view.EquippedItemId(slot))==id : _view.HasLoadedEquipment(slot, id)) return id;
             return null;
         }
 

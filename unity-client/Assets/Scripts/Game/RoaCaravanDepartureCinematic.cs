@@ -275,7 +275,7 @@ namespace RealmOfAshes.Game
             { _savedShowFog = _bootstrap.Fog.ShowVisualFog; _fogCaptured = true; _bootstrap.Fog.ShowVisualFog = false; }
             ApplyAmbushCamera(ShotCenters[0] + RoaCaravanAmbushStage.AmbushOffset);
             _cameraRig.SnapToTarget();
-            SetCopy("РАЗБИТЫЙ ТРАКТ", "Охрана: «Держать колонну. Браминов не отставлять!»");
+            SetCopy("РАЗБИТЫЙ ТРАКТ", "Охрана: «Держать колонну. Не отставать!»");
             yield return Fade(_fade, 1f, 0f, 0.7f);
             if (_skipRequested) yield break;
             float elapsed = 0f;
@@ -310,9 +310,9 @@ namespace RealmOfAshes.Game
             _cameraRig.SnapToTarget();
             string[] titles = { "РАЗБИТЫЙ ТРАКТ", "ЗАСАДА", "ПОД ОГНЁМ", "ОТВЕТНЫЙ ОГОНЬ",
                 "ОТХОД", "ПОСЛЕ БОЯ" };
-            string[] lines = { "Охрана: «Держать колонну. Браминов не отставлять!»",
+            string[] lines = { "Охрана: «Держать колонну. Не отставать!»",
                 "Дозорный: «Справа! Засада! Все с дороги!»",
-                "Погонщик: «Уводи браминов! За мной, в низину!»",
+                "Проводник: «Уводи людей! За мной, в низину!»",
                 "Охрана: «Прикройте раненых! Бей по стрелкам на обочине!»",
                 "Охрана: «Отходим! Кого можете — вытаскивайте!»",
                 "«Двенадцатый» разбит. Найдите выживших и верните снаряжение." };

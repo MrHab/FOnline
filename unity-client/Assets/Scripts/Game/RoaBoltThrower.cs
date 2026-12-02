@@ -284,6 +284,7 @@ namespace RealmOfAshes.Game
 
         private void ShowStatus(string text, float seconds)
         {
+            RoaChatCanvas.WriteSystem(text);
             EnsurePresentation();
             StatusText = text ?? string.Empty;
             _statusUntil = Time.realtimeSinceStartup + Mathf.Max(0.5f, seconds);

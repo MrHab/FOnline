@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using RealmOfAshes.World;
 
 namespace RealmOfAshes.Game
 {
     /// <summary>
-    /// World-space preview of the target the normal combat resolver will use.
+    /// World-space feedback for the hovered actor and its aim line.
     /// This component owns presentation only; the server still decides whether
     /// the attack hits and how much damage it deals.
     /// </summary>
@@ -102,14 +103,14 @@ namespace RealmOfAshes.Game
             _ring.endWidth = frame.Width;
             _ring.startColor = frame.Color;
             _ring.endColor = frame.Color;
-            float y = target.y + 0.07f;
+            bool relief = RoaSectorSurface.Active || RoaRoomSurface.Active || RoaZoneReliefProjection.LegacyActive;
             for (int i = 0; i < RingSegments; i++)
             {
                 float angle = Mathf.PI * 2f * i / RingSegments;
-                _ring.SetPosition(i, new Vector3(
-                    target.x + Mathf.Sin(angle) * frame.Radius,
-                    y,
-                    target.z + Mathf.Cos(angle) * frame.Radius));
+                float x = target.x + Mathf.Sin(angle) * frame.Radius;
+                float z = target.z + Mathf.Cos(angle) * frame.Radius;
+                float y = relief ? RoaZoneReliefProjection.GroundHeightAt(x, z, target.y) : target.y;
+                _ring.SetPosition(i, new Vector3(x, y + 0.07f, z));
             }
 
             Vector3 delta = target - shooter;

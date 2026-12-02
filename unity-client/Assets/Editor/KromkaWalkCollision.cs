@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using RealmOfAshes.World;
 
 namespace Kromka.EditorTools
 {
@@ -51,9 +55,10 @@ namespace Kromka.EditorTools
         internal static List<GroundShape> Shapes(GameObject root)
         {
             var shapes = new List<GroundShape>();
+            float groundOffset=root!=null?(root.GetComponent<RoaTerrainPlacement>()?.GroundOffset ?? 0):0;
             foreach (Collider collider in SolidColliders(root))
             {
-                GroundShape? shape = ShapeOf(collider);
+                GroundShape? shape = ShapeOf(collider,groundOffset);
                 if (shape == null) continue;
                 GroundShape value = shape.Value;
                 if (value.Round ? value.Radius * 2 < MinPartSize : Math.Min(value.SizeX, value.SizeZ) < MinPartSize)
@@ -112,11 +117,12 @@ namespace Kromka.EditorTools
         /// </summary>
         internal static bool TryFootprint(GameObject root, out double sizeX, out double sizeZ)
         {
+            float groundOffset=root!=null?(root.GetComponent<RoaTerrainPlacement>()?.GroundOffset ?? 0):0;
             double minX = double.PositiveInfinity, maxX = double.NegativeInfinity;
             double minZ = double.PositiveInfinity, maxZ = double.NegativeInfinity;
             foreach (Collider collider in SolidColliders(root))
             {
-                foreach (Vector3 point in ExtremePoints(collider, out double pad))
+                foreach (Vector3 point in ExtremePoints(collider, out double pad,groundOffset))
                 {
                     minX = Math.Min(minX, point.x - pad); maxX = Math.Max(maxX, point.x + pad);
                     minZ = Math.Min(minZ, point.z - pad); maxZ = Math.Max(maxZ, point.z + pad);
@@ -127,10 +133,11 @@ namespace Kromka.EditorTools
             return !double.IsInfinity(minX);
         }
 
-        private static IEnumerable<Vector3> ExtremePoints(Collider collider, out double pad)
+        private static IEnumerable<Vector3> ExtremePoints(Collider collider, out double pad,float groundOffset)
         {
             Transform transform = collider.transform;
             pad = 0;
+            if(collider is MeshCollider floorMesh)return AuthoredFloorPoints(floorMesh,groundOffset);
             if (collider is BoxCollider box) return BoxCorners(transform, box.center, box.size * 0.5f);
             if (collider is SphereCollider sphere)
             {
@@ -146,15 +153,17 @@ namespace Kromka.EditorTools
             throw Unsupported(collider);
         }
 
-        private static GroundShape? ShapeOf(Collider collider)
+        private static GroundShape? ShapeOf(Collider collider,float groundOffset)
         {
+            if(collider is MeshCollider floorMesh){AuthoredFloorPoints(floorMesh,groundOffset);return null;}
             Transform transform = collider.transform;
             if (collider is BoxCollider box)
-                return BoxShape(BoxCorners(transform, box.center, box.size * 0.5f), transform);
+                return BoxShape(BoxCorners(transform, box.center, box.size * 0.5f), transform,groundOffset);
 
             if (collider is SphereCollider sphere)
             {
                 Vector3 center = transform.TransformPoint(sphere.center);
+                center.y-=groundOffset;
                 double radius = sphere.radius * MaxAbs(transform.lossyScale);
                 double away = DistanceToBand(center.y, center.y);
                 if (away >= radius) return null;
@@ -164,6 +173,7 @@ namespace Kromka.EditorTools
             if (collider is CapsuleCollider capsule)
             {
                 CapsuleWorld(capsule, out Vector3 center, out Vector3 axis, out double radius, out double straight);
+                center.y-=groundOffset;
                 if (Math.Abs(axis.y) > Upright)
                 {
                     double away = DistanceToBand(center.y - straight, center.y + straight);
@@ -191,10 +201,36 @@ namespace Kromka.EditorTools
                 // У наклонной капсулы простой фигуры нет; её габаритный ящик ошибается в сторону преграды.
                 Vector3 half = Vector3.one * capsule.radius;
                 half[capsule.direction] = Mathf.Max(capsule.height * 0.5f, capsule.radius);
-                return BoxShape(BoxCorners(transform, capsule.center, half), transform);
+                return BoxShape(BoxCorners(transform, capsule.center, half), transform,groundOffset);
             }
 
             throw Unsupported(collider);
+        }
+
+        // An exact low walk surface supports physics, but never becomes a wall
+        // in the server's body-height band. Ordinary mesh colliders still refuse.
+        private static Vector3[] AuthoredFloorPoints(MeshCollider collider,float groundOffset)
+        {
+            // Prefab mesh/convex overrides are outside the serialized floor contract.
+            for(var ancestor=collider.transform;ancestor!=null;ancestor=ancestor.parent)
+                if(PrefabUtility.IsPartOfPrefabInstance(ancestor.gameObject))throw Unsupported(collider);
+            var floor=collider.GetComponent<RoaAuthoredWalkFloor>();var filter=collider.GetComponent<MeshFilter>();var mesh=collider.sharedMesh;
+            string path=mesh!=null?AssetDatabase.GetAssetPath(mesh):"";
+            if(floor==null||!floor.isActiveAndEnabled||collider.GetComponents<RoaAuthoredWalkFloor>().Length!=1||filter==null||mesh==null||filter.sharedMesh!=mesh||collider.convex
+                ||!mesh.isReadable||!EditorUtility.IsPersistent(mesh)||System.IO.Path.GetExtension(AssetDatabase.GetAssetPath(mesh))!=".asset"
+                ||!(path.StartsWith("Assets/Art/Kromka/",StringComparison.Ordinal)||path.StartsWith("Assets/Resources/RealmOfAshes/",StringComparison.Ordinal))
+                ||mesh.GetVertexAttributeStream(VertexAttribute.Position)!=0||mesh.GetVertexAttributeFormat(VertexAttribute.Position)!=VertexAttributeFormat.Float32||mesh.GetVertexAttributeDimension(VertexAttribute.Position)!=3
+                ||float.IsNaN(groundOffset)||float.IsInfinity(groundOffset)||mesh.vertexCount==0
+                ||mesh.subMeshCount==0||!System.Linq.Enumerable.Range(0,mesh.subMeshCount).Any(i=>mesh.GetIndexCount(i)>0))throw Unsupported(collider);
+            var points=mesh.vertices;
+            for(int i=0;i<points.Length;i++)
+            {
+                var p=collider.transform.TransformPoint(points[i]);
+                if(float.IsNaN(p.x)||float.IsInfinity(p.x)||float.IsNaN(p.y)||float.IsInfinity(p.y)||float.IsNaN(p.z)||float.IsInfinity(p.z)
+                    ||(double)p.y-groundOffset>=BandBottom)throw Unsupported(collider);
+                points[i]=p;
+            }
+            return points;
         }
 
         private static void CapsuleWorld(CapsuleCollider capsule, out Vector3 center, out Vector3 axis,
@@ -221,8 +257,9 @@ namespace Kromka.EditorTools
         }
 
         // Срез ящика полосой высот тела, спроецированный на землю и обведённый прямоугольником.
-        private static GroundShape? BoxShape(Vector3[] corners, Transform transform)
+        private static GroundShape? BoxShape(Vector3[] corners, Transform transform,float groundOffset)
         {
+            for(int i=0;i<corners.Length;i++)corners[i].y-=groundOffset;
             var points = new List<double[]>();
             foreach (Vector3 corner in corners)
                 if (corner.y >= BandBottom && corner.y <= BandTop) points.Add(new double[] { corner.x, corner.z });
@@ -306,6 +343,6 @@ namespace Kromka.EditorTools
 
         private static Exception Unsupported(Collider collider) => new InvalidOperationException(
             "Коллайдер " + collider.GetType().Name + " объекта " + collider.name
-            + " не имеет серверной формы: сцены Кромки собираются из Box, Sphere и Capsule.");
+            + " не имеет серверной формы: допустимы Box, Sphere, Capsule и точный сохранённый пол целиком ниже полосы тела.");
     }
 }

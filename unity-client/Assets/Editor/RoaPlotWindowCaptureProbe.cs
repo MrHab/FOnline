@@ -46,7 +46,7 @@ namespace RealmOfAshes.EditorTools
             // половину только при уходе участка.
             Capture("mine-built", Path.Combine(OutputDir, "plot-mine-built.png"), failures, new[]
             {
-                "Участок: Оружейный станок", "Снести станок", "вернёт вам половину"
+                "Участок: Оружейный станок", "Снести станок", "вернётся зафиксированная доля"
             });
             // Станок достался от прежнего владельца: за него не вернут ничего.
             Capture("inherited", Path.Combine(OutputDir, "plot-inherited.png"), failures, new[]
@@ -92,11 +92,11 @@ namespace RealmOfAshes.EditorTools
             foreach (var row in new[]
             {
                 new object[] { "weapon_bench", 120 }, new object[] { "ammo_bench", 78 },
-                new object[] { "tool_bench", 74 }, new object[] { "repair_bench", 78 },
+                new object[] { "tool_bench", 74 }, new object[] { "cooking_station", 78 },
                 new object[] { "energy_bench", 109 }, new object[] { "chem_station", 110 }
             })
             {
-                costs[(string)row[0]] = new JObject { ["cost"] = new JObject { ["scrap"] = 20 }, ["worth"] = (int)row[1] };
+                costs[(string)row[0]] = new JObject { ["cost"] = new JObject { ["metalBar"] = 6 }, ["worth"] = (int)row[1] };
             }
             return new JObject
             {

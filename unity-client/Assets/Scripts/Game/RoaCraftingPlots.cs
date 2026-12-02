@@ -88,6 +88,13 @@ namespace RealmOfAshes.Game
 
         private const string UseFocusPref = "roa.craft.useFocus";
 
+        public static bool TierAllows(RoaCraftRecipe recipe)
+        {
+            if (recipe == null) return false;
+            JObject plot = ForStation(recipe.Station);
+            return plot == null || recipe.StationTierRequirement <= (plot["effects"]?["craftMaxTier"]?.Value<int>() ?? plot["buildingTier"]?.Value<int>() ?? 5);
+        }
+
         /// <summary>
         /// Переключатель «тратить фокус» у станка участка: общий для окна
         /// станка и страницы крафта, запоминается между сессиями. В запрос
@@ -156,7 +163,7 @@ namespace RealmOfAshes.Game
             int baseFee = recipe.BaseFee;
             JObject plot = ForStation(recipe.Station);
             if (plot == null) return baseFee;
-            if (plot["mine"]?.Type == JTokenType.Boolean && plot["mine"].Value<bool>()) return 0;
+            if (plot["municipal"]?.Value<bool>() != true && plot["mine"]?.Type == JTokenType.Boolean && plot["mine"].Value<bool>()) return 0;
             double pct = plot["feePct"]?.Type == JTokenType.Float || plot["feePct"]?.Type == JTokenType.Integer
                 ? plot["feePct"].Value<double>()
                 : 0d;

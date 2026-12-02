@@ -304,10 +304,8 @@ namespace RealmOfAshes.EditorTools
             };
             MethodInfo applyShift = typeof(RoaKromkaShiftAndDetector).GetMethod("ApplyShift",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            FieldInfo waveField = typeof(RoaKromkaShiftAndDetector).GetField("_shiftWave",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            if (applyShift == null || waveField == null)
-                throw new InvalidOperationException("[MOBILE LAYOUT] RoaKromkaShiftAndDetector.ApplyShift/_shiftWave not found");
+            if (applyShift == null)
+                throw new MissingMethodException(typeof(RoaKromkaShiftAndDetector).Name, "ApplyShift");
             foreach (bool mobile in new[] { false, true })
             {
                 string screenName = mobile ? "mobile" : "desktop";
@@ -335,8 +333,6 @@ namespace RealmOfAshes.EditorTools
                     foreach (JObject shift in shifts)
                     {
                         applyShift.Invoke(view, new object[] { shift, null });
-                        var wave = waveField.GetValue(view) as LineRenderer;
-                        if (wave != null && !trash.Contains(wave.gameObject)) { trash.Add(wave.sharedMaterial); trash.Add(wave.gameObject); }
                         Canvas.ForceUpdateCanvases();
                         // С подгонкой размера preferredHeight не годится: сверяются
                         // видимые символы и кегль в рамке против рамки без предела.

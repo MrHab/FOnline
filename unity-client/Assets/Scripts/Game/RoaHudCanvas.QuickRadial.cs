@@ -181,10 +181,10 @@ namespace RealmOfAshes.Game
                 string item = i < _quickbar.Slots.Count ? _quickbar.Slots[i] : string.Empty;
                 bool assigned = !string.IsNullOrEmpty(item);
                 if (assigned) hasAssignedItems = true;
-                SetRadialName(i, assigned ? RoaItemData.Name(item) : "—");
+                SetRadialName(i, assigned ? _quickbar.SlotName(i) : "—");
                 if (_apocalypseWheelIcons[i] != null)
                 {
-                    Sprite sprite = assigned ? RoaApocalypseItemIcons.For(item) : null;
+                    Sprite sprite = assigned ? RoaApocalypseItemIcons.For(_quickbar.SlotItemId(i)) : null;
                     _apocalypseWheelIcons[i].sprite = sprite;
                     _apocalypseWheelIcons[i].enabled = sprite != null;
                     _apocalypseWheelIcons[i].preserveAspect = true;

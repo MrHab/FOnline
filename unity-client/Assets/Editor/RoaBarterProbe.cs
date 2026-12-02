@@ -52,8 +52,8 @@ namespace RealmOfAshes.EditorTools
                     "{\"id\":\"leather\",\"qty\":1},{\"id\":\"stim\",\"qty\":4},{\"id\":\"oil\",\"qty\":2},{\"id\":\"wood\",\"qty\":9}," +
                     "{\"id\":\"ore\",\"qty\":3},{\"id\":\"axe\",\"qty\":1}],\"special\":{\"cha\":5},\"skills\":{\"barter\":20}}"));
                 var stock = new JArray();
-                foreach (string id in new[] { "rifle", "shotgun", "pistol", "ammo9", "ammo556", "medkit", "stim", "water", "oil",
-                                              "repairKit", "leather", "helmet", "scrap", "axe", "pickaxe" })
+                foreach (string id in new[] { "rifle", "shotgun", "pistol", "ammo9", "ammo556", "medkit", "stim", "food", "oil",
+                                              "repairKit", "leather", "helmet", "ore", "axe", "pickaxe" })
                     stock.Add(new JObject { ["id"] = id, ["qty"] = 3, ["price"] = 25 });
                 Set(interaction, "_market", new JObject { ["caps"] = 500, ["stock"] = stock, ["buyInterests"] = new JArray("weapons") });
 
@@ -83,7 +83,7 @@ namespace RealmOfAshes.EditorTools
                 int sellTotal = 2 * CallPrice("TradeSellPrice", "antibiotics", quoteMarket, quoteSelf)
                     + 2 * CallPrice("TradeSellPrice", "electronics", quoteMarket, quoteSelf)
                     + CallPrice("TradeSellPrice", "trophy", quoteMarket, quoteSelf)
-                    + CallPrice("TradeSellPrice", "water", quoteMarket, quoteSelf);
+                    + CallPrice("TradeSellPrice", "food", quoteMarket, quoteSelf);
                 int buyTotal = CallPrice("TradeBuyPrice", 21, quoteSelf) + CallPrice("TradeBuyPrice", 11, quoteSelf);
                 report.Append("medic quote: sells=").Append(sellTotal).Append(" buys=").Append(buyTotal)
                       .Append(" payout=").Append(sellTotal - buyTotal).Append('\n');
@@ -157,6 +157,20 @@ namespace RealmOfAshes.EditorTools
                 root.SetActive(true);
                 Call(canvas, "Refresh");
                 Canvas.ForceUpdateCanvases();
+
+                // Во время торговли с караваном видны срок сессии и действие ограбления.
+                Set(interaction, "_active", JObject.Parse("{\"id\":\"probe-caravan\",\"caravanMerchant\":true,\"canRob\":true}"));
+                Set(interaction, "_caravanTradeEndsAt", Time.unscaledTime + 60f);
+                Call(canvas, "Update");
+                var caravanTimer = (Text)Get(canvas, "_caravanTimer");
+                var robCaravan = (Button)Get(canvas, "_robCaravan");
+                Require(caravanTimer.gameObject.activeSelf && caravanTimer.text.Contains("60"),
+                    "таймер каравана не показал 60 секунд");
+                Require(robCaravan.gameObject.activeSelf, "действие ограбления пропало из окна торговли каравана");
+                report.Append("caravan timer: ").Append(caravanTimer.text).Append('\n');
+                Set(interaction, "_active", null);
+                caravanTimer.gameObject.SetActive(false);
+                robCaravan.gameObject.SetActive(false);
 
                 // Крестик: подпись должна породить вершины, а не быть обрезанной Truncate.
                 var closeLabel = root.transform.Find("Btn:×/Label").GetComponent<Text>();
@@ -289,6 +303,13 @@ namespace RealmOfAshes.EditorTools
         {
             MethodInfo info = typeof(RoaBarterCanvas).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Static);
             if (info == null) throw new MissingMethodException(typeof(RoaBarterCanvas).FullName, method);
+            if (args.Length < info.GetParameters().Length)
+            {
+                var padded = new object[info.GetParameters().Length];
+                Array.Copy(args, padded, args.Length);
+                for (int i = args.Length; i < padded.Length; i++) padded[i] = Type.Missing;
+                args = padded;
+            }
             return (int)info.Invoke(null, args);
         }
 

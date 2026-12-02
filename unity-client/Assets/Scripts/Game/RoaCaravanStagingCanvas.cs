@@ -38,8 +38,8 @@ namespace RealmOfAshes.Game
 
         private void Update()
         {
-            Pipboy?.EnsureWorldData();
             JObject task = Pipboy != null ? Pipboy.ActiveEscortTask : null;
+            if (task != null) Pipboy.EnsureWorldData();
             JObject details = task?["details"] as JObject;
             JObject party = Pipboy != null ? Pipboy.WorldParty(task?["partyId"]?.ToString()) : null;
             bool staging = party != null

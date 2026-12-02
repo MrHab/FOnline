@@ -195,12 +195,18 @@ namespace RealmOfAshes.Game
 
         /// <summary>Touch UI disables cursor aiming and supplies an explicit target.</summary>
         public bool PointerAimEnabled { get; private set; } = true;
+        private static bool LocalMapOpen
+        {
+            get { return RoaGameBootstrap.Active?.MapWindow?.IsOpen == true; }
+        }
 
         /// <summary>Присед. Нужен не только скорости: он режет радиус обзора и меняет позу.</summary>
         public bool Crouching { get { return _crouching; } }
 
         /// <summary>Восприятие из авторитетных SPECIAL. Задаёт радиус тумана войны.</summary>
         public int Perception { get; private set; } = 5;
+        /// <summary>Authoritative food bonus, kept fractional until the vision radius is calculated.</summary>
+        public float FoodPerception { get; private set; }
 
         /// <summary>Ранг перка «Бдительность»: +1 тайл обзора за уровень.</summary>
         public int Vigilance { get; private set; }
@@ -250,10 +256,10 @@ namespace RealmOfAshes.Game
 
         private void Update()
         {
-            // BlocksWorldHud закрывает и канву ПУТНИКа: раньше гейт смотрел только на
-            // старые IMGUI-панели, поэтому «wasd» в поле имени клана уводил персонажа.
+            // ПУТНИК и остальные панели останавливают движение, но локальная карта M
+            // оставляет его доступным. Боевые действия по-прежнему блокирует BlocksWorldHud.
             if (!InputEnabled || Downed || Time.unscaledTime < _artifactStunUntil
-                || RoaGameBootstrap.BlocksWorldHud
+                || RoaGameBootstrap.BlocksPlayerMovement
                 || (Pipboy != null && Pipboy.IsOpen) || (Inventory != null && Inventory.IsOpen))
             {
                 _velocity = Vector3.zero;
@@ -275,7 +281,7 @@ namespace RealmOfAshes.Game
 
             // Верхом оружие убрано, а нос мотоцикла поворачивает руль — см. RideVehicle.
             if (Mounted) View?.SetAim(transform.position, false);
-            else if (PointerAimEnabled) AimAtCursor();
+            else if (PointerAimEnabled && !LocalMapOpen) AimAtCursor();
             ReadInputAndMove();
             UpdatePresentationReconciliation();
             Vector3 footPosition = transform.position;
@@ -295,11 +301,11 @@ namespace RealmOfAshes.Game
                 Socket.SendState(transform.position, _yawDeg, _velocity, Moving, _crouching, turning);
         }
 
-        public void SendStateImmediately()
+        public void SendStateImmediately(System.Action<JObject> onAck = null)
         {
             bool turning = View != null && View.Turning;
             Socket?.SendStateImmediately(transform.position, _yawDeg, _velocity,
-                Moving, _crouching, turning);
+                Moving, _crouching, turning, onAck);
         }
 
         /// <summary>
@@ -316,10 +322,10 @@ namespace RealmOfAshes.Game
             // выкручиваясь из кисти (04d:1222).
             if (View != null)
             {
-                float planeY = View.AimPlaneY;
+                bool hasAimPlane = View.TryGetAimPlaneY(out float planeY);
                 Vector3 weaponAim = aim;
 
-                if (planeY > 0.01f)
+                if (hasAimPlane)
                 {
                     var barrelPlane = new Plane(Vector3.up, new Vector3(0f, planeY, 0f));
                     float barrelDistance;
@@ -347,7 +353,7 @@ namespace RealmOfAshes.Game
             float turnRate = Mathf.Lerp(VehicleTurnStillDeg, VehicleTurnFullDeg, pace);
             if (Mathf.Abs(steerInput) > 0.05f)
                 SetYaw(_yawDeg + steerInput * turnRate * dt);
-            else if (PointerAimEnabled && TryCursorGroundPoint(out _, out Vector3 point))
+            else if (PointerAimEnabled && !LocalMapOpen && TryCursorGroundPoint(out _, out Vector3 point))
                 TurnToward(point, turnRate, VehicleCursorDeadZone);
 
             float target = throttleInput > 0.05f ? top : throttleInput < -0.05f ? -VehicleReverseSpeed : 0f;
@@ -403,7 +409,8 @@ namespace RealmOfAshes.Game
         private void RecoverFromFall()
         {
             float standing = _controller.height * 0.5f;
-            float ground = RoaZoneReliefProjection.GroundHeightAt(transform.position.x, transform.position.z);
+            float reference=RoaSectorSurface.IsClosedFreightAt(transform.position.x,transform.position.z)?float.NaN:FeetY();
+            float ground = RoaZoneReliefProjection.GroundHeightAt(transform.position.x, transform.position.z,reference);
             if (transform.position.y > ground + standing - FallRecoveryDepth) return;
             Vector3 place = transform.position;
             place.y = ground + standing;
@@ -444,7 +451,7 @@ namespace RealmOfAshes.Game
             transform.rotation = Quaternion.Euler(0f, _yawDeg, 0f);
             if (View != null)
             {
-                target.y = View.AimPlaneY > 0.01f ? View.AimPlaneY : target.y;
+                if (View.TryGetAimPlaneY(out float planeY)) target.y = planeY;
                 View.SetAim(target, true);
             }
         }
@@ -502,7 +509,7 @@ namespace RealmOfAshes.Game
             }
             else
             {
-                bool facingHeld = PointerAimEnabled || Time.time < _touchAimUntil;
+                bool facingHeld = (PointerAimEnabled && !LocalMapOpen) || Time.time < _touchAimUntil;
                 float speed = Mathf.Min(Speed, ServerSpeedLimit) * (_crouching ? CrouchSpeedFactorValue : 1f)
                     * (facingHeld ? BackpedalFactor(wish, transform.forward) : 1f)
                     * (Weather != null ? Weather.MoveSpeedMultiplier : 1f);
@@ -644,6 +651,105 @@ namespace RealmOfAshes.Game
         /// Насколько корпус в этой позе влез в препятствия (наибольшая глубина, м);
         /// push — куда и насколько его вытолкнуть по горизонтали.
         /// </summary>
+        // ComputePenetration may return a diagonal edge MTD for a smooth mesh
+        // floor. An MTD has no contact point: prove the complete conservative
+        // hull footprint on this collider contains only upward walkable faces.
+        // Any wall, curb, ceiling, unreadable mesh or work-budget overflow keeps
+        // the original penetration response. Saved collision meshes are immutable.
+        private sealed class HullFloorTriangleIndex
+        {
+            private const float BinSize=8f;
+            private const int MaxTriangles=2000000,MaxBucketReferences=4000000;
+            private struct Face { public Bounds bounds;public Vector3 normal; }
+            private readonly Face[] _faces;
+            private readonly System.Collections.Generic.Dictionary<long,int[]> _bins;
+            private readonly int _vertices,_submeshes;
+            private readonly ulong _indices;
+            private readonly Bounds _bounds;
+            private static long Key(int x,int z)=>((long)x<<32)|(uint)z;
+            private static bool Finite(Vector3 v)=>!float.IsNaN(v.x)&&!float.IsInfinity(v.x)&&!float.IsNaN(v.y)&&!float.IsInfinity(v.y)&&!float.IsNaN(v.z)&&!float.IsInfinity(v.z);
+            public HullFloorTriangleIndex(Mesh mesh)
+            {
+                if(!mesh.isReadable)return;
+                _vertices=mesh.vertexCount;_submeshes=mesh.subMeshCount;_bounds=mesh.bounds;
+                for(int s=0;s<_submeshes;s++){if(mesh.GetTopology(s)!=MeshTopology.Triangles)return;_indices+=mesh.GetIndexCount(s);}
+                if(_indices==0||_indices%3!=0||_indices/3>MaxTriangles)return;
+                Vector3[] vertices=mesh.vertices;int[] triangles=mesh.triangles;
+                if((ulong)triangles.Length!=_indices)return;
+                var faces=new Face[triangles.Length/3];
+                var bins=new System.Collections.Generic.Dictionary<long,System.Collections.Generic.List<int>>();int references=0;
+                for(int f=0;f<faces.Length;f++)
+                {
+                    int a=triangles[f*3],b=triangles[f*3+1],c=triangles[f*3+2];
+                    if((uint)a>=(uint)vertices.Length||(uint)b>=(uint)vertices.Length||(uint)c>=(uint)vertices.Length)return;
+                    Vector3 va=vertices[a],vb=vertices[b],vc=vertices[c];if(!Finite(va)||!Finite(vb)||!Finite(vc))return;
+                    Bounds bounds=new Bounds(va,Vector3.zero);bounds.Encapsulate(vb);bounds.Encapsulate(vc);
+                    Vector3 normal=Vector3.Cross(vb-va,vc-va);if(!Finite(normal))return;
+                    faces[f]=new Face{bounds=bounds,normal=normal};
+                    int x0=Mathf.FloorToInt(bounds.min.x/BinSize),x1=Mathf.FloorToInt(bounds.max.x/BinSize),z0=Mathf.FloorToInt(bounds.min.z/BinSize),z1=Mathf.FloorToInt(bounds.max.z/BinSize);
+                    if(x0<=int.MinValue+1||z0<=int.MinValue+1||x1>=int.MaxValue-1||z1>=int.MaxValue-1)return;
+                    long nx=(long)x1-x0+1,nz=(long)z1-z0+1;
+                    if(nx<=0||nz<=0||nx>4096||nz>4096)return;long cells=nx*nz;
+                    if(cells>4096||references+cells>MaxBucketReferences)return;references+=(int)cells;
+                    for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)
+                    {long key=Key(x,z);if(!bins.TryGetValue(key,out var list)){list=new System.Collections.Generic.List<int>();bins.Add(key,list);}list.Add(f);}
+                }
+                var packed=new System.Collections.Generic.Dictionary<long,int[]>(bins.Count);
+                foreach(var item in bins)packed.Add(item.Key,item.Value.ToArray());
+                _faces=faces;_bins=packed;
+            }
+            public bool Matches(Mesh mesh)
+            {
+                if(_bins==null)return true; // Invalid/budget-limited meshes always fail closed.
+                if(!mesh.isReadable||mesh.vertexCount!=_vertices||mesh.subMeshCount!=_submeshes||mesh.bounds!=_bounds)return false;
+                ulong count=0;for(int s=0;s<_submeshes;s++){if(mesh.GetTopology(s)!=MeshTopology.Triangles)return false;count+=mesh.GetIndexCount(s);}return count==_indices;
+            }
+            public bool OnlyFloor(Bounds query,Matrix4x4 localToWorld)
+            {
+                if(_bins==null||!Finite(query.min)||!Finite(query.max))return false;
+                float determinant=localToWorld.determinant;if(float.IsNaN(determinant)||float.IsInfinity(determinant)||Mathf.Abs(determinant)<.0000001f)return false;
+                Matrix4x4 normals=localToWorld.inverse.transpose;float winding=determinant<0?-1f:1f;
+                int x0=Mathf.FloorToInt(query.min.x/BinSize),x1=Mathf.FloorToInt(query.max.x/BinSize),z0=Mathf.FloorToInt(query.min.z/BinSize),z1=Mathf.FloorToInt(query.max.z/BinSize);
+                if(x0<=int.MinValue+1||z0<=int.MinValue+1||x1>=int.MaxValue-1||z1>=int.MaxValue-1)return false;
+                long nx=(long)x1-x0+1,nz=(long)z1-z0+1;if(nx<=0||nz<=0||nx>256||nz>256||nx*nz>256)return false;
+                int visited=0,touching=0;
+                for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)
+                {
+                    if(!_bins.TryGetValue(Key(x,z),out int[] faces))continue;
+                    if(visited+faces.Length>65536)return false;visited+=faces.Length;
+                    for(int i=0;i<faces.Length;i++)
+                    {
+                        Face face=_faces[faces[i]];if(!face.bounds.Intersects(query))continue;
+                        Vector3 normal=normals.MultiplyVector(face.normal)*winding;
+                        if(!Finite(normal)||normal.sqrMagnitude<=.000000000001f||normal.normalized.y<=HullWalkableNormalY)return false;
+                        touching++;
+                    }
+                }
+                return touching>0;
+            }
+        }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Mesh,HullFloorTriangleIndex> HullFloorMeshes=new System.Runtime.CompilerServices.ConditionalWeakTable<Mesh,HullFloorTriangleIndex>();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Mesh,HullFloorTriangleIndex>.CreateValueCallback CreateHullFloorIndex=mesh=>new HullFloorTriangleIndex(mesh);
+        private bool IsHullMeshFloorPenetration(Vector3 center,Quaternion rotation,Collider other)
+        {
+            if(!(other is MeshCollider collider)||collider.convex||Vector3.Dot(rotation*Vector3.up,Vector3.up)<.9999f)return false;
+            Mesh mesh=collider.sharedMesh;if(mesh==null||!mesh.isReadable)return false;
+            try
+            {
+                HullFloorTriangleIndex index=HullFloorMeshes.GetValue(mesh,CreateHullFloorIndex);
+                if(!index.Matches(mesh)){HullFloorMeshes.Remove(mesh);index=HullFloorMeshes.GetValue(mesh,CreateHullFloorIndex);}
+                Matrix4x4 worldToLocal=collider.transform.worldToLocalMatrix;
+                Bounds query=new Bounds(worldToLocal.MultiplyPoint3x4(center+rotation*_hull.HalfExtents),Vector3.zero);
+                for(int corner=0;corner<8;corner++)
+                {
+                    Vector3 offset=new Vector3((corner&1)==0?-_hull.HalfExtents.x:_hull.HalfExtents.x,(corner&2)==0?-_hull.HalfExtents.y:_hull.HalfExtents.y,(corner&4)==0?-_hull.HalfExtents.z:_hull.HalfExtents.z);
+                    query.Encapsulate(worldToLocal.MultiplyPoint3x4(center+rotation*offset));
+                }
+                return index.OnlyFloor(query,collider.transform.localToWorldMatrix);
+            }
+            catch(System.Exception){return false;}
+        }
+
         private float HullPenetration(Vector3 position, Quaternion rotation, out Vector3 push)
         {
             push = Vector3.zero;
@@ -661,6 +767,7 @@ namespace RealmOfAshes.Game
                         out Vector3 direction, out float distance)) continue;
                 // Выталкивание вверх — это земля или склон под колёсами, а не препятствие.
                 if (Mathf.Abs(direction.y) > HullWalkableNormalY) continue;
+                if (direction.y > 0f && IsHullMeshFloorPenetration(center,rotation,other)) continue;
                 Vector3 flat = new Vector3(direction.x, 0f, direction.z);
                 if (flat.sqrMagnitude < 0.000001f) continue;
                 push += flat.normalized * distance;
@@ -670,10 +777,36 @@ namespace RealmOfAshes.Game
         }
 
         /// <summary>Ближайшее препятствие на пути корпуса; уже задетые в начале — забота выталкивания.</summary>
+        private bool _hullFloorContactReported;
+        // A mesh triangle edge can return a horizontal swept-box normal while
+        // the actual surface under that point is a walkable floor. Require a
+        // local witness on the SAME collider, within existing contact/skin bounds.
+        private bool IsSupportedHullFloorContact(Vector3 center,Quaternion rotation,Vector3 direction,RaycastHit hit)
+        {
+            if(!(hit.collider is MeshCollider)||Mathf.Abs(direction.y)>.0001f||Vector3.Dot(rotation*Vector3.up,Vector3.up)<.9999f)return false;
+            float bottom=center.y-_hull.HalfExtents.y;
+            if(hit.point.y>bottom+HullContactDepth||hit.point.y<bottom-HullSkin)return false;
+            var ray=new Ray(new Vector3(hit.point.x,bottom+HullSkin,hit.point.z),Vector3.down);
+            if(!hit.collider.Raycast(ray,out RaycastHit support,HullSkin*2)||support.normal.y<=HullWalkableNormalY
+                ||support.point.y>bottom+HullContactDepth||Mathf.Abs(support.point.y-hit.point.y)>HullContactDepth*2)return false;
+            // A real vertical wall meeting a floor at this point must still
+            // block. This short witness is only 4mm above the hull bottom;
+            // its length/height derive from the existing 2mm contact depth.
+            float witness=HullContactDepth*2;
+            var wallRay=new Ray(new Vector3(hit.point.x,bottom+witness,hit.point.z)-direction*witness,direction);
+            if(hit.collider.Raycast(wallRay,out RaycastHit wall,witness*2)&&wall.normal.y<=HullWalkableNormalY&&Vector3.Dot(wall.normal,direction)<0)return false;
+            if(!_hullFloorContactReported&&System.Environment.GetEnvironmentVariable("ROA_VEHICLE_DIAGNOSTIC_ON_FAILURE")=="1")
+            {
+                _hullFloorContactReported=true;
+                Debug.Log("[VEHICLE SUPPORTED FLOOR CONTACT] collider="+hit.collider.name+"; castTriangle="+hit.triangleIndex+"; castPoint="+hit.point.ToString("R")+"; castNormal="+hit.normal.ToString("R")+"; bottom="+bottom.ToString("R")+"; supportTriangle="+support.triangleIndex+"; supportPoint="+support.point.ToString("R")+"; supportNormal="+support.normal.ToString("R")+"; sameCollider=true; verticalWallWitness=false");
+            }
+            return true;
+        }
         private bool CastHull(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit best)
         {
             best = default(RaycastHit);
-            int count = Physics.BoxCastNonAlloc(HullCenter(position, rotation), _hull.HalfExtents, direction,
+            Vector3 center = HullCenter(position, rotation);
+            int count = Physics.BoxCastNonAlloc(center, _hull.HalfExtents, direction,
                 _hullHits, rotation, distance, HullMask, QueryTriggerInteraction.Ignore);
             bool found = false;
             for (int i = 0; i < count; i++)
@@ -682,6 +815,7 @@ namespace RealmOfAshes.Game
                 if (IsOwnHullContact(hit.collider)) continue;
                 if (hit.distance <= 0f && hit.point == Vector3.zero) continue;
                 if (hit.normal.y > HullWalkableNormalY) continue;
+                if (IsSupportedHullFloorContact(center,rotation,direction,hit)) continue;
                 if (Vector3.Dot(hit.normal, direction) >= 0f) continue;
                 if (found && hit.distance >= best.distance) continue;
                 best = hit;
@@ -824,6 +958,8 @@ namespace RealmOfAshes.Game
 
             JObject special = self["special"] as JObject;
             var ranks = self["talentRanks"] as JObject;
+            if (self.TryGetValue("foodEffects", out JToken foodEffects))
+                FoodPerception = Mathf.Clamp((foodEffects as JObject)?["perception"]?.ToObject<float?>() ?? 0f, 0f, 15f);
             int previousPerception = Perception;
             int previousVigilance = Vigilance;
 
@@ -922,7 +1058,7 @@ namespace RealmOfAshes.Game
             ApplySpecial(payload["self"] as JObject ?? payload);
 
             string reason = payload["reason"]?.ToString() ?? string.Empty;
-            bool positional = reason == "movementCorrection" || reason == "locationChange" || reason == "respawn";
+            bool positional = reason == "movementCorrection" || reason == "locationChange" || reason == "respawn" || reason == "artifactMovement";
             if (!positional) return;
 
             JToken xToken = payload["x"];
@@ -931,9 +1067,14 @@ namespace RealmOfAshes.Game
 
             Vector3 corrected = RoaCoords.ToUnity(xToken.ToObject<float>(), zToken.ToObject<float>());
             if (_controller == null) _controller = GetComponent<CharacterController>();
-            corrected.y += reason == "movementCorrection"
-                ? transform.position.y - RoaZoneReliefProjection.GroundHeightAt(transform.position.x, transform.position.z)
-                : (_controller != null ? _controller.height * 0.5f : 0.9f) + 0.1f;
+            if (reason == "movementCorrection")
+            {
+                float feet = transform.position.y - (_controller != null ? _controller.height * 0.5f : 0.9f);
+                float currentFloor = RoaZoneReliefProjection.GroundHeightAt(transform.position.x, transform.position.z, feet);
+                corrected.y = RoaZoneReliefProjection.GroundHeightAt(corrected.x, corrected.z, feet)
+                    + transform.position.y - currentFloor;
+            }
+            else corrected.y += (_controller != null ? _controller.height * 0.5f : 0.9f) + 0.1f;
 
             if (reason == "movementCorrection")
             {
@@ -1027,7 +1168,8 @@ namespace RealmOfAshes.Game
         /// editor probe. The requested point wins whenever it is already free.
         /// </summary>
         public static Vector3 FindSafeSpawnPosition(Vector3 requested,
-                                                    System.Func<Vector3, bool> blocked)
+                                                    System.Func<Vector3, bool> blocked,
+                                                    float referenceFeet = float.NaN)
         {
             if (blocked == null || !blocked(requested)) return requested;
 
@@ -1047,8 +1189,8 @@ namespace RealmOfAshes.Game
                     float angle = startAngle + index * Mathf.PI * 2f / samples;
                     Vector3 candidate = requested + new Vector3(
                         Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
-                    candidate.y += RoaZoneReliefProjection.GroundHeightAt(candidate.x, candidate.z)
-                        - RoaZoneReliefProjection.GroundHeightAt(requested.x, requested.z);
+                    candidate.y += RoaZoneReliefProjection.GroundHeightAt(candidate.x, candidate.z, referenceFeet)
+                        - RoaZoneReliefProjection.GroundHeightAt(requested.x, requested.z, referenceFeet);
                     if (!blocked(candidate)) return candidate;
                 }
             }
@@ -1063,6 +1205,12 @@ namespace RealmOfAshes.Game
         public bool TeleportToSafeSpawn(Vector3 position)
         {
             if (_controller == null) _controller = GetComponent<CharacterController>();
+            if(RoaSectorSurface.IsClosedFreightAt(position.x,position.z))
+            {
+                float publicGround=RoaZoneReliefProjection.GroundHeightAt(position.x,position.z);
+                float standing=_controller==null?RoaGameBootstrap.PlayerHeight*.5f:_controller.height*.5f;
+                if(Mathf.Abs(position.y-standing-publicGround)>2)position.y=publicGround+standing;
+            }
             if (_controller == null)
             {
                 transform.position = position;
@@ -1073,7 +1221,7 @@ namespace RealmOfAshes.Game
             bool wasEnabled = _controller.enabled;
             _controller.enabled = false;
             Physics.SyncTransforms();
-            Vector3 resolved = FindSafeSpawnPosition(position, SpawnCapsuleBlocked);
+            Vector3 resolved = FindSafeSpawnPosition(position, SpawnCapsuleBlocked, position.y - _controller.height * 0.5f);
             transform.position = resolved;
             Physics.SyncTransforms();
             _controller.enabled = wasEnabled;

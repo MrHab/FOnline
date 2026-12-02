@@ -50,6 +50,7 @@ namespace RealmOfAshes.Game
         private RoaRainFx _rainFx;
         private Snapshot _target;
         private bool _active;
+        private bool _sealedHall;
         private bool _snapNext = true;
         private float _nextLightningAt = float.PositiveInfinity;
         private float _flashStartedAt = float.NegativeInfinity;
@@ -81,7 +82,7 @@ namespace RealmOfAshes.Game
         {
             get
             {
-                if (!_active || !_target.Valid || _target.Sheltered) return string.Empty;
+                if (!_active || !_target.Valid || _target.Sheltered || _sealedHall) return string.Empty;
                 if (_target.State == "storm") return "ЛИВЕНЬ";
                 if (_target.State == "rain") return "ДОЖДЬ";
                 return _target.Mud >= MudChipThreshold ? "ГРЯЗЬ" : string.Empty;
@@ -160,7 +161,7 @@ namespace RealmOfAshes.Game
         {
             Snapshot next = Parse(weather);
             if (!next.Valid) return;
-            if (_active && !_snapNext)
+            if (_active && !_snapNext && !_sealedHall)
             {
                 string notice = TransitionNotice(_target, next);
                 if (!string.IsNullOrEmpty(notice)) Combat?.AnnounceWorld(notice, new Color(0.62f, 0.78f, 0.95f));
@@ -177,8 +178,15 @@ namespace RealmOfAshes.Game
         public void SetActive(bool active)
         {
             _active = active;
+            _sealedHall = active && Lighting != null && Lighting.CircuitInteriorActive;
             _snapNext = true;
-            if (active) return;
+            if (active && !_sealedHall) return;
+            if (_sealedHall)
+            {
+                _flashStartedAt = float.NegativeInfinity;
+                Lighting.SetLightningFlash(0f);
+                _rainFx?.ClearParticles();
+            }
             _target = default(Snapshot);
             Rain = Cloud = Wetness = Mud = Puddles = 0f;
             _thunderAt = float.PositiveInfinity;
@@ -201,7 +209,7 @@ namespace RealmOfAshes.Game
 
         private void SnapToTarget()
         {
-            bool outside = _target.Valid && !_target.Sheltered;
+            bool outside = !_sealedHall && _target.Valid && !_target.Sheltered;
             Rain = outside ? _target.Rain : 0f;
             Cloud = outside ? _target.Cloud : 0f;
             Wetness = outside ? _target.Wetness : 0f;
@@ -213,7 +221,7 @@ namespace RealmOfAshes.Game
         {
             if (!_active) return;
             float dt = Mathf.Max(0f, Time.deltaTime);
-            bool outside = _target.Valid && !_target.Sheltered;
+            bool outside = !_sealedHall && _target.Valid && !_target.Sheltered;
             // Дождь набирает силу и стихает за секунды, земля мокнет и сохнет медленнее.
             Rain = Mathf.MoveTowards(Rain, outside ? _target.Rain : 0f, dt * 0.22f);
             Cloud = Mathf.MoveTowards(Cloud, outside ? _target.Cloud : 0f, dt * 0.12f);
@@ -227,7 +235,7 @@ namespace RealmOfAshes.Game
         private void Push(float dt)
         {
             Lighting?.SetRain(Cloud, Rain, Wetness, Puddles, Mud);
-            Audio?.SetRain(_target.Valid ? _target.Rain : 0f, _target.Sheltered);
+            Audio?.SetRain(!_sealedHall && _target.Valid ? _target.Rain : 0f, _target.Sheltered);
             MovementFx?.SetGround(Wetness, Mud);
             Prints?.SetConditions(Wetness, Mud, Rain);
             Audio?.SetGround(Wetness, Mud);
@@ -242,7 +250,7 @@ namespace RealmOfAshes.Game
         private void UpdateLightning()
         {
             float now = Time.time;
-            bool storm = _target.State == "storm" && !_target.Sheltered && Rain >= LightningRain;
+            bool storm = !_sealedHall && _target.State == "storm" && !_target.Sheltered && Rain >= LightningRain;
             if (!storm)
             {
                 _nextLightningAt = float.PositiveInfinity;
@@ -278,6 +286,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         public void TriggerLightning(float distance)
         {
+            if (_sealedHall) return;
             _thunderDistance = Mathf.Clamp01(distance);
             _flashStrength = Mathf.Lerp(1f, 0.35f, _thunderDistance);
             _flashStartedAt = Time.time - 0.04f;

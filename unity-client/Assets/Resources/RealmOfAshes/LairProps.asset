@@ -83,6 +83,10 @@ MonoBehaviour:
     prefab: {fileID: 1334888285287972, guid: ae17207bcfd499342a62f94495a10cfa, type: 3}
   - key: SM_Env_Tree_Dead_02
     prefab: {fileID: 1118852644942752, guid: 2c6eea56361198e4e99317e1f87c7a3d, type: 3}
+  - key: SM_Prop_Log_01
+    prefab: {fileID: 1789185446098736, guid: ce95f4e7bd2eaff4fb6400242652e280, type: 3}
+  - key: SM_Prop_Log_Big_Shards_01
+    prefab: {fileID: 1370437658762898, guid: 3f73b661c22eeb94e987d837f308cb47, type: 3}
   - key: SM_Prop_Skull_Silver_01
     prefab: {fileID: 1991553965679398, guid: d3262f269a0303a4cb28aed32a4b4a17, type: 3}
   - key: SM_Prop_Glass_Shard_02
@@ -109,3 +113,7 @@ MonoBehaviour:
     prefab: {fileID: 1663974233948936, guid: cd0cbcca82f24d3f95c6299907b9b097, type: 3}
   - key: FX_Flies_01
     prefab: {fileID: 1842198354992312, guid: 90e9c22f9f7741d41b7b76fd1edb1d43, type: 3}
+  - key: SM_Gen_Env_Root_01
+    prefab: {fileID: 2400259571468678574, guid: 105ee0fcfe6e65241868107adc888524, type: 3}
+  - key: SM_Gen_Env_Root_02
+    prefab: {fileID: 7054676556780264874, guid: b0fbe07c113844c4cadadde1cc036cec, type: 3}

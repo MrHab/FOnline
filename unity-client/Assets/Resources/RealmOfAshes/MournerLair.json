@@ -1,0 +1,34 @@
+{
+  "schema": "roa.mournerLair.v1",
+  "displayName": "Тихая заводь",
+  "emergenceIntervalMs": 700,
+  "mouthForward": 1.1,
+  "spawnForward": 2.7,
+  "guardForward": 6,
+  "patrolRadius": 2,
+  "pond": {
+    "centerX": 0,
+    "centerZ": -1.7,
+    "bedClearance": 0.025,
+    "waterHeight": 0.25,
+    "crestHeight": 0.43,
+    "outline": [[-2.6,-1.1],[-1.9,-2.15],[-0.3,-2.3],[1.35,-1.9],[2.6,-0.7],[2.8,0.65],[1.5,1.9],[0,2.25],[-1.8,1.75],[-2.8,0.25]]
+  },
+  "collisionParts": [
+    { "x": 0, "z": -1.7, "halfX": 2.8, "halfZ": 2.3 },
+    { "x": -1.15, "z": 0.95, "halfX": 0.12, "halfZ": 0.65 },
+    { "x": 1.15, "z": 0.95, "halfX": 0.12, "halfZ": 0.65 }
+  ],
+  "props": [
+    { "key": "SM_Gen_Env_Root_01", "x": 0, "z": 1.05, "height": 0.25, "yaw": 90 },
+    { "key": "SM_Gen_Env_Root_02", "x": -0.7, "z": 0.1, "height": 0.2, "yaw": 35 },
+    { "key": "SM_Prop_Log_01", "x": -1.7, "z": -2.5, "height": 0.35, "yaw": 30, "pitch": 82 },
+    { "key": "SM_Prop_Log_01", "x": 1.1, "z": -3.3, "height": 0.35, "yaw": -50, "pitch": 88 },
+    { "key": "SM_Prop_Log_Big_Shards_01", "x": 0.4, "z": 0.3, "height": 0.12, "yaw": 25 },
+    { "key": "SM_Env_Grass_Tuft_01", "x": -2.1, "z": -2.7, "height": 0.12, "yaw": 20 },
+    { "key": "SM_Env_Grass_Tuft_02", "x": -2.3, "z": -0.8, "height": 0.12, "yaw": 75 },
+    { "key": "SM_Env_Grass_Tuft_01", "x": 1.6, "z": -2.9, "height": 0.12, "yaw": 110 },
+    { "key": "SM_Env_Grass_Tuft_02", "x": 2.1, "z": -1.2, "height": 0.12, "yaw": -35 },
+    { "key": "SM_Env_GroundLeaves_03", "x": -0.6, "z": 0.45, "height": 0.03, "yaw": 20 }
+  ]
+}

@@ -1998,6 +1998,8 @@ MonoBehaviour:
     prefab: {fileID: 1147856548608730, guid: 5396a093575259c498a56449c2d6a0cb, type: 3}
   - modelKey: craftStationRepair
     prefab: {fileID: 1846391537875316, guid: 364c964818c66da4aaf23d96ab7f3227, type: 3}
+  - modelKey: craftStationTools
+    prefab: {fileID: 1846391537875316, guid: 364c964818c66da4aaf23d96ab7f3227, type: 3}
   - modelKey: craftStationChem
     prefab: {fileID: 1051052327438898, guid: 491b8f3587293c74d80d7566981beb57, type: 3}
   - modelKey: relayConsole

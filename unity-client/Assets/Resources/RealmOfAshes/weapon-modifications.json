@@ -1,0 +1,6036 @@
+{
+  "schema": "kromka.weaponModifications.v2",
+  "slots": [
+    {
+      "id": "barrel",
+      "name": "Дульный узел"
+    },
+    {
+      "id": "scope",
+      "name": "Прицел"
+    },
+    {
+      "id": "magazine",
+      "name": "Подача"
+    },
+    {
+      "id": "forend",
+      "name": "Передняя рукоять"
+    },
+    {
+      "id": "stock",
+      "name": "Приклад"
+    }
+  ],
+  "modifications": [
+    {
+      "id": "barrel_suppressor",
+      "slot": "barrel",
+      "name": "Компактный глушитель",
+      "effect": "шум −58%, точность +4%, дальность −4%",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "rangeMul": 0.96,
+        "accuracyBonus": 0.04,
+        "noiseMul": 0.42
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Silencer_01.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Silencer_01",
+        "center": [
+          0,
+          0,
+          0.117346
+        ],
+        "size": [
+          0.053339,
+          0.053339,
+          0.234692
+        ]
+      }
+    },
+    {
+      "id": "barrel_precision",
+      "slot": "barrel",
+      "name": "Длинный дульный блок",
+      "effect": "дальность +12%, шум −40%, атака медленнее",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "rangeMul": 1.12,
+        "noiseMul": 0.6,
+        "fireRateMul": 1.05
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Silencer_03.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Silencer_03",
+        "center": [
+          0,
+          0,
+          0.105697
+        ],
+        "size": [
+          0.057413,
+          0.057413,
+          0.211393
+        ]
+      }
+    },
+    {
+      "id": "barrel_choke",
+      "slot": "barrel",
+      "name": "Перфорированный чок",
+      "effect": "дальность +18%, точность +4%",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 1
+      },
+      "effects": {
+        "rangeMul": 1.18,
+        "accuracyBonus": 0.04
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Silencer_02.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Silencer_02",
+        "center": [
+          0,
+          0,
+          0.089325
+        ],
+        "size": [
+          0.069273,
+          0.069273,
+          0.178651
+        ]
+      }
+    },
+    {
+      "id": "barrel_tactical",
+      "slot": "barrel",
+      "name": "Полевой глушитель",
+      "effect": "шум −48%, меньше штраф автоогня",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "noiseMul": 0.52,
+        "autoPenaltyReduction": 0.04
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Silencer_04.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Silencer_04",
+        "center": [
+          0,
+          0,
+          0.107811
+        ],
+        "size": [
+          0.060331,
+          0.044843,
+          0.215622
+        ]
+      }
+    },
+    {
+      "id": "barrel_accelerator",
+      "slot": "barrel",
+      "name": "Навесной ускоритель",
+      "effect": "урон +8%, дальность +10%, охлаждение дольше",
+      "cost": {
+        "electronics": 3,
+        "weaponParts": 2
+      },
+      "effects": {
+        "damageMul": 1.08,
+        "rangeMul": 1.1,
+        "fireRateMul": 1.08
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Misc_03.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Misc_03",
+        "center": [
+          0.005742,
+          -0.037316,
+          0
+        ],
+        "size": [
+          0.09108,
+          0.086622,
+          0.264259
+        ]
+      }
+    },
+    {
+      "id": "scope_reflex",
+      "slot": "scope",
+      "name": "Открытый коллиматор",
+      "effect": "точность +4%",
+      "cost": {
+        "electronics": 2,
+        "metalBar": 1
+      },
+      "effects": {
+        "accuracyBonus": 0.04
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Scope_02.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Scope_02",
+        "center": [
+          0,
+          0.031193,
+          -0.002235
+        ],
+        "size": [
+          0.0515,
+          0.062387,
+          0.111177
+        ]
+      }
+    },
+    {
+      "id": "scope_compact",
+      "slot": "scope",
+      "name": "Закрытый коллиматор",
+      "effect": "точность +5%, атака медленнее",
+      "cost": {
+        "electronics": 2,
+        "weaponParts": 1
+      },
+      "effects": {
+        "accuracyBonus": 0.05,
+        "fireRateMul": 1.03
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Scope_01.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Scope_01",
+        "center": [
+          -0.013189,
+          0.039046,
+          0
+        ],
+        "size": [
+          0.067354,
+          0.078091,
+          0.179197
+        ]
+      }
+    },
+    {
+      "id": "scope_marksman",
+      "slot": "scope",
+      "name": "Оптика разведчика",
+      "effect": "точность +8%, дальность +10%",
+      "cost": {
+        "electronics": 3,
+        "weaponParts": 2
+      },
+      "effects": {
+        "accuracyBonus": 0.08,
+        "rangeMul": 1.1
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Scope_05.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Scope_05",
+        "center": [
+          0.013092,
+          0.042658,
+          -0.015294
+        ],
+        "size": [
+          0.095336,
+          0.085316,
+          0.368509
+        ]
+      }
+    },
+    {
+      "id": "scope_longrange",
+      "slot": "scope",
+      "name": "Длинная оптика",
+      "effect": "точность +10%, дальность +12%, атака медленнее",
+      "cost": {
+        "electronics": 4,
+        "weaponParts": 2
+      },
+      "effects": {
+        "accuracyBonus": 0.1,
+        "rangeMul": 1.12,
+        "fireRateMul": 1.07
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Scope_06.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Scope_06",
+        "center": [
+          0,
+          0.042669,
+          -0.032948
+        ],
+        "size": [
+          0.078175,
+          0.085337,
+          0.355226
+        ]
+      }
+    },
+    {
+      "id": "scope_thermal",
+      "slot": "scope",
+      "name": "Электронный визир",
+      "effect": "точность +6%, дальность +6%",
+      "cost": {
+        "electronics": 5,
+        "weaponParts": 2
+      },
+      "effects": {
+        "accuracyBonus": 0.06,
+        "rangeMul": 1.06
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Scope_09.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Scope_09",
+        "center": [
+          -0.001245,
+          0.048537,
+          0.014135
+        ],
+        "size": [
+          0.163392,
+          0.139038,
+          0.099151
+        ]
+      }
+    },
+    {
+      "id": "scope_field_screen",
+      "slot": "scope",
+      "name": "Полевой экран наведения",
+      "effect": "точность +7%, атака медленнее",
+      "cost": {
+        "electronics": 4,
+        "weaponParts": 2
+      },
+      "effects": {
+        "accuracyBonus": 0.07,
+        "fireRateMul": 1.06
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Scope_10.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Scope_10",
+        "center": [
+          -0.00481,
+          0.04344,
+          0.020573
+        ],
+        "size": [
+          0.178906,
+          0.13767,
+          0.145884
+        ]
+      }
+    },
+    {
+      "id": "mag_extended",
+      "slot": "magazine",
+      "name": "Удлинённый магазин",
+      "effect": "ёмкость +35%, перезарядка +1 ОД",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "magMul": 1.35,
+        "reloadApDelta": 1
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Loader_12.prefab",
+        "nodePath": "SM_Wep_Mod_Loader_12_Magazine",
+        "mesh": "SM_Wep_Mod_Loader_12_Magazine",
+        "center": [
+          -0.005918,
+          -0.087806,
+          0.021635
+        ],
+        "size": [
+          0.056508,
+          0.249582,
+          0.115264
+        ]
+      }
+    },
+    {
+      "id": "mag_quick",
+      "slot": "magazine",
+      "name": "Короткий магазин",
+      "effect": "ёмкость −14%, перезарядка −1 ОД",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "magMul": 0.86,
+        "reloadApDelta": -1
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Loader_05.prefab",
+        "nodePath": "SM_Wep_Mod_Loader_05_Magazine",
+        "mesh": "SM_Wep_Mod_Loader_05_Magazine",
+        "center": [
+          0,
+          -0.040287,
+          0.015617
+        ],
+        "size": [
+          0.024499,
+          0.128361,
+          0.0968
+        ]
+      }
+    },
+    {
+      "id": "mag_drum_pistol",
+      "slot": "magazine",
+      "name": "Дисковый магазин",
+      "effect": "ёмкость ×5, перезарядка +1 ОД",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 1
+      },
+      "effects": {
+        "magMul": 5,
+        "reloadApDelta": 1
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Loader_11.prefab",
+        "nodePath": "SM_Wep_Mod_Loader_11_Magazine",
+        "mesh": "SM_Wep_Mod_Loader_11_Magazine",
+        "center": [
+          0,
+          0.001607,
+          0.003004
+        ],
+        "size": [
+          0.161377,
+          0.164622,
+          0.06718
+        ]
+      }
+    },
+    {
+      "id": "mag_belt_box",
+      "slot": "magazine",
+      "name": "Коробка ленты",
+      "effect": "ёмкость +35%, перезарядка +1 ОД",
+      "cost": {
+        "metalBar": 2,
+        "weaponParts": 2
+      },
+      "effects": {
+        "magMul": 1.35,
+        "reloadApDelta": 1
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Loader_14.prefab",
+        "nodePath": "SM_Wep_Mod_Loader_14_Magazine",
+        "mesh": "SM_Wep_Mod_Loader_14_Magazine",
+        "center": [
+          -0.009078,
+          0,
+          0
+        ],
+        "size": [
+          0.165395,
+          0.208317,
+          0.107827
+        ]
+      }
+    },
+    {
+      "id": "mag_cylinder",
+      "slot": "magazine",
+      "name": "Барабан с кассетой",
+      "effect": "перезарядка −1 ОД",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "reloadApDelta": -1
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Loader_15.prefab",
+        "nodePath": "SM_Wep_Mod_Loader_15_Magazine",
+        "mesh": "SM_Wep_Mod_Loader_15_Magazine",
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.054196,
+          0.054196,
+          0.135049
+        ]
+      }
+    },
+    {
+      "id": "mag_overcharged",
+      "slot": "magazine",
+      "name": "Навесной энергоэлемент",
+      "effect": "урон +12%, ёмкость −20%",
+      "cost": {
+        "electronics": 4,
+        "weaponParts": 2
+      },
+      "effects": {
+        "damageMul": 1.12,
+        "magMul": 0.8
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Misc_03.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Misc_03",
+        "center": [
+          0.005742,
+          -0.037316,
+          0
+        ],
+        "size": [
+          0.09108,
+          0.086622,
+          0.264259
+        ]
+      }
+    },
+    {
+      "id": "forend_grip",
+      "slot": "forend",
+      "name": "Прямая передняя рукоять",
+      "effect": "точность +3%, меньше штраф автоогня",
+      "cost": {
+        "wood": 2,
+        "metalBar": 1
+      },
+      "effects": {
+        "accuracyBonus": 0.03,
+        "autoPenaltyReduction": 0.04
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Handle_02.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Handle_02",
+        "center": [
+          0.000001,
+          -0.064542,
+          0
+        ],
+        "size": [
+          0.042502,
+          0.129083,
+          0.057744
+        ]
+      }
+    },
+    {
+      "id": "forend_wire_wrap",
+      "slot": "forend",
+      "name": "Рукоять с обмоткой",
+      "effect": "точность +3%",
+      "cost": {
+        "metalBar": 1
+      },
+      "effects": {
+        "accuracyBonus": 0.03
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Handle_03.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Handle_03",
+        "center": [
+          0,
+          -0.045586,
+          0
+        ],
+        "size": [
+          0.045608,
+          0.122849,
+          0.039606
+        ]
+      }
+    },
+    {
+      "id": "forend_heatshield",
+      "slot": "forend",
+      "name": "Изолированная рукоять",
+      "effect": "точность +4%, меньше штраф автоогня",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "accuracyBonus": 0.04,
+        "autoPenaltyReduction": 0.02
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Attach_Handle_07.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Attach_Handle_07",
+        "center": [
+          -0.000001,
+          -0.065364,
+          0
+        ],
+        "size": [
+          0.042327,
+          0.130729,
+          0.057745
+        ]
+      }
+    },
+    {
+      "id": "stock_wire",
+      "slot": "stock",
+      "name": "Проволочный приклад",
+      "effect": "атака быстрее, точность −1%",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 1
+      },
+      "effects": {
+        "fireRateMul": 0.94,
+        "accuracyBonus": -0.01
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Stock_03.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Stock_03",
+        "center": [
+          0,
+          -0.026832,
+          -0.127772
+        ],
+        "size": [
+          0.030518,
+          0.165024,
+          0.314021
+        ]
+      }
+    },
+    {
+      "id": "stock_tactical",
+      "slot": "stock",
+      "name": "Полевой приклад",
+      "effect": "точность +3%, меньше штраф автоогня",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "accuracyBonus": 0.03,
+        "autoPenaltyReduction": 0.03
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Stock_05.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Stock_05",
+        "center": [
+          0,
+          -0.023086,
+          -0.121159
+        ],
+        "size": [
+          0.059671,
+          0.176294,
+          0.280809
+        ]
+      }
+    },
+    {
+      "id": "stock_fold",
+      "slot": "stock",
+      "name": "Приклад с обмоткой",
+      "effect": "атака быстрее, меньше штраф автоогня",
+      "cost": {
+        "metalBar": 1,
+        "weaponParts": 2
+      },
+      "effects": {
+        "fireRateMul": 0.96,
+        "autoPenaltyReduction": 0.02
+      },
+      "visual": {
+        "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Modular/SM_Wep_Mod_Stock_09.prefab",
+        "nodePath": "",
+        "mesh": "SM_Wep_Mod_Stock_09",
+        "center": [
+          0,
+          -0.015656,
+          -0.117274
+        ],
+        "size": [
+          0.044798,
+          0.155628,
+          0.264326
+        ]
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "id": "assaultRifle",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_AssaultRifle_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.000203,
+            0.139124,
+            0.210771
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013392,
+            0.139123,
+            0.208536
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.012889,
+            0.139124,
+            0.22383
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0.000203,
+            0.139123,
+            0.241484
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.105,
+            0.711183
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.105,
+            0.711183
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.105,
+            0.711183
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.005861,
+            0.013545,
+            0.186162
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_AssaultRifle_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_AssaultRifle_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            -0.000057,
+            0.026636,
+            0.19218
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_AssaultRifle_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_AssaultRifle_01_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.06204,
+            0.311466
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.046201,
+            0.311466
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.062039,
+            0.311466
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonAssaultRifle02",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_AssaultRifle_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.139979,
+            0.179099
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.139978,
+            0.176864
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.139979,
+            0.192158
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.139978,
+            0.209812
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.1,
+            0.70722
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.1,
+            0.707219
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.1,
+            0.70722
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            -0.004137,
+            0.026984,
+            0.227662
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_AssaultRifle_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_AssaultRifle_02_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            -0.010055,
+            0.040076,
+            0.23368
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_AssaultRifle_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_AssaultRifle_02_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.070776,
+            0.285335
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.054937,
+            0.285335
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.070775,
+            0.285335
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonAssaultRifle03",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_AssaultRifle_03.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.006714,
+            0.148591,
+            0.188615
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.019903,
+            0.14859,
+            0.18638
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.006378,
+            0.14859,
+            0.201674
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0.006714,
+            0.14859,
+            0.219328
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.11,
+            0.701497
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.11,
+            0.701496
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.11,
+            0.701497
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.005918,
+            0.014388,
+            0.142593
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_AssaultRifle_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_AssaultRifle_03_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0,
+            0.027479,
+            0.148611
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_AssaultRifle_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_AssaultRifle_03_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.07413,
+            0.291804
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.058291,
+            0.291804
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.074129,
+            0.291804
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "rifle",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_HuntingRifle_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.012009,
+            0.0461,
+            0.154458
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_01_Scope_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.025198,
+            0.046099,
+            0.152223
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_01_Scope_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.001083,
+            0.046099,
+            0.167517
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_01_Scope_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0.012009,
+            0.046099,
+            0.185171
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_01_Scope_01"
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.018,
+            0.950211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.018,
+            0.950211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.018,
+            0.950211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            -0.006949,
+            0.433998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.022788,
+            0.433998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            -0.00695,
+            0.433998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonHuntingRifleClean01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_HuntingRifle_Clean_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.046099,
+            0.166309
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.046098,
+            0.164074
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.046099,
+            0.179368
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.046098,
+            0.197022
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_HuntingRifle_Clean_01_Scope_01"
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.018,
+            0.950211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.018,
+            0.950211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.018,
+            0.950211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            -0.00307,
+            0.433998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.018909,
+            0.433998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            -0.003071,
+            0.433998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "laserPistol",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Hybrid_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_accelerator"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick",
+          "mag_overcharged"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.002777,
+            0.092381,
+            0.154472
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.015966,
+            0.09238,
+            0.152237
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.010315,
+            0.092381,
+            0.167531
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0.002777,
+            0.09238,
+            0.185185
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_accelerator": {
+          "position": [
+            0.057648,
+            0.111316,
+            0.471448
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.008665,
+            0.029384,
+            0.110862
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Hybrid_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Hybrid_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.002747,
+            0.042476,
+            0.11688
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Hybrid_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Hybrid_01_Magazine_01"
+        },
+        "mag_overcharged": {
+          "position": [
+            -0.076578,
+            0.061857,
+            0.22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            -0.054883,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.070722,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            -0.054884,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "plasmaRifle",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Hybrid_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_accelerator"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick",
+          "mag_overcharged"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.066029,
+            0.139829,
+            0.152129
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            -0.05284,
+            0.139828,
+            0.149894
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.079121,
+            0.139828,
+            0.165188
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            -0.066029,
+            0.139828,
+            0.182842
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_accelerator": {
+          "position": [
+            0.063148,
+            0.149316,
+            0.554806
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.007194,
+            0.048609,
+            0.203799
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Hybrid_02_Slide_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Hybrid_02_Slide_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.001276,
+            0.0617,
+            0.209817
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Hybrid_02_Slide_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Hybrid_02_Slide_01_Magazine_01"
+        },
+        "mag_overcharged": {
+          "position": [
+            -0.219689,
+            0.073651,
+            0.22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.077794,
+            0.253276
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.061955,
+            0.253276
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.077793,
+            0.253276
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonHybrid03",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Hybrid_03.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_accelerator"
+        ],
+        "magazine": [
+          "mag_cylinder"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.000043,
+            0.064156,
+            0.118858
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013146,
+            0.064155,
+            0.116623
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013135,
+            0.064156,
+            0.131917
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            -0.000043,
+            0.064155,
+            0.149571
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_accelerator": {
+          "position": [
+            0.04766,
+            0.091316,
+            0.401764
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_cylinder": {
+          "position": [
+            0,
+            0.029455,
+            0.139271
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Hybrid_03_Cylinder_01/SM_Wep_Hybrid_03_Cylinder_Spin_01"
+          ],
+          "parentPath": "SM_Wep_Hybrid_03_Cylinder_01/SM_Wep_Hybrid_03_Cylinder_Spin_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.004276,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.011563,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.004275,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "machineGun",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_MachineGun_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_belt_box"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.000178,
+            0.148151,
+            0.222235
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013011,
+            0.14815,
+            0.22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.01327,
+            0.14815,
+            0.235294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            -0.000178,
+            0.14815,
+            0.252948
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.12,
+            1.025209
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.12,
+            1.025208
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.12,
+            1.025209
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_belt_box": {
+          "position": [
+            -0.024552,
+            -0.01704,
+            0.171778
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_MachineGun_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_MachineGun_01_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.056716,
+            0.474371
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.040877,
+            0.474371
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.056715,
+            0.474371
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonMachineGun02",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_MachineGun_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_belt_box"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.0131,
+            0.128669,
+            0.135707
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.000089,
+            0.128668,
+            0.133472
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.026192,
+            0.128669,
+            0.148766
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            -0.0131,
+            0.128668,
+            0.16642
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.11,
+            0.640983
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.11,
+            0.640983
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.11,
+            0.640983
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_belt_box": {
+          "position": [
+            0,
+            0.038007,
+            0.129747
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_MachineGun_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_MachineGun_02_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.067222,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.051383,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.067221,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonMinigun01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Minigun_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_thermal",
+          "scope_field_screen"
+        ],
+        "magazine": [
+          "mag_belt_box"
+        ]
+      },
+      "placements": {
+        "scope_thermal": {
+          "position": [
+            0.001245,
+            0.052188,
+            0.205865
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_field_screen": {
+          "position": [
+            0.00481,
+            0.056601,
+            0.199427
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_belt_box": {
+          "position": [
+            0.170051,
+            -0.09368,
+            0.261349
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Minigun_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Minigun_01_Magazine_01"
+        }
+      }
+    },
+    {
+      "id": "polygonMinigunClean01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Minigun_Clean_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_thermal",
+          "scope_field_screen"
+        ],
+        "magazine": [
+          "mag_belt_box"
+        ]
+      },
+      "placements": {
+        "scope_thermal": {
+          "position": [
+            0.001245,
+            0.006205,
+            0.205865
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_field_screen": {
+          "position": [
+            0.00481,
+            0.010618,
+            0.199427
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_belt_box": {
+          "position": [
+            0.170051,
+            -0.09368,
+            0.261349
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Minigun_Clean_01_magazine"
+          ],
+          "parentPath": "SM_Wep_Minigun_Clean_01_magazine"
+        }
+      }
+    },
+    {
+      "id": "polygonNailgun01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Nailgun_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.002386,
+            0.154295,
+            -0.023453
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Nailgun_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_Nailgun_01_Sights_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.015575,
+            0.154294,
+            -0.025688
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Nailgun_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_Nailgun_01_Sights_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.010706,
+            0.154294,
+            -0.010394
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Nailgun_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_Nailgun_01_Sights_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0.002386,
+            0.154294,
+            0.00726
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Nailgun_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_Nailgun_01_Sights_01"
+        },
+        "mag_extended": {
+          "position": [
+            0.009274,
+            0.05057,
+            0.023244
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Nailgun_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Nailgun_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.003356,
+            0.063661,
+            0.029262
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Nailgun_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Nailgun_01_Magazine_01"
+        }
+      }
+    },
+    {
+      "id": "polygonNailgunClean01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Nailgun_Clean_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.1915,
+            0.074869
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.191499,
+            0.072634
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.191499,
+            0.087928
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.191499,
+            0.105582
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "pistol",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Pistol_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_quick",
+          "mag_drum_pistol"
+        ],
+        "stock": [
+          "stock_wire",
+          "stock_tactical",
+          "stock_fold"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.000002,
+            0.069911,
+            0.080008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013191,
+            0.06991,
+            0.077773
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.061,
+            0.210524
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.061,
+            0.210523
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.061,
+            0.210524
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "mag_quick": {
+          "position": [
+            -0.000057,
+            0.014078,
+            -0.038005
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Pistol_01_Magazine_01"
+        },
+        "mag_drum_pistol": {
+          "position": [
+            -0.000057,
+            -0.045947,
+            -0.025392
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Pistol_01_Magazine_01"
+        },
+        "stock_wire": {
+          "position": [
+            0.000175,
+            -0.078733,
+            -0.068578
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Stock_01"
+          ],
+          "parentPath": "SM_Wep_Pistol_01_Stock_01"
+        },
+        "stock_tactical": {
+          "position": [
+            0.000175,
+            -0.078733,
+            -0.068578
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Stock_01"
+          ],
+          "parentPath": "SM_Wep_Pistol_01_Stock_01"
+        },
+        "stock_fold": {
+          "position": [
+            0.000175,
+            -0.078733,
+            -0.068578
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Pistol_01_Stock_01"
+          ],
+          "parentPath": "SM_Wep_Pistol_01_Stock_01"
+        }
+      }
+    },
+    {
+      "id": "revolver",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Revolver_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact"
+        ],
+        "magazine": [
+          "mag_cylinder"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.000367,
+            0.091221,
+            0.134609
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.012822,
+            0.09122,
+            0.132374
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_cylinder": {
+          "position": [
+            0,
+            0.054493,
+            0.12875
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Revolver_01_Cylinder_Spin_01"
+          ],
+          "parentPath": "SM_Wep_Revolver_01_Cylinder_Spin_01"
+        }
+      }
+    },
+    {
+      "id": "polygonRevolver02",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Revolver_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "magazine": [
+          "mag_cylinder"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.004292,
+            0.065601,
+            0.163013
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Revolver_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_Revolver_02_Scope_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.008897,
+            0.0656,
+            0.160778
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Revolver_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_Revolver_02_Scope_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.017384,
+            0.0656,
+            0.176072
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Revolver_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_Revolver_02_Scope_01"
+        },
+        "scope_longrange": {
+          "position": [
+            -0.004292,
+            0.0656,
+            0.193726
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Revolver_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_Revolver_02_Scope_01"
+        },
+        "mag_cylinder": {
+          "position": [
+            0,
+            0.054493,
+            0.12875
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Revolver_02_Cylinder_01/SM_Wep_Revolver_02_Cylinder_Spin_01"
+          ],
+          "parentPath": "SM_Wep_Revolver_02_Cylinder_01/SM_Wep_Revolver_02_Cylinder_Spin_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            -0.045545,
+            0.353712
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.061384,
+            0.353712
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            -0.045546,
+            0.353712
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonRifle01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Rifle_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.118081,
+            0.155003
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.11808,
+            0.152768
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.118081,
+            0.168062
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.11808,
+            0.185716
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.094,
+            0.574426
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.094,
+            0.574426
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.094,
+            0.574426
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.006279,
+            0.016494,
+            0.181314
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Rifle_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Rifle_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.000361,
+            0.029585,
+            0.187332
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Rifle_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Rifle_01_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.041879,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.02604,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.041878,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonRifle02",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Rifle_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.005628,
+            0.128536,
+            0.196194
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.018817,
+            0.128535,
+            0.193959
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.007464,
+            0.128535,
+            0.209253
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0.005628,
+            0.128535,
+            0.226907
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.081,
+            0.79743
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.081,
+            0.797429
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.081,
+            0.79743
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0,
+            0.015648,
+            0.154397
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Rifle_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Rifle_02_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            -0.005918,
+            0.028739,
+            0.160415
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Rifle_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Rifle_02_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.063367,
+            0.317053
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.047528,
+            0.317053
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.063366,
+            0.317053
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonRifle03",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Rifle_03.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.062491,
+            0.222235
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.06249,
+            0.22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.062491,
+            0.235294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.06249,
+            0.252948
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.07,
+            0.803684
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.07,
+            0.803684
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.07,
+            0.803684
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.003202,
+            -0.022333,
+            0.147526
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Rifle_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Rifle_03_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            -0.002716,
+            -0.009241,
+            0.153544
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_Rifle_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_Rifle_03_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.00205,
+            0.373104
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.013789,
+            0.373104
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.002049,
+            0.373104
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "rocketLauncher",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_RocketLauncher_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_thermal",
+          "scope_field_screen"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_thermal": {
+          "position": [
+            0.010278,
+            0.154191,
+            -0.382197
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_field_screen": {
+          "position": [
+            0.013843,
+            0.158604,
+            -0.388635
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.054844,
+            0.179062
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.039005,
+            0.179062
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.054843,
+            0.179062
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "shotgun",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_Shotgun_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_choke"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.076788,
+            0.221173
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.076787,
+            0.218938
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.076787,
+            0.234232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.076787,
+            0.251886
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_choke": {
+          "position": [
+            0,
+            0.054,
+            0.515232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.004516,
+            0.280597
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.011323,
+            0.280597
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.004515,
+            0.280597
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonSniperRifle01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SniperRifle_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.011742,
+            0.023474,
+            0.173498
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.024931,
+            0.023473,
+            0.171263
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.00135,
+            0.023474,
+            0.186557
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0.011742,
+            0.023473,
+            0.204211
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_01_Magazine_01_Scope_01"
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.014,
+            0.719023
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.014,
+            0.719023
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.014,
+            0.719023
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.005984,
+            -0.009305,
+            0.158533
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.000066,
+            0.003787,
+            0.164551
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_01_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.004688,
+            0.309236
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.011151,
+            0.309236
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.004687,
+            0.309236
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonSniperRifle02",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SniperRifle_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.000115,
+            0.049277,
+            0.257169
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_02_Scope_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.013304,
+            0.049276,
+            0.254934
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_02_Scope_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.012977,
+            0.049277,
+            0.270228
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_02_Scope_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0.000115,
+            0.049276,
+            0.287882
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_02_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_02_Scope_01"
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.058,
+            0.884734
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.058,
+            0.884734
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.058,
+            0.884734
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.005976,
+            -0.033938,
+            0.127834
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_02_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.000058,
+            -0.020846,
+            0.133852
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_02_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.023197,
+            0.427061
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.007358,
+            0.427061
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.023196,
+            0.427061
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonSniperRiflePneumatic01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SniperRifle_Pneumatic_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.004586,
+            0.080907,
+            -0.169182
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.017775,
+            0.080906,
+            -0.171417
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.008506,
+            0.080906,
+            -0.156123
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0.004586,
+            0.080906,
+            -0.138469
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+          ],
+          "parentPath": "SM_Wep_SniperRifle_Pneumatic_01_Scope_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.026442,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.010603,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.026441,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonSpearGun01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SpearGun_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            -0.004328,
+            0.103684,
+            0.124581
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.008861,
+            0.103683,
+            0.122346
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.01742,
+            0.103684,
+            0.13764
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            -0.004328,
+            0.103683,
+            0.155294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "smg",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SubMGun_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.105215,
+            0.024298
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.105214,
+            0.022063
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.105215,
+            0.037357
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.105214,
+            0.055011
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.067,
+            0.327882
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.067,
+            0.327882
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.067,
+            0.327882
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.013706,
+            -0.000481,
+            -0.034768
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_01_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.007788,
+            0.01261,
+            -0.02875
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_01_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_01_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.01611,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.000271,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.016109,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonSubMGun02",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SubMGun_02.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ],
+        "stock": [
+          "stock_wire",
+          "stock_tactical",
+          "stock_fold"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.127302,
+            0.114576
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Sight_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Sight_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.127301,
+            0.112341
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Sight_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Sight_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.127301,
+            0.127635
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Sight_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Sight_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.127301,
+            0.145289
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Sight_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Sight_01"
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.083,
+            0.300861
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.083,
+            0.300861
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.083,
+            0.300861
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.006867,
+            0.009918,
+            0.14277
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.000949,
+            0.02301,
+            0.148788
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Magazine_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            -0.029074,
+            0.214861
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.044913,
+            0.214861
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            -0.029075,
+            0.214861
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "stock_wire": {
+          "position": [
+            0,
+            0.068873,
+            0.019661
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Stock_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Stock_01"
+        },
+        "stock_tactical": {
+          "position": [
+            0,
+            0.068873,
+            0.019661
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Stock_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Stock_01"
+        },
+        "stock_fold": {
+          "position": [
+            0,
+            0.068873,
+            0.019661
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_02_Stock_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_02_Stock_01"
+        }
+      }
+    },
+    {
+      "id": "polygonSubMGun03",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SubMGun_03.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.004153,
+            0.104692,
+            0.093003
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.017342,
+            0.104691,
+            0.090768
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.008939,
+            0.104691,
+            0.106062
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0.004153,
+            0.104691,
+            0.123716
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.04,
+            0.373809
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_03_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.04,
+            0.373809
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_03_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.04,
+            0.373809
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_03_Silencer_01"
+          ],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.006867,
+            -0.012831,
+            0.136825
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_03_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0.000949,
+            0.00026,
+            0.142843
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_03_Magazine_01"
+        }
+      }
+    },
+    {
+      "id": "polygonSubMGunClean03",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Guns/SM_Wep_SubMGun_Clean_03.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_suppressor",
+          "barrel_precision",
+          "barrel_tactical"
+        ],
+        "magazine": [
+          "mag_extended",
+          "mag_quick"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0.004153,
+            0.104692,
+            0.094042
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.017342,
+            0.104691,
+            0.091807
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.008939,
+            0.104691,
+            0.107101
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0.004153,
+            0.104691,
+            0.124755
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_suppressor": {
+          "position": [
+            0,
+            0.04,
+            0.445736
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_precision": {
+          "position": [
+            0,
+            0.04,
+            0.445736
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_tactical": {
+          "position": [
+            0,
+            0.04,
+            0.445736
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "mag_extended": {
+          "position": [
+            0.005918,
+            -0.012831,
+            0.136825
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_Clean_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_Clean_03_Magazine_01"
+        },
+        "mag_quick": {
+          "position": [
+            0,
+            0.00026,
+            0.142843
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_SubMGun_Clean_03_Magazine_01"
+          ],
+          "parentPath": "SM_Wep_SubMGun_Clean_03_Magazine_01"
+        }
+      }
+    },
+    {
+      "id": "polygonCrossBow01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Misc/SM_Wep_CrossBow_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.120727,
+            0.173435
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_01_Sights_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.120726,
+            0.1712
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_01_Sights_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.120727,
+            0.186494
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_01_Sights_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.120726,
+            0.204148
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_01_Sights_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.016949,
+            0.37035
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.00111,
+            0.37035
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.016948,
+            0.37035
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonCrossBowClean01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Misc/SM_Wep_CrossBow_Clean_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.120727,
+            0.173435
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_Clean_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_Clean_01_Sights_01"
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.120726,
+            0.1712
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_Clean_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_Clean_01_Sights_01"
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.120727,
+            0.186494
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_Clean_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_Clean_01_Sights_01"
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.120726,
+            0.204148
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [
+            "SM_Wep_CrossBow_Clean_01_Sights_01"
+          ],
+          "parentPath": "SM_Wep_CrossBow_Clean_01_Sights_01"
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.040891,
+            0.37035
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.025052,
+            0.37035
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.04089,
+            0.37035
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "flamethrower",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Misc/SM_Wep_FlameThrower_01.prefab",
+      "slots": {
+        "scope": [
+          "scope_thermal",
+          "scope_field_screen"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_thermal": {
+          "position": [
+            0.001115,
+            0.179256,
+            0.205865
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_field_screen": {
+          "position": [
+            0.00468,
+            0.183669,
+            0.199427
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.030855,
+            0.580202
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            0.015016,
+            0.580202
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.030854,
+            0.580202
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    },
+    {
+      "id": "polygonFlareGun01",
+      "prefab": "Assets/Synty/PolygonApocalypse/Prefabs/Weapons/Misc/SM_Wep_FlareGun_01.prefab",
+      "slots": {},
+      "placements": {}
+    },
+    {
+      "id": "sawedOffShotgun",
+      "prefab": "Assets/Resources/RealmOfAshes/WeaponVariants/sawedOffShotgun.prefab",
+      "slots": {
+        "scope": [
+          "scope_reflex",
+          "scope_compact",
+          "scope_marksman",
+          "scope_longrange"
+        ],
+        "barrel": [
+          "barrel_choke"
+        ],
+        "forend": [
+          "forend_grip",
+          "forend_wire_wrap",
+          "forend_heatshield"
+        ]
+      },
+      "placements": {
+        "scope_reflex": {
+          "position": [
+            0,
+            0.076788,
+            0.221173
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_compact": {
+          "position": [
+            0.013189,
+            0.076787,
+            0.218938
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_marksman": {
+          "position": [
+            -0.013092,
+            0.076787,
+            0.234232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "scope_longrange": {
+          "position": [
+            0,
+            0.076787,
+            0.251886
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "barrel_choke": {
+          "position": [
+            0,
+            0.054,
+            0.397001
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_grip": {
+          "position": [
+            -0.000001,
+            0.004516,
+            0.280597
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_wire_wrap": {
+          "position": [
+            0,
+            -0.011323,
+            0.280597
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        },
+        "forend_heatshield": {
+          "position": [
+            0.000001,
+            0.004515,
+            0.280597
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "hide": [],
+          "parentPath": ""
+        }
+      }
+    }
+  ],
+  "legacyCosts": {
+    "barrel_suppressor": {
+      "ore": 2,
+      "weaponParts": 2
+    },
+    "barrel_precision": {
+      "ore": 3,
+      "weaponParts": 2
+    },
+    "barrel_choke": {
+      "ore": 2,
+      "weaponParts": 1
+    },
+    "barrel_tactical": {
+      "ore": 3,
+      "weaponParts": 2
+    },
+    "barrel_accelerator": {
+      "electronics": 3,
+      "weaponParts": 2
+    },
+    "scope_reflex": {
+      "electronics": 2,
+      "ore": 1
+    },
+    "scope_compact": {
+      "electronics": 2,
+      "weaponParts": 1
+    },
+    "scope_marksman": {
+      "electronics": 3,
+      "weaponParts": 2
+    },
+    "scope_longrange": {
+      "electronics": 4,
+      "weaponParts": 2
+    },
+    "scope_thermal": {
+      "electronics": 5,
+      "weaponParts": 2
+    },
+    "scope_field_screen": {
+      "electronics": 4,
+      "weaponParts": 2
+    },
+    "mag_extended": {
+      "ore": 3,
+      "weaponParts": 2
+    },
+    "mag_quick": {
+      "ore": 2,
+      "weaponParts": 2
+    },
+    "mag_drum_pistol": {
+      "ore": 3,
+      "weaponParts": 1
+    },
+    "mag_belt_box": {
+      "ore": 4,
+      "weaponParts": 2
+    },
+    "mag_cylinder": {
+      "ore": 2,
+      "weaponParts": 2
+    },
+    "mag_overcharged": {
+      "electronics": 4,
+      "weaponParts": 2
+    },
+    "forend_grip": {
+      "wood": 2,
+      "ore": 1
+    },
+    "forend_wire_wrap": {
+      "ore": 1
+    },
+    "forend_heatshield": {
+      "ore": 3,
+      "weaponParts": 2
+    },
+    "stock_wire": {
+      "ore": 2,
+      "weaponParts": 1
+    },
+    "stock_tactical": {
+      "ore": 3,
+      "weaponParts": 2
+    },
+    "stock_fold": {
+      "ore": 2,
+      "weaponParts": 2
+    }
+  },
+  "legacy": {
+    "barrel_nozzle": {
+      "slot": "barrel",
+      "cost": {
+        "ore": 3,
+        "weaponParts": 2
+      }
+    },
+    "barrel_rocket_stabilizer": {
+      "slot": "barrel",
+      "cost": {
+        "ore": 4,
+        "weaponParts": 2
+      }
+    },
+    "mag_rocket_loader": {
+      "slot": "magazine",
+      "cost": {
+        "ore": 4,
+        "weaponParts": 3
+      }
+    },
+    "forend_bipod": {
+      "slot": "forend",
+      "replacement": "forend_grip",
+      "cost": {
+        "ore": 4,
+        "weaponParts": 1
+      }
+    },
+    "barrel_pipe_long": {
+      "slot": "barrel",
+      "replacement": "barrel_precision",
+      "cost": {
+        "ore": 2,
+        "wood": 1
+      }
+    }
+  }
+}

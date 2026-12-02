@@ -73,6 +73,8 @@ MonoBehaviour:
     prefab: {fileID: 8734406785864522827, guid: 807aef02c6f65f5459915f972121c186, type: 3}
   - key: plot_workshop_energy
     prefab: {fileID: 3345296893010126425, guid: a2918a263401cca48a78498e3d87ad53, type: 3}
+  - key: plot_workshop_kitchen
+    prefab: {fileID: 7187619477326038685, guid: f06d2577bdb0885428831a7510fa9296, type: 3}
   - key: plot_workshop_repair
     prefab: {fileID: 7996668860337952292, guid: 5f6c6d75b5156a44f9dd2da43388c238, type: 3}
   - key: plot_workshop_tools

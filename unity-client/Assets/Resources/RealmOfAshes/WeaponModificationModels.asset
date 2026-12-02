@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 975da8b725614cd9b34fe0ebbb545804, type: 3}
+  m_Name: WeaponModificationModels
+  m_EditorClassIdentifier: Assembly-CSharp::RealmOfAshes.Game.RoaWeaponModificationModels
+  parts:
+  - id: barrel_suppressor
+    prefab: {fileID: 1855910079240562, guid: cd7e6b16221d2654cabad9e213d622bb, type: 3}
+    nodePath: 
+  - id: barrel_precision
+    prefab: {fileID: 1317305901009090, guid: ef129d0e65696f54e88ef1fcb3366c05, type: 3}
+    nodePath: 
+  - id: barrel_choke
+    prefab: {fileID: 1010455169370680, guid: 5b30bc5d4d210504695bb674e7c07aba, type: 3}
+    nodePath: 
+  - id: barrel_tactical
+    prefab: {fileID: 1388882735730434, guid: 5d466c698176e494b88ec41106e4c8be, type: 3}
+    nodePath: 
+  - id: barrel_accelerator
+    prefab: {fileID: 1256600752763696, guid: 61c5f9215b5812243806c2e700e9416d, type: 3}
+    nodePath: 
+  - id: scope_reflex
+    prefab: {fileID: 1567561224783704, guid: dac7aad86aa407c4fbd4311625527a04, type: 3}
+    nodePath: 
+  - id: scope_compact
+    prefab: {fileID: 1309494944748014, guid: 943659917dace9c4186be5639407728d, type: 3}
+    nodePath: 
+  - id: scope_marksman
+    prefab: {fileID: 1919626721285232, guid: 65cd8d27fdf345a439f1913be956265e, type: 3}
+    nodePath: 
+  - id: scope_longrange
+    prefab: {fileID: 1607512650001360, guid: ee9420d8a6b616c4f8535eae69957f9d, type: 3}
+    nodePath: 
+  - id: scope_thermal
+    prefab: {fileID: 1326569760921232, guid: 10b29c17f95ac0f4eab62d3e55d2d2e8, type: 3}
+    nodePath: 
+  - id: scope_field_screen
+    prefab: {fileID: 1515666266508340, guid: e85106549ef2db645b95e0b819e595bf, type: 3}
+    nodePath: 
+  - id: mag_extended
+    prefab: {fileID: 1181217313663282, guid: f4b0427106769ab4ea3b139ebab5060e, type: 3}
+    nodePath: SM_Wep_Mod_Loader_12_Magazine
+  - id: mag_quick
+    prefab: {fileID: 1701473923304246, guid: 450dc7b84ac3cf84a9a689ea66d3cc39, type: 3}
+    nodePath: SM_Wep_Mod_Loader_05_Magazine
+  - id: mag_drum_pistol
+    prefab: {fileID: 1964451269433506, guid: c8bfb0c5fd3a02f4cad72d5041bd08b9, type: 3}
+    nodePath: SM_Wep_Mod_Loader_11_Magazine
+  - id: mag_belt_box
+    prefab: {fileID: 1538160123254078, guid: a0d35cae8f08f5645be1e9a610aaf75b, type: 3}
+    nodePath: SM_Wep_Mod_Loader_14_Magazine
+  - id: mag_cylinder
+    prefab: {fileID: 1800333811460420, guid: 7473d520e8444084e8bfda036dfe12dc, type: 3}
+    nodePath: SM_Wep_Mod_Loader_15_Magazine
+  - id: mag_overcharged
+    prefab: {fileID: 1256600752763696, guid: 61c5f9215b5812243806c2e700e9416d, type: 3}
+    nodePath: 
+  - id: forend_grip
+    prefab: {fileID: 1431629466548562, guid: 34efb923780d7f440a70979cb40886d1, type: 3}
+    nodePath: 
+  - id: forend_wire_wrap
+    prefab: {fileID: 1563891176625418, guid: 3dee5d6139a677a479f0bbc12a893e22, type: 3}
+    nodePath: 
+  - id: forend_heatshield
+    prefab: {fileID: 1573166137248482, guid: fc3a98a423d90ee4481e6c0410bb5fe1, type: 3}
+    nodePath: 
+  - id: stock_wire
+    prefab: {fileID: 1208911835326238, guid: 5e226c9ce57872a4ca9cb8fce08d687e, type: 3}
+    nodePath: 
+  - id: stock_tactical
+    prefab: {fileID: 1046775577958346, guid: 19bb046d78fe95a4e8df4ad4368a4ab8, type: 3}
+    nodePath: 
+  - id: stock_fold
+    prefab: {fileID: 1965057860173560, guid: 4d7547c265759344aafef942f05a2c12, type: 3}
+    nodePath: 

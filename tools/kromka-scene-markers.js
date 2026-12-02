@@ -6,9 +6,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
 const {readMesh}=require('./lib/unity-authored-mesh');
 
 const ROOT = path.resolve(__dirname, '..');
+const PROJECT_ASSETS = path.join(ROOT, 'unity-client/Assets');
 const PLACED_OBJECT_SCRIPT_GUID = 'da467f951bfa613fd5b8f17562a30404';
 const TERRAIN_PLACEMENT_SCRIPT_GUID='18410441316f4e2cbe4dd3d7685d3462';
 const AUTHORED_WALK_FLOOR_SCRIPT_GUID='40b748ce5d9f16a48989695c68d8627b';
@@ -139,7 +141,8 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const prefabPathsByRoot = new Map();
 const modelPathsByRoot = new Map();
 const prefabDocuments = new Map();
-function sourcePrefabDocuments(guid, assetRoot = path.join(ROOT, 'unity-client/Assets')) {
+const fallbackDocuments = new Map();
+function sourcePrefabDocuments(guid, assetRoot = PROJECT_ASSETS) {
   const resolvedRoot = fs.realpathSync(assetRoot);
   if (!prefabPathsByRoot.has(resolvedRoot)) {
     const prefabPaths = new Map(), modelPaths = new Map(), visited = new Set();
@@ -161,14 +164,44 @@ function sourcePrefabDocuments(guid, assetRoot = path.join(ROOT, 'unity-client/A
     modelPathsByRoot.set(resolvedRoot, modelPaths);
   }
   const file = prefabPathsByRoot.get(resolvedRoot).get(guid);
+  // The published project has the collision fields for licensed assets used by the scenes.
+  // If the source package is installed, check its seal and read the complete source.
+  const imported = path.resolve(assetRoot) === PROJECT_ASSETS
+    ? require('./data/imported-prefab-collisions.json').sources[guid]
+    : null;
   if (!file) {
-    const model=modelPathsByRoot.get(resolvedRoot).get(guid);
-    if (model && /^\s+addColliders: 0\r?$/m.test(fs.readFileSync(model+'.meta','utf8'))) {
-      const documents=new Map();documents.collisionFreeModel=true;return documents;
+    const model = modelPathsByRoot.get(resolvedRoot).get(guid);
+    if (model) {
+      const meta = fs.readFileSync(model + '.meta');
+      if (!/^\s+addColliders: 0\r?$/m.test(meta.toString('utf8'))) {
+        throw new Error('Unknown or collider-bearing imported source prefab ' + guid);
+      }
+      if (imported && createHash('sha256').update(meta).digest('hex') !== imported.sourceSHA256) {
+        throw new Error('Imported collision model metadata changed: ' + model);
+      }
+    }
+    if (model || imported?.collisionFreeModel) {
+      const documents = new Map();
+      documents.collisionFreeModel = true;
+      return documents;
+    }
+    if (imported) {
+      if (!fallbackDocuments.has(guid)) {
+        const nodes = imported.documents.map(([classId, fileId, stripped, fields]) => [
+          fileId, { classId, fileId, stripped, text: '\n' + fields.join('\n') + '\n' }
+        ]);
+        fallbackDocuments.set(guid, new Map(nodes));
+      }
+      return fallbackDocuments.get(guid);
     }
     throw new Error('Unknown or collider-bearing imported source prefab ' + guid);
   }
-  if (!prefabDocuments.has(file)) prefabDocuments.set(file, new Map(sceneDocuments(file).map(d => [d.fileId, d])));
+  if (!prefabDocuments.has(file)) {
+    if (imported && createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== imported.sourceSHA256) {
+      throw new Error('Imported collision source changed. Regenerate its collision data: ' + imported.asset);
+    }
+    prefabDocuments.set(file, new Map(sceneDocuments(file).map(d => [d.fileId, d])));
+  }
   return prefabDocuments.get(file);
 }
 function prefabDocument(guid, id) {

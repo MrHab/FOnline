@@ -13,9 +13,8 @@
 //   3) невозможное состояние «здоровье кончилось, а смерть не наступила»
 //      чинится тиком, а не превращается в неубиваемого немого персонажа.
 //
-// Авторское окно замаха здесь не наблюдается: telegraphMs уезжает в кадре
-// enemyFrame, а кадры сервер шлёт только подписанным на них клиентам. Его
-// контракт закреплён статически в check-kromka-mutants.js.
+// Наблюдатель подписывается на enemyFrame v1: идентификатор атаки и её
+// авторское окно должны доехать до клиента до удара.
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -101,10 +100,39 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   fs.writeFileSync(savesPath, JSON.stringify(saves));
   await h.startServer();
+  assert.equal((await h.request('/health')).statusCode, 200);
 
   // --- 1: авторские атаки чередуются -----------------------------------
-  const { socket: watcherSocket } = await h.connectAndJoin(watcher);
+  const { socket: watcherSocket } = await h.connectAndJoin(watcher, { enemyFrameVersion: 1 });
   const attacksBySpecies = new Map();
+  const telegraphs = new Map();
+  const landedAfterTelegraph = new Set();
+  const wire = { frames: 0, windups: 0 };
+  const stuns = [], blockedShots = [];
+  watcherSocket.on('playerStatusEffect', payload => {
+    if (payload.effect !== 'stun') return;
+    stuns.push(payload);
+    blockedShots.push(h.socketAck(watcherSocket, 'combatAttack', {
+      weapon: watcher.join.self.equipment?.weapon || 'fists', mode: 'single', targetX: Number(arrival.x) + 6, targetZ: Number(arrival.z),
+      attackToken: 'stun_probe_' + Date.now()
+    }));
+  });
+  watcherSocket.on('enemyFrame', payload => {
+    wire.frames++;
+    for (const row of payload.enemies || []) {
+      // Authored object IDs become runtime enemy IDs when admitted to the room.
+      if (!(Number(row.flags) & 64) || !species.get('mourner').attacks.some(a => a.id === row.attackId)) continue;
+      wire.windups++;
+      const authored = species.get('mourner').attacks.find(a => a.id === row.attackId);
+      assert(authored, 'windup must identify the authored Mourner attack');
+      assert(Number(row.attackMs) > 0 && Number(row.attackMs) <= Number(row.attackWindowMs));
+      assert.equal(Number(row.attackWindowMs), authored.telegraphMs);
+      if (authored.kind === 'coneStun') {
+        assert.equal(row.attackRange, 6); assert.equal(row.attackConeDegrees, 70);
+      }
+      telegraphs.set(String(row.id) + ':' + row.attackId, true);
+    }
+  });
   const strikesBySpecies = new Map();
   let meleeEvents = 0;
 
@@ -114,6 +142,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     meleeEvents += 1;
     if (!attacksBySpecies.has(id)) attacksBySpecies.set(id, new Set());
     if (!payload.attackId) return;
+    if (telegraphs.has(String(payload.enemyId) + ':' + payload.attackId)) landedAfterTelegraph.add(payload.attackId);
     attacksBySpecies.get(id).add(String(payload.attackId));
     strikesBySpecies.set(id, (strikesBySpecies.get(id) || 0) + 1);
   });
@@ -128,6 +157,12 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   assert(meleeEvents > 0, `за ${OBSERVE_MS} мс в «${OBSERVE_LOCATION}» не случилось ни одного удара твари`);
 
   const observedMulti = judged();
+  assert(stuns.length > 0, 'Mourner must actually stun a player through the authoritative simulation');
+  assert(stuns.every(row => row.durationMs === 700 && row.protectionMs === 8000));
+  for (let i = 1; i < stuns.length; i++) assert(stuns[i].t - stuns[i - 1].t >= 8000, 'pack stun must respect victim immunity');
+  for (const ack of await Promise.all(blockedShots)) assert.equal(ack.error, 'Персонаж оглушён.');
+  for (const attack of species.get('mourner').attacks)
+    assert(landedAfterTelegraph.has(attack.id), 'Mourner attack must follow its identified network windup: ' + attack.id + ' ' + JSON.stringify(wire));
   assert(observedMulti.length > 0,
     `ни один вид с двумя атаками не ударил ${MIN_STRIKES} раз; наблюдались: ${[...attacksBySpecies.keys()].map(id => `${id}×${strikesBySpecies.get(id) || 0}`).join(', ') || 'никто'}`);
 

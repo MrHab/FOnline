@@ -111,8 +111,8 @@ namespace RealmOfAshes.EditorTools
                 Require(entry.Prefab != null, "runtime catalog has a missing prefab: " + entry.SourceUrl);
 
             Require(RoaModelPrefabCatalog.NormalizeUrl(
-                    "https://example.invalid/assets/models-lite/wasteland/brahmin.glb?v=1")
-                    == "/assets/models/wasteland/brahmin.glb",
+                    "https://example.invalid/assets/models-lite/wasteland/npc_lantern_cow.glb?v=1")
+                    == "/assets/models/wasteland/npc_lantern_cow.glb",
                 "catalog URL normalization does not cover lite/query URLs");
 
             Debug.Log("[ROA MODELS] CATALOG PROBE PASS: " + sources.Length

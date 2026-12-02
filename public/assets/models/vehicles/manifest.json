@@ -1,12 +1,12 @@
 {
   "schema": "realm.vehicle-model-manifest.v1",
-  "version": "vehicles-1-202bece3",
+  "version": "vehicles-1-0f9abe6e",
   "models": [
     {
       "id": "motorcycle",
       "itemId": "motorcycle",
       "file": "vehicle_motorcycle.glb",
-      "sha256": "174156BEEED87044A5D59D21EB84E047C578A4D62E908DCC7677C89AC86D2A29",
+      "sha256": "23CE6D4EDF689966E4606483AAC11DE02E83149ABB403C73F5BF2C4171D0BE08",
       "triangles": 2868,
       "wheelRadius": 0.3235,
       "source": {

@@ -1,15 +1,40 @@
+const {
+  createDevAccessMiddleware,
+  createDevAccessPolicy
+} = require('./src/server/dev-access');
+// Reject an unsafe configuration before importing the large terrain catalogues.
+const DEV_ACCESS_POLICY = createDevAccessPolicy({
+  mode: process.env.DEV_API_MODE,
+  nodeEnv: process.env.NODE_ENV,
+  token: process.env.DEV_ADMIN_TOKEN
+});
+let terrainRuntimeStorage = null;
 const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
+const { createNetworkServer } = require('./src/server/network-io');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const os = require('os');
 const { monitorEventLoopDelay, performance } = require('perf_hooks');
+const { PlayerMovementFrames, movementFrameRow } = require('./src/server/player-movement-frames');
+const roomGeometryCache = new (require('./src/server/room-geometry-cache').RoomGeometryCache)();
+const npcPathTileCache = new (require('./src/server/npc-path-tile-cache').NpcPathTileCache)();
+const {ResourceMap,ResourceMaintenanceSchedule}=require('./src/server/resource-maintenance-schedule');
+const resourceMaintenanceSchedule=new ResourceMaintenanceSchedule();
+const movementBatchContext=new (require('./src/server/movement-batch-context').MovementBatchContext)();
+const movementArrivalSequence = require('./src/server/movement-arrival-sequence');
+const npcPathPlanner=new (require('./src/server/npc-path-planner').NpcPathPlanner)({enabled:process.env.NPC_PATH_WORKERS!=='0'});
+const { RoomSocketSet, legacyRoomViewers } = require('./src/server/room-protocol-recipients');
+const { startRuntime } = require('./src/server/runtime-startup');
+const { phasedInterval, housekeepingMetrics } = require('./src/server/phased-interval');
+const { PlayerStatusFrames } = require('./src/server/player-status-frames');
+const { prepareArtifactCatalog } = require('./src/server/artifact-instances');
 const nodemailer = require('nodemailer');
 const { version: GAME_VERSION } = require('./package.json');
-const { cleanChatText, chatChannel, chatScope, chatRecipients } =
+const { characterPresentationEquipment } = require('./src/server/character-presentation');
+const { cleanChatText, chatChannel, chatScope, chatRecipients,
+  customChannelName, customChannelId } =
   require('./src/server/player-chat');
 const {
   KROMKA_DAMAGE_TYPES,
@@ -27,6 +52,7 @@ const {
   splitTrashRows,
   trashScrapQty
 } = require('./src/server/kromka-death-loot');
+const materialRecycling = require('./src/server/material-recycling');
 const {
   loadWorldEconomy,
   zoneDeathWear,
@@ -37,6 +63,38 @@ const {
   conditionIsBroken
 } = require('./src/server/world-economy');
 const { remnantShareMultiplier, cacheSenseLoot, scavengerLoot } = require('./src/server/loot-perks');
+const rewardMarket = require('./src/server/reward-market');
+const premiumRewards = require('./src/server/premium-rewards');
+const economicItemFlows = require('./src/server/economic-item-flows');
+const transitionBounds = require('./src/server/transition-bounds');
+const npcItemProvenance = require('./src/server/npc-item-provenance');
+const naturalCreatureRetirement = require('./src/server/natural-creature-retirement');
+const worldSiteItemOpening = require('./src/server/world-site-item-opening');
+const itemCustodyOpening = require('./src/server/item-custody-opening');
+const worldItemMarketBridge = require('./src/server/world-item-market-bridge');
+const culinary = require('./src/server/culinary');
+const culinaryTierMigration = require('./src/server/culinary-tier-migration');
+const retiredMaterialsMigration = require('./src/server/retired-materials-migration');
+const retiredRepairStation = require('./src/server/retired-repair-station');
+const municipalWorkshops = require('./src/server/municipal-workshops');
+const explorationCaches = require('./src/server/exploration-caches');
+const legacyLootCurrency = require('./src/server/legacy-loot-currency');
+const pveContainerActivity = require('./src/server/pve-container-activity');
+const monetaryLedger = require('./src/server/monetary-ledger');
+const monetaryCoverage = require('./src/server/monetary-coverage');
+const { usesAuthoredWorldSites } = require('./src/server/authored-world-sites');
+const rewardBudgetTelemetry = require('./src/server/reward-budget-telemetry');
+const rewardBudgetControl = require('./src/server/reward-budget-control');
+const rewardBudgetProduction = require('./src/server/reward-budget-production');
+const rewardBudgetServerView = require('./src/server/reward-budget-server-view');
+const selfProvisionBasis = require('./src/server/self-provision-basis');
+const rewardIncomeAttribution = require('./src/server/reward-income-attribution');
+const economyObservation = require('./src/server/economy-observation');
+const ephemeralMoney = require('./src/server/ephemeral-money');
+const ephemeralItems = require('./src/server/ephemeral-items');
+const { collectMonetaryCustody } = require('./src/server/monetary-custody');
+const activityRewardGroups = require('./src/server/activity-reward-groups');
+const { seedAuction: seedRewardAuction, stageAuctionSeed: stageRewardAuctionSeed } = require('./src/server/reward-auction-bootstrap');
 const {
   BLACK_MARKET_VERSION,
   normalizeBlackMarketState,
@@ -65,6 +123,14 @@ const {
   territoryLocationAccess,
   territoryMembershipActive
 } = require('./src/server/territory-membership');
+const { deathMapMarker, activeDeathMapMarker } = require('./src/server/death-map-marker');
+const { siteActorVisualAction } = require('./src/server/alife-visual-action');
+const {
+  WINDUP_MS: NPC_GRENADE_WINDUP_MS,
+  GROUP_COOLDOWN_MS: NPC_GRENADE_GROUP_COOLDOWN_MS,
+  RADIUS: NPC_GRENADE_RADIUS,
+  canPrimeNpcGrenade, primeNpcGrenade, finishNpcGrenade
+} = require('./src/server/npc-grenade');
 const {
   territoryContractBaseLocationId,
   territoryContractOffer,
@@ -132,7 +198,34 @@ const {
   locationObjectTags
 } = require('./src/server/location-collision');
 const damRoadRiver = require('./src/server/dam-road-river');
+const runtimeTerrain = require('./src/server/sector-catalog').loadRuntimeTerrain();
+const sectorTerrain = runtimeTerrain.terrain;
+terrainRuntimeStorage = runtimeTerrain.storage;
+// Prepare immutable saved support before any world/NPC startup consumer.
+// The later warmup repeats only its identity assertion before startup GC.
+sectorTerrain.prepareSavedGroundSupport();
+const { createResourceGroundPolicy } = require('./src/server/resource-ground-placement');
+const RESOURCE_GROUND_POLICIES = new WeakMap();
+const EMPTY_RESOURCE_LOCATION = Object.freeze({});
+function resourceGroundPolicy(loc) {
+  loc = loc || EMPTY_RESOURCE_LOCATION;
+  let policy = RESOURCE_GROUND_POLICIES.get(loc);
+  if (!policy) {
+    policy = createResourceGroundPolicy({ profile: sectorTerrain.find(loc.id), definition: loc,
+      isWaterAt: (x, z, radius) => sectorTerrain.isWaterAt(loc.id, x, z, radius) });
+    RESOURCE_GROUND_POLICIES.set(loc, policy);
+  }
+  return policy;
+}
+const sectorStaticBlockers = require('./tools/sector-static-blockers').load(
+  require('./data/kromka/sector-surfaces.json'), sectorTerrain.staticBlockers);
+const paintRoomWater = require('./src/server/sector-room-water').loadRoomWaterPainter(
+  sectorTerrain, sectorStaticBlockers.verifiedGeometry);
+const worldPerimeterWall = require('./src/server/world-perimeter-wall').create(
+  require('./data/kromka/world-perimeter-wall.json'), require('./data/kromka/zone-graph.json'));
+if (!sectorStaticBlockers.valid) console.warn('Sector static blocker cache unavailable; using strict runtime validation:', sectorStaticBlockers.reason);
 const {
+  NPC_CAPS_INVENTORY_VERSION,
   NPC_PERSONAL_INVENTORY_VERSION,
   NPC_INVENTORY_VERSION,
   buildFactionSupplyCatalog,
@@ -141,8 +234,7 @@ const {
   buildFactionPersonalInventory,
   prepareNpcWeapon,
   consumeNpcAmmo,
-  buildPersonalTradeStock,
-  transferCorpseLoot
+  buildPersonalTradeStock
 } = require('./src/server/npc-inventory');
 const {
   createLegacyRoutine,
@@ -150,6 +242,8 @@ const {
   routineInterruptBlocksService,
   selectRoutinePackage
 } = require('./src/server/npc-routines');
+const { authoredGuardPost, guardPostTarget } = require('./src/server/npc-guard-post');
+const { npcOccupationVisual } = require('./src/server/npc-occupation-presentation');
 const { resolveGlobalMapFile } = require('./src/server/global-map-merge');
 const { migrateSavedStateToKromka } = require('./src/server/kromka-save-migration');
 const {
@@ -168,11 +262,14 @@ const {
   sanitizeKromkaReputation
 } = require('./src/server/kromka-faction-contracts');
 const { createAnomalySystem } = require('./src/server/anomalies');
+const anomalyClusters = require('./src/server/anomaly-clusters');
 const {
   sanitizeArtifactRuntime, isArtifactStunned, artifactApMultiplier, startArtifactStim,
   consumableProblem, consumeArtifactProvision, tickArtifactRuntime, applyArtifactElectricHit,
-  isWetEnvironment, displaceArtifactPlayer, artifactFootstep, publicArtifactRuntime
+  isWetEnvironment, displaceArtifactPlayer, artifactFootstep, publicArtifactRuntime, breakArtifactInvisibility, updateArtifactCloudInvisibility
 } = require('./src/server/artifact-runtime');
+const mournerScream = require('./src/server/mourner-scream');
+const lairPresentation = require('./src/server/lair-presentation');
 const {
   artifactEffectBenefitSign,
   artifactIndexes,
@@ -192,11 +289,15 @@ const {
 } = require('./src/server/artifact-instances');
 const {
   claimBirth: claimArtifactBirth,
+  claimBirthForNpc: claimArtifactBirthForNpc,
+  consumeNpcClaim: consumeNpcArtifactClaim,
+  findBirth: findArtifactBirth,
   birthChance: artifactBirthChance,
   currentEmissionId: artifactEmissionId,
   lastEmissionEndAt: artifactEmissionEndAt,
   liveBirths: liveArtifactBirths,
   normalizeBirthStore: normalizeArtifactBirthStore,
+  npcClaimForMember: npcArtifactClaimForMember,
   tickLocationBirths: tickArtifactBirths
 } = require('./src/server/anomaly-artifact-births');
 const { createShiftCycle } = require('./src/server/shift-cycle');
@@ -272,6 +373,7 @@ const {
   ensurePlot,
   leaseActive,
   creditPayout: creditPlotPayout,
+  recordUnleasedCraftFee: recordUnleasedPlotCraftFee,
   takePayout: takePlotPayout,
   placePlotBid,
   setPlotFee,
@@ -282,8 +384,12 @@ const {
   rollPlotReturns,
   publicPlot,
   stationBuildCost,
-  stationRefundValue
+  freezeStationRefund,
+  applyStationUpgrade,
+  stationEffects
 } = require('./src/server/crafting-plots');
+const buildingTiers = require('./src/server/building-tiers');
+const { resolveWorkshopCrafting } = require('./src/server/workshop-crafting');
 const { entryKeyForDirection: dangerEntryKeyForDirection } = require('./src/server/danger-cells');
 const { findGridPath, nearestOpenTile: nearestOpenPathTile } = require('./src/server/enemy-pathing');
 const { createZoneRuntime } = require('./src/server/zone-runtime');
@@ -293,7 +399,8 @@ const CITY_INNER_TILE_MARGIN = CITY_TILES / 2 - CITY_WALL_HALF + 3;
 const { CONDUCTOR_ONLY_IN_CITIES, fastTravelDestinations, fastTravelReadiness, fastTravelRefusal, normalizeFastTravelRules } = require('./src/server/fast-travel');
 const { PLACES_REVISION, ZONE_FRAME_REVISION, migrateSaveStateToZones } = require('./src/server/zone-migration');
 const { zoneAtPoint, zoneById, zoneLocationId, zoneOfLocation, zoneOfPlace, zoneRecipe } = require('./src/server/zone-graph');
-const { normalizeSites, siteAt: zoneSiteAt, safeSiteAt: zoneSafeSiteAt, publicSite: zonePublicSite } = require('./src/server/zone-sites');
+const { normalizeSites, siteAt: zoneSiteAt, safeSiteAt: zoneSafeSiteAt, siteContains: zoneSiteContains, publicSite: zonePublicSite } = require('./src/server/zone-sites');
+const { caravanLeader } = require('./src/server/caravan-formation');
 const { normalizeRecipe: normalizeZoneRecipe } = require('./src/server/zone-builder');
 const {
   ZONE_CHANNEL_SOFT_CAP,
@@ -302,6 +409,8 @@ const {
   pickChannel: pickZoneChannel
 } = require('./src/server/zone-channels');
 // Проверки поднимают сервер с крошечным пределом канала и быстрым сном зон.
+// One shared zone room can host the target 200 players with one authoritative
+// ecology actor set. Explicit caps still allow load testing smaller channels.
 const ZONE_CHANNEL_CAP = Math.max(1, Math.floor(Number(process.env.KROMKA_ZONE_CHANNEL_CAP) || ZONE_CHANNEL_SOFT_CAP));
 const ZONE_SLEEP_MS = Math.max(1000, Number(process.env.KROMKA_ZONE_SLEEP_MS) || ZONE_SLEEP_AFTER_MS);
 const {
@@ -324,7 +433,6 @@ const {
   travellerNextDirection: ecologyTravellerNextDirection,
   travellerCameFrom: ecologyTravellerCameFrom,
   travellerStep: ecologyTravellerStep,
-  travellerTurnBack: ecologyTravellerTurnBack,
   followTraveller: ecologyFollowTraveller,
   retireFollowers: ecologyRetireFollowers,
   aftermathAt: ecologyAftermathAt,
@@ -334,6 +442,27 @@ const {
   LIVING_MODES: ECOLOGY_LIVING_MODES,
   HUMAN_TYPES: ECOLOGY_HUMAN_TYPE_LIST
 } = require('./src/server/danger-ecology');
+const { zoneRoadRoute, pointAlongZoneRoad, pointOnGateRoad } = require('./src/server/zone-road-route');
+const { activeTrade: caravanTradeActive, beginTrade: beginCaravanTrade,
+  endTrade: endCaravanTrade } = require('./src/server/caravan-trade');
+const {
+  normalizeCatalog: normalizeOpenWorldAlifeCatalog,
+  normalizeState: normalizeOpenWorldAlifeState,
+  serializeState: serializeOpenWorldAlifeState,
+  setBossAlive: alifeSetOutpostBossAlive,
+  markGuardDead: alifeMarkOutpostGuardDead,
+  tickOutpost: alifeTickOutpost,
+  within: alifeWithinOutpost,
+  scaleDefenderHealth: alifeScaleDefenderHealth,
+  publicOutpost: alifePublicOutpost,
+  publicOutpostMapMarker: alifePublicOutpostMapMarker,
+  publicHuntingGroundMapMarker: alifeHuntingGroundMapMarker,
+  publicCaptureTask: alifePublicCaptureTask
+} = require('./src/server/open-world-alife');
+const {
+  stageAwards: stageAlifeCaptureAwards,
+  pendingAwards: pendingAlifeCaptureAwards
+} = require('./src/server/alife-capture-awards');
 const {
   normalizeAccountStore,
   accountFor: sinAccountFor,
@@ -346,6 +475,7 @@ const {
   spendFocus: spendSinFocus,
   publicAccount: publicSinAccount
 } = require('./src/server/account-sin');
+const { migrateAccountMarks } = require('./src/server/account-marks-migration');
 const {
   ENCODING_HEAD_BYTES: UNITY_ENCODING_HEAD_BYTES,
   unityDeliveryHeaders
@@ -398,12 +528,15 @@ const {
   publicEventZone,
   publicEvents: publicPublicEvents,
   purgeExpiredPublicEvents,
+  raiderBaseNextAt,
   spawnDuePublicEvents,
+  spawnDueRaiderBases,
   tickPublicEvent
 } = require('./src/server/public-events');
 const {
   publicPersonalBase,
-  sanitizePersonalBase
+  sanitizePersonalBase,
+  personalBuildingCapacity
 } = require('./src/server/personal-bases');
 const {
   placeObject: serverPlaceBaseObject,
@@ -436,7 +569,10 @@ const {
   claimBase: serverClaimClanBase,
   ensureClan: serverEnsureKromkaClan,
   installModule: serverInstallClanModule,
+  previewClanModuleUpgrade,
+  applyClanModuleUpgrade,
   publicClanState: publicKromkaClanState,
+  clanModuleEffects,
   releaseInactiveBases: serverReleaseInactiveClanBases,
   sanitizeClanStore
 } = require('./src/server/kromka-clans');
@@ -502,6 +638,8 @@ const {
   tryReserveNpcMeleeCommit,
   completeNpcMeleeCommit
 } = require('./src/server/enemy-ai');
+const { NpcCombatPositions, npcBodyBlocksShot, noteNpcMovementProgress } = require('./src/server/npc-combat-positioning');
+const npcDoctrine = require('./src/server/npc-combat-doctrine');
 const {
   HAND_EQUIPMENT_SLOTS: SERVER_HAND_EQUIPMENT_SLOTS,
   activeWeaponId: equipmentActiveWeaponId,
@@ -510,10 +648,6 @@ const {
   normalizeHandEquipment: normalizeServerHandEquipment
 } = require('./src/server/equipment-hands');
 const { sanitizePendingLocationTransition } = require('./src/server/global-arrival-transition');
-const {
-  createDevAccessMiddleware,
-  createDevAccessPolicy
-} = require('./src/server/dev-access');
 const { createCoalescedWriter } = require('./src/server/coalesced-writer');
 const { createKromkaStateStore } = require('./src/server/kromka-state-store');
 const {
@@ -554,7 +688,8 @@ const {
   onsitePartyWorkOffset,
   orientOnsitePartyOffset
 } = require('./src/server/onsite-party-formation');
-const { buildTutorialStartingLoadout, buildTutorialSupplies } = require('./src/server/starting-loadout');
+const { buildTutorialStartingLoadout, buildTutorialSupplies, planTutorialSupplies,
+  tutorialPracticeTransferBlocked, recordTutorialPracticeConsumption } = require('./src/server/starting-loadout');
 const { harvestBonusChance } = require('./src/server/harvest-bonus');
 const gathering = require('./src/server/gathering');
 const cityCritters = require('./src/server/city-critters');
@@ -607,6 +742,7 @@ const SERVER_PLAYABLE_WORLD_ACTIVITY_TYPES = new Set([
 const {
   pruneIdleRooms,
   resolveEphemeralRoomIdleTtlMs,
+  ownedOnboardingIntroContext,
   temporaryRoomContextIsResumable
 } = require('./src/server/room-lifecycle');
 const {
@@ -688,6 +824,11 @@ const realtimeNetworkMetrics = {
   playerStateReliableTransitions: 0,
   playerStateEmergencyTransitions: 0,
   playerStateFanoutDeliveries: 0,
+  playerFrameEmits: 0,
+  playerFrameReliableEmits: 0,
+  playerFrameFanoutDeliveries: 0,
+  playerFrameRows: 0,
+  playerFrameRowsAvoided: 0,
   targetedRoomSnapshots: 0,
   avoidedRoomSnapshotDeliveries: 0
 };
@@ -735,6 +876,17 @@ function publicRealtimeNetworkMetrics(now = Date.now()) {
       emergencyTransitions: realtimeNetworkMetrics.playerStateEmergencyTransitions,
       fanoutDeliveries: realtimeNetworkMetrics.playerStateFanoutDeliveries
     },
+    playerFrames: {
+      version: 1, targetHz: PLAYER_STATE_TARGET_HZ, reliableBatchMs: 16,
+      emits: realtimeNetworkMetrics.playerFrameEmits,
+      reliableEmits: realtimeNetworkMetrics.playerFrameReliableEmits,
+      fanoutDeliveries: realtimeNetworkMetrics.playerFrameFanoutDeliveries,
+      rows: realtimeNetworkMetrics.playerFrameRows,
+      rowsAvoidedAfterReliable: realtimeNetworkMetrics.playerFrameRowsAvoided,
+      compression: playerFrameCompression.metrics(),
+      interest: playerMovementInterest.metrics(),
+      binary: { ...playerFrameBinaryMetrics }
+    },
     targetedRoomSnapshots: {
       emits: realtimeNetworkMetrics.targetedRoomSnapshots,
       avoidedDeliveries: realtimeNetworkMetrics.avoidedRoomSnapshotDeliveries
@@ -764,7 +916,23 @@ function eventLoopDelayMs(value) {
 }
 
 let eventLoopLagFloorMs = Infinity;
+let processLoad = null;
+let processLoadAt = performance.now();
+let processLoadCpu = process.cpuUsage();
+let processLoadLoop = performance.eventLoopUtilization();
 const eventLoopMetricsTimer = setInterval(() => {
+  const sampledAt = performance.now(), sampleMs = sampledAt - processLoadAt;
+  const cpu = process.cpuUsage(processLoadCpu);
+  const loop = performance.eventLoopUtilization(processLoadLoop);
+  const memory = process.memoryUsage();
+  processLoad = {
+    sampleMs: Math.round(sampleMs),
+    cpuCorePercent: Number(((cpu.user + cpu.system) / (sampleMs * 10)).toFixed(1)),
+    eventLoopUtilization: Number(loop.utilization.toFixed(4)),
+    rssMB: Math.round(memory.rss / 1048576), heapUsedMB: Math.round(memory.heapUsed / 1048576)
+  };
+  processLoadAt = sampledAt; processLoadCpu = process.cpuUsage();
+  processLoadLoop = performance.eventLoopUtilization();
   const p50 = eventLoopDelayMs(eventLoopDelay.percentile(50));
   if (p50 > 0 && p50 < eventLoopLagFloorMs) eventLoopLagFloorMs = p50;
   eventLoopLagMs = {
@@ -813,11 +981,6 @@ const allowedOrigins = (configuredOrigins || defaultLocalServerOrigins(PORT))
   .split(',')
   .map(v => v.trim())
   .filter(Boolean);
-const DEV_ACCESS_POLICY = createDevAccessPolicy({
-  mode: process.env.DEV_API_MODE,
-  nodeEnv: process.env.NODE_ENV,
-  token: process.env.DEV_ADMIN_TOKEN
-});
 const AUTH_RATE_CONFIG = normalizeAuthRateLimitConfig(process.env);
 const PASSWORD_HASH_CONFIG = normalizePasswordHashConfig(process.env);
 const USER_SESSION_TOUCH_PERSIST_MS = 1000;
@@ -879,6 +1042,11 @@ const WORLD_ECONOMY = loadWorldEconomy(process.env.KROMKA_ECONOMY_FILE || path.j
 const FAST_TRAVEL_RULES = normalizeFastTravelRules(readJson(process.env.KROMKA_ECONOMY_FILE || path.join(BUNDLED_DATA_DIR, 'kromka', 'economy.json'), {}).fastTravel);
 const DANGER_ECOLOGY = normalizeEcologyConfig(readJson(
   process.env.KROMKA_DANGER_ECOLOGY_FILE || path.join(BUNDLED_DATA_DIR, 'kromka', 'danger-ecology.json'), {}));
+const OPEN_WORLD_ALIFE = normalizeOpenWorldAlifeCatalog(readJson(
+  process.env.KROMKA_OPEN_WORLD_ALIFE_FILE || path.join(BUNDLED_DATA_DIR, 'kromka', 'open-world-alife.json'), {}));
+const ANOMALY_CLUSTERS = anomalyClusters.normalizeCatalog(readJson(
+  process.env.KROMKA_ANOMALY_CLUSTERS_FILE || path.join(BUNDLED_DATA_DIR, 'kromka', 'anomaly-clusters.json'), {}));
+const OPEN_WORLD_ALIFE_STATE_FILE = path.join(DATA_DIR, 'open-world-alife-state.json');
 const DANGER_ECOLOGY_STATE_FILE = path.join(DATA_DIR, 'danger-ecology.json');
 // Городская живность: мирные зверьки в стенах городов, шкура с их туш.
 // KROMKA_CITY_CRITTERS_FILE подменяет её в сетевых проверках.
@@ -928,9 +1096,11 @@ function readJson(file, fallback) {
 const KROMKA_TIERED_CATALOGS = kromkaTiers.buildTieredCatalogs({
   items: readJson(KROMKA_ITEMS_FILE, { items: [] }),
   recipes: readJson(KROMKA_FIELD_RECIPES_FILE, { recipes: [] }),
-  tiers: readJson(KROMKA_TIERS_FILE, {})
+  tiers: readJson(KROMKA_TIERS_FILE, {}),
+  culinary: readJson(path.join(BUNDLED_DATA_DIR, 'kromka', 'culinary.json'), {})
 });
 const KROMKA_TIER_CONFIG = KROMKA_TIERED_CATALOGS.config;
+const KROMKA_CULINARY_CATALOG = KROMKA_TIERED_CATALOGS.culinaryConfig;
 const KROMKA_ITEM_CATALOG = KROMKA_TIERED_CATALOGS.itemCatalog;
 const KROMKA_FIELD_RECIPE_CATALOG = KROMKA_TIERED_CATALOGS.recipeCatalog;
 const KROMKA_FIELD_RECIPE_INDEXES = fieldRecipeCatalogIndexes(KROMKA_FIELD_RECIPE_CATALOG);
@@ -1001,9 +1171,13 @@ function writeJsonAtomic(file, data, options = {}) {
   const tmp = `${file}.tmp`;
   const json = options.pretty === true
     ? JSON.stringify(data, null, 2)
-    : JSON.stringify(data);
+    : typeof options.serializedJson === 'string' ? options.serializedJson : JSON.stringify(data);
   try {
-    fs.writeFileSync(tmp, json, 'utf8');
+    if (options.serializedChunks) {
+      const fd = fs.openSync(tmp, 'w');
+      try { require('./src/server/prepared-json').writeAllChunks(fs, fd, options.serializedChunks); }
+      finally { fs.closeSync(fd); }
+    } else fs.writeFileSync(tmp, json, 'utf8');
     fs.renameSync(tmp, file);
   } finally {
     // A failed rename must leave the previous durable file untouched and must
@@ -1109,7 +1283,7 @@ function locationDefinitionObjectIsNpc(row = {}) {
     || entityKind === 'enemy'
     || entityKind === 'monster'
     || tags.some(tag => ['npc', 'enemy', 'monster', 'living', 'friendly', 'guard', 'merchant', 'trader'].includes(tag))
-    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler|friendlybrahmin)/i.test(String(row.model || ''));
+    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler)/i.test(String(row.model || ''));
 }
 
 function locationDefinitionObjectIsTrader(row = {}) {
@@ -1140,20 +1314,19 @@ function locationDefinitionPointFromObject(row = {}, fallback = { tx: 19, tz: 19
 }
 
 const LOCATION_PVP_MODES = ZONE_MODE_SET;
-// Столицы фракций и постоянные базы Сердцевины: обе группы мирные, дают доступ
-// к личному фракционному хранилищу и никогда не захватываются.
+// Фракционные столицы мирные, дают доступ к личному фракционному хранилищу
+// и никогда не захватываются.
 const SERVER_FACTION_CAPITAL_LOCATIONS = {
   sluiceCity: 'uprava',
   scrapTown: 'free_artels',
   relayStation: 'contour',
   caravanCamp: 'tract_league',
-  secondHaven: 'seconds',
-  coreBaseUprava: 'uprava',
-  coreBaseArtels: 'free_artels',
-  coreBaseContour: 'contour',
-  coreBaseLeague: 'tract_league'
+  secondHaven: 'seconds'
 };
 const SERVER_FACTION_CAPITAL_LOCATION_IDS = new Set(Object.keys(SERVER_FACTION_CAPITAL_LOCATIONS));
+// Interiors use the existing personal bank ledger of their host capital.
+// This is a location access rule, never a migration or a new shared inventory.
+const SERVER_PERSONAL_BANK_LOCATIONS = { stvorBank: 'sluiceCity' };
 // Город без своей фракции (Ключи) тоже держит хранилище в банке: это городская
 // кладовая, общая для всех и отдельная от фракционных.
 const SERVER_CITY_STORAGE_FACTION = 'city';
@@ -1183,11 +1356,7 @@ const SERVER_FACTION_CAPITAL_STORAGE = {
     x: 5,
     z: 11,
     name: 'Хранилище Вторых'
-  },
-  coreBaseUprava: { x: 14, z: 4, name: 'Хранилище Управы' },
-  coreBaseArtels: { x: 14, z: 4, name: 'Хранилище Вольных артелей' },
-  coreBaseContour: { x: 14, z: 4, name: 'Хранилище Контура' },
-  coreBaseLeague: { x: 14, z: 4, name: 'Хранилище Лиги Тракта' }
+  }
 };
 const LOCATION_PVP_LABELS = ZONE_MODE_LABELS;
 
@@ -1215,9 +1384,13 @@ function locationCapitalFaction(loc = {}) {
 }
 /** Чьё хранилище стоит в этой локации: фракции столицы или города, если он не столица. */
 function locationStorageFaction(loc = {}) {
+  const id = capitalLocationId(loc);
+  const definition = typeof loc === 'string' ? (LOCATIONS[id] || {}) : (loc || {});
+  if (definition.cityPlan?.bank?.interiorLocationId) return '';
+  const parent = SERVER_PERSONAL_BANK_LOCATIONS[id];
+  if (parent) return SERVER_FACTION_CAPITAL_LOCATIONS[parent] || '';
   const faction = locationCapitalFaction(loc);
   if (faction) return faction;
-  const definition = typeof loc === 'string' ? (LOCATIONS[capitalLocationId(loc)] || {}) : (loc || {});
   return definition?.cityPlan?.bank?.storage ? SERVER_CITY_STORAGE_FACTION : '';
 }
 function locationIsFactionCapital(loc = {}) {
@@ -1228,6 +1401,7 @@ function locationCapitalStorageObject(loc = {}) {
   const id = capitalLocationId(loc);
   // В городе-секторе хранилище стоит в банке: конструктор городов даёт его место.
   const bank = loc.cityPlan && typeof loc.cityPlan === 'object' ? loc.cityPlan.bank : null;
+  if (bank?.interiorLocationId) return null;
   const faction = SERVER_FACTION_CAPITAL_LOCATIONS[id] || (bank?.storage ? SERVER_CITY_STORAGE_FACTION : '');
   const def = SERVER_FACTION_CAPITAL_STORAGE[id] || (bank?.storage ? { x: 0, z: 0, name: 'Городское хранилище' } : null);
   if (!faction || !def) return null;
@@ -1417,7 +1591,8 @@ function normalizeLocationDefinition(raw, fallback = null) {
   const inheritedObjects = Array.isArray(loc.objects) ? loc.objects : [];
   let authoredObjects = Array.isArray(src.objects) ? src.objects : inheritedObjects;
   if (Array.isArray(src.objects) || inheritedObjects.length || capitalStorageObject) {
-    authoredObjects = authoredObjects.filter(row => !locationDefinitionObjectIsWarehouse(row));
+    authoredObjects = authoredObjects.filter(row => !locationDefinitionObjectIsWarehouse(row)
+      || (SERVER_PERSONAL_BANK_LOCATIONS[loc.id] && locationDefinitionObjectIsStorage(row)));
     if (capitalStorageObject) authoredObjects.push(capitalStorageObject);
     loc.objects = authoredObjects;
   }
@@ -1486,10 +1661,12 @@ function normalizeLocationDefinition(raw, fallback = null) {
   }
   // Старым местам без выхода выходом служит первый переход. У зоны выхода нет:
   // её стороны — полосы и порталы, а копия первых ворот рисовалась бы лишним порталом.
-  if (!loc.exit && loc.kind !== 'zone' && Array.isArray(loc.transitions)) {
+  if (!loc.exit && loc.kind !== 'zone' && loc.kind !== 'interior' && Array.isArray(loc.transitions)) {
     const firstLocationExit = loc.transitions.find(row => row && row.type !== 'globalMap' && row.to);
     if (firstLocationExit) {
       loc.exit = {
+        // An authored doorway must keep the same footprint and arrival point through the legacy exit alias.
+        ...(transitionBounds.validBounds(firstLocationExit.activationBounds) ? firstLocationExit : {}),
         tx: firstLocationExit.tx,
         tz: firstLocationExit.tz,
         to: safeLocationFileId(firstLocationExit.to),
@@ -1557,19 +1734,91 @@ function loadAuthoredLocationDefinitions() {
 const KROMKA_STATE_STORE = createKromkaStateStore({
   fs,
   writeJsonAtomic,
+  writeSerializedJsonAtomic: (file, json) => writeJsonAtomic(file, null, { serializedJson: json }),
+  writePreparedJsonAtomic: (file, chunks) => writeJsonAtomic(file, null, { serializedChunks: chunks }),
+  ...(['1', 'verify'].includes(process.env.CHARACTER_JSON_CACHE) ? {
+    ownerJsonVersion: (component, key, partition, owner, value) => component === 'saves'
+      && key === 'characters' && partition === savesDb.characters
+      ? persistSaves.characterJsonVersions?.version(value) : undefined,
+    verifyOwnerJsonCache: process.env.CHARACTER_JSON_CACHE === 'verify'
+  } : {}),
   journalFile: KROMKA_STATE_JOURNAL_FILE,
   usersFile: USERS_FILE,
-  savesFile: SAVES_FILE
+  savesFile: SAVES_FILE,
+  worldFile: WASTELAND_SIM_FILE,
+  dangerEcologyFile: DANGER_ECOLOGY_STATE_FILE,
+  durableIntent: true,
+  onDeferredWriteError: error => console.error('Prepared state transaction awaits recovery:', error.message)
 });
 KROMKA_STATE_STORE.recover();
 const usersDb = readJson(USERS_FILE, { version: 1, users: {}, sessions: {} });
 const savesDb = readJson(SAVES_FILE, { version: 2, characters: {} });
+let serverMonetaryReady = false;
+let serverWorldPersistenceReady = false;
+let serverEcologyPersistenceReady = false;
+let serverEcologyPersistenceRequested = false;
+let serverEconomicMutationFrame = null;
+const serverEconomicActionBatchQueue = [];
+const serverEconomicActionsQueuedBySocket = new Map();
+let serverEconomicActionBatchTimer = null;
+const SERVER_DEFERRED_PLOT_PAYOUTS = new WeakMap();
+const SERVER_DEFERRED_PLOT_PAYERS = new WeakMap();
+const SERVER_PENDING_PLAYER_PERSISTENCE = new Set();
+let serverMonetaryAuditAt = 0;
+if (savesDb.monetaryLedger != null) savesDb.monetaryLedger = monetaryLedger.normalize(savesDb.monetaryLedger);
 if (!usersDb.users) usersDb.users = {};
 if (!usersDb.sessions) usersDb.sessions = {};
+const SERVER_SESSION_INDEX = require('./src/server/session-index').createSessionIndex(usersDb.sessions);
+usersDb.sessions = SERVER_SESSION_INDEX.sessions;
 if (!savesDb.characters) savesDb.characters = {};
 if (!savesDb.personalBases) savesDb.personalBases = {};
 if (!savesDb.kromkaClans) savesDb.kromkaClans = { version: 1, clans: {}, bases: {} };
 if (!savesDb.kromkaSieges) savesDb.kromkaSieges = { version: 1, events: {} };
+{
+  // Reserve physical legacy cash before loot sanitizers can clip its rows.
+  // Ecology is a separate saved owner and participates in the same intent.
+  const migration = legacyLootCurrency.stageMigration({ saves: savesDb,
+    world: readJson(WASTELAND_SIM_FILE, {}), ecology: readJson(DANGER_ECOLOGY_STATE_FILE, {}),
+    ecologySpeciesIds: new Set(DANGER_ECOLOGY.species.map(row => row.id)), now: Date.now() });
+  if (migration.changed) {
+    if (migration.saves.monetaryLedger && migration.flows.transferred)
+      migration.saves.monetaryLedger = monetaryLedger.record(migration.saves.monetaryLedger,
+        'legacy-currency-reserve', migration.flows, Date.now());
+    KROMKA_STATE_STORE.commit({ saves: migration.saves,
+      ...(migration.worldRequests.length ? { dangerEcology: migration.ecology } : {}) }, 'legacy-currency-reserve');
+    // Startup loaders must never read a stale source after an accepted intent.
+    if (KROMKA_STATE_STORE.needsRecovery()) KROMKA_STATE_STORE.recover();
+    Object.assign(savesDb, migration.saves);
+  }
+}
+{
+  // Convert physical custody and paid entitlements before any retired SKU can
+  // be rejected by inventory, reward or auction normalization.
+  const world = readJson(WASTELAND_SIM_FILE, {}), ecology = readJson(DANGER_ECOLOGY_STATE_FILE, {});
+  const migrated = retiredMaterialsMigration.stageMigration({ saves: savesDb, world, ecology,
+    catalog: KROMKA_ITEM_CATALOG, plotConfig: WORLD_ECONOMY.plots,
+    normalizeLegacyPlots: serverNormalizeStartupCraftingPlots,
+    canonicalStorageFaction: serverCanonicalFactionStorageId,
+    weaponModLegacyCosts: readJson(path.join(BUNDLED_DATA_DIR, 'generated', 'kromka', 'weapon-modifications.json'), {}).legacyCosts || {},
+    now: Date.now() });
+  if (migrated.changed) {
+    KROMKA_STATE_STORE.commit({ saves: migrated.saves,
+      ...(JSON.stringify(migrated.world) !== JSON.stringify(world) ? { world: migrated.world } : {}),
+      ...(JSON.stringify(migrated.ecology) !== JSON.stringify(ecology) ? { dangerEcology: migrated.ecology } : {}) }, `retired-materials-v${migrated.receipt.version}`);
+    if (KROMKA_STATE_STORE.needsRecovery()) KROMKA_STATE_STORE.recover();
+    Object.assign(savesDb, migrated.saves);
+  }
+}
+{
+  const migrated = retiredRepairStation.stageMigration({ saves: savesDb });
+  if (migrated.changed) {
+    KROMKA_STATE_STORE.commit({ saves: migrated.saves }, 'retired-repair-station-v1');
+    if (KROMKA_STATE_STORE.needsRecovery()) KROMKA_STATE_STORE.recover();
+    Object.assign(savesDb, migrated.saves);
+  }
+}
+savesDb.explorationCaches = explorationCaches.normalizeState(savesDb.explorationCaches);
+savesDb.pveContainerActivities = pveContainerActivity.normalizeState(savesDb.pveContainerActivities);
 const usersPersistWriter = createCoalescedWriter(
   () => KROMKA_STATE_STORE.commit({ users: usersDb }, 'accounts'),
   {
@@ -1577,6 +1826,25 @@ const usersPersistWriter = createCoalescedWriter(
     onDeferredError: error => console.error('Deferred users persistence failed:', error)
   }
 );
+// These domains all persist the same complete world/character snapshot. One
+// deadline covers their pending changes; an accepted immediate save covers it
+// too. Keep the handle on its writer so the commit/cancel relationship is local.
+persistSaves.deferredWriter = createCoalescedWriter(() => persistSaves(), {
+  delayMs: 1500,
+  onDeferredError: error => console.error('Deferred world persistence failed:', error)
+});
+if (['1', 'verify'].includes(process.env.CHARACTER_JSON_CACHE))
+  persistSaves.characterJsonVersions = new (require('./src/server/owner-json-cache').OwnerJsonVersions)();
+{
+  // Migrate custody before inventory/auction sanitizers reject retired SKUs.
+  // A single durable save includes stock, escrow returns and character overflow.
+  const migrated = culinaryTierMigration.migrateSaves(KROMKA_CULINARY_CATALOG,
+    savesDb, KROMKA_ITEM_CATALOG);
+  if (migrated.changed) {
+    Object.assign(savesDb, migrated.value);
+    persistSaves();
+  }
+}
 if (Object.prototype.hasOwnProperty.call(savesDb, 'saves')) {
   delete savesDb.saves;
   savesDb.version = Math.max(2, Number(savesDb.version || 0));
@@ -1594,7 +1862,7 @@ const recentCharacterLeases = new Map(); // characterId -> { token, clientInstan
 function pruneStaleSessions(login = '') {
   const now = Date.now();
   let changed = false;
-  for (const [token, session] of Object.entries(usersDb.sessions || {})) {
+  for (const [token, session] of SERVER_SESSION_INDEX.entries(login)) {
     if (!session) { delete usersDb.sessions[token]; changed = true; continue; }
     if (login && session.login !== login) continue;
     const liveSocket = session.activeSocketId && socketIsLive(session.activeSocketId);
@@ -1607,9 +1875,231 @@ function pruneStaleSessions(login = '') {
   if (changed) persistUsers();
 }
 
-function persistUsers() { return usersPersistWriter.flush(); }
+function persistUsers() {
+  if (serverEconomicMutationFrame) {
+    serverEconomicMutationFrame.usersPersistenceRequested = true;
+    serverEconomicMutationFrame.persistenceRequested = true;
+    return true;
+  }
+  return usersPersistWriter.flush();
+}
 function schedulePersistUsers() { return usersPersistWriter.schedule(); }
-function persistSaves() { KROMKA_STATE_STORE.commit({ saves: savesDb }, 'world-and-characters'); }
+function persistSaves(options = {}) {
+  if (serverEconomicMutationFrame) {
+    serverQueueEconomicParticipants(options.players || []);
+    serverEconomicMutationFrame.persistenceRequested = true;
+    if (options.includeUsers === true) serverEconomicMutationFrame.usersPersistenceRequested = true;
+    if (options.audit === true) serverEconomicMutationFrame.auditRequested = true;
+    return true;
+  }
+  if (options.pendingPlayersStaged !== true && SERVER_PENDING_PLAYER_PERSISTENCE.size) {
+    if (persistActivePlayerStates([...SERVER_PENDING_PLAYER_PERSISTENCE], options) === false)
+      throw new Error('Pending player wallets could not be saved');
+    return true;
+  }
+  const previous = savesDb.monetaryLedger, previousAuditAt = serverMonetaryAuditAt;
+  const previousObservation = savesDb.economyObservation;
+  const previousEphemeral = savesDb.ephemeralMonetaryCustody;
+  const previousEphemeralItems = savesDb.ephemeralItemCustody;
+  const previousItemHead = savesDb.worldItemFlowHead, previousRewardBook = savesDb.blackMarket;
+  try {
+    // Startup world reconciliation can persist before the reward book's
+    // bindings are initialized. Its counters stay pending until activation.
+    if (serverMonetaryReady && serverWorldPersistenceReady) serverSyncWorldItemFlows(options.worldSnapshot);
+    if (serverMonetaryReady) serverSyncMonetaryLedger(options.players || [], options.audit === true);
+    if (serverMonetaryReady) savesDb.ephemeralMonetaryCustody = ephemeralMoney.snapshot(rooms, {
+      custodyOf: serverNpcWalletCustody, marksOf: serverNpcWalletMarks, now: Date.now() });
+    if (serverMonetaryReady) savesDb.ephemeralItemCustody = ephemeralItems.snapshot(rooms, {
+      custodyOf: serverNpcWalletCustody, now: Date.now() });
+    const world = options.worldSnapshot || (serverWorldPersistenceReady
+      ? WASTELAND_SIM.persistenceSnapshot() : null);
+    const ecology = options.dangerEcologySnapshot || (serverEcologyPersistenceReady
+      && serverEcologyPersistenceRequested && dangerEcologyState
+      ? serializeEcologyState(dangerEcologyState) : null);
+    const snapshot = { saves: savesDb, ...(options.includeUsers === true ? { users: usersDb } : {}), ...(world ? { world } : {}),
+      ...(ecology ? { dangerEcology: ecology } : {}) };
+    const accepted = KROMKA_STATE_STORE.commit(snapshot, 'world-and-characters');
+    if (accepted && world && serverWorldPersistenceReady)
+      WASTELAND_SIM.acknowledgePersistenceSnapshot(world);
+    if (accepted && ecology && serverEcologyPersistenceReady && dangerEcologyState) {
+      dangerEcologyState.dirty = false;
+      dangerEcologySavedAt = Date.now();
+      serverEcologyPersistenceRequested = false;
+    }
+    if (accepted) persistSaves.deferredWriter?.cancel();
+    return accepted;
+  } catch (error) {
+    savesDb.monetaryLedger = previous;
+    savesDb.economyObservation = previousObservation;
+    savesDb.ephemeralMonetaryCustody = previousEphemeral;
+    savesDb.ephemeralItemCustody = previousEphemeralItems;
+    savesDb.worldItemFlowHead = previousItemHead;
+    savesDb.blackMarket = previousRewardBook;
+    serverMonetaryAuditAt = previousAuditAt;
+    throw error;
+  }
+}
+
+function serverPersistWorldSnapshot(worldSnapshot) {
+  // This callback also runs during construction, before WASTELAND_SIM exists.
+  return persistSaves({ worldSnapshot });
+}
+
+function serverRequireStateRecovery() {
+  if (KROMKA_STATE_STORE.needsRecovery()) KROMKA_STATE_STORE.recover();
+}
+
+function serverQueueEconomicParticipants(playerList = []) {
+  if (!serverEconomicMutationFrame) return;
+  for (const player of playerList) if (player) {
+    persistSaves.characterJsonVersions?.touch(savesDb.characters?.[player.userId]);
+    serverEconomicMutationFrame.players.add(player);
+  }
+}
+
+function serverQueueMonetaryRecipient(player) {
+  if (player?.id && players.get(player.id) === player)
+    SERVER_PENDING_PLAYER_PERSISTENCE.add(player);
+  serverQueueEconomicParticipants([player]);
+}
+
+function serverAfterEconomicCommit(notify) {
+  if (serverEconomicMutationFrame) serverEconomicMutationFrame.notifications.push(notify);
+  else notify();
+}
+
+function serverRunWorldEconomicMutation(playerList, mutate) {
+  if (serverEconomicMutationFrame) {
+    serverQueueEconomicParticipants(playerList);
+    return mutate();
+  }
+  serverRequireStateRecovery();
+  const worldWriteSequence = WASTELAND_SIM.deferredPersistenceRequestSequence();
+  const frame = { players: new Set(playerList.filter(Boolean)),
+    persistenceRequested: false, usersPersistenceRequested: false, notifications: [], admissionRollbacks: [] };
+  let result;
+  serverEconomicMutationFrame = frame;
+  serverQueueEconomicParticipants(playerList);
+  try {
+    result = WASTELAND_SIM.withDeferredPersistence(() => {
+      const value = mutate();
+      if (value && typeof value.then === 'function')
+        throw new TypeError('World economic mutations must be synchronous');
+      serverEconomicMutationFrame = null;
+      if (frame.persistenceRequested
+        || WASTELAND_SIM.deferredPersistenceRequestSequence() !== worldWriteSequence) {
+        const options = { includeUsers: frame.usersPersistenceRequested, audit: frame.auditRequested === true };
+        if (!persistActivePlayerStates([...frame.players], options)) persistSaves(options);
+      }
+      return value;
+    });
+  } catch (error) {
+    // A failure before prepare leaves touched live wallets pending for a
+    // joint retry. A prepared intent is accepted by the store and never lands
+    // here; its exact world/character snapshots are replayed on recovery.
+    for (const player of frame.players) if (player?.id && players.get(player.id) === player)
+      SERVER_PENDING_PLAYER_PERSISTENCE.add(player);
+    // Undo admission only. Wallet/domain mutations remain with the pending
+    // holder and must be saved before another holder loads the same account.
+    for (const undo of frame.admissionRollbacks.reverse()) {
+      try { undo(); } catch (rollbackError) { console.error('Admission rollback failed:', rollbackError.message); }
+    }
+    persistSaves.characterJsonVersions?.invalidate();
+    throw error;
+  } finally {
+    serverEconomicMutationFrame = null;
+  }
+  for (const notify of frame.notifications) {
+    try { notify(); } catch (error) { console.error('Committed economic notification failed:', error.message); }
+  }
+  return result;
+}
+
+function serverQueueWorldEconomicActionBatch(socket, run, fail) {
+  const count = serverEconomicActionsQueuedBySocket.get(socket.id) || 0;
+  if (count >= 8 || serverEconomicActionBatchQueue.length >= 1024) {
+    fail(new Error('Economic action queue is busy'));
+    return;
+  }
+  serverEconomicActionsQueuedBySocket.set(socket.id, count + 1);
+  serverEconomicActionBatchQueue.push({ socketId: socket.id, run, fail });
+  if (!serverEconomicActionBatchTimer) {
+    serverEconomicActionBatchTimer = setTimeout(serverFlushWorldEconomicActionBatch, 16);
+    serverEconomicActionBatchTimer.unref?.();
+  }
+}
+
+function serverFlushWorldEconomicActionBatch() {
+  serverEconomicActionBatchTimer = null;
+  const jobs = serverEconomicActionBatchQueue.splice(0, 64);
+  for (const job of jobs) {
+    const count = serverEconomicActionsQueuedBySocket.get(job.socketId) || 1;
+    if (count <= 1) serverEconomicActionsQueuedBySocket.delete(job.socketId);
+    else serverEconomicActionsQueuedBySocket.set(job.socketId, count - 1);
+  }
+  try {
+    // Complete a previous rejected intent before exposing its cached result.
+    serverRequireStateRecovery();
+    if (SERVER_PENDING_PLAYER_PERSISTENCE.size
+      && !persistActivePlayerStates([...SERVER_PENDING_PLAYER_PERSISTENCE]))
+      throw new Error('Pending account balances must be saved before economic batch');
+    serverRunWorldEconomicMutation([], () => {
+      for (const job of jobs) {
+        const value = job.run();
+        if (value && typeof value.then === 'function')
+          throw new TypeError('Batched economic actions must be synchronous');
+      }
+    });
+  } catch (error) {
+    for (const job of jobs) {
+      try { job.fail(error); } catch (noticeError) { console.error('Economic batch failure response failed:', noticeError.message); }
+    }
+  }
+  if (serverEconomicActionBatchQueue.length && !serverEconomicActionBatchTimer) {
+    serverEconomicActionBatchTimer = setTimeout(serverFlushWorldEconomicActionBatch, 16);
+    serverEconomicActionBatchTimer.unref?.();
+  }
+}
+
+function serverWorldTaskReplaySim() {
+  const frame = serverEconomicMutationFrame;
+  if (!frame) return WASTELAND_SIM.publicState();
+  const revision = WASTELAND_SIM.deferredPersistenceRequestSequence();
+  if (!frame.worldTaskReplaySim || frame.worldTaskReplayRevision !== revision) {
+    frame.worldTaskReplaySim = WASTELAND_SIM.publicState();
+    frame.worldTaskReplayRevision = WASTELAND_SIM.deferredPersistenceRequestSequence();
+  }
+  return frame.worldTaskReplaySim;
+}
+
+function serverOnWorldEconomicAction(socket, event, handler, options = {}) {
+  socket.on(event, (data = {}, ack) => {
+    const fail = error => {
+      console.error(`${event} persistence failed:`, error.message);
+      if (typeof ack === 'function') ack({ ok: false, error: 'Сервер не смог сохранить действие. Повторите позже.' });
+    };
+    const run = () => {
+      if (socket.connected === false) return;
+      // A disconnected holder can retain an unsaved balance after a failed
+      // prepare. Save it before a reconnect loads that account's older value.
+      if ((event === 'join' || options.persistSuccessfulAck === false) && SERVER_PENDING_PLAYER_PERSISTENCE.size) {
+        serverRequireStateRecovery();
+        if (!persistActivePlayerStates([...SERVER_PENDING_PLAYER_PERSISTENCE]))
+          throw new Error('Pending account balances must be saved before join');
+      }
+      return serverRunWorldEconomicMutation([players.get(socket.id)], () => handler(data,
+        typeof ack === 'function' ? payload => {
+          if (payload?.ok === true && options.persistSuccessfulAck !== false) {
+            serverQueueEconomicParticipants([players.get(socket.id)]);
+            serverEconomicMutationFrame.persistenceRequested = true;
+          }
+          serverAfterEconomicCommit(() => ack(payload));
+        } : ack));
+    };
+    if (options.batched === true) return serverQueueWorldEconomicActionBatch(socket, run, fail);
+    try { return run(); } catch (error) { fail(error); }
+  });
+}
 
 function normalizeLogin(login) {
   return String(login || '').trim().toLowerCase();
@@ -1714,7 +2204,7 @@ function socketIsLive(socketId) {
 function sessionConflictForLogin(login, deviceId) {
   pruneStaleSessions(login);
   const now = Date.now();
-  for (const [token, session] of Object.entries(usersDb.sessions || {})) {
+  for (const [token, session] of SERVER_SESSION_INDEX.entries(login)) {
     if (!session || session.login !== login) continue;
     if (deviceId && session.deviceId === deviceId) continue;
     if (session.activeSocketId && socketIsLive(session.activeSocketId)) return session;
@@ -1732,7 +2222,7 @@ function sessionConflictForLogin(login, deviceId) {
 
 function clearOldDeviceSessions(login, deviceId) {
   if (!deviceId) return;
-  for (const [token, session] of Object.entries(usersDb.sessions || {})) {
+  for (const [token, session] of SERVER_SESSION_INDEX.entries(login)) {
     if (session && session.login === login && session.deviceId === deviceId) delete usersDb.sessions[token];
   }
 }
@@ -1897,6 +2387,7 @@ function summarizeState(state, fallbackId = '') {
     level: Number(player.level || 1),
     xp: Number(player.xp || 0),
     appearance: sanitizeCharacterAppearance(profile.appearance || {}),
+    equipment: characterPresentationEquipment(state?.equipment),
     factionId,
     locationId: String(state?.currentLocationId || 'settlement').slice(0, 32),
     savedAt: Number(state?.savedAt || Date.now()),
@@ -1906,6 +2397,7 @@ function summarizeState(state, fallbackId = '') {
 
 function ensureUserCharacterStore(userId) {
   if (!savesDb.characters[userId]) savesDb.characters[userId] = {};
+  persistSaves.characterJsonVersions?.touch(savesDb.characters[userId]);
   return savesDb.characters[userId];
 }
 
@@ -1919,6 +2411,7 @@ function listStoredUserCharacters(store = {}, userId = '') {
       appearance: sanitizeCharacterAppearance(
         row.summary?.appearance || row.state?.characterProfile?.appearance || {}
       ),
+      equipment: characterPresentationEquipment(row.state?.equipment ?? row.summary?.equipment),
       factionId: serverWorldFactionKey(
         row.summary?.factionId
         || savedCharacterWorldFaction(userId, row.id || row.state?.characterProfile?.serverCharacterId || '')
@@ -1943,6 +2436,7 @@ function saveCharacterState(user, login, characterId, state) {
   const prev = store[id] || {};
   const player = activePlayerForCharacter(user.id, id);
   state = mergeAuthoritativeCharacterState(state, prev.state || {}, player, id);
+  persistSaves.characterJsonVersions?.touch(store);
   store[id] = {
     id,
     login,
@@ -1969,6 +2463,7 @@ function updateSavedCharacterWorldFaction(userId, login, characterId, factionId)
   const store = ensureUserCharacterStore(userId);
   const row = store[id];
   if (!row || !row.state) return false;
+  persistSaves.characterJsonVersions?.touch(store);
   if (!row.state.characterProfile) row.state.characterProfile = {};
   row.state.characterProfile.factionId = worldFactionId;
   row.state.characterProfile.worldFactionId = worldFactionId;
@@ -2053,11 +2548,29 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: JSON_LIMIT }));
 app.use(express.urlencoded({ extended: false, limit: JSON_LIMIT }));
+// A liveness request must not wait for a failed filesystem lookup in the
+// root static middleware before reaching the in-memory diagnostics handler.
+app.get('/health', serverHealthResponse);
+app.use('/api', (req, res, next) => {
+  try { serverRequireStateRecovery(); next(); }
+  catch (error) {
+    console.error('State recovery blocked an API request:', error.message);
+    res.status(503).json({ ok: false, error: 'Сервер восстанавливает сохранение. Повторите позже.' });
+  }
+});
 
 // Клиент игры — только Unity WebGL (public/unity/, собирается при деплое:
 // Кромка → Build WebGL). Пока сборки нет (dev-окружение, CI), корень отдаёт
 // нейтральную страницу ожидания.
-const UNITY_INDEX_FILE = path.join(__dirname, 'public', 'unity', 'index.html');
+const UNITY_PUBLIC_BUILD_DIR = path.join(__dirname, 'public', 'unity');
+// Explicit local review builds use an isolated directory. The normal server
+// continues to serve public/unity when the override is absent.
+const UNITY_REVIEW_BUILD_DIR = process.env.ROA_UNITY_REVIEW_BUILD_DIR || '';
+if (UNITY_REVIEW_BUILD_DIR && !path.isAbsolute(UNITY_REVIEW_BUILD_DIR)) {
+  throw new Error('ROA_UNITY_REVIEW_BUILD_DIR must be an absolute path');
+}
+const UNITY_BUILD_DIR = UNITY_REVIEW_BUILD_DIR ? path.resolve(UNITY_REVIEW_BUILD_DIR) : UNITY_PUBLIC_BUILD_DIR;
+const UNITY_INDEX_FILE = path.join(UNITY_BUILD_DIR, 'index.html');
 const UNITY_UNAVAILABLE_FILE = path.join(__dirname, 'public', 'unity-unavailable.html');
 app.get('/', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
@@ -2102,8 +2615,44 @@ function serverUnityBuildEncodingHead(filePath = '', stat = null) {
   return head;
 }
 
+function serverSetUnityStaticHeaders(res, filePath, stat) {
+  const requestPath = `${res.req?.baseUrl || ''}${res.req?.path || ''}`;
+  const originalUrl = String(res.req?.originalUrl || '');
+  const versioned = /[?&]v=/.test(originalUrl);
+  const delivery = unityDeliveryHeaders(
+    requestPath,
+    requestPath.endsWith('.unityweb') ? serverUnityBuildEncodingHead(filePath, stat) : null,
+    res.req?.headers || {}
+  );
+  if (delivery.contentType) res.setHeader('Content-Type', delivery.contentType);
+  if (delivery.vary) res.vary('Accept-Encoding');
+  if (delivery.encoding) res.setHeader('Content-Encoding', delivery.encoding);
+  // Review builds reuse Unity's fixed asset names across rebuilds. Never keep
+  // an older framework/wasm/data file beside a newer index or companion file.
+  if (UNITY_REVIEW_BUILD_DIR) res.setHeader('Cache-Control', 'no-store');
+  else if (requestPath.startsWith('/unity/Build/')) {
+    const contentVersioned = /[?&]v=[0-9a-f]{64}(?:&|$)/i.test(originalUrl)
+      || /^\/unity\/Build\/(?:[0-9a-f]{32}|[0-9a-f]{64})\./i.test(requestPath);
+    res.setHeader('Cache-Control', contentVersioned ? 'public, max-age=31536000, immutable' : 'no-cache');
+  }
+  else if (requestPath.endsWith('/index.html') || requestPath === '/unity/' || requestPath === '/unity') res.setHeader('Cache-Control', 'no-cache');
+  else if (versioned) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  else res.setHeader('Cache-Control', 'public, max-age=86400');
+}
+
+// A staged build owns the entire /unity tree. A missing staged asset must not
+// silently fall back to an older file from public/unity.
+if (UNITY_REVIEW_BUILD_DIR) {
+  app.use('/unity', express.static(UNITY_BUILD_DIR, {
+    etag: true,
+    lastModified: true,
+    fallthrough: false,
+    setHeaders: serverSetUnityStaticHeaders
+  }));
+}
+
 // Статика: сборка Unity в public/unity/, модели и радио.
-app.use(express.static(path.join(__dirname, 'public'), {
+const servePublicAssets = express.static(path.join(__dirname, 'public'), {
   etag: true,
   lastModified: true,
   setHeaders(res, filePath, stat) {
@@ -2113,19 +2662,22 @@ app.use(express.static(path.join(__dirname, 'public'), {
     // браузеру объявляется кодек, чтобы он распаковывал их сам (иначе это
     // делает загрузчик Unity на JS — на большом .data разница в минуты).
     if (requestPath.startsWith('/unity/')) {
-      // Файлы сборки названы хэшами содержимого — можно кешировать навсегда.
-      const immutableBuild = requestPath.startsWith('/unity/Build/');
-      const delivery = unityDeliveryHeaders(
-        requestPath,
-        requestPath.endsWith('.unityweb') ? serverUnityBuildEncodingHead(filePath, stat) : null,
-        res.req?.headers || {}
-      );
-      if (delivery.contentType) res.setHeader('Content-Type', delivery.contentType);
-      // Ответ зависит от Accept-Encoding: без Vary промежуточный кеш отдал бы
-      // сжатое тело клиенту, который его не развернёт.
-      if (delivery.vary) res.setHeader('Vary', 'Accept-Encoding');
-      if (delivery.encoding) res.setHeader('Content-Encoding', delivery.encoding);
-      if (immutableBuild) { res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); return; }
+      serverSetUnityStaticHeaders(res, filePath, stat);
+      return;
+    }
+    if (requestPath === '/assets/world-map/manifest.json' || requestPath === '/assets/zone-maps/manifest.json') {
+      res.setHeader('Cache-Control', 'no-cache');
+      return;
+    }
+    if (/^\/assets\/zone-maps\/[^/]+\.jpg$/.test(requestPath)) {
+      const hash = res.req.query.v;
+      res.setHeader('Cache-Control', typeof hash === 'string' && /^[0-9a-f]{10}$/.test(hash)
+        ? 'public, max-age=31536000, immutable' : 'no-cache');
+      return;
+    }
+    if (/^\/assets\/world-map\/map-[0-9]+-[0-9]+-[a-f0-9]{32}\.bundle$/.test(requestPath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      return;
     }
     if (requestPath === '/' || requestPath === '/unity' || requestPath === '/unity/' || requestPath.endsWith('/index.html')) {
       res.setHeader('Cache-Control', 'no-cache');
@@ -2135,7 +2687,13 @@ app.use(express.static(path.join(__dirname, 'public'), {
       res.setHeader('Cache-Control', 'public, max-age=86400');
     }
   }
-}));
+});
+app.use((req, res, next) => {
+  // GET APIs are in-memory routes too. Do not stat public/api/... and wait
+  // for another I/O turn before authentication or the actual route runs.
+  if (/^\/api(?:\/|$)/i.test(req.path)) return next();
+  return servePublicAssets(req, res, next);
+});
 
 app.get('/api/locations', (_, res) => {
   const locations = {};
@@ -2165,14 +2723,16 @@ function serverPublicZoneGrounds(zoneLocationId = '') {
   const hotspot = ZONE_RUNTIME.isZone(zoneLocationId) ? ZONE_GROUNDS.hotspots[zoneLocationId] : null;
   return {
     ...(ground ? { grounds: { id: ground.id, name: ground.name, families: [...ground.families] } } : {}),
-    ...(hotspot ? { hotspot: { family: hotspot.family, tier: hotspot.tier, name: hotspot.name } } : {})
+    ...(hotspot ? { hotspot: { family: hotspot.family, tier: hotspot.tier, name: hotspot.name } } : {}),
+    alifeSites: serverAlifeWorldMapSites(zoneLocationId).concat(serverMobilePartyMapSites(zoneLocationId))
   };
 }
 
 app.get('/api/world-map', (_, res) => {
-  if (!worldMapResponse || worldMapResponse.revision !== ZONE_RUNTIME.graph.worldRevision) {
+  const alifeMapRevision = `${ZONE_RUNTIME.graph.worldRevision}:${serverOpenWorldAlifeState().revision}`;
+  if (!worldMapResponse || worldMapResponse.revision !== alifeMapRevision) {
     const body = Buffer.from(JSON.stringify({ ok: true, map: ZONE_RUNTIME.worldMap(serverLocationPublicName, serverLocationTier, serverPublicZoneGrounds) }), 'utf8');
-    worldMapResponse = { revision: ZONE_RUNTIME.graph.worldRevision, body, gzip: gzipJsonBuffer(body) };
+    worldMapResponse = { revision: alifeMapRevision, body, gzip: gzipJsonBuffer(body) };
   }
   sendJsonBuffer(res, worldMapResponse.body, worldMapResponse.gzip);
 });
@@ -2211,7 +2771,8 @@ app.get('/api/kromka/items', (_, res) => {
   res.json({
     ok: true,
     catalog: publicItemCatalog(KROMKA_ITEM_CATALOG),
-    fieldRecipes: publicFieldRecipeCatalog(KROMKA_FIELD_RECIPE_CATALOG),
+    fieldRecipes: publicFieldRecipeCatalog(KROMKA_FIELD_RECIPE_CATALOG, {
+      requiredStationTierOf: recipe => kromkaTiers.requiredStationTier(KROMKA_TIER_CONFIG, recipe) }),
     tiers: kromkaTiers.publicTierConfig(KROMKA_TIER_CONFIG),
     vehicles: publicVehicleCatalog(KROMKA_VEHICLE_CATALOG)
   });
@@ -2243,21 +2804,15 @@ function serverGlobalMapPointForLocation(locationId = '') {
  */
 let dangerEcologyState = null;
 let dangerEcologySavedAt = 0;
+serverEcologyPersistenceReady = true;
 // Сторона, с которой входит группа, идущая в эту сторону света.
 const ECOLOGY_SIDE_FROM = Object.freeze({ north: 'С юга', south: 'С севера', east: 'С запада', west: 'С востока' });
 // Край сцены в сторону света: точка входа с той же стороны.
 const ECOLOGY_EXIT_KEYS = Object.freeze({ north: 'entryFromNorth', south: 'entryFromSouth', west: 'entryFromWest', east: 'entryFromEast' });
-const ECOLOGY_SIDE_TO = Object.freeze({ north: 'На север', south: 'На юг', east: 'На восток', west: 'На запад' });
-// Ближе этого к игроку особь у него на виду: туман клиента прячет существ
-// дальше 9 клеток (18 м), здесь — с запасом.
-const ECOLOGY_LEAVE_SIGHT_M = 24;
-// Беглец уходит, дойдя до ворот (их круг перехода — 5 м).
+// Путник уходит, дойдя до ворот (их круг перехода — 5 м).
 const ECOLOGY_LEAVE_GATE_M = 3;
 // Столько без продвижения к воротам — застрял.
 const ECOLOGY_LEAVE_STALL_MS = 8000;
-// Отступающая особь, которую всё ещё видят через столько, загнана и дерётся
-// (проверки ставят срок короче).
-const ECOLOGY_LEAVE_CORNERED_MS = Math.max(1000, Number(process.env.KROMKA_ECOLOGY_CORNERED_MS) || 30000);
 
 function serverEcologyActive() {
   return WORLD_ECONOMY.worldModel.dangerEcology === true && DANGER_ECOLOGY.species.length > 0;
@@ -2276,6 +2831,7 @@ function serverEcologyZones() {
     for (const zone of ZONE_RUNTIME.graph.zones) {
       ecologyZoneIndex.byCell.set(ecologyCellKey(zone.col, zone.row), zone);
       ecologyZoneIndex.byId.set(zone.id, zone);
+      ecologyZoneIndex.byId.set(zoneLocationId(zone), zone);
     }
   }
   return ecologyZoneIndex;
@@ -2341,8 +2897,46 @@ function serverEcologyCanLeave(group, species, direction) {
 /** Города мира на сетке зон: из них выходят и в них идут путники. */
 function serverEcologyCities() {
   const zones = serverEcologyZones();
-  if (!zones.cities) zones.cities = ZONE_RUNTIME.graph.zones.filter(zone => zone.city).map(zone => ({ id: zone.city, sx: zone.col, sy: zone.row }));
+  if (!zones.cities) zones.cities = ZONE_RUNTIME.graph.zones.filter(zone => zone.city)
+    .map(zone => ({ id: zone.city, sx: zone.col, sy: zone.row }));
   return zones.cities;
+}
+
+/** Faction patrols start at their authored capital, including a capital inside a sector. */
+function serverEcologyPatrolHomes() {
+  const cache = serverEcologyZones();
+  if (!cache.patrolHomes) cache.patrolHomes = (KROMKA_FACTION_CATALOG.factions || [])
+    .filter(faction => faction.id && faction.capitalLocationId)
+    .map(faction => {
+      const zone = ZONE_RUNTIME.graph.zones.find(row => row.city === faction.capitalLocationId
+        || (row.places || []).some(place => place.locationId === faction.capitalLocationId));
+      return zone ? { id: faction.capitalLocationId, sx: zone.col, sy: zone.row,
+        faction: faction.id, patrolTitle: `Патруль: ${faction.displayName}` } : null;
+    }).filter(Boolean);
+  return cache.patrolHomes;
+}
+
+function serverEcologyRouteStops(kind = 'poi') {
+  const cache = serverEcologyZones();
+  if (!cache.routeStops) {
+    const living = zone => !zone.city && ECOLOGY_LIVING_MODES.includes(zone.mode);
+    const placeStop = zone => (zone.places || [])
+      .filter(place => place.locationId && place.kind !== 'lair')
+      .map(place => ({ id: place.locationId, sx: zone.col, sy: zone.row,
+        kind: place.kind, road: place.road === true }));
+    cache.routeStops = {
+      poi: ZONE_RUNTIME.graph.zones.filter(living).flatMap(placeStop),
+      road: ZONE_RUNTIME.graph.zones.filter(zone => living(zone)
+        && ((zone.roads || []).length || (zone.places || []).some(place => place.road)))
+        .map(zone => ({ id: zone.id, sx: zone.col, sy: zone.row })),
+      anomaly: OPEN_WORLD_ALIFE.anomalyRoutes.map(id => cache.byId.get(id))
+        .filter(zone => zone && living(zone)).map(zone => ({ id: zone.id, sx: zone.col, sy: zone.row })),
+      trade: ZONE_RUNTIME.graph.zones.filter(living).flatMap(zone => placeStop(zone)
+        .filter(stop => ['outpost', 'settlement', 'village'].includes((zone.places || [])
+          .find(place => place.locationId === stop.id)?.kind)))
+    };
+  }
+  return cache.routeStops[kind] || [];
 }
 
 /** Соседние зоны за открытыми воротами, города тоже: путник входит в них. */
@@ -2368,7 +2962,7 @@ function serverEcologySpeciesHostile(a, b) {
 }
 
 /**
- * Патрули мира симуляции (Старый Клим, Свалочный пост, Ретранслятор) —
+ * Патрули мира симуляции (Управа, Раздолье, Контур-3) —
  * путники A-Life: группа идёт по зонам к месту, куда идёт или где стоит её
  * отряд, и стоит у входа в него. Отряда нет — группа уходит из мира.
  */
@@ -2414,8 +3008,19 @@ function serverEcologySyncSimPatrols(state, ctx, now = Date.now()) {
 /** Клетка комнаты: зона, чей это канал; прочие комнаты вне экологии. */
 function serverEcologyRoomCell(room) {
   // Город стоит в секторе целиком, но A-Life в него не заходит: группа ждёт у ворот.
-  const zone = room && !ZONE_RUNTIME.cityOf(room.locationId) ? serverEcologyZones().byId.get(room.locationId) : null;
-  return zone ? { sx: zone.col, sy: zone.row, key: ecologyCellKey(zone.col, zone.row), zoneId: zone.id } : null;
+  if (!room || ZONE_RUNTIME.cityOf(room.locationId)) return null;
+  const placeId = room.locationId;
+  const parent = OPEN_WORLD_ALIFE.lairAnchors.some(anchor => anchor.locationId === placeId)
+    ? ZONE_RUNTIME.parentZoneOf(placeId) : '';
+  const zone = serverEcologyZones().byId.get(parent || placeId);
+  return zone ? { sx: zone.col, sy: zone.row, key: ecologyCellKey(zone.col, zone.row), zoneId: placeId } : null;
+}
+
+/** A fixed lair belongs to its authored scene; mobile groups belong to the open sector. */
+function serverEcologyGroupLocation(group, state) {
+  const lair = state.lairs.get(group?.lairId);
+  const authored = lair && OPEN_WORLD_ALIFE.lairAnchorsById[lair.id];
+  return authored?.locationId || serverEcologyZoneAt(group?.sx, group?.sy)?.id || '';
 }
 
 /** Логова: места логов каждой немирной зоны — столько, сколько ставит конструктор. */
@@ -2426,11 +3031,41 @@ function serverEcologyCandidates() {
     if (zone.city || !ECOLOGY_LIVING_MODES.includes(zone.mode)) continue;
     const count = normalizeZoneRecipe(zoneRecipe(ZONE_RUNTIME.graph, zone.id)).budget.lairs;
     for (let slot = 0; slot < count; slot += 1) {
+      const id = `lair_${zone.id}_${slot}`;
+      const anchor = OPEN_WORLD_ALIFE.lairAnchorsById[id] || null;
+      if (OPEN_WORLD_ALIFE.lairAnchors.length && (!anchor || anchor.locationId !== zone.id))
+        throw new Error(`open-world A-Life: missing authored lair anchor ${id}`);
       rows.push({
-        id: `lair_${zone.id}_${slot}`, slot, sx: zone.col, sy: zone.row, mode: zone.mode, region: zone.region || '',
+        id, slot, sx: zone.col, sy: zone.row, mode: zone.mode, region: zone.region || '',
+        ...(anchor ? { speciesId: anchor.speciesId, enabled: anchor.enabled,
+          yawDegrees: anchor.yawDegrees, tx: anchor.tx, tz: anchor.tz, x: anchor.x, z: anchor.z } : {}),
         tier: clamp(Math.round(Number(zone.difficulty || 1)), 1, kromkaTiers.TIER_COUNT)
       });
     }
+  }
+  for (const anchor of OPEN_WORLD_ALIFE.lairAnchors) {
+    if (ZONE_RUNTIME.isZone(anchor.locationId)) continue;
+    const parentId = ZONE_RUNTIME.parentZoneOf(anchor.locationId);
+    const zone = serverEcologyZones().byId.get(parentId);
+    const loc = LOCATIONS[anchor.locationId];
+    const dims = locationTileDims(loc);
+    if (!zone || !loc || !ECOLOGY_LIVING_MODES.includes(zone.mode)
+      || !DANGER_ECOLOGY.speciesById[anchor.speciesId]
+      || anchor.tx >= dims.w || anchor.tz >= dims.h)
+      throw new Error(`open-world A-Life: invalid authored place lair ${anchor.id}`);
+    rows.push({ id: anchor.id, slot: 0, speciesId: anchor.speciesId,
+      sx: zone.col, sy: zone.row, mode: zone.mode, region: zone.region || '',
+      tier: clamp(Math.round(Number(zone.difficulty || 1)), 1, kromkaTiers.TIER_COUNT),
+      tx: anchor.tx, tz: anchor.tz, x: anchor.x, z: anchor.z });
+  }
+  for (const site of OPEN_WORLD_ALIFE.huntingGrounds) {
+    const zone = serverEcologyZones().byId.get(site.locationId);
+    if (!zone || zone.city || !ECOLOGY_LIVING_MODES.includes(zone.mode)) continue;
+    rows.push({ id: site.id, kind: 'huntingGround', speciesId: site.speciesId,
+      sx: zone.col, sy: zone.row, mode: zone.mode, region: zone.region || '',
+      tier: clamp(Math.round(Number(zone.difficulty || 1)), 1, kromkaTiers.TIER_COUNT),
+      tx: site.tx, tz: site.tz, x: site.x, z: site.z, radius: site.radius,
+      maxPopulation: site.maxPopulation, respawnSeconds: site.respawnSeconds });
   }
   return rows;
 }
@@ -2439,6 +3074,8 @@ function serverEcologyCandidates() {
 function serverEcologyRevision() {
   const source = JSON.stringify([
     DANGER_ECOLOGY.lairs,
+    OPEN_WORLD_ALIFE.lairAnchors,
+    OPEN_WORLD_ALIFE.huntingGrounds,
     DANGER_ECOLOGY.species.filter(row => row.kind !== 'traveller').map(row => [row.id, row.habitat, row.regions]),
     KROMKA_TIER_CONFIG.enemies.species,
     KROMKA_TIER_CONFIG.hideDrops.species,
@@ -2451,14 +3088,18 @@ function serverEcologyRevision() {
 
 function serverEcologyState() {
   if (dangerEcologyState) return dangerEcologyState;
-  const state = normalizeEcologyState(readJson(DANGER_ECOLOGY_STATE_FILE, {}), DANGER_ECOLOGY);
+  const migrated = culinaryTierMigration.migrateReferences(KROMKA_CULINARY_CATALOG,
+    readJson(DANGER_ECOLOGY_STATE_FILE, {}));
+  const state = normalizeEcologyState(migrated.value, DANGER_ECOLOGY);
   const revision = serverEcologyRevision();
   if (state.mapRevision !== revision || !state.lairs.size) {
     // Группы прежних логов остаются бродягами, пока не погибнут.
     ecologyResetLairs(state, ecologyBuildLairs(DANGER_ECOLOGY, serverEcologyCandidates(), revision, {
       speciesAllowed: serverEcologySpeciesWeight
-    }), revision);
+    }), revision, { stagePlacement: true,
+      retainSpecies: old => !!DANGER_ECOLOGY.speciesById[old.speciesId] });
   }
+  require('./src/server/open-world-alife').reconcileRetiredLairs(state, OPEN_WORLD_ALIFE.lairAnchors);
   // Призраки: группы вне сетки зон (прежняя мелкая сетка мира) и бродяги без
   // логова в зоне чужого тира. Живому миру они только занимают предел групп.
   const ghosts = ecologyPurgeGroups(state, group => {
@@ -2477,10 +3118,10 @@ function serverSaveEcology(force = false, now = Date.now()) {
   if (!state || (!state.dirty && !force)) return false;
   if (!force && now - dangerEcologySavedAt < 30000) return false;
   try {
-    writeJsonAtomic(DANGER_ECOLOGY_STATE_FILE, serializeEcologyState(state));
-    state.dirty = false;
-    dangerEcologySavedAt = now;
-    return true;
+    serverEcologyPersistenceRequested = true;
+    // A reward/kill frame saves this source together with its recipient.
+    // Deferred writes leave dirty set until the joint journal is accepted.
+    return persistSaves();
   } catch (error) {
     console.error('Danger ecology state was not saved:', error);
     return false;
@@ -2489,6 +3130,942 @@ function serverSaveEcology(force = false, now = Date.now()) {
 
 // Люди A-Life — налётчики и путники: у всех облик и оружие человека.
 const ECOLOGY_HUMAN_TYPES = new Set(ECOLOGY_HUMAN_TYPE_LIST);
+
+
+let openWorldAlifeState = null;
+let openWorldAlifeSavedAt = 0;
+let alifePublicRevision = Date.now();
+const alifeSnapshotCache = new Map();
+
+function serverOpenWorldAlifeState() {
+  if (!openWorldAlifeState) openWorldAlifeState = normalizeOpenWorldAlifeState(
+    savesDb.openWorldAlife || readJson(OPEN_WORLD_ALIFE_STATE_FILE, {}), OPEN_WORLD_ALIFE);
+  return openWorldAlifeState;
+}
+
+function serverSaveOpenWorldAlife(force = false, now = Date.now()) {
+  const state = openWorldAlifeState;
+  if (!state || (!state.dirty && !force) || (!force && now - openWorldAlifeSavedAt < 30000)) return false;
+  const previous = savesDb.openWorldAlife;
+  try {
+    // A captured owner and its XP awards share one journaled saves snapshot.
+    // A crash can therefore recover both or neither, without phantom or lost XP.
+    savesDb.openWorldAlife = serializeOpenWorldAlifeState(state);
+    persistSaves();
+    state.dirty = false;
+    openWorldAlifeSavedAt = now;
+    return true;
+  } catch (error) {
+    try {
+      if (KROMKA_STATE_STORE.metrics().pendingRecovery && KROMKA_STATE_STORE.recover()) {
+        state.dirty = false;
+        openWorldAlifeSavedAt = now;
+        return true;
+      }
+    } catch (recoveryError) { console.error('Open-world A-Life journal recovery failed:', recoveryError); }
+    if (previous === undefined) delete savesDb.openWorldAlife;
+    else savesDb.openWorldAlife = previous;
+    console.error('Open-world A-Life state was not saved:', error);
+    return false;
+  }
+}
+
+function serverAlifeCaptureAwardLedger() {
+  if (!savesDb.alifeCaptureAwards || typeof savesDb.alifeCaptureAwards !== 'object')
+    savesDb.alifeCaptureAwards = {};
+  return savesDb.alifeCaptureAwards;
+}
+
+function serverActivityRewardParticipants(contributions = {}, completedAt = Date.now()) {
+  const live = new Map([...players.values()].map(player => [player.characterId, player]));
+  const out = [];
+  for (const [characterId, contribution] of Object.entries(contributions)) {
+    if (!(Number(contribution) > 0)) continue;
+    let userId = live.get(characterId)?.userId || SERVER_MARKET_CHARACTER_ACCOUNTS.get(characterId);
+    if (!userId) {
+      for (const [accountId, characters] of Object.entries(savesDb.characters || {}))
+        for (const id of Object.keys(characters || {})) SERVER_MARKET_CHARACTER_ACCOUNTS.set(id, accountId);
+      userId = SERVER_MARKET_CHARACTER_ACCOUNTS.get(characterId);
+    }
+    if (!userId || (!live.has(characterId) && !savesDb.characters?.[userId]?.[characterId])) continue;
+    const premium = WORLD_ECONOMY.worldModel.accountSin
+      && Number(savesDb.accounts?.[userId]?.premiumUntil || 0) > completedAt;
+    out.push({ id: characterId, userId, contribution: Number(contribution),
+      marksMultiplier: premium ? Number(WORLD_ECONOMY.accountSin.premium.npcMarksMultiplier || 1) : 1,
+      xpMultiplier: premium ? Number(WORLD_ECONOMY.accountSin.premium.xpMultiplier || 1) : 1,
+      lootMultiplier: premium ? Number(WORLD_ECONOMY.accountSin.premium.lootMultiplier || 1) : 1 });
+  }
+  return out;
+}
+
+function serverPveBalanceEventId(kind, sourceId) {
+  return crypto.createHash('sha256').update(JSON.stringify(['pve-balance', kind, sourceId])).digest('hex');
+}
+
+function serverPveBalanceCharacterOwner(characterId, ownerIndex = null) {
+  if (ownerIndex) return ownerIndex.get(characterId) || '';
+  const owners = Object.entries(savesDb.characters || {})
+    .filter(([, characters]) => characters?.[characterId]?.state).map(([id]) => id);
+  // A client-provided identity or an ambiguous historical alias is not an
+  // authority to pay an account. Character saves establish the owner.
+  return owners.length === 1 ? owners[0] : '';
+}
+
+function serverPveBalanceCash(rows = []) {
+  let amount = 0;
+  for (const row of rows) if (row?.id === 'silver') {
+    const quantity = Number(row.qty);
+    if (!Number.isSafeInteger(quantity) || quantity < 0 || !Number.isSafeInteger(amount + quantity))
+      throw new Error('Invalid PvE currency budget');
+    amount += quantity;
+  }
+  return amount;
+}
+
+/** Completion balances and personal premium items share one saves commit.
+ * Permanent paidAt flags survive receipt eviction and subscription changes. */
+function serverSettlePveBalance(room, input = {}) {
+  const settled = savesDb.activityRewardGroups?.[input.eventId];
+  if (settled?.currencyOnly && Object.values(settled.awards || {}).every(award => award.paidAt)) return settled;
+  if (!serverEconomicMutationFrame)
+    return serverRunWorldEconomicMutation([], () => serverSettlePveBalance(room, input));
+  const now = Number(input.now ?? Date.now()), eventId = String(input.eventId || '');
+  if (!eventId || !Number.isSafeInteger(now) || now <= 0) throw new Error('Invalid PvE completion identity');
+  const previousGroups = savesDb.activityRewardGroups, previousAccounts = savesDb.accounts;
+  const current = serverBlackMarketStore(), previousMarket = savesDb.blackMarket;
+  const groups = { ...(previousGroups || {}) }, staged = rewardMarket.stageTransaction(current,
+    (input.premiumLoot || []).map(row => row.id), { deferReceipts: true });
+  const ownerIndex = new Map();
+  for (const [userId, characters] of Object.entries(savesDb.characters || {}))
+    for (const [characterId, row] of Object.entries(characters || {})) if (row?.state)
+      ownerIndex.set(characterId, ownerIndex.has(characterId) ? '' : userId);
+  const touched = new Map(), shelves = new Map(), payments = [];
+  let group;
+  try {
+    if (groups[eventId]) group = structuredClone(groups[eventId]);
+    else {
+      const contributions = input.contributions || Object.fromEntries((input.participantIds || []).map(id => [id, 1]));
+      const participants = serverActivityRewardParticipants(contributions, now)
+        .filter(row => serverPveBalanceCharacterOwner(row.id, ownerIndex) === row.userId);
+      // Legacy completion records do not prove when a subscription began.
+      // A subscription bought later must not boost an old unsettled reward.
+      if (input.historical) for (const row of participants) row.marksMultiplier = row.xpMultiplier = row.lootMultiplier = 1;
+      group = activityRewardGroups.stageGroup({}, staged, WORLD_ECONOMY.blackMarket, {
+        eventId, now, kind: 'pveContainer', tier: serverRoomTier(room), mode: locationPvpMode(roomLocation(room)),
+        baseMarks: Math.max(0, Number(input.baseMarks || 0)), baseXp: 0, participants,
+        premiumLoot: input.historical ? [] : input.premiumLoot || []
+      }).group;
+      group.currencyOnly = true;
+      group.owners = Object.fromEntries(participants.map(row => [row.id, row.userId]));
+      group.legacyTemplates = [...(input.legacyTemplates || [])];
+    }
+    groups[eventId] = group;
+    savesDb.accounts = { ...(previousAccounts || {}) };
+    let paid = 0;
+    for (const [characterId, award] of Object.entries(group.awards || {})) {
+      if (award.paidAt) continue;
+      const userId = group.owners?.[characterId];
+      if (!userId || serverPveBalanceCharacterOwner(characterId, ownerIndex) !== userId) continue;
+      const online = [...players.values()].filter(player => player.userId === userId);
+      const holder = online.find(player => player.marksOnAccount === true)
+        || (!serverAccountMarksActive() ? online.find(player => player.characterId === characterId) : null);
+      // An online character whose legacy account migration failed must finish
+      // that migration before an offline writer can touch its account balance.
+      if (online.length && !holder) continue;
+      const state = savesDb.characters[userId][characterId].state;
+      const hubId = [holder?.lastVisitedSettlementId, state.lastVisitedSettlementId, room?.locationId, 'settlement']
+        .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+      const book = serverAuctionStore(hubId);
+      if (!shelves.has(book)) { shelves.set(book, book.shelves); book.shelves = structuredClone(book.shelves || {}); }
+      if (holder && !touched.has(holder)) touched.set(holder, structuredClone(holder));
+      if (!holder && !serverAccountMarksActive()) continue;
+      // Live cash basis writes advance the account head too. Isolate that
+      // account before either delivery path so synchronous rollback is exact.
+      if (previousAccounts?.[userId] && savesDb.accounts[userId] === previousAccounts[userId])
+        savesDb.accounts[userId] = structuredClone(previousAccounts[userId]);
+      const itemHolder = online.find(player => player.characterId === characterId) || null;
+      if (itemHolder && !touched.has(itemHolder)) touched.set(itemHolder, structuredClone(itemHolder));
+      group.deliveryHubs ||= {};
+      const itemHubId = group.deliveryHubs[characterId] ||= [itemHolder?.lastVisitedSettlementId,
+        state.lastVisitedSettlementId, room?.locationId, 'settlement'].find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+      const itemBook = serverAuctionStore(itemHubId);
+      if (!shelves.has(itemBook)) { shelves.set(itemBook, itemBook.shelves); itemBook.shelves = structuredClone(itemBook.shelves || {}); }
+      activityRewardGroups.commitAward(group, staged, characterId, now);
+      payments.push({ characterId, userId, holder, book, award, itemHolder, itemHubId, itemBook, state });
+      paid++;
+    }
+    const created = !previousGroups?.[eventId];
+    if (!created && !paid) { savesDb.accounts = previousAccounts; return group; }
+    savesDb.activityRewardGroups = groups;
+    savesDb.blackMarket = rewardMarket.commitTransaction(staged, current);
+    SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+    // Publish every accepted capture/payment head first. Live item delivery
+    // writes a newer COW basis and must not be followed by a stale staged book.
+    for (const payment of payments) {
+      const { characterId, userId, holder, book, award, itemHolder, itemHubId, itemBook, state } = payment;
+      if (holder) serverPayMarketProceeds(holder, book, characterId, award.marks);
+      else {
+        const account = serverSinAccountFor({ userId });
+        const wallet = { inventory: [{ id: 'silver', qty: Number(account.marks || 0) }] };
+        serverPayMarketProceeds(wallet, book, characterId, award.marks);
+        account.marks = serverExactLegacyMarks(wallet.inventory);
+      }
+      if (award.bonusLoot?.loot?.length) serverDeliverEconomicRewardItems(itemHolder || {
+        userId, characterId, lastVisitedSettlementId: state.lastVisitedSettlementId
+      }, structuredClone(award.bonusLoot), room, now, {
+        forceShelf: !itemHolder, auctionBook: itemBook, hubId: itemHubId
+      });
+    }
+    serverMarkBlackMarketDirty();
+    if (touched.size) persistActivePlayerStates([...touched.keys()]);
+    persistSaves();
+    for (const holder of touched.keys()) serverAfterEconomicCommit(() => emitAuthoritativePlayerState(holder,
+      { reason: 'pveBalanceReward' }));
+    return group;
+  } catch (error) {
+    for (const [holder, before] of touched) {
+      for (const key of Object.keys(holder)) if (!Object.hasOwn(before, key)) delete holder[key];
+      Object.assign(holder, before);
+    }
+    for (const [book, original] of shelves) book.shelves = original;
+    savesDb.activityRewardGroups = previousGroups;
+    savesDb.accounts = previousAccounts;
+    savesDb.blackMarket = previousMarket;
+    throw error;
+  }
+}
+
+function serverSettleLabCompletionBalance(room, activity, now = Date.now()) {
+  if (!pveContainerActivity.canClaim(activity)) return null;
+  const eventId = serverPveBalanceEventId('lab', activity.eventId);
+  const settled = savesDb.activityRewardGroups?.[eventId];
+  if (settled?.currencyOnly && Object.values(settled.awards || {}).every(award => award.paidAt)) return settled;
+  const definitions = (roomLocation(room).containers || []).filter(row => row.rewardGate === 'locationClear');
+  if (definitions.some(def => ![...(room.containers?.values() || [])]
+    .some(template => template.defId === def.id && template.rewardGate === 'locationClear'))) return null;
+  const ownerId = `activity:${activity.eventId}`, legacyTemplates = [];
+  let baseMarks = 0;
+  const premiumLoot = [];
+  for (const template of room.containers?.values() || []) if (template.rewardGate === 'locationClear') {
+    const defId = `${activity.eventId}:${template.defId}`;
+    const entry = explorationCaches.getEntry(savesDb.explorationCaches, ownerId, room.locationId, defId);
+    const oldReceiptId = crypto.createHash('sha256')
+      .update(JSON.stringify(['exploration', ownerId, room.locationId, defId])).digest('hex');
+    if (entry?.openedAt || savesDb.blackMarket?.receipts?.[oldReceiptId]) legacyTemplates.push(template.defId);
+    else {
+      baseMarks += serverPveBalanceCash(template.loot);
+      premiumLoot.push(...structuredClone(template.loot || []));
+    }
+  }
+  return serverSettlePveBalance(room, {
+    eventId, now: activity.completedAt || now,
+    baseMarks, premiumLoot, participantIds: activity.participantIds, legacyTemplates, historical: activity.completedAt !== now
+  });
+}
+
+function serverSettlePublicEventBalance(room, event, now = Date.now()) {
+  if (!event?.cleared) return null;
+  const eventId = serverPveBalanceEventId('publicEvent', event.id);
+  const settled = savesDb.activityRewardGroups?.[eventId];
+  if (settled?.currencyOnly && Object.values(settled.awards || {}).every(award => award.paidAt)) return settled;
+  const ownerId = `event:${event.id}`, defId = `${event.id}:event_chest`;
+  const entry = explorationCaches.getEntry(savesDb.explorationCaches, ownerId, room.locationId, defId);
+  const oldReceiptId = crypto.createHash('sha256')
+    .update(JSON.stringify(['exploration', ownerId, room.locationId, defId])).digest('hex');
+  const previouslyPaid = !!(entry?.openedAt || event.chest?.claimedBy || savesDb.blackMarket?.receipts?.[oldReceiptId]);
+  const template = KROMKA_PUBLIC_EVENT_CATALOG.byId[event.templateId];
+  const group = serverSettlePveBalance(room, {
+    eventId, now: event.clearedAt || now,
+    baseMarks: previouslyPaid ? 0 : serverPveBalanceCash(template?.chest?.loot || []),
+    premiumLoot: previouslyPaid ? [] : structuredClone(template?.chest?.loot || []),
+    contributions: event.rewardContributions || {}, legacyTemplates: previouslyPaid ? ['event_chest'] : [],
+    historical: event.clearedAt !== now
+  });
+  event.balanceRewardEventId = group.eventId;
+  return group;
+}
+
+function serverReleaseLegacyCurrencyCredits(player = null) {
+  if (!serverAccountMarksActive()) return 0;
+  const pending = legacyLootCurrency.pendingCredits(savesDb.legacyCurrencyMigration);
+  if (!pending.length) return 0;
+  serverRequireStateRecovery();
+  const holders = new Map();
+  for (const live of players.values()) {
+    if (!holders.has(live.userId)) holders.set(live.userId, []);
+    holders.get(live.userId).push(live);
+  }
+  const selected = pending.filter(credit => {
+    if (player && credit.userId !== player.userId) return false;
+    const online = holders.get(credit.userId) || [];
+    return !online.length || online.length === 1 && online[0].marksOnAccount === true;
+  });
+  if (!selected.length) return 0;
+  const staged = legacyLootCurrency.stageReleaseMany(savesDb,
+    { ids: selected.map(credit => credit.id), now: Date.now() });
+  if (!staged.changed) return 0;
+  const previous = { accounts: savesDb.accounts, migration: savesDb.legacyCurrencyMigration,
+    ledger: savesDb.monetaryLedger };
+  const touched = new Map(), shelves = new Map();
+  savesDb.accounts = { ...(previous.accounts || {}) };
+  try {
+    for (const credit of staged.credits) {
+      const holder = holders.get(credit.userId)?.[0];
+      const state = savesDb.characters[credit.userId][credit.characterId].state;
+      const hubId = [holder?.lastVisitedSettlementId, state.lastVisitedSettlementId, 'settlement']
+        .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+      const book = serverAuctionStore(hubId);
+      if (!shelves.has(book)) { shelves.set(book, book.shelves); book.shelves = structuredClone(book.shelves || {}); }
+      if (holder) {
+        if (!touched.has(holder)) touched.set(holder, structuredClone(holder.inventory));
+        serverPayMarketProceeds(holder, book, credit.characterId, credit.marks);
+        serverQueueMonetaryRecipient(holder);
+      } else {
+        if (savesDb.accounts[credit.userId] === previous.accounts?.[credit.userId])
+          savesDb.accounts[credit.userId] = structuredClone(previous.accounts[credit.userId]);
+        const account = serverSinAccountFor({ userId: credit.userId });
+        const wallet = { inventory: [{ id: 'silver', qty: Number(account.marks || 0) }] };
+        serverPayMarketProceeds(wallet, book, credit.characterId, credit.marks);
+        account.marks = serverExactLegacyMarks(wallet.inventory);
+      }
+    }
+    savesDb.legacyCurrencyMigration = staged.saves.legacyCurrencyMigration;
+    serverRecordMonetaryFlow('legacy-currency-release', staged.flows);
+    if (touched.size) persistActivePlayerStates([...touched.keys()]);
+    persistSaves();
+    for (const holder of touched.keys()) serverAfterEconomicCommit(() => emitAuthoritativePlayerState(holder,
+      { reason: 'legacyCurrencyTransfer' }));
+    return staged.credits.length;
+  } catch (error) {
+    for (const [holder, inventory] of touched) serverReplacePlayerInventory(holder, inventory);
+    for (const [book, original] of shelves) book.shelves = original;
+    savesDb.accounts = previous.accounts;
+    savesDb.legacyCurrencyMigration = previous.migration;
+    savesDb.monetaryLedger = previous.ledger;
+    throw error;
+  }
+}
+
+function serverApplyPendingPveBalances(player) {
+  if (!player?.userId) return 0;
+  let retried = 0;
+  const room = rooms.get(player.roomId) || { locationId: player.locationId };
+  for (const group of Object.values(savesDb.activityRewardGroups || {})) {
+    if (!group.currencyOnly || !Object.entries(group.awards || {}).some(([id, award]) => !award.paidAt
+      && group.owners?.[id] === player.userId && serverPveBalanceCharacterOwner(id) === player.userId)) continue;
+    serverSettlePveBalance(room, { eventId: group.eventId, now: Date.now() });
+    retried++;
+  }
+  return retried;
+}
+
+function serverAlifeMigrateLegacyPendingXp(state) {
+  const entries = Object.entries(state?.pendingXp || {}).filter(([characterId, xp]) => characterId && Number(xp) > 0);
+  if (!entries.length) return true;
+  const ledger = serverAlifeCaptureAwardLedger();
+  const inserted = [];
+  const oldPending = { ...state.pendingXp };
+  const oldDirty = state.dirty;
+  for (const [characterId, xp] of entries) {
+    const key = `legacy:${characterId}`;
+    if (ledger[key]) continue;
+    ledger[key] = { id: key, siteId: 'legacy', generation: 0, characterId,
+      xp: Math.max(1, Math.floor(Number(xp))), appliedAt: 0 };
+    inserted.push(key);
+  }
+  state.pendingXp = {};
+  state.dirty = true;
+  if (!serverSaveOpenWorldAlife(true)) {
+    for (const key of inserted) delete ledger[key];
+    state.pendingXp = oldPending;
+    state.dirty = oldDirty;
+    return false;
+  }
+  return true;
+}
+
+function serverAlifeApplyCaptureAwards(player) {
+  const characterId = String(player?.characterId || '');
+  const userId = String(player?.userId || '');
+  if (!characterId || !userId) return 0;
+  const ledger = serverAlifeCaptureAwardLedger();
+  const awards = pendingAlifeCaptureAwards(ledger, characterId);
+  if (!awards.length) return 0;
+  const row = ensureUserCharacterStore(userId)[characterId];
+  if (!row?.state) return 0;
+  const trial = { ...player,
+    progressionLedger: structuredClone(player.progressionLedger || {}),
+    skillRanks: { ...(player.skillRanks || {}) },
+    talentRanks: { ...(player.talentRanks || {}) },
+    traits: [...(player.traits || [])], taggedSkills: [...(player.taggedSkills || [])] };
+  const frozenXp = awards.filter(award => award.premiumApplied)
+    .reduce((sum, award) => sum + Math.floor(Number(award.xp || 0)), 0);
+  const legacyXp = awards.filter(award => !award.premiumApplied)
+    .reduce((sum, award) => sum + Math.floor(Number(award.xp || 0)), 0);
+  if (frozenXp > 0) serverGrantXp(trial, frozenXp, { premiumApplied: true });
+  if (legacyXp > 0) serverGrantXp(trial, legacyXp);
+  const previous = { state: row.state, summary: row.summary, updatedAt: row.updatedAt };
+  const now = Date.now();
+  persistSaves.characterJsonVersions?.touch(savesDb.characters[userId]);
+  row.state = mergeAuthoritativeCharacterState(row.state, row.state, trial, characterId);
+  row.summary = summarizeState(row.state, characterId);
+  row.updatedAt = now;
+  for (const award of awards) award.appliedAt = now;
+  let persisted = false;
+  try { persistSaves(); persisted = true; } catch (error) {
+    try {
+      persisted = KROMKA_STATE_STORE.metrics().pendingRecovery && KROMKA_STATE_STORE.recover();
+    } catch (recoveryError) { console.error('Open-world A-Life XP journal recovery failed:', recoveryError); }
+    if (!persisted) {
+    row.state = previous.state;
+    row.summary = previous.summary;
+    row.updatedAt = previous.updatedAt;
+    persistSaves.characterJsonVersions?.invalidate();
+    for (const award of awards) award.appliedAt = 0;
+    console.error('Open-world A-Life capture XP persist failed:', error);
+    return 0;
+    }
+  }
+  for (const key of ['xp', 'level', 'xpNeeded', 'skillPoints', 'perkPoints', 'maxHp', 'hp',
+    'maxAp', 'ap', 'traits', 'taggedSkills', 'talentRanks', 'progressionLedger', 'skillRanks'])
+    player[key] = trial[key];
+  if (socketIsLive(player.id) && player.roomId) emitAuthoritativePlayerState(player, { reason: 'alifeOutpostCapture' });
+  return awards.length;
+}
+
+
+function serverAlifeCacheId(lairId) {
+  return `ctr_alife_${String(lairId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`.slice(0, 96);
+}
+
+function serverAlifeRemoveLairCache(lairId) {
+  const id = serverAlifeCacheId(lairId);
+  for (const room of rooms.values()) if (room.containers instanceof Map && room.containers.delete(id)) {
+    room.worldStateDirty = true;
+    emitWorldContainersSnapshot(room, true);
+  }
+}
+
+function serverAlifeSyncLairCaches(room, now = Date.now()) {
+  const cell = serverEcologyRoomCell(room);
+  if (!cell || !serverEcologyActive() || serverLiveSocketCount(room) <= 0) return;
+  const state = serverEcologyState();
+  const loc = roomLocation(room);
+  for (const lair of state.lairs.values()) {
+    if (lair.sx !== cell.sx || lair.sy !== cell.sy || serverEcologyGroupLocation({ lairId: lair.id }, state) !== room.locationId
+      || lair.kind === 'huntingGround'
+      || !lair.destroyedAt || now >= lair.refillAt || lair.lootClaimed || !lair.loot?.length) continue;
+    const claimedRoom = rooms.get(lair.claimRoomId);
+    if (claimedRoom && serverLiveSocketCount(claimedRoom) > 0 && claimedRoom.id !== room.id) continue;
+    lair.claimRoomId = room.id;
+    const id = serverAlifeCacheId(lair.id);
+    for (const other of rooms.values()) if (other !== room && other.containers instanceof Map) other.containers.delete(id);
+    if (!(room.containers instanceof Map)) room.containers = new Map();
+    if (room.containers.has(id)) continue;
+    const anchor = Number.isFinite(lair.tx) && Number.isFinite(lair.tz)
+      ? { tx: lair.tx, tz: lair.tz } : loc.zone?.lairs?.[lair.slot] || null;
+    if (!anchor) continue;
+    const dims = roomTileDims(room);
+    const safe = findRoomSafeSpawnTile(room, Number(anchor.tx), Number(anchor.tz), {
+      maxRadius: 3, radius: 0.6, minEnemyDistance: 0.5, minPlayerDistance: 0
+    }) || anchor;
+    const point = tileToWorld(Number(safe.tx), Number(safe.tz), dims);
+    room.containers.set(id, {
+      id, defId: 'alife_lair_cache', name: 'Разорённое логово', tier: 'basic',
+      alifeLairId: lair.id, tx: safe.tx, tz: safe.tz, x: point.x, z: point.z,
+      locked: false, terminalLocked: false, loot: lair.loot.map(row => ({ ...row })), createdAt: lair.destroyedAt,
+      rewardMarketSettled: !!lair.rewardMarketSettled, blackMarketLoot: lair.blackMarketLoot || null,
+      itemRuntimeRecords: JSON.parse(JSON.stringify(lair.itemRuntimeRecords || {}))
+    });
+    room.worldStateDirty = true;
+    emitWorldContainersSnapshot(room, true);
+  }
+}
+
+function serverAlifeRecordLairLoot(room, container) {
+  if (!container?.alifeLairId || !dangerEcologyState) return;
+  const lair = dangerEcologyState.lairs.get(container.alifeLairId);
+  if (!lair || lair.claimRoomId !== room.id) return;
+  lair.loot = (container.loot || []).map(row => ({ id: row.id, qty: row.qty }));
+  lair.lootClaimed = lair.loot.length === 0;
+  lair.itemRuntimeRecords = JSON.parse(JSON.stringify(container.itemRuntimeRecords || {}));
+  lair.blackMarketLoot = container.blackMarketLoot || null;
+  dangerEcologyState.dirty = true;
+  serverSaveEcology(true);
+}
+
+function serverAlifePublicSnapshot(room, now = Date.now()) {
+  if (!room) return null;
+  const locationId = room.locationId;
+  const cached = alifeSnapshotCache.get(locationId);
+  if (cached?.version === alifePublicRevision) return cached.value;
+  const ecology = serverEcologyActive() ? serverEcologyState() : null;
+  const loc = roomLocation(room);
+  const zone = serverEcologyZones().byId.get(locationId)
+    || serverEcologyZones().byId.get(ZONE_RUNTIME.parentZoneOf(locationId));
+  const anchors = Array.isArray(loc?.zone?.lairs) ? loc.zone.lairs : [];
+  const sites = [];
+  const cluster = ANOMALY_CLUSTERS.byLocation.get(locationId);
+  if (cluster) sites.push({ ...anomalyClusters.publicMapMarker(cluster), locationId });
+  const occupiedLairs = ecology ? new Set([...ecology.groups.values()].map(group => group.lairId).filter(Boolean)) : null;
+  if (zone && ecology) for (const lair of ecology.lairs.values()) {
+    if ((lair.enabled === false && (lair.lootClaimed || !lair.destroyedAt || Date.now() >= lair.refillAt)) || lair.sx !== zone.col || lair.sy !== zone.row
+      || serverEcologyGroupLocation({ lairId: lair.id }, ecology) !== locationId) continue;
+    const authored = lair.kind === 'huntingGround' ? lair : anchors[lair.slot % Math.max(1, anchors.length)];
+    const point = Number.isFinite(lair.x) && Number.isFinite(lair.z)
+      ? { x: lair.x, z: lair.z }
+      : Number.isFinite(lair.tx) && Number.isFinite(lair.tz)
+        ? tileToWorld(lair.tx, lair.tz, roomTileDims(room)) : authored;
+    if (!point || !Number.isFinite(Number(point.x)) || !Number.isFinite(Number(point.z))) continue;
+    const active = occupiedLairs.has(lair.id);
+    const species = DANGER_ECOLOGY.speciesById[lair.speciesId];
+    const hunting = lair.kind === 'huntingGround'
+      ? OPEN_WORLD_ALIFE.huntingGrounds.find(def => def.id === lair.id) : null;
+    sites.push({ id: lair.id, kind: lair.kind || 'lair', locationId,
+      x: Number(point.x), z: Number(point.z), radius: lair.radius || 12,
+      speciesId: lair.speciesId,
+      ...(Number.isFinite(lair.yawDegrees) ? { yawDegrees: lair.yawDegrees } : {}),
+      displayName: hunting?.displayName || `Логово: ${species?.name || 'неизвестные обитатели'}`,
+      ...(hunting ? { maxPopulation: lair.maxPopulation } : {}),
+      active: lair.kind === 'huntingGround' || active,
+      respawnAt: !active && lair.kind !== 'huntingGround' ? lair.refillAt : 0,
+      version: alifePublicRevision });
+  }
+  const state = serverOpenWorldAlifeState();
+  for (const def of OPEN_WORLD_ALIFE.outposts) if (def.locationId === locationId) {
+    sites.push(alifePublicOutpost(def, state.outposts.get(def.id)));
+  }
+  for (const marker of serverMobilePartyMapSites(locationId)) {
+    const actors = [...room.enemies.values()].filter(enemy => enemy && !enemy.dead
+      && enemy.ecologyGroupId === marker.id);
+    const x = actors.length ? actors.reduce((sum, enemy) => sum + enemy.x, 0) / actors.length : marker.x;
+    const z = actors.length ? actors.reduce((sum, enemy) => sum + enemy.z, 0) / actors.length : marker.z;
+    sites.push({ ...marker, locationId, x, z });
+  }
+  for (const site of KROMKA_PUBLIC_EVENT_CATALOG.raiderBaseSites) {
+    if (site.zoneId !== locationId) continue;
+    const marker = serverRaiderBaseSiteMarker(site, now);
+    if (marker) sites.push(marker);
+  }
+  for (const event of serverPublicEventsInRoom(room)) {
+    if (event.siteId) continue;
+    const site = serverRaiderBaseMapSite(event);
+    if (site) sites.push(site);
+  }
+  const captureTasks = OPEN_WORLD_ALIFE.outposts.filter(def => def.locationId === locationId)
+    .map(def => alifePublicCaptureTask(def, state.outposts.get(def.id)));
+  const value = { version: alifePublicRevision, locationId, serverNow: now, sites, captureTasks };
+  alifeSnapshotCache.set(locationId, { version: alifePublicRevision, value });
+  return value;
+}
+
+function serverAlifeEmitLocation(locationId, reason = 'siteChanged') {
+  alifePublicRevision += 1;
+  alifeSnapshotCache.clear();
+  for (const room of rooms.values()) {
+    if (room.locationId !== locationId || serverLiveSocketCount(room) <= 0) continue;
+    room.worldStateDirty = true;
+    io.to(room.id).emit('alife:update', serverAlifePublicSnapshot(room));
+  }
+  // The world-map cache carries owner and capture percent, not individual NPCs.
+  worldMapResponse = null;
+}
+
+function serverFinalizeNpcDeathState(enemy, now) {
+  finalizeNpcDeathState(enemy, now);
+  if (enemy?.labGuard || enemy?.authoredLocationId) {
+    const room = [...rooms.values()].find(candidate => candidate.enemies?.get(enemy.id) === enemy);
+    if (room) serverRecordPveContainerDefeat(room, enemy, now);
+  }
+  if (!enemy?.alifeOutpostId) return;
+  const def = OPEN_WORLD_ALIFE.outposts.find(site => site.id === enemy.alifeOutpostId);
+  if (!def) return;
+  const state = serverOpenWorldAlifeState();
+  const runtime = state.outposts.get(def.id);
+  if (!runtime || enemy.alifeOutpostGeneration !== runtime.garrisonGeneration) return;
+  const changed = enemy.alifeOutpostBoss
+    ? alifeSetOutpostBossAlive(state, def, false)
+    : alifeMarkOutpostGuardDead(state, def, enemy.alifeOutpostSlot);
+  if (!changed) return;
+  serverSaveOpenWorldAlife(true, now);
+  serverAlifeEmitLocation(def.locationId, 'defenderKilled');
+}
+
+function serverPlayerInsideAlifeOutpost(player) {
+  if (!player) return false;
+  return OPEN_WORLD_ALIFE.outposts.some(def => def.locationId === player.locationId
+    && alifeWithinOutpost(def, player));
+}
+
+function serverAlifeWorldMapSites(zoneId) {
+  const zone = serverEcologyZones().byId.get(zoneId);
+  if (!zone) return [];
+  const sites = [];
+  const cluster = ANOMALY_CLUSTERS.byLocation.get(zoneId);
+  if (cluster) sites.push(anomalyClusters.publicMapMarker(cluster));
+  for (const def of OPEN_WORLD_ALIFE.huntingGrounds) if (def.locationId === zoneId) {
+    sites.push(alifeHuntingGroundMapMarker(def));
+  }
+  if (serverEcologyActive()) {
+    const ecology = serverEcologyState();
+    const occupied = new Set([...ecology.groups.values()].map(group => group.lairId).filter(Boolean));
+    for (const lair of ecology.lairs.values()) {
+      if (lair.enabled === false || lair.kind === 'huntingGround' || lair.sx !== zone.col || lair.sy !== zone.row
+        || serverEcologyGroupLocation({ lairId: lair.id }, ecology) !== zoneId || !occupied.has(lair.id)) continue;
+      const anchor = OPEN_WORLD_ALIFE.lairAnchorsById[lair.id];
+      const x = Number.isFinite(lair.x) ? lair.x : anchor?.x;
+      const z = Number.isFinite(lair.z) ? lair.z : anchor?.z;
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      const species = DANGER_ECOLOGY.speciesById[lair.speciesId];
+      sites.push({ id: lair.id, kind: 'lair', speciesId: lair.speciesId,
+        displayName: `Логово: ${species?.name || 'неизвестные обитатели'}`,
+        u: (x + 160) / 320, v: (160 - z) / 320, active: true });
+    }
+    for (const place of zone.places || []) {
+      const anchor = OPEN_WORLD_ALIFE.lairAnchors.find(row => row.locationId === place.locationId);
+      if (!anchor || !occupied.has(anchor.id)) continue;
+      const lair = ecology.lairs.get(anchor.id);
+      const species = lair && DANGER_ECOLOGY.speciesById[lair.speciesId];
+      if (!species) continue;
+      sites.push({ id: lair.id, kind: 'lair', speciesId: species.id,
+        displayName: `Логово: ${species.name}`, u: Number(place.u), v: Number(place.v), active: true });
+    }
+  }
+  const runtime = serverOpenWorldAlifeState();
+  for (const def of OPEN_WORLD_ALIFE.outposts) {
+    const place = (zone.places || []).find(row => row.locationId === def.siteLocationId);
+    if (!place) continue;
+    sites.push(alifePublicOutpostMapMarker(def, place, runtime.outposts.get(def.id)));
+  }
+  for (const baseSite of KROMKA_PUBLIC_EVENT_CATALOG.raiderBaseSites) {
+    if (baseSite.zoneId !== zoneId) continue;
+    const site = serverRaiderBaseSiteMarker(baseSite);
+    if (site) sites.push({ id: site.id, kind: site.kind, displayName: site.displayName,
+      u: (site.x + 160) / 320, v: (160 - site.z) / 320, active: site.active,
+      nextActiveAt: site.nextActiveAt, danger: site.danger, cleared: site.cleared });
+  }
+  for (const event of Object.values(serverPublicEventStore().events)) {
+    if (event.siteId) continue;
+    if (event.roomId !== zoneId) continue;
+    const site = serverRaiderBaseMapSite(event);
+    if (site) sites.push({ id: site.id, kind: site.kind, displayName: site.displayName,
+      u: (site.x + 160) / 320, v: (160 - site.z) / 320, active: site.active,
+      nextActiveAt: site.nextActiveAt, danger: site.danger, cleared: site.cleared });
+  }
+  return sites;
+}
+
+const ecologyMapLocations = new Map();
+
+/** Read road gates without building every sector merely to display a moving marker. */
+function serverEcologyMapLocation(locationId) {
+  const loaded = LOCATIONS[locationId];
+  if (loaded && !loaded.zoneStub) return loaded;
+  if (ecologyMapLocations.has(locationId)) return ecologyMapLocations.get(locationId);
+  const authored = readJson(path.join(BUNDLED_DATA_DIR, 'zones', 'authored', `${locationId}.json`), null);
+  if (authored && authored.id === locationId) {
+    ecologyMapLocations.set(locationId, authored);
+    return authored;
+  }
+  // A handful of sectors still use the generator. Build one only when a
+  // travelling group reaches it, then reuse the same definition for entry.
+  return ZONE_RUNTIME.ensure(LOCATIONS, locationId);
+}
+
+/** Lightweight positions shared by the world map, location map and minimap. */
+function serverMobilePartyPositions(now = Date.now()) {
+  if (!serverEcologyActive()) return [];
+  const sites = [];
+  const state = serverEcologyState();
+  // Snapshot occupancy and live actors once. Searching all rooms and filtering
+  // their enemies for every travelling group multiplies work across the world.
+  // This index lives only for this synchronous call, so no join/death/transfer
+  // invalidation protocol or delayed visibility is introduced.
+  const occupiedByCell = new Map(), actorsByRoom = new Map();
+  for (const room of rooms.values()) {
+    if (!ZONE_RUNTIME.isZone(room.locationId) || serverLiveSocketCount(room) <= 0) continue;
+    const cell = serverEcologyRoomCell(room); if (!cell) continue;
+    if (!occupiedByCell.has(cell.key)) occupiedByCell.set(cell.key, []);
+    occupiedByCell.get(cell.key).push(room);
+    const groups = new Map();
+    for (const enemy of room.enemies.values()) if (enemy && !enemy.dead) {
+      const id = enemy.ecologyGroupId;
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(enemy);
+    }
+    actorsByRoom.set(room, groups);
+  }
+  const noActors = [];
+  for (const group of state.groups.values()) {
+    const species = DANGER_ECOLOGY.speciesById[group.speciesId];
+    const mode = species?.travel?.mode;
+    if (mode !== 'caravan' && mode !== 'patrol' && mode !== 'follow') continue;
+    const zone = serverEcologyZoneAt(group.sx, group.sy);
+    // City cells do not materialize ecology groups. A marker there would point
+    // at an NPC that cannot exist in the city scene.
+    if (!zone || zone.city || ZONE_RUNTIME.cityOf(zoneLocationId(zone))) continue;
+    const occupiedRooms = occupiedByCell.get(ecologyCellKey(group.sx, group.sy)) || noActors;
+    const actorsInRoom = room => actorsByRoom.get(room).get(group.id) || noActors;
+    const actors = occupiedRooms.flatMap(actorsInRoom);
+    // Once a player has loaded the sector, show only a group actually present
+    // in its scene. Spawn can fail temporarily on blocked terrain or near players.
+    if (occupiedRooms.some(room => !actorsInRoom(room).length)) continue;
+    const loc = serverEcologyMapLocation(zoneLocationId(zone));
+    const dims = loc ? locationTileDims(loc) : null;
+    const direction = species.kind === 'traveller' ? ecologyTravellerNextDirection(group) : '';
+    const placed = !actors.length && loc && dims
+      ? (direction ? serverEcologyTravellerPoint(loc, dims, group, species, now)
+        : serverEcologyZoneAnchor(loc, group, state)) : null;
+    const predicted = placed && dims ? tileToWorld(Number(placed.tx), Number(placed.tz), dims) : null;
+    const point = actors.length
+      ? { x: actors.reduce((sum, enemy) => sum + enemy.x, 0) / actors.length,
+          z: actors.reduce((sum, enemy) => sum + enemy.z, 0) / actors.length }
+      : predicted;
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.z)) continue;
+    const normalized = { u: 0.5 + point.x / 320, v: 0.5 - point.z / 320 };
+    const u = Math.max(0.02, Math.min(0.98, normalized.u));
+    const v = Math.max(0.02, Math.min(0.98, normalized.v));
+    const kind = mode === 'caravan' ? 'caravan' : 'patrol';
+    sites.push({ id: group.id, kind, displayName: group.title || species.name || (kind === 'patrol' ? 'Патруль' : 'Караван'),
+      faction: group.faction || species.faction || '',
+      locationId: zoneLocationId(zone), u, v, x: point.x, z: point.z, active: true });
+  }
+  return sites;
+}
+
+function serverMobilePartyMapSites(zoneId) {
+  return serverMobilePartyPositions().filter(site => site.locationId === zoneId);
+}
+
+async function serverEmitMobilePartyPositions(now = Date.now(), sweep) {
+  if (!serverEcologyActive() || !io.engine.clientsCount) return;
+  // Preserve the existing event for clients already listening to caravan map
+  // updates; its sites array now also carries faction patrols.
+  const payload = { serverNow: now, sites: serverMobilePartyPositions(now) };
+  const recipients = [...io.sockets.sockets.keys()];
+  for (let offset = 0; offset < recipients.length; offset += 64) {
+    if (sweep?.due()) await sweep.pause();
+    io.to(recipients.slice(offset, offset + 64)).emit('caravan:positions', payload);
+  }
+}
+
+function serverAlifeEnsureOutpostActors(room, def, runtime) {
+  if (!room || serverLiveSocketCount(room) <= 0) return;
+  const actors = [...room.enemies.values()].filter(enemy => enemy?.alifeOutpostId === def.id);
+  let changed = false;
+  for (const actor of actors) if (actor.alifeOutpostGeneration !== runtime.garrisonGeneration) {
+    changed = roomEnemyDelete(room, actor.id) || changed;
+  }
+  const current = [...room.enemies.values()].filter(enemy => enemy?.alifeOutpostId === def.id);
+  const create = (index, boss) => {
+    const angle = index * Math.PI * 2 / def.garrisonSize;
+    const x = def.x + (boss ? 0 : Math.cos(angle) * 7);
+    const z = def.z + (boss ? 0 : Math.sin(angle) * 7);
+    const dims = roomTileDims(room);
+    const tx = Math.round((x + Number(dims.w || 1)) / 2);
+    const tz = Math.round((z + Number(dims.h || 1)) / 2);
+    const actor = spawnServerEnemy(room, {
+      typeIndex: 0, name: boss ? 'Командир аванпоста' : 'Защитник аванпоста',
+      faction: runtime.ownerFaction, territoryFactionId: runtime.ownerFaction,
+      role: boss ? 'boss' : 'guard', hostileToPlayer: serverCombatFactionGroup(runtime.ownerFaction) === 'raiders',
+      tx, tz, force: true, requirePreferredSpawn: true, maxSpawnSearchRadius: 6,
+      minEnemyDistance: 2.5, minPlayerDistance: 1.5
+    });
+    if (!actor) return null;
+    changed = true;
+    actor.alifeOutpostId = def.id;
+    actor.alifeOutpostGeneration = runtime.garrisonGeneration;
+    actor.alifeOutpostBoss = boss;
+    actor.alifeOutpostSlot = boss ? -1 : index;
+    actor.ecologySiteId = def.id;
+    actor.ecologyVisualAction = 'guard';
+    actor.alifeBaseMaxHp = Math.max(1, Number(actor.maxHp || 1)) * (boss ? 3 : 1);
+    actor.maxHp = actor.alifeBaseMaxHp;
+    actor.hp = actor.maxHp;
+    actor.homeX = actor.x;
+    actor.homeZ = actor.z;
+    return actor;
+  };
+  if (runtime.bossAlive && !current.some(actor => actor.alifeOutpostBoss)) create(0, true);
+  const deadSlots = new Set(runtime.garrisonDeadSlots || []);
+  for (let index = 0; index < def.garrisonSize; index += 1) {
+    if (deadSlots.has(index) || current.some(actor => !actor.alifeOutpostBoss && actor.alifeOutpostSlot === index)) continue;
+    create(index, false);
+  }
+  if (changed) {
+    refreshRoomWorldState(room);
+    emitEnemySnapshot(room, true);
+  }
+}
+
+function serverAlifeSyncPatrolActors(room, def, parties) {
+  if (!room) return [];
+  const onsite = (parties || []).filter(party => party?.kind === 'patrol' && party.state === 'onsite'
+    && String(party.onsiteSiteId || party.destinationSiteId || '') === def.siteLocationId
+    && Number(party.members || 0) > 0);
+  const activeIds = new Set();
+  let changed = false;
+  for (const party of onsite) {
+    const partyId = worldTransferId(party.id || '');
+    const zone = typeof WASTELAND_SIM.worldZoneById === 'function'
+      ? WASTELAND_SIM.worldZoneById(party.onsiteZoneId || '') : null;
+    if (!partyId || !zone || zone.status !== 'active' || !zone.details?.onsiteParty) continue;
+    activeIds.add(partyId);
+    // The existing world-party encounter owns these actors and their losses.
+    // Materialize once per actor roster. Reapplying the encounter every tick
+    // resets work targets and causes redundant full snapshots to 100 viewers.
+    const expectedActorIds = (Array.isArray(zone.details.actors) ? zone.details.actors : [])
+      .filter(actor => !(zone.details.hostileOnsiteRaid && actor?.side === 'defender'))
+      .map(actor => String(actor?.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64))
+      .filter(Boolean);
+    const loadedActorIds = new Set([...room.enemies.values()]
+      .filter(actor => actor && String(actor.worldZoneId || '') === String(zone.id || ''))
+      .map(actor => String(actor.worldBattleActorId || '')));
+    if (expectedActorIds.some(id => !loadedActorIds.has(id))) setupWorldZoneBattleRoom(room, zone);
+    for (const actor of [...room.enemies.values()]) {
+      if (!actor || actor.dead || String(actor.worldZoneId || '') !== String(zone.id || '')) continue;
+      if (zone.details.hostileOnsiteRaid && actor.worldBattleSide === 'defender'
+        && worldTransferId(actor.onsitePartyId || '') !== partyId && !actor.alifeOutpostId) {
+        // The permanent A-Life boss and garrison replace legacy site guards.
+        roomEnemyDelete(room, actor.id);
+        changed = true;
+        continue;
+      }
+      if (worldTransferId(actor.onsitePartyId || '') !== partyId) continue;
+      const firstSitePlacement = actor.alifePatrolOutpostId !== def.id;
+      actor.alifePatrolOutpostId = def.id;
+      actor.ecologySiteId = def.id;
+      actor.stationary = false;
+      const angle = ecologyHash01(`${partyId}:${actor.worldBattleActorId || actor.id}`) * Math.PI * 2;
+      const radius = Math.min(9, def.radius * 0.45)
+        + (ecologyHash01(`${partyId}:${actor.worldBattleActorId || actor.id}:radius`) > 0.5 ? 1 : 0);
+      const workX = def.x + Math.cos(angle) * radius;
+      const workZ = def.z + Math.sin(angle) * radius;
+      if (firstSitePlacement) {
+        // The persistent party is already onsite. When a viewer loads the
+        // sector, represent its members at distinct points near the post,
+        // rather than replaying a whole-sector walk from a distant gate.
+        const dims = roomTileDims(room);
+        const spawnX = def.x + Math.cos(angle) * Math.min(def.radius * 0.7, 14);
+        const spawnZ = def.z + Math.sin(angle) * Math.min(def.radius * 0.7, 14);
+        const preferred = worldToTile(spawnX, spawnZ, dims);
+        const safe = findRoomSafeSpawnTile(room, preferred.tx, preferred.tz, {
+          maxRadius: 7, radius: 0.55, minEnemyDistance: 1.8, minPlayerDistance: 1.2
+        });
+        if (safe) {
+          const point = tileToWorld(safe.tx, safe.tz, dims);
+          actor.x = point.x;
+          actor.z = point.z;
+          actor.vx = 0;
+          actor.vz = 0;
+          actor.onsitePhase = 'working';
+          changed = true;
+        }
+      }
+      if (actor.onsiteWorkX !== workX || actor.onsiteWorkZ !== workZ) {
+        actor.onsiteWorkX = workX;
+        actor.onsiteWorkZ = workZ;
+        actor.homeX = workX;
+        actor.homeZ = workZ;
+        changed = true;
+      }
+      actor.onsiteStationaryAtWork = false;
+    }
+  }
+  for (const actor of room.enemies.values()) if (actor?.alifePatrolOutpostId === def.id
+    && !activeIds.has(worldTransferId(actor.onsitePartyId || ''))) {
+    actor.alifePatrolOutpostId = '';
+    if (actor.ecologySiteId === def.id) actor.ecologySiteId = '';
+    changed = true;
+  }
+  if (changed) emitEnemySnapshot(room, true);
+  return [...room.enemies.values()].filter(actor => actor && !actor.dead && actor.alifePatrolOutpostId === def.id);
+}
+
+function serverTickOpenWorldAlife(now = Date.now()) {
+  const state = serverOpenWorldAlifeState();
+  if (!serverAlifeMigrateLegacyPendingXp(state)) return;
+  const storm = KROMKA_RADIATION_STORM.at(now);
+  const simParties = Object.values(WASTELAND_SIM.state()?.parties || {});
+  for (const def of OPEN_WORLD_ALIFE.outposts) {
+    const runtime = state.outposts.get(def.id);
+    const room = [...rooms.values()].find(row => row.locationId === def.locationId && serverLiveSocketCount(row) > 0) || null;
+    if (room) serverAlifeEnsureOutpostActors(room, def, runtime);
+    const livePatrolActors = room ? serverAlifeSyncPatrolActors(room, def, simParties) : [];
+    const actors = room ? [...room.enemies.values()].filter(enemy => enemy?.alifeOutpostId === def.id
+      && enemy.alifeOutpostGeneration === runtime.garrisonGeneration) : [];
+    if (runtime.bossAlive && actors.some(actor => actor.alifeOutpostBoss && actor.dead)) {
+      alifeSetOutpostBossAlive(state, def, false);
+      serverAlifeEmitLocation(def.locationId, 'bossDefeated');
+    }
+    const playersHere = room ? livePlayersInRoom(room).filter(player => !player.dead).map(player => ({
+      id: player.characterId || player.id, faction: serverPlayerTerritoryFactionId(player),
+      x: player.x, z: player.z, alive: true
+    })) : [];
+    const attackers = playersHere.filter(player => player.faction && player.faction !== runtime.ownerFaction
+      && alifeWithinOutpost(def, player)).length;
+    for (const actor of actors) if (!actor.dead) {
+      // The permanent outpost defenders scale with the number of attacking
+      // players standing inside its boundary. The pure rule adds effective HP
+      // to a fresh defender while preserving every point of prior damage.
+      alifeScaleDefenderHealth(actor, attackers);
+    }
+    // Sample the actual outpost footprint, using the same sector-to-map
+    // transform as a player sheltering inside it.
+    const stormInside = storm?.phase === 'active'
+      && serverStormAtPlayer(storm, { locationId: def.locationId, x: def.x, z: def.z }, now).here?.inside === true;
+    // Patrols travel in the persistent world simulation even when no player
+    // has loaded this scene. Their on-site members can conduct an abstract
+    // siege offscreen; the live room still owns detailed NPC combat.
+    const patrols = room ? livePatrolActors.map(actor => ({ faction: serverCombatFactionGroup(actor.faction), x: actor.x, z: actor.z }))
+      : simParties.filter(party => party?.kind === 'patrol' && party.state === 'onsite'
+      && String(party.onsiteSiteId || party.destinationSiteId || '') === def.siteLocationId
+      && Number(party.members || 0) > 0).flatMap(party => {
+      const faction = serverCombatFactionGroup(party.faction || '');
+      return Array.from({ length: Math.min(12, Math.floor(Number(party.members || 0))) }, () =>
+        ({ faction, x: def.x, z: def.z }));
+    });
+    const before = runtime.version;
+    const beforeRevision = state.revision;
+    const beforeDirty = state.dirty;
+    const beforeRuntime = { ...runtime, captureMs: { ...runtime.captureMs },
+      contributionMs: { ...runtime.contributionMs } };
+    const events = alifeTickOutpost(state, def, now, { players: playersHere,
+      guards: actors.filter(actor => !actor.dead).map(actor => ({ faction: actor.faction, x: actor.x, z: actor.z })),
+      patrols, offscreen: !room, stormInside });
+    for (const event of events) if (event.type === 'captured') {
+      const ledger = serverAlifeCaptureAwardLedger();
+      const inserted = stageAlifeCaptureAwards(ledger, def.id, runtime.garrisonGeneration,
+        event.contributions, def.captureXp, { config: WORLD_ECONOMY.blackMarket, completedAt: now,
+          tier: serverLocationTier(def.locationId), mode: locationPvpMode(LOCATIONS[def.locationId] || {}),
+          participants: serverActivityRewardParticipants(event.contributions, now) });
+      state.dirty = true;
+      if (!serverSaveOpenWorldAlife(true, now)) {
+        for (const key of inserted) delete ledger[key];
+        Object.assign(runtime, beforeRuntime);
+        state.revision = beforeRevision;
+        state.dirty = beforeDirty;
+        continue;
+      }
+      for (const characterId of Object.keys(event.contributions)) {
+        const player = [...players.values()].find(row => row.characterId === characterId && socketIsLive(row.id));
+        if (player) serverAlifeApplyCaptureAwards(player);
+      }
+    }
+    // Replace the old garrison in this same simulation tick. The new owner's
+    // raiders must become hostile as soon as the outpost changes hands.
+    if (room && runtime.garrisonGeneration !== beforeRuntime.garrisonGeneration)
+      serverAlifeEnsureOutpostActors(room, def, runtime);
+    if (runtime.version !== before) serverAlifeEmitLocation(def.locationId, 'outpostTick');
+    if (events.some(event => event.type === 'stormRaiderTakeover')) serverSaveOpenWorldAlife(true, now);
+  }
+  if (!serverTickOpenWorldAlife.lastAwardRetryAt || now - serverTickOpenWorldAlife.lastAwardRetryAt >= 5000) {
+    serverTickOpenWorldAlife.lastAwardRetryAt = now;
+    for (const player of players.values()) if (pendingAlifeCaptureAwards(savesDb.alifeCaptureAwards, player.characterId).length)
+      serverAlifeApplyCaptureAwards(player);
+  }
+  serverSaveOpenWorldAlife(false, now);
+}
 
 function serverEcologyEnemyType(type = '') {
   if (ECOLOGY_HUMAN_TYPES.has(type)) return SERVER_ENEMY_TYPES[0] || null;
@@ -2509,18 +4086,25 @@ function serverEcologySpawnOptions(species, member, group = null) {
   for (const [slot, itemId] of Object.entries(spec.equipment || {})) {
     if (SERVER_ITEM_IDS.has(itemId)) equipment[slot] = itemId;
   }
-  // Путники — люди Лиги тракта: на игрока не нападают, не торгуют и не
-  // заговаривают, носят ровно своё снаряжение и дерутся с налётчиками и тварями.
-  if (species.kind === 'traveller') {
+  // Путники носят своё снаряжение. Караванщик торгует из отдельного каталога;
+  // ассортимент не становится добычей после нападения.
+  if (species.kind === 'traveller' && human) {
     const role = spec.role || 'guard';
+    const caravanMerchant = species.travel?.mode === 'caravan' && role === 'merchant';
+    const trade = caravanMerchant ? serverTraderProfileById('caravan') : null;
     const traveller = {
       typeIndex: 0,
       name: member.name || spec.name || undefined,
       // Патруль фракции носит фракцию своего отряда, путники Лиги — свою.
       faction: group?.faction || species.faction || 'tract_league',
       role,
-      hostileToPlayer: false,
-      canDialogue: false,
+      hostileToPlayer: species.hostile,
+      canDialogue: caravanMerchant,
+      traderProfile: caravanMerchant ? 'caravan' : undefined,
+      traderStock: trade?.stock,
+      traderBuyInterests: trade?.buyInterests,
+      caps: trade?.caps,
+      personalTrade: false,
       authoredEquipment: Object.keys(equipment).length ? equipment : undefined
     };
     const look = serverEncounterActorVisualModel(traveller);
@@ -2550,9 +4134,8 @@ function serverEcologyNotice(room, text = '') {
 }
 
 /**
- * Группа в сцене: особи становятся NPC. С направлением — пришла с края
- * (входит со стороны, откуда шла, и идёт к середине), без него — уже была в
- * клетке и стоит в глубине сцены, подальше от края входа игроков.
+ * Группа в сцене: особи становятся NPC. Мобильная группа с направлением
+ * входит с края; охрана постоянного логова или угодья появляется у участка.
  */
 /**
  * Где стоит группа, уже бывшая в зоне: у своего логова, если оно в этой зоне,
@@ -2575,6 +4158,10 @@ function serverEcologyZoneAnchor(loc, group, state) {
   const lairs = Array.isArray(zone.lairs) ? zone.lairs : [];
   const areas = Array.isArray(zone.spawnAreas) ? zone.spawnAreas : [];
   const lair = state.lairs.get(group.lairId);
+  if (lair && OPEN_WORLD_ALIFE.lairAnchorsById[lair.id]?.locationId === loc?.id
+    && Number.isFinite(lair.tx) && Number.isFinite(lair.tz)) return { tx: lair.tx, tz: lair.tz };
+  if (lair && lair.sx === zone.col && lair.sy === zone.row
+    && Number.isFinite(lair.tx) && Number.isFinite(lair.tz)) return { tx: lair.tx, tz: lair.tz };
   if (lair && lair.sx === zone.col && lair.sy === zone.row && lairs.length) return lairs[lair.slot % lairs.length];
   const pool = areas.length ? areas : lairs;
   return pool.length ? pool[Math.floor(ecologyHash01(`${group.id}:anchor`) * pool.length)] : null;
@@ -2585,11 +4172,14 @@ function serverEcologyMaterialize(room, group, options = {}) {
   const species = DANGER_ECOLOGY.speciesById[group?.speciesId];
   const cell = serverEcologyRoomCell(room);
   if (!room || !group || !species || !cell) return 0;
+  if (serverEcologyGroupLocation(group, state) !== room.locationId) return 0;
   // Группа стоит в одной зоне; в каждом её занятом канале — свои особи.
   if (group.online && group.online !== cell.zoneId) return 0;
-  // Бегущая группа в новые каналы не встаёт: она уходит из зоны.
-  if (group.state === 'flee') return 0;
-  if (room.ecologyGroupIds instanceof Set && room.ecologyGroupIds.has(group.id)) return 0;
+  // Для угодий сверяем особей, а не только факт присутствия группы: погибшие
+  // возвращаются по одному, пока соседи продолжают ходить и сражаться.
+  const alreadyHere = room.ecologyGroupIds instanceof Set && room.ecologyGroupIds.has(group.id);
+  if (alreadyHere && state.lairs.get(group.lairId)?.kind !== 'huntingGround'
+    && !lairPresentation.definition(group.speciesId)) return 0;
   const loc = roomLocation(room);
   const dims = roomTileDims(room);
   const direction = String(options.direction || '');
@@ -2598,37 +4188,131 @@ function serverEcologyMaterialize(room, group, options = {}) {
   // Путник, уже идущий через зону, стоит на полпути между воротами входа и выхода.
   const travelling = species.kind === 'traveller' ? ecologyTravellerNextDirection(group) : '';
   const onTheRoad = !entry && travelling ? serverEcologyTravellerPoint(loc, dims, group, species) : null;
-  const placed = entry || onTheRoad || serverEcologyZoneAnchor(loc, group, state);
-  const anchor = placed && Number.isFinite(Number(placed.tx))
-    ? { tx: Number(placed.tx), tz: Number(placed.tz) }
-    : { tx: Math.floor(dims.w / 2), tz: Math.floor(dims.h / 2) };
+  const site = state.lairs.get(group.lairId);
+  const guardingLair = DANGER_ECOLOGY.stationaryLairs && !!site;
+  // Охрана появляется у своего постоянного участка даже если вызов пришёл
+  // с направлением входа мобильной группы.
+  const placed = guardingLair ? serverEcologyZoneAnchor(loc, group, state)
+    : entry || onTheRoad || serverEcologyZoneAnchor(loc, group, state);
+  if (!placed || placed.tx == null || placed.tz == null
+    || !Number.isFinite(Number(placed.tx)) || !Number.isFinite(Number(placed.tz))) return 0;
+  const anchor = { tx: Number(placed.tx), tz: Number(placed.tz) };
+  const mobileRoad = travelling ? zoneRoadRoute(loc?.zone?.nav, anchor, `gate_${travelling}`) : [];
+  if (travelling && !mobileRoad.length) return 0;
+  const mobileRoadLength = mobileRoad.slice(1).reduce((sum, point, index) =>
+    sum + Math.hypot(point.tx - mobileRoad[index].tx, point.tz - mobileRoad[index].tz), 0);
   const hub = loc.spawn && Number.isFinite(Number(loc.spawn.tx)) ? tileToWorld(Number(loc.spawn.tx), Number(loc.spawn.tz), dims) : null;
-  const center = hub || serverEcologyRoomCenter(room);
+  const center = hub || tileToWorld(anchor.tx, anchor.tz, dims);
+  const hunting = site?.kind === 'huntingGround';
+  const lairModel = !hunting && guardingLair ? lairPresentation.definition(species.id) : null;
+  const wetLair = !!lairModel;
+  const wetSite = wetLair ? { ...tileToWorld(anchor.tx, anchor.tz, dims), ...site } : null;
+  const huntingOutline = hunting ? OPEN_WORLD_ALIFE.huntingGrounds.find(row => row.id === site.id)?.outline : null;
+  const existingMembers = new Set([...room.enemies.values()].filter(enemy => enemy && !enemy.dead
+    && enemy.ecologyGroupId === group.id).map(enemy => enemy.ecologyMemberId));
   let spawned = 0;
-  for (const member of group.members) {
+  for (const [memberIndex, member] of group.members.entries()) {
+    if (existingMembers.has(member.id)) continue;
+    if (wetLair && !lairPresentation.emergenceReady(room, group, memberIndex, Date.now())) continue;
+    // Слоты угодья распределены по диску золотым углом. Координата слота
+    // сохраняется между смертями, но каждая особь имеет место для патруля.
+    const slot = Math.max(1, Number(/^m(\d+)$/.exec(member.id)?.[1]) || memberIndex + 1);
+    const angle = hunting
+      ? ecologyHash01(`${site.id}:orientation`) * Math.PI * 2 + slot * 2.399963229728653
+      : ecologyHash01(`${group.lairId || group.id}:${member.id}:angle`) * Math.PI * 2;
+    let radius = hunting
+      ? Math.sqrt((Math.min(slot, site.maxPopulation) - 0.5) / site.maxPopulation) * Math.max(3, (site.radius - 6) / TILE)
+      : 2 + memberIndex % 3;
+    if (hunting && Array.isArray(huntingOutline) && huntingOutline.length >= 3) {
+      while (radius > 1 && !ecologyPointInsideOutline(Math.cos(angle) * radius * TILE,
+        Math.sin(angle) * radius * TILE, huntingOutline)) radius *= 0.85;
+    }
+    const roadSlot = mobileRoad.length
+      ? pointAlongZoneRoad(mobileRoad, mobileRoadLength ? Math.min(1, memberIndex * 3 / mobileRoadLength) : 0)
+      : null;
+    const wetPoint = wetLair ? lairPresentation.point(wetSite, lairModel.spawn.x, lairModel.spawn.z) : null;
+    const wetSpawn = wetPoint ? worldToTile(wetPoint.x, wetPoint.z, dims) : null;
+    const memberTx = wetSpawn ? wetSpawn.tx : Math.round(roadSlot ? roadSlot.tx : anchor.tx + Math.cos(angle) * radius);
+    const memberTz = wetSpawn ? wetSpawn.tz : Math.round(roadSlot ? roadSlot.tz : anchor.tz + Math.sin(angle) * radius);
     const enemy = spawnServerEnemy(room, {
       ...serverEcologySpawnOptions(species, member, group),
-      tx: anchor.tx,
-      tz: anchor.tz,
+      tx: memberTx,
+      tz: memberTz,
       force: true,
-      maxSpawnSearchRadius: 6,
-      minPlayerDistance: entry ? 5 : 12
+      maxSpawnSearchRadius: wetLair ? 0 : hunting ? 4 : guardingLair ? 8 : 6,
+      minEnemyDistance: wetLair ? 1.1 : guardingLair ? 3 : 1.25,
+      minPlayerDistance: guardingLair ? 2.5 : (entry ? 5 : 12),
+      requirePreferredSpawn: true
     });
     if (!enemy) continue;
+    if (hunting && Math.hypot(enemy.x - site.x, enemy.z - site.z) > site.radius - 2) {
+      roomEnemyDelete(room, enemy.id);
+      continue;
+    }
+    if (hunting && Array.isArray(huntingOutline) && huntingOutline.length >= 3
+      && !ecologyPointInsideOutline(enemy.x - site.x, enemy.z - site.z, huntingOutline)) {
+      roomEnemyDelete(room, enemy.id);
+      continue;
+    }
     const ratio = Math.max(0.05, Math.min(1, Number(member.hp || 0) / Math.max(1, Number(member.maxHp || 1))));
     enemy.hp = Math.max(1, Math.round(Number(enemy.maxHp || member.maxHp || 1) * ratio));
     enemy.ecologyGroupId = group.id;
     enemy.ecologyMemberId = member.id;
+    enemy.npcGrenadeCooldownUntil = Math.max(0, Number(group.grenadeMemberReadyAt?.[member.id] || 0));
+    const npcArtifact = npcArtifactClaimForMember(serverArtifactBirthStore(), group.id, member.id);
+    enemy.ecologyArtifactClaimId = npcArtifact && !pendingNpcArtifactClaims.has(npcArtifact.id) ? npcArtifact.id : '';
+    enemy.ecologySiteId = group.lairId || '';
+    enemy.ecologySiteKind = state.lairs.get(group.lairId)?.kind || '';
+    if (species.travel?.mode === 'caravan' && enemy.role === 'merchant') {
+      enemy.ecologyCaravanMerchant = true;
+      enemy.ecologyCaravanRewardTier = serverRoomTier(room);
+      enemy.caravanTradeCooldownUntil = Math.max(0, Number(group.tradeCooldownUntil || 0));
+    }
+    if (species.travel?.mode === 'caravan') enemy.ecologyCaravanGroup = true;
+    if (enemy.ecologyCaravanMerchant) enemy.ecologyCaravanRobbable = roomAllowsNpcCombat(room);
+    if (guardingLair) {
+      enemy.ecologyVisualAction = 'emerge';
+      enemy.ecologyVisualActionStartedAt = Date.now();
+      enemy.homeX = enemy.x;
+      enemy.homeZ = enemy.z;
+      const siteCenter = site.x != null && site.z != null
+        && Number.isFinite(Number(site.x)) && Number.isFinite(Number(site.z))
+        ? { x: Number(site.x), z: Number(site.z) }
+        : tileToWorld(anchor.tx, anchor.tz, dims);
+      enemy.ecologyTerritoryX = siteCenter.x;
+      enemy.ecologyTerritoryZ = siteCenter.z;
+      enemy.ecologyTerritoryRadius = hunting ? Math.max(3, site.radius - 2)
+        : lairModel ? Math.max(14, Math.hypot(lairModel.guard.x, lairModel.guard.z) + 7) : 14;
+      if (hunting) enemy.ecologyTerritoryOutline = huntingOutline;
+      if (hunting) enemy.ecologyPatrolRadius = Math.max(2, Math.min(7,
+        site.radius - Math.hypot(enemy.x - site.x, enemy.z - site.z) - 3));
+      if (wetLair) {
+        enemy.ecologyExitX = enemy.x; enemy.ecologyExitZ = enemy.z; enemy.ecologyExitClearance = 1.8;
+        const mouth = lairPresentation.point(wetSite, lairModel.mouth.x, lairModel.mouth.z);
+        enemy.emergeFromX = mouth.x; enemy.emergeFromZ = mouth.z;
+        const preferred = lairPresentation.point(wetSite, lairModel.guard.x + (memberIndex % 3 - 1) * 2.5,
+          lairModel.guard.z + Math.sign(lairModel.guard.z || 1) * Math.floor(memberIndex / 3) * 2.5);
+        const guard = findRoomSafeSpawnWorld(room, preferred.x, preferred.z, {
+          maxRadius: 3, ignoreEnemyId: enemy.id, minEnemyDistance: 2, requireShortExit: true,
+          acceptPosition: point => [...room.enemies.values()].every(other => other.id === enemy.id
+            || other.ecologyGroupId !== group.id || other.dead
+            || Math.hypot(point.x-other.homeX,point.z-other.homeZ)>=2)
+        }) || {x:enemy.x,z:enemy.z};
+        enemy.homeX = guard.x; enemy.homeZ = guard.z;
+        enemy.ecologyPatrolRadius = lairModel.patrolRadius;
+        enemy.ecologyPhase = 'entering'; enemy.ecologyTargetX = guard.x; enemy.ecologyTargetZ = guard.z;
+      }
+    }
     const placePortal = !travelling && entry && group.dest ? serverEcologyPlacePortal(loc, group.dest) : null;
     if (travelling) {
       serverEcologyStartTransit(room, enemy, travelling);
-    } else if (placePortal) {
+    } else if (!guardingLair && placePortal) {
       // Дошёл до места своего отряда: встаёт у входа в него.
       const point = tileToWorld(placePortal.tx, placePortal.tz, dims);
       enemy.ecologyPhase = 'entering';
       enemy.ecologyTargetX = point.x;
       enemy.ecologyTargetZ = point.z;
-    } else if (entry) {
+    } else if (!guardingLair && entry) {
       enemy.ecologyPhase = 'entering';
       enemy.ecologyTargetX = center.x;
       enemy.ecologyTargetZ = center.z;
@@ -2649,11 +4333,8 @@ function serverEcologyMaterialize(room, group, options = {}) {
   return spawned;
 }
 
-/**
- * Где путник, идущий через зону: на прямой от ворот, которыми он вошёл, к
- * воротам, куда идёт, — насколько прошло время его перехода.
- */
-function serverEcologyTravellerPoint(loc, dims, group, species) {
+/** Offscreen marker and first materialization follow the same authored road links. */
+function serverEcologyTravellerPoint(loc, dims, group, species, now = Date.now()) {
   const next = ecologyTravellerNextDirection(group);
   const cameFrom = ecologyTravellerCameFrom(group);
   // Идущий на север вошёл с южного края и выйдет у северного.
@@ -2665,11 +4346,12 @@ function serverEcologyTravellerPoint(loc, dims, group, species) {
   if (!start || !Number.isFinite(Number(start.tx))) return { tx: Number(exit.tx), tz: Number(exit.tz) };
   const pace = species.stepSeconds || [300, 300];
   const total = ((pace[0] + pace[1]) / 2) * 1000;
-  const progress = clamp(1 - (Number(group.nextStepAt || 0) - Date.now()) / Math.max(1, total), 0.1, 0.9);
-  return {
-    tx: Math.round(Number(start.tx) + (Number(exit.tx) - Number(start.tx)) * progress),
-    tz: Math.round(Number(start.tz) + (Number(exit.tz) - Number(start.tz)) * progress)
-  };
+  const started = Number(group?.stepStartedAt);
+  const ends = Number(group?.nextStepAt);
+  const duration = started > 0 && ends > started ? ends - started : Math.max(1, total);
+  const progress = started > 0 && ends > started
+    ? (now - started) / duration : 1 - (ends - now) / duration;
+  return pointOnGateRoad(loc.zone?.nav, start, `gate_${next}`, Math.max(0.1, Math.min(0.9, progress)));
 }
 
 /** Все группы зоны, которых ещё нет в этом канале, — в него. */
@@ -2679,9 +4361,11 @@ function serverEcologyMaterializeCell(room) {
   const state = serverEcologyState();
   let count = 0;
   for (const group of ecologyGroupsAt(state, cell.sx, cell.sy)) {
+    if (serverEcologyGroupLocation(group, state) !== room.locationId) continue;
     if (serverEcologyMaterialize(room, group) > 0) count += 1;
   }
-  serverEcologyShowAftermath(room, cell, state);
+  serverAlifeSyncLairCaches(room);
+  if (ZONE_RUNTIME.isZone(room.locationId)) serverEcologyShowAftermath(room, cell, state);
   return count;
 }
 
@@ -2722,7 +4406,7 @@ function serverEcologyShowAftermath(room, cell, state, now = Date.now()) {
         minPlayerDistance: 0
       });
       if (!actor) return;
-      finalizeNpcDeathState(actor, now);
+      serverFinalizeNpcDeathState(actor, now);
       actor.lastLootInspectAt = keepUntil - CORPSE_FULL_CLEANUP_MS;
       actor.aftermathSiteId = site.id;
       serverSpawnCarcass(room, actor, now);
@@ -2779,6 +4463,7 @@ function serverEcologyReleaseRoom(room, now = Date.now()) {
     const hp = new Map();
     for (const enemy of [...(room.enemies instanceof Map ? room.enemies.values() : [])]) {
       if (!enemy || enemy.ecologyGroupId !== groupId || enemy.dead) continue;
+      if (enemy.ecologyCaravanMerchant) serverCloseCaravanTrade(room, enemy, 'distance', now);
       const row = serverEcologyMemberHp(group, enemy);
       if (row) hp.set(row.id, row.hp);
       roomEnemyDelete(room, enemy.id);
@@ -2793,30 +4478,60 @@ function serverEcologyReleaseRoom(room, now = Date.now()) {
   return released;
 }
 
-/**
- * Гибель особи группы — насовсем и во всех каналах сразу: её копии в других
- * каналах исчезают. Большие потери обращают группу в бегство.
- */
+/** Гибель особи синхронизируется между каналами; в угодье запускает её таймер. */
 function serverEcologyNoteDeath(room, enemy) {
   if (!enemy?.ecologyGroupId || enemy.ecologyDeathNoted || !dangerEcologyState) return;
+  if (enemy.ecologyCaravanGroup) {
+    const merchant = serverCaravanMerchant(room, enemy) || (enemy.ecologyCaravanMerchant ? enemy : null);
+    if (merchant) serverCloseCaravanTrade(room, merchant, 'combat');
+  }
   enemy.ecologyDeathNoted = true;
   const groupId = enemy.ecologyGroupId;
-  const result = ecologyMemberKilled(dangerEcologyState, DANGER_ECOLOGY, groupId, enemy.ecologyMemberId);
+  const now = Date.now();
+  const result = ecologyMemberKilled(dangerEcologyState, DANGER_ECOLOGY, groupId, enemy.ecologyMemberId, now);
   if (!result.ok) return;
+  if (consumeNpcArtifactClaim(serverArtifactBirthStore(), groupId, enemy.ecologyMemberId, now)) {
+    try { persistSaves(); } catch (error) { console.error('NPC artifact death persist failed:', error); }
+  }
   const elsewhere = serverEcologyRoomsHolding(groupId, room);
   for (const other of elsewhere) serverEcologyDespawn(other, groupId, result.destroyed ? '' : enemy.ecologyMemberId);
+  if (result.empty) room?.ecologyGroupIds?.delete(groupId);
   if (result.destroyed) {
     if (room?.ecologyGroupIds instanceof Set) room.ecologyGroupIds.delete(groupId);
+    if (DANGER_ECOLOGY.speciesById[result.group.speciesId]?.travel?.mode === 'caravan') {
+      const cell = serverEcologyZoneAt(result.group.sx, result.group.sy);
+      if (cell) serverAlifeEmitLocation(zoneLocationId(cell), 'caravanDestroyed');
+    }
+    if (result.group.lairId) {
+      const lair = dangerEcologyState.lairs.get(result.group.lairId);
+      if (lair && lair.kind !== 'huntingGround') {
+        const tier = room ? serverRoomTier(room) : 1;
+        lair.loot = (OPEN_WORLD_ALIFE.lairRewards[tier] || OPEN_WORLD_ALIFE.lairRewards[1] || [])
+          .filter(row => SERVER_ITEM_IDS.has(row.id)).map(row => ({ ...row }));
+        if (room) {
+          const cache = { id: `lair_${lair.id}`, rewardEventId: `lair_${lair.id}_${lair.destroyedAt}`,
+            rewardActivityKind: 'lair', rewardBaseXp: WORLD_ECONOMY.blackMarket.activityXp.lair,
+            dead: true, loot: lair.loot, x: enemy.x, z: enemy.z,
+            maxHp: result.group.members.reduce((sum, member) => sum + Number(member.maxHp || 0), 0),
+            rewardContributions: result.group.rewardContributions || enemy.rewardContributions || {} };
+          serverSettleNpcReward(cache, room);
+          lair.loot = cache.loot;
+          lair.rewardMarketSettled = !!cache.rewardMarketSettled;
+          lair.blackMarketLoot = cache.blackMarketLoot?.record ? null : cache.blackMarketLoot || null;
+          lair.itemRuntimeRecords = cache.blackMarketLoot?.record
+            ? { [cache.blackMarketLoot.itemId]: [cache.blackMarketLoot.record] } : {};
+          const recipients = new Set(cache.rewardMarketRecipients || []);
+          persistActivePlayerStates([...players.values()].filter(player => recipients.has(player.characterId)));
+        }
+        lair.lootClaimed = lair.loot.length === 0;
+        if (room) serverAlifeSyncLairCaches(room);
+      }
+      const zone = serverEcologyZoneAt(result.group.sx, result.group.sy);
+      if (zone) serverAlifeEmitLocation(serverEcologyGroupLocation(result.group, dangerEcologyState) || zone.id, 'siteCleared');
+      // The cache and five-minute cooldown must survive an immediate restart.
+      serverSaveEcology(true, now);
+    }
     return;
-  }
-  if (result.fleeing) {
-    // Ворота одни на всю группу: их выбирают по игрокам канала, где она понесла
-    // потери. Разбитый путник уходит назад той дорогой, которой пришёл.
-    const species = DANGER_ECOLOGY.speciesById[result.group.speciesId];
-    const direction = species?.kind === 'traveller'
-      ? (ecologyTravellerTurnBack(result.group) ? ecologyTravellerNextDirection(result.group) : '')
-      : serverEcologyPickExit(room || elsewhere[0], result.group);
-    if (direction) for (const where of [room, ...elsewhere]) if (where) serverEcologyStartLeaving(where, result.group, direction);
   }
 }
 
@@ -2830,74 +4545,16 @@ function serverEcologyExitPoint(loc, dims, direction) {
 }
 
 /**
- * Ворота бегства: из тех, которыми группа может уйти по миру, — те, до которых
- * уцелевшие доберутся раньше игроков канала, чтобы не бежать сквозь них. Уйти
- * некуда (кругом города и чужие угодья) — пусто, группа дерётся дальше.
- */
-function serverEcologyPickExit(room, group) {
-  if (!room || !group) return '';
-  const species = DANGER_ECOLOGY.speciesById[group.speciesId];
-  const actors = [...(room.enemies instanceof Map ? room.enemies.values() : [])]
-    .filter(enemy => enemy && !enemy.dead && enemy.ecologyGroupId === group.id);
-  if (!actors.length) return '';
-  const loc = roomLocation(room);
-  const dims = roomTileDims(room);
-  const livePlayers = livePlayersInRoom(room);
-  const fromX = actors.reduce((sum, enemy) => sum + Number(enemy.x || 0), 0) / actors.length;
-  const fromZ = actors.reduce((sum, enemy) => sum + Number(enemy.z || 0), 0) / actors.length;
-  const exits = Object.keys(ECOLOGY_STEPS).map(direction => {
-    if (!serverEcologyCanLeave(group, species, direction)) return null;
-    const world = serverEcologyExitPoint(loc, dims, direction);
-    if (!world) return null;
-    const own = Math.hypot(world.x - fromX, world.z - fromZ);
-    // Запас: насколько группа ближе к воротам, чем ближайший к ним игрок.
-    const lead = livePlayers.length
-      ? Math.min(...livePlayers.map(player => Math.hypot(Number(player.x || 0) - world.x, Number(player.z || 0) - world.z))) - own
-      : -own;
-    return { direction, lead };
-  }).filter(Boolean).sort((a, b) => b.lead - a.lead);
-  return exits.length ? exits[0].direction : '';
-}
-
-/**
- * Путь через зону к воротам direction: по дорожной сети зоны (узлы nav — ворота,
- * повороты, середина), от ближайшего узла. Без сети — прямо к воротам.
+ * Путь через зону к воротам direction по связанной дорожной сети nav.
  */
 function serverEcologyGateRoute(loc, dims, fromX, fromZ, direction) {
   const gate = serverEcologyExitPoint(loc, dims, direction);
   if (!gate) return null;
-  const nav = loc?.zone?.nav;
-  const nodes = Array.isArray(nav?.nodes) ? nav.nodes.filter(node => Number.isFinite(Number(node?.tx)) && Number.isFinite(Number(node?.tz))) : [];
-  const goal = nodes.find(node => node.id === `gate_${direction}`);
-  if (!nodes.length || !goal) return [gate];
-  const world = node => tileToWorld(Number(node.tx), Number(node.tz), dims);
-  const links = new Map(nodes.map(node => [node.id, []]));
-  for (const [a, b] of Array.isArray(nav.links) ? nav.links : []) {
-    if (links.has(a) && links.has(b)) { links.get(a).push(b); links.get(b).push(a); }
-  }
-  const start = nodes.reduce((best, node) => {
-    const point = world(node);
-    const distance = Math.hypot(point.x - fromX, point.z - fromZ);
-    return !best || distance < best.distance ? { node, distance } : best;
-  }, null).node;
-  const prev = new Map([[start.id, '']]);
-  const queue = [start.id];
-  while (queue.length && !prev.has(goal.id)) {
-    const id = queue.shift();
-    for (const next of links.get(id) || []) {
-      if (prev.has(next)) continue;
-      prev.set(next, id);
-      queue.push(next);
-    }
-  }
-  if (!prev.has(goal.id)) return [gate];
-  const ids = [];
-  for (let id = goal.id; id; id = prev.get(id)) ids.push(id);
-  const byId = new Map(nodes.map(node => [node.id, node]));
-  const points = ids.reverse().map(id => world(byId.get(id)));
-  // Узел, от которого до ворот ближе, чем от самой особи, не нужен: не идти назад.
-  while (points.length > 1 && Math.hypot(points[0].x - gate.x, points[0].z - gate.z) > Math.hypot(fromX - gate.x, fromZ - gate.z)) points.shift();
-  points.push(gate);
+  const from = worldToTile(fromX, fromZ, dims);
+  const tiles = zoneRoadRoute(loc?.zone?.nav, from, `gate_${direction}`);
+  if (!tiles.length) return null;
+  const points = tiles.map(point => tileToWorld(point.tx, point.tz, dims));
+  if (Math.hypot(points[points.length - 1].x - gate.x, points[points.length - 1].z - gate.z) > 0.1) points.push(gate);
   return points;
 }
 
@@ -2919,42 +4576,12 @@ function serverEcologyStartTransit(room, enemy, direction, now = Date.now()) {
   return true;
 }
 
-/** Бегство в канале: уцелевшие идут к воротам direction и уходят в них. */
-function serverEcologyStartLeaving(room, group, direction) {
-  if (!room || !group) return false;
-  const actors = [...(room.enemies instanceof Map ? room.enemies.values() : [])]
-    .filter(enemy => enemy && !enemy.dead && enemy.ecologyGroupId === group.id);
-  const exit = actors.length ? serverEcologyExitPoint(roomLocation(room), roomTileDims(room), direction) : null;
-  if (!exit) return false;
-  const now = Date.now();
-  for (const enemy of actors) {
-    enemy.ecologyPhase = 'leaving';
-    enemy.ecologyPhaseSince = now;
-    enemy.ecologyProgressAt = now;
-    enemy.ecologyBestDistance = Infinity;
-    enemy.ecologyTargetX = exit.x;
-    enemy.ecologyTargetZ = exit.z;
-    enemy.ecologyExitDirection = direction;
-    clearEnemyTarget(enemy);
-    enemy.factionTargetId = '';
-    enemy.stationary = false;
-  }
-  const species = DANGER_ECOLOGY.speciesById[group.speciesId];
-  if (species?.hostile) serverEcologyNotice(room, `${ECOLOGY_SIDE_TO[direction]} отступает: ${species.name.toLowerCase()}.`);
-  return true;
-}
-
-/** Видит ли особь кто-то из игроков канала: ближе, чем туман клиента прячет существ. */
-function serverEcologyActorWatched(room, enemy) {
-  return livePlayersInRoom(room)
-    .some(player => Math.hypot(Number(player.x || 0) - enemy.x, Number(player.z || 0) - enemy.z) < ECOLOGY_LEAVE_SIGHT_M);
-}
-
 /**
  * Особь ушла за край или из виду. Когда уйдут все копии группы во всех каналах,
  * группа — в соседней клетке, вне сцены.
  */
 function serverEcologyActorLeft(room, enemy, now = Date.now()) {
+  if (enemy.ecologyCaravanMerchant) serverCloseCaravanTrade(room, enemy, 'distance', now);
   const state = dangerEcologyState;
   const group = state?.groups.get(enemy.ecologyGroupId) || null;
   if (!(room.ecologyLeaving instanceof Map)) room.ecologyLeaving = new Map();
@@ -2995,7 +4622,8 @@ function serverEcologyActorLeft(room, enemy, now = Date.now()) {
 /** Каналы зоны (клетки экологии), где сейчас есть игроки. */
 function serverEcologyOccupiedRooms(sx, sy) {
   const key = ecologyCellKey(sx, sy);
-  return [...rooms.values()].filter(room => serverEcologyRoomCell(room)?.key === key && serverLiveSocketCount(room) > 0);
+  return [...rooms.values()].filter(room => serverEcologyRoomCell(room)?.key === key
+    && ZONE_RUNTIME.isZone(room.locationId) && serverLiveSocketCount(room) > 0);
 }
 
 /**
@@ -3004,6 +4632,16 @@ function serverEcologyOccupiedRooms(sx, sy) {
  */
 function updateEcologyActorLifecycle(room = null, enemy = null, dt = 0) {
   if (!room || !enemy?.ecologyGroupId || enemy.dead) return false;
+  if (enemy.ecologyVisualAction === 'emerge') {
+    const age = Date.now() - Number(enemy.ecologyVisualActionStartedAt || 0);
+    if (age < 1500 && !enemy.targetId && !enemy.factionTargetId) {
+      enemy.aiState = 'idle';
+      enemy.vx = 0;
+      enemy.vz = 0;
+      return true;
+    }
+    enemy.ecologyVisualAction = 'guard';
+  }
   const phase = String(enemy.ecologyPhase || '');
   if (!phase) return false;
   const tx = Number(enemy.ecologyTargetX);
@@ -3033,39 +4671,152 @@ function updateEcologyActorLifecycle(room = null, enemy = null, dt = 0) {
     return true;
   }
   if (phase === 'transit') return updateEcologyTransit(room, enemy, dt, now);
-  if (phase === 'leaving') {
-    enemy.aiState = 'return';
-    enemy.targetId = '';
-    const distance = moveEnemyTowards(room, enemy, tx, tz, Math.max(1.35, Number(enemy.speed || 1.8)), dt, { separationWeight: 0.3 });
-    if (distance < Number(enemy.ecologyBestDistance ?? Infinity) - 1) {
-      enemy.ecologyBestDistance = distance;
-      enemy.ecologyProgressAt = now;
-    }
-    const stalled = now - Number(enemy.ecologyProgressAt || enemy.ecologyPhaseSince) > ECOLOGY_LEAVE_STALL_MS;
-    // Особь исчезает только в воротах, у края зоны. Ворота бывают на непроходимой
-    // клетке: застрявшая у самых ворот тоже ушла.
-    const stuckAtGate = distance <= 6 && (stalled
-      || (Number(enemy.pathStuckSince || 0) > 0 && now - Number(enemy.pathStuckSince) > 800));
-    if (distance <= ECOLOGY_LEAVE_GATE_M || stuckAtGate) {
-      serverEcologyActorLeft(room, enemy, now);
-      return true;
-    }
-    // Застряла посреди зоны или игрок от неё не отстаёт: бегство кончилось,
-    // особь остаётся и дерётся.
-    if (stalled || (now - Number(enemy.ecologyPhaseSince) > ECOLOGY_LEAVE_CORNERED_MS && serverEcologyActorWatched(room, enemy))) {
-      enemy.ecologyPhase = '';
-      enemy.ecologyPhaseSince = 0;
-      enemy.aiState = 'idle';
-      enemy.homeX = enemy.x;
-      enemy.homeZ = enemy.z;
-      invalidateEnemyPath(enemy);
-    }
-    return true;
-  }
   return false;
 }
 
+function serverNpcArtifactCombatAbility(enemy, now = Date.now()) {
+  if (!enemy || enemy.dead || !enemy.ecologyArtifactClaimId) return false;
+  const claim = serverArtifactBirthStore().npcClaims?.[enemy.ecologyArtifactClaimId];
+  if (!claim || claim.consumedAt || pendingNpcArtifactClaims.has(claim.id)) return false;
+  if (enemy.ecologyVisualAction === 'ability') {
+    if (now - Number(enemy.ecologyVisualActionStartedAt || 0) < 1100) {
+      enemy.vx = 0;
+      enemy.vz = 0;
+      return true;
+    }
+    enemy.ecologyVisualAction = '';
+  }
+  if (Number(enemy.hp || 0) >= Number(enemy.maxHp || 1) * 0.7
+    || !(enemy.targetId || enemy.factionTargetId)
+    || now < Number(enemy.ecologyArtifactCooldownUntil || 0)) return false;
+  const type = KROMKA_ARTIFACT_INDEXES.byId?.[claim.typeId];
+  if (!type || type.itemId !== claim.itemId) return false;
+  if (type.family === 'bio') {
+    const healing = Math.max(4, Math.round(Number(enemy.maxHp || 1) * 0.14));
+    enemy.hp = Math.min(enemy.maxHp, Number(enemy.hp || 0) + healing);
+  } else {
+    // Defensive surge is read by serverNpcArmorProfile for every damage path.
+    enemy.ecologyArtifactGuardUntil = now + 8000;
+  }
+  enemy.ecologyArtifactCooldownUntil = now + 30000;
+  enemy.ecologyVisualAction = 'ability';
+  enemy.ecologyVisualActionStartedAt = now;
+  enemy.vx = 0;
+  enemy.vz = 0;
+  return true;
+}
+
+function serverUpdateStalkerArtifactSearch(room, enemy, dt, now = Date.now()) {
+  if (!room || !enemy || enemy.dead || !enemy.ecologyGroupId || enemy.ecologyArtifactClaimId
+    || enemy.ecologyPhase || enemy.targetId || enemy.factionTargetId) return false;
+  const group = dangerEcologyState?.groups.get(enemy.ecologyGroupId);
+  if (group?.speciesId !== 'neutral_stalkers' || group.state !== 'rest'
+    || !OPEN_WORLD_ALIFE.anomalyRoutes.includes(room.locationId)) return false;
+  const births = liveArtifactBirths(serverArtifactBirthStore(), room.locationId);
+  const reserved = new Set([...room.enemies.values()].filter(actor => actor !== enemy && !actor.dead
+    && actor.ecologyArtifactSearchId).map(actor => actor.ecologyArtifactSearchId));
+  let birth = births.find(row => row.id === enemy.ecologyArtifactSearchId) || null;
+  if (!birth) {
+    birth = births.filter(row => !reserved.has(row.id) && !KROMKA_CLAIMED_ARTIFACT_IDS.has(row.id))
+      .sort((a, b) => Math.hypot(a.x - enemy.x, a.z - enemy.z) - Math.hypot(b.x - enemy.x, b.z - enemy.z))[0] || null;
+    if (!birth) {
+      enemy.ecologyArtifactSearchId = '';
+      if (['search', 'gather'].includes(enemy.ecologyVisualAction)) enemy.ecologyVisualAction = '';
+      return false;
+    }
+    enemy.ecologyArtifactSearchId = birth.id;
+    enemy.ecologyArtifactSearchStartedAt = now;
+    enemy.ecologyArtifactGatherStartedAt = 0;
+    enemy.ecologyVisualAction = 'search';
+    enemy.ecologyVisualActionStartedAt = now;
+  }
+  enemy.aiState = 'idle';
+  if (now - Number(enemy.ecologyArtifactSearchStartedAt || 0) < 1000) {
+    enemy.vx = 0;
+    enemy.vz = 0;
+    return true;
+  }
+  const distance = Math.hypot(birth.x - enemy.x, birth.z - enemy.z);
+  if (distance > 2.2) {
+    enemy.ecologyVisualAction = 'patrol';
+    moveEnemyTowards(room, enemy, birth.x, birth.z, Math.max(1, Number(enemy.speed || 1.8) * 0.65), dt,
+      { separationWeight: 0.35 });
+    enemy.homeX = enemy.x;
+    enemy.homeZ = enemy.z;
+    return true;
+  }
+  if (!enemy.ecologyArtifactGatherStartedAt) {
+    enemy.ecologyArtifactGatherStartedAt = now;
+    enemy.ecologyVisualAction = 'gather';
+    enemy.ecologyVisualActionStartedAt = now;
+  }
+  enemy.vx = 0;
+  enemy.vz = 0;
+  if (now - enemy.ecologyArtifactGatherStartedAt < 1800) return true;
+  const claim = serverNpcClaimBornArtifact(room.locationId, birth.id, group.id, enemy.ecologyMemberId, now);
+  if (claim) enemy.ecologyArtifactClaimId = claim.id;
+  enemy.ecologyArtifactSearchId = '';
+  enemy.ecologyArtifactGatherStartedAt = 0;
+  enemy.ecologyVisualAction = '';
+  return true;
+}
+
 const ECOLOGY_FIGHT_STATES = new Set(['chase', 'attack', 'reload', 'pressure', 'factionCombat', 'stagger']);
+
+function serverCaravanMerchant(room, member) {
+  if (!room || !member?.ecologyCaravanGroup || !member.ecologyGroupId) return null;
+  return [...room.enemies.values()].find(actor => actor && !actor.dead
+    && actor.ecologyGroupId === member.ecologyGroupId && actor.ecologyCaravanMerchant === true) || null;
+}
+
+function serverCaravanLeader(room, member) {
+  if (!room || !member?.ecologyCaravanGroup || !member.ecologyGroupId) return null;
+  return caravanLeader(room.enemies.values(), member.ecologyGroupId);
+}
+
+function serverCaravanGroupInCombat(room, merchant, now = Date.now()) {
+  if (!merchant?.ecologyGroupId) return false;
+  const channels = [room, ...serverEcologyRoomsHolding(merchant.ecologyGroupId, room)];
+  return channels.some(channel => [...channel.enemies.values()].some(member => member && !member.dead
+    && member.ecologyGroupId === merchant.ecologyGroupId
+    // A distant hostile faction elsewhere in the sector is not this squad's fight.
+    && (member.targetId || member.factionTargetId
+      || ECOLOGY_FIGHT_STATES.has(String(member.aiState || ''))
+      || ['combat', 'tactical', 'grenade'].includes(String(member.aiState || ''))
+      || npcHitStaggerActive(member, now) || !!member.npcGrenade)));
+}
+
+function serverCloseCaravanTrade(room, merchant, reason, now = Date.now()) {
+  const playerId = endCaravanTrade(merchant, now);
+  if (!playerId) return false;
+  const group = dangerEcologyState?.groups.get(merchant.ecologyGroupId);
+  if (group) {
+    if (group.tradePlayerId === playerId) {
+      group.tradePlayerId = '';
+      group.tradeUntil = 0;
+    }
+    group.tradeCooldownUntil = Math.max(Number(group.tradeCooldownUntil || 0), merchant.caravanTradeCooldownUntil);
+    dangerEcologyState.dirty = true;
+  }
+  io.to(playerId).emit('caravanTradeClosed', {
+    roomId: room.id, enemyId: merchant.id, reason,
+    cooldownUntil: merchant.caravanTradeCooldownUntil
+  });
+  emitEnemySnapshot(room);
+  return true;
+}
+
+function serverTickCaravanTrade(room, merchant, now = Date.now()) {
+  if (!merchant?.caravanTradePlayerId) return false;
+  const player = players.get(merchant.caravanTradePlayerId);
+  const reason = merchant.dead || serverCaravanGroupInCombat(room, merchant, now) ? 'combat'
+    : now >= Number(merchant.caravanTradeUntil || 0) ? 'timeout'
+      : !player || player.roomId !== room.id || player.dead || player.downed
+        || Math.hypot(Number(player.x || 0) - merchant.x, Number(player.z || 0) - merchant.z) > 7
+        ? 'distance' : '';
+  if (reason) serverCloseCaravanTrade(room, merchant, reason, now);
+  return !reason;
+}
 
 /**
  * Путник идёт через зону шагом по дороге к воротам и уходит в них. Бой важнее
@@ -3079,7 +4830,26 @@ function updateEcologyTransit(room, enemy, dt, now) {
   }
   const gateX = Number(enemy.ecologyTargetX);
   const gateZ = Number(enemy.ecologyTargetZ);
-  const waypoints = Array.isArray(enemy.ecologyWaypoints) && enemy.ecologyWaypoints.length ? enemy.ecologyWaypoints : [{ x: gateX, z: gateZ }];
+  const leader = enemy.ecologyCaravanGroup ? serverCaravanLeader(room, enemy) : null;
+  if (leader && leader !== enemy) {
+    const distance = Math.hypot(leader.x - enemy.x, leader.z - enemy.z);
+    if (distance > 8) {
+      enemy.aiState = 'return';
+      moveEnemyTowards(room, enemy, leader.x, leader.z,
+        Math.max(1.5, Number(enemy.speed || 1.8) * 0.9), dt, { separationWeight: 0.42 });
+      enemy.homeX = enemy.x;
+      enemy.homeZ = enemy.z;
+      return true;
+    }
+  }
+  const waypoints = Array.isArray(enemy.ecologyWaypoints) ? enemy.ecologyWaypoints : [];
+  if (!waypoints.length) {
+    if (!serverEcologyStartTransit(room, enemy, String(enemy.ecologyExitDirection || ''), now)) {
+      enemy.vx = 0;
+      enemy.vz = 0;
+    }
+    return true;
+  }
   let index = Math.min(Number(enemy.ecologyWaypointIndex || 0), waypoints.length - 1);
   while (index < waypoints.length - 1 && Math.hypot(waypoints[index].x - enemy.x, waypoints[index].z - enemy.z) < 2.4) index += 1;
   enemy.ecologyWaypointIndex = index;
@@ -3096,6 +4866,13 @@ function updateEcologyTransit(room, enemy, dt, now) {
   }
   const stalled = now - Number(enemy.ecologyProgressAt || now) > ECOLOGY_LEAVE_STALL_MS;
   if (toGate <= ECOLOGY_LEAVE_GATE_M || (stalled && toGate <= 6)) {
+    if (leader === enemy && [...room.enemies.values()].some(member => member && !member.dead
+      && member !== enemy && member.ecologyGroupId === enemy.ecologyGroupId
+      && Math.hypot(member.x - enemy.x, member.z - enemy.z) > 8)) {
+      enemy.vx = 0;
+      enemy.vz = 0;
+      return true;
+    }
     serverEcologyActorLeft(room, enemy, now);
     return true;
   }
@@ -3147,15 +4924,19 @@ function serverLocationPublicName(locationId = '') {
  * в занятые зоны — в каждый их канал с игроками.
  */
 function serverTickEcology(now = Date.now()) {
-  if (!serverEcologyActive()) return 0;
+  if (!serverEcologyActive()) { serverTickOpenWorldAlife(now); return 0; }
+  serverCommitNpcArtifactClaims();
   const state = serverEcologyState();
   const occupied = new Map();
+  const observedPlaces = [];
   for (const room of rooms.values()) {
     const cell = serverEcologyRoomCell(room);
     if (!cell) continue;
     if (serverLiveSocketCount(room) > 0) {
-      if (!occupied.has(cell.key)) occupied.set(cell.key, { cell, rooms: [] });
-      occupied.get(cell.key).rooms.push(room);
+      if (ZONE_RUNTIME.isZone(room.locationId)) {
+        if (!occupied.has(cell.key)) occupied.set(cell.key, { cell, rooms: [] });
+        occupied.get(cell.key).rooms.push(room);
+      } else observedPlaces.push(room);
       serverEcologyReconcileRoom(room, now);
     } else if (room.ecologyGroupIds instanceof Set && room.ecologyGroupIds.size) {
       serverEcologyReleaseRoom(room, now);
@@ -3169,6 +4950,11 @@ function serverTickEcology(now = Date.now()) {
     occupiedCells: [...occupied.values()].map(row => row.cell),
     createMember: serverEcologyMemberStats,
     cities: serverEcologyCities,
+    patrolHomes: serverEcologyPatrolHomes,
+    pointsOfInterest: () => serverEcologyRouteStops('poi'),
+    roadStops: () => serverEcologyRouteStops('road'),
+    anomalyStops: () => serverEcologyRouteStops('anomaly'),
+    tradeStops: () => serverEcologyRouteStops('trade'),
     neighbors: serverEcologyNeighbors,
     through: serverEcologyPassable,
     hostile: serverEcologySpeciesHostile
@@ -3177,14 +4963,64 @@ function serverTickEcology(now = Date.now()) {
   const events = tickEcology(state, DANGER_ECOLOGY, ctx, now);
   let arrivals = 0;
   for (const event of events) {
+    if (event.type === 'lairRetired') {
+      const anchor = OPEN_WORLD_ALIFE.lairAnchorsById[event.lairId];
+      if (anchor) serverAlifeEmitLocation(anchor.locationId, 'siteRetired');
+    }
+    const movingGroup = event.groupId && state.groups.get(event.groupId);
+    if (movingGroup && DANGER_ECOLOGY.speciesById[movingGroup.speciesId]?.travel?.mode === 'caravan'
+      && (event.type === 'move' || event.type === 'spawn')) {
+      const previous = event.from && serverEcologyZoneAt(event.from.sx, event.from.sy);
+      const current = serverEcologyZoneAt(movingGroup.sx, movingGroup.sy);
+      if (previous) serverAlifeEmitLocation(zoneLocationId(previous), 'caravanLeft');
+      if (current) serverAlifeEmitLocation(zoneLocationId(current), 'caravanArrived');
+    }
+    if (event.type === 'clash') {
+      let consumed = false;
+      for (const dead of event.casualties || []) {
+        if (consumeNpcArtifactClaim(serverArtifactBirthStore(), dead.groupId, dead.memberId, now)) consumed = true;
+      }
+      if (consumed) {
+        try { persistSaves(); } catch (error) { console.error('NPC artifact clash persist failed:', error); }
+      }
+    }
+    if (event.type === 'spawn') {
+      const group = state.groups.get(event.groupId);
+      if (group?.lairId) {
+        serverAlifeRemoveLairCache(group.lairId);
+        const zone = serverEcologyZoneAt(event.sx, event.sy);
+        if (zone) serverAlifeEmitLocation(serverEcologyGroupLocation(group, state) || zone.id, 'siteRespawned');
+      }
+    }
     if (event.type !== 'arrive') continue;
     const group = state.groups.get(event.groupId);
     for (const room of occupied.get(ecologyCellKey(event.sx, event.sy))?.rooms || []) {
       if (group && serverEcologyMaterialize(room, group, { direction: event.direction }) > 0) arrivals += 1;
     }
   }
+  // Empty anomaly zones still have an economy. A resting stalker searches for
+  // one minute, then atomically takes one live born artifact. Loaded rooms use
+  // the detailed walking and gathering path instead.
+  const stalkerSearchMs = Math.max(1000, Number(DANGER_ECOLOGY.speciesById.neutral_stalkers?.travel?.artifactSearchSeconds || 60) * 1000);
+  for (const group of state.groups.values()) {
+    if (group.speciesId !== 'neutral_stalkers' || group.online || group.state !== 'rest') {
+      if (group.speciesId === 'neutral_stalkers') group.artifactSearchReadyAt = 0;
+      continue;
+    }
+    const zone = serverEcologyZoneAt(group.sx, group.sy);
+    if (!zone || !OPEN_WORLD_ALIFE.anomalyRoutes.includes(zone.id) || occupied.has(ecologyCellKey(group.sx, group.sy))) continue;
+    if (!group.artifactSearchReadyAt) { group.artifactSearchReadyAt = now + stalkerSearchMs; continue; }
+    if (now < group.artifactSearchReadyAt) continue;
+    group.artifactSearchReadyAt = now + stalkerSearchMs;
+    const member = group.members.find(row => !npcArtifactClaimForMember(serverArtifactBirthStore(), group.id, row.id));
+    if (!member) continue;
+    const birth = liveArtifactBirths(serverArtifactBirthStore(), zone.id)[0];
+    if (birth) serverNpcClaimBornArtifact(zone.id, birth.id, group.id, member.id, now);
+  }
   // Группы в занятой зоне, которых ещё нет в канале (перезапуск, новый канал), — в него.
   for (const row of occupied.values()) for (const room of row.rooms) serverEcologyMaterializeCell(room);
+  for (const room of observedPlaces) serverEcologyMaterializeCell(room);
+  serverTickOpenWorldAlife(now);
   serverSaveEcology(false, now);
   return arrivals;
 }
@@ -3265,7 +5101,12 @@ function cachedWastelandPublicResponse(now = Date.now()) {
   return { ...wastelandPublicCache, hit: false };
 }
 
-app.get('/api/wasteland', (_, res) => {
+app.get('/api/wasteland', (req, res) => {
+  if (req.query.view === 'terminal') {
+    const body = Buffer.from(JSON.stringify({ ok: true, sim: WASTELAND_SIM.publicTerminalState() }));
+    res.setHeader('Cache-Control', 'no-store');
+    return sendJsonBuffer(res, body, gzipJsonBuffer(body));
+  }
   const snapshot = cachedWastelandPublicResponse();
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Realm-Wasteland-Cache', snapshot.hit ? 'HIT' : 'MISS');
@@ -3300,7 +5141,8 @@ app.get('/api/dev/danger-ecology', (req, res) => {
         // Особи группы в каналах зоны: канал, фаза (вход, отступление) и место.
         actors: serverEcologyRoomsHolding(group.id).flatMap(room => [...room.enemies.values()]
           .filter(enemy => enemy?.ecologyGroupId === group.id)
-          .map(enemy => ({ roomId: room.id, memberId: enemy.ecologyMemberId, phase: enemy.ecologyPhase || '', dead: !!enemy.dead, x: Math.round(enemy.x), z: Math.round(enemy.z) })))
+          .map(enemy => ({ roomId: room.id, memberId: enemy.ecologyMemberId, phase: enemy.ecologyPhase || '', dead: !!enemy.dead, x: Math.round(enemy.x), z: Math.round(enemy.z),
+            homeX: enemy.homeX, homeZ: enemy.homeZ, targetX: enemy.ecologyTargetX, targetZ: enemy.ecologyTargetZ, aiState: enemy.aiState })))
       }))
     : [];
   res.json({
@@ -3329,7 +5171,7 @@ app.post('/api/dev/danger-ecology/kill', (req, res) => {
     if (killed >= count) break;
     if (!enemy || enemy.dead || enemy.ecologyGroupId !== group.id) continue;
     enemy.hp = 0;
-    finalizeNpcDeathState(enemy, now);
+    serverFinalizeNpcDeathState(enemy, now);
     serverEcologyNoteDeath(room, enemy);
     killed += 1;
   }
@@ -3425,7 +5267,7 @@ function publicKromkaOperationsMetrics(now = Date.now()) {
   };
 }
 
-app.get('/health', (_, res) => {
+function serverHealthResponse(_, res) {
   res.json({
     ok: true,
     name: GAME_NAME,
@@ -3438,9 +5280,23 @@ app.get('/health', (_, res) => {
     users: Object.keys(usersDb.users).length,
     characters: Object.values(savesDb.characters).reduce((sum, row) => sum + Object.keys(row || {}).length, 0),
     eventLoopLagMs,
+    processLoad,
     wastelandTickMs: wastelandTickMetrics,
     realtimeNetwork: publicRealtimeNetworkMetrics(),
+    networkIo: io.metrics ? io.metrics() : { mode: 'inline', connections: io.engine.clientsCount },
     activePlayerPersistence: publicActivePlayerPersistenceMetrics(),
+    startupWarmup: startupWarmupMetrics,
+    backgroundTasks: housekeepingMetrics(),
+    runtimeTick: runtimeTicker.metrics(),
+    activeRoomAiTick: activeRoomAiTicker.metrics({ includeRooms: process.env.RUNTIME_LOAD_DIAGNOSTICS === '1' }),
+    runtimeWorkScheduler:require('./src/server/runtime-work-scheduler').runtimeWorkScheduler.metrics(),
+    movementBatch:movementBatchContext.metrics(),
+    npcPathPlanner:npcPathPlanner.metrics(),
+    resourceMaintenance:resourceMaintenanceSchedule.metrics(),
+    shiftTick: shiftTicker.metrics(),
+    mobilePartyPositionTick: mobilePartyPositionTicker.metrics(),
+    artifactStateTick: artifactStateTicker.metrics(),
+    terrainRuntimeStorage,
     kromka: publicKromkaOperationsMetrics(Date.now()),
     wastelandPublicCache: {
       ttlMs: WASTELAND_PUBLIC_CACHE_MS,
@@ -3449,7 +5305,7 @@ app.get('/health', (_, res) => {
       misses: wastelandPublicCacheMisses
     }
   });
-});
+}
 
 app.post('/api/auth/guest', authRateLimit, (req, res) => {
   const deviceId = getDeviceIdFromRequest(req);
@@ -3579,7 +5435,11 @@ app.post('/api/auth/login', authRateLimit, async (req, res, next) => {
   }
   const conflict = sessionConflictForLogin(login, deviceId);
   if (conflict) {
-    return res.status(409).json({ ok: false, error: 'Этот аккаунт уже открыт на другом устройстве. Выйдите там из игры или подождите около минуты после закрытия вкладки.' });
+    const waitSeconds = Math.max(1, Math.ceil((Number(conflict.lastSeenAt) + SESSION_LOCK_MS - Date.now()) / 1000));
+    const action = socketIsLive(conflict.activeSocketId)
+      ? 'Выйдите из игры на том устройстве.'
+      : `Если вкладка уже закрыта, повторите вход через ${waitSeconds} с.`;
+    return res.status(409).json({ ok: false, error: `Этот аккаунт уже открыт на другом устройстве. ${action}` });
   }
   const token = createSession(login, user, deviceId, deviceType, controlType);
   clearAuthRateLimit(req);
@@ -3718,6 +5578,61 @@ function setActiveCharacterLock(characterId, socket, token, clientInstanceId) {
   return leaseId;
 }
 
+function serverBeginCharacterAdmission(socket, auth, room, characterId, token, clientInstanceId, deviceType, controlType) {
+  if (!serverEconomicMutationFrame) throw new Error('Character admission requires an economic transaction');
+  const previousAccountSocket = activeAccountSockets.get(auth.login);
+  const previousCharacterLock = activeCharacterSockets.get(characterId);
+  const previousRecentLease = recentCharacterLeases.get(characterId);
+  const previousEmptySince = room.emptySince;
+  const previouslyInRoom = room.sockets.has(socket.id);
+  const sessionFields = ['activeSocketId', 'deviceType', 'controlType', 'lastSeenAt'];
+  const previousSession = Object.fromEntries(sessionFields.map(key =>
+    [key, { present: Object.prototype.hasOwnProperty.call(auth.session, key), value: auth.session[key] }]));
+  let player = null;
+  let characterLeaseId = '';
+  serverEconomicMutationFrame.admissionRollbacks.push(() => {
+    if (player && players.get(socket.id) === player) players.delete(socket.id);
+    if (!previouslyInRoom) room.sockets.delete(socket.id);
+    room.emptySince = previousEmptySince;
+    if (activeAccountSockets.get(auth.login) === socket.id) {
+      if (previousAccountSocket === undefined) activeAccountSockets.delete(auth.login);
+      else activeAccountSockets.set(auth.login, previousAccountSocket);
+    }
+    if (activeCharacterSockets.get(characterId)?.leaseId === characterLeaseId) {
+      if (previousCharacterLock === undefined) activeCharacterSockets.delete(characterId);
+      else activeCharacterSockets.set(characterId, previousCharacterLock);
+      if (previousRecentLease === undefined) recentCharacterLeases.delete(characterId);
+      else recentCharacterLeases.set(characterId, previousRecentLease);
+    }
+    if (auth.session.activeSocketId === socket.id) for (const key of sessionFields) {
+      if (previousSession[key].present) auth.session[key] = previousSession[key].value;
+      else delete auth.session[key];
+    }
+  });
+  // Room/account reservations exist only within this synchronous frame. The
+  // Socket.IO room and all success publications wait for journal acceptance.
+  room.sockets.add(socket.id);
+  room.emptySince = 0;
+  activeAccountSockets.set(auth.login, socket.id);
+  characterLeaseId = setActiveCharacterLock(characterId, socket, token, clientInstanceId);
+  auth.session.activeSocketId = socket.id;
+  auth.session.deviceType = deviceType;
+  auth.session.controlType = controlType;
+  auth.session.lastSeenAt = Date.now();
+  persistUsers();
+  serverAfterEconomicCommit(() => {
+    if (players.get(socket.id) === player && socket.connected !== false) socket.join(room.id);
+  });
+  return {
+    characterLeaseId,
+    register(nextPlayer) {
+      player = nextPlayer;
+      players.set(socket.id, player);
+      serverQueueEconomicParticipants([player]);
+    }
+  };
+}
+
 function rememberRecentCharacterLease(characterId, p) {
   const id = normalizeCharacterId(characterId);
   if (!id || !p?.characterLeaseId) return;
@@ -3817,6 +5732,16 @@ app.post('/api/characters/:characterId/save', requireAuth, (req, res) => {
 
 app.delete('/api/characters/:characterId', requireAuth, (req, res) => {
   const characterId = normalizeCharacterId(req.params.characterId);
+  // A disconnected holder can still own a wallet waiting for its journal.
+  // Save that wallet before deleting the row required to stage its account.
+  try {
+    serverRequireStateRecovery();
+    const pending = [...SERVER_PENDING_PLAYER_PERSISTENCE].filter(player => player.userId === req.auth.user.id);
+    if (pending.length && persistActivePlayerStates(pending) === false)
+      return res.status(503).json({ ok: false, error: 'Баланс ещё сохраняется. Повторите удаление позже.' });
+  } catch (error) {
+    return res.status(503).json({ ok: false, error: 'Баланс ещё сохраняется. Повторите удаление позже.' });
+  }
   if (!characterId) return res.status(400).json({ ok: false, error: 'Некорректный ID персонажа.' });
   if (String(req.body?.confirmCharacterId || '') !== characterId) {
     return res.status(400).json({ ok: false, error: 'Подтвердите удаление, передав точный ID персонажа.' });
@@ -3843,6 +5768,7 @@ app.delete('/api/characters/:characterId', requireAuth, (req, res) => {
     console.error('Failed to remove deleted character from wasteland party:', err);
   }
 
+  persistSaves.characterJsonVersions?.touch(store);
   delete store[characterId];
   activeCharacterSockets.delete(characterId);
   recentCharacterLeases.delete(characterId);
@@ -3875,18 +5801,47 @@ function sendClientHtml(_, res) {
 app.get('/game', sendClientHtml);
 app.get('/game.html', sendClientHtml);
 
-const server = http.createServer(app);
-const io = new Server(server, {
+const { server, io } = createNetworkServer(app, {
   cors: {
     origin: corsOrigin,
     methods: ['GET', 'POST'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Auth-Token', 'X-Device-Id']
   },
   transports: ['websocket', 'polling']
-});
+}, { allowedOrigins });
 
-const players = new Map();
+const players = new (require('./src/server/room-player-map').RoomPlayerMap)();
 const rooms = new Map();
+io.movementBatchBegin=()=>movementBatchContext.begin();
+io.movementBatchEnd=()=>movementBatchContext.end();
+const closeNetworkServer=server.close.bind(server);
+server.close=callback=>{npcPathPlanner.close();return closeNetworkServer(callback);};
+function prepareMovementRoom(room){
+  return movementBatchContext.attach(room,()=>{
+    const lookup=normalizeLocationId(room.locationId),base=LOCATIONS[lookup]||LOCATIONS.settlement;
+    const location=roomLocation(room),dims=roomTileDims(room),bounds=normalizedLocationPlayableBounds(location);
+    const blockers=roomStaticCollisionObjects(room),map=room.map,environment=room.environmentVersion,
+      key=room.staticCollisionKey,locationId=room.locationId,override=room.pvpModeOverride,
+      version=location.version,seed=location.seed,objects=location.objects,count=objects?.length,
+      raw=location.playableBounds,w=dims.w,h=dims.h,minX=raw?.minX,minZ=raw?.minZ,
+      width=raw?.width,height=raw?.height,localWidth=location.localWidthTiles,localHeight=location.localHeightTiles;
+    return {value:{location,dims,bounds,blockers,locationId:String(location.id||room.locationId||''),
+      profile:sectorTerrain.find(String(location.id||room.locationId||''))},
+      valid:()=>room.map===map&&room.environmentVersion===environment&&room.staticCollisionKey===key
+        &&room.staticCollisionObjects===blockers&&room.locationId===locationId&&room.pvpModeOverride===override
+        &&(LOCATIONS[lookup]||LOCATIONS.settlement)===base&&base.version===version&&base.seed===seed
+        &&base.objects===objects&&objects?.length===count&&room.tileDims===dims&&dims.w===w&&dims.h===h
+        &&location.playableBounds===raw&&raw?.minX===minX&&raw?.minZ===minZ&&raw?.width===width&&raw?.height===height
+        &&base.playableBounds===raw&&base.localWidthTiles===localWidth&&base.localHeightTiles===localHeight};
+  });
+}
+io.movementGeometry?.setProvider(id => {
+  const player = players.get(id), room = player?.roomId ? rooms.get(player.roomId) : null;
+  if (!player || !room) return null;
+  return { room, locationId: String(roomLocation(room)?.id || ''), blockers: roomStaticCollisionObjects(room),
+    x: Number(player.x || 0), z: Number(player.z || 0), radius: PLAYER_COLLISION_RADIUS,
+    seq: Number(player.lastAcceptedMovementSeq || 0), mounted: !!player.mountedVehicle };
+});
 const SOCIAL_ACTIONS = {
   trade: 'торговля',
   friend: 'друзья',
@@ -4002,6 +5957,7 @@ function setServerSocialStateForRecord(record = null, state = {}) {
     return true;
   }
   if (!record.row?.state) return false;
+  persistSaves.characterJsonVersions?.touch(savesDb.characters?.[record.userId]);
   record.row.state.socialState = next;
   record.row.updatedAt = Date.now();
   record.row.summary = summarizeState(record.row.state, record.characterId);
@@ -4338,9 +6294,11 @@ function sanitizeTraits(input = [], fallback = []) {
   const base = Array.isArray(fallback) ? fallback : [];
   const picked = src.length ? src : base;
   const seen = new Set();
+  // Draft validation uses the catalog. Retain the old ID when loading saves so
+  // pending tutorial grants still use the original mark allotment.
   return picked
     .map(x => String(x || '').slice(0, 32))
-    .filter(x => SERVER_START_TRAITS.has(x) && !seen.has(x) && seen.add(x))
+    .filter(x => (SERVER_START_TRAITS.has(x) || x === 'traderStart') && !seen.has(x) && seen.add(x))
     .slice(0, 2);
 }
 
@@ -4579,9 +6537,9 @@ function serverUpdateFreeProgressionPoints(p = {}) {
   return p;
 }
 
-function serverGrantXp(p = {}, amount = 0) {
+function serverGrantXp(p = {}, amount = 0, options = {}) {
   // Премиум: +50% опыта.
-  const gained = Math.max(0, Math.floor(Number(amount || 0) * serverPremiumMultiplier(p, 'xpMultiplier')));
+  const gained = Math.max(0, Math.floor(Number(amount || 0) * (options.premiumApplied ? 1 : serverPremiumMultiplier(p, 'xpMultiplier'))));
   if (!p || gained <= 0) return { gained: 0, levels: 0 };
   p.xp = Math.max(0, Math.floor(Number(p.xp || 0))) + gained;
   p.xpNeeded = Math.max(1, Math.floor(Number(p.xpNeeded || 100)));
@@ -4646,7 +6604,7 @@ const DEFAULT_LOCATIONS = {
     exit: { tx: 19, tz: 35, to: 'settlement', label: 'Дорога в поселение' },
     // Обычные лутовые тайники (аптечка, боевой контейнер) убраны по решению
     // дизайна вместе с досками и ящиками в локациях. Остаётся только квестовый:
-    // терминал третьего тайника ведёт шаг квеста Старого Клима (klimTerminal),
+    // терминал третьего тайника ведёт шаг квеста Управы (klimTerminal),
     // и smoke-check требует хотя бы один контейнер в шаблоне пустоши.
     containers: [
       { id: 'wasteland_cache_3', tx: 14, tz: 27, name: 'Запертый редкий тайник', tier: 'rare', locked: true, lockDifficulty: 'hard', terminalLocked: true, terminalDifficulty: 'hard', terminalUnlocksLock: true, terminalName: 'Ржавый терминал тайника' }
@@ -4663,7 +6621,7 @@ const DEFAULT_LOCATIONS = {
         { id: 'pickaxe', price: 16, qty: 2 },
         { id: 'axe', price: 15, qty: 2 },
         { id: 'handPump', price: 22, qty: 2 },
-        { id: 'scrap', price: 3, qty: 18 },
+        { id: 'ore', price: 3, qty: 18 },
         { id: 'oil', price: 8, qty: 8 },
         { id: 'ammo9', price: 2, qty: 90 },
         { id: 'ammo556', price: 4, qty: 80 },
@@ -4676,7 +6634,7 @@ const DEFAULT_LOCATIONS = {
         { id: 'ballisticVest', price: 82, qty: 1 },
         { id: 'scoutBoots', price: 20, qty: 1 },
         { id: 'backpack', price: 32, qty: 1 },
-        { id: 'water', price: 6, qty: 5 }
+        { id: 'culinaryHerbs', price: 3, qty: 10 }
       ],
       buyInterests: ['materials', 'tools', 'weapons', 'armor']
     },
@@ -4708,7 +6666,7 @@ const DEFAULT_LOCATIONS = {
         { id: 'medkit', price: 21, qty: 4 },
         { id: 'rocketAmmo', price: 22, qty: 4 },
         { id: 'napalm', price: 6, qty: 20 },
-        { id: 'water', price: 6, qty: 4 }
+        { id: 'culinaryHerbs', price: 3, qty: 8 }
       ],
       buyInterests: ['tools', 'ammo', 'weapons', 'armor']
     },
@@ -4810,7 +6768,9 @@ const KROMKA_NPC_CATALOG = readJson(KROMKA_NPCS_FILE, { npcs: [] });
 const KROMKA_ANOMALY_CATALOG = readJson(KROMKA_ANOMALIES_FILE, { types: [], bolt: {} });
 const KROMKA_ONBOARDING_CATALOG = readJson(KROMKA_ONBOARDING_FILE, {});
 const KROMKA_MUTANT_CATALOG = readJson(KROMKA_MUTANTS_FILE, { types: [], legacyAliases: {} });
-const KROMKA_ARTIFACT_CATALOG = readJson(KROMKA_ARTIFACTS_FILE, { types: [], detectors: [], belts: [], shift: {} });
+const KROMKA_ARTIFACT_CATALOG = prepareArtifactCatalog(readJson(KROMKA_ARTIFACTS_FILE, { types: [], detectors: [], belts: [], shift: {} }));
+const ARTIFACT_RADIATION = require('./src/server/artifact-radiation');
+const ARTIFACT_ACTIVE = require('./src/server/artifact-active');
 const KROMKA_BASE_BUILDING_CATALOG = readJson(KROMKA_BASE_BUILDING_FILE, { tiers: [], objects: [], jobs: [], rightsQuest: {} });
 const KROMKA_BASE_RESIDENT_CATALOG = readJson(KROMKA_BASE_RESIDENTS_FILE, { residents: [], loyaltyThreshold: 35 });
 const KROMKA_QUEST_CATALOG = readJson(KROMKA_QUESTS_FILE, { campaign: [], factionQuests: [], mechanicQuests: [], personalQuests: [], repeatableTemplates: [] });
@@ -4930,16 +6890,64 @@ if (WORLD_ECONOMY.worldModel.cityAuctions) {
   if (retired.books) console.log(`Closed ${retired.books} auction book(s) of former cities: ${retired.orders} orders, ${retired.shelves} shelves wait at other auctioneers.`);
 }
 // Участки станков (экономика v3): аренда, ставки и невыплаченные марки.
-savesDb.craftingPlots = normalizeCraftingPlotState(savesDb.craftingPlots, WORLD_ECONOMY.plots);
+function serverCanonicalFactionStorageId(value = '') {
+  const aliases = { old_klim: 'uprava', scrap_union: 'free_artels', relay_order: 'contour', caravans: 'tract_league' };
+  const raw = String(value || '').trim().toLowerCase(), canonical = aliases[raw] || raw;
+  return SERVER_FACTION_STORAGE_IDS.has(canonical) ? canonical : '';
+}
+
+function serverNormalizeStartupCraftingPlots(input) {
+  const normalized = normalizeCraftingPlotState(input, WORLD_ECONOMY.plots);
+  const unvalued = Object.values(normalized.plots).some(plot => plot.station && plot.stationOwner && plot.stationCost
+    && !Object.prototype.hasOwnProperty.call(plot, 'stationRefund'));
+  if (!unvalued) return normalized;
+  // Current recipes also reprice other ingredients. Unresolved old builds
+  // therefore use the immutable pre-retirement legacy liability catalog.
+  // New construction continues to use the current live catalog below.
+  const legacy = readJson(path.join(BUNDLED_DATA_DIR, 'kromka', 'material-retirement-prices.json'), {});
+  if (legacy.schema !== 'kromka.materialRetirementPrices.v1' || legacy.version !== 1
+    || !legacy.legacyPricing || typeof legacy.legacyPricing !== 'object' || Array.isArray(legacy.legacyPricing))
+    throw new TypeError('Missing immutable legacy station material prices');
+  const prices = new Map(Object.entries(legacy.legacyPricing));
+  if ([...prices.values()].some(price => !Number.isSafeInteger(price) || price < 0)
+    || prices.get('water') !== 6 || prices.get('scrap') !== 3)
+    throw new TypeError('Invalid immutable legacy station material prices');
+  return normalizeCraftingPlotState(normalized, WORLD_ECONOMY.plots, itemId => {
+    const id = serverBaseItemId(itemId);
+    if (!prices.has(id)) throw new TypeError(`Unproven legacy station material price: ${id}`);
+    return prices.get(id);
+  });
+}
+
+{
+  const previousPlots = savesDb.craftingPlots;
+  savesDb.craftingPlots = serverNormalizeStartupCraftingPlots(previousPlots);
+  // Legacy valuations become durable before handover. The stored amount does
+  // not claim that the historical ingredients were bought for these prices.
+  if (Object.entries(savesDb.craftingPlots.plots).some(([id, plot]) => plot.stationRefund
+    && !Object.prototype.hasOwnProperty.call(previousPlots?.plots?.[id] || {}, 'stationRefund')))
+    persistSaves();
+}
 // Участки бывшего города (Баланс) закрываются: ставки и станки возвращаются
 // марками по базовой цене материалов, выплату игрок получит при входе.
 {
   const retiredPlots = retireLocationPlots(savesDb.craftingPlots, WORLD_ECONOMY.plots, ZONE_RUNTIME.graph.retiredCities || [],
-    itemId => Number(KROMKA_ITEM_INDEXES.basePrices[itemId] || 0));
+    serverPlotAuthoredMaterialPrice);
   if (retiredPlots.length) console.log(`Closed ${retiredPlots.filter(row => row.kind === 'retired').length} crafting plot(s) of former cities.`);
 }
 // Синь на счетах аккаунтов и книга обменника синь↔марки (экономика v3).
-savesDb.accounts = normalizeAccountStore(savesDb.accounts, WORLD_ECONOMY.accountSin);
+{
+  const rawAccounts = savesDb.accounts || {};
+  const normalized = normalizeAccountStore(rawAccounts, WORLD_ECONOMY.accountSin);
+  for (const [userId, raw] of Object.entries(rawAccounts)) if (raw?.marks !== undefined) {
+    if (!Number.isSafeInteger(raw.marks) || raw.marks < 0 || !normalized[userId])
+      throw new Error('Saved account currency requires a proven safe balance before normalization');
+    // Account migration transfers excess to a real shelf at join. A generic
+    // sanitizer must not erase money before that operation.
+    normalized[userId].marks = raw.marks;
+  }
+  savesDb.accounts = normalized;
+}
 savesDb.sinExchange = normalizeMarketStore(savesDb.sinExchange);
 const KROMKA_AUCTION_RULES = normalizeMarketRules(KROMKA_TERRITORY_CATALOG.rules?.auction || {});
 const KROMKA_ARTIFACT_INDEXES = artifactIndexes(KROMKA_ARTIFACT_CATALOG);
@@ -4966,7 +6974,8 @@ const WEATHER_REFRESH_MS = 5000;
 const KROMKA_CLAIMED_ARTIFACT_IDS = claimedArtifactIdsFromSaves(savesDb);
 const ANOMALY_SYSTEM = createAnomalySystem({
   catalog: KROMKA_ANOMALY_CATALOG,
-  locations: KROMKA_LOCATION_CATALOG
+  locations: KROMKA_LOCATION_CATALOG,
+  fieldsForLocation: serverLocationAnomalyFields
 });
 
 function publicKromkaFactionCatalog() {
@@ -5088,14 +7097,23 @@ function kromkaPublicLocationDefinition(location = {}) {
   // Вид постоянного логова выбирает серверная A-Life. Передаём его вместе с
   // точкой, чтобы Unity могла показать следы именно этого вида и в закреплённой
   // сцене, и в секторе, который клиент собирает на лету.
-  if (ZONE_RUNTIME.isZone(next.id) && Array.isArray(next.zone?.lairs) && serverEcologyActive()) {
+  if (serverEcologyActive() && OPEN_WORLD_ALIFE.lairAnchors.some(anchor => anchor.locationId === next.id)) {
     const state = serverEcologyState();
-    next.zone.lairs = next.zone.lairs.map((anchor, slot) => {
-      const lair = state.lairs.get(`lair_${next.id}_${slot}`);
+    const fixedAnchors = OPEN_WORLD_ALIFE.lairAnchors
+      .filter(anchor => anchor.locationId === next.id && state.lairs.get(anchor.id)?.enabled !== false)
+      .sort((a, b) => Number(a.id.split('_').at(-1)) - Number(b.id.split('_').at(-1)));
+    next.alifeLairs = fixedAnchors.map((anchor, slot) => {
+      const lair = state.lairs.get(anchor.id);
       const species = lair && DANGER_ECOLOGY.speciesById[lair.speciesId];
-      return species ? { ...anchor, speciesId: species.id, speciesName: species.name } : anchor;
+      return {
+        ...(next.zone?.lairs?.[slot] || {}), id: anchor.id,
+        tx: lair?.tx ?? anchor.tx, tz: lair?.tz ?? anchor.tz, x: lair?.x ?? anchor.x, z: lair?.z ?? anchor.z,
+        ...(Number.isFinite(lair?.yawDegrees) ? { yawDegrees: lair.yawDegrees } : {}),
+        ...(species ? { speciesId: species.id, speciesName: species.name } : {})
+      };
     });
   }
+  if (next.alifeLairs && next.zone) next.zone.lairs = next.alifeLairs;
   // Город занимает сектор целиком: у каждой его стороны — ворота в соседний сектор,
   // а старые дороги «в мир» становятся воротами той стороны, у которой они стоят.
   const cityGates = ZONE_RUNTIME.cityGates(next.id);
@@ -5112,6 +7130,7 @@ function kromkaPublicLocationDefinition(location = {}) {
       return {
         id: `gate_${gate.side}`, type: 'zoneGate', auto: true, crossing: 'portal', direction: gate.side,
         to: gate.to, entryKey: gate.entryKey, label: `Выход: ${gate.title}`, tx: portal.tx, tz: portal.tz, radius: portal.radius,
+        ...(portal.activationBounds ? { activationBounds: portal.activationBounds } : {}),
         ...(gate.targetZoneRules ? { targetPvpMode: gate.targetPvpMode, targetZoneRules: gate.targetZoneRules } : {})
       };
     });
@@ -5182,7 +7201,7 @@ function kromkaVirtualCapital(locationId, factionId, stockpile = {}) {
     locationId,
     note: `Столица стороны «${KROMKA_FACTION_CATALOG.factions?.find(row => row.id === factionId)?.displayName || factionId}».`,
     description: lore.ambientProfile || '',
-    stockpile: { silver: 360, water: 18, food: 12, blue: 0, ...stockpile },
+    stockpile: { silver: 360, culinaryHerbs: 36, food: 12, blue: 0, ...stockpile },
     output: {},
     production: {},
     security: 55,
@@ -5244,7 +7263,7 @@ function kromkaPublicWastelandSnapshot(raw = {}) {
   const byLocation = new Set(visibleSites.map(site => site.locationId || site.id));
   const requiredCapitals = [
     kromkaVirtualCapital('sluiceCity', 'uprava', { blue: 18 }),
-    kromkaVirtualCapital('scrapTown', 'free_artels', { scrap: 42, blue: 8 }),
+    kromkaVirtualCapital('scrapTown', 'free_artels', { ore: 42, blue: 8 }),
     kromkaVirtualCapital('relayStation', 'contour', { electronics: 28, blue: 12 }),
     kromkaVirtualCapital('caravanCamp', 'tract_league', { food: 16, blue: 6 }),
     kromkaVirtualCapital('secondHaven', 'seconds', { medicine: 10, blue: 4 })
@@ -5353,10 +7372,6 @@ const SERVER_ENEMY_MODEL_KEY_BY_VISUAL = {
   fire_gecko: 'kromkaMourner',
   enemyfiregecko: 'kromkaMourner',
   enemy_fire_gecko: 'kromkaMourner',
-  brahmin: 'friendlyBrahmin',
-  animal: 'friendlyBrahmin',
-  friendlybrahmin: 'friendlyBrahmin',
-  friendly_brahmin: 'friendlyBrahmin',
   tradernpc: 'traderNpc',
   trader_npc: 'traderNpc',
   caravanmerchant: 'caravanMerchant',
@@ -5371,8 +7386,6 @@ const SERVER_ENEMY_MODEL_KEY_BY_VISUAL = {
 
 const SERVER_MODEL_FILE_BY_KEY = Object.freeze({
   traderNpc: 'trader_npc.glb',
-  brahmin: 'brahmin.glb',
-  friendlyBrahmin: 'brahmin.glb',
   caravanMerchant: 'npc_caravan_trader.glb',
   caravanGuard: 'npc_caravan_guard.glb',
   klimPatrolGuard: 'npc_klim_guard.glb',
@@ -5394,6 +7407,7 @@ const SERVER_MODEL_FILE_BY_KEY = Object.freeze({
   ,kromkaMourner: 'npc_fire_gecko.glb'
   ,kromkaLantern: 'npc_lantern_stag.glb'
   ,kromkaRat: 'npc_rat.glb'
+  ,...Object.fromEntries(lairPresentation.catalog.creatures.map(row=>[row.modelKey,row.file]))
 });
 const SERVER_MODEL_KEY_BY_FILE = Object.freeze(Object.fromEntries(
   Object.entries(SERVER_MODEL_FILE_BY_KEY)
@@ -5401,7 +7415,6 @@ const SERVER_MODEL_KEY_BY_FILE = Object.freeze(Object.fromEntries(
 ));
 const SERVER_APPROVED_ACTOR_MODEL_KEYS = new Set([
   'traderNpc',
-  'friendlyBrahmin',
   'caravanMerchant',
   'caravanGuard',
   'klimPatrolGuard',
@@ -5435,17 +7448,34 @@ function serverModelFileForRef(modelRef = '') {
   return SERVER_MODEL_FILE_BY_KEY[key] || key;
 }
 
+// Model catalogues are immutable for a server epoch. Keep arbitrary unknown
+// references bounded, including failed lookups; long external URLs are uncached.
+const SERVER_VISUAL_MODEL_CACHE = new Map();
+const SERVER_EXPLICIT_MODEL_CACHE = new Map();
+function rememberServerActorModelRef(cache, raw, modelKey) {
+  if (raw.length <= 256) {
+    if (cache.size >= 512) cache.delete(cache.keys().next().value);
+    cache.set(raw, modelKey);
+  }
+  return modelKey;
+}
+
 function serverEnemyModelKeyForVisual(visual = '') {
   const raw = String(visual || '').trim();
   if (!raw) return '';
+  const cached = raw.length <= 256 ? SERVER_VISUAL_MODEL_CACHE.get(raw) : undefined;
+  if (cached !== undefined) return cached;
   const key = raw.replace(/[^a-zA-Z0-9_]+/g, '').toLowerCase();
   const snake = raw.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase();
-  return serverApprovedActorModelKey(SERVER_ENEMY_MODEL_KEY_BY_VISUAL[key] || SERVER_ENEMY_MODEL_KEY_BY_VISUAL[snake]);
+  return rememberServerActorModelRef(SERVER_VISUAL_MODEL_CACHE, raw,
+    serverApprovedActorModelKey(SERVER_ENEMY_MODEL_KEY_BY_VISUAL[key] || SERVER_ENEMY_MODEL_KEY_BY_VISUAL[snake]));
 }
 
 function serverModelKeyForExplicitRef(modelRef = '') {
   const raw = String(modelRef || '').trim();
   if (!raw) return '';
+  const cached = raw.length <= 256 ? SERVER_EXPLICIT_MODEL_CACHE.get(raw) : undefined;
+  if (cached !== undefined) return cached;
   const explicit = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
   const legacyCreatureModelAliases = {
     enemyGhoul: 'kromkaBurned',
@@ -5456,18 +7486,18 @@ function serverModelKeyForExplicitRef(modelRef = '') {
     enemyGecko: 'kromkaListener',
     enemyFireGecko: 'kromkaMourner'
   };
-  if (legacyCreatureModelAliases[explicit]) return legacyCreatureModelAliases[explicit];
+  if (Object.hasOwn(legacyCreatureModelAliases, explicit)) return rememberServerActorModelRef(SERVER_EXPLICIT_MODEL_CACHE, raw, legacyCreatureModelAliases[explicit]);
   const explicitAlias = serverEnemyModelKeyForVisual(explicit);
-  if (explicitAlias) return explicitAlias;
+  if (explicitAlias) return rememberServerActorModelRef(SERVER_EXPLICIT_MODEL_CACHE, raw, explicitAlias);
   const explicitActorKey = serverApprovedActorModelKey(explicit);
-  if (explicitActorKey) return explicitActorKey;
+  if (explicitActorKey) return rememberServerActorModelRef(SERVER_EXPLICIT_MODEL_CACHE, raw, explicitActorKey);
 
   let decoded = raw;
   try { decoded = decodeURIComponent(raw); } catch (_) {}
   const pathOnly = decoded.split(/[?#]/, 1)[0].replace(/\\/g, '/');
   const filename = String(pathOnly.split('/').pop() || '').toLowerCase();
   const fileModelKey = serverApprovedActorModelKey(SERVER_MODEL_KEY_BY_FILE[filename]);
-  return legacyCreatureModelAliases[fileModelKey] || fileModelKey;
+  return rememberServerActorModelRef(SERVER_EXPLICIT_MODEL_CACHE, raw, legacyCreatureModelAliases[fileModelKey] || fileModelKey);
 }
 
 function serverEnemyModelKeyForIdentity(actor = {}, fallbackVisual = '') {
@@ -5513,7 +7543,6 @@ function serverEnemyModelKeyForIdentity(actor = {}, fallbackVisual = '') {
   if (compact.includes('radscorpion') || text.includes('скорпион')) return 'kromkaRykhlyak';
   if (compact.includes('mutantant') || text.includes('мурав')) return 'kromkaDustling';
   if (compact.includes('ashwolf') || text.includes('wolf') || text.includes('волк')) return 'kromkaGari';
-  if (compact.includes('brahmin') || text.includes('брамин') || role === 'animal') return 'friendlyBrahmin';
   if (compact.includes('supermutant') || text.includes('супермутант')) return 'kromkaFold';
   if (compact.includes('ghoul') || text.includes('гул')) return 'kromkaBurned';
   if (compact.includes('gecko') || text.includes('геккон')) return 'kromkaListener';
@@ -5652,7 +7681,7 @@ function serverCombatFactionGroup(faction = '') {
   if (key === 'klim_patrol' || key === 'old_klim' || key === 'uprava') return 'uprava';
   if (key === 'scrap' || key === 'scrap_town' || key === 'scrap_union' || key === 'free_artels') return 'free_artels';
   if (key === 'relay' || key === 'relay_station' || key === 'relay_order' || key === 'contour') return 'contour';
-  if (key === 'raider' || key === 'raiders') return 'raiders';
+  if (key === 'raider' || key === 'raiders' || key === 'ash_raider' || key === 'ash_raiders') return 'raiders';
   if (key === 'super_mutant' || key === 'super_mutants' || key === 'mutant' || key === 'mutants') return 'mutants';
   if (key === 'ghoul' || key === 'ghouls') return 'ghouls';
   if (key === 'radscorpion' || key === 'radscorpions') return 'radscorpions';
@@ -5694,6 +7723,14 @@ function serverFactionsHostile(a = null, b = null) {
   const left = serverCombatFactionGroup(typeof a === 'string' ? a : a?.faction);
   const right = serverCombatFactionGroup(typeof b === 'string' ? b : b?.faction);
   if (!left || !right || left === right) return false;
+  // A patrol contesting a permanent open-world outpost must engage its
+  // garrison even when the global diplomatic relation is only strained.
+  const guardSiteA = typeof a === 'object' && a ? String(a.alifeOutpostId || '') : '';
+  const guardSiteB = typeof b === 'object' && b ? String(b.alifeOutpostId || '') : '';
+  const patrolSiteA = typeof a === 'object' && a ? String(a.alifePatrolOutpostId || '') : '';
+  const patrolSiteB = typeof b === 'object' && b ? String(b.alifePatrolOutpostId || '') : '';
+  if ((guardSiteA && guardSiteA === patrolSiteB) || (guardSiteB && guardSiteB === patrolSiteA))
+    return left !== 'neutral' && right !== 'neutral';
   if (left === 'neutral' || right === 'neutral') return false;
   if (SERVER_FACTION_ALLIES.has(`${left}|${right}`)) return false;
   if (left === 'raiders' || right === 'raiders') return true;
@@ -5732,6 +7769,14 @@ function serverActorHostileToPlayer(actor = null, player = null) {
   if (locationIsFactionCapital(player.locationId || player.currentLocationId || '')) return false;
   // На безопасном островке места никто не враждебен стоящему внутри.
   if (serverPlayerSafeSite(player)) return false;
+  // Укрытие от бури доступно и нейтральным, но не меняет боевые отношения:
+  // рейдерский гарнизон нападает сразу, прочие сверяют постоянное членство.
+  if (actor.alifeOutpostId) {
+    if (actorIsExplicitlyHostileToPlayer(actor, player)) return true;
+    if (serverCombatFactionGroup(actor.territoryFactionId || actor.faction || '') === 'raiders') return true;
+    const membership = serverPlayerTerritoryFactionId(player);
+    return !!membership && membership !== String(actor.territoryFactionId || '');
+  }
   // Гарнизон и охрана Сердцевины: враждебны игрокам других фракций территории
   // и дружественны своим независимо от канонических отношений сторон.
   const actorTerritoryFaction = String(actor.territoryFactionId || '');
@@ -5779,15 +7824,17 @@ function serverPlayerCanDamageNpc(player, enemy, room) {
   if (enemy?.cityCritter === true) return !enemy.dead;
   // Мастер мастерской участка — служащий у станка, а не боец.
   if (!enemy || enemy.dead || !roomAllowsNpcCombat(room) || enemy.service === 'stationMaster'
-    || serverNpcIsKromkaOnboardingProtected(enemy)
-    || !serverActorHostileToPlayer(enemy, player)) return false;
-  if (serverCombatFactionsAllied(
+    || serverNpcIsKromkaOnboardingProtected(enemy) || serverPlayerSafeSite(player, room)) return false;
+  if (!enemy.alifeOutpostId && serverCombatFactionsAllied(
     serverWorldFactionKey(player.worldFactionId || player.factionId || ''), enemy.faction
   )) return false;
   const attachment = serverWorldPartyAttachmentForPlayer(player);
   if (attachment && (enemy.onsitePartyId === attachment.party.id
     || (room.worldPartyId === attachment.party.id && enemy.encounterRole === 'guard'))) return false;
-  return true;
+  // Мирный фонарник становится врагом только после попадания. Его исходная
+  // невраждебность не должна делать его неуязвимым для охоты.
+  return (enemy.creatureTypeId === 'lantern' && serverNpcIsNaturalCreature(enemy, enemy))
+    || serverActorHostileToPlayer(enemy, player);
 }
 
 // Поселение для возрождения/возврата с учётом доступа к базам фракций.
@@ -5879,15 +7926,11 @@ function serverTerritoryPlayerInCombat(player = {}, now = Date.now(), graceMs = 
 // нельзя атаковать, а игрок на платформе своей фракции защищён после паузы
 // без боя (бой нельзя прервать мгновенно, забежав на платформу).
 function serverTerritoryPvpBlock(attacker = {}, target = {}, room = null, now = Date.now()) {
+  void now;
   if (!serverRoomTerritoryId(room)) return '';
   const attackerFaction = serverPlayerTerritoryFactionId(attacker);
   const targetFaction = serverPlayerTerritoryFactionId(target);
-  if (attackerFaction && attackerFaction === targetFaction) return 'sameFaction';
-  if (serverTerritoryPlatformZoneAt(room, attacker.x, attacker.z)) return 'attackerOnPlatform';
-  const targetPlatform = serverTerritoryPlatformZoneAt(room, target.x, target.z);
-  if (targetPlatform && String(targetPlatform.factionId || '') === targetFaction
-    && !serverTerritoryPlayerInCombat(target, now)) return 'targetProtected';
-  return '';
+  return attackerFaction && attackerFaction === targetFaction ? 'sameFaction' : '';
 }
 
 function serverZoneRulesExtra(loc = null) {
@@ -5925,10 +7968,8 @@ function publicTerritoryCatalog() {
     zoneLocationId: String(catalog.zoneLocationId || 'coreZone'),
     factions: (Array.isArray(catalog.factions) ? catalog.factions : []).map(row => ({
       id: String(row.id || ''),
-      baseLocationId: String(row.baseLocationId || ''),
-      baseDisplayName: String(row.baseDisplayName || ''),
-      capitalLocationId: String(row.capitalLocationId || ''),
-      platformEntryKey: String(row.platform?.entryKey || '')
+      displayName: String(serverTerritoryFactionNames()[String(row.id || '')] || row.id || ''),
+      capitalLocationId: String(row.capitalLocationId || '')
     })),
     rules: {
       factionChangeCooldownMs: Number(catalog.rules?.factionChangeCooldownMs || 0),
@@ -5990,7 +8031,7 @@ function serverTerritoryFactionShares(now = Date.now()) {
 }
 
 function serverTerritoryContractOffer(player = null, now = Date.now()) {
-  return territoryContractOffer({
+  const offer = territoryContractOffer({
     catalog: KROMKA_TERRITORY_CATALOG,
     factionNames: serverTerritoryFactionNames(),
     membership: player?.territoryFaction,
@@ -5998,6 +8039,17 @@ function serverTerritoryContractOffer(player = null, now = Date.now()) {
     reputation: sanitizeServerWorldFactionReputation(player?.worldFactionReputation || {}),
     now
   });
+  const room = player?.roomId ? rooms.get(player.roomId) : null;
+  const cityFaction = locationCapitalFaction(roomLocation(room));
+  const registrar = player ? serverNearbyServiceActor(player, 'registrar') : null;
+  const localFaction = registrar && String(registrar.territoryFactionId || '') === cityFaction
+    ? cityFaction : '';
+  offer.factions = offer.factions.map(row => row.factionId === localFaction ? row : {
+    ...row, canSign: false, reason: 'Вступайте у регистратора города этой фракции.'
+  });
+  offer.canSign = offer.factions.some(row => row.canSign);
+  offer.registrarFactionId = localFaction;
+  return offer;
 }
 
 /**
@@ -6005,30 +8057,16 @@ function serverTerritoryContractOffer(player = null, now = Date.now()) {
  * контракта возвращает предложение выбрать фракцию.
  */
 function serverTerritoryGateArrival(leader = null, members = [], now = Date.now()) {
-  const party = (Array.isArray(members) && members.length ? members : [leader]).filter(Boolean);
-  const pending = party.filter(member => !territoryMembershipActive(member.territoryFaction));
-  if (pending.length > 0) {
-    const offer = serverTerritoryContractOffer(leader, now);
-    offer.partyPending = pending.length;
-    offer.partyPendingNames = pending.map(member => String(member.name || 'Игрок')).slice(0, 8);
-    // Лидер с контрактом набирает спутников в свою фракцию, без контракта —
-    // подписывает за всю группу выбранную фракцию.
-    offer.canSign = offer.canSign || (territoryMembershipActive(leader?.territoryFaction) && pending.length > 0);
-    return {
-      ok: false,
-      error: pending.some(member => member === leader)
-        ? 'Контракт с фракцией не подписан: выберите фракцию на входе в Сердцевину.'
-        : `Без контракта в Сердцевину не пускают: ${pending.map(member => member.name || 'Игрок').join(', ')}.`,
-      contract: offer
-    };
+  // Портал доступен с территории мира только персонажу, уже вступившему в
+  // одну из фракций в её городе. Прибытие ведёт прямо в общую PvP-сцену.
+  // Проверка каждого спутника происходит при его собственном переходе;
+  // групповая подпись договора у входа удалена.
+  void members;
+  void now;
+  if (!territoryMembershipActive(leader?.territoryFaction)) {
+    return { ok: false, error: 'Вступите во фракцию в её городе, прежде чем войти в Сердцевину.' };
   }
-  const baseLocationId = normalizeLocationId(
-    territoryContractBaseLocationId(leader?.territoryFaction, KROMKA_TERRITORY_CATALOG)
-  );
-  if (!LOCATIONS[baseLocationId]) {
-    return { ok: false, error: 'База фракции недоступна.', contract: serverTerritoryContractOffer(leader, now) };
-  }
-  return { ok: true, locationId: baseLocationId };
+  return { ok: true, locationId: serverTerritoryZoneLocationId() };
 }
 
 /** Портал в Сердцевину в её зоне мира — ворота территории. */
@@ -6156,7 +8194,7 @@ const SERVER_ENEMY_VARIANTS = [
     scaleMul: 1.04,
     lootBonus: [
       { id: 'silver', min: 2, max: 6, chance: 0.85 },
-      { oneOf: ['stim', 'water'], min: 1, max: 1, chance: 0.24 }
+      { oneOf: ['stim', 'culinaryHerbs'], quantityMultipliers: { culinaryHerbs: 2 }, min: 1, max: 1, chance: 0.24 }
     ]
   },
   {
@@ -6172,7 +8210,7 @@ const SERVER_ENEMY_VARIANTS = [
     scaleMul: 0.98,
     senseIntervalMul: 0.86,
     lootBonus: [
-      { oneOf: ['ammo9', 'ammo556', 'water'], min: 1, max: 4, chance: 0.32 }
+      { oneOf: ['ammo9', 'ammo556', 'culinaryHerbs'], quantityMultipliers: { culinaryHerbs: 2 }, min: 1, max: 4, chance: 0.32 }
     ]
   },
   {
@@ -6292,8 +8330,10 @@ function loadServerTraderProfiles() {
   const profiles = normalizeServerTraderProfiles(readAuthoredDataJson(TRADER_PROFILES_FILE, { profiles: {} }));
   for (const row of KROMKA_APOCALYPSE_WEAPONS) {
     if (!row?.itemId?.startsWith('polygon')) continue;
-    const vendorId = row.kind === 'mounted' ? 'coreBaseArtels'
-      : row.kind === 'throwable' || ['plasmaRifle', 'laserPistol', 'flamethrower', 'rocketLauncher'].includes(row.rigId)
+    // Mounted weapons belonged to the removed Core-base trader. Keep them out
+    // of normal shop stock rather than silently rerouting that sale.
+    if (row.kind === 'mounted') continue;
+    const vendorId = row.kind === 'throwable' || ['plasmaRifle', 'laserPistol', 'flamethrower', 'rocketLauncher'].includes(row.rigId)
         ? 'relay' : row.rigId === 'axe' || row.rigId === 'knife' ? 'scrap' : 'oldKlim';
     const vendor = profiles[vendorId];
     if (!vendor || vendor.stock.some(item => item.id === row.itemId)) continue;
@@ -6328,18 +8368,22 @@ const SERVER_NPC_ROUTINES = normalizeServerNpcRoutines(
 );
 
 const WASTELAND_SIM = createWastelandSimulation({
+  sharedRewardMarket: WORLD_ECONOMY.worldModel.blackMarket,
   stateFile: WASTELAND_SIM_FILE,
+  persistSnapshot: serverPersistWorldSnapshot,
   worldSimulationFile: KROMKA_WORLD_SIMULATION_FILE,
   gameDayRealMs: GAME_DAY_REAL_MS,
   saveIntervalMs: WASTELAND_SIM_SAVE_INTERVAL_MS,
   getGlobalMap: () => GLOBAL_MAP,
   getOnlinePlayerCount: () => players.size,
+  getLiveMonetaryActors: serverLiveMonetaryActors,
   itemIds: SERVER_ITEM_IDS,
   traderProfiles: SERVER_TRADER_PROFILES,
   publicSiteIds: RELEASED_LOCATION_IDS,
   locationRelease: publicLocationRelease(),
   anomalyLocations: KROMKA_LOCATION_CATALOG.locations || []
 });
+serverWorldPersistenceReady = true;
 const rawWastelandPublicState = WASTELAND_SIM.publicState.bind(WASTELAND_SIM);
 const rawWastelandPublicWorldTasks = typeof WASTELAND_SIM.publicWorldTasks === 'function'
   ? WASTELAND_SIM.publicWorldTasks.bind(WASTELAND_SIM)
@@ -6381,6 +8425,10 @@ if (Number(WORLD_PARTY_RECONCILIATION.removed || 0) > 0) {
 }
 
 function normalizedLocationPlayableBounds(loc = {}) {
+  return roomGeometryCache.playable(loc, locationTileDims(loc), computeLocationPlayableBounds);
+}
+
+function computeLocationPlayableBounds(loc = {}) {
   const raw = loc.playableBounds && typeof loc.playableBounds === 'object' ? loc.playableBounds : {};
   const dims = locationTileDims(loc);
   const width = clamp(Math.floor(Number(raw.width || loc.localWidthTiles || dims.w)), 8, dims.w);
@@ -6399,7 +8447,7 @@ function normalizedLocationPlayableBounds(loc = {}) {
 
 // Процедурные лутовые тайники площадок («Главный тайник», «Схрон») убраны по
 // решению дизайна вместе с досками, автоматами и ящиками в локациях. Остаются
-// только квестовые тайники (wasteland_cache_3 → шаг квеста Старого Клима).
+// только квестовые тайники (wasteland_cache_3 → шаг квеста Управы).
 // Сигнатура и единственный вызов сохранены; свой сеяный rng функция создавала
 // локально, поэтому пустой результат не сдвигает остальную генерацию площадки.
 function worldSiteInstanceContainers(site = {}, bounds = {}, seed = 1) {
@@ -6676,14 +8724,12 @@ const NPC_SOCIAL_LINES = {
 };
 
 const SERVER_CONTEXT_ITEM_LABELS = {
-  water: 'воды',
+  culinaryHerbs: 'трав',
   ore: 'руды',
-  scrap: 'лома',
   oil: 'нефти',
   chemicals: 'химикатов',
   medicine: 'медицины',
   electronics: 'электроники',
-  ammoParts: 'деталей боеприпасов',
   napalm: 'напалма',
   food: 'еды',
   weaponParts: 'оружейных деталей',
@@ -7135,13 +9181,13 @@ function serverItemDisplayName(itemId = '') {
 // появлении в мире (без случайных таблиц он детерминирован — одни трофеи), а
 // человек-NPC отдаёт марки из карманов и останки снаряжения: само снаряжение с
 // трупа не падает. Стая задаётся идентификатором существа либо именем типа.
-function serverPvePackYieldIds(pack = {}) {
+function serverPvePackYieldIds(pack, tier) {
   const creatureTypeId = String(pack?.creatureTypeId || '');
   const typeName = String(pack?.typeName || '');
   const type = SERVER_ENEMY_TYPES.find(row => creatureTypeId && String(row.creatureTypeId || '') === creatureTypeId)
     || SERVER_ENEMY_TYPES.find(row => typeName && String(row.name || '') === typeName);
   if (!type) return [];
-  const opts = { creatureTypeId: String(type.creatureTypeId || '') };
+  const opts = { creatureTypeId: String(type.creatureTypeId || ''), tier };
   if (serverNpcIsNaturalCreature(type, opts)) {
     const ids = rollServerNaturalCreatureLoot(null, type, opts).map(row => row.id);
     if (ECONOMY_RULES.randomLootTables) {
@@ -7166,7 +9212,7 @@ function serverPveAreaNodeYieldIds(area = {}) {
   // Растут только семейства угодий локации (узлы чужих семейств перекрашиваются).
   const ground = serverLocationGrounds(locationId);
   const targets = zoneGrounds.nodeTargets(ZONE_GROUNDS, ground,
-    Object.values(SERVER_TIER_RESOURCE_MINIMUM).reduce((sum, value) => sum + value, 0), '');
+    Object.values(SERVER_TIER_RESOURCE_MINIMUM).reduce((sum, value) => sum + value, 0), '', true);
   const types = [
     ...(Array.isArray(loc?.objects) ? loc.objects : []).map(row => locationObjectResourceType(row)),
     ...Object.keys(targets)
@@ -7175,7 +9221,8 @@ function serverPveAreaNodeYieldIds(area = {}) {
 }
 
 function serverPveAreaRewardIds(area = {}) {
-  return pveAreaRewardIds(area, { packYield: serverPvePackYieldIds, areaYield: serverPveAreaNodeYieldIds });
+  const tier = serverLocationTier(area.locationId);
+  return pveAreaRewardIds(area, { packYield: pack => serverPvePackYieldIds(pack, tier), areaYield: serverPveAreaNodeYieldIds });
 }
 
 const SERVER_WEAPONS = {
@@ -7228,59 +9275,78 @@ for (const item of KROMKA_ITEM_CATALOG.items) {
   SERVER_WEAPONS[item.id] = kromkaTiers.scaleWeaponForTier(base, KROMKA_TIER_CONFIG, baseTier, item.tier, item.id);
 }
 
-const SERVER_WEAPON_MODIFICATION_SLOTS = new Set(['barrel', 'scope', 'magazine', 'forend']);
-const SERVER_WEAPON_MODIFICATION_CATALOG = Object.freeze({
-  barrel_precision: { id: 'barrel_precision', slot: 'barrel', weaponIds: ['pistol', 'rifle', 'assaultRifle', 'machineGun', 'revolver', 'smg'], cost: { scrap: 3, weaponParts: 2 }, effects: { damageMul: 1.06, rangeMul: 1.12, fireRateMul: 1.05 } },
-  barrel_suppressor: { id: 'barrel_suppressor', slot: 'barrel', weaponIds: ['pistol', 'rifle', 'assaultRifle', 'revolver', 'smg'], cost: { scrap: 2, weaponParts: 2 }, effects: { rangeMul: 0.96, accuracyBonus: 0.04, noiseMul: 0.42 } },
-  barrel_choke: { id: 'barrel_choke', slot: 'barrel', weaponIds: ['shotgun', 'sawedOffShotgun'], cost: { scrap: 2, weaponParts: 1 }, effects: { rangeMul: 1.18, accuracyBonus: 0.04 } },
-  barrel_nozzle: { id: 'barrel_nozzle', slot: 'barrel', weaponIds: ['flamethrower'], cost: { scrap: 3, weaponParts: 2 }, effects: { damageMul: 1.04, rangeMul: 1.20, fireRateMul: 1.06 } },
-  barrel_accelerator: { id: 'barrel_accelerator', slot: 'barrel', weaponIds: ['laserPistol', 'plasmaRifle'], cost: { electronics: 3, weaponParts: 2 }, effects: { damageMul: 1.08, rangeMul: 1.10, fireRateMul: 1.08 } },
-  barrel_rocket_stabilizer: { id: 'barrel_rocket_stabilizer', slot: 'barrel', weaponIds: ['rocketLauncher'], cost: { scrap: 4, weaponParts: 2 }, effects: { rangeMul: 1.12, accuracyBonus: 0.05 } },
-  scope_reflex: { id: 'scope_reflex', slot: 'scope', excludeWeaponIds: ['flamethrower'], cost: { electronics: 2, scrap: 1 }, effects: { accuracyBonus: 0.04 } },
-  scope_marksman: { id: 'scope_marksman', slot: 'scope', weaponIds: ['rifle', 'assaultRifle', 'machineGun', 'plasmaRifle', 'rocketLauncher', 'smg'], cost: { electronics: 3, weaponParts: 2 }, effects: { accuracyBonus: 0.08, rangeMul: 1.10 } },
-  scope_thermal: { id: 'scope_thermal', slot: 'scope', weaponIds: ['laserPistol', 'plasmaRifle', 'flamethrower', 'rocketLauncher'], cost: { electronics: 5, weaponParts: 2 }, effects: { accuracyBonus: 0.06, rangeMul: 1.06 } },
-  mag_extended: { id: 'mag_extended', slot: 'magazine', excludeWeaponIds: ['rocketLauncher', 'pistol'], cost: { scrap: 3, weaponParts: 2 }, effects: { magMul: 1.35, reloadApDelta: 1 } },
-  mag_quick: { id: 'mag_quick', slot: 'magazine', excludeWeaponIds: ['rocketLauncher', 'pistol'], cost: { scrap: 2, weaponParts: 2 }, effects: { magMul: 0.86, reloadApDelta: -1 } },
-  mag_overcharged: { id: 'mag_overcharged', slot: 'magazine', weaponIds: ['laserPistol', 'plasmaRifle'], cost: { electronics: 4, weaponParts: 2 }, effects: { damageMul: 1.12, magMul: 0.80 } },
-  mag_rocket_loader: { id: 'mag_rocket_loader', slot: 'magazine', weaponIds: ['rocketLauncher'], cost: { scrap: 4, weaponParts: 3 }, effects: { reloadApDelta: -2 } },
-  forend_grip: { id: 'forend_grip', slot: 'forend', weaponIds: ['rifle', 'assaultRifle', 'machineGun', 'plasmaRifle', 'shotgun', 'smg'], cost: { wood: 2, scrap: 1 }, effects: { accuracyBonus: 0.03, autoPenaltyReduction: 0.04 } },
-  forend_bipod: { id: 'forend_bipod', slot: 'forend', weaponIds: ['rifle', 'assaultRifle', 'machineGun', 'plasmaRifle', 'rocketLauncher', 'smg'], cost: { scrap: 4, weaponParts: 1 }, effects: { accuracyBonus: 0.06 } },
-  mag_drum_pistol: { id: 'mag_drum_pistol', slot: 'magazine', weaponIds: ['pistol'], cost: { scrap: 3, weaponParts: 1 }, effects: { magMul: 5, reloadApDelta: 1 } },
-  barrel_pipe_long: { id: 'barrel_pipe_long', slot: 'barrel', weaponIds: ['pistol', 'sawedOffShotgun'], cost: { scrap: 2, wood: 1 }, effects: { rangeMul: 1.3, damageMul: 1.03 } },
-  forend_wire_wrap: { id: 'forend_wire_wrap', slot: 'forend', weaponIds: ['pistol', 'revolver', 'sawedOffShotgun', 'smg'], cost: { scrap: 1 }, effects: { accuracyBonus: 0.03 } },
-  forend_heatshield: { id: 'forend_heatshield', slot: 'forend', weaponIds: ['assaultRifle', 'machineGun', 'flamethrower', 'plasmaRifle'], cost: { scrap: 3, weaponParts: 2 }, effects: { fireRateMul: 0.88, accuracyBonus: 0.02 } }
-});
+const SERVER_WEAPON_MODIFICATION_DATA = readJson(path.join(BUNDLED_DATA_DIR,
+  'generated', 'kromka', 'weapon-modifications.json'), {});
+const SERVER_PHYSICAL_WEAPON_MODS = require('./src/server/weapon-modifications').createWeaponModifications(
+  SERVER_WEAPON_MODIFICATION_DATA, KROMKA_ITEM_CATALOG.items);
+const SERVER_WEAPON_MODIFICATION_SLOTS = new Set(SERVER_WEAPON_MODIFICATION_DATA.slots.map(row => row.id));
+const SERVER_WEAPON_MODIFICATION_CATALOG = Object.freeze(Object.fromEntries(
+  SERVER_WEAPON_MODIFICATION_DATA.modifications.map(row => [row.id, row])));
 
 function serverWeaponModificationCompatible(mod = {}, weapon = SERVER_WEAPONS.fists) {
-  if (!mod || !weapon?.ammoType || !SERVER_WEAPON_MODIFICATION_SLOTS.has(mod.slot)) return false;
-  if (KROMKA_APOCALYPSE_WEAPONS.some(row => row.itemId === weapon.id && row.kind === 'throwable')) return false;
-  if (mod.slot === 'forend' && Number(weapon.hands || 1) !== 2) return false;
-  const rigId = KROMKA_APOCALYPSE_WEAPON_RIGS.get(weapon.id) || weapon.id;
-  if (Array.isArray(mod.weaponIds) && !mod.weaponIds.includes(rigId)) return false;
-  if (Array.isArray(mod.excludeWeaponIds) && mod.excludeWeaponIds.includes(rigId)) return false;
-  return true;
+  return !!weapon?.ammoType && SERVER_PHYSICAL_WEAPON_MODS.compatible(mod.id, weapon.id);
 }
 
 function sanitizeServerWeaponModifications(raw = {}, weaponOrId = SERVER_WEAPONS.fists) {
   const weapon = typeof weaponOrId === 'string'
     ? (SERVER_WEAPONS[serverBaseItemId(weaponOrId)] || SERVER_WEAPONS.fists)
     : (weaponOrId || SERVER_WEAPONS.fists);
-  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const out = {};
-  // Младший тир открывает меньше слотов модулей (каталог: modificationSlots варианта).
-  // Авторский тир и выше не ограничены, иначе снялись бы уже поставленные модули.
-  const tierItem = KROMKA_ITEM_INDEXES.byId[weapon.id];
-  const tierGroupItem = tierItem?.variantOf ? KROMKA_ITEM_INDEXES.byId[tierItem.variantOf] : null;
-  const openSlots = tierGroupItem && tierItem.tier < tierGroupItem.tier ? new Set(tierItem.modificationSlots) : null;
-  for (const slot of SERVER_WEAPON_MODIFICATION_SLOTS) {
-    if (openSlots && !openSlots.has(slot)) continue;
-    const modId = String(source[slot] || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
-    const mod = SERVER_WEAPON_MODIFICATION_CATALOG[modId];
-    if (mod && mod.slot === slot && serverWeaponModificationCompatible(mod, weapon)) out[slot] = modId;
-  }
-  return out;
+  return weapon.ammoType ? SERVER_PHYSICAL_WEAPON_MODS.sanitize(raw, weapon.id) : {};
 }
 
+function serverWeaponModRefundMap(input = {}) {
+  const result = {};
+  for (const [id, qty] of Object.entries(input || {})) {
+    if (KROMKA_ITEM_INDEXES.byId[id] && Number.isSafeInteger(qty) && qty > 0) result[id] = qty;
+  }
+  return result;
+}
+
+function migrateSavedPhysicalWeaponMods(state = {}) {
+  const carried = new Set([...Object.keys(state.inventory || {}), ...Object.values(state.equipment || {}),
+    ...Object.keys(state.storage || {}), ...Object.values(state.factionStorages || {}).flatMap(rows => Object.keys(rows || {}))]);
+  const bankRecords = new Set(Object.values(state.factionStorageRuntime || {}).flatMap(rows => Object.keys(rows || {})));
+  const refunds = serverWeaponModRefundMap(state.weaponModificationRefunds);
+  for (const [id, record] of Object.entries(state.itemRuntime || {})) {
+    if (!carried.has(id) || bankRecords.has(id) || !record || !record.weaponMods) continue;
+    const baseId = serverBaseItemId(record.baseId || id);
+    const migration = SERVER_PHYSICAL_WEAPON_MODS.migrate(record.weaponMods, baseId,
+      record.weaponModPaidCosts === undefined ? {} : { paidCosts: record.weaponModPaidCosts });
+    record.weaponMods = migration.mods;
+    if (migration.paidCosts) { record.weaponModPaidCosts = migration.paidCosts; record.weaponModCostVersion = 1; }
+    for (const [material, qty] of Object.entries(retiredMaterialsMigration.mappedOutput(migration.refund))) {
+      if (!Number.isSafeInteger((refunds[material] || 0) + qty)) throw new RangeError('Weapon modification refund exceeds safe range');
+      refunds[material] = (refunds[material] || 0) + qty;
+    }
+  }
+  state.weaponModificationRefunds = refunds;
+}
+
+function serverClaimWeaponModRefunds(player = {}) {
+  const pending = serverWeaponModRefundMap(player.weaponModificationRefunds);
+  const returned = {};
+  for (const [id, qty] of Object.entries(pending)) {
+    const availableStack = Math.max(0, serverItemStackLimit(id) - serverInventoryQty(player.inventory || [], id));
+    const weight = serverInventoryWeightWithEquipment(player.inventory || [], player.equipment || {});
+    const perItem = serverItemWeight(id);
+    const availableWeight = perItem > 0 ? Math.max(0, Math.floor((serverCarryCapacity(player) - weight + 0.00001) / perItem)) : qty;
+    const count = Math.min(qty, availableStack, availableWeight);
+    if (count <= 0) continue;
+    const beforeQty = serverInventoryQty(player.inventory || [], id);
+    serverReplacePlayerInventory(player, serverInventoryMergeRows(player.inventory || [], [{ id, qty: count }]));
+    const placed = Math.max(0, serverInventoryQty(player.inventory || [], id) - beforeQty);
+    if (!placed) continue;
+    returned[id] = placed;
+    pending[id] -= placed;
+    if (pending[id] === 0) delete pending[id];
+  }
+  player.weaponModificationRefunds = pending;
+  // Migration stores a refund entitlement, not another stock of materials.
+  // Reclaimed materials become physical only when they fit in the bag.
+  const recycled = Object.entries(returned).filter(([id]) => id !== 'silver').map(([id, qty]) => ({ id, qty }));
+  if (recycled.length) serverRecordItemFlow({ recycled });
+  return returned;
+}
 function serverApplyWeaponModificationEffects(weapon = SERVER_WEAPONS.fists, rawMods = {}) {
   if (!weapon?.ammoType) return weapon;
   const mods = sanitizeServerWeaponModifications(rawMods, weapon);
@@ -7381,18 +9447,18 @@ const SERVER_REPAIRABLE_ITEM_IDS = new Set(KROMKA_ITEM_CATALOG.items
 const SERVER_SALVAGE_RULES = {
   pistol: { chance: 0.44, out: { ore: 1 } }, rifle: { chance: 0.42, out: { ore: 2, wood: 1 } },
   assaultRifle: { chance: 0.36, out: { ore: 3, wood: 1 } }, machineGun: { chance: 0.30, out: { ore: 5, wood: 1 } },
-  laserPistol: { chance: 0.32, tech: true, out: { ore: 2, silver: 2 } }, flamethrower: { chance: 0.28, tech: true, out: { ore: 4, wood: 1, silver: 2 } },
-  plasmaRifle: { chance: 0.26, tech: true, out: { ore: 4, silver: 4 } }, shotgun: { chance: 0.38, out: { ore: 3, wood: 2 } },
-  rocketLauncher: { chance: 0.24, tech: true, out: { ore: 5, wood: 1, silver: 3 } }, knife: { chance: 0.58, out: { ore: 1 } },
+  laserPistol: { chance: 0.32, tech: true, out: { ore: 2 } }, flamethrower: { chance: 0.28, tech: true, out: { ore: 4, wood: 1 } },
+  plasmaRifle: { chance: 0.26, tech: true, out: { ore: 4 } }, shotgun: { chance: 0.38, out: { ore: 3, wood: 2 } },
+  rocketLauncher: { chance: 0.24, tech: true, out: { ore: 5, wood: 1 } }, knife: { chance: 0.58, out: { ore: 1 } },
   leather: { chance: 0.54, out: { wood: 1 } }, metalArmor: { chance: 0.36, out: { ore: 3 } },
-  ballisticVest: { chance: 0.34, out: { ore: 2, wood: 1 } }, combatArmor: { chance: 0.28, tech: true, out: { ore: 4, silver: 2 } },
-  hazmatSuit: { chance: 0.30, tech: true, out: { wood: 1, silver: 2 } }, heavyArmor: { chance: 0.24, tech: true, out: { ore: 6, silver: 2 } },
-  energySuit: { chance: 0.26, tech: true, out: { ore: 3, silver: 4 } }, helmet: { chance: 0.46, out: { ore: 1 } },
-  tacticalHelmet: { chance: 0.40, out: { ore: 2 } }, assaultHelmet: { chance: 0.36, out: { ore: 2, silver: 1 } },
-  boots: { chance: 0.56, out: { wood: 1 } }, scoutBoots: { chance: 0.48, out: { wood: 1, silver: 1 } },
+  ballisticVest: { chance: 0.34, out: { ore: 2, wood: 1 } }, combatArmor: { chance: 0.28, tech: true, out: { ore: 4 } },
+  hazmatSuit: { chance: 0.30, tech: true, out: { wood: 1 } }, heavyArmor: { chance: 0.24, tech: true, out: { ore: 6 } },
+  energySuit: { chance: 0.26, tech: true, out: { ore: 3 } }, helmet: { chance: 0.46, out: { ore: 1 } },
+  tacticalHelmet: { chance: 0.40, out: { ore: 2 } }, assaultHelmet: { chance: 0.36, out: { ore: 2 } },
+  boots: { chance: 0.56, out: { wood: 1 } }, scoutBoots: { chance: 0.48, out: { wood: 1 } },
   reinforcedBoots: { chance: 0.46, out: { ore: 1, wood: 1 } }, backpack: { chance: 0.58, out: { wood: 2 } },
   pickaxe: { chance: 0.50, out: { ore: 2, wood: 1 } }, axe: { chance: 0.52, out: { ore: 1, wood: 2 } },
-  handPump: { chance: 0.46, out: { ore: 1, scrap: 2 } }, repairKit: { chance: 0.42, out: { ore: 1, wood: 1 } }
+  handPump: { chance: 0.46, out: { ore: 3 } }, repairKit: { chance: 0.42, out: { ore: 1, wood: 1 } }
 };
 const SERVER_NPC_AMMO_ITEM_IDS = new Set(['ammo9', 'ammo556', 'energyCell', 'napalm', 'shotgunShell', 'rocketAmmo']);
 const SERVER_NPC_WEAPON_ITEM_IDS = new Set(Object.keys(SERVER_WEAPONS).filter(id => id !== 'fists'));
@@ -7446,6 +9512,8 @@ const SERVER_SPECIAL_MIN = KROMKA_CHARACTER_PROGRESSION_CATALOG.special.min;
 const SERVER_SPECIAL_MAX = KROMKA_CHARACTER_PROGRESSION_CATALOG.special.max;
 const SERVER_SPECIAL_TOTAL = KROMKA_CHARACTER_PROGRESSION_CATALOG.special.budget;
 const SERVER_SPECIAL_EFFECTIVE_MAX = KROMKA_CHARACTER_PROGRESSION_CATALOG.special.effectiveMax;
+const serverSpecialStatSnapshot = require('./src/server/special-stat-snapshot')
+  .createSpecialStatSnapshot(SERVER_SPECIAL_KEYS, sanitizeSpecial);
 
 function sanitizeSpecial(input = {}) {
   const src = input && typeof input === 'object' ? input : {};
@@ -7465,7 +9533,7 @@ function sanitizeSpecial(input = {}) {
   return out;
 }
 
-function serverArmorProfile(p = {}, damageType = 'ballistic') {
+function serverArmorProfile(p = {}, damageType = 'ballistic', snapshot = null) {
   const type = DAMAGE_TYPES.includes(damageType) ? damageType : 'ballistic';
   const eq = p.equipment || {};
   const slots = [eq.armor, eq.helmet].filter(Boolean);
@@ -7480,12 +9548,13 @@ function serverArmorProfile(p = {}, damageType = 'ballistic') {
     threshold += Number(item.thresholds?.[type] || 0);
   }
   if (slots.length) {
-    protection += serverTalentLevel(p, 'armorTraining') * 0.012;
-    threshold += serverTalentLevel(p, 'armorTraining');
+    const training = snapshot ? snapshot.armorTraining : serverTalentLevel(p, 'armorTraining');
+    protection += training * 0.012;
+    threshold += training;
   }
-  const endurance = serverStatValue(p, 'end');
+  const endurance = snapshot ? snapshot.endurance : serverStatValue(p, 'end');
   let resistance = Math.max(0, endurance) * 0.0035;
-  const artifactEffects = serverArtifactEffects(p);
+  const artifactEffects = snapshot ? snapshot.artifactEffects : serverArtifactEffects(p);
   resistance += Number(artifactEffects.resistances?.[type] || 0);
   return {
     type,
@@ -7496,7 +9565,19 @@ function serverArmorProfile(p = {}, damageType = 'ballistic') {
 }
 
 function serverMitigateDamage(rawDamage, p = {}, damageType = 'ballistic') {
-  return resolveDamageMitigation(rawDamage, serverArmorProfile(p, damageType), damageType);
+  const mitigation = resolveDamageMitigation(rawDamage, serverArmorProfile(p, damageType), damageType);
+  const state = p.artifactRuntime || {};
+  const now = Date.now();
+  if (mitigation.damage > 0 && state.invisibleKind === 'husher') state.invisibleUntil = 0;
+  if (damageType === 'anomalous' && Number(state.anchorUntil || 0) > now)
+    mitigation.damage = Math.max(0, Math.round(mitigation.damage * (1 - Math.min(0.8, Number(state.activeAnchorResistance || 0.25)))));
+  if (Number(state.activeShieldUntil || 0) > now && Number(state.activeShield || 0) > 0) {
+    const absorbed = Math.min(mitigation.damage, state.activeShield);
+    state.activeShield -= absorbed;
+    mitigation.damage -= absorbed;
+    mitigation.absorbed += absorbed;
+  }
+  return mitigation;
 }
 
 function serverArmorValue(p = {}) {
@@ -7507,7 +9588,7 @@ function serverArmorValue(p = {}) {
 function serverBaseItemId(id) {
   const raw = String(id || '');
   const m = raw.match(/^ui_([a-zA-Z0-9]+)_[a-z0-9]+_[a-z0-9]+$/);
-  return m ? m[1] : raw;
+  return culinary.canonicalItemId(KROMKA_CULINARY_CATALOG, m ? m[1] : raw);
 }
 
 function serverWeaponDef(id, player = null, runtimeId = '', handSlot = '') {
@@ -7557,8 +9638,6 @@ function serverNaturalCreatureKind(type = {}, opts = {}) {
   const text = serverNaturalCreatureText(type, opts);
   const compact = text.replace(/[^a-z0-9]+/g, '');
   const cyr = text.toLowerCase();
-  if (compact.includes('brahmin')) return 'brahmin';
-  if (cyr.includes('брамин')) return 'brahmin';
   if (compact.includes('radscorpion') || text.includes('scorpion') || cyr.includes('скорпион')) return 'radscorpion';
   if (compact.includes('mutantant') || cyr.includes('мурав')) return 'mutantAnt';
   if (compact.includes('firegecko') || cyr.includes('огненн') && cyr.includes('геккон')) return 'fireGecko';
@@ -7583,6 +9662,55 @@ function stripServerCreatureInventoryRows(rows = []) {
 
 function normalizeServerNaturalCreatureState(enemy = {}) {
   if (!enemy || !serverNpcIsNaturalCreature(enemy, enemy)) return enemy;
+  const previousInventory = Array.isArray(enemy.inventory) ? enemy.inventory.map(row => ({ ...row })) : [];
+  const previousLoot = Array.isArray(enemy.loot) ? enemy.loot.map(row => ({ ...row })) : [];
+  const cleanInventory = stripServerCreatureInventoryRows(Array.isArray(enemy.inventory) ? previousInventory : previousLoot);
+  const cleanLoot = stripServerCreatureInventoryRows(Array.isArray(enemy.loot) ? previousLoot : previousInventory);
+  const retired = naturalCreatureRetirement.capture(enemy, previousInventory, previousLoot, cleanInventory, cleanLoot, {
+    source: 'legacy_natural_strip'
+  });
+  if (retired) enemy.legacyNaturalRetirement = retired;
+  const managedRetirement = retired?.source === 'legacy_natural_strip'
+    && (retired.goods?.length || retired.silver > 0)
+    && (enemy.worldBattleActorId || enemy.actorId) && enemy.monetaryWalletEpoch;
+  if (managedRetirement && (retired.silver > 0
+    || naturalCreatureRetirement.evidenceEntry(savesDb.naturalCreatureRetirementEvidence, retired.sourceId))
+    && !serverEconomicMutationFrame)
+    return serverRunWorldEconomicMutation([], () => normalizeServerNaturalCreatureState(enemy));
+  if (managedRetirement) {
+    const result = WASTELAND_SIM.freezeNaturalCreatureRemovedGoods({
+      actorId: String(enemy.worldBattleActorId || enemy.actorId), walletEpoch: enemy.monetaryWalletEpoch,
+      previous: retired.previous, remaining: retired.remaining, sourceId: retired.sourceId,
+      itemRuntimeRecords: retired.itemRuntimeRecords, silver: retired.silver
+    });
+    if (!result.ok && result.error !== 'natural_goods_owner_unknown')
+      throw new Error(`Natural creature goods retirement rejected: ${result.error}`);
+    // Unknown generations retain their actual rows. The marker is evidence,
+    // not another owner; corpse preparation and deletion wait for the proof.
+    if (result.ok) delete retired.pendingProof;
+    else retired.pendingProof = true;
+    const previousEvidence = savesDb.naturalCreatureRetirementEvidence;
+    const evidence = result.ok
+      ? naturalCreatureRetirement.resolveEvidence(previousEvidence,
+        String(enemy.worldBattleActorId || enemy.actorId), enemy.monetaryWalletEpoch,
+        retired.sourceId, result.receipt)
+      : naturalCreatureRetirement.recordEvidence(previousEvidence, enemy, retired,
+        previousInventory, previousLoot);
+    if (evidence !== previousEvidence) savesDb.naturalCreatureRetirementEvidence = evidence;
+    if (naturalCreatureRetirement.evidenceNeedsPersistence(evidence)) {
+      persistSaves({ audit: true });
+      serverAfterEconomicCommit(() => naturalCreatureRetirement.acknowledgeEvidence(evidence));
+    }
+    if (result.ok && retired.silver > 0) {
+      // A previous failed joint prepare can leave this accepted intent in
+      // memory. Request persistence again before clearing its local witness.
+      WASTELAND_SIM.save(true);
+      serverAfterEconomicCommit(() => {
+        if (enemy.legacyNaturalRetirement?.sourceId === retired.sourceId)
+          delete enemy.legacyNaturalRetirement;
+      });
+    }
+  }
   enemy.modelKey = serverEnemyModelKeyForIdentity(enemy, enemy.visual || enemy.species || '');
   enemy.equipment = serverNaturalCreatureEquipment();
   enemy.weapon = 'fists';
@@ -7598,8 +9726,10 @@ function normalizeServerNaturalCreatureState(enemy = {}) {
   enemy.traderQuests = [];
   delete enemy.caps;
   delete enemy.traderCaps;
-  enemy.inventory = stripServerCreatureInventoryRows(enemy.inventory || enemy.loot || []);
-  enemy.loot = stripServerCreatureInventoryRows(enemy.loot || enemy.inventory || []);
+  if (!naturalCreatureRetirement.pending(enemy)) {
+    enemy.inventory = cleanInventory;
+    enemy.loot = cleanLoot;
+  }
   return enemy;
 }
 
@@ -7636,6 +9766,10 @@ function normalizePersistedNaturalCreatureEnemy(enemy = {}) {
   };
   const cleanInventory = stripServerCreatureInventoryRows(oldInventory);
   const cleanLoot = stripServerCreatureInventoryRows(oldLoot);
+  const retired = naturalCreatureRetirement.capture(enemy, oldInventory, oldLoot, cleanInventory, cleanLoot, {
+    source: 'historical_natural_snapshot'
+  });
+  if (retired) enemy.legacyNaturalRetirement = retired;
   enemy.equipment = serverNaturalCreatureEquipment();
   enemy.weapon = 'fists';
   enemy.canDialogue = false;
@@ -7712,7 +9846,7 @@ function rollServerNaturalCreatureLoot(room, type = {}, opts = {}) {
   if (!ECONOMY_RULES.naturalCreatureTrophies) return [];
   const kind = serverNaturalCreatureKind(type, opts);
   const loot = [];
-  if (kind === 'brahmin' || kind === 'animal') {
+  if (kind === 'animal') {
     addLootStack(loot, 'trophy', 1);
     return loot;
   }
@@ -7722,7 +9856,10 @@ function rollServerNaturalCreatureLoot(room, type = {}, opts = {}) {
   const trophyQty = explicitType
     ? Math.max(0, Math.floor(Number(explicitType.loot?.trophyQty || 0)))
     : (['radscorpion', 'firegecko', 'supermutant'].includes(tier) ? 2 : 1);
-  if (trophyQty > 0) addLootStack(loot, 'trophy', trophyQty);
+  const edible = culinary.trophyLoot(KROMKA_CULINARY_CATALOG, creatureId,
+    room ? serverRoomTier(room) : Number(opts.tier || type.tier || 1), Math.max(1, trophyQty));
+  if (edible.length) for (const row of edible) addLootStack(loot, row.id, row.qty);
+  else if (trophyQty > 0) addLootStack(loot, 'trophy', trophyQty);
   // Добыча обязана различать тварей. Раньше отсюда уходил один «Трофей», из-за
   // чего девять видов приносили одно и то же, а с Обожжённого (trophyQty: 0)
   // не падало вообще ничего — ранний выход съедал весь труп. Теперь к трофею
@@ -7850,10 +9987,23 @@ function serverNpcCombatWeaponReady(enemy = {}, weapon = null, now = Date.now())
 function serverNpcConsumeCombatAmmo(enemy = {}, weapon = null, target = null, now = Date.now()) {
   const activeWeapon = weapon || serverNpcWeaponDef(enemy);
   if (!activeWeapon?.ammoType || !enemy) return { consumed: 0, remaining: 0, switched: false };
+  const inventoryBefore = npcItemProvenance.rows(enemy.inventory || []);
+  const candidate = { ...enemy, inventory: structuredClone(enemy.inventory || []),
+    equipment: { ...(enemy.equipment || {}) } };
   const distance = target
     ? Math.hypot(Number(enemy.x || 0) - Number(target.x || 0), Number(enemy.z || 0) - Number(target.z || 0))
     : 0;
-  const result = consumeNpcAmmo(enemy, activeWeapon, SERVER_WEAPONS, { distance });
+  const result = consumeNpcAmmo(candidate, activeWeapon, SERVER_WEAPONS, { distance });
+  if (result.consumed > 0) {
+    const removed = npcItemProvenance.positive(candidate.inventory || [], inventoryBefore)
+      .filter(row => row.id === activeWeapon.ammoType);
+    if (removed.reduce((sum, row) => sum + row.qty, 0) !== result.consumed)
+      throw new Error('NPC ammo expenditure disagrees with physical inventory');
+    serverStageNpcItemTransition(enemy, inventoryBefore, candidate.inventory || [], { consumed: removed }, now);
+  }
+  enemy.inventory = candidate.inventory;
+  enemy.equipment = candidate.equipment;
+  enemy.weapon = candidate.weapon;
   if (result.consumed > 0 || result.switched) {
     enemy.inventoryUpdatedAt = now;
     enemy.ammoSpent = Math.max(0, Math.floor(Number(enemy.ammoSpent || 0))) + Math.max(0, Number(result.consumed || 0));
@@ -7882,14 +10032,15 @@ function serverNpcAttackRange(enemy = {}, target = null) {
   const targetRadius = targetIsNpc
     ? enemyBodyRadius(target)
     : Math.max(PLAYER_COLLISION_RADIUS, Number(target?.scale || 1) * 0.42);
-  return Math.max(1.25, Math.min(2.45, actorRadius + targetRadius + Number(weapon.range || 1.35) * 0.45));
+  // Cap the reach beyond the bodies, not their combined centre distance:
+  // a large creature must not be stopped by collision outside its own reach.
+  return Math.max(1.25, actorRadius + targetRadius
+    + clamp(Number(weapon.range || 1.35) * 0.45, 0.35, 0.85));
 }
 
 function serverNpcRangedComfortMin(enemy = {}, target = null) {
   // Стрелки держат позицию: подошедший вплотную враг больше не заставляет их
-  // пятиться. Нулевая минимальная дистанция убирает кайтинг по близости —
-  // отступление по низкому HP (updateEnemyCombatRetreat) и доводка на дистанцию
-  // выстрела при выходе из радиуса или потере линии огня сохраняются.
+  // пятиться. При выходе цели из радиуса или потере линии огня они сближаются.
   return 0;
 }
 
@@ -7948,16 +10099,18 @@ function serverNpcArmorProfile(enemy = {}, damageType = 'ballistic') {
   const resistance = creature?.resistances && typeof creature.resistances === 'object'
     ? Number(creature.resistances[resistanceKey] || 0)
     : 0;
+  const artifactGuard = Number(enemy.ecologyArtifactGuardUntil || 0) > Date.now() ? 0.15 : 0;
   return {
     type,
     protection: clamp(protection, 0, 0.7),
-    resistance: clamp(resistance, -0.5, 0.85),
+    resistance: clamp(resistance + artifactGuard, -0.5, 0.85),
     threshold: Math.max(0, threshold)
   };
 }
 
 function serverMitigateNpcDamage(rawDamage, enemy = {}, damageType = 'ballistic') {
-  return resolveDamageMitigation(rawDamage, serverNpcArmorProfile(enemy, damageType), damageType);
+  return resolveDamageMitigation(rawDamage * npcDoctrine.recoveryDamageMultiplier(enemy, Date.now()),
+    serverNpcArmorProfile(enemy, damageType), damageType);
 }
 
 function serverNpcLineOfFireClear(room, shooter = {}, target = {}) {
@@ -7965,12 +10118,31 @@ function serverNpcLineOfFireClear(room, shooter = {}, target = {}) {
     x: Number(target.x || 0),
     z: Number(target.z || 0),
     scale: Number(target.scale || 0.9)
-  }, { targetCrouching: !!target.crouching });
+  }, { targetCrouching: !!target.crouching })
+    && serverNpcAlliedFireLaneClear(room, shooter, target, shooter.x, shooter.z);
+}
+
+function serverNpcAlliedFireLaneClear(room, shooter, target, x, z) {
+  const from = { x, z };
+  const distance = Math.hypot(target.x - x, target.z - z);
+  const candidates = roomEnemySpatialCandidates(room, (x + target.x) / 2,
+    (z + target.z) / 2, distance / 2 + Number(room.enemySpatialMaxBodyRadius || 1));
+  for (const other of candidates) {
+    if (!other || other === shooter || other.id === target.id || other.dead || other._removed
+      || serverFactionsHostile(shooter, other)) continue;
+    if (npcBodyBlocksShot(from, target, other, enemyBodyRadius(other))) return false;
+  }
+  for (const player of room.enemyAiPlayers || []) {
+    if (player.id === target.id || player.dead || serverActorHostileToPlayer(shooter, player)) continue;
+    if (npcBodyBlocksShot(from, target, player, PLAYER_COLLISION_RADIUS)) return false;
+  }
+  return true;
 }
 
 function emitServerNpcShot(room, shooter = {}, target = {}, weapon = null, opts = {}) {
   const w = weapon || serverNpcWeaponDef(shooter);
   if (!room || !shooter || !target || !w?.ammoType) return;
+  serverListenersHearNpcShot(room, shooter, Date.now());
   const sx = Number(shooter.x || 0);
   const sz = Number(shooter.z || 0);
   const ex = Number(target.x || sx);
@@ -8005,10 +10177,26 @@ function emitServerNpcShot(room, shooter = {}, target = {}, weapon = null, opts 
   });
 }
 
+function serverListenersHearNpcShot(room, shooter, now) {
+  if (!room.npcHasListeners) return;
+  const range = Number(KROMKA_MUTANT_BY_ID.listener?.senses?.hearingShot || 22);
+  for (const actor of roomEnemySpatialCandidates(room, shooter.x, shooter.z, range)) {
+    if (actor.dead || actor.creatureTypeId !== 'listener' || !serverFactionsHostile(actor, shooter)
+      || Math.hypot(actor.x - shooter.x, actor.z - shooter.z) > enemyHearingRange(actor, 'shot')
+      || (actor.targetId && now - Number(actor.lastSenseAt || 0) <= enemyChaseMemoryMs(actor))) continue;
+    actor.factionTargetId = shooter.id;
+    actor.lastFactionSenseAt = now;
+    actor.lastKnownX = shooter.x; actor.lastKnownZ = shooter.z;
+    actor.searchPoints = null;
+    actor.investigateX = actor.investigateZ = null;
+    invalidateEnemyPath(actor);
+  }
+}
+
 function emitServerNpcMelee(room, attacker = {}, target = {}, weapon = null, opts = {}) {
   const w = weapon || serverNpcWeaponDef(attacker);
   if (!room || !attacker || !target || w?.ammoType) return;
-  const attackProfile = serverEnemyAttackProfile(attacker);
+  const attackProfile = opts.attackProfile || serverEnemyAttackProfile(attacker);
   io.to(room.id).emit('enemyMelee', {
     locationId: room.locationId,
     enemyId: attacker.id,
@@ -8033,11 +10221,41 @@ function serverItemWeight(id) {
   return Math.max(0, Number(SERVER_ITEM_WEIGHTS[base] || 0));
 }
 
-function serverArtifactEffects(p = {}) {
+const SERVER_READONLY_EMPTY_EFFECTS = new WeakMap();
+function rememberServerEmptyEffects(cache, penaltyReduction, effects) {
+  for (const value of Object.values(effects)) if (value && typeof value === 'object') Object.freeze(value);
+  Object.freeze(effects);
+  if (cache.size >= 16) cache.delete(cache.keys().next().value);
+  cache.set(penaltyReduction, effects);
+  return effects;
+}
+function serverArtifactEffects(p = {}, readOnly = false) {
+  // Internal readers can share the immutable empty loadout. Installed records
+  // and food always use a fresh calculation, including in-place loadout edits.
+  let emptyCache, cachedPenaltyReduction;
+  if (readOnly && !p.foodBuff && (!Array.isArray(p.artifactSlots) || !p.artifactSlots.length)
+    && Object.isFrozen(KROMKA_ARTIFACT_CATALOG)
+    && (!KROMKA_ARTIFACT_CATALOG.rules || Object.isFrozen(KROMKA_ARTIFACT_CATALOG.rules))) {
+    emptyCache = SERVER_READONLY_EMPTY_EFFECTS.get(KROMKA_ARTIFACT_CATALOG);
+    if (!emptyCache) {
+      emptyCache = new Map();
+      SERVER_READONLY_EMPTY_EFFECTS.set(KROMKA_ARTIFACT_CATALOG, emptyCache);
+    }
+    cachedPenaltyReduction = clamp(-Number(serverCachedResidentBonuses(p).artifactPenaltyPct || 0), 0, 0.5);
+    const empty = emptyCache.get(cachedPenaltyReduction);
+    if (empty) return empty;
+  }
   const effects = calculateArtifactEffects(p, KROMKA_ARTIFACT_CATALOG);
-  const residentBonuses = serverResidentBonusesForPlayer(p, false);
-  const penaltyReduction = clamp(-Number(residentBonuses.artifactPenaltyPct || 0), 0, 0.5);
-  if (penaltyReduction <= 0) return effects;
+  const meal = culinary.foodEffects(KROMKA_CULINARY_CATALOG, p);
+  effects.speedPct += (meal.moveSpeedPct || 0) / 100;
+  effects.apRegenPct += (meal.apRegenPct || 0) / 100;
+  effects.carryKg += meal.carryKg || 0;
+  effects.resistances = { ...effects.resistances,
+    ballistic: Number(effects.resistances.ballistic || 0) + (meal.physicalResist || 0),
+    toxic: Number(effects.resistances.toxic || 0) + (meal.toxicResist || 0) };
+  const penaltyReduction = emptyCache ? cachedPenaltyReduction
+    : clamp(-Number(serverCachedResidentBonuses(p).artifactPenaltyPct || 0), 0, 0.5);
+  if (penaltyReduction <= 0) return emptyCache ? rememberServerEmptyEffects(emptyCache, penaltyReduction, effects) : effects;
   const adjusted = { ...effects, resistances: { ...(effects.resistances || {}) } };
   for (const [key, value] of Object.entries(adjusted)) {
     // Смягчается именно недостаток: у шума движения и расхода воды польза в
@@ -8049,14 +10267,15 @@ function serverArtifactEffects(p = {}) {
   for (const [key, value] of Object.entries(adjusted.resistances)) {
     if (Number(value) < 0) adjusted.resistances[key] = Number((Number(value) * (1 - penaltyReduction)).toFixed(6));
   }
-  return adjusted;
+  return emptyCache ? rememberServerEmptyEffects(emptyCache, penaltyReduction, adjusted) : adjusted;
 }
 
 function serverCarryCapacity(p = {}) {
   let capacity = 30 + serverStatValue(p, 'str') * 8;
+  if (serverHasTrait(p, 'porterStart') || serverHasTrait(p, 'traderStart')) capacity += 8;
   const backpackId = serverBaseItemId(p.equipment?.backpack || '');
   if (backpackId === 'backpack') capacity += 20;
-  capacity += serverArtifactEffects(p).carryKg;
+  capacity += serverArtifactEffects(p, true).carryKg;
   // Багажник, кузов и кунг везут груз, только пока игрок за рулём.
   capacity += vehicleCarryKg(serverMountedVehicleDefinition(p));
   return Math.max(1, capacity);
@@ -8248,25 +10467,11 @@ function sanitizePersistedEquipmentMap(equipment = {}) {
 }
 
 function sanitizePersistedQuickbar(slots = [], state = {}) {
-  if (!Array.isArray(slots)) return [];
-  const allowed = new Set([
-    ...Object.keys(state.inventory || {}),
-    ...Object.values(state.equipment || {}).filter(Boolean)
-  ].map(String));
-  const sanitize = itemId => {
-    const id = String(itemId || '').trim();
-    if (!id || !allowed.has(id)) return null;
-    const base = serverBaseItemId(id);
-    return base && SERVER_ITEM_IDS.has(base) ? id : null;
-  };
-  const migrated = slots.slice(0, 6).map(sanitize);
-  for (const itemId of slots.slice(6)) {
-    const empty = migrated.findIndex(value => !value);
-    if (empty < 0) break;
-    const valid = sanitize(itemId);
-    if (valid) migrated[empty] = valid;
-  }
-  return migrated;
+  return require('./src/server/quickbar-slots').sanitizeQuickbarSlots(slots, state, {
+    baseItemId: serverBaseItemId,
+    itemIds: SERVER_ITEM_IDS,
+    artifactItems: new Set(Object.keys(KROMKA_ARTIFACT_INDEXES.byItem))
+  });
 }
 
 function sanitizePersistedEconomyState(state = {}) {
@@ -8288,10 +10493,13 @@ function syncServerInventorySnapshot(p = {}, data = {}) {
   // but client snapshots can no longer replace the authoritative collection.
   // Live player.inventory is already bag-only. Filtering it by the equipped base
   // id would also erase a second, unequipped instance of the same weapon.
-  return sanitizeServerInventorySnapshot(p?.inventory || [], { includeEquipped: true });
+  const rows = sanitizeServerInventorySnapshot(p?.inventory || [], { includeEquipped: true });
+  // The live currency row is a private compatibility adapter for server
+  // costs. The client receives its authoritative value in account.marks.
+  return p.marksOnAccount ? rows.filter(row => row.id !== 'silver') : rows;
 }
 
-function serverInventoryAdd(p = {}, itemId = '', qty = 1) {
+function serverInventoryAdd(p = {}, itemId = '', qty = 1, evidence = null) {
   const id = serverBaseItemId(itemId);
   const count = Math.max(0, Math.floor(Number(qty || 0)));
   if (!p || !id || id === 'fists' || !SERVER_ITEM_IDS.has(id) || count <= 0) return;
@@ -8299,18 +10507,31 @@ function serverInventoryAdd(p = {}, itemId = '', qty = 1) {
   const found = rows.find(row => row.id === id);
   if (found) found.qty = Math.min(serverItemStackLimit(id), Number(found.qty || 0) + count);
   else rows.push({ id, qty: Math.min(serverItemStackLimit(id), count) });
-  p.inventory = rows;
+  const actualAdded = Math.max(0, serverInventoryQty(rows, id) - serverInventoryQty(p.inventory || [], id));
+  let action = { kind: 'unknown' };
+  if (actualAdded > 0 && evidence?.kind === 'gather')
+    action = { kind: 'gather', outputs: [{ id, slot: 'bag', qty: actualAdded }] };
+  else if (actualAdded > 0 && evidence?.kind === 'purchase' && Number.isSafeInteger(evidence.cashCostMicros)
+    && evidence.cashCostMicros >= 0)
+    action = { kind: 'purchase', cashCostMicros: evidence.cashCostMicros,
+      outputs: [{ id, slot: 'bag', qty: actualAdded, totalCostMicros: evidence.cashCostMicros }] };
+  if (typeof serverReplacePlayerInventory === 'function') serverReplacePlayerInventory(p, rows, action);
+  else p.inventory = rows;
   p.inventoryUpdatedAt = Date.now();
 }
 
-function serverInventoryRemove(p = {}, itemId = '', qty = 1) {
+function serverInventoryRemove(p = {}, itemId = '', qty = 1, evidence = null) {
   const id = serverBaseItemId(itemId);
   const count = Math.max(0, Math.floor(Number(qty || 0)));
   if (!p || !id || id === 'fists' || !SERVER_ITEM_IDS.has(id) || count <= 0) return;
   const rows = sanitizeServerInventorySnapshot(p.inventory || [], { includeEquipped: true });
   const found = rows.find(row => row.id === id);
   if (found) found.qty = Math.max(0, Number(found.qty || 0) - count);
-  p.inventory = rows.filter(row => Number(row.qty || 0) > 0);
+  const next = rows.filter(row => Number(row.qty || 0) > 0);
+  if (typeof serverReplacePlayerInventory === 'function') serverReplacePlayerInventory(p, next,
+    id === 'silver' ? { kind: 'unknown', incomeAction: { kind: 'ordinary' },
+      incomeCash: { kind: 'debit', purpose: evidence?.incomePurpose === 'service' ? 'service' : 'other' } } : { kind: 'unknown' });
+  else p.inventory = next;
   p.inventoryUpdatedAt = Date.now();
 }
 
@@ -8330,12 +10551,95 @@ function serverOwnedItemQty(p = {}, itemId = '') {
   return qty;
 }
 
-function serverConsumeOwnedItem(p = {}, itemId = '', qty = 1) {
+function serverPlayerUseTelemetryId(player = {}, kind = 'use', criticalKey = '') {
+  if (criticalKey) return `use:${kind}:${crypto.createHash('sha256').update(String(criticalKey)).digest('hex')}`;
+  const combat = serverEnsureCombatState(player);
+  if (!combat.rewardTelemetrySession || !Number.isSafeInteger(combat.rewardTelemetrySequence)
+    || combat.rewardTelemetrySequence >= Number.MAX_SAFE_INTEGER) {
+    combat.rewardTelemetrySession = crypto.randomUUID(); combat.rewardTelemetrySequence = 0;
+  }
+  combat.rewardTelemetrySequence += 1;
+  return `use:${kind}:${combat.rewardTelemetrySession}:${combat.rewardTelemetrySequence}`;
+}
+
+function serverRewardWearTelemetry(itemId, before, after) {
+  if (![before, after].every(Number.isFinite)) return { unresolved: ['wear-condition-unavailable'] };
+  const previous = serverRepairmanPrice(itemId, before), next = serverRepairmanPrice(itemId, after);
+  const liability = Math.max(0, next - previous) * 1000000;
+  const settled = Math.max(0, previous - next) * 1000000;
+  if (![liability, settled].every(Number.isSafeInteger)) return { unresolved: ['wear-price-unavailable'] };
+  return { wearLiabilityMicros: liability, wearSettledMicros: settled };
+}
+
+function serverRewardBudgetLoadedSnapshot(player = {}) {
+  // Canonical ownership normalizes the combat envelope. Give it a shallow
+  // envelope so this quote view cannot change AP or initialize live state.
+  const weapons = player.serverCombat?.weapons || {};
+  const envelope = { ...player, serverCombat: { ...(player.serverCombat || {}), weapons } };
+  const owned = serverCanonicalWeaponInventoryPresentation(envelope, {});
+  return Object.entries(owned).flatMap(([rawId, count]) => {
+    const baseId = serverBaseItemId(rawId), runtimeId = serverRuntimeItemKey(rawId, baseId);
+    const row = weapons[runtimeId];
+    if (!row || Number(count) !== 1 || !SERVER_WEAPONS[baseId]?.ammoType) return [];
+    const weapon = serverWeaponDef(baseId, player, runtimeId);
+    const loaded = Number(row.loaded);
+    if (!Number.isFinite(loaded)) return [];
+    const qty = Math.max(0, Math.min(Math.floor(loaded), Math.floor(Number(weapon.magSize || 0))));
+    return Number.isSafeInteger(qty) && qty > 0 ? [{ runtimeId, id: weapon.ammoType, qty }] : [];
+  }).sort((a, b) => a.runtimeId.localeCompare(b.runtimeId));
+}
+
+function serverItemBasisQuantityDeltas(before = [], after = []) {
+  const rows = new Map();
+  for (const [snapshot, sign] of [[before, -1], [after, 1]]) {
+    if (!Array.isArray(snapshot)) return null;
+    for (const row of snapshot) {
+      if (!row?.id || !row.slot || !Number.isSafeInteger(row.qty) || row.qty < 0) return null;
+      const key = JSON.stringify([row.id, row.slot]);
+      const current = rows.get(key) || { id: row.id, slot: row.slot, delta: 0 };
+      current.delta += sign * row.qty;
+      if (!Number.isSafeInteger(current.delta)) return null;
+      rows.set(key, current);
+    }
+  }
+  return [...rows.values()].filter(row => row.delta !== 0);
+}
+
+function serverItemBasisUseAction(before = [], after = []) {
+  const deltas = serverItemBasisQuantityDeltas(before, after);
+  if (!deltas) return { kind: 'unknown' };
+  const items = deltas.filter(row => row.delta < 0).map(row => ({ id: row.id, slot: row.slot, qty: -row.delta }));
+  return items.length ? { kind: 'use', items } : { kind: 'unknown' };
+}
+
+function serverItemBasisReloadAction(before = [], after = [], direction = 'reload') {
+  const deltas = serverItemBasisQuantityDeltas(before, after);
+  if (!deltas?.length || !['reload', 'unload'].includes(direction)) return { kind: 'unknown' };
+  const moves = [], reload = direction === 'reload';
+  for (const id of new Set(deltas.map(row => row.id))) {
+    const rows = deltas.filter(row => row.id === id), bag = rows.find(row => row.slot === 'bag');
+    const magazines = rows.filter(row => row.slot.startsWith('mag:'));
+    if (!bag || !magazines.length || rows.length !== magazines.length + 1
+      || (reload ? bag.delta >= 0 || magazines.some(row => row.delta <= 0)
+        : bag.delta <= 0 || magazines.some(row => row.delta >= 0))
+      || magazines.reduce((sum, row) => sum + row.delta, bag.delta) !== 0) return { kind: 'unknown' };
+    for (const row of magazines) moves.push({ id, fromSlot: reload ? 'bag' : row.slot,
+      toSlot: reload ? row.slot : 'bag', qty: Math.abs(row.delta) });
+  }
+  return { kind: 'transfer', moves };
+}
+
+function serverConsumeOwnedItem(p = {}, itemId = '', qty = 1, telemetryKey = '') {
+  if (typeof serverWithItemBasis === 'function' && !serverItemBasisActive(p))
+    return serverWithItemBasis(p, () => serverConsumeOwnedItem(p, itemId, qty, telemetryKey),
+      (result, before, after) => result ? serverItemBasisUseAction(before, after) : { kind: 'unknown' });
   const id = serverBaseItemId(itemId);
   let remaining = Math.max(0, Math.floor(Number(qty || 0)));
   if (!p || !id || id === 'fists' || remaining <= 0 || serverOwnedItemQty(p, id) < remaining) return false;
+  const consumedQty = remaining;
   const bagQty = serverInventoryQty(p.inventory || [], id);
   const fromBag = Math.min(bagQty, remaining);
+  const used = fromBag > 0 ? [{ id, qty: fromBag, slot: 'bag' }] : [];
   if (fromBag > 0) {
     serverInventoryRemove(p, id, fromBag);
     remaining -= fromBag;
@@ -8344,12 +10648,22 @@ function serverConsumeOwnedItem(p = {}, itemId = '', qty = 1) {
     for (const slot of Object.keys(VALID_EQUIPMENT)) {
       if (remaining <= 0) break;
       if (serverBaseItemId(p.equipment?.[slot] || '') !== id) continue;
+      used.push({ id, qty: 1, slot: `equipment:${slot}` });
       p.equipment[slot] = slot === 'weapon' ? 'fists' : '';
       remaining -= 1;
     }
     p.weapon = serverActiveWeaponId(p);
   }
   p.inventoryUpdatedAt = Date.now();
+  if (remaining <= 0) {
+    const operationId = serverPlayerUseTelemetryId(p, 'consume', telemetryKey);
+    const now = Date.now();
+    serverRecordRewardTelemetry(p, 'recordUse', { acceptedOperationId: operationId, items: used }, now);
+    serverRecordRewardTelemetry(p, 'recordGoods', { operationId: `${operationId}:bag`, id,
+      beforeQty: bagQty, afterQty: serverInventoryQty(p.inventory || [], id) }, now);
+    serverRecordItemFlow({ consumed: [{ id, qty: consumedQty }] });
+    recordTutorialPracticeConsumption(p, id, consumedQty);
+  }
   return remaining <= 0;
 }
 
@@ -8457,7 +10771,7 @@ function performServerStorageTransfer(player = {}, data = {}, factionId = '') {
   const direction = String(data.direction || '').toLowerCase();
   const storageFaction = serverStorageFactionKey(factionId || serverPlayerStorageFaction(player));
   if (!storageFaction) {
-    return { ok: false, error: '\u0425\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0430 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u0441\u0442\u043e\u043b\u0438\u0446\u0430\u0445 \u0444\u0440\u0430\u043a\u0446\u0438\u0439.' };
+    return { ok: false, error: 'В этой локации нет личного хранилища.' };
   }
   if (!['deposit', 'withdraw'].includes(direction)) return { ok: false, error: 'Неизвестное направление переноса.' };
   const rows = serverStorageTransferRows(data.rows || [{ id: data.itemId || data.id, qty: data.qty }]);
@@ -8507,7 +10821,7 @@ function performServerStorageTransfer(player = {}, data = {}, factionId = '') {
   if (weight > capacity + 0.0001) {
     return { ok: false, error: `Перегруз: ${weight.toFixed(1)}/${capacity.toFixed(1)} кг.` };
   }
-  player.inventory = nextInventory;
+  serverReplacePlayerInventory(player, nextInventory);
   ensureServerFactionStorages(player)[storageFaction] = nextStorage;
   player.storage = nextStorage;
   player.storageFaction = storageFaction;
@@ -8536,7 +10850,7 @@ function performServerStorageTransfer(player = {}, data = {}, factionId = '') {
     direction,
     storageFaction,
     rows,
-    inventory: player.inventory,
+    inventory: syncServerInventorySnapshot(player),
     storage: player.storage,
     storageWeaponRuntime: serverFactionStorageWeaponRuntimeSnapshot(player, storageFaction),
     carry: player.carry,
@@ -8589,11 +10903,25 @@ function serverWearPlayerItem(player = {}, itemId = '', amount = 0) {
   // Высокие тиры прочнее: износ делится на durability тира.
   const tier = serverItemTier(itemId);
   const wear = Math.max(0, Number(amount || 0)) * (tier ? kromkaTiers.tierWearMultiplier(KROMKA_TIER_CONFIG, tier) : 1);
-  return serverSetPlayerItemCondition(player, itemId, Math.max(1, condition - wear));
+  const after = serverSetPlayerItemCondition(player, itemId, Math.max(1, condition - wear));
+  if (after < condition) serverRecordRewardTelemetry(player, 'recordUse', {
+    operationId: serverPlayerUseTelemetryId(player, 'gear-wear'), wearKey: serverBaseItemId(itemId),
+    ...serverRewardWearTelemetry(itemId, condition, after) });
+  return after;
 }
 
 function serverPlayerOwnsBaseItem(player = {}, itemId = '') {
   return serverOwnedItemQty(player, itemId) > 0;
+}
+
+let serverMaterialRecyclingPolicy = null;
+function serverMaterialRecyclingQuote(itemId, outputs, nativeChance) {
+  if (!serverMaterialRecyclingPolicy) serverMaterialRecyclingPolicy = materialRecycling.createNativeMaterialRecycling({
+    items: KROMKA_ITEM_CATALOG.items, recipes: Object.values(KROMKA_FIELD_RECIPE_INDEXES.byId),
+    plotConfig: WORLD_ECONOMY.plots, clanCatalog: KROMKA_CLAN_BASE_CATALOG,
+    progression: KROMKA_CHARACTER_PROGRESSION_CATALOG, outputQty: serverCraftOutputQty
+  });
+  return serverMaterialRecyclingPolicy.quote({ itemId, outputs, nativeChance });
 }
 
 function serverSalvageChance(player = {}, itemId = '') {
@@ -8615,12 +10943,16 @@ function serverSalvageChance(player = {}, itemId = '') {
 }
 
 function performServerRepairItem(player = {}, data = {}) {
+  if (typeof serverWithItemBasis === 'function' && !serverItemBasisActive(player))
+    return serverWithItemBasis(player, () => performServerRepairItem(player, data),
+      (result, before, after) => result?.ok && !result.reused
+        ? serverItemBasisUseAction(before, after) : { kind: 'unknown' });
   const requestedRawId = String(data.itemRuntimeId || data.itemId || data.id || '');
   const id = serverBaseItemId(requestedRawId);
   if (!SERVER_REPAIRABLE_ITEM_IDS.has(id) || !serverPlayerOwnsBaseItem(player, id)) {
     return { ok: false, error: 'Этот предмет нельзя починить или его нет у персонажа.' };
   }
-  let repairedWeapon = null;
+  let repairedWeapon = null, repairedWeaponKey = '';
   if (SERVER_WEAPONS[id]?.ammoType) {
     const owned = serverCanonicalWeaponInventoryPresentation(player, {});
     const equipped = serverEquippedWeaponRuntimeEntries(player).find(entry => entry.baseId === id);
@@ -8628,6 +10960,7 @@ function performServerRepairItem(player = {}, data = {}) {
       ? equipped?.itemKey || serverWeaponInventoryRuntimeSnapshot(player).find(row => row.baseId === id)?.id || id
       : requestedRawId;
     const itemKey = serverRuntimeItemKey(effectiveRequest, id);
+    repairedWeaponKey = itemKey;
     if (!itemKey || (requestedRawId !== id && itemKey !== requestedRawId)
         || !owned[itemKey])
       return { ok: false, error: 'Выбранный экземпляр оружия недоступен.' };
@@ -8647,6 +10980,8 @@ function performServerRepairItem(player = {}, data = {}) {
   const armorLike = ['leather','metalArmor','ballisticVest','combatArmor','hazmatSuit','heavyArmor','energySuit','weldedHelmet','helmet','tacticalHelmet','assaultHelmet','preWarHelmet'].includes(id);
   let mode = '';
   let restored = 0;
+  const repairSuppliesBefore = { repairKit: serverInventoryQty(player.inventory || [], 'repairKit'),
+    weaponParts: serverInventoryQty(player.inventory || [], 'weaponParts') };
   if (serverInventoryQty(player.inventory || [], 'repairKit') > 0) {
     serverInventoryRemove(player, 'repairKit', 1);
     restored = 40 + Math.round(serverSkillNorm(player, 'repair') * 40)
@@ -8668,16 +11003,47 @@ function performServerRepairItem(player = {}, data = {}) {
         : 'Нужен ремкомплект.'
     };
   }
+  serverRecordItemFlow({ consumed: [{ id: mode === 'repairKit' ? 'repairKit' : 'weaponParts', qty: 1 }] });
   const residentBonuses = serverResidentBonusesForPlayer(player, true);
   restored = Math.round(restored * (1 + Math.max(0, -Number(residentBonuses.repairCostPct || 0))));
   const condition = Number(Math.min(100, before + restored).toFixed(2));
   if (repairedWeapon) { repairedWeapon.condition = condition; repairedWeapon.updatedAt = Date.now(); }
   else serverSetPlayerItemCondition(player, id, condition);
+  const consumedId = mode === 'repairKit' ? 'repairKit' : 'weaponParts';
+  const operationId = serverPlayerUseTelemetryId(player, 'repair', data.requestId || data.transactionId || '');
+  const usedQty = Math.max(0, repairSuppliesBefore[consumedId] - serverInventoryQty(player.inventory || [], consumedId));
+  serverRecordRewardTelemetry(player, 'recordUse', { acceptedOperationId: operationId,
+    items: usedQty ? [{ id: consumedId, qty: usedQty, slot: 'bag' }] : [],
+    wearKey: repairedWeaponKey || id, ...serverRewardWearTelemetry(id, before, condition) });
+  serverRecordRewardTelemetry(player, 'recordGoods', { operationId: `${operationId}:bag`, id: consumedId,
+    beforeQty: repairSuppliesBefore[consumedId], afterQty: serverInventoryQty(player.inventory || [], consumedId) });
   if (id === 'pistol' && mode === 'repairKit' && condition > before
       && player.kromkaOnboarding?.evidence?.kitCrafted)
     serverRecordTutorialFact(player, 'weaponRepaired');
   sanitizeCarrySnapshot(player);
-  return { ok: true, action: 'repair', itemId: id, mode, condition, inventory: player.inventory, self: publicAuthoritativePlayerState(player) };
+  return { ok: true, action: 'repair', itemId: id, mode, condition, inventory: syncServerInventorySnapshot(player), self: publicAuthoritativePlayerState(player) };
+}
+
+function performServerEatMeal(player = {}, data = {}) {
+  const itemId = serverBaseItemId(data.itemId || data.id || '');
+  if (player.onGlobalMap || player.downed || player.mountedVehicle)
+    return { ok: false, error: 'Поесть можно в локации, вне транспорта.' };
+  if (!culinary.mealDefinition(KROMKA_CULINARY_CATALOG, itemId))
+    return { ok: false, error: 'Этот предмет не является готовым блюдом.' };
+  if (serverOwnedItemQty(player, itemId) < 1) return { ok: false, error: 'Блюда больше нет в инвентаре.' };
+  const now = Date.now(), trial = { ...player };
+  const result = culinary.consumeMeal(KROMKA_CULINARY_CATALOG, trial, itemId,
+    { now, maxHp: serverPlayerMaxHp(player), healingDisabled: !!serverArtifactEffects(player).flags?.foodHealingDisabled });
+  if (!result.ok) return { ok: false, error: result.error === 'meal_cooldown'
+    ? 'Между приёмами блюд должно пройти 30 секунд.' : 'Сейчас нельзя съесть блюдо.', retryAt: result.retryAt };
+  const spend = serverPrepareFixedActionAp(player, data, 1, now, 'еда');
+  if (!spend.ok) return spend;
+  if (!serverConsumeOwnedItem(player, itemId, 1, data.requestId || data.transactionId || '')) return { ok: false, error: 'Блюдо больше недоступно.' };
+  player.hp = trial.hp; player.foodBuff = trial.foodBuff;
+  sanitizeCarrySnapshot(player);
+  return { ok: true, action: 'eat', itemId, healed: result.heal, apCost: spend.apCost,
+    foodBuff: result.foodBuff, foodEffects: result.effects,
+    inventory: syncServerInventorySnapshot(player), self: publicAuthoritativePlayerState(player) };
 }
 
 function performServerSalvageItem(player = {}, data = {}) {
@@ -8691,9 +11057,12 @@ function performServerSalvageItem(player = {}, data = {}) {
     itemRuntimeId: data.itemRuntimeId
   });
   if (!runtimeRemoval.ok) return { ok: false, error: runtimeRemoval.error };
-  const chance = serverSalvageChance(player, id);
+  const recycling = serverMaterialRecyclingQuote(id, Object.entries(rule.out || {}).map(([id, qty]) => ({ id, qty })),
+    serverSalvageChance(player, id));
+  if (!recycling.complete || recycling.chance <= 0) return { ok: false, error: 'Материальная основа разбора не подтверждена.', recycling };
+  const chance = recycling.chance;
   const success = Math.random() < chance;
-  const yields = Object.entries(rule.out || {}).map(([outId, qty]) => ({ id: serverBaseItemId(outId), qty: Math.max(0, Math.floor(Number(qty || 0))) })).filter(row => row.id && row.qty > 0);
+  const yields = recycling.outputs;
   let next = serverInventorySetRows(player.inventory || [], id, serverInventoryQty(player.inventory || [], id) - 1);
   if (success) {
     for (const row of yields) {
@@ -8703,15 +11072,20 @@ function performServerSalvageItem(player = {}, data = {}) {
     const weight = serverInventoryWeightWithEquipment(next, player.equipment || {});
     if (weight > serverCarryCapacity(player) + 0.0001) return { ok: false, error: 'После разбора будет перегруз.' };
   }
-  player.inventory = next;
+  serverReplacePlayerInventory(player, next);
   player.inventoryUpdatedAt = Date.now();
   serverFinalizeWeaponRuntimeRemoval(player, { id, qty: 1 }, runtimeRemoval);
+  serverRecordItemFlow({ destroyed: [{ id, qty: 1 }], recycled: success ? yields : [] });
   if (!serverPlayerOwnsBaseItem(player, id)) delete player.itemConditions?.[id];
   sanitizeCarrySnapshot(player);
-  return { ok: true, action: 'salvage', itemId: id, success, chance, yields: success ? yields : [], inventory: player.inventory, self: publicAuthoritativePlayerState(player) };
+  return { ok: true, action: 'salvage', itemId: id, success, chance, recycling, yields: success ? yields : [], inventory: syncServerInventorySnapshot(player), self: publicAuthoritativePlayerState(player) };
 }
 
 function performServerUnloadWeapon(player = {}, data = {}) {
+  if (typeof serverWithItemBasis === 'function' && !serverItemBasisActive(player))
+    return serverWithItemBasis(player, () => performServerUnloadWeapon(player, data),
+      (result, before, after) => result?.ok && !result.reused
+        ? serverItemBasisReloadAction(before, after, 'unload') : { kind: 'unknown' });
   const requestedRawId = String(data.itemRuntimeId || data.itemId || data.weapon || data.id || '').trim();
   const id = serverBaseItemId(requestedRawId);
   if (id !== serverActiveWeaponId(player)) return { ok: false, error: 'Это оружие не является активным.' };
@@ -8728,12 +11102,18 @@ function performServerUnloadWeapon(player = {}, data = {}) {
   if (serverInventoryQty(player.inventory || [], weapon.ammoType) + loaded > serverItemStackLimit(weapon.ammoType)) return { ok: false, error: 'В рюкзаке нет места для этих боеприпасов.' };
   const next = serverInventoryMergeRows(player.inventory || [], [{ id: weapon.ammoType, qty: loaded }]);
   if (serverInventoryWeightWithEquipment(next, player.equipment || {}) > serverCarryCapacity(player) + 0.0001) return { ok: false, error: 'Сначала освободите вес в рюкзаке.' };
-  player.inventory = next;
+  const bagBefore = serverInventoryQty(player.inventory || [], weapon.ammoType);
+  const operationId = serverPlayerUseTelemetryId(player, 'unload', data.requestId || data.transactionId || '');
+  serverRecordRewardTelemetry(player, 'moveFunding', { operationId, id: weapon.ammoType, qty: loaded,
+    fromSlot: `mag:${equippedRuntimeId}`, toSlot: 'bag', fromQty: loaded, toQty: bagBefore });
+  serverReplacePlayerInventory(player, next);
   row.loaded = 0;
   row.reserve = serverInventoryQty(player.inventory, weapon.ammoType);
   row.updatedAt = Date.now();
+  serverRecordRewardTelemetry(player, 'recordGoods', { operationId: `${operationId}:bag`, id: weapon.ammoType,
+    beforeQty: bagBefore, afterQty: serverInventoryQty(player.inventory || [], weapon.ammoType), fundingMoved: true });
   sanitizeCarrySnapshot(player);
-  return { ok: true, action: 'unload', itemId: id, itemRuntimeId: equippedRuntimeId, loaded, inventory: player.inventory, combat: serverCombatAck(player, weapon, Date.now(), activeSlot), self: publicAuthoritativePlayerState(player) };
+  return { ok: true, action: 'unload', itemId: id, itemRuntimeId: equippedRuntimeId, loaded, inventory: syncServerInventorySnapshot(player), combat: serverCombatAck(player, weapon, Date.now(), activeSlot), self: publicAuthoritativePlayerState(player) };
 }
 
 function performServerModifyWeapon(player = {}, data = {}) {
@@ -8744,7 +11124,6 @@ function performServerModifyWeapon(player = {}, data = {}) {
   if (serverOwnedItemQty(player, baseId) <= 0) return { ok: false, error: 'Выбранного оружия больше нет у персонажа.' };
   const slot = String(data.modSlot || data.slot || '').toLowerCase();
   if (!SERVER_WEAPON_MODIFICATION_SLOTS.has(slot)) return { ok: false, error: 'Неизвестный узел модификации.' };
-  if (slot === 'forend' && Number(baseWeapon.hands || 1) !== 2) return { ok: false, error: 'Цевьё доступно только двуручному оружию.' };
   const modificationId = String(data.modificationId || data.modId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
   const modification = modificationId ? SERVER_WEAPON_MODIFICATION_CATALOG[modificationId] : null;
   if (modificationId && (!modification || modification.slot !== slot || !serverWeaponModificationCompatible(modification, baseWeapon))) {
@@ -8789,12 +11168,13 @@ function performServerModifyWeapon(player = {}, data = {}) {
       itemId: baseId,
       itemRuntimeId: itemKey,
       weaponMods: currentMods,
-      inventory: player.inventory,
+      inventory: syncServerInventorySnapshot(player),
       self: publicAuthoritativePlayerState(player)
     };
   }
 
   let nextInventory = sanitizeServerInventorySnapshot(player.inventory || [], { includeEquipped: true });
+  const consumed = [];
   if (modification) {
     for (const [materialId, rawQty] of Object.entries(modification.cost || {})) {
       const qty = Math.max(0, Math.floor(Number(rawQty || 0)));
@@ -8805,7 +11185,12 @@ function performServerModifyWeapon(player = {}, data = {}) {
     }
     for (const [materialId, rawQty] of Object.entries(modification.cost || {})) {
       const qty = Math.max(0, Math.floor(Number(rawQty || 0)));
-      if (qty > 0) nextInventory = serverInventorySetRows(nextInventory, materialId, serverInventoryQty(nextInventory, materialId) - qty);
+      if (qty > 0) {
+        const beforeQty = serverInventoryQty(nextInventory, materialId);
+        nextInventory = serverInventorySetRows(nextInventory, materialId, beforeQty - qty);
+        const removed = beforeQty - serverInventoryQty(nextInventory, materialId);
+        if (removed > 0) consumed.push({ id: materialId, qty: removed });
+      }
     }
   }
 
@@ -8813,6 +11198,11 @@ function performServerModifyWeapon(player = {}, data = {}) {
   if (modificationId) nextMods[slot] = modificationId;
   else delete nextMods[slot];
   const sanitizedNextMods = sanitizeServerWeaponModifications(nextMods, baseWeapon);
+  const nextPaidCosts = SERVER_PHYSICAL_WEAPON_MODS.migrate(currentMods, baseId,
+    { paidCosts: row.weaponModPaidCosts || {} }).paidCosts;
+  for (const id of Object.keys(nextPaidCosts)) if (!Object.values(sanitizedNextMods).includes(id)) delete nextPaidCosts[id];
+  if (modificationId) nextPaidCosts[modificationId] = Object.fromEntries(consumed.filter(row => row.id !== 'silver')
+    .map(row => [row.id, row.qty]));
   const nextWeapon = serverApplyWeaponModificationEffects(baseWeapon, sanitizedNextMods);
   const loadedBefore = Math.max(0, Math.floor(Number(row.loaded || 0)));
   const loadedAfter = Math.min(loadedBefore, Math.max(0, Number(nextWeapon.magSize || 0)));
@@ -8828,10 +11218,15 @@ function performServerModifyWeapon(player = {}, data = {}) {
     return { ok: false, error: 'После выгрузки боеприпасов возникнет перегруз.' };
   }
 
-  player.inventory = nextInventory;
+  serverReplacePlayerInventory(player, nextInventory);
+  if (consumed.length) serverRecordItemFlow({ consumed }, now);
+  const spentMarks = consumed.filter(row => row.id === 'silver').reduce((sum, row) => sum + row.qty, 0);
+  if (spentMarks > 0) serverRecordMonetaryFlow('item-costs', { burned: spentMarks }, now);
   player.inventoryUpdatedAt = now;
   row.weaponId = baseId;
   row.weaponMods = sanitizedNextMods;
+  row.weaponModPaidCosts = nextPaidCosts;
+  row.weaponModCostVersion = 1;
   row.loaded = loadedAfter;
   row.reserve = serverInventoryQty(player.inventory || [], baseWeapon.ammoType);
   row.ammoType = baseWeapon.ammoType;
@@ -8850,7 +11245,7 @@ function performServerModifyWeapon(player = {}, data = {}) {
     modificationId,
     weaponMods: sanitizedNextMods,
     returnedAmmo,
-    inventory: player.inventory,
+    inventory: syncServerInventorySnapshot(player),
     combat: serverCombatAck(player, activeWeapon, now, activeSlot),
     self: publicAuthoritativePlayerState(player)
   };
@@ -8888,7 +11283,7 @@ function serverNpcQuestCheckChance(player = {}, kind = 'speech') {
 function serverRecordNpcQuestEvent(player = {}, event = '') {
   const state = sanitizeServerNpcQuestState(player.npcQuests || {});
   let changed = false;
-  if (['klimTerminal', 'klimTerminalHacked'].includes(String(event || '')) && state.klimTerminal === 'active' && !state.klimTerminalHacked) {
+  if (['klimTerminal', 'klimTerminalHacked'].includes(String(event || '')) && !state.klimTerminalHacked) {
     state.klimTerminalHacked = true;
     changed = true;
   }
@@ -8906,7 +11301,9 @@ function performServerNpcQuestAction(player = {}, actor = {}, data = {}) {
   if (action === 'accept') {
     if (state[questId] !== 'available') return { ok: false, error: state[questId] === 'done' ? 'Это задание уже выполнено.' : 'Задание пока недоступно.' };
     state[questId] = 'active';
-    if (questId === 'klimTerminal') state.klimTerminalHacked = false;
+    if (questId === 'klimTerminal') state.klimTerminalHacked = !!state.klimTerminalHacked
+      || !!explorationCaches.getEntry(savesDb.explorationCaches, serverExplorationOwner(player),
+        'wasteland', 'wasteland_cache_3')?.security.terminalHacked;
     player.npcQuests = state;
     return { ok: true, action, questId, questState: state, self: publicAuthoritativePlayerState(player) };
   }
@@ -8938,27 +11335,24 @@ function performServerNpcQuestAction(player = {}, actor = {}, data = {}) {
   if (!serverInventoryHasRequirements(player.inventory || [], quest.requirements.items || {})) return { ok: false, error: 'Не хватает предметов для выполнения задания.' };
 
   let nextInventory = sanitizeServerInventorySnapshot(player.inventory || [], { includeEquipped: true });
+  const consumed = [];
   for (const [id, qty] of Object.entries(quest.requirements.items || {})) {
-    nextInventory = serverInventorySetRows(nextInventory, id, serverInventoryQty(nextInventory, id) - Math.max(0, Math.floor(Number(qty || 0))));
+    const beforeQty = serverInventoryQty(nextInventory, id);
+    nextInventory = serverInventorySetRows(nextInventory, id, beforeQty - Math.max(0, Math.floor(Number(qty || 0))));
+    const removed = beforeQty - serverInventoryQty(nextInventory, id);
+    if (removed > 0) consumed.push({ id, qty: removed });
   }
   const multiplier = serverNpcQuestRewardMultiplier(player, questId, state);
   const requestedSilver = Math.max(0, Math.round(Number(quest.reward.silver || 0) * multiplier));
-  const paidSilver = Math.min(requestedSilver, serverNpcInventoryCaps(actor));
-  const rewardItems = [...(quest.reward.items || [])];
-  if (paidSilver > 0) rewardItems.push({ id: 'silver', qty: paidSilver });
-  for (const row of rewardItems) {
-    if (serverInventoryQty(nextInventory, row.id) + row.qty > serverItemStackLimit(row.id)) return { ok: false, error: 'В рюкзаке нет места для награды.' };
-  }
-  nextInventory = serverInventoryMergeRows(nextInventory, rewardItems);
-  const weight = serverInventoryWeightWithEquipment(nextInventory, player.equipment || {});
-  if (weight > serverCarryCapacity(player) + 0.0001) return { ok: false, error: 'После получения награды будет перегруз.' };
-
-  player.inventory = nextInventory;
+  serverReplacePlayerInventory(player, nextInventory);
+  if (consumed.length) serverRecordItemFlow({ consumed });
+  const spentMarks = consumed.filter(row => row.id === 'silver').reduce((sum, row) => sum + row.qty, 0);
+  if (spentMarks > 0) serverRecordMonetaryFlow('item-costs', { burned: spentMarks });
   player.inventoryUpdatedAt = Date.now();
-  if (paidSilver > 0) serverNpcSetInventoryCaps(actor, serverNpcInventoryCaps(actor) - paidSilver);
-  if (paidSilver > 0) serverSyncFactionTraderMarket(actor);
-  const xp = Math.max(0, Math.round(Number(quest.reward.xp || 0) * multiplier));
-  serverGrantXp(player, xp);
+  const delivery = serverGrantActivityReward(player, { key: `npcQuest:${questId}`,
+    baseMarks: requestedSilver, baseXp: Math.max(0, Math.round(Number(quest.reward.xp || 0) * multiplier)),
+    items: quest.reward.items || [] }, rooms.get(player.roomId));
+  const paidSilver = delivery.marks, xp = delivery.xp;
   state[questId] = 'done';
   for (const unlockedId of quest.unlocks || []) if (state[unlockedId] === 'locked') state[unlockedId] = 'available';
   player.npcQuests = state;
@@ -8968,7 +11362,8 @@ function performServerNpcQuestAction(player = {}, actor = {}, data = {}) {
     action,
     questId,
     questState: state,
-    reward: { xp, silver: paidSilver, requestedSilver, items: quest.reward.items || [] },
+    reward: { xp, silver: paidSilver, requestedSilver, items: delivery.items, shelved: delivery.shelved,
+      rewardHubId: delivery.hubId },
     enemy: publicEnemy(actor),
     self: publicAuthoritativePlayerState(player)
   };
@@ -8976,11 +11371,11 @@ function performServerNpcQuestAction(player = {}, actor = {}, data = {}) {
 
 const SERVER_WORLD_TASK_DELIVERY_OPTIONS = {
   medicine: [{ id: 'medkit', qty: 1 }, { id: 'stim', qty: 1 }, { id: 'antibiotics', qty: 1 }, { id: 'doctorBag', qty: 1 }],
-  ammoParts: [{ id: 'ammo9', qty: 8 }, { id: 'ammo556', qty: 5 }, { id: 'shotgunShell', qty: 4 }, { id: 'energyCell', qty: 8 }, { id: 'napalm', qty: 6 }, { id: 'rocketAmmo', qty: 1 }],
-  weaponParts: [{ id: 'repairKit', qty: 1 }, { id: 'scrap', qty: 2 }, { id: 'ore', qty: 2 }],
+  wood: [{ id: 'ammo9', qty: 8 }, { id: 'ammo556', qty: 5 }, { id: 'shotgunShell', qty: 4 }, { id: 'energyCell', qty: 8 }, { id: 'napalm', qty: 6 }, { id: 'rocketAmmo', qty: 1 }],
+  weaponParts: [{ id: 'repairKit', qty: 1 }, { id: 'ore', qty: 2 }, { id: 'ore', qty: 2 }],
   chemicals: [{ id: 'oil', qty: 1 }, { id: 'antibiotics', qty: 1 }],
   electronics: [{ id: 'energyCell', qty: 8 }, { id: 'repairKit', qty: 1 }],
-  food: [{ id: 'water', qty: 1 }]
+  food: [{ id: 'culinaryHerbs', qty: 2 }]
 };
 function serverFactionJoinSite(player = {}, factionId = '') {
   const faction = serverWorldFactionKey(factionId);
@@ -9303,6 +11698,61 @@ function performServerWorldActivityQuickJoin(player = {}, data = {}) {
   };
 }
 
+function serverFreezeWorldTaskReward(task, simState) {
+  if (!task || task.status !== 'completed') return null;
+  task.details ||= {};
+  if (task.details.rewardEconomy?.version === 1) return task.details.rewardEconomy;
+  const details = task.details, now = Number(task.completedAt || Date.now());
+  const locationId = details.locationId || serverWorldTaskSite(simState, task.siteId)?.locationId || '';
+  const ids = new Set((details.rewardCharacterIds || []).map(String));
+  for (const key of details.rewardMemberKeys || []) ids.add(String(key).split(':').pop());
+  if (details.characterId) ids.add(String(details.characterId));
+  if (details.playerId) {
+    const actor = players.get(String(details.playerId));
+    ids.add(String(actor?.characterId || details.playerId));
+  }
+  const hasWeights = Object.hasOwn(details, 'rewardContributions');
+  const weights = Object.fromEntries([...ids].map(id => [id, hasWeights
+    ? Number(details.rewardContributions?.[id] || 0) : 1]));
+  const participants = serverActivityRewardParticipants(weights, now)
+    .filter(row => worldTaskClaimEligible(task, { userId: row.userId, characterId: row.id }, true, worldTransferId));
+  // Old completed tasks have no completion timestamp or premium snapshot.
+  // Migration cannot retroactively apply a subscription bought afterwards.
+  if (!task.completedAt) for (const row of participants) row.marksMultiplier = row.xpMultiplier = row.lootMultiplier = 1;
+  const authoredLoot = task.reward?.items || task.reward?.loot || [];
+  const premiumLoot = Array.isArray(authoredLoot) ? structuredClone(authoredLoot)
+    : Object.entries(authoredLoot).map(([id, qty]) => ({ id, qty }));
+  const eventId = crypto.createHash('sha256').update(`worldTask:${task.id}`).digest('hex');
+  task.details.rewardEconomy = { version: 1, eventId, taskId: task.id, now, kind: 'worldTask',
+    economyContext: { family: 'worldTask', questId: `worldTask:${task.type}` },
+    tier: serverLocationTier(locationId), mode: locationPvpMode(LOCATIONS[locationId] || {}),
+    baseMarks: Math.max(0, Number(task.reward?.caps || 0)),
+    baseXp: Math.max(0, Number(task.reward?.xp || 0)), participants, premiumLoot };
+  return task.details.rewardEconomy;
+}
+
+function serverWorldTaskRewardGroup(task, simState) {
+  const snapshot = serverFreezeWorldTaskReward(task, simState);
+  if (!snapshot) return null;
+  const ledger = savesDb.activityRewardGroups ||= {};
+  if (ledger[snapshot.eventId]) return ledger[snapshot.eventId];
+  if (!snapshot.participants.length) return { ...snapshot, awards: {}, budget: 0, funding: 0 };
+  const current = serverBlackMarketStore();
+  const staged = rewardMarket.stageTransaction(current, (snapshot.premiumLoot || []).map(row => row.id), { deferReceipts: true });
+  const live = new Map([...players.values()].map(player => [player.characterId, player]));
+  const previouslyClaimed = snapshot.participants.filter(row => {
+    const state = live.get(row.id) || savesDb.characters?.[row.userId]?.[row.id]?.state || {};
+    return sanitizeServerWorldTaskClaimIds(state.worldTaskRewardClaims || []).includes(String(task.id));
+  }).map(row => row.id);
+  const { group } = activityRewardGroups.stageGroup({}, staged, WORLD_ECONOMY.blackMarket,
+    { ...snapshot, previouslyClaimed });
+  savesDb.blackMarket = rewardMarket.commitTransaction(staged, current);
+  SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+  ledger[snapshot.eventId] = group;
+  serverMarkBlackMarketDirty();
+  return group;
+}
+
 function performServerWorldTaskAction(player = {}, data = {}, options = {}) {
   const action = String(data.action || '').toLowerCase();
   const { id, state, task } = serverWorldTaskById(data.taskId || data.worldTaskId || '');
@@ -9409,10 +11859,10 @@ function performServerWorldTaskAction(player = {}, data = {}, options = {}) {
     const previous = player.inventory;
     let next = sanitizeServerInventorySnapshot(previous || [], { includeEquipped: true });
     for (const [itemId, qty] of Object.entries(plan.cost)) next = serverInventorySetRows(next, itemId, serverInventoryQty(next, itemId) - qty);
-    player.inventory = next;
+    serverReplacePlayerInventory(player, next);
     const result = WASTELAND_SIM.completeWorldTaskDelivery(id, { playerId: player.characterId || player.id, characterId: player.characterId || '', delivered: plan.cost });
     if (!result?.ok) {
-      player.inventory = previous;
+      serverReplacePlayerInventory(player, previous);
       return { ok: false, error: result?.error || 'Доставка не принята.' };
     }
     sanitizeCarrySnapshot(player);
@@ -9425,15 +11875,30 @@ function performServerWorldTaskAction(player = {}, data = {}, options = {}) {
     if (!worldTaskClaimEligible(task, player, accepted, worldTransferId)) {
       return { ok: false, error: 'Персонаж не участвовал в этой работе.' };
     }
-    const caps = Math.max(0, Math.floor(Number(task.reward?.caps || 0)));
-    const xp = Math.max(0, Math.floor(Number(task.reward?.xp || 0)));
+    const group = serverWorldTaskRewardGroup(task, state);
+    const award = activityRewardGroups.pendingAward(group, player.characterId);
+    if (!award) return { ok: false, error: 'Для персонажа нет неполученной доли награды.' };
+    const caps = award.marks, xp = award.xp;
+    const currentMarket = serverBlackMarketStore();
+    const paidMarket = rewardMarket.stageTransaction(currentMarket, []);
+    const paidGroup = { ...group, awards: { ...group.awards,
+      [player.characterId]: { ...award } } };
+    activityRewardGroups.commitAward(paidGroup, paidMarket, player.characterId);
     const reputationFactionId = serverWorldTaskReputationFaction(task, state);
     const reputation = reputationFactionId
       ? Math.max(0, Math.floor(Number(task.reward?.reputation || 0)))
       : 0;
-    if (serverInventoryQty(player.inventory || [], 'silver') + caps > serverItemStackLimit('silver')) return { ok: false, error: 'Достигнут предел марок в рюкзаке.' };
-    if (caps > 0) serverInventoryAdd(player, 'silver', caps);
-    if (xp > 0) serverGrantXp(player, xp);
+    const hubId = [player.locationId, player.lastVisitedSettlementId, 'settlement']
+      .find(locationId => ZONE_RUNTIME.cityOf(locationId)) || 'settlement';
+    savesDb.blackMarket = rewardMarket.commitTransaction(paidMarket, currentMarket);
+    SERVER_BLACK_MARKET_NORMALIZED.add(paidMarket);
+    savesDb.activityRewardGroups[group.eventId] = paidGroup;
+    if (caps > 0) serverPayMarketProceeds(player, serverAuctionStore(hubId), player.characterId, caps);
+    if (xp > 0) serverGrantXp(player, xp, { premiumApplied: true });
+    const bonusDelivery = award.bonusLoot?.loot?.length
+      ? serverDeliverEconomicRewardItems(player, structuredClone(award.bonusLoot), rooms.get(player.roomId) || null,
+        Date.now(), { hubId, auctionBook: serverAuctionStore(hubId) }) : null;
+    serverMarkBlackMarketDirty();
     player.worldFactionReputation = sanitizeServerWorldFactionReputation(player.worldFactionReputation || {});
     if (reputation > 0 && reputationFactionId) {
       player.worldFactionReputation[reputationFactionId] = clamp(
@@ -9447,7 +11912,8 @@ function performServerWorldTaskAction(player = {}, data = {}, options = {}) {
     revokeServerFactionContract(player, reputationFactionId || serverWorldTaskRequiredFaction(task, state), id);
     if (player.worldTaskTrackedId === id) player.worldTaskTrackedId = '';
     sanitizeCarrySnapshot(player);
-    const reward = { xp, caps, reputation, reputationFactionId };
+    const reward = { xp, caps, reputation, reputationFactionId,
+      ...(bonusDelivery ? { items: bonusDelivery.items, shelved: bonusDelivery.shelved } : {}) };
     if (SERVER_PLAYABLE_WORLD_ACTIVITY_TYPES.has(String(task.type || ''))) {
       setServerWorldActivityResult(player, task, { reward, rewardClaimed: true });
     }
@@ -9482,17 +11948,20 @@ function settleServerWorldActivityPlayers(taskIds = []) {
       const task = tasksById.get(id);
       if (!task || !SERVER_PLAYABLE_WORLD_ACTIVITY_TYPES.has(String(task.type || '')) || task.status === 'active') continue;
       if (task.status === 'completed') {
-        const alreadyClaimed = sanitizeServerWorldTaskClaimIds(player.worldTaskRewardClaims || []).includes(id);
+        const group = serverWorldTaskRewardGroup(task, simState);
+        const share = group?.awards?.[player.characterId];
+        const alreadyClaimed = !!share?.paidAt
+          || sanitizeServerWorldTaskClaimIds(player.worldTaskRewardClaims || []).includes(id);
         if (alreadyClaimed) {
           player.worldTaskAccepted = sanitizeServerWorldTaskIds(player.worldTaskAccepted || []).filter(value => value !== id);
           if (player.worldTaskTrackedId === id) player.worldTaskTrackedId = '';
           playerChanged = setServerWorldActivityResult(player, task, {
-            reward: task.reward || {},
+            reward: share ? { ...(task.reward || {}), caps: share.marks, xp: share.xp } : task.reward || {},
             rewardClaimed: true
           }) || playerChanged;
           continue;
         }
-        if (worldTaskClaimEligible(task, player, true, worldTransferId)) {
+        if (share && worldTaskClaimEligible(task, player, true, worldTransferId)) {
           const claimed = performServerWorldTaskAction(player, { action: 'claim', taskId: id });
           if (claimed?.ok) {
             playerChanged = true;
@@ -9574,6 +12043,9 @@ function serverRequestedWeaponRuntimeIds(row = {}, baseId = '') {
 
 function serverValidateWeaponRuntimeRemoval(player = {}, row = {}, options = {}) {
   const baseId = serverBaseItemId(row?.id || row?.itemId || '');
+  if (tutorialPracticeTransferBlocked(player, baseId)) return {
+    ok: false, error: 'Учебные патроны и аптечки нужны для подготовки. Передать их можно после отправления каравана.'
+  };
   if (KROMKA_ARTIFACT_INDEXES.byItem[baseId]) {
     sanitizeArtifactLoadout(player, KROMKA_ARTIFACT_CATALOG);
     const requested = new Set([row.itemRuntimeId, ...(Array.isArray(row.itemRuntimeIds) ? row.itemRuntimeIds : [])].filter(Boolean));
@@ -9729,7 +12201,14 @@ function sanitizeServerWeaponRuntimeRecord(input = {}, fallbackBaseId = '') {
   }
   const baseWeapon = SERVER_WEAPONS[baseId];
   if (!baseWeapon?.ammoType) return null;
-  const weaponMods = sanitizeServerWeaponModifications(input?.weaponMods || {}, baseWeapon);
+  const migration = SERVER_PHYSICAL_WEAPON_MODS.migrate(input?.weaponMods || {}, baseId,
+    input?.weaponModPaidCosts === undefined ? {} : { paidCosts: input.weaponModPaidCosts });
+  const weaponMods = migration.mods;
+  const modificationRefunds = serverWeaponModRefundMap(input?.modificationRefunds);
+  for (const [material, qty] of Object.entries(retiredMaterialsMigration.mappedOutput(migration.refund))) {
+    if (!Number.isSafeInteger((modificationRefunds[material] || 0) + qty)) throw new RangeError('Weapon modification refund exceeds safe range');
+    modificationRefunds[material] = (modificationRefunds[material] || 0) + qty;
+  }
   const weapon = serverApplyWeaponModificationEffects(baseWeapon, weaponMods);
   const requestedId = serverRuntimeItemKey(input?.id || input?.itemRuntimeId || '', baseId);
   const id = requestedId && requestedId !== baseId ? requestedId : serverNewWeaponRuntimeId(baseId);
@@ -9741,6 +12220,8 @@ function sanitizeServerWeaponRuntimeRecord(input = {}, fallbackBaseId = '') {
     loaded: clamp(Math.floor(Number(input?.loaded || 0)), 0, Math.max(0, Number(weapon.magSize || 0))),
     condition: Number(clamp(Number(input?.condition ?? 100), 1, 100).toFixed(2)),
     weaponMods,
+    ...(migration.paidCosts ? { weaponModPaidCosts: migration.paidCosts, weaponModCostVersion: 1 } : {}),
+    modificationRefunds,
     createdAt: Number.isFinite(Number(input?.createdAt)) ? Number(input.createdAt) : Date.now()
   };
 }
@@ -9760,13 +12241,14 @@ function serverCaptureWeaponRuntimeRecords(player = {}, row = {}, validation = n
   for (const rawId of Array.isArray(validation?.runtimeIds) ? validation.runtimeIds : []) {
     const itemKey = serverRuntimeItemKey(rawId, baseId);
     const state = combat.weapons?.[itemKey];
-    if (!itemKey || itemKey === baseId || !state) continue;
+    if (!itemKey || !state) continue;
     const record = sanitizeServerWeaponRuntimeRecord({
       id: itemKey,
       baseId,
       loaded: state.loaded,
       condition: state.condition ?? serverPlayerItemCondition(player, baseId) ?? 100,
       weaponMods: state.weaponMods || {},
+      weaponModPaidCosts: state.weaponModPaidCosts,
       createdAt: state.createdAt
     }, baseId);
     if (record) records.push(record);
@@ -9803,6 +12285,10 @@ function serverRestoreWeaponRuntimeRecords(player = {}, records = []) {
     }
     if (!record) continue;
     const baseWeapon = SERVER_WEAPONS[record.baseId];
+    player.weaponModificationRefunds = serverWeaponModRefundMap(player.weaponModificationRefunds);
+    for (const [material, qty] of Object.entries(record.modificationRefunds || {}))
+      player.weaponModificationRefunds[material] = (player.weaponModificationRefunds[material] || 0) + qty;
+    record.modificationRefunds = {};
     const weapon = serverApplyWeaponModificationEffects(baseWeapon, record.weaponMods || {});
     combat.weapons[record.id] = {
       weaponId: record.baseId,
@@ -9811,6 +12297,7 @@ function serverRestoreWeaponRuntimeRecords(player = {}, records = []) {
       ammoType: weapon.ammoType,
       condition: Number(clamp(Number(record.condition ?? 100), 1, 100).toFixed(2)),
       weaponMods: sanitizeServerWeaponModifications(record.weaponMods || {}, baseWeapon),
+      ...(record.weaponModPaidCosts ? { weaponModPaidCosts: record.weaponModPaidCosts, weaponModCostVersion: 1 } : {}),
       createdAt: record.createdAt,
       updatedAt: Date.now()
     };
@@ -10047,6 +12534,8 @@ function serverCombatStateFromSaved(state = {}, equipment = {}, inventory = [], 
       ammoType: weapon.ammoType || '',
       condition: clamp(Number(savedRow.condition ?? 100), 1, 100),
       weaponMods,
+      ...(savedRow.weaponModPaidCosts ? { weaponModPaidCosts: SERVER_PHYSICAL_WEAPON_MODS.migrate(weaponMods, baseId,
+        { paidCosts: savedRow.weaponModPaidCosts }).paidCosts, weaponModCostVersion: 1 } : {}),
       updatedAt: now
     };
   }
@@ -10082,7 +12571,7 @@ function serverCombatStateFromSaved(state = {}, equipment = {}, inventory = [], 
     weapons,
     spentTokens: {},
     lastApAt: now,
-    lastAttackAt: 0,
+    lastAttackAt: Math.min(now, Math.max(0, Number(state.lastCombatActionAt) || 0)),
     nextAttackAt: 0
   };
 }
@@ -10125,6 +12614,9 @@ function serverCombatRuntimeForSave(runtime = {}, player = {}) {
         ? clamp(Math.round(Number(combatRow?.loaded || 0)), 0, Math.max(0, Number(weapon.magSize || 0)))
         : 0,
       weaponMods,
+      weaponModPaidCosts: SERVER_PHYSICAL_WEAPON_MODS.migrate(weaponMods, baseId,
+        { paidCosts: combatRow?.weaponModPaidCosts || {} }).paidCosts,
+      weaponModCostVersion: 1,
       createdAt: Number.isFinite(Number(savedRow.createdAt)) ? Number(savedRow.createdAt) : Date.now()
     };
   }
@@ -10145,13 +12637,32 @@ function serverCombatRuntimeForSave(runtime = {}, player = {}) {
         ? clamp(Math.round(Number(combatRow.loaded || 0)), 0, Math.max(0, Number(weapon.magSize || 0)))
         : 0,
       weaponMods,
+      weaponModPaidCosts: SERVER_PHYSICAL_WEAPON_MODS.migrate(weaponMods, baseId,
+        { paidCosts: combatRow.weaponModPaidCosts || {} }).paidCosts,
+      weaponModCostVersion: 1,
       createdAt: Number.isFinite(Number(savedRow.createdAt)) ? Number(savedRow.createdAt) : Date.now()
     };
   }
   return out;
 }
 
+function serverExactLegacyMarks(rawInventory = []) {
+  const rawCurrency = Array.isArray(rawInventory)
+    ? rawInventory.filter(row => (row?.id || row?.itemId) === 'silver').map(row => row.qty ?? row.count ?? 0)
+    : Object.hasOwn(rawInventory, 'silver') ? [rawInventory.silver] : [];
+  let legacyMarks = 0;
+  for (const amount of rawCurrency) {
+    if (!Number.isSafeInteger(amount) || amount < 0 || !Number.isSafeInteger(legacyMarks + amount))
+      throw new Error('Saved character currency requires an exact safe balance before migration');
+    legacyMarks += amount;
+  }
+  return legacyMarks;
+}
+
 function serverBagInventoryFromSavedState(state = {}) {
+  // Currency migration owns the account cap and its overflow shelf. Preserve
+  // raw cash before item sanitizers and equipped-item subtraction clamp it.
+  const legacyMarks = serverExactLegacyMarks(state?.inventory || []);
   let rows = sanitizeServerInventorySnapshot(state?.inventory || [], { includeEquipped: true });
   const equipment = serverSavedEquipment(state);
   for (const itemId of Object.values(equipment)) {
@@ -10159,6 +12670,8 @@ function serverBagInventoryFromSavedState(state = {}) {
     if (!id || id === 'fists') continue;
     rows = serverInventorySetRows(rows, id, Math.max(0, serverInventoryQty(rows, id) - 1));
   }
+  rows = rows.filter(row => row.id !== 'silver');
+  if (legacyMarks) rows.push({ id: 'silver', qty: legacyMarks });
   return rows;
 }
 
@@ -10167,18 +12680,12 @@ function serverFactionStoragesFromState(state = {}) {
     && typeof state.factionStorages === 'object'
     && !Array.isArray(state.factionStorages);
   const source = hasFactionStorages ? state.factionStorages : {};
-  const aliases = {
-    uprava: ['uprava', 'old_klim'],
-    free_artels: ['free_artels', 'scrap_union'],
-    contour: ['contour', 'relay_order'],
-    tract_league: ['tract_league', 'caravans'],
-    seconds: ['seconds'],
-    continuity: ['continuity']
-  };
   const out = {};
   for (const faction of SERVER_FACTION_STORAGE_IDS) {
     const merged = [];
-    for (const alias of aliases[faction] || [faction]) {
+    const aliases = Object.keys(source).filter(id => serverCanonicalFactionStorageId(id) === faction)
+      .sort((a, b) => Number(a !== faction) - Number(b !== faction) || a.localeCompare(b));
+    for (const alias of aliases) {
       merged.push(...sanitizeServerInventorySnapshot(source[alias] || [], { includeEquipped: true }));
     }
     out[faction] = sanitizeServerInventorySnapshot(merged, { includeEquipped: true });
@@ -10360,6 +12867,7 @@ function ensureServerCharacterForJoin(auth = {}, data = {}, characterId = '') {
     accountCompleted: Number(auth.user.kromkaTutorialCompletedAt || 0) > 0
   });
   const now = Date.now();
+  persistSaves.characterJsonVersions?.touch(store);
   store[id] = {
     id,
     login: auth.login,
@@ -10374,6 +12882,10 @@ function ensureServerCharacterForJoin(auth = {}, data = {}, characterId = '') {
 
 function newServerCharacterSelectionError(data = {}) {
   data = serverCharacterDraftFromInput(data);
+  const characterName = String(data.name || 'Странник').trim();
+  if (characterName.length < 3 || characterName.length > 9) {
+    return 'Имя персонажа должно содержать от 3 до 9 символов.';
+  }
   const rawAppearance = data.appearance;
   const rawSex = String(rawAppearance?.sex || '').toLowerCase();
   if (!rawAppearance || typeof rawAppearance !== 'object'
@@ -10416,12 +12928,14 @@ function serverCanonicalWeaponInventoryPresentation(player = {}, sourceInventory
 
   const combat = serverEnsureCombatState(player, Date.now());
   const equippedWeapons = serverEquippedWeaponRuntimeEntries(player);
+  const inventoryQtyByBase = new Map(sanitizeServerInventorySnapshot(player.inventory || [], { includeEquipped: true })
+    .map(row => [row.id, row.qty]));
   for (const baseId of Object.keys(SERVER_WEAPONS)) {
     if (baseId === 'fists') continue;
     const equippedForBase = equippedWeapons.filter(entry => entry.baseId === baseId);
     const equippedKeys = new Set(equippedForBase.map(entry => entry.itemKey));
     const equippedCount = equippedForBase.length;
-    const totalOwned = serverInventoryQty(player.inventory || [], baseId) + equippedCount;
+    const totalOwned = (inventoryQtyByBase.get(serverBaseItemId(baseId)) || 0) + equippedCount;
     if (totalOwned <= 0) continue;
     const knownKeys = Object.entries(combat.weapons || {})
       .filter(([rawId, row]) => serverBaseItemId(row?.weaponId || rawId) === baseId)
@@ -10616,7 +13130,7 @@ function serverApplyEquipmentRequest(player = {}, requested = {}, now = Date.now
     );
   }
   if (apCost > 0) player.ap = Math.max(0, Number(player.ap || 0) - apCost);
-  player.inventory = sanitizeServerInventorySnapshot(rows, { includeEquipped: true });
+  serverReplacePlayerInventory(player, sanitizeServerInventorySnapshot(rows, { includeEquipped: true }));
   player.equipment = desired;
   player.equipmentRuntime = desiredRuntime;
   player.weapon = serverActiveWeaponId(player);
@@ -11109,6 +13623,8 @@ function serverApplyMovementProposal(player = {}, data = {}, now = Date.now()) {
   const elapsed = clamp((now - previousAt) / 1000, 0.016, 0.75);
   player.lastMovementProposalAt = now;
   const room = rooms.get(player.roomId);
+  if(room&&io.movementBatchRunning)prepareMovementRoom(room);
+  const movementLocationId=room?.movementContext?.read().locationId;
   const closedBounds = serverClosedLocationMovementBounds(player, room, PLAYER_COLLISION_RADIUS);
   let fromX = Number(player.x || 0);
   let fromZ = Number(player.z || 0);
@@ -11135,7 +13651,7 @@ function serverApplyMovementProposal(player = {}, data = {}, now = Date.now()) {
   // Пешехода замедляет грязь после дождя (room.weather, src/server/weather.js).
   const speedLimit = mountedSpeed > 0
     ? mountedSpeed
-    : PLAYER_SPEED * (1 + serverArtifactEffects(player).speedPct)
+    : PLAYER_SPEED * (1 + serverArtifactEffects(player, true).speedPct)
       * Number(room?.weather?.effects?.moveSpeedMultiplier ?? 1);
   const maxDistance = speedLimit * elapsed * 1.35 + 0.22;
   const scale = distance > maxDistance && distance > 0 ? maxDistance / distance : 1;
@@ -11149,17 +13665,32 @@ function serverApplyMovementProposal(player = {}, data = {}, now = Date.now()) {
   let angle = Number.isFinite(Number(data.angle)) ? Number(data.angle) : previousAngle;
   const hullBefore = hull ? serverVehicleHullPenalty(room, player, hull, fromX, fromZ, previousAngle) : 0;
   const poseAllowed = (toX, toZ, poseAngle) => {
+    const locationId=movementLocationId??roomLocation(room)?.id;
+    if(sectorTerrain.find(locationId)) {
+      const turn=Math.atan2(Math.sin(poseAngle-previousAngle),Math.cos(poseAngle-previousAngle));
+      const steps=Math.max(1,Math.ceil(Math.max(Math.hypot(toX-fromX,toZ-fromZ),Math.abs(turn)*Number(hull.length||0)/2)/.4));
+      for(let i=1;i<=steps;i++)for(const circle of vehicleHullCircles(hull,
+        fromX+(toX-fromX)*i/steps,fromZ+(toZ-fromZ)*i/steps,previousAngle+turn*i/steps,PLAYER_COLLISION_RADIUS))
+        if(sectorTerrain.isWaterAt(locationId,circle.x,circle.z,circle.r))return false;
+    }
     const next = serverVehicleHullPenalty(room, player, hull, toX, toZ, poseAngle);
     return next <= 0.001 || (hullBefore > 0.001 && next < hullBefore - 0.0005);
   };
+  let speculativeGeometry = null;
   const moveAllowed = (toX, toZ) => {
     if (!room) return true;
-    if (room.damRoadRiverVersion
-      && damRoadRiver.crossesWater(fromX, fromZ, toX, toZ, PLAYER_COLLISION_RADIUS)) return false;
+    const candidate = toX === targetX && toZ === targetZ ? 0 : toX === targetX && toZ === fromZ ? 1 : 2;
+    // 4096 certifies only the full step. If live bodies/bounds reject it,
+    // unknown axis candidates must use ordinary geometry checks below.
+    const bits = speculativeGeometry === null || (candidate > 0 && speculativeGeometry === 4096)
+      ? null : (speculativeGeometry >> (candidate * 4)) & 15;
+    if (bits === null ? sectorTerrain.crossesWater(movementLocationId??roomLocation(room)?.id, fromX, fromZ, toX, toZ, PLAYER_COLLISION_RADIUS) : bits & 1) return false;
     if (hull) return poseAllowed(toX, toZ, angle);
     return (!closedBounds || serverPointInsideClosedLocationBounds(toX, toZ, closedBounds))
-      && isRoomTerrainWalkableWorld(room, toX, toZ, PLAYER_COLLISION_RADIUS)
-      && roomStaticCollisionMoveAllowed(room, fromX, fromZ, toX, toZ, PLAYER_COLLISION_RADIUS)
+      && (bits === null ? isRoomTerrainWalkableWorld(room, toX, toZ, PLAYER_COLLISION_RADIUS)
+        : !(bits & 2) && isRoomTerrainWalkableWorld(room, toX, toZ, PLAYER_COLLISION_RADIUS, true))
+      && (bits === null ? !sectorTerrain.steepUphill(movementLocationId??roomLocation(room)?.id, fromX, fromZ, toX, toZ, PLAYER_COLLISION_RADIUS) : !(bits & 4))
+      && (bits === null ? roomStaticCollisionMoveAllowed(room, fromX, fromZ, toX, toZ, PLAYER_COLLISION_RADIUS) : !(bits & 8))
       && roomEnemyCollisionMoveAllowed(room, fromX, fromZ, toX, toZ, PLAYER_COLLISION_RADIUS);
   };
   // Прижатие к стене или НПС — не читерство. Полный отказ здесь оборачивался
@@ -11167,6 +13698,8 @@ function serverApplyMovementProposal(player = {}, data = {}, now = Date.now()) {
   // Вместо отказа скользим по осям — так же гасит ход CharacterController.
   const targetX = fromX + dx * scale;
   const targetZ = fromZ + dz * scale;
+  if (room && !hull && io.movementGeometry && !io.movementGeometry.closed) speculativeGeometry = io.movementGeometry.lookup(player.id, room,
+    roomStaticCollisionObjects(room), fromX, fromZ, targetX, targetZ, PLAYER_COLLISION_RADIUS);
   const resolve = () => {
     if (moveAllowed(targetX, targetZ)) return [targetX, targetZ];
     if (moveAllowed(targetX, fromZ)) return [targetX, fromZ];
@@ -11253,6 +13786,7 @@ function serverActiveWorldZoneById(zoneId = '') {
 function mergeAuthoritativeCharacterState(clientState = {}, previousState = {}, player = null, characterId = '') {
   const id = normalizeCharacterId(characterId || player?.characterId || clientState?.characterProfile?.serverCharacterId);
   const next = { ...(previousState || {}), ...(clientState || {}) };
+  next.weaponModificationRefunds = serverWeaponModRefundMap(player?.weaponModificationRefunds || previousState.weaponModificationRefunds);
   const previousProfile = previousState?.characterProfile || {};
   const clientProfile = clientState?.characterProfile || {};
   const profile = { ...previousProfile, ...clientProfile, serverCharacterId: id };
@@ -11279,7 +13813,7 @@ function mergeAuthoritativeCharacterState(clientState = {}, previousState = {}, 
     next.factionStorages = previousState.factionStorages || {};
     next.factionStorageRuntime = serverFactionStorageRuntimeFromState(previousState);
     next.equipment = previousState.equipment || {};
-    next.itemRuntime = previousState.itemRuntime || {};
+    next.itemRuntime = JSON.parse(JSON.stringify(previousState.itemRuntime || {}));
     next.player = previousState.player || clientState.player || {};
     next.currentLocationId = previousState.currentLocationId || clientState.currentLocationId || 'settlement';
     next.lastVisitedSettlementId = normalizeRespawnSettlementId(
@@ -11307,10 +13841,12 @@ function mergeAuthoritativeCharacterState(clientState = {}, previousState = {}, 
     next.artifactRecords = previousState.artifactRecords || [];
     next.artifactSlots = previousState.artifactSlots || [];
     next.artifactRuntime = sanitizeArtifactRuntime(previousState.artifactRuntime);
+    next.foodBuff = culinary.sanitizeFoodBuff(KROMKA_CULINARY_CATALOG, previousState.foodBuff);
     next.artifactBloodkinCooldownUntil = Number(previousState.artifactBloodkinCooldownUntil) || 0;
     next.artifactBloodkinHealingUntil = Number(previousState.artifactBloodkinHealingUntil) || 0;
-    next.radiation = Math.max(0, Number(previousState.radiation) || 0);
+    next.radiation = clamp(Number(previousState.radiation) || 0, 0, 500);
     next.lastServerDamageAt = Math.max(0, Number(previousState.lastServerDamageAt) || 0);
+    next.lastCombatActionAt = Math.max(0, Number(previousState.lastCombatActionAt) || 0);
     next.kromkaOnboarding = sanitizeKromkaOnboarding(
       previousState.kromkaOnboarding || {
         phase: 'complete', tutorialCompleted: true, missionCompleted: true
@@ -11319,6 +13855,7 @@ function mergeAuthoritativeCharacterState(clientState = {}, previousState = {}, 
     next.characterProfile.worldFactionReputation = next.worldFactionReputation;
     next.globalMap = previousState.globalMap || null;
     next.serverLocationContext = previousState.serverLocationContext || null;
+    migrateSavedPhysicalWeaponMods(next);
     return safeSaveState(next);
   }
 
@@ -11384,11 +13921,14 @@ function mergeAuthoritativeCharacterState(clientState = {}, previousState = {}, 
   next.artifactRecords = player.artifactRecords;
   next.artifactSlots = player.artifactSlots;
   next.artifactRuntime = sanitizeArtifactRuntime(player.artifactRuntime);
+  next.foodBuff = culinary.sanitizeFoodBuff(KROMKA_CULINARY_CATALOG, player.foodBuff);
   next.artifactBloodkinCooldownUntil = Number(player.artifactBloodkinCooldownUntil || 0);
   next.artifactBloodkinHealingUntil = Number(player.artifactBloodkinHealingUntil || 0);
-  next.radiation = Math.max(0, Number(player.radiation) || 0);
+  next.radiation = clamp(Number(player.radiation) || 0, 0, 500);
   next.lastServerDamageAt = Math.max(0, Number(player.lastServerDamageAt) || 0);
+  next.lastCombatActionAt = Math.max(0, Number(player.serverCombat?.lastAttackAt) || 0);
   next.deathLootTransactionId = persistedDeathState(player).deathLootTransactionId;
+  next.deathMapMarker = activeDeathMapMarker(player.deathMapMarker);
   next.kromkaOnboarding = sanitizeKromkaOnboarding(
     player.kromkaOnboarding || previousState.kromkaOnboarding || {}, KROMKA_ONBOARDING_CATALOG
   );
@@ -11426,25 +13966,593 @@ function serverNpcSetInventoryCaps(enemy = {}, caps = 0) {
   return serverNpcInventoryCaps(enemy);
 }
 
+/** The saved retail market owns this purse; visible service NPCs mirror it. */
+function serverNpcRetailWallet(actor = {}) {
+  const marketKey = String(actor.traderMarketKey || '');
+  if (!marketKey) return null;
+  const siteId = String(actor.traderMarket?.siteId || actor.wastelandSiteId || '');
+  const world = WASTELAND_SIM.state();
+  const matches = [];
+  for (const [id, site] of Object.entries(world?.sites || {})) {
+    if (siteId && id !== siteId) continue;
+    for (const [key, market] of Object.entries(site?.retailMarkets || {})) {
+      if (String(market?.key || key) === marketKey) matches.push({ siteId: id, marketKey, market });
+    }
+  }
+  if (matches.length !== 1) return null;
+  const found = matches[0], caps = Number(found.market.caps);
+  if (!Number.isSafeInteger(caps) || caps < 0 || caps > serverItemStackLimit('silver')) return null;
+  return { ...found, caps };
+}
+
+function serverRefreshNpcRetailWallet(actor = {}) {
+  if (!actor || actor.personalTrade === true) return false;
+  const purse = serverNpcRetailWallet(actor);
+  if (!purse) return false;
+  const previous = serverNpcInventoryCaps(actor);
+  if (previous !== purse.caps) serverNpcSetInventoryCaps(actor, purse.caps);
+  return previous !== purse.caps;
+}
+
 // ===== Чёрный рынок (экономика v3, библия 14.5) =====
 // Состояние лежит в сохранении рядом с аукционами и пишется той же транзакцией,
 // что инвентарь продавца: сбой не создаёт ни марок, ни предметов.
 const SERVER_BLACK_MARKET_NORMALIZED = new WeakSet();
+const SERVER_REWARD_TELEMETRY_CONFIGS = new WeakMap();
+const SERVER_REWARD_BUDGET_AUDITS = new WeakMap();
+const SERVER_REWARD_TELEMETRY_ACTORS = new Map();
+const SERVER_ITEM_BASIS_FRAMES = new WeakMap();
+let serverRewardBudgetPolicyReady = false;
+
+function serverItemBasisActive(player) {
+  return !player?.characterId || !player.userId || players.get(player.id) !== player
+    || !serverRewardBudgetPolicyReady || !WORLD_ECONOMY.worldModel.blackMarket
+    || SERVER_ITEM_BASIS_FRAMES.has(player);
+}
+
+function serverItemBasisSnapshot(player) {
+  const rows = sanitizeServerInventorySnapshot(player.inventory || [], { includeEquipped: true })
+    .filter(row => row.id !== 'silver').map(row => ({ id: row.id, slot: 'bag', qty: row.qty }));
+  for (const [slot, value] of Object.entries(player.equipment || {})) {
+    const id = serverBaseItemId(value);
+    if (id && id !== 'fists' && id !== 'silver' && !SERVER_WEAPONS[id]?.ammoType)
+      rows.push({ id, slot: `equipment:${slot}`, qty: 1 });
+  }
+  for (const row of serverRewardBudgetLoadedSnapshot(player))
+    rows.push({ id: row.id, slot: `mag:${row.runtimeId}`, qty: row.qty });
+  return rows;
+}
+
+function serverItemBasisOwner(telemetry, ownerKey) {
+  const shard = crypto.createHash('sha256').update(ownerKey).digest('hex').slice(0, 2);
+  return { shard, state: telemetry?.selfProvisionShards?.[shard]?.[ownerKey] };
+}
+
+function serverStoreItemBasisOwner(telemetry, ownerKey, state) {
+  const { shard, state: previous } = serverItemBasisOwner(telemetry, ownerKey);
+  const ownerCount = Number(telemetry.selfProvisionOwnerCount || 0);
+  if (!previous && ownerCount >= serverRewardTelemetryConfig().maxOwners) return telemetry;
+  return { ...telemetry, selfProvisionOwnerCount: ownerCount + (previous ? 0 : 1),
+    selfProvisionShards: { ...telemetry.selfProvisionShards,
+      [shard]: { ...telemetry.selfProvisionShards?.[shard], [ownerKey]: state } } };
+}
+
+function serverRewardIncomeCommodity(itemId) {
+  return itemId !== 'silver' && KROMKA_ITEM_INDEXES.byId[itemId]?.conditionMode === 'none';
+}
+
+function serverRewardIncomeSourceKey(room, container) {
+  return `npcbag:${crypto.createHash('sha256').update(JSON.stringify([room.id, container.id])).digest('hex')}`;
+}
+
+function serverRegisterNpcIncomeSource(room, enemy, bag) {
+  if (!enemy.rewardMarketSettled || !serverNpcIsNaturalCreature(enemy, enemy)) return;
+  const natural = (enemy.generatedNaturalLoot || []).filter(row => serverRewardIncomeCommodity(row.id));
+  if (!natural.length) return;
+  const current = serverBlackMarketStore(), config = serverRewardTelemetryConfig();
+  const telemetry = current.budgetTelemetry || rewardBudgetTelemetry.normalizeState(null, config);
+  const attributed = rewardIncomeAttribution.registerNaturalSource(telemetry.incomeAttribution, {
+    sourceKey: serverRewardIncomeSourceKey(room, bag),
+    receiptId: `npc:${crypto.createHash('sha256').update(String(enemy.rewardEventId || enemy.id)).digest('hex')}`,
+    rows: natural, physicalRows: (bag.loot || []).filter(row => row.id !== 'silver'),
+    at: bag.createdAt, expiresAt: bag.expiresAt }, config);
+  if (attributed !== telemetry.incomeAttribution)
+    serverPublishRewardTelemetry(current, { ...telemetry, incomeAttribution: attributed });
+}
+
+function serverTakeNaturalIncomeSource(player, room, container, before, after, rows) {
+  const current = serverBlackMarketStore(), config = serverRewardTelemetryConfig();
+  const telemetry = current.budgetTelemetry || rewardBudgetTelemetry.normalizeState(null, config);
+  const prior = serverItemBasisOwner(telemetry, player.characterId).state;
+  const attributed = rewardIncomeAttribution.takeNaturalSource(telemetry.incomeAttribution, {
+    sourceKey: serverRewardIncomeSourceKey(room, container), ownerKey: player.characterId,
+    inventoryHead: Number(prior?.epoch || 0) + 1, at: Date.now(),
+    before: before.filter(row => row.id !== 'silver'), after: after.filter(row => row.id !== 'silver'),
+    rows: rows.filter(row => row.id !== 'silver') });
+  if (attributed.state && attributed.state !== telemetry.incomeAttribution)
+    serverPublishRewardTelemetry(current, { ...telemetry, incomeAttribution: attributed.state });
+  return attributed.receipts.length ? { kind: 'pveGrant', receipts: attributed.receipts,
+    outputs: rows.filter(row => row.id !== 'silver').map(row => ({ ...row, slot: 'bag' })) } : { kind: 'unknown' };
+}
+
+function serverReceiveNaturalIncomeRows(player, room, container, before, after, rows) {
+  const incomeAction = serverTakeNaturalIncomeSource(player, room, container, before, after, rows);
+  return serverWithItemBasis(player, () => {
+    for (const row of rows) serverInventoryAdd(player, row.id, row.qty);
+  }, () => ({ kind: 'unknown', incomeAction }));
+}
+
+// Nested bag writes are one accepted operation. Only the live authoritative
+// player may create evidence; preview/draft actors cannot change this ledger.
+function serverWithItemBasis(player, mutate, actionOf = () => ({ kind: 'unknown' })) {
+  if (!player?.characterId || !player.userId || players.get(player.id) !== player
+    || !serverRewardBudgetPolicyReady || !WORLD_ECONOMY.worldModel.blackMarket
+    || serverItemBasisActive(player)) return mutate();
+  const before = serverItemBasisSnapshot(player);
+  const beforeMarks = serverInventoryQty(player.inventory || [], 'silver');
+  const account = serverSinAccountFor(player);
+  const cashHead = Number.isSafeInteger(account?.rewardIncomeCashHead) ? account.rewardIncomeCashHead : 0;
+  const original = serverBlackMarketStore();
+  const prior = serverItemBasisOwner(original.budgetTelemetry, player.characterId).state;
+  const epoch = Number.isSafeInteger(prior?.epoch) && prior.epoch < Number.MAX_SAFE_INTEGER ? prior.epoch : 0;
+  let result, failure;
+  const frame = { cashOperations: [] };
+  SERVER_ITEM_BASIS_FRAMES.set(player, frame);
+  try { result = mutate(); } catch (error) { failure = error; }
+  finally { SERVER_ITEM_BASIS_FRAMES.delete(player); }
+  const after = serverItemBasisSnapshot(player);
+  const input = { ownerKey: player.characterId, operationId: `inventory:${epoch + 1}`,
+    beforeEpoch: epoch, afterEpoch: epoch + 1, before, after };
+  let transitioned, action;
+  try {
+    action = failure ? { kind: 'unknown' } : actionOf(result, before, after);
+    transitioned = selfProvisionBasis.transition(prior,
+      { ...input, action });
+  } catch (_) {
+    // Invalid/missing evidence only removes cost eligibility. It must never
+    // undo a gameplay operation or invent a paid acquisition.
+    transitioned = selfProvisionBasis.transition(prior, { ...input,
+      action: { kind: 'unknown', touched: before.map(({ id, slot }) => ({ id, slot })) } });
+  }
+  const current = serverBlackMarketStore();
+  let telemetry = current.budgetTelemetry || rewardBudgetTelemetry.normalizeState(null, serverRewardTelemetryConfig());
+  const afterMarks = serverInventoryQty(player.inventory || [], 'silver');
+  const cashChanged = beforeMarks !== afterMarks || frame.cashOperations.length > 0 || action?.incomeCash?.kind === 'unknown';
+  const nextCashHead = cashChanged && cashHead < Number.MAX_SAFE_INTEGER ? cashHead + 1 : cashHead;
+  let cash;
+  if (cashChanged && nextCashHead > cashHead) {
+    const operations = frame.cashOperations;
+    const direct = action?.incomeCash || (operations.length === 1 ? operations[0].evidence : null);
+    const debit = beforeMarks - afterMarks;
+    const unambiguous = !failure && (operations.length <= 1 || operations.every(row => row.delta < 0)
+      && operations.reduce((n, row) => n + row.delta, 0) === -debit);
+    cash = { beforeHead: cashHead, afterHead: nextCashHead, beforeMarks, afterMarks,
+      kind: unambiguous && debit > 0 ? 'debit' : unambiguous && direct?.kind === 'sale' ? 'sale' : 'unknown',
+      purpose: direct?.purpose || 'other', amount: Math.max(0, debit) };
+    if (account) account.rewardIncomeCashHead = nextCashHead;
+  }
+  let incomeAction = failure ? { kind: 'unknown' } : action?.incomeAction;
+  if (!incomeAction) incomeAction = ['purchase', 'use', 'transfer'].includes(action?.kind) ? action
+    : before.length === after.length && JSON.stringify(before) === JSON.stringify(after) ? { kind: 'ordinary' }
+      : { kind: 'unknown' };
+  try {
+    const attributed = rewardIncomeAttribution.transition(telemetry.incomeAttribution, {
+      ownerKey: player.characterId, cashOwnerKey: player.userId, operationId: input.operationId, at: Date.now(),
+      beforeInventoryHead: epoch, afterInventoryHead: epoch + 1, before, after, cash, action: incomeAction
+    }, serverRewardTelemetryConfig());
+    telemetry = { ...telemetry, incomeAttribution: attributed.state };
+  } catch (_) {
+    // Evidence failure cannot roll back a valid gameplay action. A fresh sidecar
+    // cannot retain credits from a malformed or interrupted attribution book.
+    telemetry = { ...telemetry, incomeAttribution: rewardIncomeAttribution.normalizeState(null) };
+  }
+  serverPublishRewardTelemetry(current, serverStoreItemBasisOwner(telemetry, player.characterId, transitioned.state));
+  SERVER_REWARD_TELEMETRY_ACTORS.delete(player.characterId);
+  SERVER_REWARD_TELEMETRY_ACTORS.set(player.characterId, player);
+  if (SERVER_REWARD_TELEMETRY_ACTORS.size > 65536)
+    SERVER_REWARD_TELEMETRY_ACTORS.delete(SERVER_REWARD_TELEMETRY_ACTORS.keys().next().value);
+  serverMarkBlackMarketDirty();
+  if (failure) throw failure;
+  return result;
+}
+
+function serverReplacePlayerInventory(player, rows, action = { kind: 'unknown' }) {
+  return serverWithItemBasis(player, () => {
+    const delta = serverInventoryQty(rows, 'silver') - serverInventoryQty(player.inventory || [], 'silver');
+    const frame = SERVER_ITEM_BASIS_FRAMES.get(player);
+    if (delta && frame?.cashOperations) frame.cashOperations.push({ delta, evidence: action.incomeCash });
+    player.inventory = rows; return rows;
+  }, () => action);
+}
+
+function serverCraftItemBasisAction(crafted, returns, spentMarks) {
+  if (!crafted.output?.id || crafted.output.id === 'silver') return { kind: 'unknown' };
+  const inputs = economicItemFlows.netConsumed(
+    Object.entries(crafted.requirements || {}).map(([id, qty]) => ({ id, qty })), returns || [])
+    .filter(row => row.id !== 'silver').map(row => ({ ...row, slot: 'bag' }));
+  return { kind: 'craft', inputs, output: { ...crafted.output, slot: 'bag' },
+    cashFeeMicros: spentMarks * 1000000 };
+}
+
+function serverCaptureItemBasis(captured, eventId) {
+  for (const row of captured.proof.current) {
+    const prior = serverItemBasisOwner(captured.state, row.ownerKey).state;
+    if (!prior) continue;
+    const eventHead = Number(prior.eventHead || 0) + 1;
+    const used = selfProvisionBasis.consumeEpisode(prior, { ownerKey: row.ownerKey, eventId, eventHead });
+    captured.state = serverStoreItemBasisOwner(captured.state, row.ownerKey, used.state);
+    if (used.episode) {
+      row.selfProvisionExpected = { fromEpoch: prior.consumedEpoch, throughEpoch: prior.epoch, eventHead };
+      row.selfProvision = used.episode;
+    }
+  }
+  const bindings = captured.proof.current.flatMap(row => {
+    const actor = SERVER_REWARD_TELEMETRY_ACTORS.get(row.ownerKey);
+    if (!actor || players.get(actor.id) !== actor || actor.characterId !== row.ownerKey) return [];
+    const basis = serverItemBasisOwner(captured.state, row.ownerKey).state;
+    const account = serverSinAccountFor(actor, { create: false });
+    return [{ ownerKey: row.ownerKey, cashOwnerKey: actor.userId, inventoryHead: basis?.epoch,
+      cashHead: account?.rewardIncomeCashHead || 0, cashMarks: serverInventoryQty(actor.inventory || [], 'silver'),
+      inventoryRows: serverItemBasisSnapshot(actor) }];
+  });
+  const income = rewardIncomeAttribution.capture(captured.state.incomeAttribution,
+    { proof: captured.proof, bindings, now: captured.proof.at }, serverRewardTelemetryConfig());
+  captured.state = { ...captured.state, incomeAttribution: income.state };
+  captured.scopedIncomeCredits = income.scope;
+  return captured;
+}
+
+function serverRewardTelemetryConfig() {
+  const source = WORLD_ECONOMY.blackMarket;
+  let config = SERVER_REWARD_TELEMETRY_CONFIGS.get(source);
+  if (!config) {
+    config = rewardBudgetTelemetry.normalizeConfig(source.budgetTelemetry || {});
+    SERVER_REWARD_TELEMETRY_CONFIGS.set(source, config);
+  }
+  return config;
+}
+
+function serverPublishRewardTelemetry(current, telemetry) {
+  const staged = rewardMarket.stageTransaction(current, []);
+  staged.budgetTelemetry = telemetry;
+  savesDb.blackMarket = rewardMarket.commitTransaction(staged, current);
+  SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+  serverMarkBlackMarketDirty();
+  return staged;
+}
+
+function serverRecordRewardTelemetry(player, method, input, now = Date.now()) {
+  if (!WORLD_ECONOMY.worldModel.blackMarket || !player?.characterId || !player.userId) return false;
+  if (!['recordUse', 'moveFunding', 'recordGoods', 'recordCashSpend', 'recordSale'].includes(method))
+    throw new Error('Unknown server reward telemetry operation');
+  const book = serverBlackMarketStore(now);
+  SERVER_REWARD_TELEMETRY_ACTORS.delete(player.characterId);
+  SERVER_REWARD_TELEMETRY_ACTORS.set(player.characterId, player);
+  if (SERVER_REWARD_TELEMETRY_ACTORS.size > 65536)
+    SERVER_REWARD_TELEMETRY_ACTORS.delete(SERVER_REWARD_TELEMETRY_ACTORS.keys().next().value);
+  serverPublishRewardTelemetry(book, rewardBudgetTelemetry[method](book.budgetTelemetry,
+    { ...input, ownerKey: player.characterId, cashOwnerKey: player.userId, at: now }, serverRewardTelemetryConfig()));
+  return true;
+}
 
 function serverBlackMarketStore(now = Date.now()) {
   if (!savesDb.blackMarket || !SERVER_BLACK_MARKET_NORMALIZED.has(savesDb.blackMarket)
     || savesDb.blackMarket.version !== BLACK_MARKET_VERSION) {
     savesDb.blackMarket = normalizeBlackMarketState(savesDb.blackMarket, WORLD_ECONOMY.blackMarket, now);
+    rewardMarket.attachCatalog(savesDb.blackMarket, KROMKA_ITEM_CATALOG.items);
+    // Retired IDs remain readable only by historical accounting. Inventory,
+    // current offers, reward eligibility and prices use the active catalog.
+    Object.defineProperty(savesDb.blackMarket, '_flowCatalog', { configurable: true,
+      value: new Map(retiredMaterialsMigration.accountingCatalog(KROMKA_ITEM_CATALOG.items)
+        .filter(item => item.category !== 'currency' && item.id !== 'fists').map(item => [item.id, item])) });
     SERVER_BLACK_MARKET_NORMALIZED.add(savesDb.blackMarket);
+    for (const kind of ['reward', 'supply']) {
+      const rows = rewardMarket.bootstrapRows(KROMKA_ITEM_CATALOG.items, WORLD_ECONOMY.blackMarket, kind);
+      for (const row of rows) {
+        if (!SERVER_WEAPONS[row.id]?.ammoType) continue;
+        row.records = Array.from({ length: row.qty }, (_, i) => sanitizeServerWeaponRuntimeRecord({
+          id: `ui_${row.id}_seed_${kind}${i}`, baseId: row.id, condition: 100, loaded: 0, weaponMods: {}
+        }, row.id));
+      }
+      if (rewardMarket.bootstrap(savesDb.blackMarket, WORLD_ECONOMY.blackMarket, rows, kind, now))
+        scheduleServerPublicEventPersist();
+    }
   }
+  if (serverRewardBudgetPolicyReady && !savesDb.blackMarket._moneyBudgetPolicy)
+    rewardMarket.attachMoneyBudgetPolicy(savesDb.blackMarket, serverPlanActivityMoneyBudget);
   return savesDb.blackMarket;
+}
+
+function serverRewardBudgetContext(input) {
+  const source = input.economyContext || {};
+  const family = source.family || input.kind;
+  const questId = source.questId;
+  const knownQuestIds = new Set(['onboarding:completion', 'onboarding:prologue']);
+  if (questId && serverKromkaQuestById(String(questId).replace(/^kromkaQuest:/, '')))
+    knownQuestIds.add(questId);
+  const npcQuest = /^npcQuest:(.+)$/.exec(String(questId || ''));
+  if (npcQuest && typeof QUEST_DEFINITIONS !== 'undefined' && Object.hasOwn(QUEST_DEFINITIONS, npcQuest[1]))
+    knownQuestIds.add(questId);
+  for (const type of WORLD_ECONOMY.blackMarket.budgetTelemetry?.worldTaskTypes || [])
+    knownQuestIds.add(`worldTask:${type}`);
+  return rewardBudgetProduction.routeContext({ family,
+    species: source.species || input.creatureTypeId || undefined, questId,
+    tier: Math.max(1, Math.min(5, Math.floor(Number(input.tier || 1)))), mode: input.mode || 'peaceful',
+    knownFamilies: [...Object.keys(WORLD_ECONOMY.blackMarket.activityMarks), 'cache', 'quest', 'worldTask', 'pveContainer'],
+    knownSpecies: Object.keys(KROMKA_TIER_CONFIG.enemies.species), knownQuestIds });
+}
+
+function serverRewardBudgetActor(characterId) {
+  const actor = SERVER_REWARD_TELEMETRY_ACTORS.get(characterId);
+  if (!actor || players.get(actor.id) !== actor || actor.characterId !== characterId) return null;
+  return { ...actor, rewardBudgetLoaded: serverRewardBudgetLoadedSnapshot(actor) };
+}
+
+function serverRewardBudgetStationFee({ actor, recipe, station, location, plots, now }) {
+  const baseFee = serverCraftStationFeeForRecipe(recipe.id);
+  const objectId = String(station.interactive?.plotId || station.id || '');
+  const plot = plots?.plots?.[`${location.id}__${objectId}`] || plots?.[`${location.id}__${objectId}`];
+  if (!serverLocationHasPlots(location)) return null;
+  return plotCraftFee(plot || null, WORLD_ECONOMY.plots, actor?.characterId || '',
+    Number(SERVER_ITEM_BASE_PRICES[recipe.output.id] || 0) * Math.max(1, Math.floor(Number(recipe.output.qty || 1))),
+    baseFee, now).fee;
+}
+
+function serverRewardBudgetSnapshot(state, input, context, proof, now, scopedIncomeCredits) {
+  return rewardBudgetServerView.buildSnapshot({ context, proof, participants: input.participants,
+    book: state, config: serverRewardTelemetryConfig(), now, scopedIncomeCredits,
+    books: Object.entries(savesDb.markets?.books || {}),
+    cities: ZONE_RUNTIME.cities().map(city => city.locationId), locations: LOCATIONS,
+    plots: savesDb.craftingPlots || {}, recipes: Object.values(KROMKA_FIELD_RECIPE_INDEXES.byId),
+    unresolvedItems: Object.values(state.itemFlowBlockers || {}).flatMap(rows => Object.keys(rows || {})),
+    actorOf: serverRewardBudgetActor, stationMatches: serverCraftingObjectMatchesStation,
+    stationFee: serverRewardBudgetStationFee, outputQty: serverCraftOutputQty,
+    stationEffects,
+    requiredStationTierOf: recipe => kromkaTiers.requiredStationTier(KROMKA_TIER_CONFIG, recipe),
+    professionAllowed: ({ actor, recipe }) => !recipe.profession || !recipe.tier
+      || !serverProfessionTierRefusal(actor || {}, recipe.profession, recipe.tier),
+    saleFeesOf: ({ qty, unitPrice, gross, actor }) => {
+      const rules = serverAuctionRulesFor(actor || null);
+      return { setupFee: marketSetupFee(qty, unitPrice, rules), tax: Math.floor(gross * rules.taxPct) };
+    } });
+}
+
+function serverPlanActivityMoneyBudget({ state, input, eventId, authoredBudget, previewMoney }) {
+  const authored = reason => ({ moneyBudget: authoredBudget,
+    meta: { version: 1, status: 'authored-fallback', reason, authoredBudget, moneyBudget: authoredBudget,
+      actualPersonal: previewMoney(authoredBudget).actualPersonal,
+      fundingPermission: previewMoney(authoredBudget).funding, noNewControlReservation: true } });
+  if (!authoredBudget) return authored('authored-zero');
+  const context = serverRewardBudgetContext(input);
+  if (!context.ok) return authored(context.reason);
+  const now = Number(input.now || Date.now());
+  const evidence = SERVER_REWARD_BUDGET_AUDITS.get(savesDb.monetaryLedger?.lastAudit);
+  if (!evidence) return authored('audit-unavailable');
+  const savedControl = state.budgetControl;
+  // Validate bounded structural state first. The real request/audit clocks are
+  // checked below, including newer checks retained during controller warm-up.
+  let normalizedControl;
+  try { normalizedControl = savedControl ? rewardBudgetControl.normalizeState(savedControl, Number.MAX_SAFE_INTEGER) : null; }
+  catch (_) { return authored('control-state-unconfirmed'); }
+  const controlTimes = [normalizedControl?.evaluatedAt, normalizedControl?.custodyContinuity?.checkedAt,
+    ...(normalizedControl?.samples || []).map(row => row.at)];
+  const latestControlAt = Math.max(0, ...controlTimes.filter(value => Number.isSafeInteger(value) && value >= 0));
+  if (!Number.isSafeInteger(now) || now < evidence.ledger.lastAudit.at
+    || now < latestControlAt) return authored('historical-budget-preserved');
+  // An unaccepted write can retain a newer staged policy while restoring the
+  // accepted ledger. Wait for a coherent audit instead of moving time back.
+  if (latestControlAt > evidence.ledger.lastAudit.at)
+    return authored('audit-behind-control');
+  const cfg = rewardBudgetControl.normalizeConfig(WORLD_ECONOMY.blackMarket.budgetControl);
+  const assessment = evidence.coverage;
+  const recommendation = rewardBudgetControl.recommendLive({ controlState: state.budgetControl,
+    ledger: evidence.ledger, observation: evidence.observation, custody: evidence.custody,
+    coverageAssessment: { complete: evidence.ledger.lastAudit.coverageComplete
+        && assessment.sourceSetHash === rewardBudgetControl.sourceSetHash(savesDb.monetaryLedger),
+      manifestHash: assessment.manifestHash, sourceSetHash: assessment.sourceSetHash,
+      from: assessment.from, through: assessment.through, unresolved: assessment.blockers },
+    commitments: { pendingPersonal: state.metrics.pendingIssued,
+      futureProcurement: state.treasury + Object.values(state.supplyReserve || {}).reduce((n, qty) => n + qty, 0) },
+    config: cfg, now: evidence.ledger.lastAudit.at });
+  const captured = serverCaptureItemBasis(rewardBudgetTelemetry.captureActivity(state.budgetTelemetry, {
+    ownerKeys: input.participants.map(row => row.id), eventId,
+    routeKey: context.routeKey, profileKey: context.profileKey, now
+  }, serverRewardTelemetryConfig()), eventId);
+  const event = { ...input, eventId, now, authoredBudget, economyContext: context,
+    fundingShareBps: Math.round(rewardMarket.treasuryShareForTier(WORLD_ECONOMY.blackMarket, input.tier || 1) * 10000) };
+  // The expensive physical quote view is needed only for a ready decision
+  // and route. Unknown/warming routes still collect bounded accepted evidence.
+  const snapshot = recommendation.decision.canApply && captured.proof.complete
+    ? serverRewardBudgetSnapshot(state, input, context, captured.proof, now, captured.scopedIncomeCredits)
+    : { proof: captured.proof, profileHash: serverRewardTelemetryConfig().profileHash, supplies: [] };
+  const grid = Object.entries(WORLD_ECONOMY.blackMarket.dangerMoney).flatMap(([mode, dangerMultiplier]) =>
+    WORLD_ECONOMY.blackMarket.tierMoney.map((tierMultiplier, index) => ({
+      familyKey: context.familyKey, tier: index + 1, mode, tierMultiplier, dangerMultiplier,
+      authoredBudget: rewardMarket.activityMoneyBudget(WORLD_ECONOMY.blackMarket,
+        { ...input, tier: index + 1, mode }) })));
+  const lattice = rewardBudgetProduction.monotoneMinimumBudget({ ...context, grid });
+  if (!lattice.ok) return { ...authored(lattice.reason), controlState: recommendation.controlState,
+    telemetryState: captured.state };
+  snapshot.monotoneMinimumBudget = lattice.moneyBudget;
+  const result = rewardBudgetControl.planActivity({ controlState: recommendation.controlState,
+    telemetryState: captured.state, decision: recommendation.decision, event, previewMoney,
+    viabilitySnapshot: snapshot, config: cfg });
+  if (snapshot.unresolvedItems?.length)
+    result.meta.unresolvedItems = snapshot.unresolvedItems;
+  return result;
 }
 
 function serverBlackMarketItemPrice(itemId = '') {
   return Math.max(0, Number(SERVER_ITEM_BASE_PRICES[serverBaseItemId(itemId)] || 0));
 }
 
-// Скупщик берёт только снаряжение: оружие и броню из каталога, без кулаков.
+function serverMonetaryCounterSources() {
+  const sources = {}, market = savesDb.blackMarket?.metrics || {};
+  sources['reward-market'] = {
+    issued: Number(market.issued || 0) + Number(market.procurementIssued || 0),
+    burned: Number(market.burned || 0),
+    transferred: Number(market.procurementTransferred || 0) + Number(market.supplyReserved || 0)
+  };
+  const read = value => ({ issued: Number(value?.issued || 0), burned: Number(value?.burned || 0),
+    transferred: Number(value?.transferred || 0) });
+  sources['world-sim'] = read(WASTELAND_SIM.state()?.monetaryMetrics);
+  sources['crafting-plots'] = read(savesDb.craftingPlots?.metrics);
+  if (savesDb.market) sources['auction:legacy'] = read(savesDb.market.metrics);
+  for (const [id, book] of Object.entries(savesDb.markets?.books || {})) sources[`auction:${id}`] = read(book?.metrics);
+  if (savesDb.sinExchange) sources['sin-exchange'] = read(savesDb.sinExchange.metrics);
+  return sources;
+}
+
+function serverItemCustodyRuntimeAmmo(record, itemId) {
+  const base = serverBaseItemId(record?.baseId || record?.weaponId || itemId);
+  if (base !== itemId) throw new Error('Item opening magazine has a different weapon owner');
+  const definition = SERVER_WEAPONS[base];
+  if (!definition?.ammoType) return null;
+  const identity = record.id || record.itemRuntimeId || '';
+  if (identity && serverRuntimeItemKey(identity, base) !== identity
+    || record.id && record.itemRuntimeId && record.id !== record.itemRuntimeId)
+    throw new Error('Item opening magazine has an unproven runtime identity');
+  const mods = sanitizeServerWeaponModifications(record.weaponMods || {}, definition);
+  const weapon = serverApplyWeaponModificationEffects(definition, mods);
+  const loaded = record.loaded ?? 0;
+  if (!Number.isSafeInteger(loaded) || loaded < 0 || loaded > Number(weapon.magSize || 0)
+    || !SERVER_ITEM_IDS.has(weapon.ammoType)) throw new Error('Item opening magazine has an unproven quantity');
+  return { id: weapon.ammoType, qty: loaded };
+}
+
+function serverEnsureItemCustodyOpening(now = Date.now()) {
+  // The existing cutover is immutable. In particular, a new login, a restart,
+  // or a corrupt saved snapshot must never replace it with a fresh census.
+  if (savesDb.itemCustodyOpening !== undefined)
+    return itemCustodyOpening.retain(savesDb.itemCustodyOpening);
+  savesDb.itemCustodyOpening = itemCustodyOpening.capture(undefined, {
+    saves: savesDb, world: WASTELAND_SIM.state(), dangerEcology: dangerEcologyState || {}, players, rooms, now,
+    baseIdOf: serverBaseItemId, isItem: id => SERVER_ITEM_IDS.has(id),
+    ammoTypeOf: id => SERVER_WEAPONS[id]?.ammoType || '', runtimeAmmo: serverItemCustodyRuntimeAmmo
+  });
+  return savesDb.itemCustodyOpening;
+}
+
+function serverMonetaryCustody(playerOverrides = []) {
+  const currentPlayers = new Map(players);
+  for (const player of playerOverrides) if (player?.id) currentPlayers.set(player.id, player);
+  return collectMonetaryCustody({ saves: savesDb, world: WASTELAND_SIM.state(),
+    dangerEcology: dangerEcologyState || {},
+    players: currentPlayers, rooms, accountMarksEnabled: serverAccountMarksActive(), now: Date.now(),
+    isNaturalCreature: actor => serverNpcIsNaturalCreature(actor, actor) });
+}
+
+function serverMonetaryAdapterContract() {
+  // Explicitly reviewed production adapters. Do not derive this contract from
+  // whichever sources happened to appear in a particular save or test interval.
+  return Object.freeze({ 'startup-and-legacy': 1, 'reward-market': 1,
+    'auctions-and-exchange': 1, 'plots-and-production': 1, 'services-and-base': 1,
+    sieges: 1, 'npc-and-world': 1, 'physical-cash': 1 });
+}
+
+function serverSyncMonetaryLedger(playerOverrides = [], forceAudit = false) {
+  if (!serverMonetaryReady || !savesDb.monetaryLedger) return false;
+  const now = Date.now();
+  const heads = serverMonetaryCounterSources();
+  let staged = monetaryLedger.syncCumulative(savesDb.monetaryLedger, heads, now);
+  let evidence = null;
+  // Snapshot audit is periodic; module-counter updates are constant-size on
+  // ordinary writes. An in-flight character replaces its older live mirror.
+  if (forceAudit || now - serverMonetaryAuditAt >= 10000) {
+    const custody = serverMonetaryCustody(playerOverrides);
+    const coverage = monetaryCoverage.assess({ ledger: staged, custody, cumulativeHeads: heads,
+      worldModel: WORLD_ECONOMY.worldModel, adapters: serverMonetaryAdapterContract(),
+      authoredWorldSites: usesAuthoredWorldSites(GLOBAL_MAP),
+      auctionBookIds: ZONE_RUNTIME.cities().map(city => city.locationId) });
+    coverage.manifestHash = crypto.createHash('sha256').update(JSON.stringify({
+      version: monetaryCoverage.VERSION, families: monetaryCoverage.FAMILIES,
+      owners: monetaryCoverage.OWNERS, direct: monetaryCoverage.DIRECT,
+      model: WORLD_ECONOMY.worldModel, adapters: serverMonetaryAdapterContract(),
+      books: ZONE_RUNTIME.cities().map(city => city.locationId).sort()
+    })).digest('hex');
+    coverage.sourceSetHash = rewardBudgetControl.sourceSetHash(staged);
+    coverage.from = staged.initializedAt; coverage.through = now;
+    staged = monetaryLedger.audit(staged, custody, now, coverage);
+    evidence = { custody, ledger: staged, coverage };
+    serverMonetaryAuditAt = now;
+  }
+  savesDb.monetaryLedger = staged;
+  savesDb.economyObservation = economyObservation.sample(savesDb.economyObservation, staged,
+    WORLD_ECONOMY.blackMarket.monetaryObservation, now);
+  if (evidence) SERVER_REWARD_BUDGET_AUDITS.set(staged.lastAudit,
+    { ...evidence, observation: savesDb.economyObservation });
+  return staged;
+}
+
+function serverRecordMonetaryFlow(source, values = {}, now = Date.now()) {
+  // Before first activation these holdings become the imported opening.
+  // On later startups direct domain events still append to the saved ledger.
+  if (!savesDb.monetaryLedger) return false;
+  savesDb.monetaryLedger = monetaryLedger.record(savesDb.monetaryLedger, source, values, now);
+  return true;
+}
+
+const SERVER_MARKET_CHARACTER_ACCOUNTS = new Map();
+function serverRewardMarketTrades(itemId = '') {
+  const account = characterId => {
+    if (String(characterId).startsWith('system_')) return characterId;
+    if (SERVER_MARKET_CHARACTER_ACCOUNTS.has(characterId)) return SERVER_MARKET_CHARACTER_ACCOUNTS.get(characterId);
+    for (const [userId, characters] of Object.entries(savesDb.characters || {}))
+      for (const id of Object.keys(characters || {})) SERVER_MARKET_CHARACTER_ACCOUNTS.set(id, userId);
+    return SERVER_MARKET_CHARACTER_ACCOUNTS.get(characterId) || '';
+  };
+  return Object.values(savesDb.markets?.books || {}).flatMap(book => book.referenceTrades?.[itemId] || [])
+    .map(row => ({ ...row, buyer: account(row.buyer), seller: account(row.seller) }));
+}
+
+function serverRecordItemFlow(input = {}, now = Date.now()) {
+  if (!WORLD_ECONOMY.worldModel.blackMarket) return false;
+  const current = serverBlackMarketStore(now);
+  const staged = rewardMarket.stageTransaction(current, []);
+  const changed = rewardMarket.recordItemFlow(staged, WORLD_ECONOMY.blackMarket, input, now);
+  if (changed) {
+    savesDb.blackMarket = rewardMarket.commitTransaction(staged, current);
+    SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+    serverMarkBlackMarketDirty();
+  }
+  return changed;
+}
+
+function serverSyncWorldSiteItemOpening(now = Date.now()) {
+  if (!WORLD_ECONOMY.worldModel.blackMarket) return false;
+  const source = WASTELAND_SIM.state().siteItemOpening;
+  const { rows, head } = worldSiteItemOpening.delta(source?.totals, savesDb.worldSiteItemOpeningHead);
+  if (rows.length) serverRecordItemFlow({ opening: rows }, now);
+  savesDb.worldSiteItemOpeningHead = head;
+  // Counter, imported stock and saves head use one accepted intent, even when
+  // a normalization added an empty site and produced no item delta.
+  WASTELAND_SIM.withDeferredPersistence(() => WASTELAND_SIM.save(true));
+  return rows.length > 0;
+}
+
+function serverSyncWorldItemFlows(worldSnapshot = null, now = Date.now()) {
+  if (!WORLD_ECONOMY.worldModel.blackMarket) return false;
+  const source = (worldSnapshot || WASTELAND_SIM.state()).itemFlowMetrics;
+  if (!source) return false;
+  const original = serverBlackMarketStore(now);
+  const projected = worldItemMarketBridge.plan({ source, head: savesDb.worldItemFlowHead,
+    catalogIds: new Set([...original._flowCatalog.keys(), ...retiredMaterialsMigration.RETIRED_ITEMS.map(item => item.id)]) });
+  const blockers = { ...original.itemFlowBlockers, world: projected.blockers };
+  if (!Object.keys(projected.input).length
+    && JSON.stringify(projected.head) === JSON.stringify(savesDb.worldItemFlowHead)
+    && JSON.stringify(blockers) === JSON.stringify(original.itemFlowBlockers)) return false;
+  const staged = rewardMarket.stageTransaction(original, []);
+  rewardMarket.recordItemFlow(staged, WORLD_ECONOMY.blackMarket, projected.input, now);
+  staged.itemFlowBlockers = blockers;
+  savesDb.blackMarket = rewardMarket.commitTransaction(staged, original);
+  savesDb.worldItemFlowHead = projected.head;
+  SERVER_BLACK_MARKET_NORMALIZED.add(savesDb.blackMarket);
+  return true;
+}
+
+let serverRewardReferenceAt = 0;
+
+// Принимаются разрешённые SKU, только в объёме общего обеспеченного ордера.
 function serverBlackMarketAccepts(itemId = '') {
   const id = serverBaseItemId(itemId);
   if (!id || id === 'fists') return false;
@@ -11470,13 +14578,20 @@ function serverBlackMarketCapShare() {
   return WORLD_ECONOMY.worldModel.npcTraders ? WORLD_ECONOMY.blackMarket.npcResaleCapShare : 0;
 }
 
-function serverBlackMarketTradeMarket(player = null) {
+function serverBlackMarketTradeMarket(player = null, actor = null, room = null) {
   const market = serverBlackMarketStore();
   const config = WORLD_ECONOMY.blackMarket;
-  const capShare = serverBlackMarketCapShare();
+  if (rewardMarket.maintenanceProcurement(market, config, serverBlackMarketItemPrice, Date.now()).changed)
+    scheduleServerPublicEventPersist();
+  const caravan = actor?.ecologyCaravanMerchant === true;
+  const mode = room ? locationPvpMode(roomLocation(room)) : 'peaceful';
+  const coefficient = caravan ? config.caravanBuy[mode] : 1;
+  const stock = caravan ? rewardMarket.supplyOffers(market, config, mode, serverRewardMarketTrades) : [];
+  const backing = rewardMarket.backedOrders(market, config, serverBlackMarketItemPrice);
   const priceAt = (itemId, condition) => (condition < config.minCondition
     ? 0
-    : blackMarketUnitPrice(market, config, serverBlackMarketItemPrice(itemId), condition, capShare));
+    : (() => { const offer = rewardMarket.availableOrder(market, config, itemId,
+      serverBlackMarketItemPrice(itemId), coefficient, backing); return offer.qty > 0 ? offer.price : 0; })());
   // Цена по виду предмета и отдельно по экземпляру оружия: у каждого
   // экземпляра своё состояние, и сломанный не должен запрещать продажу целого.
   const sellPrices = {};
@@ -11498,73 +14613,109 @@ function serverBlackMarketTradeMarket(player = null) {
     sellPrices[row.id] = best;
   }
   return {
-    stock: [],
-    caps: market.treasury,
+    stock,
+    caps: market.treasury + Object.values(market.supplyReserve || {}).reduce((sum, amount) => sum + Number(amount || 0), 0),
     buyInterests: config.categories.slice(),
-    blackMarket: publicBlackMarketState(market, config),
+    blackMarket: { ...publicBlackMarketState(market, config, serverBlackMarketItemPrice, coefficient),
+      regulation: economyObservation.publicState(savesDb.economyObservation, savesDb.monetaryLedger,
+        config.monetaryObservation) },
+    sharedRewardMarket: true, minCondition: 100, buyCoefficient: coefficient,
+    sellCoefficient: caravan ? config.caravanSell[mode] : 0,
     sellPrices,
     sellPricesByItem
   };
 }
 
 function performServerBlackMarketSale(room = null, actor = null, data = {}, player = null) {
-  if (!room || !actor || !player) return { ok: false, error: 'Скупщик недоступен.' };
+  if (!room || !actor || !player) return { ok: false, error: 'Рынок недоступен.' };
+  const caravan = actor.ecologyCaravanMerchant === true;
+  const mode = locationPvpMode(roomLocation(room));
+  const config = WORLD_ECONOMY.blackMarket;
   const buys = serverTradeRequestRows(data.buys || data.buyRows || []);
   const sells = serverTradeRequestRows(data.sells || data.sellRows || []);
-  if (buys.length) return { ok: false, error: 'Скупщик ничего не продаёт.' };
-  if (!sells.length) return { ok: false, error: 'Выберите вещи для продажи.' };
-  syncServerActionProgressionPlayer(player, data);
+  if (buys.length && !caravan) return { ok: false, error: 'Чёрный рынок только выкупает предметы.' };
+  if (!buys.length && !sells.length) return { ok: false, error: 'Выберите товары.' };
+  const market = serverBlackMarketStore();
+  const now = Date.now();
+  if (rewardMarket.maintenanceProcurement(market, config, serverBlackMarketItemPrice, now).changed) {
+    serverMarkBlackMarketDirty(); scheduleServerPublicEventPersist();
+  }
+  const staged = rewardMarket.stageTransaction(market, [...buys, ...sells].map(row => row.id));
+  if (!Number.isSafeInteger(data.marketRevision) || data.marketRevision > market.revision)
+    return { ok: false, error: 'Ордеры изменились. Обновите окно торговли.' };
   let nextInventory = sanitizeServerInventorySnapshot(player.inventory || [], { includeEquipped: true });
-  const runtimeRemovals = [];
-  const quoteRows = [];
+  const runtimeRemovals = [], quoteRows = [], usedRuntime = new Set(), sold = new Map();
   for (const row of sells) {
-    if (!serverBlackMarketAccepts(row.id)) return { ok: false, error: 'Скупщик берёт только оружие и броню.' };
-    if (serverInventoryQty(nextInventory, row.id) < row.qty) return { ok: false, error: 'В инвентаре больше нет части выбранных товаров.' };
+    const qty = (sold.get(row.id) || 0) + row.qty; sold.set(row.id, qty);
+    if (!serverBlackMarketAccepts(row.id) || serverInventoryQty(nextInventory, row.id) < qty)
+      return { ok: false, error: 'Выбранные товары недоступны для продажи.' };
     const validation = serverValidateWeaponRuntimeRemoval(player, row, { releaseLoadedAmmo: true });
     if (!validation.ok) return { ok: false, error: validation.error };
+    for (const id of validation.runtimeIds || []) {
+      if (usedRuntime.has(id)) return { ok: false, error: 'Один экземпляр выбран дважды.' };
+      usedRuntime.add(id);
+    }
     const records = SERVER_WEAPONS[row.id]?.ammoType ? serverCaptureWeaponRuntimeRecords(player, row, validation) : [];
-    const baseCondition = Number(serverPlayerItemCondition(player, row.id) ?? 100);
-    const conditions = Array.from({ length: row.qty }, (_, index) => Number(records[index]?.condition ?? baseCondition));
+    const condition = Number(serverPlayerItemCondition(player, row.id) ?? 100);
+    const conditions = Array.from({ length: row.qty }, (_, i) => Number(records[i]?.condition ?? condition));
     runtimeRemovals.push({ row, validation, artifactRecords: [] });
-    quoteRows.push({ id: row.id, qty: row.qty, conditions });
+    quoteRows.push({ id: row.id, qty: row.qty, conditions,
+      records: records.map(record => ({ ...record, loaded: 0 })) });
   }
-  const market = serverBlackMarketStore();
-  const config = WORLD_ECONOMY.blackMarket;
-  const quote = quoteBlackMarketSale(market, config, quoteRows, serverBlackMarketItemPrice, serverBlackMarketAccepts, serverBlackMarketCapShare());
-  if (!quote.ok) return { ok: false, error: quote.error };
-  if (market.treasury < quote.total) return { ok: false, error: 'У скупщика сейчас не хватает марок. Загляните позже.' };
-  const nextSilver = serverInventoryQty(nextInventory, 'silver') + quote.total;
-  if (nextSilver > serverItemStackLimit('silver')) return { ok: false, error: 'В инвентаре достигнут предел марок.' };
+  const quote = sells.length ? quoteBlackMarketSale(staged, config, quoteRows,
+    serverBlackMarketItemPrice, serverBlackMarketAccepts, { coefficient: caravan ? config.caravanBuy[mode] : 1, now })
+    : { ok: true, total: 0 };
+  const refusal = result => {
+    if (rewardMarket.recordProcurementRefusal(market, config, { itemId: result.itemId || quote.itemId,
+      reason: result.reason, qty: sells.filter(row => row.id === (result.itemId || quote.itemId)).reduce((n, row) => n + row.qty, 0) }, now)) {
+      serverMarkBlackMarketDirty(); scheduleServerPublicEventPersist();
+    }
+    return result;
+  };
+  if (!quote.ok) return refusal(quote);
+  const incomeSaleRows = [], reserves = { ...staged.supplyReserve };
+  if (sells.length) {
+    const applied = applyBlackMarketSale(staged, config, quote, serverBlackMarketItemPrice, now);
+    if (!applied.ok) return refusal(applied);
+    for (const line of quote.lines) {
+      const transferred = Math.min(line.total, Number(reserves[line.id] || 0));
+      reserves[line.id] = Math.max(0, Number(reserves[line.id] || 0) - transferred);
+      incomeSaleRows.push({ id: line.id, slot: 'bag', qty: line.qty, paid: line.total,
+        issued: line.total - transferred, transferred, conditionMode: serverRewardIncomeCommodity(line.id) ? 'none' : 'conditioned' });
+    }
+  }
+  const supply = rewardMarket.buySupplies(staged, config, buys, mode, serverRewardMarketTrades);
+  if (!supply.ok) return supply;
+  if (data.expectedBuyTotal !== supply.total || data.expectedSellTotal !== quote.total)
+    return { ok: false, error: 'Цены изменились. Проверьте обновлённую сумму обмена.' };
+  const nextSilver = serverInventoryQty(nextInventory, 'silver') + quote.total - supply.total;
+  if (nextSilver < 0 || nextSilver > serverItemStackLimit('silver')) return { ok: false, error: 'Недостаточно марок или достигнут предел счёта.' };
   const unloadedAmmo = serverWeaponRuntimeReturnedAmmoRows(runtimeRemovals);
-  const inventoryResult = serverBuildTradeInventory(nextInventory, sells, [], unloadedAmmo, nextSilver);
-  if (!inventoryResult.ok) return { ok: false, error: inventoryResult.error };
+  const inventoryResult = serverBuildTradeInventory(nextInventory, sells, buys, unloadedAmmo, nextSilver);
+  if (!inventoryResult.ok) return inventoryResult;
   nextInventory = inventoryResult.inventory;
   const weight = serverInventoryWeightWithEquipment(nextInventory, player.equipment || {});
   const capacity = serverCarryCapacityAfterRuntimeRemovals(player, nextInventory, runtimeRemovals);
-  if (weight > capacity + 0.0001) return { ok: false, error: `Перегруз: ${weight.toFixed(1)}/${capacity.toFixed(1)} кг.` };
-  const sale = applyBlackMarketSale(market, config, quote, serverBlackMarketItemPrice, Date.now());
-  if (!sale.ok) return { ok: false, error: sale.error };
-  player.inventory = nextInventory;
+  if (weight > capacity + .0001) return { ok: false, error: 'После сделки превышена грузоподъёмность.' };
+  if (buys.length && !rewardMarket.applySupplyPurchase(staged, config, supply).ok)
+    return { ok: false, error: 'Снабжение изменилось.' };
+  savesDb.blackMarket = staged; SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+  const itemBasisAction = !sells.length ? { kind: 'purchase', cashCostMicros: supply.total * 1000000,
+    incomeCash: { kind: 'debit', purpose: 'supplyPurchase' },
+    outputs: supply.rows.map(row => ({ id: row.id, slot: 'bag', qty: row.qty,
+      totalCostMicros: row.qty * row.unitPrice * 1000000 })) }
+    : { kind: 'unknown', touched: [...buys, ...sells].map(row => ({ id: row.id, slot: 'bag' })),
+      incomeCash: { kind: !buys.length ? 'sale' : 'unknown' },
+      incomeAction: !buys.length ? { kind: 'sale', rows: incomeSaleRows } : { kind: 'unknown' } };
+  serverReplacePlayerInventory(player, nextInventory, itemBasisAction);
   player.inventoryUpdatedAt = Date.now();
   for (const removal of runtimeRemovals) serverFinalizeWeaponRuntimeRemoval(player, removal.row, removal.validation);
-  player.carry = { weight: Number(weight.toFixed(3)), capacity: Number(capacity.toFixed(3)), serverCapacity: Number(capacity.toFixed(3)), updatedAt: Date.now() };
-  persistActivePlayerState(player);
-  scheduleServerPublicEventPersist();
-  refreshRoomWorldState(room);
-  return {
-    ok: true,
-    net: -quote.total,
-    buyTotal: 0,
-    sellTotal: quote.total,
-    buys: [],
-    sells,
-    unloadedAmmo,
-    inventory: player.inventory,
-    carry: player.carry,
-    market: serverBlackMarketTradeMarket(player),
-    enemy: publicEnemy(actor),
-    self: publicAuthoritativePlayerState(player)
-  };
+  player.carry = { weight: Number(weight.toFixed(3)), capacity, serverCapacity: capacity, updatedAt: Date.now() };
+  persistActivePlayerState(player); scheduleServerPublicEventPersist(); refreshRoomWorldState(room);
+  return { ok: true, net: supply.total - quote.total, buyTotal: supply.total, sellTotal: quote.total,
+    buys, sells, unloadedAmmo, inventory: syncServerInventorySnapshot(player), carry: player.carry,
+    market: serverBlackMarketTradeMarket(player, actor, room), enemy: publicEnemy(actor),
+    self: publicAuthoritativePlayerState(player) };
 }
 
 let serverBlackMarketDirty = false;
@@ -11573,10 +14724,295 @@ function serverMarkBlackMarketDirty() {
   serverBlackMarketDirty = true;
 }
 
+// Quest grants share the reward book. Overflow goes to the existing auction
+// shelf, so completing a story never silently destroys an owned reward.
+function serverGrantActivityReward(player, input = {}, room = null) {
+  const sequence = Math.max(1, Math.floor(Number(input.sequence || 1)));
+  savesDb.rewardSettlements ||= {};
+  const claims = savesDb.rewardSettlements[player.characterId] ||= {};
+  const key = String(input.key || '').slice(0, 128);
+  if (!key) throw new Error('Reward grant requires an authoritative activity key');
+  if (Number(claims[key]?.sequence || 0) >= sequence)
+    return { replay: true, marks: 0, xp: 0, items: [], shelved: [] };
+  const now = Date.now(), totals = new Map(), exclusions = new Map();
+  const authored = Array.isArray(input.items) ? input.items : Object.entries(input.items || {}).map(([id, qty]) => ({ id, qty }));
+  for (const row of authored) {
+    const id = serverBaseItemId(row.id), qty = Math.max(0, Math.floor(Number(row.qty || 0)));
+    if (id && SERVER_ITEM_IDS.has(id) && qty > 0) {
+      const total = (totals.get(id) || 0) + qty;
+      if (!Number.isSafeInteger(total)) throw new RangeError('Reward quantity exceeds the safe integer range');
+      totals.set(id, total);
+      const flags = exclusions.get(id) || {};
+      if (['quest', 'story', 'key'].includes(row.kind)) flags.kind = row.kind;
+      for (const field of ['questItem', 'isQuestItem', 'storyItem', 'storyKey', 'unique', 'uniqueItem', 'nonEconomic'])
+        if (row[field] === true) flags[field] = true;
+      exclusions.set(id, flags);
+    }
+  }
+  const rows = [...totals].map(([id, qty]) => ({ id, qty, ...exclusions.get(id) }));
+  const eventId = crypto.createHash('sha256').update(`${player.characterId}:${key}:${sequence}`).digest('hex');
+  const current = serverBlackMarketStore();
+  const staged = rewardMarket.stageTransaction(current, rows.map(row => row.id), { deferReceipts: true });
+  const reward = rewardMarket.awardActivity(staged, WORLD_ECONOMY.blackMarket, {
+    eventId, now, kind: 'quest', economyContext: { family: 'quest', questId: key },
+    tier: input.tier || (room ? serverRoomTier(room) : 1),
+    mode: input.mode || (room ? locationPvpMode(roomLocation(room)) : 'peaceful'),
+    baseMarks: Number(input.baseMarks || 0) + (totals.get('silver') || 0),
+    baseXp: Number(input.baseXp || 0), allowGear: false,
+    participants: [{ id: player.characterId, contribution: 1,
+      marksMultiplier: serverPremiumMultiplier(player, 'npcMarksMultiplier'),
+      xpMultiplier: serverPremiumMultiplier(player, 'xpMultiplier'),
+      lootMultiplier: serverPremiumMultiplier(player, 'lootMultiplier') }] });
+  if (reward.replay) {
+    claims[key] = { sequence, eventId, at: now };
+    return { replay: true, marks: 0, xp: 0, items: [], shelved: [] };
+  }
+  const drawn = rewardMarket.drawAuthoredLoot(staged, WORLD_ECONOMY.blackMarket,
+    rows.filter(row => row.id !== 'silver'), { now, minCondition: 100,
+      lootMultiplier: serverPremiumMultiplier(player, 'lootMultiplier'), eventId: `${eventId}:authored`, ownerId: player.characterId });
+  // Inventory writes publish their basis on the awarded capture heads. Keep
+  // that newer book instead of replacing it with this staged snapshot later.
+  savesDb.blackMarket = rewardMarket.commitTransaction(staged, current); SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+  const hubId = [room?.locationId, player.lastVisitedSettlementId, 'settlement']
+    .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+  const book = input.auctionBook || serverAuctionStore(hubId);
+  const award = reward.awards[0];
+  const shelvedSilver = serverPayMarketProceeds(player, book, player.characterId, award.marks);
+  const xpGain = serverGrantXp(player, award.xp, { premiumApplied: true });
+  const { items, shelved } = serverDeliverEconomicRewardItems(player, drawn, room, now, { hubId, auctionBook: book, allowDraft: true });
+  claims[key] = { sequence, eventId, at: now };
+  serverMarkBlackMarketDirty();
+  sanitizeCarrySnapshot(player);
+  const notice = shelved.length || shelvedSilver > 0 ? {
+    id: eventId, text: `Часть награды ждёт на полке аукциона: ${ZONE_RUNTIME.cityOf(hubId)?.title || 'Ключи'}.`, at: now } : null;
+  if (notice && input.deferNotice !== true)
+    serverAfterEconomicCommit(() => io.to(player.id).emit('systemNotice', notice));
+  return { replay: false, marks: award.marks, xp: award.xp, xpGain, items,
+    shelved, shelvedSilver, hubId,
+    ...(notice && input.deferNotice ? { notice } : {}) };
+}
+
+// Delivery consumes an already settled award. It never draws stock or rolls a
+// second reward; overflow retains the exact instance on its character's shelf.
+function serverDeliverEconomicRewardItems(player, drawn, room = null, now = Date.now(), options = {}) {
+  const reward = structuredClone(drawn || { loot: [] });
+  const live = options.forceShelf !== true && players.get(player?.id) === player;
+  const acceptsItems = options.forceShelf !== true && (live || options.allowDraft === true);
+  const hubId = options.hubId || [room?.locationId, player.lastVisitedSettlementId, 'settlement']
+    .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+  const book = options.auctionBook || serverAuctionStore(hubId);
+  const items = acceptsItems ? serverLimitItemsByCarry(player, {}, reward.loot || [], { apply: false }).items : [];
+  const accepted = new Map();
+  for (const row of items) accepted.set(row.id, (accepted.get(row.id) || 0) + row.qty);
+  const shelved = [];
+  const deliver = () => {
+    for (const row of reward.loot || []) {
+      const id = row.id, qty = Math.max(0, Math.floor(Number(row.qty || 0)));
+      const take = Math.min(qty, accepted.get(id) || 0);
+      accepted.set(id, Math.max(0, (accepted.get(id) || 0) - take));
+      const records = lootBags.takeLootBagRecords(reward, id, qty);
+      const conditions = reward.itemConditions?.[id] || [];
+      if (reward.itemConditions) reward.itemConditions[id] = conditions.slice(qty);
+      if (take) {
+        const held = serverOwnedItemQty(player, id);
+        serverInventoryAdd(player, id, take);
+        const carriedRecords = records.slice(0, take);
+        if (SERVER_WEAPONS[id]?.ammoType) while (carriedRecords.length < take)
+          carriedRecords.push({ baseId: id, loaded: 0, condition: conditions[carriedRecords.length] ?? 100 });
+        serverRestoreWeaponRuntimeRecords(player, carriedRecords);
+        if (!held && !SERVER_WEAPONS[id]?.ammoType && Number.isFinite(conditions[0]))
+          serverSetPlayerItemCondition(player, id, conditions[0]);
+      }
+      for (let index = take; index < qty; index++) {
+        const record = records[index] || (SERVER_WEAPONS[id]?.ammoType
+          ? sanitizeServerWeaponRuntimeRecord({ baseId: id, loaded: 0, condition: conditions[index] ?? 100 }, id) : null);
+        shelved.push({ itemId: id, qty: 1, records: record ? [record] : [], reason: 'reward',
+          ...(Number.isFinite(conditions[index]) ? { condition: conditions[index] } : {}) });
+      }
+    }
+    if (shelved.length) marketCreditShelfItems(book, player.characterId, shelved, now);
+  };
+  if (live) {
+    serverWithItemBasis(player, deliver);
+    sanitizeCarrySnapshot(player);
+    serverQueueMonetaryRecipient(player);
+  } else {
+    deliver();
+    if (acceptsItems) sanitizeCarrySnapshot(player);
+  }
+  return { items, shelved: shelved.map(row => ({ id: row.itemId, qty: row.qty })), hubId };
+}
+
+function serverGrantPremiumArtifactReward(player, record, room, now = Date.now()) {
+  const item = KROMKA_ITEM_INDEXES.byId[record.itemId];
+  if (!premiumRewards.eligibleItem(item)) return null;
+  const qty = premiumRewards.bonusQuantity(1, { eventId: `artifact:${record.id}`,
+    ownerId: player.characterId, namespace: 'field-artifact', itemId: record.itemId,
+    lootMultiplier: serverPremiumMultiplier(player, 'lootMultiplier') });
+  if (!qty) return null;
+  const id = `premium_${crypto.createHash('sha256').update(`${record.id}:${player.characterId}`).digest('hex').slice(0, 48)}`;
+  const bonus = { ...record, id, seed: id, acquiredAt: now, ownerCharacterId: player.characterId };
+  const delivery = serverDeliverEconomicRewardItems(player, { loot: [{ id: record.itemId, qty: 1 }],
+    itemRuntimeRecords: { [record.itemId]: [{ id, baseId: record.itemId, artifact: bonus }] } }, room, now);
+  serverRecordItemFlow({ world: [{ id: record.itemId, qty: 1 }] }, now);
+  return delivery;
+}
+
+function serverNoteRewardDamage(enemy, player, damage, now = Date.now()) {
+  if (!enemy || !player?.characterId || !(damage > 0)) return;
+  const damageDone = Math.min(Math.max(0, Number(enemy.hp || enemy.maxHp || 0)), damage);
+  if (!damageDone) return;
+  enemy.rewardContributions ||= {};
+  const row = enemy.rewardContributions[player.characterId] ||= { damage: 0, at: now };
+  row.damage += damageDone; row.at = now;
+  const event = enemy.publicEventId ? serverPublicEventById(enemy.publicEventId) : null;
+  if (event && !event.cleared && event.status !== 'expired') {
+    event.rewardContributions ||= {};
+    const total = Number(event.rewardContributions[player.characterId] || 0) + damageDone;
+    if (!Number.isFinite(total) || total <= 0 || total > Number.MAX_SAFE_INTEGER)
+      throw new Error('Invalid public event reward contribution');
+    event.rewardContributions[player.characterId] = total;
+    scheduleServerPublicEventPersist();
+  }
+  const group = dangerEcologyState?.groups.get(enemy.ecologyGroupId);
+  if (group) {
+    group.rewardContributions ||= {};
+    const contribution = group.rewardContributions[player.characterId] ||= { damage: 0, at: now };
+    contribution.damage += damageDone; contribution.at = now;
+  }
+}
+
+function serverNpcItemProofSnapshot(enemy = {}) {
+  return npcItemProvenance.completeProof(enemy.itemFlowProof,
+    String(enemy.worldBattleActorId || enemy.actorId || ''), String(enemy.monetaryWalletEpoch || ''));
+}
+
+function serverStageNpcItemTransition(enemy, before, after, legs = {}, now = Date.now()) {
+  const oldProof = enemy?.itemFlowProof || null;
+  const accepted = !!(oldProof?.eventId && WASTELAND_SIM.itemFlowReceipt?.(oldProof.eventId));
+  const latest = enemy?.monetaryWalletEpoch
+    ? WASTELAND_SIM.latestItemFlowReceipt?.(enemy.monetaryWalletEpoch) : null;
+  const sequence = Math.max(Number(oldProof?.sequence || 0), Number(latest?.sequence || 0)) + 1;
+  const next = npcItemProvenance.nextProof(oldProof, before, after, accepted, crypto.randomUUID(), sequence);
+  const hasLegs = Object.values(legs).some(value => Array.isArray(value) && value.length > 0);
+  if (hasLegs && !serverRecordItemFlow(legs, now))
+    throw new Error('NPC item transition has no item-flow entry');
+  enemy.itemFlowProof = next;
+  return next;
+}
+
+function serverNpcRewardSupplyItem(id = '') {
+  return ['ammo', 'aid'].includes(KROMKA_ITEM_INDEXES.byId[id]?.category)
+    || id === 'repairKit' || KROMKA_ITEM_INDEXES.byId[id]?.materialKind === 'cooked';
+}
+
+function serverSettleNpcReward(enemy, room) {
+  if (!enemy?.dead || enemy.rewardMarketSettled || !room) return false;
+  if (enemy.legacyNaturalRetirement?.pendingProof === true && naturalCreatureRetirement.pending(enemy)) return false;
+  const now = Date.now();
+  const physicalWallet = ['lair', 'cache'].includes(enemy.rewardActivityKind) ? 0
+    : Object.prototype.hasOwnProperty.call(enemy, 'rewardWalletMarks')
+      ? enemy.rewardWalletMarks : serverNpcWalletMarks(enemy, { inventoryOnly: true });
+  const participants = livePlayersInRoom(room).filter(player => !player.dead && !player.downed
+    && enemy.rewardContributions?.[player.characterId]?.damage > 0
+    && now - enemy.rewardContributions[player.characterId].at <= 120000
+    && Math.hypot(player.x - enemy.x, player.z - enemy.z) <= 60);
+  const naturalUnrecorded = npcItemProvenance.positive(enemy.naturalFlowRecorded || [], enemy.generatedNaturalLoot || []);
+  if (!participants.length) {
+    // No player earnings or procurement funding from simulated NPC deaths.
+    const prior = enemy.loot || [];
+    const retained = prior.filter(row => row.id !== 'silver' && !serverNpcRewardSupplyItem(row.id));
+    const discarded = npcItemProvenance.filtered(prior, serverNpcRewardSupplyItem);
+    if (Array.isArray(enemy.inventory) && (discarded.length || naturalUnrecorded.length))
+      serverStageNpcItemTransition(enemy, enemy.inventory, retained,
+        { destroyed: discarded, world: naturalUnrecorded }, now);
+    else if (naturalUnrecorded.length) serverRecordItemFlow({ world: naturalUnrecorded }, now);
+    enemy.loot = retained;
+    enemy.inventory = enemy.loot.map(row => ({ ...row }));
+    enemy.naturalFlowRecorded = npcItemProvenance.rows(enemy.generatedNaturalLoot || []);
+    enemy.naturalFlowSettled = true;
+    serverBurnNpcRewardWallet(room, enemy, physicalWallet, now);
+    return false;
+  }
+  const config = WORLD_ECONOMY.blackMarket;
+  const playerDamage = participants.reduce((sum, player) => sum + enemy.rewardContributions[player.characterId].damage, 0);
+  const participationShare = enemy.maxHp > 0 ? Math.min(1, playerDamage / enemy.maxHp) : 1;
+  const kind = enemy.rewardActivityKind || (enemy.ecologyCaravanMerchant ? 'caravan' : enemy.alifeOutpostBoss
+    || enemy.worldBossId || enemy.publicEventBossId || enemy.pveAreaBossId || /boss/i.test(enemy.role || enemy.modelKey || '')
+    ? 'boss' : serverNpcIsNaturalCreature(enemy, enemy) ? 'mutant' : 'enemy');
+  const carriedMarks = (enemy.loot || []).filter(row => row.id === 'silver').reduce((sum, row) => sum + Number(row.qty || 0), 0);
+  const baseMarks = enemy.cityCritter === true ? 0 : rewardMarket.baseActivityMarks(config, {
+    kind, creatureTypeId: enemy.creatureTypeId, authoredMarks: enemy.rewardBaseMarks, cacheMarks: carriedMarks });
+  const reward = rewardMarket.awardActivity(serverBlackMarketStore(), config, {
+    eventId: `npc_${enemy.rewardEventId || enemy.id}`, now, kind, creatureTypeId: enemy.creatureTypeId,
+    tier: serverNpcIsNaturalCreature(enemy, enemy)
+      ? kromkaTiers.enemyTier(KROMKA_TIER_CONFIG, enemy.creatureTypeId, enemy.tier || serverRoomTier(room))
+      : serverRoomTier(room),
+    mode: locationPvpMode(roomLocation(room)), baseMarks,
+    participationShare,
+    baseXp: Number(enemy.rewardBaseXp ?? enemy.xp ?? 0), priceOf: serverBlackMarketItemPrice,
+    allowGear: enemy.cityCritter !== true && enemy.rewardAllowGear !== false, random: room.rng || Math.random,
+    supplies: (enemy.loot || []).filter(row => serverNpcRewardSupplyItem(row.id)),
+    procurementLoot: (enemy.loot || []).filter(row => config.procurementSinks[row.id]),
+    naturalLoot: naturalUnrecorded,
+    premiumNaturalLoot: npcItemProvenance.rows(enemy.generatedNaturalLoot || []).map(row => ({
+      id: row.id, qty: Math.min(row.qty, serverInventoryQty(enemy.loot || [], row.id))
+    })).filter(row => row.qty > 0 && !serverNpcRewardSupplyItem(row.id)),
+    premiumLoot: (enemy.premiumCorpseRewardLoot || []).filter(row => !serverNpcRewardSupplyItem(row.id)
+      && !(enemy.generatedNaturalLoot || []).some(natural => natural.id === row.id)),
+    participants: participants.map(player => ({ id: player.characterId,
+      contribution: enemy.rewardContributions[player.characterId].damage,
+      marksMultiplier: serverPremiumMultiplier(player, 'npcMarksMultiplier'),
+      xpMultiplier: serverPremiumMultiplier(player, 'xpMultiplier'),
+      lootMultiplier: serverPremiumMultiplier(player, 'lootMultiplier') }))
+  });
+  enemy.rewardMarketSettled = true;
+  enemy.naturalFlowSettled = true;
+  enemy.naturalFlowRecorded = npcItemProvenance.rows(enemy.generatedNaturalLoot || []);
+  enemy.rewardMarketRecipients = reward.awards.map(row => row.id);
+  const physicalBefore = Array.isArray(enemy.inventory) ? enemy.inventory : null;
+  const discarded = npcItemProvenance.filtered(enemy.loot || [], serverNpcRewardSupplyItem);
+  enemy.loot = (enemy.loot || []).filter(row => row.id !== 'silver' && !serverNpcRewardSupplyItem(row.id));
+  if (!reward.replay) {
+    enemy.loot = serverInventoryMergeRows(enemy.loot, reward.supplies || []);
+    for (const award of reward.awards) {
+      const player = participants.find(p => p.characterId === award.id);
+      if (!player) continue;
+      const hubId = [room.locationId, player.lastVisitedSettlementId, 'settlement']
+        .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+      serverPayMarketProceeds(player, serverAuctionStore(hubId), player.characterId, award.marks);
+      // Preserve every actual payee before a later wallet-proof or XP step can
+      // reject this death. Saving its receipt must also save all paid wallets.
+      serverQueueMonetaryRecipient(player);
+      serverGrantXp(player, award.xp, { premiumApplied: true });
+      if (award.bonusLoot?.loot?.length) serverDeliverEconomicRewardItems(player, award.bonusLoot, room, now);
+      serverAfterEconomicCommit(() => io.to(player.id).emit('authoritativePlayerState', publicAuthoritativePlayerState(player)));
+    }
+    if (reward.loot) {
+      enemy.loot = serverInventoryMergeRows(enemy.loot, [{ id: reward.loot.itemId, qty: 1 }]);
+      enemy.blackMarketLoot = reward.loot;
+    }
+  }
+  if (physicalBefore && discarded.length)
+    serverStageNpcItemTransition(enemy, physicalBefore, enemy.loot, { destroyed: discarded }, now);
+  else if (physicalBefore && !npcItemProvenance.same(physicalBefore, enemy.loot))
+    serverStageNpcItemTransition(enemy, physicalBefore, enemy.loot, {}, now);
+  enemy.inventory = enemy.loot.map(row => ({ ...row }));
+  serverBurnNpcRewardWallet(room, enemy, physicalWallet, now);
+  serverMarkBlackMarketDirty();
+  return !reward.replay;
+}
+
 function serverTickBlackMarket(now = Date.now()) {
   if (!WORLD_ECONOMY.worldModel.blackMarket) return 0;
+  const market = serverBlackMarketStore(now);
+  if (now - serverRewardReferenceAt >= 60000) {
+    for (const id of Object.keys(market.orders))
+      rewardMarket.referencePrice(market, WORLD_ECONOMY.blackMarket, id, serverRewardMarketTrades(id), now);
+    serverRewardReferenceAt = now;
+  }
   const result = decayBlackMarket(serverBlackMarketStore(now), WORLD_ECONOMY.blackMarket, serverBlackMarketItemPrice, now);
-  if (result.destroyed > 0 || serverBlackMarketDirty) {
+  if (result.destroyed > 0 || result.changed || serverBlackMarketDirty) {
     serverBlackMarketDirty = false;
     scheduleServerPublicEventPersist();
   }
@@ -11611,34 +15047,6 @@ function serverApplyNpcCorpseEconomy(rows = [], room = null, random = Math.rando
     if (kind) gear.push({ id: row.id, qty: row.qty, kind });
     else kept.push({ ...row });
   }
-  const multiplier = zoneLootMultiplier(WORLD_ECONOMY, mode);
-  for (const row of kept) {
-    if (row.id === 'silver' && multiplier !== 1) row.qty = rollQuantity(Number(row.qty || 0) * multiplier, random);
-  }
-  if (WORLD_ECONOMY.worldModel.blackMarket) {
-    // Чёрный рынок платит не новыми марками: пятая часть марок трупа уходит в
-    // его казну, а со склада рынка NPC «роняет» скупленное у игроков снаряжение.
-    const market = serverBlackMarketStore();
-    const config = WORLD_ECONOMY.blackMarket;
-    for (const row of kept) {
-      if (row.id === 'silver') row.qty = fundBlackMarket(market, config, row.qty);
-    }
-    if (enemy && !WORLD_ECONOMY.worldModel.npcGearDrops) {
-      const tracker = room ? (room.blackMarketFatigue || (room.blackMarketFatigue = {})) : {};
-      const fatigue = blackMarketFatigueFactor(tracker, config, Date.now());
-      if (random() < config.dropChance) {
-        const budget = Math.max(config.minBudget, Number(enemy.xp || 0) * config.budgetPerXp) * multiplier * fatigue;
-        const loot = takeBlackMarketLoot(market, config, budget, serverBlackMarketItemPrice);
-        if (loot && SERVER_ITEM_IDS.has(loot.itemId)) {
-          kept.push({ id: loot.itemId, qty: 1 });
-          enemy.blackMarketLoot = { itemId: loot.itemId, condition: loot.condition };
-        }
-      }
-    }
-    // Смерти частые: казна и склад уходят на диск с минутным тиком рынка
-    // (и с любым другим сохранением), а не полной записью на каждый труп.
-    serverMarkBlackMarketDirty();
-  }
   const merged = new Map();
   for (const row of kept.filter(row => Number(row.qty || 0) > 0)) {
     const existing = merged.get(row.id);
@@ -11658,23 +15066,64 @@ function serverPrepareNpcCorpseLoot(enemy = {}, room = null, options = {}) {
   if (!enemy) return [];
   if (serverNpcIsNaturalCreature(enemy, enemy)) {
     normalizeServerNaturalCreatureState(enemy);
+    if (enemy.legacyNaturalRetirement?.pendingProof === true && naturalCreatureRetirement.pending(enemy)) return [];
+  }
+  if (enemy.dead && enemy.corpseLootPrepared) {
+    if (enemy.rewardMarketSettled) serverCheckSettledNpcCurrency(room, enemy);
+    return enemy.loot || [];
+  }
+  if (enemy.dead && enemy.rewardMarketSettled) {
+    serverCheckSettledNpcCurrency(room, enemy);
+    return enemy.loot || [];
+  }
+  // The robbery table contains reward hints, not the merchant's remaining
+  // wallet. Remember the physical balance before replacing any corpse rows.
+  if (enemy.dead && !Object.prototype.hasOwnProperty.call(enemy, 'rewardWalletMarks')) {
+    enemy.rewardWalletMarks = serverNpcWalletMarks(enemy, { inventoryOnly: true });
+  }
+  if (enemy.dead && enemy.ecologyCaravanMerchant === true) {
+    if (!enemy.corpseEconomyApplied) {
+      // Robbery uses its own tier table. Merchandise and buyback stock never
+      // become corpse loot, regardless of trades made before the attack.
+      const tier = Math.max(1, Math.min(5, Math.floor(Number(enemy.ecologyCaravanRewardTier || 1))));
+      const robberyLoot = (OPEN_WORLD_ALIFE.caravanRobberyRewards[tier] || [])
+        .filter(row => SERVER_ITEM_IDS.has(row.id)).map(row => ({ ...row }));
+      const replaced = npcItemProvenance.rows(enemy.inventory || []);
+      const awarded = npcItemProvenance.rows(robberyLoot);
+      serverStageNpcItemTransition(enemy, enemy.inventory || [], robberyLoot,
+        { destroyed: replaced, world: awarded });
+      enemy.loot = robberyLoot;
+      enemy.premiumCorpseRewardLoot = awarded.filter(row => row.id !== 'silver');
+      enemy.inventory = enemy.loot.map(row => ({ ...row }));
+      enemy.corpseEconomyApplied = true;
+    }
+    serverSettleNpcReward(enemy, room);
+    return enemy.loot || [];
+  }
+  if (serverNpcIsNaturalCreature(enemy, enemy)) {
     const naturalLoot = stripServerCreatureInventoryRows(enemy.inventory?.length ? enemy.inventory : (enemy.loot || []));
     enemy.inventory = naturalLoot.map(row => ({ ...row }));
     enemy.loot = naturalLoot.map(row => ({ ...row }));
+    if (enemy.dead) serverSettleNpcReward(enemy, room);
     return enemy.loot;
   }
   const inventory = sanitizeServerInventorySnapshot(enemy.inventory || [], { includeEquipped: true });
   if (inventory.length) enemy.loot = inventory.map(row => ({ ...row }));
   else enemy.loot = sanitizeServerInventorySnapshot(enemy.loot || [], { includeEquipped: true });
   if (enemy.dead && !enemy.corpseEconomyApplied) {
-    enemy.corpseEconomyApplied = true;
     const corpse = sanitizeServerInventorySnapshot(
       serverApplyNpcCorpseEconomy(enemy.loot, room, room?.rng || Math.random, enemy, options),
       { includeEquipped: true }
     );
+    const converted = npcItemProvenance.conversion(inventory, corpse, serverNpcGearKind);
+    enemy.premiumCorpseRewardLoot = converted.recycled.map(row => ({ ...row }));
+    if (converted.destroyed.length || converted.recycled.length)
+      serverStageNpcItemTransition(enemy, inventory, corpse, converted);
+    enemy.corpseEconomyApplied = true;
     enemy.loot = corpse.map(row => ({ ...row }));
     enemy.inventory = corpse.map(row => ({ ...row }));
   }
+  if (enemy.dead) serverSettleNpcReward(enemy, room);
   return enemy.loot;
 }
 
@@ -11695,7 +15144,7 @@ function serverApplyBlackMarketLootCondition(player = null, enemy = null, taken 
   const condition = Number(loot.condition);
   if (!Number.isFinite(condition)) return false;
   if (SERVER_WEAPONS[loot.itemId]?.ammoType) {
-    return serverRestoreWeaponRuntimeRecords(player, [{ baseId: loot.itemId, loaded: 0, condition }]).length > 0;
+    return serverRestoreWeaponRuntimeRecords(player, [loot.record || { baseId: loot.itemId, loaded: 0, condition }]).length > 0;
   }
   if (Number(heldBefore || 0) > 0) return false;
   return serverSetPlayerItemCondition(player, loot.itemId, condition) !== null;
@@ -11753,25 +15202,28 @@ function serverHasTrait(p = {}, id = '') {
   return Array.isArray(p.traits) && p.traits.includes(id);
 }
 
+const SERVER_SPECIAL_TALENTS = Object.freeze({ str:'specialStr', per:'specialPer', end:'specialEnd',
+  cha:'specialCha', int:'specialInt', agi:'specialAgi', luck:'specialLuck' });
 function serverStatValue(p = {}, key = '') {
-  const special = sanitizeSpecial(p.special || {});
-  const map = { specialStr: 'str', specialPer: 'per', specialEnd: 'end', specialCha: 'cha', specialInt: 'int', specialAgi: 'agi', specialLuck: 'luck' };
-  let bonus = 0;
-  for (const [talentId, statKey] of Object.entries(map)) if (statKey === key) bonus += serverTalentLevel(p, talentId);
+  const special = serverSpecialStatSnapshot(p.special || {});
+  const talentId = Object.hasOwn(SERVER_SPECIAL_TALENTS, key) ? SERVER_SPECIAL_TALENTS[key] : '';
+  let bonus = talentId ? serverTalentLevel(p, talentId) : 0;
+  if (key === 'per') bonus += culinary.foodEffects(KROMKA_CULINARY_CATALOG, p).perception || 0;
   return clamp(Number(special[key] || 5) + bonus, SERVER_SPECIAL_MIN, SERVER_SPECIAL_EFFECTIVE_MAX);
 }
 
-function serverPlayerMaxHp(p = {}) {
+function serverPlayerMaxHp(p = {}, effects = null) {
   const levelBonus = Math.max(0, Math.floor(Number(p.level || 1)) - 1) * 12;
-  const artifactBonus = serverArtifactEffects(p).maxHpFlat;
+  const artifactBonus = (effects || serverArtifactEffects(p, true)).maxHpFlat;
   // Врач базы держит владельца в форме: постоянная прибавка к максимуму ОЗ.
   const residentBonus = clamp(Math.floor(Number(serverCachedResidentBonuses(p).maxHpFlat || 0)), 0, 50);
-  return Math.max(1, 55 + serverStatValue(p, 'end') * 9 + levelBonus + (serverHasTrait(p, 'bruiser') ? 18 : 0) + serverTalentLevel(p, 'toughness') * 12 + artifactBonus + residentBonus);
+  const baseMaxHp = Math.max(1, 55 + serverStatValue(p, 'end') * 9 + levelBonus + (serverHasTrait(p, 'bruiser') ? 18 : 0) + serverTalentLevel(p, 'toughness') * 12 + artifactBonus + residentBonus);
+  return ARTIFACT_RADIATION.effectiveMaxHp(baseMaxHp, p.radiation);
 }
 
-function serverPlayerMaxAp(p = {}) {
+function serverPlayerMaxAp(p = {}, effects = null) {
   const base = Math.max(5, 5 + Math.floor(serverStatValue(p, 'agi') / 2)) + serverTalentLevel(p, 'actionBoy');
-  const multiplier = 1 + serverArtifactEffects(p).maxApPct;
+  const multiplier = 1 + (effects || serverArtifactEffects(p, true)).maxApPct;
   return clamp(Math.round(base * multiplier), 1, 99);
 }
 
@@ -11787,10 +15239,11 @@ function serverCurrentHp(actor = {}) {
   return Number.isFinite(hp) ? hp : Number(actor?.maxHp || 0);
 }
 
-function serverApplyDerivedVitals(p = {}) {
+function serverApplyDerivedVitals(p = {}, currentEffects = null) {
   const previousHp = Number(p.hp);
-  const maxHp = serverPlayerMaxHp(p);
-  const maxAp = serverPlayerMaxAp(p);
+  const effects = currentEffects || serverArtifactEffects(p, true);
+  const maxHp = serverPlayerMaxHp(p, effects);
+  const maxAp = serverPlayerMaxAp(p, effects);
   p.maxHp = maxHp;
   p.maxAp = maxAp;
   if (!Number.isFinite(previousHp)) p.hp = maxHp;
@@ -12026,6 +15479,9 @@ function requestServerPlayerTrade(inviter = {}, target = {}, now = Date.now()) {
 function serverTradeInventoryAfter(player = {}, removals = [], additions = []) {
   let inventory = sanitizeServerInventorySnapshot(player.inventory || [], { includeEquipped: true });
   for (const row of removals) {
+    if (tutorialPracticeTransferBlocked(player, row.id)) return {
+      ok: false, error: 'Учебные патроны и аптечки нужны для подготовки. Передать их можно после отправления каравана.'
+    };
     if (serverInventoryQty(inventory, row.id) < row.qty) return { ok: false, error: `Не хватает предмета «${row.id}» для сделки.` };
     inventory = serverInventorySetRows(inventory, row.id, serverInventoryQty(inventory, row.id) - row.qty);
   }
@@ -12081,8 +15537,10 @@ function completeServerPlayerTrade(session = null) {
   });
   const beforeA = snapshot(a);
   const beforeB = snapshot(b);
-  a.inventory = aNext.inventory;
-  b.inventory = bNext.inventory;
+  const evidenceTouched = [...aOffer, ...bOffer].filter(row => row.id !== 'silver')
+    .map(row => ({ id: row.id, slot: 'bag' }));
+  serverReplacePlayerInventory(a, aNext.inventory, { kind: 'unknown', touched: evidenceTouched });
+  serverReplacePlayerInventory(b, bNext.inventory, { kind: 'unknown', touched: evidenceTouched });
   for (const entry of aRuntime) serverFinalizeWeaponRuntimeRemoval(a, entry.row, entry.validation);
   for (const entry of bRuntime) serverFinalizeWeaponRuntimeRemoval(b, entry.row, entry.validation);
   serverRestoreWeaponRuntimeRecords(a, bRuntime.flatMap(entry => entry.records || []));
@@ -12178,7 +15636,7 @@ function serverApplyInjuriesFromHit(p = {}, damage = 0, damageType = 'ballistic'
     if (id === 'infection') p.lastInfectionTickAt = Date.now();
     if (id === 'bleeding') {
       p.lastBleedTickAt = Date.now();
-      p.bleedTicksLeft = SERVER_BLEED_TICKS;
+      p.bleedTicksLeft = Math.max(1, Math.ceil(SERVER_BLEED_TICKS * (1 + serverArtifactEffects(p).bleedingDurationPct)));
     }
     return true;
   };
@@ -12275,7 +15733,7 @@ function updateServerPlayerBleeding(p = {}, now = Date.now()) {
     return false;
   }
   if (!Number.isFinite(Number(p.bleedTicksLeft)) || Number(p.bleedTicksLeft) <= 0) {
-    p.bleedTicksLeft = SERVER_BLEED_TICKS;
+    p.bleedTicksLeft = Math.max(1, Math.ceil(SERVER_BLEED_TICKS * (1 + serverArtifactEffects(p).bleedingDurationPct)));
   }
   if (!Number.isFinite(Number(p.lastBleedTickAt)) || Number(p.lastBleedTickAt) <= 0) {
     p.lastBleedTickAt = now;
@@ -12357,12 +15815,29 @@ function updateServerPlayerMedicalEffects(p = {}, now = Date.now()) {
   return true;
 }
 
-function updateServerArtifactRegeneration(p = {}, now = Date.now()) {
+function updateServerArtifactRegeneration(p = {}, now = Date.now(), currentEffects = null) {
   if (!p || p.dead || Number(p.hp || 0) <= 0) return false;
-  const effects = serverArtifactEffects(p);
+  const foodExpired = p.foodBuff && !culinary.sanitizeFoodBuff(KROMKA_CULINARY_CATALOG, p.foodBuff, now);
+  if (foodExpired) {
+    p.foodBuff = null;
+    emitAuthoritativePlayerState(p, { reason: 'foodExpired' });
+  }
+  // Food/loadout calculations are fresh per update. Only the empty, foodless
+  // path can use an immutable baseline; it never enters this expiry branch.
+  // Expiry refreshes the caller's object so later vitals cannot use stale food.
+  const effects = currentEffects || serverArtifactEffects(p);
+  if (foodExpired && currentEffects) Object.assign(effects, serverArtifactEffects(p));
   const previousAt = Number(p.lastArtifactRegenAt || now);
   p.lastArtifactRegenAt = now;
   let healed = 0;
+  const food = culinary.foodEffects(KROMKA_CULINARY_CATALOG, p, now);
+  if (food.healthRegenPerSec > 0 && !effects.flags?.foodHealingDisabled
+    && now - Number(p.lastServerDamageAt || 0) >= 5000) {
+    const before = Number(p.hp || 0);
+    const from = Math.max(previousAt, Number(p.lastServerDamageAt || 0) + 5000, Number(p.foodBuff?.consumedAt || now));
+    p.hp = Math.min(Number(p.maxHp || before), before + food.healthRegenPerSec * clamp((now - from) / 1000, 0, 2.5));
+    healed += Math.max(0, p.hp - before);
+  }
   if (effects.regenHpPerSecond > 0
     && now - Number(p.lastServerDamageAt || 0) >= Math.max(0, effects.regenDelaySeconds) * 1000) {
     const before = Number(p.hp || 0);
@@ -12376,7 +15851,8 @@ function updateServerArtifactRegeneration(p = {}, now = Date.now()) {
   if (lowHealth && now >= Number(p.artifactBloodkinCooldownUntil || 0)) {
     p.artifactBloodkinHealingUntil = now + effects.lowHealthDurationSeconds * 1000;
     p.artifactBloodkinCooldownUntil = now + effects.lowHealthCooldownSeconds * 1000;
-    p.radiation = Math.max(0, Number(p.radiation || 0) + effects.radiationOnTrigger);
+    p.radiation = clamp(Number(p.radiation || 0) + effects.radiationOnTrigger, 0, 500);
+    if (typeof serverApplyDerivedVitals === 'function') serverApplyDerivedVitals(p, effects);
   }
   if (effects.lowHealthHeal <= 0) p.artifactBloodkinHealingUntil = 0;
   const healingUntil = Number(p.artifactBloodkinHealingUntil || 0);
@@ -12403,6 +15879,7 @@ function updateServerArtifactRegeneration(p = {}, now = Date.now()) {
 
 function serverApplyArtifactImpact(player, room, source, damageType, displacement = 0, now = Date.now()) {
   if (!room || player.dead || Number(player.hp || 0) <= 0) return;
+  if (Number(player.artifactRuntime?.anchorUntil || 0) > now) displacement = 0;
   const effects = serverArtifactEffects(player);
   const stunned = applyArtifactElectricHit(player, damageType, effects, now);
   const bounds = serverClosedLocationMovementBounds(player, room, PLAYER_COLLISION_RADIUS);
@@ -12492,14 +15969,21 @@ function serverEnemyArmorProfile(enemy, type = 'ballistic') {
 }
 
 function serverMitigateEnemyDamage(rawDamage, enemy, type = 'ballistic') {
-  return resolveDamageMitigation(rawDamage, serverEnemyArmorProfile(enemy, type), type);
+  return resolveDamageMitigation(rawDamage * npcDoctrine.recoveryDamageMultiplier(enemy, Date.now()),
+    serverEnemyArmorProfile(enemy, type), type);
 }
 
 function serverPublicCombatProtection(actor = {}, npc = false) {
-  const profileFor = npc ? serverNpcArmorProfile : serverArmorProfile;
+  // Reuse derived values only within this synchronous publication. Combat,
+  // equipment changes and expiring food effects always take a fresh snapshot.
+  const snapshot = npc ? null : {
+    armorTraining: actor.equipment?.armor || actor.equipment?.helmet ? serverTalentLevel(actor, 'armorTraining') : 0,
+    endurance: serverStatValue(actor, 'end'),
+    artifactEffects: serverArtifactEffects(actor)
+  };
   const out = {};
   for (const type of DAMAGE_TYPES) {
-    const profile = profileFor(actor, type);
+    const profile = npc ? serverNpcArmorProfile(actor, type) : serverArmorProfile(actor, type, snapshot);
     out[type] = {
       threshold: Number(Number(profile.threshold || 0).toFixed(2)),
       protection: Number(Number(profile.protection || 0).toFixed(4)),
@@ -12564,7 +16048,8 @@ function serverLineOfFireClearFrom(room, fromX, fromZ, enemy, opts = {}) {
   const checkDist = Math.max(0.15, dist - targetRadius);
   const clear = roomBlockingDistanceOnRay(room, fromX, fromZ, dx / len, dz / len, checkDist, { shooterCrouching: !!opts.shooterCrouching });
   if (clear + 0.35 < checkDist) return false;
-  if (opts.targetCrouching) {
+  const targetCrouching = opts.targetCrouching ?? !!enemy.crouching;
+  if (targetCrouching) {
     const start = worldToTile(fromX, fromZ, roomTileDims(room));
     const end = worldToTile(enemyX, enemyZ, roomTileDims(room));
     if (isCrouchedTargetHiddenBehindLowCover(room, start.tx, start.tz, end.tx, end.tz)) return false;
@@ -12572,7 +16057,7 @@ function serverLineOfFireClearFrom(room, fromX, fromZ, enemy, opts = {}) {
   return !roomStaticCollisionBlocksSegment(room, fromX, fromZ, enemyX, enemyZ, 0.045, {
     startPadding: 0.32,
     endPadding: targetRadius * 0.72,
-    ignoreLowCover: !opts.shooterCrouching
+    ignoreLowCover: !opts.shooterCrouching && !targetCrouching
   });
 }
 
@@ -12918,7 +16403,7 @@ function serverCombatApRegenRate(p = {}, now = Date.now()) {
   // Сломанная нога до сих пор не стоила ничего, кроме визита к медику. Теперь
   // она режет темп восстановления ОД — на этом держится эффект slow у тварей.
   const injured = sanitizeInjuries(p.injuries || {}).brokenLeg ? 0.78 : 1;
-  return base * injured * (1 + serverArtifactEffects(p).apRegenPct) * artifactApMultiplier(p, now);
+  return base * injured * (1 + serverArtifactEffects(p, true).apRegenPct) * artifactApMultiplier(p, now);
 }
 
 function serverEnsureCombatState(p = {}, now = Date.now()) {
@@ -12939,7 +16424,9 @@ function serverRegenPlayerAp(p = {}, now = Date.now()) {
   const maxAp = clamp(Number(p.maxAp || 0), 0, 99);
   const last = Number(p.serverCombat.lastApAt || now);
   const dt = clamp((now - last) / 1000, 0, 2.5);
-  if (dt > 0 && maxAp > 0) p.ap = Math.min(maxAp, Number(p.ap || 0) + dt * serverCombatApRegenRate(p, now));
+  // Regeneration is nonnegative. A full reserve needs no effect/stat rebuild,
+  // but its clock still advances so spending cannot claim past idle regen.
+  if (dt > 0 && maxAp > 0 && p.ap < maxAp) p.ap = Math.min(maxAp, Number(p.ap || 0) + dt * serverCombatApRegenRate(p, now));
   p.serverCombat.lastApAt = now;
   return p.ap;
 }
@@ -13105,6 +16592,10 @@ function serverResolvePlayerAttackPlan(p = {}, data = {}, now = Date.now()) {
 }
 
 function serverValidateAndSpendAttack(p = {}, data = {}, weapon = SERVER_WEAPONS.fists, modeInfo = {}, now = Date.now(), providedPlan = null) {
+  if (typeof serverWithItemBasis === 'function' && !serverItemBasisActive(p))
+    return serverWithItemBasis(p, () => serverValidateAndSpendAttack(p, data, weapon, modeInfo, now, providedPlan),
+      (result, before, after) => result?.ok && !result.reused
+        ? serverItemBasisUseAction(before, after) : { kind: 'unknown' });
   if (isArtifactStunned(p, now)) return { ok: false, error: 'Персонаж оглушён.' };
   if (caravanCinematicHeld(rooms.get(p.roomId), now))
     return { ok: false, error: 'Дождитесь окончания кат-сцены или пропустите её.' };
@@ -13191,15 +16682,24 @@ function serverValidateAndSpendAttack(p = {}, data = {}, weapon = SERVER_WEAPONS
       };
     }
   }
+  const rewardUseItems = [];
   for (const entry of resourceEntries) {
     if (!entry.weapon.ammoType) continue;
+    const loadedBefore = Number(entry.row.loaded || 0), conditionBefore = Number(entry.row.condition ?? 100);
     entry.row.loaded = Math.max(0, Number(entry.row.loaded || 0) - 1);
+    const actualSpent = Math.max(0, loadedBefore - entry.row.loaded);
+    entry.rewardAmmoSpent = actualSpent;
+    if (actualSpent) rewardUseItems.push({ id: entry.weapon.ammoType, qty: actualSpent, slot: `mag:${entry.itemKey}` });
+    recordTutorialPracticeConsumption(p, entry.weapon.ammoType, 1);
     // Оружейник базы ухаживает за стволами: каждый выстрел изнашивает меньше.
     const wear = Math.max(0.25, 0.55 - serverTalentLevel(p, 'weaponSmith') * 0.12)
       * (1 - clamp(-Number(serverCachedResidentBonuses(p).weaponWearPct || 0), 0, 0.5));
     entry.row.condition = Math.max(1, Number(entry.row.condition || 100) - wear);
+    const liability = serverRewardWearTelemetry(entry.weapon.id, conditionBefore, entry.row.condition);
+    entry.rewardWearTelemetry = liability;
     entry.row.updatedAt = now;
   }
+  serverBreakArtifactInvisibility(p, now);
   p.ap = Math.max(0, Number(p.ap || 0) - apCost);
   p.serverCombat.lastApAt = now;
   combat.lastAttackAt = now;
@@ -13218,6 +16718,12 @@ function serverValidateAndSpendAttack(p = {}, data = {}, weapon = SERVER_WEAPONS
     shots,
     cooldownMs
   };
+  const rewardOperationId = serverPlayerUseTelemetryId(p, 'attack');
+  for (const [index, entry] of resourceEntries.entries())
+    serverRecordRewardTelemetry(p, 'recordUse', { acceptedOperationId: `${rewardOperationId}:wear:${index}`,
+      items: entry.rewardAmmoSpent ? [{ id: entry.weapon.ammoType, qty: entry.rewardAmmoSpent, slot: `mag:${entry.itemKey}` }] : [],
+      wearKey: entry.itemKey, ...entry.rewardWearTelemetry }, now);
+  if (rewardUseItems.length) serverRecordItemFlow({ consumed: rewardUseItems.map(({ id, qty }) => ({ id, qty })) });
   const combats = serverCombatAcksForEntries(p, entries, now);
   return {
     ok: true,
@@ -13236,6 +16742,10 @@ function serverValidateAndSpendAttack(p = {}, data = {}, weapon = SERVER_WEAPONS
 }
 
 function serverApplyReload(p = {}, data = {}, now = Date.now()) {
+  if (typeof serverWithItemBasis === 'function' && !serverItemBasisActive(p))
+    return serverWithItemBasis(p, () => serverApplyReload(p, data, now),
+      (result, before, after) => result?.ok && !result.reused
+        ? serverItemBasisReloadAction(before, after, 'reload') : { kind: 'unknown' });
   // Те же запреты, что у атаки: оглушённый игрок не стреляет и не двигается, но
   // раньше свободно перезаряжался и тратил на это ОД, а в кат-сцене каравана
   // магазин набивался прямо посреди ролика.
@@ -13285,6 +16795,15 @@ function serverApplyReload(p = {}, data = {}, now = Date.now()) {
   if (!fundedPlans.length) return { ok: false, error: 'Сервер: нечего перезаряжать.' };
   const apCost = fundedPlans.reduce((sum, plan) => sum + serverReloadApCost(p, plan.weapon), 0);
   if (Number(p.ap || 0) + SERVER_COMBAT_AP_EPSILON < apCost) return { ok: false, error: `Сервер: не хватает ОД на перезарядку. Нужно ${apCost.toFixed(Number.isInteger(apCost) ? 0 : 1)}.` };
+  const rewardOperationId = serverPlayerUseTelemetryId(p, 'reload');
+  const bagBefore = Object.fromEntries(ammoTypes.map(id => [id, serverInventoryQty(p.inventory || [], id)]));
+  const fundingLeft = { ...bagBefore };
+  for (const [index, plan] of fundedPlans.entries()) {
+    serverRecordRewardTelemetry(p, 'moveFunding', { operationId: `${rewardOperationId}:mag:${index}`,
+      id: plan.weapon.ammoType, qty: plan.take, fromSlot: 'bag', toSlot: `mag:${plan.itemKey}`,
+      fromQty: fundingLeft[plan.weapon.ammoType], toQty: plan.loadedBefore }, now);
+    fundingLeft[plan.weapon.ammoType] -= plan.take;
+  }
   p.ap = Math.max(0, Number(p.ap || 0) - apCost);
   p.serverCombat.lastApAt = now;
   for (const ammoType of ammoTypes) {
@@ -13296,6 +16815,9 @@ function serverApplyReload(p = {}, data = {}, now = Date.now()) {
     plan.row.reserve = serverInventoryQty(p.inventory || [], plan.weapon.ammoType);
     plan.row.updatedAt = now;
   }
+  for (const id of ammoTypes) serverRecordRewardTelemetry(p, 'recordGoods', {
+    operationId: `${rewardOperationId}:bag:${id}`, id, beforeQty: bagBefore[id],
+    afterQty: serverInventoryQty(p.inventory || [], id), fundingMoved: true }, now);
   const combats = serverCombatAcksForEntries(p, entries, now);
   return {
     ok: true,
@@ -13372,8 +16894,8 @@ function serverDropPvpInventory(room, target, killer, now = Date.now(), options 
     isProtected: serverItemProtectedFromPvpDrop
   });
   if (!drops.length) return [];
-  // Лом чёрной зоны: уничтоженные единицы уходят у погибшего вместе с
-  // остальными, но на землю падает только уцелевшее и кучка лома.
+  // Уничтоженные единицы уходят у погибшего вместе с остальными; новое
+  // authored правило не создаёт из их каталожной цены сырьё.
   const trashChance = Math.max(0, Number(options.trashChance || 0));
   const split = trashChance > 0 ? splitTrashRows(drops, trashChance) : { kept: drops, trashed: [] };
   const keptQty = new Map(split.kept.map(row => [row.id, row.qty]));
@@ -13438,11 +16960,12 @@ function serverDropPvpInventory(room, target, killer, now = Date.now(), options 
     source: { type: 'player', id: target.characterId || target.id, killerId: killer?.id || '' },
     isItem: id => SERVER_ITEM_IDS.has(id)
   });
-  target.inventory = protectedRows;
+  serverReplacePlayerInventory(target, protectedRows);
   target.inventoryUpdatedAt = now;
   for (const removal of runtimeDrops.values()) {
     serverFinalizeWeaponRuntimeRemoval(target, removal.row, removal.validation);
   }
+  if (split.trashed.length) serverRecordItemFlow({ destroyed: split.trashed }, now);
   if (!bag) return [];
   serverPlaceLootBag(room, bag, now);
   return bag.loot.map(row => ({
@@ -13479,10 +17002,10 @@ function serverStripEquipmentForDeath(target = {}, now = Date.now()) {
   }
   if (!moved) return false;
   const empty = Object.fromEntries(Object.keys(VALID_EQUIPMENT).map(slot => [slot, slot === 'weapon' ? 'fists' : '']));
-  target.inventory = sanitizeServerInventorySnapshot(
+  serverReplacePlayerInventory(target, sanitizeServerInventorySnapshot(
     [...counts.entries()].map(([id, qty]) => ({ id, qty })),
     { includeEquipped: true }
-  );
+  ));
   target.equipment = sanitizeEquipment(empty, {});
   target.equipmentRuntime = serverEquipmentRuntimeFromRequest({}, target.equipment, {});
   target.weapon = serverActiveWeaponId(target);
@@ -13508,6 +17031,9 @@ function serverApplyDeathWear(target = {}, mode = 'peaceful') {
     const before = Number(state.condition ?? serverPlayerItemCondition(target, entry.baseId) ?? 100);
     state.condition = Number(Math.max(1, before - wear).toFixed(2));
     state.updatedAt = Date.now();
+    if (state.condition < before) serverRecordRewardTelemetry(target, 'recordUse', {
+      operationId: serverPlayerUseTelemetryId(target, 'death-wear'), wearKey: entry.itemKey,
+      ...serverRewardWearTelemetry(entry.baseId, before, state.condition) });
     worn.add(entry.baseId);
   }
   const equipment = sanitizeEquipment(target.equipment || {}, { weapon: 'fists' });
@@ -13559,24 +17085,29 @@ function serverFinishEnemyKilledByPlayer(room, enemy, p, now = Date.now(), optio
     return false;
   }
   if (enemy.dead || Number(enemy.hp || 0) > 0) return false;
+  if (!serverEconomicMutationFrame) return serverRunWorldEconomicMutation([p],
+    () => serverFinishEnemyKilledByPlayer(room, enemy, p, now, options));
   const sourceX = Number.isFinite(Number(options.sourceX))
     ? Number(options.sourceX) : Number(p.x || enemy.x || 0);
   const sourceZ = Number.isFinite(Number(options.sourceZ))
     ? Number(options.sourceZ) : Number(p.z || enemy.z || 0);
-  finalizeNpcDeathState(enemy, now);
+  if (!Object.keys(enemy.rewardContributions || {}).length) serverNoteRewardDamage(enemy, p, enemy.maxHp || 1);
+  serverFinalizeNpcDeathState(enemy, now);
   serverNoteWorldBossKill(room, enemy, now);
   serverNotePublicEventBossKill(room, enemy, now);
   enemy.looted = false;
   enemy.killerId = p.id;
-  enemy.npcLootProtectedUntil = now + 15000;
   applyEnemyProgressionLoot(room, enemy, p);
   const carcass = serverSpawnCarcass(room, enemy, now);
   serverPrepareNpcCorpseLoot(enemy, room);
   // Добыча — мешок в шаге от тела; само тело больше не обыскивают.
   serverDropNpcLootBag(room, enemy, now);
-  serverGrantXp(p, enemy.xp || 0);
+  serverSyncRoomGroundDrops(room);
+  serverSyncNpcMonetaryBurnProof(room, enemy);
+  const rewardRecipients = new Set(enemy.rewardMarketRecipients || []);
+  persistActivePlayerStates([...players.values()].filter(player => rewardRecipients.has(player.characterId)));
   enemy.attackTimer = 0;
-  io.to(room.id).emit('enemyKilled', {
+  serverAfterEconomicCommit(() => io.to(room.id).emit('enemyKilled', {
     enemyId: enemy.id,
     killerId: p.id,
     name: enemy.name,
@@ -13589,7 +17120,7 @@ function serverFinishEnemyKilledByPlayer(room, enemy, p, now = Date.now(), optio
     critical: !!options.critical,
     ...(carcass ? { carcassId: carcass.id } : {}),
     t: now
-  });
+  }));
   recordServerWorldActivityEnemyKill(room, enemy, p, now);
   maybeReportEncounterOutcome(room, 'player_kill', enemy, p);
   serverEcologyNoteDeath(room, enemy);
@@ -13712,7 +17243,11 @@ function serverNearbyTransitionTo(p = {}, targetLocationId = '') {
   // у города — в соседний сектор той стороны, где стоят.
   const authored = candidates.filter(row => !serverLegacyWorldExit(current, row)
     && !(current.cityZone && serverLegacyCityExit(current, row))).find(row => {
-    const point = tileToWorld(Number(row.tx || 0), Number(row.tz || 0), locationTileDims(current));
+    if (transitionBounds.validBounds(row.activationBounds)) return transitionBounds.containsBounds(row.activationBounds, p, row.direction, 1);
+    const bankExit = SERVER_PERSONAL_BANK_LOCATIONS[current.id] === target;
+    const point = bankExit && Number.isFinite(row.x) && Number.isFinite(row.z)
+      ? { x: row.x, z: row.z }
+      : tileToWorld(Number(row.tx || 0), Number(row.tz || 0), locationTileDims(current));
     const radius = Math.max(1.5, Number(row.radius || 2.4)) + 1.0;
     return Math.hypot(Number(p.x || 0) - point.x, Number(p.z || 0) - point.z) <= radius;
   }) || null;
@@ -13722,11 +17257,14 @@ function serverNearbyTransitionTo(p = {}, targetLocationId = '') {
   if (cityGate) {
     const portal = serverCityGatePortal(current, cityGate.side);
     const point = tileToWorld(portal.tx, portal.tz, locationTileDims(current));
-    if (Math.hypot(Number(p.x || 0) - point.x, Number(p.z || 0) - point.z) > portal.radius + 1.0) return null;
+    if (portal.activationBounds
+      ? !transitionBounds.containsBounds(portal.activationBounds, p, cityGate.side, 1)
+      : Math.hypot(Number(p.x || 0) - point.x, Number(p.z || 0) - point.z) > portal.radius + 1.0) return null;
     return { id: `gate_${cityGate.side}`, type: 'zoneGate', crossing: 'portal', direction: cityGate.side, to: cityGate.to, entryKey: cityGate.entryKey };
   }
   // Край места ведёт в зону мира, где это место стоит; край комнаты точки
   // мира — в зону точки, к её порталу.
+  if (current.id === serverTerritoryZoneLocationId()) return null;
   const parent = serverWorldPointRoomExit(rooms.get(String(p.roomId || ''))) || ZONE_RUNTIME.parentZoneView(current.id);
   if (parent && parent.id === target && serverPlayerAtPlaceEdge(p)) {
     return { id: 'zone_edge', type: 'zoneEdge', to: parent.id, entryKey: parent.entryKey, ...(parent.entryTile ? { entryTile: parent.entryTile } : {}) };
@@ -13804,23 +17342,42 @@ function worldToTile(x, z, dims = DEFAULT_TILE_DIMS) {
 }
 function inBounds(tx, tz, dims = DEFAULT_TILE_DIMS) { return tx >= 0 && tz >= 0 && tx < dims.w && tz < dims.h; }
 function solidTileValue(v) { return v === TILE_TYPES.TREE || v === TILE_TYPES.WATER || v === TILE_TYPES.ORE || v === TILE_TYPES.WOOD || v === TILE_TYPES.OIL; }
-function isRoomWalkableTile(room, tx, tz) {
-  if (!inBounds(tx, tz, roomTileDims(room)) || !Array.isArray(room.map[tz])) return false;
-  const bounds = normalizedLocationPlayableBounds(roomLocation(room));
+function isRoomWalkableTile(room, tx, tz, pathContext = null) {
+  if (!inBounds(tx, tz, pathContext?.dims || roomTileDims(room)) || !Array.isArray(room.map[tz])) return false;
+  const bounds = pathContext?.bounds || normalizedLocationPlayableBounds(roomLocation(room));
   return tx >= bounds.minX && tx <= bounds.maxX && tz >= bounds.minZ && tz <= bounds.maxZ && !solidTileValue(room.map[tz][tx]);
 }
-function isRoomTerrainWalkableTile(room, tx, tz) {
+function isRoomTerrainWalkableTile(room, tx, tz, exactSurface = false) {
   if (!inBounds(tx, tz, roomTileDims(room)) || !Array.isArray(room?.map?.[tz])) return false;
   const bounds = normalizedLocationPlayableBounds(roomLocation(room));
   if (tx < bounds.minX || tx > bounds.maxX || tz < bounds.minZ || tz > bounds.maxZ) return false;
   const type = room.map[tz][tx];
-  if (type === TILE_TYPES.WATER) return false;
+  if (type === TILE_TYPES.WATER && !(exactSurface && room.sectorWaterTiles?.has(tz*roomTileDims(room).w+tx))) return false;
   const locationId = String(roomLocation(room)?.id || room?.locationId || '');
   return !(locationId === 'settlement' && type === TILE_TYPES.TREE);
 }
-function isRoomTerrainWalkableWorld(room, x, z, radius = 0.35) {
-  const samples = [[x - radius, z - radius], [x + radius, z - radius], [x - radius, z + radius], [x + radius, z + radius], [x, z]];
-  return samples.every(([sx, sz]) => { const t = worldToTile(sx, sz, roomTileDims(room)); return isRoomTerrainWalkableTile(room, t.tx, t.tz); });
+function isRoomTerrainWalkableWorld(room, x, z, radius = 0.35, knownDry = false) {
+  const context=room?.movementContext?.read();
+  const location = context?.location||roomLocation(room), dims = context?.dims||roomTileDims(room);
+  const bounds = context?.bounds||normalizedLocationPlayableBounds(location);
+  const locationId = context?.locationId||String(location?.id || room?.locationId || '');
+  const projected=context?context.profile:sectorTerrain.find(locationId);
+  if(projected && !knownDry && sectorTerrain.isWaterAt(projected.locationId,x,z,radius))return false;
+  // All five probes share one definition/bounds lookup. Usually they also
+  // share one tile; never repeat that tile's map and water-mask validation.
+  const check = (tx, tz) => {
+    if (!(tx >= 0 && tz >= 0 && tx < dims.w && tz < dims.h) || !Array.isArray(room?.map?.[tz])) return false;
+    if (tx < bounds.minX || tx > bounds.maxX || tz < bounds.minZ || tz > bounds.maxZ) return false;
+    const type = room.map[tz][tx];
+    if (type === TILE_TYPES.WATER && !(projected && room.sectorWaterTiles?.has(tz*dims.w+tx))) return false;
+    return !(locationId === 'settlement' && type === TILE_TYPES.TREE);
+  };
+  const ax=Math.floor((x-radius)/TILE+dims.w/2),bx=Math.floor((x+radius)/TILE+dims.w/2);
+  const az=Math.floor((z-radius)/TILE+dims.h/2),bz=Math.floor((z+radius)/TILE+dims.h/2);
+  if(!check(ax,az) || bx!==ax&&!check(bx,az) || bz!==az&&!check(ax,bz)
+    || bx!==ax&&bz!==az&&!check(bx,bz))return false;
+  const cx=Math.floor(x/TILE+dims.w/2),cz=Math.floor(z/TILE+dims.h/2);
+  return (cx===ax||cx===bx)&&(cz===az||cz===bz) || check(cx,cz);
 }
 function isRoomWalkableWorld(room, x, z, radius = 0.35) {
   return isRoomTerrainWalkableWorld(room, x, z, radius) && !roomStaticCollisionBlocksCircle(room, x, z, radius);
@@ -13848,9 +17405,8 @@ function roomTileHasContainer(room, tx, tz, clearance = 0) {
   return false;
 }
 
-function roomTileHasEnemyNear(room, tx, tz, minDistance = 0, ignoreId = '') {
+function roomHasEnemyNearPosition(room, pos, minDistance = 0, ignoreId = '') {
   if (!room || !(room.enemies instanceof Map) || minDistance <= 0) return false;
-  const pos = tileToWorld(tx, tz, roomTileDims(room));
   for (const enemy of room.enemies.values()) {
     if (!enemy || enemy.dead || (ignoreId && enemy.id === ignoreId)) continue;
     if (Math.hypot(Number(enemy.x || 0) - pos.x, Number(enemy.z || 0) - pos.z) < minDistance) return true;
@@ -13858,9 +17414,8 @@ function roomTileHasEnemyNear(room, tx, tz, minDistance = 0, ignoreId = '') {
   return false;
 }
 
-function roomTileHasPlayerNear(room, tx, tz, minDistance = 0, ignoreId = '') {
+function roomHasPlayerNearPosition(room, pos, minDistance = 0, ignoreId = '') {
   if (!room || minDistance <= 0) return false;
-  const pos = tileToWorld(tx, tz, roomTileDims(room));
   for (const p of livePlayersInRoom(room)) {
     if (!p || (ignoreId && p.id === ignoreId)) continue;
     if (Math.hypot(Number(p.x || 0) - pos.x, Number(p.z || 0) - pos.z) < minDistance) return true;
@@ -13868,17 +17423,46 @@ function roomTileHasPlayerNear(room, tx, tz, minDistance = 0, ignoreId = '') {
   return false;
 }
 
-function isRoomSpawnSafeTile(room, tx, tz, opts = {}) {
+function isRoomSpawnSafeTile(room, tx, tz, opts = {}, position = null) {
   tx = Math.round(Number(tx || 0));
   tz = Math.round(Number(tz || 0));
-  if (!isRoomWalkableTile(room, tx, tz)) return false;
-  const pos = tileToWorld(tx, tz, roomTileDims(room));
-  if (!isRoomWalkableWorld(room, pos.x, pos.z, Number(opts.radius ?? 0.42))) return false;
+  // Reject occupied candidates before sampling terrain, water, and a short
+  // exit. Crowded arrivals repeatedly consider the same taken tiles.
   if (roomTileHasResource(room, tx, tz, Number(opts.resourceClearance ?? 0))) return false;
   if (roomTileHasContainer(room, tx, tz, Number(opts.containerClearance ?? 0))) return false;
-  if (roomTileHasEnemyNear(room, tx, tz, Number(opts.minEnemyDistance ?? 0), opts.ignoreEnemyId || '')) return false;
-  if (roomTileHasPlayerNear(room, tx, tz, Number(opts.minPlayerDistance ?? 0), opts.ignorePlayerId || '')) return false;
+  const pos = position ?? tileToWorld(tx, tz, roomTileDims(room));
+  if (roomHasEnemyNearPosition(room, pos, Number(opts.minEnemyDistance ?? 0), opts.ignoreEnemyId || '')) return false;
+  if (roomHasPlayerNearPosition(room, pos, Number(opts.minPlayerDistance ?? 0), opts.ignorePlayerId || '')) return false;
+  if (!isRoomWalkableTile(room, tx, tz)) return false;
+  if (!isRoomWalkableWorld(room, pos.x, pos.z, Number(opts.radius ?? 0.42))) return false;
+  if (opts.requireShortExit && !roomHasShortWalkableExit(room, pos.x, pos.z, Number(opts.radius ?? 0.42))) return false;
+  if (opts.acceptPosition && !opts.acceptPosition(pos)) return false;
   return true;
+}
+
+// A dry tile can sit on a ground triangle too steep for CharacterController
+// to leave. Check a short real movement in the eight neighbouring directions
+// before using it as a sector arrival or recovery point.
+function roomHasShortWalkableExit(room, x, z, radius = PLAYER_COLLISION_RADIUS) {
+  const id = roomLocation(room)?.id;
+  const directions = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+  for (const [dx, dz] of directions) {
+    const length = Math.hypot(dx, dz);
+    let previous = { x, z }, clear = true;
+    for (let i = 1; i <= 5; i++) {
+      const next = { x: x + dx / length * i * 0.5, z: z + dz / length * i * 0.5 };
+      if (!isRoomWalkableWorld(room, next.x, next.z, radius)
+        || sectorTerrain.crossesWater(id, previous.x, previous.z, next.x, next.z, radius)
+        || sectorTerrain.steepUphill(id, previous.x, previous.z, next.x, next.z, radius)
+        || !roomStaticCollisionMoveAllowed(room, previous.x, previous.z, next.x, next.z, radius)) {
+        clear = false;
+        break;
+      }
+      previous = next;
+    }
+    if (clear) return true;
+  }
+  return false;
 }
 
 function findRoomSafeSpawnTile(room, preferredTx, preferredTz, opts = {}) {
@@ -13904,7 +17488,13 @@ function findRoomSafeSpawnTile(room, preferredTx, preferredTz, opts = {}) {
 
 function findRoomSafeSpawnWorld(room, x, z, opts = {}) {
   const tile = worldToTile(Number(x || 0), Number(z || 0), roomTileDims(room));
-  const safe = findRoomSafeSpawnTile(room, tile.tx, tile.tz, opts);
+  const options = {
+    ...opts,
+    requireShortExit: opts.requireShortExit ?? !!sectorTerrain.find(roomLocation(room)?.id)
+  };
+  if (opts.preferExactPosition && Number.isFinite(x) && Number.isFinite(z)
+    && isRoomSpawnSafeTile(room, tile.tx, tile.tz, options, { x, z })) return { x, z };
+  const safe = findRoomSafeSpawnTile(room, tile.tx, tile.tz, options);
   return safe ? tileToWorld(safe.tx, safe.tz, roomTileDims(room)) : null;
 }
 
@@ -14021,7 +17611,9 @@ function enemyTypeDef(enemy) {
 // телеграф, урон и событие enemyMelee говорили об одном и том же ударе.
 function serverCreatureAttackFor(enemy = {}, now = Date.now()) {
   const creature = KROMKA_MUTANT_BY_ID[String(enemy?.creatureTypeId || '')];
-  const attacks = Array.isArray(creature?.attacks) ? creature.attacks.filter(row => row && row.id) : [];
+  const authored = Array.isArray(creature?.attacks) ? creature.attacks : [];
+  if (enemy.mournerScream) return authored.find(row => row.id === enemy.mournerScream.attackId) || null;
+  const attacks = authored.filter(row => row && row.id && row.kind !== 'coneStun');
   if (!attacks.length) return null;
   if (attacks.length === 1) return attacks[0];
   const held = attacks.find(row => row.id === String(enemy.creatureAttackId || ''));
@@ -14099,6 +17691,7 @@ function enemyNumberStat(enemy, key, fallback) {
 function enemyVisionRange(enemy) { return enemyNumberStat(enemy, 'visionRange', ENEMY_VISION_RANGE); }
 function enemyHearingRange(enemy, type = 'noise') {
   const t = String(type || 'noise');
+  if (t === 'listenerStep') return npcDoctrine.config.listener.footstepRange;
   if (t === 'harvest') return enemyNumberStat(enemy, 'hearingHarvestRange', ENEMY_HEARING_HARVEST_RANGE);
   return enemyNumberStat(enemy, 'hearingShotRange', ENEMY_HEARING_SHOT_RANGE);
 }
@@ -14123,6 +17716,7 @@ function ensureEnemyHome(enemy) {
   return { x: Number(enemy.homeX || 0), z: Number(enemy.homeZ || 0) };
 }
 function enemyHomeRadius(enemy) {
+  if (Number(enemy?.ecologyPatrolRadius) > 0) return Number(enemy.ecologyPatrolRadius);
   const slot = stableEnemyUnit(enemy?.id || 'enemy');
   return ENEMY_IDLE_HOME_RADIUS + slot * 2.25;
 }
@@ -14243,7 +17837,8 @@ function roomHasHighLineOfSight(room, fromX, fromZ, toX, toZ, opts = {}) {
   if (roomStaticCollisionBlocksSegment(room, fromX, fromZ, toX, toZ, 0.055, {
     startPadding: 0.3,
     endPadding: 0.42,
-    ignoreObjectId: opts.ignoreObjectId
+    ignoreObjectId: opts.ignoreObjectId,
+    ignoreLowCover: opts.ignoreLowCover === true
   })) return false;
   const start = worldToTile(fromX, fromZ, roomTileDims(room));
   const end = worldToTile(toX, toZ, roomTileDims(room));
@@ -14266,7 +17861,10 @@ function serverInteractionHasLineOfSight(room, actor = {}, target = {}, opts = {
 }
 function enemyCanSeePlayer(room, enemy, p, now = Date.now()) {
   if (!room || !enemy || !p || p.dead || Number(p.hp || 0) <= 0) return false;
+  if (Number(p.artifactRuntime?.invisibleUntil || 0) > now) return false;
   const d = Math.hypot(Number(p.x || 0) - Number(enemy.x || 0), Number(p.z || 0) - Number(enemy.z || 0));
+  if (!npcDoctrine.listenerCanDetect(enemy, p, d,
+    enemyBodyRadius(enemy) + PLAYER_COLLISION_RADIUS)) return false;
   const closeEnough = d < 1.7;
   // Дождь сокращает обзор (room.weather.effects, src/server/weather.js).
   let visionRange = enemyVisionRange(enemy) * Number(room.weather?.effects?.visionMultiplier ?? 1);
@@ -14279,7 +17877,8 @@ function enemyCanSeePlayer(room, enemy, p, now = Date.now()) {
     closeDistance: 1.7,
     naturalCreature: serverNpcIsNaturalCreature(enemy, enemy)
   })) return false;
-  if (!roomHasHighLineOfSight(room, enemy.x, enemy.z, p.x, p.z)) return false;
+  if (!roomHasHighLineOfSight(room, enemy.x, enemy.z, p.x, p.z,
+    { ignoreLowCover: !enemy.crouching && !p.crouching })) return false;
   if (p.crouching) {
     const a = worldToTile(enemy.x, enemy.z, roomTileDims(room));
     const b = worldToTile(p.x, p.z, roomTileDims(room));
@@ -14342,18 +17941,29 @@ function findNearestFactionFoe(room, actor, actors = null, actorSet = null, now 
     : (Array.isArray(actors) ? new Set(actors) : null);
   let best = null;
   let bestDist = Infinity;
+  let bestVisible = false;
   for (const other of rows) {
     if (!other || other.dead || other.id === actor.id || (allowedActors && !allowedActors.has(other)) || !serverFactionsHostile(actor, other)) continue;
     const d = Math.hypot(Number(other.x || 0) - Number(actor.x || 0), Number(other.z || 0) - Number(actor.z || 0));
-    const visible = d <= detectionRange && roomHasHighLineOfSight(room, actor.x, actor.z, other.x, other.z);
+    const visible = d <= detectionRange && npcDoctrine.listenerCanDetect(actor, other, d,
+      enemyBodyRadius(actor) + enemyBodyRadius(other))
+      && roomHasHighLineOfSight(room, actor.x, actor.z, other.x, other.z,
+        { ignoreLowCover: !actor.crouching && !other.crouching });
+    const knownDistance = npcDoctrine.hasPoint(actor, 'lastKnownX', 'lastKnownZ')
+      ? Math.hypot(actor.lastKnownX - actor.x, actor.lastKnownZ - actor.z) : Infinity;
     const remembered = String(actor.factionTargetId || '') === String(other.id || '')
       && now - Number(actor.lastFactionSenseAt || 0) <= enemyMemoryMs(actor)
-      && d <= detectionRange * 1.8;
+      && knownDistance <= detectionRange * 1.8;
     if (!visible && !remembered) continue;
-    if (visible) actor.lastFactionSenseAt = now;
-    if (d < bestDist) { bestDist = d; best = other; }
+    const sensedDistance = visible ? d : knownDistance;
+    if (sensedDistance < bestDist) { bestDist = sensedDistance; best = other; bestVisible = visible; }
   }
-  return { foe: best, distance: bestDist };
+  if (bestVisible) {
+    actor.lastFactionSenseAt = now;
+    actor.lastKnownX = best.x;
+    actor.lastKnownZ = best.z;
+  }
+  return { foe: best, distance: bestDist, visible: bestVisible };
 }
 
 function chooseFactionCombatPlayerThreat(room, actor, roomPlayers = [], now = Date.now(), hasFactionFoe = false, roomPlayersById = null) {
@@ -14490,7 +18100,7 @@ function beginEnemySearchAt(room, enemy, x, z, now = Date.now(), opts = {}) {
 }
 
 function updateEnemySearch(room, enemy, dt, now = Date.now()) {
-  const hasLegacyPoint = Number.isFinite(Number(enemy.investigateX)) && Number.isFinite(Number(enemy.investigateZ));
+  const hasLegacyPoint = npcDoctrine.hasPoint(enemy, 'investigateX', 'investigateZ');
   if (enemy.aiState !== 'investigate' && !Array.isArray(enemy.searchPoints) && !hasLegacyPoint) return false;
   if (!Array.isArray(enemy.searchPoints) || !enemy.searchPoints.length) {
     if (!hasLegacyPoint) return false;
@@ -14627,12 +18237,29 @@ function weaponNoiseShouldTriggerChase(enemy, sourcePlayer, noiseType) {
 
 function aggroEnemyFromHit(room, enemy, player, now = Date.now()) {
   if (!room || !enemy || !player || enemy.dead || player.dead) return;
-  // Зверёк не отвечает на удар и не поднимает свою сторону против игрока: он удирает.
+  // Мирный зверёк без боевой реакции убегает только после полученного урона.
   if (enemy.cityCritter === true) {
     startleCityCritter(room, enemy, player, now);
     return;
   }
-  if (enemy.hostileToPlayer === false) setEncounterFactionHostileToPlayer(room, enemy.faction, player, now);
+  if (enemy.ecologySiteKind === 'lair' && enemy.ecologyGroupId) {
+    // A hit alerts this den's guards, including those facing away or behind cover.
+    // Do not alert every NPC of the same faction elsewhere in the room.
+    if (enemy.hostileToPlayer === false) markActorHostileToPlayer(enemy, player);
+    for (const guard of room.enemies.values()) {
+      if (!guard || guard.dead || guard === enemy || guard.ecologyGroupId !== enemy.ecologyGroupId) continue;
+      if (guard.hostileToPlayer === false) markActorHostileToPlayer(guard, player);
+      addPlayerThreat(guard, player, 180, now, {
+        visible: enemyCanSeePlayer(room, guard, player, now),
+        heard: true, x: player.x, z: player.z
+      });
+      if (guard.targetId !== player.id || now - Number(guard.lastSenseAt || 0) > 1200) {
+        setEnemyChaseTarget(room, guard, player, now, { type: 'combat', visible: false });
+      }
+    }
+  } else if (enemy.hostileToPlayer === false) {
+    setEncounterFactionHostileToPlayer(room, enemy.faction, player, now);
+  }
   const canSee = enemyCanSeePlayer(room, enemy, player, now);
   enemy.noiseCooldownUntil = 0;
   enemy.lastKnownX = Number(player.x || 0);
@@ -14731,7 +18358,8 @@ function setEncounterFactionHostileToPlayer(room, faction, player, now = Date.no
   const factionKey = serverCombatFactionGroup(faction);
   let changed = 0;
   for (const actor of room.enemies.values()) {
-    if (!actor || actor.dead || serverCombatFactionGroup(actor.faction) !== factionKey) continue;
+    if (!actor || actor.dead || serverCombatFactionGroup(actor.faction) !== factionKey
+      || (opts.ecologyGroupId && actor.ecologyGroupId !== opts.ecologyGroupId)) continue;
     if (markActorHostileToPlayer(actor, player)) changed++;
     const distance = Math.hypot(Number(player.x || 0) - Number(actor.x || 0), Number(player.z || 0) - Number(actor.z || 0));
     const visible = enemyCanSeePlayer(room, actor, player, now);
@@ -14779,8 +18407,10 @@ function addRoomNoise(room, x, z, radius = ENEMY_HEARING_SHOT_RANGE, sourceId = 
   // increment it only when this loop assigns another nearby investigator.
   let activeInvestigatorsHere = activeNoiseInvestigatorsNear(room, nx, nz, now);
 
-  for (const enemy of room.enemies.values()) {
+  for (const enemy of (noiseType === 'listenerStep'
+    ? roomEnemySpatialCandidates(room, nx, nz, Number(radius)) : room.enemies.values())) {
     if (!enemy || enemy.dead) continue;
+    if (noiseType === 'listenerStep' && enemy.creatureTypeId !== 'listener') continue;
     // Торговец за прилавком шум не проверяет.
     if (serverNpcIsQuietService(enemy)) continue;
     ensureEnemyHome(enemy);
@@ -14822,6 +18452,20 @@ function addRoomNoise(room, x, z, radius = ENEMY_HEARING_SHOT_RANGE, sourceId = 
 
     // Шум не должен сбивать моба, который уже видит игрока или недавно его видел.
     const hasFreshTargetMemory = !!enemy.targetId && now - Number(enemy.lastSenseAt || 0) <= enemyChaseMemoryMs(enemy);
+    if (enemy.creatureTypeId === 'listener' && sourcePlayerInRoom
+      && serverActorHostileToPlayer(enemy, sourcePlayerInRoom)
+      && (weaponNoise || noiseType === 'listenerStep' || noiseType === 'harvest')) {
+      // A sound is a dated point, never permission to read a hidden actor's
+      // subsequent coordinates. Later sounds may replace that point.
+      if (enemy.creatureWindup || now < Number(enemy.creatureRecoverUntil || 0)) continue;
+      if (!hasFreshTargetMemory || enemy.targetId === sourcePlayerInRoom.id) {
+        setEnemyChaseTarget(room, enemy, sourcePlayerInRoom, now,
+          { type: noiseType, visible: enemyCanSeePlayer(room, enemy, sourcePlayerInRoom, now) });
+        enemy.lastKnownX = nx;
+        enemy.lastKnownZ = nz;
+      }
+      continue;
+    }
     if (hasFreshTargetMemory || enemy.aiState === 'chase' || enemy.aiState === 'attack') continue;
 
     if (shouldChaseNoise) {
@@ -14915,6 +18559,8 @@ function addRoomNoise(room, x, z, radius = ENEMY_HEARING_SHOT_RANGE, sourceId = 
 }
 function clearEnemyTarget(enemy) {
   if (!enemy) return;
+  enemy.packTargetId = '';
+  enemy.packFlankDone = false;
   enemy.targetId = '';
   enemy.meleeCommitUntil = 0;
   enemy.meleeCommitTargetId = '';
@@ -14992,13 +18638,32 @@ function markRoomEmptyIfNeeded(room, reason = 'empty') {
   }
 }
 function enemyPathKey(tx, tz) { return `${tx},${tz}`; }
-function isEnemyPathTileOpen(room, tx, tz, radius = 0.32) {
-  if (!isRoomWalkableTile(room, tx, tz)) return false;
-  const pos = tileToWorld(tx, tz, roomTileDims(room));
-  return isRoomWalkableWorld(room, pos.x, pos.z, radius);
+function isEnemyPathTileOpen(room, tx, tz, radius = 0.32, pathContext = null) {
+  if (!isRoomWalkableTile(room, tx, tz, pathContext)) return false;
+  const dims = pathContext?.dims || roomTileDims(room);
+  if (radius !== 0.32 || !Number.isInteger(tx) || !Number.isInteger(tz)
+    || tx < 0 || tz < 0 || tx >= dims.w || tz >= dims.h) {
+    const pos = tileToWorld(tx, tz, dims);
+    return isRoomWalkableWorld(room, pos.x, pos.z, radius);
+  }
+  let tiles = pathContext?.tiles;
+  if (!pathContext) {
+    const loc = roomLocation(room), bounds = normalizedLocationPlayableBounds(loc);
+    tiles = npcPathTileCache.tiles(room, loc, bounds, dims, sectorTerrain.find(String(loc.id || room.locationId || '')),
+      roomStaticCollisionObjects(room));
+  }
+  const index = tz * dims.w + tx, cached = tiles?.[index];
+  if (cached) return cached === 1;
+  const pos = tileToWorld(tx, tz, dims);
+  const open = isRoomWalkableWorld(room, pos.x, pos.z, radius);
+  if (tiles) tiles[index] = open ? 1 : 2;
+  return open;
 }
+const ENEMY_PATH_FAILURES = new WeakMap();
 function invalidateEnemyPath(enemy) {
   if (!enemy) return;
+  npcPathPlanner.invalidate(enemy);
+  ENEMY_PATH_FAILURES.delete(enemy);
   enemy.path = null;
   enemy.pathIndex = 0;
   enemy.pathGoalKey = '';
@@ -15010,13 +18675,76 @@ function invalidateEnemyPath(enemy) {
 function findNearestWalkablePathTile(room, tx, tz, maxRadius = 8) {
   return nearestOpenPathTile((x, z) => isEnemyPathTileOpen(room, x, z), tx, tz, maxRadius);
 }
-function findEnemyGridPath(room, startTx, startTz, goalTx, goalTz) {
+function findEnemyGridPath(room, startTx, startTz, goalTx, goalTz, recoveringEnemy = null,requestingEnemy=null) {
+  if(requestingEnemy){
+    const planned=serverPlanNpcPath(room,requestingEnemy,startTx,startTz,goalTx,goalTz,recoveringEnemy);
+    if(planned.status==='pending')return undefined;
+    if(planned.status==='complete')return planned.path;
+  }
   const dims = roomTileDims(room);
+  // The synchronous search sees one unchanged room state. Reuse expensive
+  // surface/collision checks when several candidate edges visit the same tile.
+  const loc = roomLocation(room), bounds = normalizedLocationPlayableBounds(loc);
+  const pathContext = { dims, bounds, tiles: npcPathTileCache.tiles(room, loc, bounds, dims,
+    sectorTerrain.find(String(loc.id || room.locationId || '')), roomStaticCollisionObjects(room)) };
   return findGridPath({
-    isOpen: (x, z) => isEnemyPathTileOpen(room, x, z),
+    gridWidth: dims.w, gridHeight: dims.h, cacheOpen: true,
+    isOpen: (x, z) => {
+      let open = isEnemyPathTileOpen(room, x, z, 0.32, pathContext);
+      if (open && recoveringEnemy && (x !== startTx || z !== startTz)) {
+        const pos = tileToWorld(x, z, dims);
+        // Only recovery paths consider bodies; ordinary paths remain cached
+        // against static geometry and do not chase a moving obstacle field.
+        open = !isEnemyBodyBlockedAt(room, recoveringEnemy, pos.x, pos.z)
+          && roomPlayerCollisionMoveAllowed(room, recoveringEnemy, pos.x, pos.z);
+      }
+      return open;
+    },
+    isStepOpen: (ax, az, bx, bz) => {
+      const a = tileToWorld(ax, az, dims);
+      const b = tileToWorld(bx, bz, dims);
+      return !roomStaticCollisionBlocksSegment(room, a.x, a.z, b.x, b.z, 0.32,
+        { startPadding: 0, endPadding: 0 });
+    },
     toWorld: (x, z) => tileToWorld(x, z, dims),
     startTx, startTz, goalTx, goalTz
   });
+}
+function serverPlanNpcPath(room,enemy,startTx,startTz,goalTx,goalTz,recoveringEnemy){
+  const loc=roomLocation(room),dims=roomTileDims(room),bounds=normalizedLocationPlayableBounds(loc),
+    blockers=roomStaticCollisionObjects(room);
+  const result=npcPathPlanner.plan(enemy,room,{map:room.map,blockers,location:loc.id,version:loc.version,
+    environment:room.environmentVersion,minX:bounds.minX,maxX:bounds.maxX,minZ:bounds.minZ,maxZ:bounds.maxZ,w:dims.w,h:dims.h},
+    {startTx,startTz,goalTx,goalTz,recovery:!!recoveringEnemy},()=>{
+      const tiles=new Uint8Array(dims.w*dims.h);
+      for(let z=0;z<dims.h;z++)for(let x=0;x<dims.w;x++)
+        tiles[z*dims.w+x]=isRoomWalkableTile(room,x,z,{dims,bounds})?1:0;
+      return {w:dims.w,h:dims.h,locationId:loc.id,tiles,blockers};
+    });
+  if(result.status!=='complete')return result;
+  const reject=()=>{npcPathPlanner.recordValidation(false);return {status:'fallback'};};
+  // Negative/stale guesses never suppress an authoritative synchronous search.
+  if(!Array.isArray(result.path))return reject();
+  const last=result.path.at(-1);
+  if(last?(last.tx!==goalTx||last.tz!==goalTz):(startTx!==goalTx||startTz!==goalTz))return reject();
+  const pathContext={dims,bounds,tiles:npcPathTileCache.tiles(room,loc,bounds,dims,sectorTerrain.find(loc.id),blockers)};
+  const open=(tx,tz)=>{
+    if(!isEnemyPathTileOpen(room,tx,tz,.32,pathContext))return false;
+    if(!recoveringEnemy)return true;
+    const point=tileToWorld(tx,tz,dims);
+    return !isEnemyBodyBlockedAt(room,recoveringEnemy,point.x,point.z)
+      &&roomPlayerCollisionMoveAllowed(room,recoveringEnemy,point.x,point.z);
+  };
+  let ax=startTx,az=startTz;
+  for(const p of result.path){
+    if(!p||!Number.isInteger(p.tx)||!Number.isInteger(p.tz)||Math.abs(p.tx-ax)>1||Math.abs(p.tz-az)>1
+      ||!open(p.tx,p.tz))return reject();
+    if(p.tx!==ax&&p.tz!==az&&(!open(p.tx,az)||!open(ax,p.tz)))return reject();
+    const a=tileToWorld(ax,az,dims),b=tileToWorld(p.tx,p.tz,dims);
+    if(p.x!==b.x||p.z!==b.z||roomStaticCollisionBlocksSegment(room,a.x,a.z,b.x,b.z,.32,{startPadding:0,endPadding:0}))return reject();
+    ax=p.tx;az=p.tz;
+  }
+  npcPathPlanner.recordValidation(true);return result;
 }
 const ROOM_ENEMY_SPATIAL_CELL_SIZE = 8;
 // Hard safety cap for a speed-20 actor during the longest empty-room tick.
@@ -15042,7 +18770,7 @@ function roomEnemySpatialMovementPadding(room, dt = 0) {
 
 function serverEnemyIsSpatiallyIndexable(enemy) {
   // Living actors and corpses share one broad phase. Collision/target callers
-  // keep their exact dead checks, while corpse-looting can query the same grid.
+  // apply their own exact alive/dead checks.
   return !!enemy && typeof enemy === 'object' && enemy._removed !== true;
 }
 
@@ -15050,6 +18778,31 @@ function enemyCollisionReach(enemy) {
   const centerX = Number(enemy?.x || 0);
   const centerZ = Number(enemy?.z || 0);
   let reach = enemyBodyRadius(enemy);
+  const cached = enemy && typeof enemy === 'object' ? ENEMY_BODY_RADIUS_CACHE.get(enemy) : null;
+  if (cached?.modelKey && Number.isFinite(cached.scale) && Number.isFinite(reach)
+    && Number.isFinite(centerX) && Number.isFinite(centerZ)) {
+    // Keep the facing update performed by the former world-space projection.
+    // Only the broad-phase envelope is cached; exact collision still projects
+    // current positions/yaw through enemyMovementCollisionBlockers below.
+    enemyMovementCollisionRotation(enemy);
+    if (cached.collisionReach === undefined) {
+      let localReach = reach;
+      for (const blocker of transformedModelBlockers(SERVER_MODEL_COLLIDERS, serverModelFileForRef(cached.modelKey), {
+        x: 0, z: 0, rotationY: 0, scaleX: cached.scale, scaleZ: cached.scale
+      })) {
+        const offset = Math.hypot(Number(blocker.x || 0), Number(blocker.z || 0));
+        const corner = Math.hypot(Math.max(0, Number(blocker.halfX || 0)), Math.max(0, Number(blocker.halfZ || 0)));
+        localReach = Math.max(localReach, offset + corner);
+      }
+      cached.collisionReach = localReach;
+    }
+    if (Number.isFinite(cached.collisionReach)) {
+      // Rotation preserves lengths. Cover rounding in rotating an offset and
+      // translating/subtracting world coordinates, including distant scenes.
+      const pad = 128 * Number.EPSILON * (1 + Math.abs(centerX) + Math.abs(centerZ) + cached.collisionReach);
+      if (Number.isFinite(pad) && pad <= .001) return cached.collisionReach + pad;
+    }
+  }
   for (const blocker of enemyMovementCollisionBlockers(enemy)) {
     const offset = Math.hypot(Number(blocker?.x || 0) - centerX, Number(blocker?.z || 0) - centerZ);
     const corner = Math.hypot(Math.max(0, Number(blocker?.halfX || 0)), Math.max(0, Number(blocker?.halfZ || 0)));
@@ -15277,8 +19030,44 @@ function isEnemyBodyBlockedAt(room, enemy, x, z) {
   }
   return false;
 }
-function isEnemyStepOpen(room, enemy, x, z, radius = 0.32) {
-  return isRoomWalkableWorld(room, x, z, radius)
+function ecologyPointInsideOutline(x, z, outline) {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, zi] = outline[i];
+    const [xj, zj] = outline[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function enemyEcologyTerritoryContains(enemy, x, z) {
+  const limit = Number(enemy?.ecologyTerritoryRadius);
+  if (!(limit > 0)) return true;
+  const dx = x - Number(enemy.ecologyTerritoryX);
+  const dz = z - Number(enemy.ecologyTerritoryZ);
+  if (Math.hypot(dx, dz) > limit) return false;
+  const outline = enemy.ecologyTerritoryOutline;
+  return !Array.isArray(outline) || outline.length < 3 || ecologyPointInsideOutline(dx, dz, outline);
+}
+function enemyEcologyTerritoryStepAllowed(enemy, x, z, ignoreTerritory = false) {
+  if (ignoreTerritory) return true;
+  if (!lairPresentation.idleExitStepAllowed(enemy, x, z)) return false;
+  const limit = Number(enemy?.ecologyTerritoryRadius);
+  if (!(limit > 0)) return true;
+  const centerX = Number(enemy.ecologyTerritoryX);
+  const centerZ = Number(enemy.ecologyTerritoryZ);
+  if (!Number.isFinite(centerX) || !Number.isFinite(centerZ)) return true;
+  if (enemyEcologyTerritoryContains(enemy, x, z)) return true;
+  // After a fight outside the site, pathfinding may need a short detour to
+  // return around an obstacle. Once inside, idle movement stays confined.
+  if (enemyEcologyTerritoryContains(enemy, Number(enemy.x || 0), Number(enemy.z || 0))) return false;
+  if (enemy.aiState === 'return') return true;
+  return Math.hypot(x - centerX, z - centerZ)
+    < Math.hypot(Number(enemy.x || 0) - centerX, Number(enemy.z || 0) - centerZ) - 0.001;
+}
+function isEnemyStepOpen(room, enemy, x, z, radius = 0.32, opts = {}) {
+  radius = Math.max(radius, enemyBodyRadius(enemy) * 0.92);
+  return enemyEcologyTerritoryStepAllowed(enemy, x, z, opts.ignoreEcologyTerritory === true)
+    && isRoomWalkableWorld(room, x, z, radius)
     && !isEnemyBodyBlockedAt(room, enemy, x, z)
     && roomPlayerCollisionMoveAllowed(room, enemy, x, z)
     && !serverEnemyStepEntersSafeSite(room, enemy, x, z);
@@ -15291,6 +19080,43 @@ function stableEnemyUnit(id = '') {
     h = Math.imul(h, 16777619) >>> 0;
   }
   return (h >>> 0) / 4294967295;
+}
+
+function roomNpcCombatPositions(room, now = Date.now()) {
+  if (!room.npcCombatPositions) room.npcCombatPositions = new NpcCombatPositions();
+  room.npcCombatPositions.prune(now, (id, targetId) => {
+    const actor = room.enemies.get(id);
+    return actor && !actor.dead && !actor._removed
+      && (actor.targetId === targetId || actor.factionTargetId === targetId);
+  });
+  return room.npcCombatPositions;
+}
+
+function enemyCombatPointOpen(room, enemy, point, now = Date.now()) {
+  if (now < Number(enemy.navigationAvoidUntil || 0)
+    && Math.hypot(point.x - enemy.navigationAvoidX, point.z - enemy.navigationAvoidZ) < 1.1) return false;
+  const radius = enemyBodyRadius(enemy);
+  return isRoomWalkableWorld(room, point.x, point.z, Math.max(0.32, radius * 0.92))
+    && !isEnemyBodyBlockedAt(room, enemy, point.x, point.z)
+    && roomPlayerCollisionMoveAllowed(room, enemy, point.x, point.z)
+    && !serverEnemyStepEntersSafeSite(room, enemy, point.x, point.z)
+    && roomNpcCombatPositions(room, now).available(enemy.id, point.x, point.z, radius, now);
+}
+
+function enemyReservedMeleePoint(room, enemy, target, now) {
+  const row = roomNpcCombatPositions(room, now).rows.get(enemy.id);
+  if (!row || row.kind !== 'melee' || row.targetId !== target.id || now >= row.until
+    || Math.hypot(target.x - row.targetX, target.z - row.targetZ) > 0.65) return null;
+  if (!enemyCombatPointOpen(room, enemy, row, now)) return null;
+  row.until = now + 1800;
+  return row;
+}
+
+function claimEnemyCombatPoint(room, enemy, target, point, now = Date.now()) {
+  const row = roomNpcCombatPositions(room, now).claim(enemy.id, target.id, point,
+    enemyBodyRadius(enemy), now);
+  if (row) { row.targetX = target.x; row.targetZ = target.z; }
+  return row;
 }
 
 function activeMeleeFormationActorIds(room, targetId) {
@@ -15392,6 +19218,11 @@ function finishEnemyMeleeCommit(room, enemy, now = Date.now()) {
 
 function enemyMeleeGoalNearTarget(room, enemy, target) {
   if (!target) return null;
+  const now = Date.now();
+  const flank = enemyPackFlankPoint(room, enemy, target, now);
+  if (flank) return flank;
+  const held = enemyReservedMeleePoint(room, enemy, target, now);
+  if (held) return held;
   const ex = Number(enemy.x || 0);
   const ez = Number(enemy.z || 0);
   const tx = Number(target.x || 0);
@@ -15403,12 +19234,14 @@ function enemyMeleeGoalNearTarget(room, enemy, target) {
     contactRadius, serverNpcAttackRange(enemy, target), slot);
   const angle = reservation.anchorAngle + formation.angle;
   const radius = formation.radius;
-  const offsets = [0, 0.22, -0.22, 0.48, -0.48, 0.78, -0.78, 1.15, -1.15, Math.PI];
-  for (const offset of offsets) {
+  const offsets = Array.from({ length: 16 }, (_, i) => (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 8);
+  for (let extraRing = 0; extraRing < 3; extraRing++) for (const offset of offsets) {
     const a = angle + offset;
-    const gx = tx + Math.cos(a) * radius;
-    const gz = tz + Math.sin(a) * radius;
-    if (isRoomWalkableWorld(room, gx, gz, 0.28) && !isEnemyBodyBlockedAt(room, enemy, gx, gz)) return { x: gx, z: gz };
+    const ringRadius = radius + extraRing * (enemyBodyRadius(enemy) * 2 + 0.24);
+    const gx = tx + Math.cos(a) * ringRadius;
+    const gz = tz + Math.sin(a) * ringRadius;
+    const point = { x: gx, z: gz, kind: 'melee' };
+    if (enemyCombatPointOpen(room, enemy, point, now)) return claimEnemyCombatPoint(room, enemy, target, point, now);
   }
   // If every ring slot is blocked, holding position is safer than falling back
   // to the target centre and visually merging both characters.
@@ -15416,6 +19249,11 @@ function enemyMeleeGoalNearTarget(room, enemy, target) {
 }
 function enemyFactionMeleeGoalNearTarget(room, enemy, target, attackRange = 1.35) {
   if (!target) return null;
+  const now = Date.now();
+  const flank = enemyPackFlankPoint(room, enemy, target, now);
+  if (flank) return flank;
+  const held = enemyReservedMeleePoint(room, enemy, target, now);
+  if (held) return held;
   const ex = Number(enemy.x || 0);
   const ez = Number(enemy.z || 0);
   const tx = Number(target.x || 0);
@@ -15425,14 +19263,24 @@ function enemyFactionMeleeGoalNearTarget(room, enemy, target, attackRange = 1.35
   const formation = npcMeleeFormationSlot(reservation.index, reservation.count,
     contactRadius, attackRange, stableEnemyUnit(enemy.id));
   const radius = formation.radius;
-  const offsets = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, Math.PI];
-  for (const offset of offsets) {
+  const offsets = Array.from({ length: 16 }, (_, i) => (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 8);
+  for (let extraRing = 0; extraRing < 3; extraRing++) for (const offset of offsets) {
     const angle = reservation.anchorAngle + formation.angle + offset;
-    const gx = tx + Math.cos(angle) * radius;
-    const gz = tz + Math.sin(angle) * radius;
-    if (isRoomWalkableWorld(room, gx, gz, 0.28) && !isEnemyBodyBlockedAt(room, enemy, gx, gz)) return { x: gx, z: gz };
+    const ringRadius = radius + extraRing * (enemyBodyRadius(enemy) * 2 + 0.24);
+    const gx = tx + Math.cos(angle) * ringRadius;
+    const gz = tz + Math.sin(angle) * ringRadius;
+    const point = { x: gx, z: gz, kind: 'melee' };
+    if (enemyCombatPointOpen(room, enemy, point, now)) return claimEnemyCombatPoint(room, enemy, target, point, now);
   }
   return { x: ex, z: ez };
+}
+
+function enemyPackFlankPoint(room, enemy, target, now) {
+  if (enemy.creatureTypeId !== 'gari') return null;
+  const formation = roomMeleeFormationReservation(room, enemy, target);
+  const point = npcDoctrine.packFlankGoal(enemy, target, formation.index, formation.anchorAngle, now);
+  if (!point || !enemyCombatPointOpen(room, enemy, point, now)) return null;
+  return claimEnemyCombatPoint(room, enemy, target, point, now);
 }
 
 function moveEnemyTowardsMeleeSlot(room, enemy, goal, baseSpeed, dt, opts = {}) {
@@ -15444,6 +19292,13 @@ function moveEnemyTowardsMeleeSlot(room, enemy, goal, baseSpeed, dt, opts = {}) 
     enemy.vx = 0;
     enemy.vz = 0;
     return distance;
+  }
+  // A ring point often shares the player's grid cell. Follow its precise last
+  // metres instead of trying to visit that occupied cell centre first. Dynamic
+  // collision still applies to every step; walls retain the normal A* route.
+  if (distance <= 3.2 && !roomStaticCollisionBlocksSegment(room, enemy.x, enemy.z, gx, gz,
+    Math.max(0.32, enemyBodyRadius(enemy) * 0.92))) {
+    return moveEnemyDirectStep(room, enemy, gx, gz, speed, dt, opts).dist;
   }
   return moveEnemyTowards(room, enemy, gx, gz, speed, dt, opts);
 }
@@ -15484,6 +19339,17 @@ function roomTileHasAdjacentLowCover(room, tx, tz) {
   return false;
 }
 
+function roomNpcPointHasCover(room, point, target) {
+  const dims = roomTileDims(room);
+  const from = worldToTile(target.x, target.z, dims), to = worldToTile(point.x, point.z, dims);
+  if (isCrouchedTargetHiddenBehindLowCover(room, from.tx, from.tz, to.tx, to.tz)) return true;
+  const reach = 2.5;
+  return roomStaticCollisionCandidates(room, point.x - reach, point.z - reach,
+    point.x + reach, point.z + reach).some(blocker => serverBlockerIsLowBallisticCover(blocker)
+      && circleIntersectsRotatedBlocker(point.x, point.z, reach, blocker)
+      && segmentIntersectsRotatedBlocker(target.x, target.z, point.x, point.z, blocker, 0.04));
+}
+
 function enemyTacticalGoalIsFresh(enemy, target, now = Date.now()) {
   if (!enemy || !target) return false;
   return enemy.tacticalTargetId === String(target.id || '') &&
@@ -15495,7 +19361,7 @@ function enemyTacticalGoalIsFresh(enemy, target, now = Date.now()) {
 function scoreRangedNpcTacticalTile(room, enemy, target, tx, tz, attackRange, desiredRange, currentDist) {
   if (!isRoomWalkableTile(room, tx, tz)) return null;
   const pos = tileToWorld(tx, tz, roomTileDims(room));
-  if (!isRoomWalkableWorld(room, pos.x, pos.z, 0.3) || isEnemyBodyBlockedAt(room, enemy, pos.x, pos.z)) return null;
+  if (!enemyCombatPointOpen(room, enemy, pos)) return null;
   const targetX = Number(target.x || 0);
   const targetZ = Number(target.z || 0);
   const enemyX = Number(enemy.x || 0);
@@ -15504,10 +19370,11 @@ function scoreRangedNpcTacticalTile(room, enemy, target, tx, tz, attackRange, de
   const minRange = Math.min(Math.max(2.3, attackRange * 0.32), Math.max(2.3, attackRange * 0.62));
   if (distToTarget < minRange || distToTarget > attackRange * 0.96) return null;
   if (!serverLineOfFireClearFrom(room, pos.x, pos.z, target)) return null;
+  if (!serverNpcAlliedFireLaneClear(room, enemy, target, pos.x, pos.z)) return null;
 
   const travel = Math.hypot(pos.x - enemyX, pos.z - enemyZ);
   const rangeScore = 1 - Math.min(1, Math.abs(distToTarget - desiredRange) / Math.max(0.1, desiredRange));
-  const coverScore = roomTileHasAdjacentLowCover(room, tx, tz) ? 0.38 : 0;
+  const coverScore = roomNpcPointHasCover(room, pos, target) ? 0.38 : 0;
   const toEnemyX = enemyX - targetX;
   const toEnemyZ = enemyZ - targetZ;
   const toCandidateX = pos.x - targetX;
@@ -15519,12 +19386,14 @@ function scoreRangedNpcTacticalTile(room, enemy, target, tx, tz, attackRange, de
   const travelPenalty = Math.min(0.55, travel / Math.max(1, attackRange * 1.8));
   const overMovePenalty = currentDist <= attackRange && travel > attackRange * 0.45 ? 0.22 : 0;
   const jitter = stableEnemyUnit(`${enemy.id}:${target.id}:${tx}:${tz}`) * 0.04;
-  const kind = coverScore > 0.01 ? 'cover' : (flankScore > 0.18 ? 'flank' : 'advance');
+  const kind = enemy.squadTactic?.role === 'flank' ? 'flank'
+    : coverScore > 0.01 ? 'cover' : (flankScore > 0.18 ? 'flank' : 'advance');
   return {
     x: pos.x,
     z: pos.z,
     kind,
     score: rangeScore + coverScore + flankScore + jitter - travelPenalty - overMovePenalty
+      + npcDoctrine.squadPositionScore(enemy.squadTactic, pos, target, coverScore > 0)
   };
 }
 
@@ -15537,29 +19406,29 @@ function findRangedNpcTacticalGoal(room, enemy, target, weapon = null) {
   const targetX = Number(target.x || 0);
   const targetZ = Number(target.z || 0);
   const currentDist = Math.hypot(targetX - enemyX, targetZ - enemyZ);
-  const targetTile = worldToTile(targetX, targetZ, roomTileDims(room));
-  const midTile = worldToTile((enemyX + targetX) * 0.5, (enemyZ + targetZ) * 0.5, roomTileDims(room));
-  const maxTiles = Math.max(4, Math.min(10, Math.ceil(attackRange / TILE) + 2));
   const seen = new Set();
   let best = null;
-  const scanCenter = (center, radius) => {
-    for (let dz = -radius; dz <= radius; dz++) {
-      for (let dx = -radius; dx <= radius; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dz)) !== radius && radius > 1) continue;
-        const tx = center.tx + dx;
-        const tz = center.tz + dz;
-        const key = enemyPathKey(tx, tz);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const candidate = scoreRangedNpcTacticalTile(room, enemy, target, tx, tz, attackRange, desiredRange, currentDist);
-        if (!candidate) continue;
-        if (!best || candidate.score > best.score) best = candidate;
-      }
-    }
+  const consider = (x, z) => {
+    const { tx, tz } = worldToTile(x, z, roomTileDims(room));
+    const key = enemyPathKey(tx, tz);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const candidate = scoreRangedNpcTacticalTile(room, enemy, target, tx, tz, attackRange, desiredRange, currentDist);
+    if (candidate && (!best || candidate.score > best.score)) best = candidate;
   };
-  for (let radius = 1; radius <= maxTiles; radius++) {
-    scanCenter(targetTile, radius);
-    if (radius <= Math.ceil(maxTiles * 0.7)) scanCenter(midTile, radius);
+  // At most 56 candidates, independent of the player count or weapon range.
+  // Search the useful firing annulus first, then nearby lateral alternatives.
+  const anchor = Math.atan2(enemyZ - targetZ, enemyX - targetX);
+  for (const multiplier of [1, 0.72, 1.2]) {
+    for (let i = 0; i < 16; i++) {
+      const angle = anchor + i * Math.PI / 8;
+      consider(targetX + Math.cos(angle) * desiredRange * multiplier,
+        targetZ + Math.sin(angle) * desiredRange * multiplier);
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    consider(enemyX + Math.cos(angle) * TILE * 1.5, enemyZ + Math.sin(angle) * TILE * 1.5);
   }
   if (best) return best;
 
@@ -15582,12 +19451,131 @@ function findRangedNpcTacticalGoal(room, enemy, target, weapon = null) {
       const pos = tileToWorld(tile.tx, tile.tz, roomTileDims(room));
       gx = pos.x;
       gz = pos.z;
-    } else {
-      gx = targetX;
-      gz = targetZ;
+    } else return null;
+  }
+  const fallback = { x: gx, z: gz, kind: 'advance', score: -1 };
+  return enemyCombatPointOpen(room, enemy, fallback) ? fallback : null;
+}
+
+function roomNpcSquadPlan(room, enemy, target, now) {
+  if (serverNpcIsNaturalCreature(enemy, enemy) || enemy.ecologyCaravanMerchant) return null;
+  const config = npcDoctrine.config.squad;
+  room.npcSquads ||= new Map();
+  if (now >= Number(room.npcSquadPruneAt || 0)) {
+    room.npcSquadPruneAt = now + 1000;
+    for (const [key, state] of room.npcSquads) if (now - state.lastAt > config.roleLeaseMs * 2) room.npcSquads.delete(key);
+  }
+  const faction = serverCombatFactionGroup(enemy.faction || '');
+  const cohort = String(enemy.ecologyGroupId || enemy.ecologySiteId || enemy.wastelandSiteId || 'nearby');
+  const opposition = room.enemies.has(target.id) ? serverCombatFactionGroup(target.faction || '') : target.id;
+  const baseKey = `${faction}:${cohort}:${opposition}`;
+  let key = baseKey, state = room.npcSquads.get(key);
+  // Separate distant fights of the same faction without a room-wide scan.
+  if (state && Math.hypot(enemy.x - state.x, enemy.z - state.z) > config.radius * 1.5) {
+    key += `:${Math.floor(enemy.x / (config.radius * 2))}:${Math.floor(enemy.z / (config.radius * 2))}`;
+    state = room.npcSquads.get(key);
+  }
+  if (!state) {
+    state = { x: enemy.x, z: enemy.z, slots: new Map(), nextAt: 0, until: 0, epoch: 0 };
+    room.npcSquads.set(key, state);
+  }
+  state.lastAt = now;
+  if (now >= state.nextAt) {
+    state.nextAt = now + config.refreshMs;
+    const members = roomEnemySpatialCandidates(room, state.x, state.z, config.radius).filter(actor => {
+      if (!actor || actor.dead || actor.ecologyCaravanMerchant || serverNpcIsQuietService(actor)
+        || serverNpcIsNaturalCreature(actor, actor)
+        || serverCombatFactionGroup(actor.faction || '') !== faction
+        || String(actor.ecologyGroupId || actor.ecologySiteId || actor.wastelandSiteId || 'nearby') !== cohort
+        || !serverNpcWeaponDef(actor)?.ammoType) return false;
+      return actor.targetId === target.id || actor.factionTargetId === target.id
+        || (Math.hypot(actor.x - target.x, actor.z - target.z) <= enemyVisionRange(actor)
+          && roomHasHighLineOfSight(room, actor.x, actor.z, target.x, target.z,
+            { ignoreLowCover: !actor.crouching && !target.crouching }));
+    });
+    state.slots = npcDoctrine.reconcileRoles(state.slots, members);
+    state.roles = npcDoctrine.squadRoles(state.slots);
+    if (now >= state.until || Math.hypot(target.x - state.targetX, target.z - state.targetZ) > 3) {
+      state.until = now + config.roleLeaseMs;
+      state.epoch++;
+      state.targetX = target.x; state.targetZ = target.z;
+      state.anchor = Math.atan2(state.z - target.z, state.x - target.x);
     }
   }
-  return { x: gx, z: gz, kind: 'advance', score: -1 };
+  if (state.slots.size < 2 || !state.roles.has(enemy.id)) return null;
+  return { state, key, ...state.roles.get(enemy.id), anchor: state.anchor };
+}
+
+function updateNpcSquadManeuver(room, enemy, target, weapon, dt, now) {
+  enemy.squadTactic = null;
+  enemy.squadRole = '';
+  const plan = roomNpcSquadPlan(room, enemy, target, now);
+  if (!plan) return false;
+  enemy.squadRole = plan.role;
+  const stamp = `${plan.key}:${plan.state.epoch}:${plan.role}:${plan.side}`;
+  if (enemy.squadManeuverDone === stamp) return false;
+  if (plan.role === 'flank') {
+    const covering = [...plan.state.roles].some(([id, role]) => {
+      const ally = room.enemies.get(id);
+      if (role.role !== 'cover' || !ally || ally.dead || npcHitStaggerActive(ally, now)
+        || ally.crouching || Math.hypot(Number(ally.vx || 0), Number(ally.vz || 0)) > 0.01) return false;
+      const gun = serverNpcWeaponDef(ally);
+      return gun?.ammoType && serverNpcCombatWeaponReady(ally, gun, now).ready
+        && Math.hypot(ally.x - target.x, ally.z - target.z) <= serverNpcAttackRange(ally, target)
+        && serverNpcLineOfFireClear(room, ally, target);
+    });
+    if (!covering) {
+      // Resume ordinary combat immediately if covering fire is lost.
+      if (enemy.squadManeuverStamp === stamp) {
+        enemy.squadManeuverDone = stamp;
+        clearEnemyTacticalGoal(enemy);
+      }
+      return false;
+    }
+  }
+  enemy.squadTactic = plan;
+  if (enemy.squadManeuverStamp !== stamp || !enemyTacticalGoalIsFresh(enemy, target, now)
+    || !enemyCombatPointOpen(room, enemy, { x: enemy.tacticalGoalX, z: enemy.tacticalGoalZ }, now)) {
+    if (now < Number(enemy.squadRetryAt || 0)) return false;
+    const goal = findRangedNpcTacticalGoal(room, enemy, target, weapon);
+    if (!goal || (plan.role === 'cover' && goal.kind !== 'cover')) {
+      enemy.squadManeuverDone = stamp; enemy.squadTactic = null; return false;
+    }
+    if (!claimEnemyCombatPoint(room, enemy, target, goal, now)) {
+      enemy.squadRetryAt = now + 450; return false;
+    }
+    enemy.squadManeuverStamp = stamp;
+    enemy.tacticalTargetId = target.id;
+    enemy.tacticalGoalKind = goal.kind;
+    enemy.tacticalGoalX = goal.x; enemy.tacticalGoalZ = goal.z;
+    enemy.tacticalGoalUntil = plan.state.until;
+    invalidateEnemyPath(enemy);
+  }
+  const point = { x: enemy.tacticalGoalX, z: enemy.tacticalGoalZ };
+  if (Math.hypot(point.x - enemy.x, point.z - enemy.z) <= 0.7) {
+    enemy.squadManeuverDone = stamp; enemy.squadTactic = null;
+    return false;
+  }
+  enemy.aiState = plan.role === 'flank' ? 'flank' : 'cover';
+  moveEnemyTowards(room, enemy, point.x, point.z, enemy.speed * 0.9, dt,
+    { ignoreSeparationIds: target.id, ignoreEcologyTerritory: true, separationWeight: 0.22 });
+  // Intentions remain spatially reserved for the entire maneuver.
+  claimEnemyCombatPoint(room, enemy, target, { ...point, kind: enemy.tacticalGoalKind }, now);
+  setEnemyLookAt(enemy, target);
+  return true;
+}
+
+function updateNpcSquadCoverHold(room, enemy, target, weapon, now) {
+  if (enemy.squadRole !== 'cover' || enemy.aiState === 'reload'
+    || Math.hypot(enemy.x - target.x, enemy.z - target.z) > serverNpcAttackRange(enemy, target)
+    || !roomNpcPointHasCover(room, enemy, target)
+    || !npcDoctrine.squadCoverHidden(now, stableEnemyUnit(enemy.id))) return false;
+  enemy.crouching = true;
+  enemy.aiState = 'coverHold';
+  enemy.vx = enemy.vz = 0;
+  enemy.attackTimer = Math.max(0.25, Number(enemy.attackTimer || 0));
+  setEnemyLookAt(enemy, target);
+  return true;
 }
 
 function updateRangedNpcTacticalMovement(room, enemy, target, weapon, dt, opts = {}) {
@@ -15600,14 +19588,31 @@ function updateRangedNpcTacticalMovement(room, enemy, target, weapon, dt, opts =
   setEnemyLookAt(enemy, target);
   if (dist <= attackRange && dist >= comfortMin && hasLine) {
     clearEnemyTacticalGoal(enemy);
+    claimEnemyCombatPoint(room, enemy, target, { x: enemy.x, z: enemy.z, kind: 'ranged' }, now);
     enemy.vx = 0;
     enemy.vz = 0;
     return true;
   }
 
-  if (!enemyTacticalGoalIsFresh(enemy, target, now)) {
+  if (!enemyTacticalGoalIsFresh(enemy, target, now)
+    || !enemyCombatPointOpen(room, enemy, { x: enemy.tacticalGoalX, z: enemy.tacticalGoalZ }, now)
+    || !serverNpcAlliedFireLaneClear(room, enemy, target, enemy.tacticalGoalX, enemy.tacticalGoalZ)) {
+    if (enemy.tacticalRetryTargetId === target.id && now < Number(enemy.tacticalRetryAt || 0)) {
+      enemy.vx = 0;
+      enemy.vz = 0;
+      return true;
+    }
     const goal = findRangedNpcTacticalGoal(room, enemy, target, weapon);
-    if (!goal) return false;
+    if (!goal || !claimEnemyCombatPoint(room, enemy, target, goal, now)) {
+      // A blocked firing lane never falls back to every rifleman chasing the
+      // target centre. Retry after the next simulation step.
+      enemy.vx = 0;
+      enemy.vz = 0;
+      enemy.tacticalRetryTargetId = target.id;
+      enemy.tacticalRetryAt = now + 350 + Math.floor(stableEnemyUnit(enemy.id) * 150);
+      return true;
+    }
+    enemy.tacticalRetryAt = 0;
     const oldX = Number(enemy.tacticalGoalX);
     const oldZ = Number(enemy.tacticalGoalZ);
     const changed = !Number.isFinite(oldX) || !Number.isFinite(oldZ) ||
@@ -15643,74 +19648,8 @@ function updateRangedNpcTacticalMovement(room, enemy, target, weapon, dt, opts =
   }
   moveEnemyTowards(room, enemy, gx, gz, Math.max(0.65, Number(enemy.speed || 1.4) * Number(opts.speedMul ?? 0.86)), dt, {
     ignoreSeparationIds: opts.ignoreSeparationIds ?? target.id,
-    separationWeight: Number.isFinite(Number(opts.separationWeight)) ? Number(opts.separationWeight) : 0.22
-  });
-  return true;
-}
-
-const ENEMY_RETREAT_HP_RATIO = 0.136;
-
-function enemyRetreatHpRatio() {
-  return ENEMY_RETREAT_HP_RATIO;
-}
-
-function updateEnemyCombatRetreat(room, enemy, target, dt, now = Date.now()) {
-  if (!room || !enemy || !target || serverNpcIsNaturalCreature(enemy, enemy)) return false;
-  const role = String(enemy.role || enemy.encounterRole || '').toLowerCase();
-  if (role === 'monster' || role === 'animal') return false;
-  const hpRatio = Math.max(0, Number(enemy.hp || 0)) / Math.max(1, Number(enemy.maxHp || enemy.hp || 1));
-  if (now >= Number(enemy.retreatUntil || 0)) {
-    if (Number(enemy.retreatUntil || 0) > 0) {
-      enemy.retreatUntil = 0;
-      enemy.retreatCooldownUntil = now + 9000;
-      enemy.retreatGoalX = null;
-      enemy.retreatGoalZ = null;
-      return false;
-    }
-    if (hpRatio > enemyRetreatHpRatio(enemy) || now < Number(enemy.retreatCooldownUntil || 0)) return false;
-    enemy.retreatUntil = now + 2300 + Math.floor(stableEnemyUnit(`${enemy.id}:retreat`) * 1500);
-    enemy.nextRetreatGoalAt = 0;
-  }
-  if (now >= Number(enemy.nextRetreatGoalAt || 0)
-    || !Number.isFinite(Number(enemy.retreatGoalX))
-    || !Number.isFinite(Number(enemy.retreatGoalZ))) {
-    const ex = Number(enemy.x || 0);
-    const ez = Number(enemy.z || 0);
-    let awayX = ex - Number(target.x || 0);
-    let awayZ = ez - Number(target.z || 0);
-    let length = Math.hypot(awayX, awayZ);
-    if (length < 0.1) {
-      const angle = stableEnemyUnit(`${enemy.id}:retreat-direction`) * Math.PI * 2;
-      awayX = Math.cos(angle);
-      awayZ = Math.sin(angle);
-      length = 1;
-    }
-    const side = stableEnemyUnit(`${enemy.id}:retreat-side`) < 0.5 ? -1 : 1;
-    const dirX = awayX / length;
-    const dirZ = awayZ / length;
-    let goalX = ex + dirX * 5.2 - dirZ * side * 1.8;
-    let goalZ = ez + dirZ * 5.2 + dirX * side * 1.8;
-    if (!isRoomWalkableWorld(room, goalX, goalZ, 0.3)) {
-      const rawTile = worldToTile(goalX, goalZ, roomTileDims(room));
-      const tile = findNearestWalkablePathTile(room, rawTile.tx, rawTile.tz, 6);
-      if (tile) {
-        const point = tileToWorld(tile.tx, tile.tz, roomTileDims(room));
-        goalX = point.x;
-        goalZ = point.z;
-      }
-    }
-    enemy.retreatGoalX = goalX;
-    enemy.retreatGoalZ = goalZ;
-    enemy.nextRetreatGoalAt = now + 720;
-    invalidateEnemyPath(enemy);
-  }
-  enemy.aiState = 'retreat';
-  cancelEnemyMeleeCommit(room, enemy, now);
-  setEnemyLookAt(enemy, target);
-  clearEnemyTacticalGoal(enemy);
-  moveEnemyTowards(room, enemy, enemy.retreatGoalX, enemy.retreatGoalZ, Math.max(0.9, Number(enemy.speed || 1.6) * 1.05), dt, {
-    ignoreSeparationIds: target.id,
-    separationWeight: 0.15
+    separationWeight: Number.isFinite(Number(opts.separationWeight)) ? Number(opts.separationWeight) : 0.22,
+    ignoreEcologyTerritory: true
   });
   return true;
 }
@@ -15741,16 +19680,16 @@ function moveEnemyDirectStep(room, enemy, tx, tz, speed, dt, opts = {}) {
   const nx = oldX + vx * step;
   const nz = oldZ + vz * step;
   const tryStep = (x, z) => {
-    if (!isEnemyStepOpen(room, enemy, x, z, 0.32)) return false;
+    if (!isEnemyStepOpen(room, enemy, x, z, 0.32, opts)) return false;
     enemy.x = x;
     enemy.z = z;
     return true;
   };
   let moved = tryStep(nx, nz);
   if (!moved) {
-    const movedX = isEnemyStepOpen(room, enemy, nx, oldZ, 0.32);
+    const movedX = isEnemyStepOpen(room, enemy, nx, oldZ, 0.32, opts);
     if (movedX) enemy.x = nx;
-    const movedZ = isEnemyStepOpen(room, enemy, enemy.x, nz, 0.32);
+    const movedZ = isEnemyStepOpen(room, enemy, enemy.x, nz, 0.32, opts);
     if (movedZ) enemy.z = nz;
     moved = movedX || movedZ;
   }
@@ -15784,8 +19723,47 @@ function moveEnemyDirectStep(room, enemy, tx, tz, speed, dt, opts = {}) {
   return { dist, moved };
 }
 function moveEnemyTowards(room, enemy, tx, tz, speed, dt, opts = {}) {
-  const targetX = Number(tx || 0);
-  const targetZ = Number(tz || 0);
+  if (Number(enemy.artifactSlowUntil || 0) > Date.now()) speed *= 1 - Math.min(0.8, Number(enemy.artifactSlowPct || 0));
+  let targetX = Number(tx || 0);
+  let targetZ = Number(tz || 0);
+  const territoryRadius = Number(enemy?.ecologyTerritoryRadius);
+  if (territoryRadius > 0 && opts.ignoreEcologyTerritory !== true) {
+    const centerX = Number(enemy.ecologyTerritoryX);
+    const centerZ = Number(enemy.ecologyTerritoryZ);
+    const dx = targetX - centerX;
+    const dz = targetZ - centerZ;
+    const distance = Math.hypot(dx, dz);
+    const maxDistance = Math.max(0.5, territoryRadius - 0.5);
+    if (Number.isFinite(distance) && distance > 0.001
+      && !enemyEcologyTerritoryContains(enemy, targetX, targetZ)) {
+      // Five lair guards otherwise receive the same clipped chase point and
+      // obstruct one another at the edge of their territory.
+      if (enemy.ecologySiteKind === 'lair') {
+        const memberSlot = Number(/^m(\d+)$/.exec(String(enemy.ecologyMemberId || ''))?.[1]);
+        const slot = Number.isFinite(memberSlot)
+          ? (memberSlot - 1) % 5
+          : Math.floor(stableEnemyUnit(enemy.id) * 5);
+        const angle = (slot - 2) * 0.22;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        targetX = centerX + (dx * cos - dz * sin) / distance * maxDistance;
+        targetZ = centerZ + (dx * sin + dz * cos) / distance * maxDistance;
+      } else {
+        let low = 0;
+        let high = Math.min(1, maxDistance / distance);
+        if (Array.isArray(enemy.ecologyTerritoryOutline) && enemy.ecologyTerritoryOutline.length >= 3) {
+          for (let i = 0; i < 12; i += 1) {
+            const mid = (low + high) / 2;
+            if (enemyEcologyTerritoryContains(enemy, centerX + dx * mid, centerZ + dz * mid)) low = mid;
+            else high = mid;
+          }
+        } else low = high;
+        const fraction = Math.max(0, low - 0.5 / distance);
+        targetX = centerX + dx * fraction;
+        targetZ = centerZ + dz * fraction;
+      }
+    }
+  }
   const distToFinal = Math.hypot(targetX - Number(enemy.x || 0), targetZ - Number(enemy.z || 0));
   if (distToFinal <= 0.02) {
     enemy.vx = 0;
@@ -15794,23 +19772,55 @@ function moveEnemyTowards(room, enemy, tx, tz, speed, dt, opts = {}) {
   }
 
   const now = Date.now();
+  if (noteNpcMovementProgress(enemy, { x: targetX, z: targetZ }, speed, dt, now)) {
+    enemy.navigationAvoidX = targetX;
+    enemy.navigationAvoidZ = targetZ;
+    enemy.navigationAvoidUntil = now + 2200;
+    enemy.navigationRecoveryUntil = now + 2400;
+    room.npcCombatPositions?.release(enemy.id);
+    clearEnemyTacticalGoal(enemy);
+    invalidateEnemyPath(enemy);
+  }
   const startTile = worldToTile(enemy.x, enemy.z, roomTileDims(room));
   const rawGoalTile = worldToTile(targetX, targetZ, roomTileDims(room));
-  const goalTile = findNearestWalkablePathTile(room, rawGoalTile.tx, rawGoalTile.tz, 8);
+  let goalTile = findNearestWalkablePathTile(room, rawGoalTile.tx, rawGoalTile.tz, 8);
+  if (goalTile && now < Number(enemy.navigationRecoveryUntil || 0)) {
+    const dims = roomTileDims(room);
+    goalTile = nearestOpenPathTile((x, z) => {
+      if (!isEnemyPathTileOpen(room, x, z)) return false;
+      const point = tileToWorld(x, z, dims);
+      return isEnemyStepOpen(room, enemy, point.x, point.z, 0.32, opts);
+    }, goalTile.tx, goalTile.tz, 3) || goalTile;
+  }
   if (!goalTile) {
     const direct = moveEnemyDirectStep(room, enemy, targetX, targetZ, speed, dt, opts);
     return direct.dist;
   }
   const goalKey = enemyPathKey(goalTile.tx, goalTile.tz);
+  const startKey = enemyPathKey(startTile.tx, startTile.tz);
+  const failed = ENEMY_PATH_FAILURES.get(enemy);
+  const failedUnchanged = failed && failed.room === room && failed.map === room.map
+    && failed.startKey === startKey && failed.blockers === roomStaticCollisionObjects(room);
   const stuckTooLong = enemy.pathStuckSince && now - Number(enemy.pathStuckSince || 0) > 420;
   const needsPath = !Array.isArray(enemy.path) || enemy.pathGoalKey !== goalKey ||
-    Number(enemy.pathIndex || 0) >= enemy.path.length || now >= Number(enemy.nextPathAt || 0) || stuckTooLong;
+    now >= Number(enemy.nextPathAt || 0) || (!failedUnchanged
+      && (Number(enemy.pathIndex || 0) >= enemy.path.length || stuckTooLong));
   if (needsPath) {
-    enemy.path = findEnemyGridPath(room, startTile.tx, startTile.tz, goalTile.tx, goalTile.tz) || [];
+    const path = findEnemyGridPath(room, startTile.tx, startTile.tz, goalTile.tx, goalTile.tz,
+      now < Number(enemy.navigationRecoveryUntil || 0) ? enemy : null,enemy);
+    if(path!==undefined){
+    enemy.path = path || [];
+    // Null is a completed failed search, not an exhausted successful route.
+    // Respect the existing short retry deadline while direct movement still
+    // probes current collisions each tick. Keep room references out of saves.
+    if (path === null) ENEMY_PATH_FAILURES.set(enemy, { room, map: room.map, startKey,
+      blockers: roomStaticCollisionObjects(room) });
+    else ENEMY_PATH_FAILURES.delete(enemy);
     enemy.pathIndex = 0;
     enemy.pathGoalKey = goalKey;
     enemy.nextPathAt = now + 520 + Math.floor(Math.random() * 90);
     enemy.pathStuckSince = 0;
+    }else if(enemy.pathGoalKey!==goalKey){enemy.path=[];enemy.pathIndex=0;enemy.pathGoalKey=goalKey;}
   }
 
   let waypoint = null;
@@ -15929,6 +19939,10 @@ function validateServerLootTableRows(kind, tables) {
       for (const id of ids) {
         if (!SERVER_ITEM_IDS.has(id)) throw new Error(`${kind} loot table ${tier} references unknown item: ${id}`);
       }
+      for (const [id, multiplier] of Object.entries(row.quantityMultipliers || {})) {
+        if (!ids.includes(id) || !Number.isSafeInteger(multiplier) || multiplier < 1)
+          throw new Error(`${kind} loot table ${tier} has an invalid quantity multiplier: ${id}`);
+      }
     }
   }
 }
@@ -15966,7 +19980,11 @@ function rollServerLootTable(rng, table) {
     if (chance < 1 && rng() >= chance) continue;
     const choices = row.id ? [row.id] : row.oneOf;
     const id = choices[Math.floor(rng() * choices.length)];
-    addLootStack(loot, id, rollIntRange(rng, row.min, row.max));
+    const multiplier = Number(row.quantityMultipliers?.[id] ?? 1);
+    if (!Number.isSafeInteger(multiplier) || multiplier < 1) throw new Error('Invalid loot quantity multiplier');
+    const qty = rollIntRange(rng, row.min, row.max) * multiplier;
+    if (!Number.isSafeInteger(qty)) throw new RangeError('Loot quantity exceeds the safe integer range');
+    addLootStack(loot, id, qty);
   }
   return loot.filter(x => x.qty > 0);
 }
@@ -16036,14 +20054,26 @@ function serverItemIsMaterial(id = '') {
 // снаряжения человека-NPC. Один раз на смерть, по тому, кто убил.
 function applyEnemyProgressionLoot(room, enemy, p = {}) {
   if (!enemy || enemy.progressionLootApplied) return false;
+  if (serverNpcIsNaturalCreature(enemy, enemy)) {
+    normalizeServerNaturalCreatureState(enemy);
+    if (enemy.legacyNaturalRetirement?.pendingProof === true && naturalCreatureRetirement.pending(enemy)) return false;
+  }
   enemy.progressionLootApplied = true;
   if (!Array.isArray(enemy.inventory)) enemy.inventory = sanitizeServerInventorySnapshot(enemy.loot || [], { includeEquipped: true });
   let changed = false;
   if (serverNpcIsNaturalCreature(enemy, enemy)) {
     const carried = enemy.inventory.length ? enemy.inventory : (enemy.loot || []);
-    const scavenged = scavengerLoot(WORLD_ECONOMY.lootPerks, carried, serverHasTrait(p, 'scavengerStart'), room?.rng || Math.random);
+    const edibleId = carried.find(row => KROMKA_ITEM_INDEXES.byId[row.id]?.culinaryRole === 'trophy')?.id;
+    const perkConfig = edibleId ? { ...WORLD_ECONOMY.lootPerks, trophyItemId: edibleId } : WORLD_ECONOMY.lootPerks;
+    const scavenged = scavengerLoot(perkConfig, carried, serverHasTrait(p, 'scavengerStart'), room?.rng || Math.random);
+    const gained = npcItemProvenance.positive(enemy.inventory || [], scavenged.loot);
+    if (gained.length) serverStageNpcItemTransition(enemy, enemy.inventory || [], scavenged.loot,
+      { world: gained });
     enemy.inventory = scavenged.loot;
     changed = scavenged.changed;
+    if (changed) enemy.generatedNaturalLoot = (enemy.generatedNaturalLoot || []).map(row => row.id === perkConfig.trophyItemId
+      ? { ...row, qty: row.qty + 1 } : row);
+    if (gained.length) enemy.naturalFlowRecorded = npcItemProvenance.rows(enemy.generatedNaturalLoot || []);
   }
   serverPrepareNpcCorpseLoot(enemy, room, {
     remnantShareMultiplier: remnantShareMultiplier(WORLD_ECONOMY.lootPerks, serverTalentLevel(p, 'scrounger'))
@@ -16086,6 +20116,10 @@ function serverGatherContext(p, data = {}) {
   ensureRoomWorld(room);
   const resource = findRoomResource(room, data);
   if (!resource || Number(resource.hp || 0) <= 0) return { error: 'Ресурс уже исчерпан.' };
+  if (resource.carcass && Date.now() >= Number(resource.expiresAt || 0)) {
+    serverRemoveCarcass(room, resource);
+    return { error: 'Туша уже исчезла.' };
+  }
   const resourceDef = serverResourceDef(resource.type);
   const yieldItemId = serverResourceYieldItemId(resource, room);
   if (!resourceDef || !SERVER_ITEM_IDS.has(yieldItemId)) return { error: 'Этот ресурс нельзя добыть.' };
@@ -16148,7 +20182,7 @@ function serverEndGather(p) {
 }
 
 // Шкура — как в Albion: зверь с шкурой оставляет тушу, временный узел «hide»
-// тира зоны. Её свежуют кликом, как любой ресурс; нож не обязателен.
+// фактического тира зверя. Её свежуют кликом, как любой ресурс; нож не обязателен.
 function serverSpawnCarcass(room, enemy, now = Date.now()) {
   if (!room || !(room.resources instanceof Map) || !enemy || enemy.carcassSpawned) return null;
   if (!serverNpcIsNaturalCreature(enemy, enemy)) return null;
@@ -16165,13 +20199,32 @@ function serverSpawnCarcass(room, enemy, now = Date.now()) {
   const x = Number(enemy.x || 0), z = Number(enemy.z || 0);
   const tile = worldToTile(x, z, roomTileDims(room));
   const node = gathering.carcassResource(KROMKA_TIER_CONFIG, {
-    enemyId: enemy.id, tx: tile.tx, tz: tile.tz, tier: serverRoomTier(room), charges, now
+    enemyId: enemy.id, tx: tile.tx, tz: tile.tz,
+    tier: kromkaTiers.enemyTier(KROMKA_TIER_CONFIG, enemy.creatureTypeId, enemy.tier || serverRoomTier(room)), charges, now
   });
   node.x = x;
   node.z = z;
+  enemy.carcassId = node.id;
+  enemy.carcassExpiresAt = node.expiresAt;
   room.resources.set(node.id, node);
   emitResourceUpdate(room, node);
   return node;
+}
+
+/** Skinning and the dead creature are one lifetime; bag loot stays independent. */
+function serverRemoveCarcass(room, resource, now = Date.now(), announceResource = true) {
+  if (!resource?.carcass || room?.resources?.get(resource.id) !== resource) return false;
+  resource.hp = 0;
+  resource.expiresAt = Math.min(Number(resource.expiresAt || now), now);
+  room.resources.delete(resource.id);
+  for (const player of players.values())
+    if (player.roomId === room.id && player.gather?.resourceId === resource.id) serverEndGather(player);
+  const enemy = room.enemies?.get(resource.carcassEnemyId);
+  const removed = enemy?.dead && enemy.carcassId === resource.id && roomEnemyDelete(room, enemy.id);
+  refreshRoomWorldState(room);
+  if (announceResource) emitResourceUpdate(room, resource);
+  if (removed) emitEnemySnapshot(room, true);
+  return true;
 }
 
 // «Нюх на тайники» срабатывает один раз на тайник — у первого открывшего с
@@ -16362,6 +20415,7 @@ function spawnRoomWorldContainers(room, opts = {}) {
   const restockDay = currentGameDayIndex(now);
   for (const def of defs) {
     if (!def || !inBounds(def.tx, def.tz, roomTileDims(room))) continue;
+    if (!['explorationCache', 'pveReward'].includes(def.kind) && !def.factionWarehouseSiteId) continue;
     clearSpawnArea(room, { tx: def.tx, tz: def.tz });
     // Тайник со своим видом в сцене (ящик площадки места) стоит точно под ним, а не в центре клетки.
     const sceneVisual = def.sceneVisual === true && Number.isFinite(Number(def.x)) && Number.isFinite(Number(def.z));
@@ -16373,6 +20427,11 @@ function spawnRoomWorldContainers(room, opts = {}) {
     room.containers.set(id, {
       id,
       defId,
+      explorationCache: def.kind === 'explorationCache',
+      rewardGate: String(def.rewardGate || ''),
+      containerKind: String(def.kind || ''),
+      bossLoot: String(def.bossLoot || ''),
+      discoveryRadius: Math.max(1, Math.min(4, Number(def.discoveryRadius || 2.6))),
       name: safeName(def.name || 'Контейнер'),
       tier: String(def.tier || 'basic').slice(0, 24),
       tx: def.tx,
@@ -16409,6 +20468,280 @@ function spawnRoomWorldContainers(room, opts = {}) {
   // Мешки и рюкзаки с добычей не авторские: пересборка ящиков их не трогает.
   serverAttachLootBags(room);
   if (!opts.silent) refreshRoomWorldState(room);
+}
+
+function serverEnsurePveContainerActivity(room, now = Date.now()) {
+  const loc = roomLocation(room);
+  if (!loc.pveActivity) return null;
+  const requiredIds = (loc.objects || []).filter(row => locationDefinitionObjectIsNpc(row)
+    && locationDefinitionObjectEntity(row).hostileToPlayer === true).map(row => String(row.id));
+  if (serverLabMechanicsForRoom(room)?.guard) requiredIds.push('__lab_guard__');
+  const sourceId = `${room.id}:${loc.pveActivity.id}`;
+  const result = pveContainerActivity.stageEnsure(savesDb.pveContainerActivities,
+    { sourceId, locationId: loc.id, requiredIds, resetMs: loc.pveActivity.resetMs, now });
+  if (result.changed) {
+    const previous = savesDb.pveContainerActivities;
+    savesDb.pveContainerActivities = result.state;
+    try { persistSaves(); }
+    catch (error) { savesDb.pveContainerActivities = previous; throw error; }
+  }
+  for (const [npcId, pending] of room.pvePendingDefeats || []) {
+    if (pending.eventId !== result.activity.eventId) { room.pvePendingDefeats.delete(npcId); continue; }
+    const retry = pveContainerActivity.stageDefeat(savesDb.pveContainerActivities,
+      { sourceId, npcId, participantIds: pending.participantIds, now });
+    const previous = savesDb.pveContainerActivities;
+    savesDb.pveContainerActivities = retry.state;
+    try {
+      if (retry.changed) persistSaves();
+      room.pvePendingDefeats.delete(npcId);
+      if (retry.completed) { room.worldStateDirty = true; emitWorldContainersSnapshot(room, true); }
+    }
+    catch (error) { savesDb.pveContainerActivities = previous; break; }
+  }
+  const activity = pveContainerActivity.getActivity(savesDb.pveContainerActivities, sourceId);
+  if (pveContainerActivity.canClaim(activity)) serverSettleLabCompletionBalance(room, activity, now);
+  return activity;
+}
+
+function serverRecordPveContainerDefeat(room, enemy, now) {
+  if (!serverEconomicMutationFrame)
+    return serverRunWorldEconomicMutation([], () => serverRecordPveContainerDefeat(room, enemy, now));
+  const activity = serverEnsurePveContainerActivity(room, now);
+  if (!activity) return false;
+  const npcId = enemy.labGuard ? '__lab_guard__' : String(enemy.authoredLocationObjectId || '');
+  const participantIds = Object.entries(enemy.rewardContributions || {})
+    .filter(([, row]) => Number(row.damage) > 0).map(([id]) => id);
+  const result = pveContainerActivity.stageDefeat(savesDb.pveContainerActivities,
+    { sourceId: activity.sourceId, npcId, participantIds, now });
+  if (!result.changed) return false;
+  const previous = savesDb.pveContainerActivities;
+  savesDb.pveContainerActivities = result.state;
+  try {
+    if (result.completed) serverSettleLabCompletionBalance(room, result.activity, now);
+    persistSaves();
+  }
+  catch (error) {
+    savesDb.pveContainerActivities = previous;
+    room.pvePendingDefeats ||= new Map();
+    room.pvePendingDefeats.set(npcId, { eventId: activity.eventId, participantIds });
+    console.error('PvE clearance persistence failed:', error.message);
+    return false;
+  }
+  room.worldStateDirty = true;
+  emitWorldContainersSnapshot(room, true);
+  if (result.completed && room.sockets?.size) io.to(room.id).emit('systemNotice', {
+    text: 'Лаборатория зачищена. Награда доступна в контейнерах.', at: now });
+  return true;
+}
+
+function serverExplorationOwner(player) {
+  return player?.characterId ? `character:${player.characterId}` : '';
+}
+
+function serverPlayerWorldContainer(player, room, id) {
+  const template = room?.containers?.get(id);
+  if (!template) return null;
+  const activity = template.rewardGate === 'locationClear' ? serverEnsurePveContainerActivity(room) : null;
+  if (template.rewardGate === 'locationClear' && (!pveContainerActivity.canClaim(activity) || !activity.participantIds.length)) return null;
+  const event = template.publicEventId ? serverPublicEventById(template.publicEventId) : null;
+  if (template.publicEventId && (!event?.cleared || event.status === 'expired'
+    || (event.chest.claimedBy && event.chest.claimedBy !== player?.characterId))) return null;
+  if (!template.explorationCache && !activity && !event) return template;
+  const ownerId = activity ? `activity:${activity.eventId}` : event ? `event:${event.id}` : serverExplorationOwner(player);
+  if (!ownerId) return null;
+  const journalDefId = activity ? `${activity.eventId}:${template.defId}` : event ? `${event.id}:${template.defId}` : template.defId;
+  const entry = explorationCaches.getEntry(savesDb.explorationCaches, ownerId, room.locationId, journalDefId);
+  if (entry?.claimedAt) return null;
+  return { ...template, ...(entry?.security || {}), cacheOwnerId: ownerId, cacheJournalDefId: journalDefId,
+    managedRewardContainer: true,
+    cacheOpened: !!entry?.openedAt,
+    loot: entry?.openedAt ? structuredClone(entry.loot) : [],
+    itemRuntimeRecords: structuredClone(entry?.itemRecords || {}),
+    rewardItemConditions: structuredClone(entry?.itemConditions || {}) };
+}
+
+function serverViewerWorldContainers(room, player = null) {
+  const result = [];
+  for (const template of (room?.containers || new Map()).values()) {
+    if (template.bossLoot && (room.worldBossState || savesDb.worldBosses?.[template.bossLoot])?.phase !== 'defeated') continue;
+    if (!template.explorationCache && !template.rewardGate && !template.publicEventId) { result.push(publicWorldContainer(template)); continue; }
+    if (!player) continue;
+    if (template.explorationCache && Math.hypot(player.x - template.x, player.z - template.z) > template.discoveryRadius) continue;
+    const container = serverPlayerWorldContainer(player, room, template.id);
+    if (!container) continue;
+    result.push({ ...publicWorldContainer(container), kind: template.containerKind, personal: template.explorationCache,
+      empty: container.cacheOpened && !container.loot.length });
+  }
+  return result;
+}
+
+function serverExplorationAccessError(player, room, container) {
+  if (!container?.managedRewardContainer || !container.cacheOwnerId) return 'Контейнер награды недоступен.';
+  if (Math.hypot(player.x - container.x, player.z - container.z) > 3.2) return 'Подойдите ближе к тайнику.';
+  if (!serverInteractionHasLineOfSight(room, player, container, { ignoreObjectId: container.visualObjectId }))
+    return 'Тайник находится за препятствием.';
+  if (container.publicEventId) return serverPublicEventChestError(room, container, player, Date.now(), { deferPublication: true });
+  return '';
+}
+
+function serverCommitExplorationTransaction(player, trial, journal, market = null, book = null, originalShelves = null) {
+  const previousJournal = savesDb.explorationCaches, previousMarket = savesDb.blackMarket;
+  const previousPlayer = { ...player };
+  try {
+    savesDb.explorationCaches = journal;
+    if (market) {
+      savesDb.blackMarket = rewardMarket.commitTransaction(market, previousMarket);
+      SERVER_BLACK_MARKET_NORMALIZED.add(savesDb.blackMarket);
+    }
+    // The live owner binds the whole draft bag and its restored magazines to
+    // one unknown acquisition before that same state reaches the journal.
+    serverWithItemBasis(player, () => Object.assign(player, trial));
+    if (!persistActivePlayerState(player)) throw new Error('No active character for cache transaction');
+    if (market) { SERVER_BLACK_MARKET_NORMALIZED.add(market); serverMarkBlackMarketDirty(); }
+  } catch (error) {
+    for (const key of Object.keys(player)) if (!Object.hasOwn(previousPlayer, key)) delete player[key];
+    Object.assign(player, previousPlayer);
+    savesDb.explorationCaches = previousJournal;
+    savesDb.blackMarket = previousMarket;
+    if (book && originalShelves) book.shelves = originalShelves;
+    throw error;
+  }
+}
+
+function serverOpenExplorationCache(player, room, container) {
+  const event = container.publicEventId ? serverPublicEventById(container.publicEventId) : null;
+  const originalChest = event ? structuredClone(event.chest) : null;
+  const access = serverExplorationAccessError(player, room, container);
+  if (access) return { ok: false, error: access };
+  if (container.locked || container.terminalLocked) return { ok: false, error: 'Тайник заперт.' };
+  if (container.cacheOpened) return { ok: true, container };
+  const template = room.containers.get(container.id), now = Date.now();
+  // Completion currency belongs to the contributors, never the chest opener.
+  // Personal exploration caches still pay their discovery reward on opening.
+  if (event) serverSettlePublicEventBalance(room, event, now);
+  else if (container.rewardGate === 'locationClear')
+    serverSettleLabCompletionBalance(room, serverEnsurePveContainerActivity(room, now), now);
+  const source = { ...template, ...container, loot: structuredClone(template.loot) };
+  if (source.explorationCache) applyContainerProgressionLoot(room, source, player);
+  const hub = ZONE_RUNTIME.cityOf(player.lastVisitedSettlementId) ? player.lastVisitedSettlementId : 'settlement';
+  const book = serverAuctionStore(hub), originalShelves = book.shelves;
+  const current = serverBlackMarketStore(now);
+  const market = rewardMarket.stageTransaction(current, source.loot.map(row => row.id), { deferReceipts: true });
+  const identity = { ownerId: container.cacheOwnerId, locationId: room.locationId, defId: container.cacheJournalDefId };
+  const eventId = crypto.createHash('sha256').update(JSON.stringify(['exploration', ...Object.values(identity)])).digest('hex');
+  const marks = event || container.rewardGate === 'locationClear' ? 0 : serverPveBalanceCash(source.loot);
+  const reward = rewardMarket.awardActivity(market, WORLD_ECONOMY.blackMarket, {
+    eventId, now, kind: 'cache', tier: serverRoomTier(room), mode: locationPvpMode(roomLocation(room)),
+    baseMarks: marks, baseXp: 0, allowGear: false,
+    participants: [{ id: player.characterId, contribution: 1,
+      marksMultiplier: serverPremiumMultiplier(player, 'npcMarksMultiplier'),
+      xpMultiplier: serverPremiumMultiplier(player, 'xpMultiplier'),
+      lootMultiplier: serverPremiumMultiplier(player, 'lootMultiplier') }] });
+  if (reward.replay) {
+    if (event) event.chest = originalChest;
+    return { ok: false, error: 'Награда тайника уже учтена.' };
+  }
+  const drawn = rewardMarket.drawAuthoredLoot(market, WORLD_ECONOMY.blackMarket,
+    source.loot.filter(row => row.id !== 'silver'), { now, minCondition: 100,
+      lootMultiplier: event || container.rewardGate === 'locationClear' ? 1 : serverPremiumMultiplier(player, 'lootMultiplier'),
+      eventId: `${eventId}:authored`, ownerId: container.cacheOwnerId });
+  const opened = explorationCaches.stageOpen(savesDb.explorationCaches, { ...identity,
+    loot: drawn.loot, itemRecords: drawn.itemRuntimeRecords, itemConditions: drawn.itemConditions, now });
+  const secured = explorationCaches.stageSecurity(opened.state, { ...identity,
+    patch: { progressionLootApplied: true, locked: source.locked, terminalLocked: source.terminalLocked }, now });
+  const trial = structuredClone(player);
+  book.shelves = structuredClone(originalShelves);
+  try {
+    serverPayMarketProceeds(trial, book, trial.characterId, reward.awards[0]?.marks || 0);
+    serverGrantXp(trial, reward.awards[0]?.xp || 0, { premiumApplied: true });
+    serverCommitExplorationTransaction(player, trial, secured.state, market, book, originalShelves);
+  } catch (error) {
+    book.shelves = originalShelves;
+    if (event) event.chest = originalChest;
+    console.error('Exploration cache settlement failed:', error.message);
+    return { ok: false, error: 'Не удалось сохранить награду тайника.' };
+  }
+  if (event) serverEmitPublicEventState(event, { chestClaimedBy: String(player.name || '') }, now);
+  return { ok: true, container: serverPlayerWorldContainer(player, room, container.id), removed: !!opened.entry.claimedAt };
+}
+
+function serverExplorationSecurityAction(player, room, container, data, kind) {
+  if (container.publicEventId) return { ok: false, error: 'Сначала вскройте сундук события.' };
+  const access = serverExplorationAccessError(player, room, container);
+  if (access) return { ok: false, error: access };
+  const terminal = kind === 'terminal', locked = terminal ? container.terminalLocked : container.locked;
+  if (!terminal && container.terminalLocked) return { ok: false, error: 'Сначала нужен доступ к терминалу.' };
+  if (!locked) return { ok: true, success: true, alreadyOpen: true, container: publicWorldContainer(container) };
+  const now = Date.now(), cooldownUntil = Number(terminal ? container.terminalCooldownUntil : container.lockCooldownUntil);
+  if (cooldownUntil > now) return { ok: false, cooldown: true, cooldownUntil, error: 'Подождите перед новой попыткой.' };
+  const trial = structuredClone(player), actor = serverActionProgressionPlayer(trial, data);
+  const block = serverSecurityRequirementBlock(actor, container, kind);
+  if (block) return { ok: false, error: block.error, requirement: block };
+  const spend = serverPrepareSecurityActionAp(trial, actor, data, kind, now);
+  if (!spend.ok) return { ok: false, error: spend.error, ...serverSecurityApAck(player) };
+  const chance = terminal ? serverTerminalHackChance(actor, container.terminalDifficulty)
+    : serverLockpickChance(actor, container.lockDifficulty);
+  const success = (room.rng || Math.random)() < chance;
+  const patch = {};
+  const cooldownKey = terminal ? 'terminalCooldownUntil' : 'lockCooldownUntil';
+  patch[cooldownKey] = success ? 0 : now + serverSecurityFailureCooldownMs(actor, kind);
+  let xp = 0, questEvent = '';
+  if (success) {
+    patch[terminal ? 'terminalLocked' : 'locked'] = false;
+    if (terminal) {
+      patch.terminalHacked = true;
+      if (container.terminalUnlocksLock) { patch.locked = false; patch.lockCooldownUntil = 0; }
+      if (container.defId === 'wasteland_cache_3') {
+        questEvent = 'klimTerminal'; serverRecordNpcQuestEvent(trial, questEvent);
+      }
+    }
+    xp = serverSecurityActionXp(kind, terminal ? container.terminalDifficultyTier : container.lockDifficultyTier);
+    serverGrantXp(trial, xp);
+  }
+  const secured = explorationCaches.stageSecurity(savesDb.explorationCaches, {
+    ownerId: container.cacheOwnerId, locationId: room.locationId, defId: container.cacheJournalDefId, patch, now });
+  try { serverCommitExplorationTransaction(player, trial, secured.state); }
+  catch (error) {
+    console.error('Exploration security persistence failed:', error.message);
+    return { ok: false, error: 'Не удалось сохранить состояние тайника.' };
+  }
+  return { ok: true, success, chance, xp, questEvent, apCost: spend.apCost,
+    cooldownUntil: patch[cooldownKey], container: publicWorldContainer(serverPlayerWorldContainer(player, room, container.id)),
+    self: publicAuthoritativePlayerState(player), ...serverSecurityApAck(player) };
+}
+
+function serverLootExplorationCache(player, room, container, data) {
+  const opened = serverOpenExplorationCache(player, room, container);
+  if (!opened.ok || opened.removed) return opened;
+  container = opened.container;
+  const requested = sanitizeLootRequest(data), wanted = new Map();
+  for (const row of requested) wanted.set(row.id, (wanted.get(row.id) || 0) + row.qty);
+  if (!requested.length && data.mode === 'all') for (const row of container.loot) wanted.set(row.id, row.qty);
+  const available = container.loot.map(row => ({ id: row.id, qty: Math.min(row.qty, wanted.get(row.id) || 0) })).filter(row => row.qty > 0);
+  const carry = serverLimitItemsByCarry(player, data, available, { apply: false });
+  if (!carry.items.length) return { ok: false, error: 'Нет места или выбранных предметов.', container: publicWorldContainer(container) };
+  const taken = explorationCaches.stageTake(savesDb.explorationCaches, { ownerId: container.cacheOwnerId,
+    locationId: room.locationId, defId: container.cacheJournalDefId, rows: carry.items, now: Date.now() });
+  if (!taken.ok) return { ok: false, error: 'Содержимое тайника изменилось.' };
+  const trial = structuredClone(player);
+  for (const row of taken.taken) {
+    const owned = serverOwnedItemQty(trial, row.id);
+    serverInventoryAdd(trial, row.id, row.qty);
+    serverRestoreWeaponRuntimeRecords(trial, taken.itemRecords[row.id] || []);
+    const conditions = taken.itemConditions[row.id] || [];
+    if (conditions.length && !SERVER_WEAPONS[row.id]?.ammoType && !owned)
+      serverSetPlayerItemCondition(trial, row.id, Math.min(...conditions));
+  }
+  sanitizeCarrySnapshot(trial);
+  try { serverCommitExplorationTransaction(player, trial, taken.state); }
+  catch (error) {
+    console.error('Exploration cache withdrawal failed:', error.message);
+    return { ok: false, error: 'Не удалось сохранить обыск тайника.' };
+  }
+  const updated = { ...container, loot: taken.entry.loot };
+  return { ok: true, items: taken.taken, container: publicWorldContainer(updated),
+    removed: taken.claimed, empty: taken.claimed, partial: !!carry.blocked,
+    carry: player.carry, inventory: syncServerInventorySnapshot(player), self: publicAuthoritativePlayerState(player) };
 }
 
 function wastelandSiteIsEconomic(site = {}) {
@@ -16470,19 +20803,19 @@ const SERVER_CRAFT_RECIPE_OUTPUTS = KROMKA_FIELD_RECIPE_INDEXES.outputs;
 const SERVER_CRAFT_RECIPE_STATIONS = KROMKA_FIELD_RECIPE_INDEXES.stations;
 
 const SERVER_CRAFT_STATION_TOKENS = {
+  cooking_station: ['cooking_station'],
   ammo_bench: ['ammo_bench', 'ammo', 'munition'],
   weapon_bench: ['weapon_bench', 'weapon', 'armory'],
   tool_bench: ['tool_bench', 'tool'],
-  repair_bench: ['repair_bench', 'repair'],
   energy_bench: ['energy_bench', 'energy', 'relay', 'electronics'],
   chem_station: ['chem_station', 'chem', 'lab', 'medicine']
 };
 
 const SERVER_CRAFT_STATION_MODELS = {
+  cooking_station: 'craft_station_kitchen.glb',
   ammo_bench: 'craft_station_ammo.glb',
   weapon_bench: 'craft_station_weapon.glb',
   tool_bench: 'craft_station_tools.glb',
-  repair_bench: 'craft_station_repair.glb',
   energy_bench: 'craft_station_energy.glb',
   chem_station: 'craft_station_chem.glb'
 };
@@ -16607,19 +20940,21 @@ function serverCraftingObjectText(row = {}) {
 // Ключи моделей станков в авторских данных. GLB окружения выведены из
 // обращения, поэтому модель станка узнаётся по ключу, а не по имени файла.
 const SERVER_CRAFT_STATION_MODEL_KEYS = {
+  cooking_station: 'craftStationKitchen',
   ammo_bench: 'craftStationAmmo',
   weapon_bench: 'craftStationWeapon',
   tool_bench: 'craftStationTools',
-  repair_bench: 'craftStationRepair',
   energy_bench: 'craftStationEnergy',
   chem_station: 'craftStationChem'
 };
 
 function serverCraftingObjectMatchesStation(row = {}, stationId = '') {
+  if (row.interactive?.kind === 'workshopDecoration') return false;
   const key = String(stationId || '').toLowerCase();
   const explicit = serverCraftingObjectStationIds(row);
   if (explicit.length) {
     if (!explicit.includes(key)) return false;
+    if (key === 'weapon_bench' && row.model === 'workshopBench' && row.interactive?.clanModule === 'field_workshop') return true;
     if (SERVER_CRAFT_STATION_MODEL_KEYS[key] && row.model === SERVER_CRAFT_STATION_MODEL_KEYS[key]) return true;
     const modelFile = path.basename(locationObjectModelRef(row).replace(/\\/g, '/')).toLowerCase();
     return !SERVER_CRAFT_STATION_MODELS[key] || modelFile === SERVER_CRAFT_STATION_MODELS[key];
@@ -16659,14 +20994,21 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
   }
   const loc = roomLocation(playerRoom);
   if (!loc || normalizeLocationId(loc.id || '') !== locationId) return { ok: false, error: 'unknown_location' };
+  const clanContext = serverClanBaseContextForPlayer(player, locationId);
   const stationObjectId = String(data.stationObjectId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
   const stationObject = stationObjectId && Array.isArray(loc.objects)
     ? loc.objects.find(row => String(row?.id || '') === stationObjectId)
     : null;
-  if (!stationObject || !serverCraftingObjectMatchesStation(stationObject, requiredStation)) {
+  const masterCraft = resolveWorkshopCrafting({ building: stationObject, objects: loc.objects,
+    actors: playerRoom.enemies, npcId: String(data.craftingNpcId || '').slice(0, 96), station: requiredStation });
+  if (masterCraft && !masterCraft.ok) return masterCraft;
+  if (!stationObject || (!masterCraft && !serverCraftingObjectMatchesStation(stationObject, requiredStation))) {
     return { ok: false, error: 'missing_station', requiredStation };
   }
-  const stationPoint = serverLocationObjectWorldPoint(stationObject, locationTileDims(loc));
+  const clanWorkshop = stationObject.interactive?.clanModule === 'field_workshop';
+  if (clanWorkshop && (!clanContext || !Object.values(clanContext.runtime.modules || {}).includes('field_workshop')))
+    return { ok: false, error: 'Модульная мастерская доступна клану-владельцу после установки модуля.' };
+  const stationPoint = masterCraft?.point || serverLocationObjectWorldPoint(stationObject, locationTileDims(loc));
   if (!stationPoint || !Number.isFinite(Number(player?.x)) || !Number.isFinite(Number(player?.z))) {
     return { ok: false, error: 'unknown_station_position' };
   }
@@ -16681,9 +21023,11 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
   // Станок стоит на участке: у городского станка участок назван в нём самом, у
   // старых авторских станков участком был сам станок.
   const plotObjectId = String(stationObject?.interactive?.plotId || '') || stationObjectId;
-  const plot = serverLocationHasPlots(loc)
-    ? ensurePlot(serverCraftingPlotStore(), WORLD_ECONOMY.plots, { locationId, objectId: plotObjectId, station: requiredStation })
+  const savedPlot = serverLocationHasPlots(loc)
+    ? ensurePlot(serverCraftingPlotStore(), WORLD_ECONOMY.plots, { locationId, objectId: plotObjectId,
+      station: stationObject.interactive?.municipal ? '' : requiredStation })
     : null;
+  const plot = municipalWorkshops.craftingPlot(loc, savedPlot);
   const plotOutput = SERVER_CRAFT_RECIPE_OUTPUTS[recipeId] || {};
   const plotCharge = plot
     ? plotCraftFee(plot, WORLD_ECONOMY.plots, player.characterId,
@@ -16711,10 +21055,16 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
   const siteId = explicitSiteId || publicSites[0]?.id || '';
   const site = siteId ? simState?.sites?.[siteId] : null;
   const tutorialBench = locationId === 'tutorialCaravanYard' && stationObjectId === 'yard_repair_bench';
-  if (!site && !tutorialBench && !plot) return { ok: false, error: 'missing_site' };
+  if (!site && !tutorialBench && !plot && !clanWorkshop) return { ok: false, error: 'missing_site' };
   const actor = syncServerActionProgressionPlayer(player, data);
   // Тир рецепта открывает уровень профессии (переработка семейства или линия ремесла).
   const recipeDef = KROMKA_FIELD_RECIPE_INDEXES.byId[recipeId] || null;
+  const recipeTier = Math.max(1, Math.min(5, Number(recipeDef?.tier || KROMKA_ITEM_INDEXES.byId?.[plotOutput.id]?.tier || 1)));
+  const requiredStationTier = recipeDef?.tier ? kromkaTiers.requiredStationTier(KROMKA_TIER_CONFIG, recipeDef) : recipeTier;
+  if (plot && requiredStationTier > (stationEffects(plot).craftMaxTier || 1))
+    return { ok: false, error: `Для рецепта T${recipeTier} нужен станок T${requiredStationTier}.`, requiredBuildingTier: requiredStationTier };
+  if (clanWorkshop && requiredStationTier > (clanModuleEffects(clanContext.runtime).craftMaxTier || 1))
+    return { ok: false, error: `Для рецепта T${recipeTier} улучшите клановую мастерскую до T${requiredStationTier}.`, requiredBuildingTier: requiredStationTier };
   if (recipeDef?.profession && recipeDef.tier) {
     const refusal = serverProfessionTierRefusal(player, recipeDef.profession, recipeDef.tier);
     if (refusal) return { ok: false, error: refusal, profession: recipeDef.profession, tier: recipeDef.tier };
@@ -16725,7 +21075,6 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
     id: SERVER_CRAFT_RECIPE_OUTPUTS[recipeId]?.id || '',
     qty: serverCraftOutputQty(recipeId, actor)
   };
-  const clanContext = serverClanBaseContextForPlayer(player, locationId);
   const clanPreview = clanContext
     ? serverPreviewClanCraftBenefit(clanContext.profile, clanContext.runtime, recipeId, baseRequirements, baseOutput)
     : null;
@@ -16779,6 +21128,8 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
     }
   }
   const focusSpent = focusCost > 0 && !returnsDropped && serverSpendCraftFocus(player, focusCost) ? focusCost : 0;
+  serverRecordItemFlow({ crafted: [crafted.output], consumed: economicItemFlows.netConsumed(
+    Object.entries(crafted.requirements || {}).map(([id, qty]) => ({ id, qty })), plotReturns) });
   if (clanContext && clanPreview) {
     serverCommitClanCraftBenefit(clanContext.runtime, clanPreview);
     clanContext.runtime.lastCraftBenefit = {
@@ -16789,7 +21140,11 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
       at: Date.now()
     };
   }
-  player.inventory = crafted.inventory;
+  const marksDelta = serverInventoryQty(crafted.inventory, 'silver') - serverInventoryQty(player.inventory, 'silver');
+  const spentMarks = Math.max(0, -marksDelta);
+  serverReplacePlayerInventory(player, crafted.inventory, serverCraftItemBasisAction(crafted, plotReturns, spentMarks));
+  if (marksDelta > 0) serverRecordMonetaryFlow('craft-output', { issued: marksDelta });
+  if (!tutorialBench && spentMarks > fee) serverRecordMonetaryFlow('craft-materials', { burned: spentMarks - fee });
   player.inventoryUpdatedAt = Date.now();
   const outputGroup = serverItemTierGroup(crafted.output?.id || '');
   if (SERVER_REPAIRABLE_ITEM_IDS.has(serverBaseItemId(crafted.output?.id || ''))) {
@@ -16809,11 +21164,12 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
     : null;
   sanitizeCarrySnapshot(player);
   if (tutorialBench) {
+    if (spentMarks > 0) serverRecordMonetaryFlow('tutorial-crafting', { burned: spentMarks });
     if (recipeId === 'repairkitcraft'
         && Number(player.kromkaOnboarding?.evidence?.oreGathered || 0) >= 2
         && Number(player.kromkaOnboarding?.evidence?.woodGathered || 0) >= 2)
       serverRecordTutorialFact(player, 'kitCrafted');
-    return { ok: true, fee, inventory: player.inventory, output: crafted.output, profession,
+    return { ok: true, fee, inventory: syncServerInventorySnapshot(player), output: crafted.output, profession,
       requirements: crafted.requirements, self: publicAuthoritativePlayerState(player) };
   }
   if (plot) {
@@ -16821,24 +21177,33 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
     if (plotCharge.payee && fee > 0) {
       creditPlotPayout(serverCraftingPlotStore(), plotCharge.payee, fee);
       plot.earned += fee;
-      serverDeliverPlotPayout(plotCharge.payee);
+      serverDeliverPlotPayout(plotCharge.payee, { deferFor: player });
+    } else if (fee > 0) {
+      recordUnleasedPlotCraftFee(serverCraftingPlotStore(), fee);
     }
     scheduleServerPublicEventPersist();
     return {
       ok: true,
       fee,
-      inventory: player.inventory,
+      inventory: syncServerInventorySnapshot(player),
       output: crafted.output,
       requirements: crafted.requirements,
       returned: plotReturns,
       focusSpent,
       profession,
-      plot: publicPlot(plot, WORLD_ECONOMY.plots, player.characterId, plotNow),
+      plot: municipalWorkshops.publicView(loc, savedPlot, WORLD_ECONOMY.plots, player.characterId, plotNow),
       self: publicAuthoritativePlayerState(player)
     };
   }
+  if (clanWorkshop) {
+    if (fee > 0) serverRecordMonetaryFlow('item-costs', { burned: fee });
+    scheduleServerPublicEventPersist();
+    return { ok: true, fee, output: crafted.output, requirements: crafted.requirements, profession,
+      inventory: syncServerInventorySnapshot(player), self: publicAuthoritativePlayerState(player) };
+  }
   site.stockpile = site.stockpile && typeof site.stockpile === 'object' ? site.stockpile : {};
   site.stockpile.silver = Math.max(0, Math.floor(Number(site.stockpile.silver || 0))) + fee;
+  if (fee > 0) serverRecordMonetaryFlow('site-crafting', { transferred: fee });
   site.lastCraftingFeeHour = Number(simState.worldHour || 0);
   site.lastCraftingStation = {
     station: String(data.station || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48),
@@ -16856,7 +21221,7 @@ function recordWastelandCraftingStationFee(data = {}, player = null) {
     siteId: site.id,
     fee,
     stockpile: site.stockpile,
-    inventory: player.inventory,
+    inventory: syncServerInventorySnapshot(player),
     output: crafted.output,
     requirements: crafted.requirements,
     profession,
@@ -16969,7 +21334,7 @@ function serverNpcTradeRefusedCategories() {
   return WORLD_ECONOMY.worldModel.blackMarket ? WORLD_ECONOMY.blackMarket.categories.slice() : [];
 }
 
-const SERVER_NPC_TRADE_GEAR_REFUSED_ERROR = 'Оружие и броню у игроков покупает только скупщик Чёрного рынка на Рынке Ядра.';
+const SERVER_NPC_TRADE_GEAR_REFUSED_ERROR = 'Предметы покупают Чёрный рынок в Ключах и караваны по доступным общим ордерам.';
 
 function serverTradeSellPrice(itemId = '', market = {}, player = {}) {
   const id = serverBaseItemId(itemId);
@@ -16982,7 +21347,6 @@ function serverTradeSellPrice(itemId = '', market = {}, player = {}) {
   }
   const charismaBonus = 1
     + (serverStatValue(player, 'cha') - 5) * 0.04
-    + (serverHasTrait(player, 'traderStart') ? 0.15 : 0)
     + serverSkillNorm(player, 'barter') * 0.30
     + serverTalentLevel(player, 'merchant') * 0.08
     + serverResidentTradePct(player);
@@ -17069,10 +21433,11 @@ function serverRefreshPersonalNpcTradeStock(actor = {}) {
 }
 
 function ensureServerFriendlyNpcSocialState(actor = {}) {
+  if (actor?.tradeEnabled === false) return false;
   if (!actor || actor.dead || actor.hostileToPlayer !== false || serverNpcIsNaturalCreature(actor, actor)) return false;
   actor.canDialogue = true;
   const stock = Array.isArray(actor.traderStock) ? actor.traderStock : [];
-  if (typeof actor.personalTrade !== 'boolean') actor.personalTrade = stock.length === 0;
+  if (typeof actor.personalTrade !== 'boolean') actor.personalTrade = !actor.traderMarketKey && stock.length === 0;
   if (!Array.isArray(actor.traderBuyInterests) || !actor.traderBuyInterests.length) {
     actor.traderBuyInterests = serverNpcPersonalBuyInterests(actor);
   }
@@ -17083,8 +21448,10 @@ function ensureServerFriendlyNpcSocialState(actor = {}) {
   return true;
 }
 
-function serverNpcTradeMarket(actor = {}) {
+function serverNpcTradeMarket(actor = {}, player = null, room = null) {
+  if (actor.ecologyCaravanMerchant === true) return serverBlackMarketTradeMarket(player, actor, room || rooms.get(actor.roomId));
   ensureServerFriendlyNpcSocialState(actor);
+  serverRefreshNpcRetailWallet(actor);
   serverRefreshPersonalNpcTradeStock(actor);
   if (actor.personalTrade !== true
     && Array.isArray(actor.traderBaseStock)
@@ -17159,7 +21526,7 @@ function serverNpcTradeResalePrice(itemId = '', market = {}, player = {}) {
     Math.ceil((sellPrice + 1) / (1 - SERVER_TRADE_MAX_BUY_DISCOUNT))));
 }
 
-const SERVER_NPC_TRADE_CLOSED_ERROR = 'Этот человек не торгует. Квестовые персонажи ведут дела, остальные товары доступны у торговцев и на аукционе.';
+const SERVER_NPC_TRADE_CLOSED_ERROR = 'Этот человек не торгует. Квестовые персонажи ведут дела, товары доступны на аукционе и у караванов.';
 
 function serverNpcHasQuestDialogue(actor = null) {
   return !!actor && (!!String(actor.kromkaNamedNpcId || '')
@@ -17179,7 +21546,9 @@ function serverNpcHasDialogue(actor = null) {
  * также скупщик Чёрного рынка; остальные мирные NPC не торгуют.
  */
 function serverNpcTradeOpen(actor = null, locationId = '') {
+  if (actor?.tradeEnabled === false) return false;
   if (!actor || serverNpcIsNaturalCreature(actor, actor) || serverNpcHasQuestDialogue(actor)) return false;
+  if (actor.ecologyCaravanMerchant === true && !actor.dead) return true;
   if (serverIsBlackMarketActor(actor)) return true;
   if (!WORLD_ECONOMY.worldModel.npcTraders) return false;
   if (WORLD_ECONOMY.worldModel.wildTraders) return true;
@@ -17192,7 +21561,7 @@ function serverNpcTradeOpen(actor = null, locationId = '') {
 
 function performServerNpcTradeExchange(room = null, actor = null, data = {}, player = null) {
   if (!room || !actor || !player) return { ok: false, error: 'Торговец недоступен.' };
-  if (serverIsBlackMarketActor(actor)) return performServerBlackMarketSale(room, actor, data, player);
+  if (serverIsBlackMarketActor(actor) || actor.ecologyCaravanMerchant === true) return performServerBlackMarketSale(room, actor, data, player);
   if (!serverNpcTradeOpen(actor, room.locationId)) return { ok: false, error: SERVER_NPC_TRADE_CLOSED_ERROR };
   const market = serverNpcTradeMarket(actor);
   const buys = serverTradeRequestRows(data.buys || data.buyRows || []);
@@ -17268,15 +21637,23 @@ function performServerNpcTradeExchange(room = null, actor = null, data = {}, pla
     }
   }
   if (actor.personalTrade === true) {
+    const beforePersonalTrade = npcItemProvenance.rows(actor.inventory || []);
+    let tradedInventory = structuredClone(actor.inventory || []);
     for (const row of buys) {
-      if (serverInventoryQty(actor.inventory || [], row.id) >= row.qty) actor.inventory = serverInventorySetRows(actor.inventory || [], row.id, serverInventoryQty(actor.inventory || [], row.id) - row.qty);
+      if (serverInventoryQty(tradedInventory, row.id) >= row.qty)
+        tradedInventory = serverInventorySetRows(tradedInventory, row.id, serverInventoryQty(tradedInventory, row.id) - row.qty);
     }
-    for (const row of sells) actor.inventory = serverInventoryMergeRows(actor.inventory || [], [row]);
+    for (const row of sells) tradedInventory = serverInventoryMergeRows(tradedInventory, [row]);
+    if ((actor.worldBattleActorId || actor.actorId)
+      && !npcItemProvenance.same(beforePersonalTrade, tradedInventory))
+      serverStageNpcItemTransition(actor, beforePersonalTrade, tradedInventory);
+    actor.inventory = tradedInventory;
   }
   actor.traderStock = persistentTrade?.stock || nextStock.filter(row => Number(row.qty || 0) > 0);
   serverNpcSetInventoryCaps(actor, persistentTrade?.caps ?? (market.caps + net));
   actor.inventoryUpdatedAt = Date.now();
-  player.inventory = nextInventory;
+  serverReplacePlayerInventory(player, nextInventory, { kind: 'unknown',
+    touched: [...buys, ...sells].filter(row => row.id !== 'silver').map(row => ({ id: row.id, slot: 'bag' })) });
   player.inventoryUpdatedAt = Date.now();
   for (const removal of runtimeRemovals) {
     serverFinalizeWeaponRuntimeRemoval(player, removal.row, removal.validation);
@@ -17287,7 +21664,7 @@ function performServerNpcTradeExchange(room = null, actor = null, data = {}, pla
   serverCommitArtifactMarketTransfer(player, `npc:${actor.traderMarketKey || `${room?.locationId}:${actor.id}`}`, buys, runtimeRemovals);
   if (actor.personalTrade !== true && !persistentTrade && sells.length && typeof WASTELAND_SIM.receiveTraderStock === 'function') WASTELAND_SIM.receiveTraderStock(profileId, sells, stockContext);
   refreshRoomWorldState(room);
-  return { ok: true, net, buyTotal, sellTotal, buys, sells, unloadedAmmo, inventory: player.inventory, carry: player.carry, market: serverNpcTradeMarket(actor), enemy: publicEnemy(actor), self: publicAuthoritativePlayerState(player) };
+  return { ok: true, net, buyTotal, sellTotal, buys, sells, unloadedAmmo, inventory: syncServerInventorySnapshot(player), carry: player.carry, market: serverNpcTradeMarket(actor), enemy: publicEnemy(actor), self: publicAuthoritativePlayerState(player) };
 }
 
 function wastelandFactionWarehouseProtection(owner = '') {
@@ -17543,14 +21920,7 @@ function roomStaticCollisionBlockersFromTrader(loc = {}) {
 }
 
 function roomStaticCollisionCacheKey(room, loc) {
-  const objectCount = Array.isArray(loc?.objects) ? loc.objects.length : 0;
-  return [
-    loc?.id || '',
-    Number(loc?.version || 0),
-    Number(loc?.seed || 0),
-    objectCount,
-    Number(room?.environmentVersion || 0)
-  ].join(':');
+  return roomGeometryCache.staticKey(room, loc, dangerEcologyState);
 }
 
 const ROOM_STATIC_COLLISION_SPATIAL_CELL_SIZE = 8;
@@ -17582,7 +21952,31 @@ function roomStaticCollisionObjects(room) {
     return room.staticCollisionObjects;
   }
   const blockers = [];
+  blockers.push(...sectorStaticBlockers.get(loc?.id));
+  blockers.push(...worldPerimeterWall.blockers(loc?.id));
   blockers.push(...roomStaticCollisionBlockersFromTrader(loc));
+  if (room.locationId === 'personalBase' && room.id?.startsWith('personalBase#')) {
+    const ownerId = room.id.slice('personalBase#'.length);
+    const base = savesDb.personalBases?.[ownerId];
+    if (Array.isArray(base?.objects)) {
+      for (const placed of base.objects) {
+        const profile = KROMKA_BASE_BUILDING_CATALOG.objects.find(row => row.id === placed?.typeId);
+        const x = Number(placed?.x ?? 0), z = Number(placed?.z ?? 0), yaw = Number(placed?.rotation ?? 0);
+        if (!profile?.size || !Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(yaw)) continue;
+        blockers.push({
+          id: placed.id, objectId: placed.id, modelRef: profile.model,
+          x, z, halfX: profile.size[0] / 2, halfZ: profile.size[1] / 2,
+          rotationY: -yaw * Math.PI / 180
+        });
+      }
+    }
+  }
+  if (dangerEcologyState && serverEcologyActive())
+    for (const site of OPEN_WORLD_ALIFE.lairAnchors) {
+      if (site.locationId !== loc.id) continue;
+      const effective = dangerEcologyState.lairs.get(site.id);
+      if (effective?.enabled !== false) blockers.push(...lairPresentation.blockers({ ...site, ...effective }, effective?.speciesId));
+    }
   if (Array.isArray(loc?.objects)) {
     loc.objects.forEach(row => {
       const resourceType = locationObjectResourceType(row);
@@ -17601,7 +21995,7 @@ function roomStaticCollisionObjects(room) {
 }
 
 function roomStaticCollisionCandidates(room, minX, minZ, maxX, maxZ) {
-  const blockers = roomStaticCollisionObjects(room);
+  const blockers = room?.movementContext?.read().blockers||roomStaticCollisionObjects(room);
   if (!blockers.length) return blockers;
   const index = room.staticCollisionSpatialSource === blockers
     ? room.staticCollisionSpatialIndex
@@ -17798,6 +22192,7 @@ function findWastelandSiteResourceTile(room, siteId = '', resourceType = '', seq
       if (tile !== TILE_TYPES.GRASS && tile !== TILE_TYPES.DARK) continue;
       if (roomTileHasResource(room, tx, tz, 1) || roomTileHasContainer(room, tx, tz, 2)) continue;
       const pos = tileToWorld(tx, tz, roomTileDims(room));
+      if (resourceGroundPolicy(roomLocation(room)).reason(pos.x, pos.z, 1.4)) continue;
       if (!isRoomWalkableWorld(room, pos.x, pos.z, 0.58)) continue;
       candidates.push({
         tx,
@@ -17931,6 +22326,13 @@ function serverResourceKeepClearTiles(room, loc = {}) {
  * там обход дорог и не нужен: null.
  */
 function serverReachableTiles(room, loc = {}, starts = []) {
+  const scan = serverReachableTileScan(room, loc, starts);
+  let step;
+  do { step = scan.next(); } while (!step.done);
+  return step.value;
+}
+
+function* serverReachableTileScan(room, loc = {}, starts = []) {
   const dims = roomTileDims(room);
   if (dims.w * dims.h > 10000) return null;
   const walkable = new Map();
@@ -17959,6 +22361,7 @@ function serverReachableTiles(room, loc = {}, starts = []) {
       seen.add(key);
       queue.push({ tx: nx, tz: nz });
     }
+    yield;
   }
   return seen;
 }
@@ -18004,11 +22407,74 @@ function serverLocationHotspotFamily(locationId = '') {
 
 // Комната -> карта и число узлов после последней расстановки узлов семейств.
 const TIER_RESOURCE_FILLED_MAP = new WeakMap();
+const RESOURCE_GROUND_VALIDATED = new WeakMap();
+
+// Revalidate persisted procedural nodes even when their biome quota is already
+// full. Relocation preserves identity, depletion, charges and respawn clocks.
+function relocateProceduralResourcesToGround(room, loc) {
+  if (!loc) return false;
+  const cached = RESOURCE_GROUND_VALIDATED.get(room);
+  let unchanged = cached?.map === room.map && cached.location === loc
+    && cached.version === loc.version && cached.objects === loc.objects
+    && cached.environment === room.environmentVersion && cached.rows.length === room.resources.size;
+  if (unchanged) {
+    let index = 0;
+    for (const resource of room.resources.values()) {
+      const previous = cached.rows[index++];
+      if (previous.id !== resource.id || !Object.is(previous.tx, resource.tx)
+        || !Object.is(previous.tz, resource.tz) || previous.carcass !== resource.carcass
+        || previous.authoredObjectId !== resource.authoredObjectId) {
+        unchanged = false;
+        break;
+      }
+    }
+    if (unchanged) return false;
+  }
+  const policy = resourceGroundPolicy(loc), dims = roomTileDims(room);
+  const authored = new Set((loc.objects || []).filter(o => locationObjectResourceType(o)).map(o => o.id));
+  const keepClear = serverResourceKeepClearTiles(room, loc); let changed = false, reachable;
+  for (const resource of room.resources.values()) {
+    if (resource.carcass || resource.authoredObjectId || authored.has(resource.id)) continue;
+    const original = tileToWorld(resource.tx, resource.tz, dims);
+    if (!policy.reason(original.x, original.z, 1.4)) continue;
+    if (reachable === undefined) reachable = serverReachableTilesFromEntries(room, loc);
+    let target = null;
+    for (let distance = 1; distance < Math.max(dims.w, dims.h) && !target; distance++) {
+      const candidates = [];
+      for (let dx = -distance; dx <= distance; dx++) for (let dz = -distance; dz <= distance; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== distance) continue;
+        candidates.push({ tx: resource.tx + dx, tz: resource.tz + dz,
+          score: dx * dx + dz * dz, tie: stableSiteResourceHash(`${loc.id}:${resource.id}:${dx}:${dz}`) });
+      }
+      candidates.sort((a, b) => a.score - b.score || a.tie - b.tie);
+      target = candidates.find(q => {
+        if (q.tx < 3 || q.tz < 3 || q.tx >= dims.w - 3 || q.tz >= dims.h - 3) return false;
+        if (![TILE_TYPES.GRASS, TILE_TYPES.DARK].includes(room.map[q.tz]?.[q.tx])) return false;
+        if (reachable && !reachable.has(q.tz * dims.w + q.tx)) return false;
+        if (roomTileHasResource(room, q.tx, q.tz, 2) || roomTileHasContainer(room, q.tx, q.tz, 2)
+          || keepClear.some(p => Math.hypot(p.tx - q.tx, p.tz - q.tz) < 6)) return false;
+        const pos = tileToWorld(q.tx, q.tz, dims);
+        return !policy.reason(pos.x, pos.z, 1.4) && isRoomWalkableWorld(room, pos.x, pos.z, 1.4);
+      });
+    }
+    if (!target) throw new Error(`No exposed soil for resource ${loc.id}/${resource.id}`);
+    const old = { ...resource }; resource.tx = target.tx; resource.tz = target.tz;
+    clearRoomResourceTile(room, old); updateResourceTile(room, resource); changed = true;
+  }
+  // Preserve in-place position changes without rebuilding strings and arrays
+  // on every AI tick. Depletion/respawn clocks do not change placement validity.
+  const rows = [];
+  for (const resource of room.resources.values()) rows.push({ id: resource.id,
+    tx: resource.tx, tz: resource.tz, carcass: resource.carcass, authoredObjectId: resource.authoredObjectId });
+  RESOURCE_GROUND_VALIDATED.set(room, { map: room.map, location: loc, version: loc.version,
+    objects: loc.objects, environment: room.environmentVersion, rows });
+  return changed;
+}
 
 function ensureTierResourceNodes(room, loc = roomLocation(room)) {
   if (!room || !(room.resources instanceof Map) || !Array.isArray(room.map)) return false;
-  let changed = false;
-  for (const [id, resource] of [...room.resources.entries()]) {
+  let changed = relocateProceduralResourcesToGround(room, loc);
+  for (const [id, resource] of room.resources) {
     if (SERVER_TIER_FAMILY_BY_RESOURCE.has(normalizeServerResourceType(resource?.type))) continue;
     room.resources.delete(id);
     clearRoomResourceTile(room, resource);
@@ -18021,23 +22487,40 @@ function ensureTierResourceNodes(room, loc = roomLocation(room)) {
   const ground = serverLocationGrounds(roomLocationId);
   const nodeTargets = zoneGrounds.nodeTargets(ZONE_GROUNDS, ground,
     Object.values(SERVER_TIER_RESOURCE_MINIMUM).reduce((sum, value) => sum + value, 0),
-    serverLocationHotspotFamily(roomLocationId));
-  if (ground) {
-    for (const resource of room.resources.values()) {
-      if (resource.carcass) continue;
-      const type = normalizeServerResourceType(resource.type);
-      if (Number(nodeTargets[type] || 0) > 0) continue;
-      const replacement = zoneGrounds.replacementFamily(ground, stableSiteResourceHash(`${roomLocationId}:${resource.id}`) / 4294967296);
-      if (!replacement) continue;
-      resource.type = replacement;
-      updateResourceTile(room, resource);
-      changed = true;
-    }
-  }
-  // Запас узла — по тиру, как заряды узлов Albion: полный узел остаётся полным.
+    serverLocationHotspotFamily(roomLocationId), true);
+  // Biome quotas place procedural nodes; explicit saved resource identities keep their authored family.
+  let authoredResourceTypes;
   const charges = gathering.nodeCharges(KROMKA_TIER_CONFIG, tier);
+  const counts = new Map();
   for (const resource of room.resources.values()) {
+    let type = normalizeServerResourceType(resource.type);
+    if (ground && !resource.carcass) {
+      const authoredId = String(resource.authoredObjectId || '');
+      if (authoredId && !authoredResourceTypes) authoredResourceTypes = new Map((Array.isArray(loc.objects) ? loc.objects : [])
+        .filter(row => row && row.id && serverResourceDef(normalizeServerResourceType(row.resourceType)))
+        .map(row => [String(row.id), normalizeServerResourceType(row.resourceType)]));
+      const authoredType = authoredId ? authoredResourceTypes.get(authoredId) : undefined;
+      if (authoredId && authoredId === String(resource.id || '') && authoredType) {
+        if (type !== authoredType) {
+          resource.type = authoredType;
+          updateResourceTile(room, resource);
+          changed = true;
+        }
+        type = authoredType;
+      } else if (!(Number(nodeTargets[type] || 0) > 0)) {
+        const replacement = zoneGrounds.replacementFamily(ground, stableSiteResourceHash(`${roomLocationId}:${resource.id}`) / 4294967296);
+        if (replacement) {
+          resource.type = replacement;
+          type = replacement;
+          updateResourceTile(room, resource);
+          changed = true;
+        }
+      }
+    }
+    counts.set(type, (counts.get(type) || 0) + 1);
     if (resource.carcass) continue;
+    // Apply tier charges in the same pass as family repair/counting. Full,
+    // partial and depleted nodes retain the original charge/respawn rules.
     if (resource.tier !== tier) {
       resource.tier = tier;
       changed = true;
@@ -18066,8 +22549,8 @@ function ensureTierResourceNodes(room, loc = roomLocation(room)) {
   // Обход проходимости дорогой (тысячи проверок коллизий), а зовут эту функцию на
   // каждый ensureRoomWorld: считать его, только когда узла действительно не хватает,
   // и не повторять для той же карты и тех же узлов: места уже не нашлось.
-  const missing = Object.entries(nodeTargets).some(([type, minimum]) =>
-    [...room.resources.values()].filter(resource => normalizeServerResourceType(resource.type) === type).length < minimum);
+  const targets = Object.entries(nodeTargets);
+  const missing = targets.some(([type, minimum]) => (counts.get(type) || 0) < minimum);
   const filled = TIER_RESOURCE_FILLED_MAP.get(room);
   if (!missing || (filled?.map === room.map && filled.size === room.resources.size)) return changed;
   const centreX = (minX + maxX) / 2, centreZ = (minZ + maxZ) / 2;
@@ -18080,8 +22563,8 @@ function ensureTierResourceNodes(room, loc = roomLocation(room)) {
     return best;
   };
 
-  for (const [type, minimum] of Object.entries(nodeTargets)) {
-    let count = [...room.resources.values()].filter(resource => normalizeServerResourceType(resource.type) === type).length;
+  for (const [type, minimum] of targets) {
+    let count = counts.get(type) || 0;
     for (let index = 0; count < minimum && index < minimum; index++) {
       const id = `tier_${type}_${index + 1}`;
       if (room.resources.has(id)) continue;
@@ -18098,6 +22581,7 @@ function ensureTierResourceNodes(room, loc = roomLocation(room)) {
         if (reachable && !reachable.has(tz * dims.w + tx)) continue;
         const pos = tileToWorld(tx, tz, dims);
         // Вокруг узла свободно: он не перекроет проход.
+        if (resourceGroundPolicy(loc).reason(pos.x, pos.z, 1.4)) continue;
         if (!isRoomWalkableWorld(room, pos.x, pos.z, 1.4)) continue;
         valid++;
         const outskirts = Math.hypot(tx - centreX, tz - centreZ) / halfSize;
@@ -18120,11 +22604,11 @@ function ensureTierResourceNodes(room, loc = roomLocation(room)) {
 }
 
 /** Клетки, до которых доходят от точки появления и входов (не от выходов: они у края, за стеной). */
-function serverReachableTilesFromEntries(room, loc = {}) {
+function serverReachableTilesFromEntries(room, loc = {}, incremental = false) {
   const starts = [loc.spawn, loc.respawn, ...Object.keys(loc).filter(key => key.startsWith('entry')).map(key => loc[key])]
     .filter(point => point && Number.isFinite(Number(point.tx)) && Number.isFinite(Number(point.tz)))
     .map(point => ({ tx: Number(point.tx), tz: Number(point.tz) }));
-  return serverReachableTiles(room, loc, starts);
+  return incremental ? serverReachableTileScan(room, loc, starts) : serverReachableTiles(room, loc, starts);
 }
 
 // --- городская живность ------------------------------------------------------
@@ -18138,14 +22622,15 @@ function serverRoomHostsCityCritters(room, loc = roomLocation(room)) {
 }
 
 /** Места зверьков: двор внутри стен, куда можно дойти от входа, вдали от служб и узлов. */
-function serverCityCritterCandidates(room, loc = roomLocation(room)) {
+function* serverCityCritterCandidates(room, loc = roomLocation(room)) {
   const dims = roomTileDims(room);
   const keepClear = serverResourceKeepClearTiles(room, loc);
-  const reachable = serverReachableTilesFromEntries(room, loc);
+  const reachable = yield* serverReachableTilesFromEntries(room, loc, true);
   const last = CITY_TILES - 1 - CITY_INNER_TILE_MARGIN;
   const tiles = [];
   for (let tz = CITY_INNER_TILE_MARGIN; tz <= last; tz++) {
     for (let tx = CITY_INNER_TILE_MARGIN; tx <= last; tx++) {
+      yield;
       const tile = room.map?.[tz]?.[tx];
       if (tile !== TILE_TYPES.GRASS && tile !== TILE_TYPES.DARK && tile !== TILE_TYPES.PATH) continue;
       if (reachable && !reachable.has(tz * dims.w + tx)) continue;
@@ -18159,6 +22644,41 @@ function serverCityCritterCandidates(room, loc = roomLocation(room)) {
   return tiles;
 }
 
+function cityCritterScanGeometryKey(room, loc) {
+  return JSON.stringify([roomStaticCollisionCacheKey(room, loc),
+    [...room.resources.values()].map(row => [row.id, row.tx, row.tz, Number(row.hp || 0) > 0]),
+    [...room.containers.values()].map(row => [row.id, row.tx, row.tz])]);
+}
+
+function beginCityCritterScan(room, loc) {
+  const task = { map: room.map, geometryKey: cityCritterScanGeometryKey(room, loc),
+    iterator: serverCityCritterCandidates(room, loc) };
+  room.cityCritterPlanTask = task;
+  const advance = () => {
+    if (room.cityCritterPlanTask !== task) return;
+    if (room.map !== task.map || cityCritterScanGeometryKey(room, loc) !== task.geometryKey) {
+      room.cityCritterPlanTask = null;
+      return;
+    }
+    // The same complete BFS and yard scan determine the slots, but yield to
+    // socket traffic between small chunks instead of blocking the first join.
+    const startedAt = Date.now();
+    for (let i = 0; i < 64; i++) {
+      const step = task.iterator.next();
+      if (step.done) {
+        room.cityCritterSlots = cityCritters.planSlots(CITY_CRITTERS,
+          String(loc?.id || room.locationId || ''), step.value);
+        room.cityCritterMap = task.map;
+        room.cityCritterPlanTask = null;
+        return;
+      }
+      if (Date.now() - startedAt >= 8) break;
+    }
+    setImmediate(advance);
+  };
+  setImmediate(advance);
+}
+
 /**
  * Живность городской комнаты: места считаются раз на карту города, пустое место
  * заселяется сразу, место погибшего зверька — через respawnMs после его смерти.
@@ -18167,9 +22687,8 @@ function serverCityCritterCandidates(room, loc = roomLocation(room)) {
 function updateCityCritterSlots(room, loc = roomLocation(room), now = Date.now()) {
   if (!serverRoomHostsCityCritters(room, loc)) return false;
   if (room.cityCritterMap !== room.map || !Array.isArray(room.cityCritterSlots)) {
-    room.cityCritterMap = room.map;
-    room.cityCritterSlots = cityCritters.planSlots(CITY_CRITTERS, String(loc?.id || room.locationId || ''),
-      serverCityCritterCandidates(room, loc));
+    if (!room.cityCritterPlanTask) beginCityCritterScan(room, loc);
+    return false;
   }
   const due = cityCritters.dueSlots(CITY_CRITTERS, room.cityCritterSlots, enemyId => {
     const enemy = room.enemies.get(enemyId);
@@ -18186,6 +22705,7 @@ function updateCityCritterSlots(room, loc = roomLocation(room), now = Date.now()
       maxSpawnSearchRadius: 3,
       requirePreferredSpawn: true,
       minPlayerDistance: CITY_CRITTERS.minPlayerDistance,
+      loot: [],
       hostileToPlayer: false,
       canDialogue: false
     });
@@ -18278,12 +22798,13 @@ function updateCityCritter(room, enemy, dt, now = Date.now(), rng = Math.random)
 
 function updateRoomResourceRespawns(room, now = Date.now()) {
   if (!room || !(room.resources instanceof Map)) return false;
+  if(room.resources.revision!==undefined&&!resourceMaintenanceSchedule.respawnDue(room,now))return false;
   let changed = false;
   for (const [id, resource] of [...room.resources.entries()]) {
     // Туша не восстанавливается: исчезает, когда её освежевали или она истлела.
     if (resource?.carcass) {
       if (Number(resource.hp || 0) <= 0 || now >= Number(resource.expiresAt || 0)) {
-        room.resources.delete(id);
+        serverRemoveCarcass(room, resource, now);
         changed = true;
       }
       continue;
@@ -18307,6 +22828,7 @@ function updateRoomResourceRespawns(room, now = Date.now()) {
     changed = true;
   }
   if (changed) refreshRoomWorldState(room);
+  if(room.resources.revision!==undefined)resourceMaintenanceSchedule.recordRespawns(room);
   return changed;
 }
 
@@ -18346,7 +22868,6 @@ function authoredNpcVisual(row = {}) {
     locationDefinitionObjectTags(row).join(' '),
     locationDefinitionObjectRole(row)
   ].map(value => String(value || '')).join(' ').toLowerCase();
-  if (text.includes('brahmin')) return 'brahmin';
   if (text.includes('firegecko') || text.includes('fire_gecko')) return 'fireGecko';
   if (text.includes('gecko')) return 'gecko';
   if (text.includes('mutantant') || text.includes('mutant_ant')) return 'mutantAnt';
@@ -18363,8 +22884,8 @@ function authoredNpcCanDialogue(row = {}, role = '') {
   const normalizedRole = String(role || locationDefinitionObjectRole(row) || '').toLowerCase();
   if (normalizedRole === 'animal' || normalizedRole === 'monster' || normalizedRole === 'raider') return false;
   if (tags.includes('animal') || tags.includes('monster') || tags.includes('enemy') || tags.includes('hostile')) return false;
-  if (authoredNpcDefaultHostility(row) === false) return true;
   if (Object.prototype.hasOwnProperty.call(entity, 'canDialogue')) return entity.canDialogue !== false;
+  if (authoredNpcDefaultHostility(row) === false) return true;
   return normalizedRole === 'merchant'
     || normalizedRole === 'guard'
     || normalizedRole === 'civilian'
@@ -18380,7 +22901,7 @@ function authoredNpcDefaultFaction(row = {}) {
   const tags = locationDefinitionObjectTags(row);
   const model = locationDefinitionObjectModel(row);
   const role = locationDefinitionObjectRole(row);
-  if (role === 'animal' || tags.includes('animal') || model.includes('friendlybrahmin') || model.includes('brahmin')) return 'caravan';
+  if (role === 'animal' || tags.includes('animal')) return 'caravan';
   if (role === 'merchant') return 'neutral';
   if (role === 'guard' || tags.includes('guard')) return tags.includes('klim_patrol') || model.includes('klim') ? 'klim_patrol' : 'caravan';
   if (tags.includes('friendly')) return 'neutral';
@@ -18399,7 +22920,7 @@ function authoredNpcDefaultHostility(row = {}) {
   const tags = locationDefinitionObjectTags(row);
   const role = locationDefinitionObjectRole(row);
   const model = locationDefinitionObjectModel(row);
-  if (role === 'animal' || tags.includes('animal') || model.includes('friendlybrahmin') || model.includes('brahmin')) return false;
+  if (role === 'animal' || tags.includes('animal')) return false;
   if (role === 'merchant' || role === 'guard' || tags.includes('friendly') || tags.includes('merchant') || tags.includes('trader')) return false;
   return tags.includes('enemy') || tags.includes('monster') || locationDefinitionObjectModel(row).startsWith('enemy');
 }
@@ -18409,7 +22930,7 @@ function authoredNpcDefaultRole(row = {}) {
   if (role) return role;
   const tags = locationDefinitionObjectTags(row);
   const model = locationDefinitionObjectModel(row);
-  if (tags.includes('animal') || model.includes('friendlybrahmin') || model.includes('brahmin')) return 'animal';
+  if (tags.includes('animal')) return 'animal';
   if (tags.includes('merchant') || tags.includes('trader') || model.includes('tradernpc') || model.includes('caravanmerchant')) return 'merchant';
   if (tags.includes('guard') || model.includes('guard') || model.includes('patrol')) return 'guard';
   if (tags.includes('enemy') || tags.includes('monster') || model.startsWith('enemy')) return 'monster';
@@ -18493,6 +23014,8 @@ function authoredNpcMatchesWastelandOwner(row = {}, site = null, loc = {}) {
  */
 function spawnAuthoredLocationActors(room, loc, only = null) {
   if (!room || !loc || !Array.isArray(loc.objects)) return 0;
+  const pveActivity = serverEnsurePveContainerActivity(room);
+  if (pveActivity) room.pveContainerCycle = pveActivity.cycle;
   const preservedQuestNpcIds = new Set();
   for (const [id, actor] of [...room.enemies.entries()]) {
     if (actor?.authoredLocationId !== loc.id) continue;
@@ -18519,7 +23042,7 @@ function spawnAuthoredLocationActors(room, loc, only = null) {
     const entity = locationDefinitionObjectEntity(row);
     return entity.spawnedBy !== 'named' && Array.isArray(entity.quests) && entity.quests.length > 0;
   });
-  if (!hasOrdinaryMerchant && authoredQuestMerchant
+  if (WORLD_ECONOMY.worldModel.npcTraders && !hasOrdinaryMerchant && authoredQuestMerchant
     && (locationIsFactionCapital(loc) || WORLD_ECONOMY.npcTradeHubs.includes(loc.id))) {
     const questRow = authoredQuestMerchant;
     const entity = locationDefinitionObjectEntity(questRow);
@@ -18541,6 +23064,7 @@ function spawnAuthoredLocationActors(room, loc, only = null) {
     if (rowOwner === 'named' || rowOwner === 'onboarding') return;
     if (!authoredNpcMatchesWastelandOwner(row, controllingSite, loc)) return;
     const entity = locationDefinitionObjectEntity(row);
+    if (pveActivity?.defeatedIds.includes(String(row.id))) return;
     const authoredNpcId = String(entity.npcId || row.id || '').slice(0, 96);
     if (authoredNpcId && preservedQuestNpcIds.has(authoredNpcId)) return;
     const point = normalizeLocationPoint(row, loc.spawn, locationTileDims(loc));
@@ -18549,7 +23073,9 @@ function spawnAuthoredLocationActors(room, loc, only = null) {
     const hostileToPlayer = authoredNpcDefaultHostility(row);
     const visual = authoredNpcVisual(row);
     const blackMarketBroker = String(entity.service || '') === WORLD_ECONOMY.blackMarket.service;
-    const trade = !blackMarketBroker && (role === 'merchant' || role === 'guard' || locationDefinitionObjectIsTrader(row))
+    if (!WORLD_ECONOMY.worldModel.npcTraders && role === 'merchant' && !blackMarketBroker
+      && !(entity.quests || []).length && !['auction', 'repair', 'medic'].includes(entity.service || '')) return;
+    const trade = entity.tradeEnabled !== false && !blackMarketBroker && (role === 'merchant' || role === 'guard' || locationDefinitionObjectIsTrader(row))
       ? authoredNpcDefaultStock(role === 'npc' ? 'merchant' : role, faction, loc, entity, `${loc.id}:${row.id || `npc_${index + 1}`}`)
       : { stock: [], buyInterests: [], caps: 0 };
     const actor = spawnServerEnemy(room, {
@@ -18584,6 +23110,7 @@ function spawnAuthoredLocationActors(room, loc, only = null) {
       service: String(entity.service || '').slice(0, 32),
       territoryFactionId: String(entity.territoryFactionId || '').slice(0, 32),
       canDialogue: authoredNpcCanDialogue(row, role),
+      tradeEnabled: entity.tradeEnabled !== false,
       appearance: entity.appearance && typeof entity.appearance === 'object'
         ? sanitizeCharacterAppearance(entity.appearance)
         : null,
@@ -18615,6 +23142,7 @@ function spawnAuthoredLocationActors(room, loc, only = null) {
     actor.authoredLocationId = loc.id;
     actor.authoredLocationObjectId = String(row.id || `authored_npc_${index + 1}`).slice(0, 64);
     actor.stationObjectId = String(entity.stationObjectId || '').slice(0, 64);
+    actor.guardPost = role === 'guard' ? authoredGuardPost(entity) : null;
     // Стоящий НПС смотрит туда, куда его повернули в сцене Unity: к стойке, к
     // воротам, к столу. Угол сервера и поворот сцены совпадают
     // (RoaCoords.ModelYawOffsetDeg = 0), так что поворот строки и есть взгляд.
@@ -18659,12 +23187,12 @@ function spawnAuthoredLocationActors(room, loc, only = null) {
 }
 
 /**
- * Проводник: в каждом городе фракции сервер ставит его на площади (авторские
+ * Проводник: в городах фракций и Ключах сервер ставит его на площади (авторские
  * сцены городов не трогаются). Разговор с ним открывает карту мира с городами,
  * куда он ведёт; саму дорогу ведёт обработчик fastTravel.
  */
 function serverSpawnFastTravelDispatcher(room, loc) {
-  if (!room || !loc || !(ZONE_RUNTIME.graph.capitals || []).includes(loc.id)) return 0;
+  if (!room || !loc || (loc.id !== 'settlement' && !(ZONE_RUNTIME.graph.capitals || []).includes(loc.id))) return 0;
   const dims = locationTileDims(loc);
   // В городе-секторе проводник стоит у площади, а не у точки входа.
   const anchor = loc.cityPlan?.dispatcher || loc.entryFromWorld || loc.spawn
@@ -18703,6 +23231,7 @@ function serverSpawnFastTravelDispatcher(room, loc) {
   actor.authoredLocationId = loc.id;
   actor.homeX = actor.x;
   actor.homeZ = actor.z;
+  if (loc.id === 'sluiceCity') materializeAuthoredNpcRoutine(room, loc, actor, Date.now());
   return 1;
 }
 
@@ -18720,13 +23249,14 @@ function kromkaPlacementRow(loc, npcId) {
 }
 
 /** Облик, наряд и взгляд строки — теми же правилами, что у прочих авторских НПС. */
-function kromkaPlacementLook(row) {
+function kromkaPlacementLook(row, fallbackAppearance = null) {
   const entity = row ? locationDefinitionObjectEntity(row) : {};
   const facing = Number(row?.rotation?.y);
   return {
     appearance: entity.appearance && typeof entity.appearance === 'object'
       ? sanitizeCharacterAppearance(entity.appearance)
-      : null,
+      : fallbackAppearance && typeof fallbackAppearance === 'object'
+        ? sanitizeCharacterAppearance(fallbackAppearance) : null,
     authoredEquipment: entity.equipment && typeof entity.equipment === 'object' ? entity.equipment : null,
     facing: row && Number.isFinite(facing) ? facing : null
   };
@@ -18763,6 +23293,7 @@ function ensureKromkaNamedLocationActors(room, loc) {
     const npcId = String(npc.id || '').slice(0, 96);
     if (!npcId) return;
     const questIds = kromkaQuestIdsForNpc(npcId);
+    const placement = kromkaPlacementRow(loc, npcId);
     let actor = [...room.enemies.values()].find(candidate => !candidate?.dead && (
       String(candidate?.npcId || '') === npcId
       || String(candidate?.authoredLocationObjectId || '') === npcId
@@ -18771,8 +23302,7 @@ function ensureKromkaNamedLocationActors(room, loc) {
     if (!actor) {
       // Место, взгляд, облик и наряд — из строки локации, если она есть: её
       // правят в сцене Unity. Без строки НПС встаёт по-старому, у входа.
-      const placement = kromkaPlacementRow(loc, npcId);
-      const look = kromkaPlacementLook(placement);
+      const look = kromkaPlacementLook(placement, npc.appearance);
       const spawn = loc.spawn || loc.entry || { tx: 19, tz: 19 };
       const namedDims = roomTileDims(room);
       let reachableTile = null;
@@ -18828,11 +23358,16 @@ function ensureKromkaNamedLocationActors(room, loc) {
       placeKromkaActorByRow(room, actor, placement, look);
       actor.authoredLocationId = String(loc.id || '');
       actor.authoredLocationObjectId = `kromka_named:${npcId}`;
+      if (loc.id === 'sluiceCity') materializeAuthoredNpcRoutine(room, loc, actor, Date.now());
       created++;
     }
     actor.kromkaNamedNpcId = npcId;
     actor.kromkaProjection = guestNpcIds.has(npcId);
     actor.kromkaQuestIds = questIds;
+    const authoredEntity = locationDefinitionObjectEntity(placement || {});
+    actor.traderQuests = authoredEntity.noTraderQuests ? []
+      : (Array.isArray(authoredEntity.quests) ? authoredEntity.quests : [])
+        .map(id => String(id || '').trim()).filter(id => Object.hasOwn(QUEST_DEFINITIONS, id));
     actor.kromkaRoleDescription = String(npc.role || '').slice(0, 140);
     actor.canDialogue = true;
     actor.hostileToPlayer = false;
@@ -19459,7 +23994,7 @@ function npcRoutineCombatActive(room, enemy) {
   if (enemy.kromkaProjection === true) return false;
   if (String(enemy.kromkaNamedNpcId || '') && enemy.hostileToPlayer === false) return false;
   if (enemy.targetId || enemy.factionTargetId) return true;
-  if (['combat', 'attack', 'chase', 'pressure', 'tactical', 'reload', 'retreat', 'stagger']
+  if (['combat', 'attack', 'chase', 'pressure', 'tactical', 'reload', 'stagger']
     .includes(String(enemy.aiState || '').toLowerCase())) return true;
   return npcHasLiveFactionFoes(room, enemy);
 }
@@ -19556,6 +24091,10 @@ function npcRoutinePeerRank(room, enemy = {}) {
 
 function npcRoutineFallbackTarget(room, loc = {}, enemy = {}, routinePackage = {}) {
   const type = npcRoutineSlotType(routinePackage.type || routinePackage.state || '');
+  const authoredPost = guardPostTarget(enemy, type);
+  if (authoredPost) return authoredPost;
+  if (enemy.stationary === true && enemy.authoredLocationObjectId)
+    return { x: Number(enemy.homeX ?? enemy.x ?? 0), z: Number(enemy.homeZ ?? enemy.z ?? 0) };
   if (['rest', 'social'].includes(type)) {
     const legacyState = type === 'social' ? 'social' : type;
     return npcScheduleAnchor(room, loc, enemy, legacyState);
@@ -19676,6 +24215,8 @@ function materializeAuthoredNpcRoutine(room, loc = {}, enemy = {}, now = Date.no
 
 function updateNpcDailySchedule(room, enemy, dt, loc, now = Date.now()) {
   if (!room || !enemy || enemy.dead || serverNpcIsNaturalCreature(enemy, enemy)) return false;
+  // Охрана постоянного участка не уходит к общим местам распорядка зоны.
+  if (Number(enemy.ecologyTerritoryRadius) > 0) return false;
   // Named quest givers must remain at their authoritative conversation point.
   // A generated daily routine can otherwise place them behind authored walls,
   // making an active quest impossible to continue or turn in.
@@ -19966,6 +24507,8 @@ function spawnWastelandSiteWorkers(room, loc) {
   for (const [id, actor] of [...room.enemies.entries()]) {
     if (actor?.wastelandSiteWorkerLocationId === loc.id) roomEnemyDelete(room, id);
   }
+  // Authored city posts and work points replace the generated crowd.
+  if (loc.npcPopulation?.mode === 'authored') return 0;
   const sites = locationIsFactionCapital(loc)
     ? wastelandSitesForLocation(loc, room).filter(site => String(site?.id || '') === String(loc.id || '') || !!site?.capital)
     : wastelandSitesForLocation(loc, room);
@@ -20093,9 +24636,8 @@ function buildAuthoredRoomWorld(room, loc) {
     ...(Array.isArray(loc.transitions) ? loc.transitions : [])
   ];
   specialPoints.forEach(p => clearSpawnArea(room, p));
-  if (loc.id === damRoadRiver.profile.locationId) {
-    damRoadRiver.paintWaterTiles(room.map, TILE, TILE_TYPES.WATER);
-  }
+  room.sectorWaterTiles=paintRoomWater(room.map,loc.id,TILE,TILE_TYPES.WATER);
+  room.sectorSurfaceVersion=sectorTerrain.find(loc.id)?sectorTerrain.version:'';
   spawnRoomWorldContainers(room, { silent: true });
   ensureWastelandSiteResourceNodes(room, loc);
   ensureTierResourceNodes(room, loc);
@@ -20142,9 +24684,7 @@ function generateRoomWorld(room) {
     applyWorldExitEdges();
     // Edge gates paint their band PATH; the Tesma must still reach both sector
     // edges so the bank cannot be bypassed along a dry border tile.
-    if (loc.id === damRoadRiver.profile.locationId) {
-      damRoadRiver.paintWaterTiles(room.map, TILE, TILE_TYPES.WATER);
-    }
+    room.sectorWaterTiles=paintRoomWater(room.map,loc.id,TILE,TILE_TYPES.WATER);
     return;
   }
   const genDims = roomTileDims(room);
@@ -20353,27 +24893,280 @@ function markRoomEnemyStructureDirty(room) {
 function roomEnemySet(room, id, enemy) {
   if (!(room?.enemies instanceof Map)) return false;
   const previous = room.enemies.get(id);
+  if (previous !== enemy && previous?.legacyNaturalRetirement?.pendingProof === true
+    && naturalCreatureRetirement.pending(previous)) return false;
   room.enemies.set(id, enemy);
   if (previous !== enemy) markRoomEnemyStructureDirty(room);
+  return true;
+}
+
+function serverNpcWalletMarks(enemy = {}, { inventoryOnly = false } = {}) {
+  const rows = !inventoryOnly && enemy.dead && Array.isArray(enemy.loot) ? enemy.loot
+    : Array.isArray(enemy.inventory) ? enemy.inventory : enemy.loot;
+  if (!Array.isArray(rows)) return 0;
+  let amount = 0;
+  for (const row of rows) if (row?.id === 'silver') {
+    const qty = Number(row.qty || 0);
+    if (!Number.isSafeInteger(qty) || qty < 0 || !Number.isSafeInteger(amount + qty)) return 0;
+    amount += qty;
+  }
+  return amount;
+}
+
+function serverMonetaryActorSnapshot(enemy = {}) {
+  const actorId = String(enemy.worldBattleActorId || enemy.actorId || '');
+  return { actorId, id: actorId, walletEpoch: enemy.monetaryWalletEpoch,
+    monetaryWalletEpoch: enemy.monetaryWalletEpoch,
+    lootBagId: String(enemy.lootBagId || ''),
+    ...(serverNpcItemProofSnapshot(enemy) ? { itemFlowProof: serverNpcItemProofSnapshot(enemy) } : {}),
+    ...(enemy.legacyNaturalRetirement ? { legacyNaturalRetirement: structuredClone(enemy.legacyNaturalRetirement) } : {}),
+    inventory: structuredClone(enemy.inventory || []),
+    dead: !!enemy.dead || Number(enemy.hp || 0) <= 0,
+    hp: Math.max(0, Number(enemy.hp || 0)), maxHp: Math.max(1, Number(enemy.maxHp || 1)),
+    loot: structuredClone(enemy.loot || []), looted: !!enemy.looted,
+    itemRuntimeRecords: structuredClone(enemy.itemRuntimeRecords || {}),
+    blackMarketLoot: enemy.blackMarketLoot ? structuredClone(enemy.blackMarketLoot) : null,
+    corpseLootPrepared: !!(enemy.corpseLootPrepared || enemy.corpseEconomyApplied || enemy.rewardMarketSettled),
+    rewardMarketSettled: !!enemy.rewardMarketSettled,
+    inventoryVersion: Math.max(0, Math.floor(Number(enemy.inventoryVersion || 0))),
+    ...(enemy.monetaryBurnProof ? { monetaryBurnProof: { ...enemy.monetaryBurnProof } } : {}) };
+}
+
+function serverLiveMonetaryActors() {
+  const snapshots = [];
+  for (const room of rooms.values()) for (const enemy of room.enemies?.values() || [])
+    if (enemy.worldBattleActorId || enemy.actorId) snapshots.push(serverMonetaryActorSnapshot(enemy));
+  return snapshots;
+}
+
+function serverSyncRetiringNpcWallets(enemies) {
+  for (const enemy of enemies) {
+    if (enemy?.legacyNaturalRetirement?.source === 'legacy_natural_strip') {
+      normalizeServerNaturalCreatureState(enemy);
+      if (naturalCreatureRetirement.pending(enemy)) return false;
+    }
+  }
+  if (typeof WASTELAND_SIM.syncRetiringMonetaryActors !== 'function') return;
+  WASTELAND_SIM.syncRetiringMonetaryActors(enemies.map(serverMonetaryActorSnapshot));
+  const holdings = WASTELAND_SIM.state().monetaryLifecycle?.holdings || {};
+  for (const enemy of enemies) {
+    const actorId = String(enemy.worldBattleActorId || enemy.actorId || '');
+    if (!actorId) continue;
+    const epoch = String(enemy.monetaryWalletEpoch || '');
+    const held = epoch ? holdings[epoch] : null;
+    if (!epoch && Object.values(holdings).some(row => row.ownerKind === 'actor'
+      && row.ownerId === actorId && row.status === 'awaitingLiveRelease'))
+      throw new Error('Retiring NPC wallet has no proven generation');
+    if (!held || held.status !== 'awaitingLiveRelease') continue;
+    let amount = 0;
+    for (const row of enemy.inventory || []) if (row?.id === 'silver') {
+      if (!Number.isSafeInteger(row.qty) || row.qty < 0 || !Number.isSafeInteger(amount + row.qty))
+        throw new Error('Retiring NPC wallet has an invalid balance');
+      amount += row.qty;
+    }
+    if (held.silver !== amount) throw new Error('Retiring NPC wallet final snapshot was not accepted');
+  }
+  return true;
+}
+
+function serverCheckSettledNpcCurrency(room, enemy) {
+  if (!enemy?.dead || !enemy.rewardMarketSettled) return false;
+  const amount = serverNpcWalletMarks(enemy);
+  if (!amount) return false;
+  const key = `npc:${room?.id || 'unknown'}:${enemy.id}`;
+  const proof = enemy.monetaryBurnProof;
+  const receipt = proof && WASTELAND_SIM.monetaryBurnReceipt(proof.id);
+  if (receipt && receipt.actorId === String(enemy.worldBattleActorId || enemy.actorId || '')
+    && (receipt.walletEpoch || '') === (enemy.monetaryWalletEpoch || '')
+    && (proof.walletEpoch || '') === (enemy.monetaryWalletEpoch || '')
+    && receipt.silver === proof.silver && receipt.reason === 'reward_conversion'
+    && proof.reason === receipt.reason && amount <= receipt.silver) {
+    // Only a matching durable conversion receipt proves these are stale
+    // aliases. The player was already paid; neither pay nor burn again.
+    enemy.loot = (enemy.loot || []).filter(row => row.id !== 'silver');
+    enemy.inventory = (enemy.inventory || []).filter(row => row.id !== 'silver');
+    if (savesDb.legacyLootCurrency?.[key]) {
+      savesDb.legacyLootCurrency[key] = { ...savesDb.legacyLootCurrency[key],
+        status: 'resolved_converted_alias', proofId: proof.id };
+      persistSaves();
+    }
+    return true;
+  }
+  savesDb.legacyLootCurrency ||= {};
+  if (!savesDb.legacyLootCurrency[key]) {
+    // This is a diagnostic, not a second owner of the amount. Keep the actual
+    // old corpse/bag balance until its provenance can be migrated safely.
+    savesDb.legacyLootCurrency[key] = { amount, status: 'unresolved', detectedAt: Date.now() };
+    persistSaves();
+  }
+  return false;
+}
+
+/** A claimed mirror is never classified as a proven disposable local owner. */
+function serverNpcWalletCustody(room, enemy = {}) {
+  const world = WASTELAND_SIM.state();
+  if (enemy.traderMarketKey) {
+    const siteId = String(enemy.traderMarket?.siteId || enemy.wastelandSiteId || '');
+    const sites = Object.entries(world?.sites || {}).filter(([id]) => !siteId || id === siteId);
+    const matches = sites.filter(([, site]) => Object.entries(site?.retailMarkets || {})
+      .some(([key, market]) => String(market?.key || key) === String(enemy.traderMarketKey)));
+    return matches.length === 1 ? 'persistent' : 'unresolved';
+  }
+  const actorId = String(enemy.worldBattleActorId || enemy.actorId || '');
+  if (actorId) {
+    const epoch = String(enemy.monetaryWalletEpoch || '');
+    if (epoch && world.monetaryLifecycle?.holdings?.[epoch]) return 'persistent';
+    const sameActor = row => String(row?.actorId || row?.id || '') === actorId
+      && String(row?.monetaryWalletEpoch || '') === epoch;
+    const zones = Array.isArray(world?.worldZones) ? world.worldZones : Object.values(world?.worldZones || {});
+    if (zones.some(zone => (zone?.status === 'active' || epoch) && (zone.details?.actors || []).some(sameActor))
+      || Object.values(world?.parties || {}).some(party => (party?.actorSnapshots || []).some(sameActor))) {
+      return 'persistent';
+    }
+    return 'unresolved';
+  }
+  return 'ephemeral';
+}
+
+function serverBurnNpcRewardWallet(room, enemy, amount, now = Date.now()) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    enemy.rewardWalletMarks = 0;
+    return false;
+  }
+  // Retail caps still belong to the saved site after its visible NPC dies.
+  // A canonical world wallet records its burn with its owning snapshot. The
+  // local ledger must not count that same removal independently.
+  const custody = serverNpcWalletCustody(room, enemy);
+  const removed = custody === 'ephemeral' || custody === 'persistent' && !enemy.traderMarketKey;
+  if (custody === 'ephemeral') serverRecordMonetaryFlow('npc-wallet-reward-conversion', { burned: amount }, now);
+  else if (removed) enemy.monetaryBurnProof = {
+    id: crypto.createHash('sha256').update(JSON.stringify([
+      enemy.worldBattleActorId || enemy.actorId, enemy.monetaryWalletEpoch || '',
+      enemy.rewardEventId || enemy.id, 'reward_conversion'
+    ])).digest('hex'), silver: amount, reason: 'reward_conversion', walletEpoch: enemy.monetaryWalletEpoch
+  };
+  enemy.rewardWalletMarks = 0;
+  return removed;
+}
+
+function serverBurnDiscardedNpcWallet(room, enemy, now = Date.now()) {
+  if (!enemy || serverNpcWalletCustody(room, enemy) !== 'ephemeral') return false;
+  const amount = serverNpcWalletMarks(enemy);
+  if (amount <= 0) return false;
+  serverRecordMonetaryFlow('npc-wallet-despawn', { burned: amount }, now);
+  enemy.inventory = (enemy.inventory || []).filter(row => row.id !== 'silver');
+  enemy.loot = (enemy.loot || []).filter(row => row.id !== 'silver');
+  return true;
+}
+
+function serverRetireLocalNpcItems(room, enemy, now = Date.now()) {
+  if (!enemy || room?.enemies?.get(enemy.id) !== enemy || serverNpcWalletCustody(room, enemy) !== 'ephemeral')
+    return false;
+  const contents = ephemeralItems.actorContents(enemy);
+  if (!contents.rows.length && !Object.keys(contents.runtimeRecords).length) return false;
+  serverRecordPhysicalItemDestruction({ ...contents, sourceKind: 'npc-despawn', roomId: room.id,
+    ownerId: enemy.id, raw: contents }, now);
+  // Keep currency for the independent monetary retirement adapter.
+  enemy.inventory = (enemy.inventory || []).filter(row => row.id === 'silver');
+  enemy.loot = (enemy.loot || []).filter(row => row.id === 'silver');
+  enemy.itemRuntimeRecords = {};
+  return true;
+}
+
+function serverRetireRestartNpcItems(now = Date.now()) {
+  const previous = ephemeralItems.normalize(savesDb.ephemeralItemCustody);
+  for (const [key, contents] of Object.entries(previous.owners)) {
+    const [roomId, ownerId] = JSON.parse(key);
+    serverRecordPhysicalItemDestruction({ ...contents, sourceKind: 'npc-restart', roomId,
+      ownerId: `${ownerId}:${previous.capturedAt}`, raw: contents }, now);
+  }
+  savesDb.ephemeralItemCustody = ephemeralItems.normalize(null);
+  return Object.keys(previous.owners).length;
+}
+
+function serverSyncNpcOwningWorldActors(room, enemy) {
+  if (!room || !enemy) return false;
+  const actorId = String(enemy.worldBattleActorId || enemy.actorId || '');
+  if (!actorId) return false;
+  const epoch = String(enemy.monetaryWalletEpoch || '');
+  const world = WASTELAND_SIM.state();
+  const zones = Array.isArray(world?.worldZones) ? world.worldZones : Object.values(world?.worldZones || {});
+  const zoneId = String(enemy.onsiteZoneId || enemy.worldZoneId || room?.worldZoneId || '');
+  const zone = zones.find(row => row?.status === 'active'
+    && (!zoneId || String(row.id) === zoneId)
+    && (row.details?.actors || []).some(actor => String(actor?.id || actor?.actorId || '') === actorId
+      && String(actor.monetaryWalletEpoch || '') === epoch));
+  if (!zone) {
+    if (!enemy.dead || Number(enemy.hp || 0) > 0) return false;
+    const result = WASTELAND_SIM.syncNpcCorpseActor({ actorId, monetaryWalletEpoch: epoch,
+      actor: serverMonetaryActorSnapshot(enemy) });
+    return result.ok;
+  }
+  const owned = new Map((zone.details.actors || []).map(actor => [
+    String(actor?.id || actor?.actorId || ''), actor
+  ]));
+  const snapshots = worldZoneActorSnapshotsFromRoom(room).filter(actor => {
+    const id = String(actor.actorId || actor.id);
+    const previous = owned.get(id);
+    return previous && String(previous.monetaryWalletEpoch || '') === String(actor.monetaryWalletEpoch || '')
+      && (!previous.lootBagId || (!(actor.inventory || []).length && !(actor.loot || []).length
+        && actor.dead === true && actor.looted === true && actor.corpseLootPrepared === true));
+  });
+  if (zone.details.simBattle) {
+    WASTELAND_SIM.syncBattleZoneActors({ worldZoneId: zone.id, roomId: room.id, actors: snapshots });
+  } else if (zone.details.onsiteParty || zone.details.partyEncounter) {
+    WASTELAND_SIM.syncOnsitePartyActors({ worldZoneId: zone.id, roomId: room.id, actors: snapshots });
+  } else return false;
+  return true;
+}
+
+function serverSyncNpcMonetaryBurnProof(room, enemy) {
+  const proof = enemy?.monetaryBurnProof;
+  if (!proof) return false;
+  const actorId = String(enemy.worldBattleActorId || enemy.actorId || '');
+  const accepted = () => {
+    const receipt = WASTELAND_SIM.monetaryBurnReceipt(proof.id);
+    return receipt?.actorId === actorId && receipt.silver === proof.silver && receipt.reason === proof.reason
+      && (receipt.walletEpoch || '') === (enemy.monetaryWalletEpoch || '')
+      && (proof.walletEpoch || '') === (enemy.monetaryWalletEpoch || '');
+  };
+  if (accepted()) return true;
+  if (!serverSyncNpcOwningWorldActors(room, enemy)) serverSyncRetiringNpcWallets([enemy]);
+  if (!accepted()) throw new Error('NPC reward wallet removal has not been staged in its owning world');
   return true;
 }
 
 function roomEnemyDelete(room, id) {
   if (!(room?.enemies instanceof Map)) return false;
   const enemy = room.enemies.get(id);
+  // Event/encounter cleanup must also retain a skinnable dead model. The
+  // normal carcass cleanup removes its resource first, releasing this hold.
+  const carcass = enemy?.dead && room.resources?.get(enemy.carcassId);
+  if (carcass?.carcass && Number(carcass.hp || 0) > 0
+    && Date.now() < Number(enemy.carcassExpiresAt || carcass.expiresAt || 0)) return false;
+  if (enemy && serverSyncRetiringNpcWallets([enemy]) === false) return false;
+  if (enemy) serverRetireLocalNpcItems(room, enemy);
   const removed = room.enemies.delete(id);
   if (removed) {
+    serverBurnDiscardedNpcWallet(room, enemy);
     if (room.enemyActivityBroadcastRevisions instanceof Map) {
       room.enemyActivityBroadcastRevisions.delete(String(id));
     }
     markRoomEnemyStructureDirty(room);
+    if (typeof WASTELAND_SIM.settleRetiringMonetaryOwners === 'function') WASTELAND_SIM.settleRetiringMonetaryOwners();
   }
   return removed;
 }
 
 function clearRoomEnemies(room) {
   if (!(room?.enemies instanceof Map) || room.enemies.size === 0) return false;
+  if (serverSyncRetiringNpcWallets([...room.enemies.values()]) === false) return false;
+  for (const enemy of room.enemies.values()) {
+    serverRetireLocalNpcItems(room, enemy);
+    serverBurnDiscardedNpcWallet(room, enemy);
+  }
   room.enemies.clear();
+  if (typeof WASTELAND_SIM.settleRetiringMonetaryOwners === 'function') WASTELAND_SIM.settleRetiringMonetaryOwners();
   markRoomEnemyStructureDirty(room);
   return true;
 }
@@ -20385,10 +25178,12 @@ function ensureRoomWorld(room) {
     && String(room.worldSiteTemplateSignature || '') !== String(expectedLocation.worldSiteTemplateSignature || '');
   const damRoadRiverChanged = expectedLocation.id === damRoadRiver.profile.locationId
     && room.damRoadRiverVersion !== damRoadRiver.profile.schema;
+  const sectorSurfaceChanged=sectorTerrain.find(expectedLocation.id)
+    && (room.sectorSurfaceVersion!==sectorTerrain.version || !(room.sectorWaterTiles instanceof Set));
   if (!room.worldReady || room.environmentVersion !== WORLD_ENVIRONMENT_VERSION
-    || worldSiteDefinitionChanged || damRoadRiverChanged) {
+    || worldSiteDefinitionChanged || damRoadRiverChanged || sectorSurfaceChanged) {
     const environmentRebuild = room.worldReady && room.environmentVersion !== WORLD_ENVIRONMENT_VERSION;
-    if (environmentRebuild || worldSiteDefinitionChanged || damRoadRiverChanged) clearRoomEnemies(room);
+    if (environmentRebuild || worldSiteDefinitionChanged || damRoadRiverChanged || sectorSurfaceChanged) clearRoomEnemies(room);
     generateRoomWorld(room);
     serverWakeZoneRoom(room);
     const loc = roomLocation(room);
@@ -20397,6 +25192,17 @@ function ensureRoomWorld(room) {
     return true;
   }
   const loc = roomLocation(room);
+  const pveActivity = serverEnsurePveContainerActivity(room);
+  if (pveActivity && room.pveContainerCycle !== pveActivity.cycle) {
+    room.pveContainerCycle = pveActivity.cycle;
+    for (const [id, enemy] of room.enemies) if (enemy.labGuard) roomEnemyDelete(room, id);
+    room.labGuardSpawned = false;
+    spawnAuthoredLocationActors(room, loc, row => pveActivity.requiredIds.includes(String(row.id)));
+    const mechanics = serverLabMechanicsForRoom(room);
+    if (mechanics?.guard) serverEnsureLabGuard(room, mechanics);
+    refreshRoomWorldState(room, { force: true });
+    emitWorldContainersSnapshot(room, true);
+  }
   if (locationUsesAuthoredRuntime(loc) || loc.worldSiteInstance === true || loc.runtimeMode === 'worldSiteInstance') {
     const now = Date.now();
     if (now - Number(room.lastOccupantKeyCheckAt || 0) > 1500) {
@@ -20410,8 +25216,13 @@ function ensureRoomWorld(room) {
       }
     }
   }
-  ensureWastelandSiteResourceNodes(room, loc);
-  ensureTierResourceNodes(room, loc);
+  const maintainResources=()=>{
+    const sites=ensureWastelandSiteResourceNodes(room,loc);
+    return ensureTierResourceNodes(room,loc)||sites;
+  };
+  if(room.resources.revision!==undefined)resourceMaintenanceSchedule.maintain(room,loc,serverRoomTier(room),
+    WASTELAND_SIM.deferredPersistenceRequestSequence(),maintainResources);
+  else maintainResources();
   restockRoomWorldContainersIfNeeded(room);
   return false;
 }
@@ -20444,6 +25255,7 @@ function publicEnemy(e, viewer = null) {
     && Number(e.npcSpeechUntil || 0) > now
     && String(e.npcSpeechText || '').trim();
   const speechText = speechActive ? String(e.npcSpeechText || '').trim().slice(0, 96) : '';
+  const siteVisual = e.ecologySiteId ? siteActorVisualAction(e, now, aiState, movingState) : null;
   const modelKey = serverEnemyModelKeyForIdentity(e, e.visual || e.species || '');
   if (e.modelKey !== modelKey) e.modelKey = modelKey;
   return transformKromkaPublicValue({
@@ -20467,6 +25279,7 @@ function publicEnemy(e, viewer = null) {
     vz: Number((nz * speed).toFixed(3)),
     speed: Number(speed.toFixed(3)),
     moving: !!movingState,
+    crouching: !e.dead && !!e.crouching,
     hp: Math.max(0, Math.round(e.hp)),
     maxHp: e.maxHp,
     baseSpeed: Number(Number(e.speed || 0).toFixed(3)),
@@ -20479,12 +25292,21 @@ function publicEnemy(e, viewer = null) {
     variantId: e.variantId || 'normal',
     variantName: e.variantName || '',
     faction: e.faction || 'wild',
+    canRob: e.ecologyCaravanMerchant === true && e.ecologyCaravanRobbable === true && !e.dead,
+    caravanMerchant: e.ecologyCaravanMerchant === true,
     hostileToPlayer: viewer
       ? serverActorHostileToPlayer(e, viewer)
       : (e.hostileToPlayer !== false || !!actorHostilityKeys(e, false)?.size),
     role: e.role || e.encounterRole || '',
     encounterRole: e.encounterRole || '',
     wastelandSiteId: String(e.wastelandSiteId || '').slice(0, 64),
+    siteId: String(e.ecologySiteId || '').slice(0, 64),
+    visualActionStartedAt: siteVisual
+      ? siteVisual.startedAt : Math.max(0, Number(e.ecologyVisualActionStartedAt || 0)),
+    ...(e.creatureTypeId === 'mourner' && e.ecologyVisualAction === 'emerge' ? {
+      emergeFromX: e.emergeFromX, emergeFromZ: e.emergeFromZ,
+      emergeMs: Math.max(0, 1500 - (now - Number(e.ecologyVisualActionStartedAt || 0)))
+    } : {}),
     wastelandOwnerFaction: String(e.wastelandOwnerFaction || '').slice(0, 32),
     wastelandOwnerLabel: String(e.wastelandOwnerLabel || '').slice(0, 80),
     profile: String(e.profile || '').slice(0, 64),
@@ -20513,7 +25335,9 @@ function publicEnemy(e, viewer = null) {
     activityType: naturalCreature ? '' : String(e.npcActivityType || '').slice(0, 32),
     goalActivity: naturalCreature ? '' : String(e.npcActivityType || '').slice(0, 32),
     activityPhase: naturalCreature ? '' : String(e.npcActivityPhase || '').slice(0, 24),
-    visualAction: naturalCreature ? '' : String(e.npcActivityVisualAction || '').slice(0, 32),
+    visualAction: String(siteVisual
+      ? siteVisual.action
+      : (e.ecologyVisualAction || (naturalCreature ? '' : npcOccupationVisual(e)) || '')).slice(0, 32),
     activityFacing: naturalCreature || e.npcActivityFacing == null || !Number.isFinite(Number(e.npcActivityFacing))
       ? null
       : Number(Number(e.npcActivityFacing).toFixed(4)),
@@ -20582,7 +25406,7 @@ function publicEnemySnapshotForViewer(enemy, viewer = null, sharedSnapshot = nul
 
 // Compact absolute realtime state. Static identity, equipment, inventory,
 // trader and loot data stay in the reliable enemySnapshot contract.
-// flags: 1=moving, 2=dead, 4=looted, 8=hostile, 16=look, 32=speech, 64=attack tell, 128=ranged tell.
+// flags: 1=moving, 2=dead, 4=looted, 8=hostile, 16=look, 32=speech, 64=attack tell, 128=ranged tell, 256=crouching.
 function publicEnemyFrame(e, viewer = null, now = Date.now()) {
   const aiState = e.aiState || (e.dead ? 'dead' : 'idle');
   const dirX = Number(e.vx || 0);
@@ -20622,7 +25446,8 @@ function publicEnemyFrame(e, viewer = null, now = Date.now()) {
     | (hasLook ? 16 : 0)
     | (speechText ? 32 : 0)
     | (telegraph ? 64 : 0)
-    | (telegraph?.ranged ? 128 : 0);
+    | (telegraph?.ranged ? 128 : 0)
+    | (!e.dead && e.crouching ? 256 : 0);
   const frame = {
     id: e.id,
     x: Number(Number(e.x || 0).toFixed(3)),
@@ -20643,6 +25468,11 @@ function publicEnemyFrame(e, viewer = null, now = Date.now()) {
     frame.attackMs = telegraph.remainingMs;
     frame.attackWindowMs = telegraph.windowMs;
     frame.attackTargetId = telegraph.targetId;
+    if (creatureAttack?.id) frame.attackId = String(creatureAttack.id);
+    if (creatureAttack?.kind === 'coneStun') {
+      frame.attackRange = creatureAttack.range;
+      frame.attackConeDegrees = creatureAttack.coneAngleDegrees;
+    }
   }
   if (scheduleState) frame.scheduleState = scheduleState;
   if (speechText) {
@@ -20660,7 +25490,7 @@ function publicEnemyActivityDelta(e = {}) {
       Math.max(0, Math.floor(Number(e.npcActivityRevision || 0))),
       String(e.npcActivityType || '').slice(0, 32),
       String(e.npcActivityPhase || '').slice(0, 24),
-      String(e.npcActivityVisualAction || '').slice(0, 32),
+      npcOccupationVisual(e),
       e.npcActivityFacing == null || !Number.isFinite(Number(e.npcActivityFacing))
         ? null
         : Number(Number(e.npcActivityFacing).toFixed(4)),
@@ -20740,158 +25570,16 @@ function serverCorpseCleanupAgeMs(enemy, now = Date.now()) {
   return now - Math.max(Number(enemy?.diedAt || now), Number(enemy?.lastLootInspectAt || 0));
 }
 
-function serverShouldRemoveCorpse(enemy, now = Date.now()) {
-  if (!enemy || !enemy.dead || serverCorpseLootIsHeld(enemy, now)) return false;
+function serverShouldRemoveCorpse(enemy, now = Date.now(), room = null) {
+  if (!enemy || !enemy.dead) return false;
+  if (enemy.carcassId) {
+    const resource = room?.resources?.get(enemy.carcassId);
+    return now >= Number(enemy.carcassExpiresAt || 0)
+      || !resource?.carcass || Number(resource.hp || 0) <= 0;
+  }
+  if (serverCorpseLootIsHeld(enemy, now)) return false;
   const ageMs = serverCorpseCleanupAgeMs(enemy, now);
   return enemy.looted ? ageMs > CORPSE_EMPTY_CLEANUP_MS : ageMs > CORPSE_FULL_CLEANUP_MS;
-}
-
-const NPC_CORPSE_LOOT_RADIUS = 13.5;
-const NPC_STATIONARY_CORPSE_LOOT_RADIUS = 3.4;
-const NPC_CORPSE_LOOT_CLAIM_MS = 8000;
-
-function serverNpcCanLootCorpses(enemy = {}) {
-  if (!enemy || enemy.dead || serverNpcIsNaturalCreature(enemy, enemy)) return false;
-  const role = String(enemy.role || enemy.encounterRole || '').toLowerCase();
-  const faction = serverCombatFactionGroup(enemy.faction || 'neutral');
-  if (role === 'animal' || role === 'monster') return false;
-  if (['wild', 'ghouls', 'radscorpions', 'mutant_ants', 'geckos', 'ash_wolves', 'monsters'].includes(faction)) return false;
-  return true;
-}
-
-function serverNpcLootCarryCapacity(enemy = {}) {
-  const strength = clamp(Math.round(Number(enemy.npcProfile?.special?.ST || 5)), 1, 10);
-  const backpack = serverBaseItemId(enemy.equipment?.backpack || '') === 'backpack' ? 20 : 0;
-  return 30 + strength * 8 + backpack;
-}
-
-function serverNpcLootPriority(enemy = {}, itemId = '') {
-  const id = serverBaseItemId(itemId);
-  const activeWeapon = serverNpcWeaponDef(enemy);
-  if (activeWeapon?.ammoType === id) return 1200;
-  const weapon = SERVER_WEAPONS[id];
-  if (weapon) {
-    const ammoReady = !weapon.ammoType || serverInventoryQty(enemy.inventory || [], weapon.ammoType) > 0;
-    return (ammoReady ? 1000 : 520) + Number(weapon.dmg?.[1] || 0);
-  }
-  if (['stim', 'medkit', 'doctorBag', 'antibiotics'].includes(id)) return 820;
-  if (VALID_EQUIPMENT.armor.has(id) || VALID_EQUIPMENT.helmet.has(id) || VALID_EQUIPMENT.boots.has(id) || VALID_EQUIPMENT.backpack.has(id)) return 700;
-  if (id === 'silver') return 650;
-  if (['ammo9', 'ammo556', 'shotgunShell', 'energyCell', 'napalm', 'rocketAmmo'].includes(id)) return 620;
-  if (['water', 'food'].includes(id)) return 520;
-  return 300;
-}
-
-function serverNpcCorpseLootTarget(room, enemy, now = Date.now()) {
-  if (!room?.enemies || !enemy) return null;
-  const radius = enemy.stationary ? NPC_STATIONARY_CORPSE_LOOT_RADIUS : NPC_CORPSE_LOOT_RADIUS;
-  const ignoredId = now < Number(enemy.npcLootIgnoreUntil || 0) ? String(enemy.npcLootIgnoreCorpseId || '') : '';
-  const candidates = [];
-  for (const corpse of roomEnemySpatialCandidates(room, enemy.x, enemy.z, radius, { excludeActor: enemy })) {
-    if (!corpse || !corpse.dead || corpse.id === enemy.id || corpse.id === ignoredId) continue;
-    if (!serverFactionsHostile(enemy, corpse)) continue;
-    if (!Array.isArray(corpse.loot) || !corpse.loot.some(row => Number(row?.qty || 0) > 0)) continue;
-    if (serverCorpseLootIsHeld(corpse, now) || Number(corpse.npcLootProtectedUntil || 0) > now) continue;
-    const claimedBy = String(corpse.npcLootClaimedBy || '');
-    if (claimedBy && claimedBy !== enemy.id && Number(corpse.npcLootClaimUntil || 0) > now) continue;
-    const distance = Math.hypot(Number(corpse.x || 0) - Number(enemy.x || 0), Number(corpse.z || 0) - Number(enemy.z || 0));
-    if (distance > radius) continue;
-    candidates.push({ corpse, distance, killerBonus: String(corpse.killerId || '') === String(enemy.id || '') ? -4 : 0 });
-  }
-  // Мешки убитых NPC: мародёр подбирает их, как раньше обирал тело врага.
-  for (const bag of room.lootBags?.values() || []) {
-    if (bag.id === ignoredId || !serverNpcLootBagAvailable(enemy, bag, now)) continue;
-    const distance = Math.hypot(Number(bag.x || 0) - Number(enemy.x || 0), Number(bag.z || 0) - Number(enemy.z || 0));
-    if (distance > radius) continue;
-    candidates.push({ corpse: bag, distance, killerBonus: String(bag.killerId || '') === String(enemy.id || '') ? -4 : 0 });
-  }
-  candidates.sort((a, b) => (a.distance + a.killerBonus) - (b.distance + b.killerBonus)
-    || Number(a.corpse.diedAt || a.corpse.createdAt || 0) - Number(b.corpse.diedAt || b.corpse.createdAt || 0));
-  return candidates[0]?.corpse || null;
-}
-
-/** Мешок убитого NPC, который этот мародёр может подобрать сейчас. Рюкзаки игроков NPC не трогают. */
-function serverNpcLootBagAvailable(enemy, bag, now = Date.now()) {
-  if (!bag?.lootBag || bag.sourceType !== 'npc') return false;
-  if (!serverFactionsHostile(enemy, bag.sourceFaction)) return false;
-  if (!lootBags.mergeLootRows(bag.loot).length || Number(bag.npcLootProtectedUntil || 0) > now) return false;
-  const claimedBy = String(bag.npcLootClaimedBy || '');
-  return !(claimedBy && claimedBy !== enemy.id && Number(bag.npcLootClaimUntil || 0) > now);
-}
-
-function updateServerNpcCorpseLooting(room, enemy, dt, now = Date.now()) {
-  if (!serverNpcCanLootCorpses(enemy) || enemy.targetId || enemy.factionTargetId) return false;
-  if (now < Number(enemy.npcLootCooldownUntil || 0)) return false;
-  const targetId = String(enemy.npcLootTargetId || '');
-  let corpse = targetId ? (room.enemies.get(targetId) || room.lootBags?.get(targetId) || null) : null;
-  const targetInvalid = corpse?.lootBag
-    ? !room.lootBags?.has(corpse.id) || !serverNpcLootBagAvailable(enemy, corpse, now)
-    : !corpse
-      || !corpse.dead
-      || corpse.looted
-      || serverCorpseLootIsHeld(corpse, now)
-      || Number(corpse.npcLootProtectedUntil || 0) > now
-      || !serverFactionsHostile(enemy, corpse)
-      || !Array.isArray(corpse.loot)
-      || !corpse.loot.length;
-  if (targetInvalid) {
-    if (corpse && String(corpse.npcLootClaimedBy || '') === String(enemy.id || '')) {
-      corpse.npcLootClaimedBy = '';
-      corpse.npcLootClaimUntil = 0;
-    }
-    corpse = serverNpcCorpseLootTarget(room, enemy, now);
-    enemy.npcLootTargetId = corpse?.id || '';
-  }
-  if (!corpse) {
-    enemy.npcLootCooldownUntil = now + 900;
-    return false;
-  }
-
-  corpse.npcLootClaimedBy = enemy.id;
-  corpse.npcLootClaimUntil = now + NPC_CORPSE_LOOT_CLAIM_MS;
-  enemy.aiState = 'loot';
-  setEnemyLookAt(enemy, corpse);
-  const distance = Math.hypot(Number(corpse.x || 0) - Number(enemy.x || 0), Number(corpse.z || 0) - Number(enemy.z || 0));
-  if (distance > 1.55) {
-    moveEnemyTowards(room, enemy, Number(corpse.x || 0), Number(corpse.z || 0), Math.max(0.75, Number(enemy.speed || 1.6) * 0.68), dt, {
-      ignoreSeparationIds: corpse.id,
-      separationWeight: 0.18
-    });
-    return true;
-  }
-
-  enemy.vx = 0;
-  enemy.vz = 0;
-  const result = transferCorpseLoot(enemy, corpse, {
-    allowed: id => SERVER_ITEM_IDS.has(serverBaseItemId(id)) && serverBaseItemId(id) !== 'fists',
-    stackLimit: serverItemStackLimit,
-    itemWeight: serverItemWeight,
-    capacity: serverNpcLootCarryCapacity(enemy),
-    priority: id => serverNpcLootPriority(enemy, id)
-  });
-  corpse.lastLootInspectAt = now;
-  corpse.npcLootClaimedBy = '';
-  corpse.npcLootClaimUntil = 0;
-  enemy.npcLootTargetId = '';
-  enemy.npcLootCooldownUntil = now + (result.taken.length ? 1600 : 7000);
-  enemy.npcLootIgnoreCorpseId = corpse.id;
-  enemy.npcLootIgnoreUntil = now + (result.remaining.length ? 12000 : 1200);
-  enemy.aiState = 'idle';
-  clearEnemyLook(enemy);
-
-  if (!result.taken.length) return false;
-  enemy.inventory = sanitizeServerInventorySnapshot(enemy.inventory || [], { includeEquipped: true });
-  enemy.inventoryUpdatedAt = now;
-  enemy.lastNpcLootAt = now;
-  if (corpse.lootBag) {
-    // Опустевший мешок исчезает у всех, как после обыска игроком.
-    if (!corpse.loot.length) serverRemoveLootBag(room, corpse);
-    serverSyncRoomGroundDrops(room);
-    emitWorldContainersSnapshot(room, true);
-  } else if (corpse.looted) corpse.diedAt = Math.min(Number(corpse.diedAt || now), now - 1000);
-  refreshRoomWorldState(room);
-  emitEnemySnapshot(room, true);
-  return true;
 }
 
 // Публичная проекция runtime-записи предмета: у артефактов скрытые свойства и
@@ -20952,6 +25640,7 @@ function findRoomResource(room, data = {}) {
 }
 
 function updateResourceTile(room, r) {
+  room?.resources?.touch?.();
   if (!room || !r || r.carcass || !Array.isArray(room.map) || !Array.isArray(room.map[r.tz])) return;
   room.map[r.tz][r.tx] = r.authoredObjectId || Number(r.hp || 0) <= 0
     ? TILE_TYPES.GRASS
@@ -20961,6 +25650,7 @@ function updateResourceTile(room, r) {
 }
 
 function emitResourceUpdate(room, resource, actorId = '', item = null) {
+  room?.resources?.touch?.();
   if (!room || !resource || !room.sockets || !room.sockets.size) return;
   const payload = {
     roomId: room.id,
@@ -21012,8 +25702,9 @@ function publicWorldContainer(c) {
     empty: loot.length === 0,
     // Мешок или рюкзак с добычей: клиент рисует его своей моделью и обыскивает.
     lootBag: c.lootBag === true,
-    kind: c.lootBag === true ? String(c.kind || 'sack') : '',
-    itemRuntimeRecords: c.lootBag === true
+    kind: c.lootBag === true ? String(c.kind || 'sack') : String(c.containerKind || ''),
+    personal: c.explorationCache === true,
+    itemRuntimeRecords: c.lootBag === true || c.managedRewardContainer === true
       ? Object.values(c.itemRuntimeRecords || {}).flat().map(publicWeaponRuntimeRecord)
       : [],
     expiresAt: c.lootBag === true ? Number(c.expiresAt || 0) : 0,
@@ -21026,17 +25717,16 @@ function emitWorldContainersSnapshot(room, force = false, targetSocketId = '') {
   const now = Date.now();
   if (!targetSocketId && !force && now - Number(room.lastContainerSnapshotAt || 0) < 160) return;
   if (!targetSocketId) room.lastContainerSnapshotAt = now;
-  const target = targetSocketId || room.id;
   if (targetSocketId) {
     realtimeNetworkMetrics.targetedRoomSnapshots++;
     realtimeNetworkMetrics.avoidedRoomSnapshotDeliveries += Math.max(0, room.sockets.size - 1);
   }
-  io.to(target).emit('worldContainersSnapshot', {
-    roomId: room.id,
-    locationId: room.locationId,
-    t: now,
-    containers: [...(room.containers || new Map()).values()].map(publicWorldContainer)
-  });
+  for (const socketId of targetSocketId ? [targetSocketId] : room.sockets) {
+    io.to(socketId).emit('worldContainersSnapshot', {
+      roomId: room.id, locationId: room.locationId, t: now,
+      containers: serverViewerWorldContainers(room, players.get(socketId))
+    });
+  }
 }
 function emitGroundItemsSnapshot(room, force = false, targetSocketId = '') {
   if (!room || (!targetSocketId && !room.sockets.size)) return;
@@ -21057,12 +25747,93 @@ function emitGroundItemsSnapshot(room, force = false, targetSocketId = '') {
 }
 const SERVER_GROUND_ITEM_TTL_MS = 30 * 60 * 1000;
 
-function cleanupGroundItems(room, now = Date.now()) {
+function serverRecordPhysicalItemDestruction(input = {}, now = Date.now()) {
+  const quantities = new Map(), ammo = new Map(), unresolved = new Map(Object.entries(input.unresolved || {}));
+  const records = input.runtimeRecords || {}, seen = new Map(), invalidAmmo = new Set();
+  const block = (id, reason) => unresolved.set(String(id || 'unknown-ground-item'), reason);
+  for (const row of Array.isArray(input.rows) ? input.rows : []) {
+    const id = serverBaseItemId(row?.id || '');
+    if (id === 'silver' || id === 'fists' || row?.qty === 0) continue;
+    const retiredWitness = input.sourceKind === 'npc-restart'
+      && retiredMaterialsMigration.RETIRED_ITEMS.some(item => item.id === id);
+    if (!id || !SERVER_ITEM_IDS.has(id) && !retiredWitness) { block(id, 'unknown-ground-item'); continue; }
+    if (!Number.isSafeInteger(row.qty) || row.qty < 0) { block(id, 'invalid-ground-quantity'); continue; }
+    const qty = (quantities.get(id) || 0) + row.qty;
+    if (!Number.isSafeInteger(qty)) { block(id, 'unsafe-ground-total'); quantities.delete(id); continue; }
+    if (unresolved.get(id) !== 'unsafe-ground-total') quantities.set(id, qty);
+  }
+  for (const [id, qty] of quantities) {
+    const weapon = SERVER_WEAPONS[id];
+    if (!weapon?.ammoType) continue;
+    const ammoId = weapon.ammoType, list = records[id];
+    // NPC combat spends its flat inventory ammo. An uninstanced NPC kit has
+    // no hidden magazine; real instance records still require validation.
+    if (input.inventoryAmmo === true && list === undefined) continue;
+    if (!SERVER_ITEM_IDS.has(ammoId) || !Array.isArray(list) || list.length !== qty) {
+      block(ammoId || id, 'unproven-ground-magazines'); invalidAmmo.add(ammoId); continue;
+    }
+    for (const raw of list) {
+      const rawId = raw?.id || raw?.itemRuntimeId || '';
+      if (typeof rawId !== 'string' || rawId === id || serverRuntimeItemKey(rawId, id) !== rawId
+        || raw?.baseId && serverBaseItemId(raw.baseId) !== id
+        || !Number.isSafeInteger(raw?.loaded) || raw.loaded < 0
+        || raw.itemRuntimeId && raw.itemRuntimeId !== rawId) {
+        block(ammoId, 'invalid-ground-weapon-record'); invalidAmmo.add(ammoId); continue;
+      }
+      if (seen.has(rawId)) {
+        block(ammoId, 'duplicate-ground-weapon-record'); invalidAmmo.add(ammoId);
+        invalidAmmo.add(seen.get(rawId)); continue;
+      }
+      seen.set(rawId, ammoId);
+      const record = sanitizeServerWeaponRuntimeRecord(raw, id);
+      if (!record || record.id !== rawId || record.baseId !== id || record.loaded !== raw.loaded) {
+        block(ammoId, 'invalid-ground-weapon-record'); invalidAmmo.add(ammoId); continue;
+      }
+      const loaded = (ammo.get(ammoId) || 0) + record.loaded;
+      if (!Number.isSafeInteger(loaded)) { block(ammoId, 'unsafe-ground-magazines'); invalidAmmo.add(ammoId); continue; }
+      ammo.set(ammoId, loaded);
+    }
+  }
+  for (const [rawId, list] of Object.entries(records)) {
+    const id = serverBaseItemId(rawId);
+    if (!quantities.has(id) && Array.isArray(list) && list.length)
+      block(SERVER_WEAPONS[id]?.ammoType || id, 'orphaned-ground-weapon-record');
+  }
+  for (const [id, qty] of ammo) if (!invalidAmmo.has(id) && qty > 0) {
+    const total = (quantities.get(id) || 0) + qty;
+    if (Number.isSafeInteger(total)) quantities.set(id, total);
+    else block(id, 'unsafe-ground-total');
+  }
+  const destroyed = [...quantities].filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id, qty }));
+  if (destroyed.length) serverRecordItemFlow({ destroyed }, now);
+  if (unresolved.size) {
+    const sourceKey = JSON.stringify([input.sourceKind || 'ground', String(input.roomId || ''), String(input.ownerId || '')]);
+    savesDb.physicalItemDestructionForensics = { ...savesDb.physicalItemDestructionForensics,
+      [sourceKey]: { at: now, sourceKind: input.sourceKind || 'ground', roomId: String(input.roomId || ''),
+        ownerId: String(input.ownerId || ''), unresolved: Object.fromEntries(unresolved), destroyed,
+        raw: structuredClone(input.raw || { rows: input.rows, runtimeRecords: records }) } };
+    if (WORLD_ECONOMY.worldModel.blackMarket) {
+      const original = serverBlackMarketStore(now), staged = rewardMarket.stageTransaction(original, []);
+      staged.itemFlowBlockers = { ...original.itemFlowBlockers,
+        groundDrops: { ...original.itemFlowBlockers?.groundDrops, ...Object.fromEntries(unresolved) } };
+      savesDb.blackMarket = rewardMarket.commitTransaction(staged, original);
+      SERVER_BLACK_MARKET_NORMALIZED.add(staged);
+      serverMarkBlackMarketDirty();
+    }
+  }
+  return { destroyed, unresolved: Object.fromEntries(unresolved) };
+}
+
+function cleanupGroundItems(room, now = Date.now(), options = {}) {
   if (!room || !room.groundItems) return false;
   let changed = false;
   const ttl = SERVER_GROUND_ITEM_TTL_MS;
   for (const [id, g] of [...room.groundItems.entries()]) {
     if (!g || !SERVER_ITEM_IDS.has(g.itemId) || Number(g.qty || 0) <= 0 || now - Number(g.createdAt || now) > ttl) {
+      if (g) serverRecordPhysicalItemDestruction({ sourceKind: 'ground', roomId: room.id, ownerId: id, raw: g,
+        rows: [{ id: g.itemId, qty: g.qty }], runtimeRecords: { [serverBaseItemId(g.itemId)]: g.itemRuntimeRecords || [] } }, now);
+      if (g?.itemId === 'silver' && Number.isSafeInteger(g.qty) && g.qty > 0)
+        serverRecordMonetaryFlow('ground-expiry', { burned: g.qty }, now);
       room.groundItems.delete(id);
       changed = true;
     }
@@ -21071,10 +25842,10 @@ function cleanupGroundItems(room, now = Date.now()) {
   let bagsChanged = false;
   for (const bag of [...(room.lootBags?.values() || [])]) {
     if (!lootBags.lootBagSpent(bag, now)) continue;
-    serverRemoveLootBag(room, bag);
+    serverRemoveLootBag(room, bag, now);
     bagsChanged = true;
   }
-  if (changed || bagsChanged) serverSyncRoomGroundDrops(room);
+  if ((changed || bagsChanged) && options.sync !== false) serverSyncRoomGroundDrops(room);
   if (bagsChanged) emitWorldContainersSnapshot(room, true);
   return changed || bagsChanged;
 }
@@ -21119,13 +25890,42 @@ function serverPlaceLootBag(room, bag, now = Date.now()) {
   serverAttachLootBags(room);
   serverSyncRoomGroundDrops(room);
   refreshRoomWorldState(room, { force: true });
-  emitWorldContainersSnapshot(room, true);
+  serverAfterEconomicCommit(() => emitWorldContainersSnapshot(room, true));
   return bag;
 }
 
-function serverRemoveLootBag(room, bag) {
+function serverFinishNpcBagSource(room, enemy, bagId, marks, now) {
+  const actorId = String(enemy.worldBattleActorId || enemy.actorId || '');
+  if (actorId) {
+    // The canonical actor must receive the death and any proven reward burn
+    // before its inventory is moved to a player bag. The entire operation is
+    // still inside the shared economic persistence frame.
+    if (!serverSyncNpcOwningWorldActors(room, enemy)) serverSyncRetiringNpcWallets([enemy]);
+    if (enemy.monetaryBurnProof) serverSyncNpcMonetaryBurnProof(room, enemy);
+    const result = WASTELAND_SIM.finishNpcLootBagDrop({ actorId,
+      monetaryWalletEpoch: enemy.monetaryWalletEpoch, lootBagId: bagId, silverBefore: marks,
+      roomId: room.id, createdAt: now });
+    if (!result.ok || bagId && !result.changed) return false;
+  }
+  enemy.loot = [];
+  enemy.inventory = [];
+  enemy.blackMarketLoot = null;
+  enemy.itemRuntimeRecords = {};
+  enemy.lootBagId = bagId;
+  enemy.looted = true;
+  enemy.corpseLootPrepared = true;
+  if (marks > 0) serverRecordMonetaryFlow('npc-loot-bag-transfer', { transferred: marks }, now);
+  return true;
+}
+
+function serverRemoveLootBag(room, bag, now = Date.now()) {
   if (!room || !bag) return;
-  room.lootBags?.delete(bag.id);
+  if (room.lootBags?.get(bag.id) !== bag && room.containers?.get(bag.id) !== bag) return;
+  const remainingMarks = serverExactLegacyMarks(bag.loot || []);
+  serverRecordPhysicalItemDestruction({ sourceKind: 'loot-bag', roomId: room.id, ownerId: bag.id, raw: bag,
+    rows: bag.loot || [], runtimeRecords: bag.itemRuntimeRecords || {} }, now);
+  if (remainingMarks > 0) serverRecordMonetaryFlow('loot-bag-removal', { burned: remainingMarks }, now);
+  if (room.lootBags?.get(bag.id) === bag) room.lootBags.delete(bag.id);
   if (room.containers?.get(bag.id) === bag) room.containers.delete(bag.id);
 }
 
@@ -21134,15 +25934,26 @@ function serverRemoveLootBag(room, bag) {
  * а тело остаётся лежать пустым. Нечего ронять — мешка нет.
  */
 function serverDropNpcLootBag(room, enemy, now = Date.now()) {
+  if (!serverEconomicMutationFrame)
+    return serverRunWorldEconomicMutation([], () => serverDropNpcLootBag(room, enemy, now));
   if (!room || !enemy || enemy.lootBagId !== undefined) return null;
+  if (enemy.legacyNaturalRetirement?.pendingProof === true && naturalCreatureRetirement.pending(enemy)) return null;
+  serverCheckSettledNpcCurrency(room, enemy);
+  const marks = serverExactLegacyMarks(enemy.loot || []);
   const rows = lootBags.mergeLootRows(enemy.loot, id => SERVER_ITEM_IDS.has(id));
   const traderBalance = serverNpcHoldsTraderBalance(enemy);
   const blackMarketLoot = enemy.blackMarketLoot || null;
-  enemy.loot = [];
-  enemy.inventory = [];
-  enemy.blackMarketLoot = null;
-  enemy.lootBagId = '';
-  if (!rows.length) return null;
+  if (serverExactLegacyMarks(rows) !== marks)
+    throw new Error('NPC loot bag preparation changed its actual currency');
+  if (!rows.length) {
+    if (serverFinishNpcBagSource(room, enemy, '', 0, now)) persistSaves();
+    return null;
+  }
+  const records = structuredClone(enemy.itemRuntimeRecords || {});
+  if (blackMarketLoot?.record) {
+    const held = records[blackMarketLoot.itemId] ||= [];
+    if (!held.some(record => record.id === blackMarketLoot.record.id)) held.push({ ...blackMarketLoot.record });
+  }
   const point = lootBags.lootBagPoint(enemy, (room.rng || Math.random)(), (x, z) => isRoomWalkableWorld(room, x, z, 0.3));
   const tile = worldToTile(point.x, point.z, roomTileDims(room));
   const bag = lootBags.buildLootBag({
@@ -21154,15 +25965,28 @@ function serverDropNpcLootBag(room, enemy, now = Date.now()) {
     tx: tile.tx,
     tz: tile.tz,
     rows,
+    records,
     now,
     source: { type: 'npc', id: enemy.id, faction: enemy.faction, killerId: enemy.killerId, traderBalance },
     isItem: id => SERVER_ITEM_IDS.has(id)
   });
   if (!bag) return null;
-  bag.blackMarketLoot = blackMarketLoot;
-  bag.npcLootProtectedUntil = Number(enemy.npcLootProtectedUntil || 0);
-  enemy.lootBagId = bag.id;
-  return serverPlaceLootBag(room, bag, now);
+  if (serverExactLegacyMarks(bag.loot || []) !== marks)
+    throw new Error('NPC loot bag does not hold the entire source currency');
+  if (!serverFinishNpcBagSource(room, enemy, bag.id, marks, now)) return null;
+  if (marks > 0 && (enemy.worldBattleActorId || enemy.actorId)) bag.npcCurrencySource = {
+    actorId: String(enemy.worldBattleActorId || enemy.actorId), walletEpoch: enemy.monetaryWalletEpoch
+  };
+  bag.blackMarketLoot = blackMarketLoot?.record ? null : blackMarketLoot;
+  bag.rewardMarketSettled = !!enemy.rewardMarketSettled;
+  serverRegisterNpcIncomeSource(room, enemy, bag);
+  const legacyCurrency = savesDb.legacyLootCurrency?.[`npc:${room.id}:${enemy.id}`];
+  if (legacyCurrency?.status === 'unresolved') legacyCurrency.owner = {
+    kind: 'lootBag', roomId: room.id, id: bag.id
+  };
+  const placed = serverPlaceLootBag(room, bag, now);
+  persistSaves();
+  return placed;
 }
 
 // Предметы на земле переживают перезапуск сервера: выпавший при смерти
@@ -21199,14 +26023,8 @@ function sanitizeServerGroundDropRecord(row = {}, now = Date.now()) {
   };
 }
 
-let serverGroundDropPersistTimer = null;
 function scheduleServerGroundDropPersist() {
-  if (serverGroundDropPersistTimer) return;
-  serverGroundDropPersistTimer = setTimeout(() => {
-    serverGroundDropPersistTimer = null;
-    try { persistSaves(); } catch (err) { console.error('Ground drop persist failed:', err); }
-  }, 1500);
-  if (typeof serverGroundDropPersistTimer.unref === 'function') serverGroundDropPersistTimer.unref();
+  return persistSaves.deferredWriter.schedule();
 }
 
 // Мешки и рюкзаки с добычей сохраняются той же записью, что вещи на земле и
@@ -21222,6 +26040,9 @@ function serverSyncRoomGroundDrops(room) {
   if (!room?.id || !(room.groundItems instanceof Map)) return;
   const store = serverGroundDropStore();
   const now = Date.now();
+  // Expiry removes the actual owner and records its burn before persistence.
+  // Filtering only the saved mirror would silently lose cash after restart.
+  cleanupGroundItems(room, now, { sync: false });
   const rows = [...room.groundItems.values()].map(row => sanitizeServerGroundDropRecord(row, now)).filter(Boolean);
   if (rows.length) store[room.id] = rows;
   else delete store[room.id];
@@ -21241,14 +26062,38 @@ function serverRestoreRoomGroundDrops(room) {
   const now = Date.now();
   let restored = 0;
   for (const raw of rows) {
+    if (room.groundItems.has(raw?.id)) continue;
+    if (typeof raw?.id === 'string' && raw.id && Number.isSafeInteger(raw.createdAt) && raw.createdAt > 0
+      && now - raw.createdAt > SERVER_GROUND_ITEM_TTL_MS) {
+      room.groundItems.set(raw.id, raw);
+      continue;
+    }
     const item = sanitizeServerGroundDropRecord(raw, now);
-    if (!item || room.groundItems.has(item.id)) continue;
+    if (!item || !Number.isSafeInteger(raw?.qty) || raw.qty < 0) {
+      serverRecordPhysicalItemDestruction({ sourceKind: 'ground', roomId: room.id, ownerId: raw?.id, raw,
+        unresolved: { [serverBaseItemId(raw?.itemId) || 'unknown-ground-item']: 'unproven-ground-record' } }, now);
+      continue;
+    }
+    if (room.groundItems.has(item.id)) continue;
     room.groundItems.set(item.id, item);
     restored++;
   }
   if (!(room.lootBags instanceof Map)) room.lootBags = new Map();
   let restoredBags = 0;
   for (const raw of bagRows) {
+    if (room.lootBags.has(raw?.id)) continue;
+    const kind = lootBags.lootBagKind(raw?.kind), createdAt = raw?.createdAt;
+    const expiresAt = Number.isSafeInteger(createdAt) && createdAt > 0
+      ? Math.min(createdAt + lootBags.LOOT_BAG_KINDS[kind].ttlMs, Number(raw?.expiresAt || Infinity)) : Infinity;
+    if (typeof raw?.id === 'string' && raw.id && Number.isSafeInteger(expiresAt) && expiresAt <= now) {
+      room.lootBags.set(raw.id, { ...raw, expiresAt });
+      continue;
+    }
+    const unresolved = Object.fromEntries((Array.isArray(raw?.loot) ? raw.loot : [])
+      .filter(row => !SERVER_ITEM_IDS.has(serverBaseItemId(row?.id)) || !Number.isSafeInteger(row?.qty) || row.qty < 0)
+      .map(row => [serverBaseItemId(row?.id) || 'unknown-ground-item', 'unproven-ground-record']));
+    if (Object.keys(unresolved).length) serverRecordPhysicalItemDestruction({ sourceKind: 'loot-bag', roomId: room.id,
+      ownerId: raw?.id, raw, unresolved }, now);
     const bag = lootBags.restoreLootBag(raw, {
       now,
       isItem: id => SERVER_ITEM_IDS.has(id),
@@ -21396,7 +26241,7 @@ function serverCurrentShiftState(now = Date.now(), player = null) {
     earlyWarning,
     clanEventDetectionPct: clamp(Number(clanBenefits.eventDetectionPct || 0), 0, 1),
     sheltered: !!player && (safeShelters.has(locationId) || roomLocation(rooms.get(player.roomId))?.safe === true
-      || !!serverPlayerSafeSite(player)),
+      || !!serverPlayerSafeSite(player) || serverPlayerInsideAlifeOutpost(player)),
     storm: publicRadiationStorm(storm, stormHere.frame, stormHere.here)
   };
 }
@@ -21404,10 +26249,13 @@ function serverCurrentShiftState(now = Date.now(), player = null) {
 // Аномальные поля локации для рождения артефактов: авторская runtime-сцена
 // (Unity-экспорт) имеет приоритет, лор-каталог — запасной источник.
 function serverLocationAnomalyFields(locationId = '') {
-  const runtime = LOCATIONS[normalizeLocationId(locationId)];
-  if (Array.isArray(runtime?.anomalyFields) && runtime.anomalyFields.length) return runtime.anomalyFields;
+  const id = normalizeLocationId(locationId);
+  const runtime = LOCATIONS[id];
+  if (Array.isArray(runtime?.anomalyFields) && runtime.anomalyFields.length)
+    return anomalyClusters.fieldsForLocation(ANOMALY_CLUSTERS, id, runtime.anomalyFields);
   const lore = kromkaLocationLore(locationId);
-  return Array.isArray(lore?.anomalyFields) ? lore.anomalyFields : [];
+  return anomalyClusters.fieldsForLocation(ANOMALY_CLUSTERS, id,
+    Array.isArray(lore?.anomalyFields) ? lore.anomalyFields : []);
 }
 
 function serverArtifactBirthStore() {
@@ -21417,14 +26265,57 @@ function serverArtifactBirthStore() {
   return savesDb.anomalyBirths;
 }
 
-let serverArtifactBirthPersistTimer = null;
+// A failed journal commit may already have written the transaction record.
+// Keep the claim unavailable for NPC abilities until a successful retry, while
+// its birth remains reserved in memory so neither a second NPC nor a player
+// can take the same spawn ID.
+const pendingNpcArtifactClaims = new Set();
+
+function serverCommitNpcArtifactClaims() {
+  if (!pendingNpcArtifactClaims.size) return true;
+  try {
+    persistSaves();
+  } catch (error) {
+    console.error('NPC artifact claim persist failed:', error);
+    return false;
+  }
+  const committed = new Set(pendingNpcArtifactClaims);
+  pendingNpcArtifactClaims.clear();
+  const touchedLocations = new Set([...committed].map(id =>
+    serverArtifactBirthStore().npcClaims?.[id]?.locationId).filter(Boolean));
+  for (const room of rooms.values()) {
+    let changed = false;
+    for (const actor of room.enemies?.values() || []) {
+      if (!actor?.ecologyGroupId || actor.dead) continue;
+      const claim = npcArtifactClaimForMember(serverArtifactBirthStore(), actor.ecologyGroupId, actor.ecologyMemberId);
+      if (!claim || !committed.has(claim.id)) continue;
+      actor.ecologyArtifactClaimId = claim.id;
+      changed = true;
+    }
+    if (changed) emitEnemySnapshot(room, true);
+    if (touchedLocations.has(String(room.locationId || ''))) {
+      serverEnsureRoomArtifacts(room, Date.now());
+      room.worldStateDirty = true;
+      for (const occupant of livePlayersInRoom(room)) emitServerArtifactState(occupant, 'npcCollected');
+    }
+  }
+  return true;
+}
+
+function serverNpcClaimBornArtifact(locationId, artifactId, groupId, memberId, now = Date.now()) {
+  if (!artifactId || pendingNpcArtifactClaims.size) return null;
+  const store = serverArtifactBirthStore();
+  if (KROMKA_CLAIMED_ARTIFACT_IDS.has(String(artifactId))) return null;
+  const claim = claimArtifactBirthForNpc(store, locationId, artifactId, { groupId, memberId }, now);
+  if (!claim) return null;
+  KROMKA_CLAIMED_ARTIFACT_IDS.add(claim.id);
+  savesDb.claimedArtifactIds = [...KROMKA_CLAIMED_ARTIFACT_IDS];
+  pendingNpcArtifactClaims.add(claim.id);
+  return serverCommitNpcArtifactClaims() ? claim : null;
+}
+
 function scheduleServerArtifactBirthPersist() {
-  if (serverArtifactBirthPersistTimer) return;
-  serverArtifactBirthPersistTimer = setTimeout(() => {
-    serverArtifactBirthPersistTimer = null;
-    try { persistSaves(); } catch (err) { console.error('Artifact birth persist failed:', err); }
-  }, 1500);
-  if (typeof serverArtifactBirthPersistTimer.unref === 'function') serverArtifactBirthPersistTimer.unref();
+  return persistSaves.deferredWriter.schedule();
 }
 
 // Одна проверка в минуту на свободное поле каждой локации с аномалиями.
@@ -21507,6 +26398,8 @@ function emitServerArtifactState(player = {}, reason = 'update') {
     detector: KROMKA_ARTIFACT_INDEXES.detectors[String(player.equipment?.detector || '')] || null,
     artifacts: publicArtifactsForPlayer(room, player, KROMKA_ARTIFACT_CATALOG),
     artifactRuntime: publicArtifactRuntime(player),
+    radiation: clamp(Number(player.radiation) || 0, 0, 500),
+    radiationRate: Number(player.artifactRuntime?.radiationRate || 0),
     t: Date.now()
   };
   io.to(player.id).emit('artifactState', payload);
@@ -21534,6 +26427,12 @@ function serverPersonalBaseForAccount(accountId = '', create = true) {
   const base = current && typeof current === 'object' ? Object.assign(current, normalized) : normalized;
   base.inventoryRuntime = sanitizeServerWeaponRuntimeStore(base.inventoryRuntime || {});
   sanitizeResidentState(base, KROMKA_BASE_RESIDENT_CATALOG);
+  if (base.itemFlowOpeningVersion !== 1) {
+    const opening = Object.entries(base.inventory || {}).filter(([itemId, qty]) => itemId !== 'silver' && qty > 0)
+      .map(([itemId, qty]) => ({ id: itemId, qty }));
+    serverRecordItemFlow({ opening }, Date.now());
+    base.itemFlowOpeningVersion = 1;
+  }
   serverApplyResidentPassiveProduction(base, Date.now());
   savesDb.personalBases[id] = base;
   return base;
@@ -21541,23 +26440,47 @@ function serverPersonalBaseForAccount(accountId = '', create = true) {
 
 function serverApplyResidentPassiveProduction(base = {}, now = Date.now()) {
   const bonuses = calculateResidentBonuses(base, KROMKA_BASE_RESIDENT_CATALOG);
-  const scrapPerHour = Math.max(0, Number(bonuses.scrapPerHour || 0));
+  const orePerHour = Math.max(0, Number(bonuses.orePerHour || 0));
   const lastAt = Math.max(0, Number(base.lastResidentProductionAt || 0));
   if (!lastAt) {
     base.lastResidentProductionAt = now;
     return 0;
   }
-  if (scrapPerHour <= 0) {
+  if (orePerHour <= 0) {
     base.lastResidentProductionAt = now;
     return 0;
   }
   const elapsed = Math.min(72 * 3600000, Math.max(0, now - lastAt));
-  const produced = Math.floor(elapsed / 3600000 * scrapPerHour);
+  const produced = Math.floor(elapsed / 3600000 * orePerHour);
   if (produced <= 0) return 0;
-  base.inventory.scrap = Math.min(serverItemStackLimit('scrap'), Number(base.inventory.scrap || 0) + produced);
-  base.lastResidentProductionAt = lastAt + produced / scrapPerHour * 3600000;
+  const before = Number(base.inventory.ore || 0);
+  const after = Math.max(before, Math.min(serverItemStackLimit('ore'), before + produced));
+  if (after > before) serverRecordItemFlow({ crafted: [{ id: 'ore', qty: after - before }] }, now);
+  base.inventory.ore = after;
+  base.lastResidentProductionAt = lastAt + produced / orePerHour * 3600000;
   base.updatedAt = now;
   return produced;
+}
+
+function serverApplyBaseJobOutput(base, output, bonuses, now, jobTypeId = '') {
+  const changes = [], crafted = [];
+  let issued = 0;
+  for (const [id, qty] of Object.entries(output || {})) {
+    let multiplier = 1;
+    if (id === 'medicine') multiplier += Number(bonuses.medicineOutputPct || 0);
+    if (jobTypeId === 'filters' && id !== 'silver') multiplier += Number(bonuses.filterOutputPct || 0);
+    if (id === 'food') multiplier += Number(bonuses.foodOutputPct || 0);
+    const amount = Math.max(1, Math.floor(Number(qty || 0) * multiplier));
+    const after = Number(base.inventory[id] || 0) + amount;
+    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(after))
+      throw new RangeError('Base production quantity exceeds the safe integer range');
+    changes.push({ id, after });
+    if (id === 'silver') issued += amount;
+    else crafted.push({ id, qty: amount });
+  }
+  if (crafted.length) serverRecordItemFlow({ crafted }, now);
+  for (const { id, after } of changes) base.inventory[id] = after;
+  if (issued > 0) serverRecordMonetaryFlow('base-production', { issued }, now);
 }
 
 function serverResidentBonusesForPlayer(player = {}, requireOwnBase = false) {
@@ -21573,11 +26496,11 @@ function serverBaseJobQueueLimit(base = {}) {
   return 4 + clamp(Math.floor(Number(bonuses.extraOrders || 0)), 0, 4);
 }
 
-/** Экономия сырья работ базы от жителей: Агроном бережёт воду грядки. */
+/** Агроном бережёт травы; положительный вход работы остаётся не меньше единицы. */
 function serverBaseJobInputSaving(base = {}) {
   const bonuses = calculateResidentBonuses(base, KROMKA_BASE_RESIDENT_CATALOG);
-  const water = clamp(-Number(bonuses.waterUsePct || 0), 0, 0.9);
-  return water > 0 ? { water } : {};
+  const culinaryHerbs = clamp(Number(bonuses.herbInputSavingPct || 0), 0, 0.9);
+  return culinaryHerbs > 0 ? { culinaryHerbs } : {};
 }
 
 function serverPersonalBaseHostAccountId(player = {}) {
@@ -21603,10 +26526,15 @@ function serverPersonalBaseAccess(base = {}, player = {}) {
 function publicServerPersonalBase(player = {}, accountId = '') {
   const hostAccountId = accountId || serverPersonalBaseHostAccountId(player);
   const base = serverPersonalBaseForAccount(hostAccountId, false);
-  if (!base) return { rights: { granted: false, questId: 'personal_aktov_air_rights', outcomeId: '' }, available: false };
+  if (!base) return {
+    rights: { granted: false, questId: 'personal_aktov_air_rights', outcomeId: '' },
+    available: false,
+    catalog: { rightsQuest: KROMKA_BASE_BUILDING_CATALOG.rightsQuest || {} }
+  };
   const access = serverPersonalBaseAccess(base, player);
   const residentBonuses = calculateResidentBonuses(base, KROMKA_BASE_RESIDENT_CATALOG);
-  const storageCapacity = Math.floor(500 * (1 + Math.max(0, Number(residentBonuses.storageCapacityPct || 0))));
+  const storageCapacity = Math.floor((500 + personalBuildingCapacity(base, KROMKA_BASE_BUILDING_CATALOG).storage)
+    * (1 + Math.max(0, Number(residentBonuses.storageCapacityPct || 0))));
   const storageUsed = Object.values(base.inventory || {}).reduce((sum, value) => sum + Math.max(0, Number(value || 0)), 0);
   return {
     available: base.rights?.granted === true,
@@ -21615,7 +26543,8 @@ function publicServerPersonalBase(player = {}, accountId = '') {
     access,
     storageCapacity,
     storageUsed: Math.floor(storageUsed),
-    jobQueueLimit: serverBaseJobQueueLimit(base),
+    nextBaseUpgrade: (KROMKA_BASE_BUILDING_CATALOG.tiers || []).find(row => Number(row.level) === Number(base.tier) + 1) || null,
+    jobQueueLimit: serverBaseJobQueueLimit(base) + personalBuildingCapacity(base, KROMKA_BASE_BUILDING_CATALOG).queueBonus,
     ...publicPersonalBase(base, KROMKA_BASE_BUILDING_CATALOG, Date.now()),
     residentPopulation: publicBaseResidents(base, KROMKA_BASE_RESIDENT_CATALOG, KROMKA_BASE_BUILDING_CATALOG),
     catalog: {
@@ -21652,21 +26581,82 @@ function serverPlayerHasProtectedClanRally(player = {}, room = null, now = Date.
   return context?.profile?.benefit?.protectedRally === true;
 }
 
-function serverConsumeCost(player = {}, cost = {}) {
+function serverConsumeCost(player = {}, cost = {}, options = {}) {
   // Синь лежит на счёте аккаунта: её часть цены списывается оттуда.
   const account = serverSinAccountFor(player);
   const sinItemId = WORLD_ECONOMY.accountSin.itemId;
-  const sinCost = account ? Math.max(0, Math.floor(Number(cost?.[sinItemId] || 0))) : 0;
-  const itemCost = Object.entries(cost || {}).filter(([id]) => !(account && id === sinItemId));
-  if (!itemCost.every(([id, qty]) => serverInventoryQty(player.inventory, id) >= Number(qty || 0))) return false;
+  const normalized = new Map();
+  for (const [rawId, rawQty] of Object.entries(cost || {})) {
+    const id = serverBaseItemId(rawId), qty = Number(rawQty ?? 0);
+    if (!Number.isSafeInteger(qty) || qty < 0 || (qty > 0 && !SERVER_ITEM_IDS.has(id))) return false;
+    const total = (normalized.get(id) || 0) + qty;
+    if (!Number.isSafeInteger(total)) return false;
+    if (total > 0) normalized.set(id, total);
+  }
+  const sinCost = account ? normalized.get(sinItemId) || 0 : 0;
+  const itemCost = [...normalized].filter(([id]) => !(account && id === sinItemId));
+  if (!itemCost.every(([id, qty]) => serverInventoryQty(player.inventory, id) >= qty)) return false;
   if (sinCost > 0 && account.sin < sinCost) return false;
-  if (sinCost > 0) spendSin(account, WORLD_ECONOMY.accountSin, sinCost, 'cost', Date.now());
-  for (const [id, qty] of itemCost) serverInventoryRemove(player, id, qty);
+  const now = Date.now();
+  if (sinCost > 0) spendSin(account, WORLD_ECONOMY.accountSin, sinCost, 'cost', now);
+  const marksBefore = serverInventoryQty(player.inventory, 'silver');
+  const removed = [];
+  for (const [id, qty] of itemCost) {
+    const beforeQty = serverInventoryQty(player.inventory, id);
+    serverInventoryRemove(player, id, qty);
+    const afterQty = serverInventoryQty(player.inventory, id);
+    if (afterQty < beforeQty) removed.push({ id, beforeQty, afterQty });
+  }
+  const spent = marksBefore - serverInventoryQty(player.inventory, 'silver');
+  if (spent > 0) serverRecordMonetaryFlow(options.source || 'item-costs',
+    options.currencyKind === 'transfer' ? { transferred: spent } : { burned: spent });
+  if (removed.length) {
+    const operationId = serverPlayerUseTelemetryId(player, 'cost');
+    if (spent > 0) serverRecordRewardTelemetry(player, 'recordCashSpend', {
+      operationId, purpose: 'other', amount: spent
+    }, now);
+    for (const row of removed) if (row.id !== 'silver') serverRecordRewardTelemetry(player, 'recordGoods', {
+      operationId: `${operationId}:${row.id}`, ...row
+    }, now);
+    serverRecordItemFlow({ consumed: removed.map(row => ({ id: row.id, qty: row.beforeQty - row.afterQty })) }, now);
+  }
+  return true;
+}
+
+// Large base expansions can exceed a bag stack. Only this owner's base
+// storage participates; marks are always paid from the authoritative account.
+function serverConsumePersonalBuildingCost(player, base, cost) {
+  if (String(base?.accountId || '') !== String(player?.userId || '')) return false;
+  const bagCost = {}, storedCost = {};
+  for (const [id, qty] of Object.entries(cost || {})) {
+    if (!SERVER_ITEM_IDS.has(id) || !Number.isSafeInteger(qty) || qty < 0) return false;
+    const available = id === 'silver' ? 0 : Number(base.inventory?.[id] || 0);
+    if (!Number.isSafeInteger(available) || available < 0) return false;
+    const stored = Math.min(qty, available);
+    if (stored) storedCost[id] = stored;
+    if (qty > stored) bagCost[id] = qty - stored;
+  }
+  if (!serverConsumeCost(player, bagCost)) return false;
+  for (const [id, qty] of Object.entries(storedCost)) {
+    base.inventory[id] -= qty;
+    if (!base.inventory[id]) delete base.inventory[id];
+  }
+  if (Object.keys(storedCost).length) serverRecordItemFlow({ consumed: Object.entries(storedCost).map(([id, qty]) => ({ id, qty })) });
   return true;
 }
 
 function serverGrantItems(player = {}, items = {}) {
-  for (const [id, qty] of Object.entries(items || {})) serverInventoryAdd(player, id, qty);
+  const marksBefore = serverInventoryQty(player.inventory, 'silver');
+  const recycled = [];
+  for (const [id, qty] of Object.entries(items || {})) {
+    const beforeQty = serverInventoryQty(player.inventory, id);
+    serverInventoryAdd(player, id, qty);
+    const placed = serverInventoryQty(player.inventory, id) - beforeQty;
+    if (id !== 'silver' && placed > 0) recycled.push({ id, qty: placed });
+  }
+  if (recycled.length) serverRecordItemFlow({ recycled });
+  const issued = serverInventoryQty(player.inventory, 'silver') - marksBefore;
+  if (issued > 0) serverRecordMonetaryFlow('item-grants', { issued });
 }
 
 function serverKromkaQuestById(questId = '') {
@@ -21814,22 +26804,31 @@ function serverRecordKromkaNpcDialogue(player = {}, actor = {}) {
   return progressed;
 }
 
-function serverKromkaQuestObject(player = {}, objectId = '') {
+function serverKromkaQuestObject(player = {}, objectId = '', expectedRoomId = '') {
   const room = rooms.get(String(player.roomId || ''));
   const loc = roomLocation(room);
   const id = String(objectId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
-  const row = id && Array.isArray(loc?.objects)
+  let row = id && Array.isArray(loc?.objects)
     ? loc.objects.find(entry => String(entry?.id || '') === id)
     : null;
+  let field = null;
+  if (objectId.startsWith('chime-core:')) {
+    if (!room || room.id !== expectedRoomId || room.locationId !== player.locationId) return { ok: false, error: 'Звон остался в другой локации.' };
+    const fieldId = objectId.slice('chime-core:'.length);
+    field = ANOMALY_SYSTEM.snapshot(room.id, room.locationId).fields
+      .find(entry => entry.id === fieldId && entry.type === 'chime' && !entry.active && entry.coreOwnerId && entry.coreOwnerId === player.id);
+    if (!field) return { ok: false, error: 'Разрядите этот Звон своим болтом и подойдите к нему.' };
+    row = { id: objectId, questObjective: 'recover_magnetic_core' };
+  }
   const interactive = row?.interactive && typeof row.interactive === 'object' ? row.interactive : {};
   const objective = String(interactive.questObjective || row?.questObjective || '')
     .replace(/[^a-zA-Z0-9_:-]/g, '').slice(0, 96);
   if (!row || !objective) return { ok: false, error: 'Этот объект не связан с активным заданием.' };
-  const point = serverLocationObjectWorldPoint(row, locationTileDims(loc));
+  const point = field || serverLocationObjectWorldPoint(row, locationTileDims(loc));
   if (!point || Math.hypot(Number(player.x || 0) - point.x, Number(player.z || 0) - point.z) > 4.6) {
     return { ok: false, error: 'Подойдите ближе к объекту задания.' };
   }
-  if (!serverInteractionHasLineOfSight(room, player, point, { ignoreObjectId: id })) {
+  if (!serverInteractionHasLineOfSight(room, player, point, field ? {} : { ignoreObjectId: id })) {
     return { ok: false, error: 'Объект задания находится за препятствием.' };
   }
   const activeQuestId = Object.keys(player.kromkaQuestState?.active || {}).find(questId => {
@@ -21840,11 +26839,18 @@ function serverKromkaQuestObject(player = {}, objectId = '') {
   if (!activeQuestId) return { ok: false, error: 'Сейчас здесь нечего делать по заданию.' };
   const binding = KROMKA_QUEST_CATALOG.objectiveBindings?.[objective];
   if (binding && ['object', 'objects'].includes(String(binding.type || ''))) {
-    const validLocation = String(binding.locationId || '') === String(loc?.id || '');
+    const boundLocationId = String(binding.locationId || '');
+    const site = serverPlayerSite(player, room);
+    const validLocation = boundLocationId === String(loc?.id || '')
+      || (boundLocationId === String(site?.id || '')
+        && String(row.site || '') === boundLocationId
+        && Array.isArray(row.tags) && row.tags.includes(`site-${boundLocationId}`)
+        && Number.isFinite(Number(row.position?.x)) && Number.isFinite(Number(row.position?.z))
+        && zoneSiteContains(site, Number(row.position?.x), Number(row.position?.z)));
     const validObject = (Array.isArray(binding.objectIds) ? binding.objectIds : []).map(String).includes(id);
     if (!validLocation || !validObject) return { ok: false, error: 'This object is not bound to the active quest objective.' };
   }
-  return { ok: true, row, objective, activeQuestId };
+  return { ok: true, row, objective, activeQuestId, anomalyType: field?.type };
 }
 
 function serverApplyKromkaQuestResult(player = {}, result = {}, quest = null) {
@@ -21852,14 +26858,25 @@ function serverApplyKromkaQuestResult(player = {}, result = {}, quest = null) {
   player.kromkaQuestState = result.state;
   const reward = result.reward;
   if (reward) {
-    if (Number(reward.silver || 0) > 0) serverInventoryAdd(player, 'silver', Math.floor(Number(reward.silver)));
-    serverGrantItems(player, reward.items || {});
     // Сюжет растит персонажа наравне с пустошью. Без этого авторская линия
     // платила только марками и не открывала перки, которые сама же гейтит
     // уровнем (SERVER_TALENT_REQUIREMENTS): до уровня 12 приходилось
     // добираться одними убийствами.
     const questXp = Math.max(0, Math.floor(Number(reward.xp || 0)));
-    if (questXp > 0) result.xpGain = serverGrantXp(player, questXp);
+    const repeatCounts = result.state?.repeatCounts || {};
+    const questKey = quest?.id || 'repeatable';
+    const sequence = quest?.id ? Math.max(1, Number(repeatCounts[quest.id] || 1))
+      : Math.max(1, Object.values(repeatCounts).reduce((sum, count) => sum + Number(count || 0), 0));
+    // Quiet Squeak originates the guaranteed detector unlock package. These
+    // two authored units must exist even before players stock the warehouse;
+    // ordinary quest equipment still comes from its physical market stock.
+    const unlockPackage = quest?.id === 'side_quiet_squeak' && reward.unlock === 'detector_mk1';
+    const rewardItems = unlockPackage ? Object.entries(reward.items || {}).map(([id, qty]) => ({ id, qty,
+      ...(['artifactDetectorMk1', 'artifactContainer'].includes(id) ? { nonEconomic: true } : {}) })) : reward.items || {};
+    const delivery = serverGrantActivityReward(player, { key: `kromkaQuest:${questKey}`, sequence,
+      baseMarks: Number(reward.silver || 0), baseXp: questXp, items: rewardItems }, rooms.get(player.roomId));
+    result.xpGain = delivery.xpGain; result.rewardDelivery = delivery;
+    if (delivery.replay) { persistActivePlayerState(player); return result; }
     const factionId = canonicalKromkaFactionId(quest?.factionId || '');
     if (factionId && Number(reward.reputation || 0) !== 0) {
       player.worldFactionReputation = sanitizeServerWorldFactionReputation(player.worldFactionReputation || {});
@@ -22043,21 +27060,30 @@ function serverSiegeObjectivePosition(action = '', objectiveId = '') {
 
 function serverSettleSiegePledges(event = {}, now = Date.now()) {
   if (event.pledgesSettledAt) return false;
+  let pledged = 0, refunded = 0;
   for (const challenge of event.challengers || []) {
     const refundFactor = event.status === 'cancelled' ? 1 : (challenge.clanId === event.qualifiedAttackerClanId ? 0 : 0.5);
     const clan = savesDb.kromkaClans.clans?.[challenge.clanId];
+    pledged += Number(challenge.pledge?.silver || 0);
     if (!clan || refundFactor <= 0) continue;
+    refunded += Math.floor(Number(challenge.pledge?.silver || 0) * refundFactor);
     clan.storage = clan.storage || {};
     for (const [itemId, qty] of Object.entries(challenge.pledge || {}))
       clan.storage[itemId] = Number(clan.storage[itemId] || 0) + Math.floor(Number(qty || 0) * refundFactor);
   }
+  serverRecordMonetaryFlow('siege-pledges', { burned: pledged - refunded, transferred: refunded }, now);
   event.pledgesSettledAt = Number(now);
   return true;
 }
 
 function serverFinalizeSiege(event = {}, now = Date.now()) {
+  const marksBefore = Object.values(savesDb.kromkaClans.clans || {})
+    .reduce((sum, clan) => sum + Number(clan.storage?.silver || 0), 0);
   const result = serverApplySiegeResolutionOnce(event, savesDb.kromkaClans, KROMKA_SIEGE_CATALOG, now);
   if (!result.ok || result.duplicate) return result;
+  const issued = Object.values(savesDb.kromkaClans.clans || {})
+    .reduce((sum, clan) => sum + Number(clan.storage?.silver || 0), 0) - marksBefore;
+  if (issued > 0) serverRecordMonetaryFlow('siege-victory', { issued }, now);
   const profile = (KROMKA_CLAN_BASE_CATALOG.bases || []).find(row => row.id === event.baseId);
   const base = savesDb.kromkaClans.bases?.[event.baseId];
   if (profile && base) base.protectionUntil = nextChallengeWindow(profile, Number(now) + 1000, { announceLeadMs: 0 })?.startAt || 0;
@@ -22132,7 +27158,40 @@ function serverPayMarketProceeds(player, store, ownerId, amount = 0) {
 
 /** Книга аукционера: своя у каждой столицы (v3) или общая прежняя. */
 function serverAuctionStore(hubId = '') {
-  if (WORLD_ECONOMY.worldModel.cityAuctions) return cityBook(serverCityMarkets(), hubId);
+  if (WORLD_ECONOMY.worldModel.cityAuctions) {
+    const book = cityBook(serverCityMarkets(), hubId), now = Date.now();
+    marketExpireOrders(book, WORLD_ECONOMY.auctions.rules, now);
+    const createRecord = (baseId, id) => sanitizeServerWeaponRuntimeRecord({
+      id, baseId, loaded: 0, condition: 100, weaponMods: {} });
+    // Disabled shared rewards retain the original base-only auction seed.
+    if (!WORLD_ECONOMY.worldModel.blackMarket) {
+      if (seedRewardAuction(book, KROMKA_ITEM_CATALOG.items, WORLD_ECONOMY.blackMarket, hubId, createRecord, now))
+        scheduleServerPublicEventPersist();
+      return book;
+    }
+    const staged = stageRewardAuctionSeed(book, KROMKA_ITEM_CATALOG.items,
+      WORLD_ECONOMY.blackMarket, hubId, createRecord, now);
+    if (staged.changed) {
+      let preparedFlow = null;
+      if (staged.openingRows.length) {
+        const current = serverBlackMarketStore(now);
+        const flow = rewardMarket.stageTransaction(current, []);
+        if (!rewardMarket.recordItemFlow(flow, WORLD_ECONOMY.blackMarket,
+          { opening: staged.openingRows }, now)) throw new Error('Auction opening was not recorded');
+        preparedFlow = rewardMarket.commitTransaction(flow, current);
+      }
+      // Both physical lots and their actual source rows are prepared before
+      // either reaches the live state and the existing joint save journal.
+      Object.assign(book, staged.book);
+      if (preparedFlow) {
+        savesDb.blackMarket = preparedFlow;
+        SERVER_BLACK_MARKET_NORMALIZED.add(preparedFlow);
+        serverMarkBlackMarketDirty();
+      }
+      scheduleServerPublicEventPersist();
+    }
+    return book;
+  }
   if (!savesDb.market || typeof savesDb.market !== 'object') savesDb.market = normalizeMarketStore(null);
   return savesDb.market;
 }
@@ -22170,14 +27229,18 @@ function serverConvertSinCassettes(player = null) {
   const qty = serverInventoryQty(player.inventory || [], itemId);
   if (qty <= 0) return 0;
   const account = serverSinAccountFor(player);
-  const before = { sin: account.sin, ledger: account.ledger.slice() };
+  const before = { sin: account.sin, ledger: account.ledger.slice(), inventory: player.inventory,
+    inventoryUpdatedAt: player.inventoryUpdatedAt, blackMarket: savesDb.blackMarket };
   serverInventoryRemove(player, itemId, qty);
-  const credited = creditSin(account, WORLD_ECONOMY.accountSin, qty, 'cassettes', Date.now());
+  const removed = Math.max(0, qty - serverInventoryQty(player.inventory || [], itemId));
+  if (!removed) return 0;
+  const credited = creditSin(account, WORLD_ECONOMY.accountSin, removed, 'cassettes', Date.now());
   // Счёт и рюкзак уходят на диск одной записью: иначе чужое сохранение
   // записало бы зачисление при старом рюкзаке, и после перезапуска кассеты
   // зачлись бы второй раз.
   let saved = false;
   try {
+    serverRecordItemFlow({ systemConsumed: [{ id: itemId, qty: removed }] });
     saved = persistActivePlayerState(player) === true;
   } catch (error) {
     console.error('Sin cassette conversion was not saved:', player.id, error);
@@ -22185,7 +27248,9 @@ function serverConvertSinCassettes(player = null) {
   if (saved) return credited;
   account.sin = before.sin;
   account.ledger = before.ledger;
-  serverInventoryAdd(player, itemId, qty);
+  player.inventory = before.inventory;
+  player.inventoryUpdatedAt = before.inventoryUpdatedAt;
+  savesDb.blackMarket = before.blackMarket;
   return 0;
 }
 
@@ -22224,28 +27289,45 @@ function serverLoadAccountMarks(player = null) {
   if (!serverAccountMarksActive() || !player?.userId || !player?.characterId) return false;
   const account = serverSinAccountFor(player);
   if (!account) return false;
-  const legacy = serverInventoryQty(player.inventory || [], 'silver');
-  const before = account.marks || 0;
-  const marks = Math.min(WORLD_ECONOMY.accountSin.maxMarks, before + legacy);
-  account.marks = marks;
-  player.inventory = serverInventorySetRows(player.inventory || [], 'silver', marks);
-  player.marksOnAccount = true;
-  if (legacy <= 0) return true;
-  // Перенос старых марок уходит на диск одной записью с персонажем.
-  let saved = false;
-  try {
-    saved = persistActivePlayerState(player) === true;
-  } catch (error) {
-    console.error('Account marks migration was not saved:', player.id, error);
-  }
-  if (saved) return true;
-  // Запись не прошла: счёт не тронут, персонаж до выхода играет со своими
-  // марками, перенос повторится при следующем входе. Оставить марки «на
-  // счёте» нельзя — первое же сохранение записало бы на счёт одни старые.
-  account.marks = before;
-  player.inventory = serverInventorySetRows(player.inventory || [], 'silver', legacy);
-  player.marksOnAccount = false;
-  return false;
+  const previousMarket = savesDb.blackMarket, previousHead = account.rewardIncomeCashHead;
+  const wasLoaded = player.marksOnAccount === true;
+  let boundaryApplied = false;
+  const boundary = () => {
+    if (wasLoaded || boundaryApplied || !serverRewardBudgetPolicyReady || !WORLD_ECONOMY.worldModel.blackMarket) return;
+    const head = Number.isSafeInteger(account.rewardIncomeCashHead) ? account.rewardIncomeCashHead : 0;
+    if (head >= Number.MAX_SAFE_INTEGER) return;
+    const current = serverBlackMarketStore(), config = serverRewardTelemetryConfig();
+    const telemetry = current.budgetTelemetry || rewardBudgetTelemetry.normalizeState(null, config);
+    account.rewardIncomeCashHead = head + 1;
+    const attributed = rewardIncomeAttribution.accountBoundary(telemetry.incomeAttribution, {
+      cashOwnerKey: player.userId, head: head + 1,
+      balance: serverInventoryQty(player.inventory || [], 'silver'), at: Date.now() }, config);
+    serverPublishRewardTelemetry(current, { ...telemetry, incomeAttribution: attributed });
+    boundaryApplied = true;
+  };
+  const migrated = migrateAccountMarks(player, account, {
+    maxMarks: WORLD_ECONOMY.accountSin.maxMarks,
+    inventoryQty: (rows, id) => id === 'silver' ? serverExactLegacyMarks(rows) : serverInventoryQty(rows, id),
+    inventorySetRows: serverInventorySetRows,
+    reserveOverflow: amount => {
+      const hubId = [player.lastVisitedSettlementId, player.locationId, 'settlement']
+        .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+      const book = serverAuctionStore(hubId), previous = book.shelves;
+      book.shelves = structuredClone(previous || {});
+      try { marketCreditShelfSilver(book, player.characterId, amount); }
+      catch (error) { book.shelves = previous; throw error; }
+      return () => { book.shelves = previous; };
+    },
+    // Перенос старых марок уходит на диск одной записью с персонажем.
+    persist: actor => { boundary(); return persistActivePlayerState(actor); },
+    onError: error => console.error('Account marks migration was not saved:', player.id, error)
+  });
+  if (!migrated && boundaryApplied) {
+    savesDb.blackMarket = previousMarket;
+    if (previousHead === undefined) delete account.rewardIncomeCashHead;
+    else account.rewardIncomeCashHead = previousHead;
+  } else if (migrated) { boundary(); if (boundaryApplied) scheduleServerPublicEventPersist(); }
+  return migrated;
 }
 
 function serverPremiumMultiplier(player = null, key = '') {
@@ -22334,7 +27416,7 @@ function serverPlotsActive() {
 
 function serverCraftingPlotStore() {
   if (!savesDb.craftingPlots || typeof savesDb.craftingPlots !== 'object') {
-    savesDb.craftingPlots = normalizeCraftingPlotState(null, WORLD_ECONOMY.plots);
+    savesDb.craftingPlots = normalizeCraftingPlotState(null, WORLD_ECONOMY.plots, serverPlotAuthoredMaterialPrice);
   }
   return savesDb.craftingPlots;
 }
@@ -22385,7 +27467,7 @@ function serverCityBuiltStations(locationId = '') {
   const out = [];
   for (const plot of Object.values(store.plots || {})) {
     if (!plot || normalizeLocationId(plot.locationId || '') !== id || !plot.station) continue;
-    out.push({ plotId: String(plot.objectId || ''), station: String(plot.station || '') });
+    out.push({ plotId: String(plot.objectId || ''), station: String(plot.station || ''), buildingTier: buildingTiers.tierOf(plot, { legacyTier: 5 }) });
   }
   return out;
 }
@@ -22429,15 +27511,27 @@ function serverApplyPlotPayout(player = null) {
 }
 
 /** Выплата уходит сразу, если получатель в игре; иначе ждёт его. */
-function serverDeliverPlotPayout(characterId = '') {
+function serverDeliverPlotPayout(characterId = '', options = {}) {
   const id = String(characterId || '');
   if (!id) return 0;
   for (const player of players.values()) {
     if (String(player?.characterId || '') !== id) continue;
     const amount = serverApplyPlotPayout(player);
     if (amount > 0) {
-      persistActivePlayerState(player);
-      emitAuthoritativePlayerState(player, { reason: 'plotPayout' });
+      const payer = options.deferFor;
+      if (payer && typeof payer === 'object') {
+        const payees = SERVER_DEFERRED_PLOT_PAYOUTS.get(payer) || new Set();
+        payees.add(player);
+        SERVER_DEFERRED_PLOT_PAYOUTS.set(payer, payees);
+        const payers = SERVER_DEFERRED_PLOT_PAYERS.get(player) || new Set();
+        payers.add(payer);
+        SERVER_DEFERRED_PLOT_PAYERS.set(player, payers);
+        if (players.get(payer.id) === payer) SERVER_PENDING_PLAYER_PERSISTENCE.add(payer);
+        SERVER_PENDING_PLAYER_PERSISTENCE.add(player);
+      } else {
+        persistActivePlayerState(player);
+        emitAuthoritativePlayerState(player, { reason: 'plotPayout' });
+      }
     }
     return amount;
   }
@@ -22447,8 +27541,8 @@ function serverDeliverPlotPayout(characterId = '') {
 function serverPlotStateFor(player = null, loc = {}, now = Date.now()) {
   const payout = serverApplyPlotPayout(player);
   const locationId = String(loc?.id || '');
-  // Цена постройки станка — по нынешней книге этого города: игрок видит, во что
-  // ему обойдётся стройка и сколько город вернёт прежнему строителю.
+  // Display the authored material valuation used for a new construction.
+  // An existing builder's compensation is already fixed in stationRefund.
   const stationCosts = {};
   for (const [station, cost] of Object.entries(WORLD_ECONOMY.plots.stationCosts || {})) {
     stationCosts[station] = {
@@ -22458,7 +27552,7 @@ function serverPlotStateFor(player = null, loc = {}, now = Date.now()) {
   }
   return {
     locationId,
-    plots: serverLocationPlots(loc).map(plot => publicPlot(plot, WORLD_ECONOMY.plots, player?.characterId || '', now)),
+    plots: serverLocationPlots(loc).map(plot => municipalWorkshops.publicView(loc, plot, WORLD_ECONOMY.plots, player?.characterId || '', now)),
     stationCosts,
     stationRefundPct: WORLD_ECONOMY.plots.stationRefundPct,
     payout
@@ -22480,19 +27574,15 @@ function serverSpendCraftFocus(player = null, cost = 0) {
   return !!account && spendSinFocus(account, WORLD_ECONOMY.accountSin, cost, Date.now());
 }
 
-/**
- * Нынешняя цена материала в городе: сперва спрос книги аукционера (по нему
- * материал и правда можно продать), затем предложение, и только потом базовая
- * цена — по ней город считает возврат за станок там, где книга пуста.
- */
-function serverPlotMaterialPrice(locationId = '', itemId = '') {
+// This callback also runs during startup, before SERVER_ITEM_BASE_PRICES is
+// initialized. The authored catalog indexes are already available at that point.
+function serverPlotAuthoredMaterialPrice(itemId = '') {
   const id = serverBaseItemId(itemId);
-  const base = Math.max(0, Math.floor(Number(SERVER_ITEM_BASE_PRICES[id] || 0)));
-  const hubId = WORLD_ECONOMY.worldModel.cityAuctions ? normalizeLocationId(locationId) : 'wasteland';
-  const book = serverAuctionStore(hubId);
-  const bid = book ? marketBestPrice(book, id, 'buy') : 0;
-  const ask = book ? marketBestPrice(book, id, 'sell') : 0;
-  return Math.max(0, Math.floor(Number(bid || ask || base) || 0));
+  return Number(KROMKA_ITEM_INDEXES.basePrices[id] || 0);
+}
+
+function serverPlotMaterialPrice(locationId = '', itemId = '') {
+  return serverPlotAuthoredMaterialPrice(itemId);
 }
 
 function serverPlotPriceOf(locationId = '') {
@@ -22502,9 +27592,8 @@ function serverPlotPriceOf(locationId = '') {
 function serverTickCraftingPlots(now = Date.now()) {
   if (!serverPlotsActive()) return 0;
   const store = serverCraftingPlotStore();
-  // Возврат за станок считают по книге того города, где стоит участок.
   const changes = settleCraftingPlots(store, WORLD_ECONOMY.plots, now, {
-    priceOf: (itemId, plot) => serverPlotMaterialPrice(plot?.locationId || '', itemId)
+    priceOf: serverPlotAuthoredMaterialPrice
   });
   if (changes.length) scheduleServerPublicEventPersist();
   return changes.length;
@@ -22545,7 +27634,7 @@ function serverRepairmanPrice(itemId = '', condition = 100) {
 }
 
 /**
- * Что ремонтник видит в рюкзаке: экземпляры оружия отдельно, у остального
+ * Что ремонтник видит в рюкзаке и экипировке: экземпляры оружия отдельно, у остального
  * состояние общее на базовый предмет. Ключ `runtimeId` пустой означает «чинить
  * базовый предмет», иначе чинится конкретный экземпляр.
  */
@@ -22572,12 +27661,20 @@ function serverRepairmanTargets(p = {}) {
       cost: serverRepairmanPrice(baseId, condition), equipped: true
     });
   }
+  const sharedTargets = new Map();
   for (const entry of Array.isArray(p.inventory) ? p.inventory : []) {
     const id = serverBaseItemId(entry?.id || '');
+    if (serverInventoryQty(p.inventory, id) > 0) sharedTargets.set(id, false);
+  }
+  for (const id of Object.values(sanitizeEquipment(p.equipment || {}))) {
+    if (id && id !== 'fists') sharedTargets.set(id, true);
+  }
+  for (const [id, equipped] of sharedTargets) {
     if (!id || !SERVER_REPAIRABLE_ITEM_IDS.has(id) || seenRuntime.has(id)) continue;
     const condition = Number(serverPlayerItemCondition(p, id) ?? 100);
     if (condition >= 99.995) continue;
-    rows.push({ itemId: id, runtimeId: '', condition: Number(condition.toFixed(2)), cost: serverRepairmanPrice(id, condition) });
+    rows.push({ itemId: id, runtimeId: '', condition: Number(condition.toFixed(2)),
+      cost: serverRepairmanPrice(id, condition), ...(equipped ? { equipped: true } : {}) });
   }
   rows.sort((a, b) => a.condition - b.condition || a.itemId.localeCompare(b.itemId));
   return rows;
@@ -22597,7 +27694,9 @@ function serverRepairmanRepair(p = {}, data = {}) {
   if (!queue.length) return { ok: false, error: 'Этот предмет не нуждается в ремонте.' };
   const cost = queue.reduce((sum, row) => sum + row.cost, 0);
   if (serverInventoryQty(p.inventory, 'silver') < cost) return { ok: false, error: `Не хватает марок: нужно ${cost}.` };
-  serverInventoryRemove(p, 'silver', cost);
+  serverInventoryRemove(p, 'silver', cost, { incomePurpose: 'service' });
+  serverRecordMonetaryFlow('repairman', { burned: cost });
+  const rewardOperationId = serverPlayerUseTelemetryId(p, 'repairman', data.requestId || data.transactionId || '');
   const combat = serverEnsureCombatState(p);
   const repaired = [];
   for (const row of queue) {
@@ -22608,6 +27707,9 @@ function serverRepairmanRepair(p = {}, data = {}) {
       serverSetPlayerItemCondition(p, row.itemId, 100);
     }
     repaired.push({ itemId: row.itemId, runtimeId: row.runtimeId, from: row.condition });
+    serverRecordRewardTelemetry(p, 'recordCashSpend', { operationId: `${rewardOperationId}:${repaired.length}`,
+      purpose: 'service', amount: row.cost, wearKey: row.runtimeId || row.itemId,
+      ...serverRewardWearTelemetry(row.itemId, row.condition, 100) });
   }
   sanitizeCarrySnapshot(p);
   return { ok: true, action: all ? 'repairAll' : 'repair', cost, repaired };
@@ -22615,13 +27717,17 @@ function serverRepairmanRepair(p = {}, data = {}) {
 
 // Полка забирается целиком в пределах переносимого веса и предела стаков.
 function serverClaimAuctionShelf(p, data = {}, now = Date.now(), store = serverAuctionStore()) {
+  if (typeof serverWithItemBasis === 'function' && !serverItemBasisActive(p))
+    return serverWithItemBasis(p, () => serverClaimAuctionShelf(p, data, now, store));
   const shelf = marketShelfFor(store, p.characterId);
   if (shelf.silver <= 0 && !shelf.items.length) return { ok: false, error: 'Полка пуста.' };
   const requested = [];
   if (shelf.silver > 0) requested.push({ id: 'silver', qty: shelf.silver });
   for (const row of shelf.items) requested.push({ id: row.itemId, qty: row.qty });
   const carryCheck = serverLimitItemsByCarry(p, data, requested, { apply: false });
-  const allowed = new Map(carryCheck.items.map(row => [row.id, Math.max(0, Math.floor(Number(row.qty || 0)))]));
+  const allowed = new Map();
+  for (const row of carryCheck.items)
+    allowed.set(row.id, (allowed.get(row.id) || 0) + Math.max(0, Math.floor(Number(row.qty || 0))));
   const claimedSilver = Math.min(shelf.silver, allowed.get('silver') || 0);
   const claimedItems = [];
   for (const row of shelf.items) {
@@ -22629,17 +27735,22 @@ function serverClaimAuctionShelf(p, data = {}, now = Date.now(), store = serverA
     if (remaining <= 0) continue;
     const take = Math.min(row.qty, remaining);
     allowed.set(row.itemId, remaining - take);
-    claimedItems.push({ itemId: row.itemId, qty: take, at: row.at, records: take >= row.qty ? row.records : [] });
+    claimedItems.push({ itemId: row.itemId, qty: take, at: row.at, records: (row.records || []).slice(0, take),
+      ...(Object.hasOwn(row, 'condition') ? { condition: row.condition } : {}) });
   }
   if (claimedSilver <= 0 && !claimedItems.length) return { ok: false, error: 'Нет места или грузоподъёмности, чтобы забрать полку.' };
   if (claimedSilver > 0) serverInventoryAdd(p, 'silver', claimedSilver);
   for (const row of claimedItems) {
+    const held = serverOwnedItemQty(p, row.itemId);
     serverInventoryAdd(p, row.itemId, row.qty);
     if (row.records.length) serverRestoreWeaponRuntimeRecords(p, row.records);
+    if (Object.hasOwn(row, 'condition') && !SERVER_WEAPONS[row.itemId]?.ammoType && !held)
+      serverSetPlayerItemCondition(p, row.itemId, row.condition);
   }
   marketCommitShelfClaim(store, p.characterId, { silver: claimedSilver, items: claimedItems });
   sanitizeArtifactLoadout(p, KROMKA_ARTIFACT_CATALOG);
-  return { ok: true, claimedSilver, claimedItems: claimedItems.map(row => ({ itemId: row.itemId, qty: row.qty })), partial: claimedSilver < shelf.silver || claimedItems.length < shelf.items.length };
+  return { ok: true, claimedSilver, claimedItems: claimedItems.map(row => ({ itemId: row.itemId, qty: row.qty })),
+    partial: claimedSilver < shelf.silver || claimedItems.reduce((n, row) => n + row.qty, 0) < shelf.items.reduce((n, row) => n + row.qty, 0) };
 }
 
 // ---------------------------------------------------------------------------
@@ -22717,6 +27828,7 @@ function serverSpawnShieldNodeActors(room, state) {
     actor.atk = 0;
     actor.speed = 0;
     actor.xp = 40;
+    actor.rewardBaseXp = 40;
     actor.shieldNodeId = node.id;
     actor.shieldNodeOf = state.bossId;
     actor.equipment = { weapon: 'fists' };
@@ -22767,6 +27879,7 @@ function serverEnsureWorldBossRoom(room, now = Date.now()) {
         if (authoredHp > 0 && enemy.maxHp !== authoredHp) { enemy.maxHp = authoredHp; enemy.hp = authoredHp; }
         if (authoredAtk > 0) enemy.atk = authoredAtk;
         enemy.xp = Math.max(Number(enemy.xp || 0), 600);
+        enemy.rewardBaseXp = Math.max(Number(enemy.rewardBaseXp || 0), 600);
         boss = enemy;
         break;
       }
@@ -22815,9 +27928,11 @@ function serverWorldBossDamageAfterShield(room, enemy, damage = 0) {
 function serverUnlockBossContainers(room, bossId = '', options = {}) {
   const loc = roomLocation(room);
   const state = room?.worldBossState || null;
+  if (!state) return 0;
   // После перезапуска открываются только те контейнеры, из которых ещё никто
   // не брал: награда за победу выдаётся один раз, но и не пропадает.
   const onlyPending = options.onlyPending === true;
+  const recipients = new Set();
   let changed = 0;
   for (const container of room.containers?.values?.() || []) {
     const def = (loc.containers || []).find(row => String(row?.id || '') === String(container.defId || ''));
@@ -22825,11 +27940,34 @@ function serverUnlockBossContainers(room, bossId = '', options = {}) {
     if (onlyPending && !(state && bossRewardPending(state, container.defId || container.id))) continue;
     container.locked = false;
     container.terminalLocked = false;
-    container.loot = rollWorldContainerLootServer(room, def);
+    state.reward ||= { unlockedAt: 0, claimed: [] };
+    state.reward.contents ||= {};
+    const key = container.defId || container.id;
+    let content = state.reward.contents[key];
+    if (!content) {
+      const source = options.rewardSource;
+      const cache = { ...container, dead: true,
+        rewardEventId: crypto.createHash('sha256').update(`${bossId}:${state.defeatedAt}:${key}`).digest('hex'),
+        rewardActivityKind: 'cache', rewardBaseXp: 0, rewardAllowGear: false,
+        maxHp: source?.maxHp || 0, x: source?.x ?? container.x, z: source?.z ?? container.z,
+        rewardContributions: source?.rewardContributions || {}, loot: rollWorldContainerLootServer(room, def) };
+      cache.premiumCorpseRewardLoot = structuredClone(cache.loot);
+      serverSettleNpcReward(cache, room);
+      for (const id of cache.rewardMarketRecipients || []) recipients.add(id);
+      const drawn = rewardMarket.drawAuthoredLoot(serverBlackMarketStore(), WORLD_ECONOMY.blackMarket,
+        cache.loot, { eligible: !!cache.rewardMarketSettled, includeSupplies: false });
+      content = { loot: drawn.loot, itemRuntimeRecords: drawn.itemRuntimeRecords,
+        rewardItemConditions: drawn.itemConditions, rewardMarketSettled: true };
+      state.reward.contents[key] = content;
+      serverMarkBlackMarketDirty();
+    }
+    Object.assign(container, JSON.parse(JSON.stringify(content)));
     container.bossLoot = String(bossId);
     changed += 1;
   }
   if (state && changed) noteBossRewardUnlocked(state, Date.now());
+  if (changed) serverPersistWorldBoss(state);
+  if (recipients.size) persistActivePlayerStates([...players.values()].filter(player => recipients.has(player.characterId)));
   if (changed) {
     refreshRoomWorldState(room, { force: true });
     emitWorldContainersSnapshot(room, true);
@@ -22844,7 +27982,13 @@ function serverUnlockBossContainers(room, bossId = '', options = {}) {
 function serverNoteBossRewardTaken(room, container) {
   const state = room?.worldBossState;
   if (!state || !container?.bossLoot) return false;
-  if (!noteBossRewardClaimed(state, container.defId || container.id)) return false;
+  const key = container.defId || container.id;
+  state.reward ||= { unlockedAt: 0, claimed: [] };
+  state.reward.contents ||= {};
+  state.reward.contents[key] = JSON.parse(JSON.stringify({ loot: container.loot || [],
+    itemRuntimeRecords: container.itemRuntimeRecords || {}, rewardItemConditions: container.rewardItemConditions || {},
+    rewardMarketSettled: !!container.rewardMarketSettled, blackMarketLoot: container.blackMarketLoot || null }));
+  if (!container.loot?.length) noteBossRewardClaimed(state, key);
   serverPersistWorldBoss(state);
   return true;
 }
@@ -22873,7 +28017,7 @@ function serverNoteWorldBossKill(room, enemy, now = Date.now()) {
   if (enemy.worldBossId === state.bossId) {
     if (!noteBossDefeated(state, rules, now)) return false;
     serverRemoveShieldNodeActors(room);
-    serverUnlockBossContainers(room, state.bossId);
+    serverUnlockBossContainers(room, state.bossId, { rewardSource: enemy });
     serverPersistWorldBoss(state);
     serverEmitWorldBossState(room, { defeated: true }, now);
     return true;
@@ -22983,14 +28127,8 @@ function serverPublicEventStore() {
   return savesDb.publicEvents;
 }
 
-let serverPublicEventPersistTimer = null;
 function scheduleServerPublicEventPersist() {
-  if (serverPublicEventPersistTimer) return;
-  serverPublicEventPersistTimer = setTimeout(() => {
-    serverPublicEventPersistTimer = null;
-    try { persistSaves(); } catch (err) { console.error('Public event persist failed:', err); }
-  }, 1500);
-  if (typeof serverPublicEventPersistTimer.unref === 'function') serverPublicEventPersistTimer.unref();
+  return persistSaves.deferredWriter.schedule();
 }
 
 function serverPublicEventById(eventId = '') {
@@ -23037,7 +28175,7 @@ function serverPublicEventZoneEligible(zone) {
 function serverPublicEventAnchor(event) {
   const loc = ensureZoneLocation(String(event?.roomId || '')) || LOCATIONS[String(event?.roomId || '')] || null;
   const anchors = Array.isArray(loc?.zone?.eventAnchors) ? loc.zone.eventAnchors : [];
-  const anchor = anchors.length ? anchors[Math.floor(ecologyHash01(`${event.id}:anchor`) * anchors.length)] : null;
+  const anchor = anchors.length ? anchors[Math.floor(ecologyHash01(`${event.siteId || event.id}:anchor`) * anchors.length)] : null;
   if (anchor && Number.isFinite(Number(anchor.tx))) return { tx: Number(anchor.tx), tz: Number(anchor.tz) };
   const spawn = loc?.spawn;
   return spawn && Number.isFinite(Number(spawn.tx)) ? { tx: Number(spawn.tx), tz: Number(spawn.tz) } : { tx: 80, tz: 80 };
@@ -23048,10 +28186,38 @@ function serverPublicEventAnchorWorld(room, event) {
   return tileToWorld(anchor.tx, anchor.tz, roomTileDims(room));
 }
 
+/** The same authored encounter anchor drives the local and global map marker. */
+function serverRaiderBaseMapSite(event) {
+  if (!event || event.status === 'expired' || event.kind !== 'raiderBase') return null;
+  const locationId = String(event.roomId || '');
+  if (!ZONE_RUNTIME.isZone(locationId)) return null;
+  const point = serverPublicEventAnchorWorld({ locationId }, event);
+  const site = KROMKA_PUBLIC_EVENT_CATALOG.raiderBaseSites.find(row => row.id === event.siteId);
+  const cleared = event.cleared === true;
+  return { id: event.siteId || event.id, kind: 'raiderBase', displayName: event.displayName || 'База налётчиков',
+    locationId, x: point.x, z: point.z, active: !cleared,
+    nextActiveAt: cleared && site ? Number(event.expiresAt || 0) + site.respawnMs : 0,
+    danger: Number(event.danger || 3), cleared };
+}
+
+function serverRaiderBaseSiteMarker(site, now = Date.now()) {
+  const store = serverPublicEventStore();
+  const active = Object.values(store.events).find(event => event.siteId === site.id && event.status !== 'expired');
+  if (active) return serverRaiderBaseMapSite(active);
+  if (!serverPublicEventZoneEligible(serverEcologyZones().byId.get(site.zoneId))) return null;
+  const event = { id: site.id, siteId: site.id, roomId: site.zoneId };
+  const point = serverPublicEventAnchorWorld({ locationId: site.zoneId }, event);
+  return { id: site.id, kind: 'raiderBase', displayName: 'База налётчиков',
+    locationId: site.zoneId, x: point.x, z: point.z, active: false,
+    nextActiveAt: raiderBaseNextAt(store, KROMKA_PUBLIC_EVENT_CATALOG, site, now),
+    danger: 3, cleared: false };
+}
+
 // Точка события — середина живой зоны с точками событий, где ещё нет
 // события; выбор детерминирован инжектированным генератором.
 function serverPickPublicEventPoint(random = Math.random) {
   const busy = new Set(Object.values(serverPublicEventStore().events).filter(event => event.status !== 'expired').map(event => event.roomId));
+  for (const site of KROMKA_PUBLIC_EVENT_CATALOG.raiderBaseSites) busy.add(site.zoneId);
   const zones = ZONE_RUNTIME.graph.zones.filter(zone => !zone.city && !busy.has(zone.id) && ['pvp', 'pvpFullDrop', 'pvpBlack'].includes(zone.mode));
   for (let attempt = 0; attempt < 24 && zones.length; attempt += 1) {
     const zone = zones.splice(Math.floor(random() * zones.length) % zones.length, 1)[0];
@@ -23162,6 +28328,9 @@ function serverAdvanceChestOpening(room, event, now = Date.now()) {
 // Спорный сундук появляется в момент зачистки и открывается через 45–60 с.
 function serverSpawnPublicEventChest(room, event, now = Date.now()) {
   if (!room || !event || serverPublicEventChestContainer(room, event)) return null;
+  const receipt = explorationCaches.getEntry(savesDb.explorationCaches, `event:${event.id}`,
+    room.locationId, `${event.id}:event_chest`);
+  if (receipt?.claimedAt || (event.chest.claimedBy && !receipt?.openedAt)) return null;
   const template = KROMKA_PUBLIC_EVENT_CATALOG.byId[event.templateId];
   if (!template) return null;
   ensureRoomWorld(room);
@@ -23198,6 +28367,7 @@ function serverSpawnPublicEventChest(room, event, now = Date.now()) {
     factionWarehouseOwner: '',
     factionWarehouseKind: '',
     publicEventId: event.id,
+    containerKind: 'pveReward',
     loot: rollWorldContainerLootServer(room, { loot: template.chest.loot }),
     createdAt: now,
     restockDay: currentGameDayIndex(now)
@@ -23209,14 +28379,16 @@ function serverSpawnPublicEventChest(room, event, now = Date.now()) {
 }
 
 // Сундук события до открытия и после чужого захвата недоступен.
-function serverPublicEventChestError(room, container, player, now = Date.now()) {
+function serverPublicEventChestError(room, container, player, now = Date.now(), options = {}) {
   if (!container?.publicEventId) return '';
   const event = serverPublicEventById(container.publicEventId);
   if (!event) return 'Событие уже завершилось.';
   const claim = claimPublicEventChest(event, player?.characterId || '', now, KROMKA_PUBLIC_EVENT_CATALOG.rules);
   if (!claim.ok) return claim.error;
-  scheduleServerPublicEventPersist();
-  serverEmitPublicEventState(event, { chestClaimedBy: String(player?.name || '') }, now);
+  if (!options.deferPublication) {
+    scheduleServerPublicEventPersist();
+    serverEmitPublicEventState(event, { chestClaimedBy: String(player?.name || '') }, now);
+  }
   return '';
 }
 
@@ -23517,7 +28689,12 @@ function serverTickLabRoom(room, now = Date.now()) {
   serverEnsureLabGuard(room, mechanics);
   const state = serverLabState(room);
   const events = tickLab(state, mechanics, now);
-  if (!events.length) return false;
+  if (!events.length) {
+    // The HUD also consumes the rising meter and node cooldowns between strikes.
+    if (now - (room.lastLabBroadcastAt || 0) < 2000) return false;
+    serverEmitLabState(room, {}, now);
+    return true;
+  }
   for (const row of events) {
     if (row.type === 'telegraph') {
       serverEmitLabState(room, { telegraph: true, displayName: row.displayName }, now);
@@ -23540,6 +28717,11 @@ function serverTickLabRoom(room, now = Date.now()) {
  */
 function serverEnsureLabGuard(room, mechanics) {
   if (!mechanics?.guard || room.labGuardSpawned === true) return false;
+  const activity = serverEnsurePveContainerActivity(room);
+  if (activity?.defeatedIds.includes('__lab_guard__')) {
+    room.labGuardSpawned = true;
+    return false;
+  }
   const existing = [...(room.enemies?.values?.() || [])].some(enemy => enemy?.labGuard === true);
   if (existing) {
     room.labGuardSpawned = true;
@@ -23613,6 +28795,7 @@ function serverLabPayload(room, extra = {}, now = Date.now()) {
 function serverEmitLabState(room, extra = {}, now = Date.now()) {
   const payload = serverLabPayload(room, extra, now);
   if (!payload) return null;
+  room.lastLabBroadcastAt = now;
   io.to(room.id).emit('labHallState', payload);
   return payload;
 }
@@ -23706,16 +28889,27 @@ function serverClearPublicEventFromRoom(event, now = Date.now()) {
 }
 
 function serverTickPublicEvents(now = Date.now(), options = {}) {
+  if (!serverEconomicMutationFrame)
+    return serverRunWorldEconomicMutation([], () => serverTickPublicEvents(now, options));
   const store = serverPublicEventStore();
   const rules = KROMKA_PUBLIC_EVENT_CATALOG.rules;
   const random = typeof options.random === 'function' ? options.random : Math.random;
   let changed = false;
-  const created = spawnDuePublicEvents(store, KROMKA_PUBLIC_EVENT_CATALOG, now, {
+  let baseMapChanged = false;
+  const created = spawnDueRaiderBases(store, KROMKA_PUBLIC_EVENT_CATALOG, now, {
+    random,
+    pointForSite: site => {
+      const zone = serverEcologyZones().byId.get(site.zoneId);
+      return serverPublicEventZoneEligible(zone) ? serverZoneCentrePoint(zone) : null;
+    }
+  }).concat(spawnDuePublicEvents(store, KROMKA_PUBLIC_EVENT_CATALOG, now, {
     random, pickPoint: rnd => serverPickPublicEventPoint(rnd)
-  });
+  }));
   for (const event of created) {
     serverHomePublicEvent(event, now);
     serverSyncPublicEventZone(event);
+    if (event.status !== 'expired') serverAlifeEmitLocation(event.roomId, 'raiderBaseCreated');
+    if (event.kind === 'raiderBase') baseMapChanged = true;
     changed = true;
   }
   for (const event of Object.values(store.events)) {
@@ -23735,14 +28929,20 @@ function serverTickPublicEvents(now = Date.now(), options = {}) {
     if (placed && !event.cleared
       && serverPublicEventHostilesAlive(room, event) === 0 && publicEventBossDefeated(event, template)) {
       if (notePublicEventCleared(event, rules, now, room.rng || random)) {
+        serverSettlePublicEventBalance(room, event, now);
         serverSpawnPublicEventChest(room, event, now);
         serverEmitPublicEventState(event, { cleared: true }, now);
+        serverAlifeEmitLocation(event.roomId, 'raiderBaseCleared');
+        if (event.kind === 'raiderBase') baseMapChanged = true;
         changed = true;
       }
     }
     // Награда переживает перезапуск: у зачищенного и никем не забранного
     // события сундук создаётся заново, как только комната снова существует.
-    if (room && event.cleared && !event.chest.claimedBy) serverSpawnPublicEventChest(room, event, now);
+    if (room && event.cleared) {
+      serverSettlePublicEventBalance(room, event, now);
+      serverSpawnPublicEventChest(room, event, now);
+    }
     if (room && event.chest.opening?.characterId && serverAdvanceChestOpening(room, event, now)) changed = true;
     if (room && event.cleared && !event.chest.announced && publicEventChestOpen(event, now)) {
       event.chest.announced = true;
@@ -23757,6 +28957,8 @@ function serverTickPublicEvents(now = Date.now(), options = {}) {
     if (transition.expired) {
       serverClearPublicEventFromRoom(event, now);
       serverSyncPublicEventZone(event);
+      serverAlifeEmitLocation(event.roomId, 'raiderBaseExpired');
+      if (event.kind === 'raiderBase') baseMapChanged = true;
       changed = true;
     }
   }
@@ -23764,6 +28966,11 @@ function serverTickPublicEvents(now = Date.now(), options = {}) {
   if (changed) {
     scheduleServerPublicEventPersist();
     invalidateWastelandPublicCache();
+  }
+  if (baseMapChanged && io.engine.clientsCount) {
+    io.emit('raiderBase:sites', { serverNow: now,
+      sites: KROMKA_PUBLIC_EVENT_CATALOG.raiderBaseSites
+        .map(site => serverRaiderBaseSiteMarker(site, now)).filter(Boolean) });
   }
   return { created: created.length, changed };
 }
@@ -23991,12 +29198,19 @@ function serverEnsurePveAreaBoss(room, area, now = Date.now()) {
   const killedAt = Number(state.killedAt || 0);
   if (killedAt > 0 && Number(now) - killedAt < SERVER_PVE_AREA_BOSS_RESPAWN_MS) return false;
   ensureRoomWorld(room);
+  const residentAnchor = OPEN_WORLD_ALIFE.lairAnchors.find(anchor => anchor.locationId === room.locationId && anchor.enabled !== false);
+  const resident = residentAnchor && DANGER_ECOLOGY.speciesById[residentAnchor.speciesId];
+  const residentFaction = resident?.members.some(member => member.type === area.boss.creatureTypeId) ? resident.faction : undefined;
   // Логово принадлежит главарю: чужие обитатели сцены убираются в момент, когда
   // он занимает место. Иначе игрок заставал в логове две чужие друг другу
   // стороны, которые дрались между собой, а не с ним. Делается только при
   // появлении главаря — начатый бой этим не тронуть.
   for (const [id, enemy] of [...(room.enemies?.entries?.() || [])]) {
     if (!enemy || enemy.pveAreaBossId === area.boss.id || enemy.pveAreaEscortOf === area.boss.id) continue;
+    // The authored site's A-Life guards are part of this lair, not an alien
+    // encounter to erase when the elder appears.
+    if (enemy.ecologyGroupId && enemy.creatureTypeId === area.boss.creatureTypeId
+      && OPEN_WORLD_ALIFE.lairAnchorsById[dangerEcologyState?.groups.get(enemy.ecologyGroupId)?.lairId]?.locationId === room.locationId) continue;
     roomEnemyDelete(room, id);
   }
   const dims = roomTileDims(room);
@@ -24005,6 +29219,7 @@ function serverEnsurePveAreaBoss(room, area, now = Date.now()) {
     { maxRadius: 8, radius: 0.8, minEnemyDistance: 1.2, minPlayerDistance: 10 }) || center;
   const boss = spawnEncounterActor(room, spot.tx, spot.tz, {
     creatureTypeId: area.boss.creatureTypeId,
+    faction: residentFaction,
     role: 'monster',
     hostileToPlayer: true,
     name: area.boss.displayName,
@@ -24025,6 +29240,7 @@ function serverEnsurePveAreaBoss(room, area, now = Date.now()) {
     if (!guardSpot) continue;
     const guard = spawnEncounterActor(room, guardSpot.tx, guardSpot.tz, {
       creatureTypeId: area.boss.creatureTypeId,
+      faction: residentFaction,
       role: 'monster',
       hostileToPlayer: true,
       canDialogue: false
@@ -24208,14 +29424,8 @@ function serverTickPveRooms(now = Date.now(), options = {}) {
 // Аванпосты Сердцевины: присутствие в области контроля, смена владельца по
 // абсолютному времени и NPC-гарнизон, идущий по сцене от платформы фракции.
 // ---------------------------------------------------------------------------
-let serverTerritoryPersistTimer = null;
 function scheduleServerTerritoryPersist() {
-  if (serverTerritoryPersistTimer) return;
-  serverTerritoryPersistTimer = setTimeout(() => {
-    serverTerritoryPersistTimer = null;
-    try { persistSaves(); } catch (err) { console.error('Territory persist failed:', err); }
-  }, 1500);
-  if (typeof serverTerritoryPersistTimer.unref === 'function') serverTerritoryPersistTimer.unref();
+  return persistSaves.deferredWriter.schedule();
 }
 
 function serverTerritoryStore() {
@@ -24316,7 +29526,7 @@ function serverSpawnGarrisonActor(room, def, outpost, index, total, point, rules
     name: index === 0 ? `Квартирмейстер (${serverTerritoryFactionLabel(factionId)})` : `Гарнизон: ${serverTerritoryFactionLabel(factionId)}`,
     role: 'guard',
     faction: factionId,
-    hostileToPlayer: false,
+    hostileToPlayer: serverCombatFactionGroup(factionId) === 'raiders',
     territoryFactionId: factionId,
     equipmentProfile: squad.equipmentProfile,
     statProfile: squad.statProfile,
@@ -24445,7 +29655,7 @@ function updateTerritoryGarrisonActor(room, enemy, dt, now = Date.now()) {
 function serverAnnounceOutpostCapture(room, def, outpost, change, now) {
   const message = `${def.displayName}: аванпост перешёл к фракции «${serverTerritoryFactionLabel(change.factionId)}». Гарнизон выдвинулся с платформы.`;
   if (room) {
-    io.to(room.id).emit('worldState', { reason: 'outpostCaptured', outpostId: def.id, factionId: change.factionId, message, state: currentRoomWorldState(room) });
+    emitRoomWorldState(room, { reason: 'outpostCaptured', outpostId: def.id, factionId: change.factionId, message, state: currentRoomWorldState(room) });
   }
   io.emit('territoryOutpostState', {
     ...publicTerritoryState(serverTerritoryStore(), KROMKA_TERRITORY_CATALOG, now),
@@ -24579,11 +29789,12 @@ function publicWorldState(room, includeMap = true) {
     shift: serverCurrentShiftState(Date.now()),
     weather: serverRoomWeather(room, Date.now()),
     anomalies: ANOMALY_SYSTEM.snapshot(room.id, room.locationId),
+    alife: serverAlifePublicSnapshot(room),
     map: includeMap ? room.map.map(row => row.slice()) : undefined,
     resources: [...room.resources.values()].map(publicResource),
-    enemies: [...room.enemies.values()].map(publicEnemy),
+    enemies: [...room.enemies.values()].map(enemy => publicEnemy(enemy)),
     groundItems: [...room.groundItems.values()].map(publicGroundItem),
-    containers: [...(room.containers || new Map()).values()].map(publicWorldContainer),
+    containers: serverViewerWorldContainers(room),
     environmentVersion: WORLD_ENVIRONMENT_VERSION,
     updatedAt: Date.now(),
     serverAuthoritative: true
@@ -24593,6 +29804,10 @@ const ROOM_WORLD_STATE_REFRESH_MIN_MS = 200;
 function refreshRoomWorldState(room, options = {}) {
   if (!room) return null;
   const force = options === true || options?.force === true;
+  if (!force && !room.sockets?.size) {
+    room.worldStateDirty = true;
+    return room.worldState;
+  }
   const now = Date.now();
   if (!force
     && room.worldState
@@ -24605,10 +29820,30 @@ function refreshRoomWorldState(room, options = {}) {
   room.worldStateDirty = false;
   return room.worldState;
 }
-function currentRoomWorldState(room) {
+function currentRoomWorldState(room, player = null) {
   if (!room) return null;
   if (!room.worldState || room.worldStateDirty) refreshRoomWorldState(room, { force: true });
-  return room.worldState;
+  return player ? { ...room.worldState, containers: serverViewerWorldContainers(room, player) } : room.worldState;
+}
+
+function emitRoomWorldState(room, payload) {
+  for (const socketId of room.sockets || []) {
+    const player = players.get(socketId);
+    io.to(socketId).emit('worldState', { ...payload,
+      state: { ...(payload.state || currentRoomWorldState(room)), containers: serverViewerWorldContainers(room, player) } });
+  }
+}
+
+function serverUpdateExplorationVisibility(room) {
+  if (![...(room.containers?.values() || [])].some(container => container.explorationCache)) return;
+  for (const socketId of room.sockets || []) {
+    const player = players.get(socketId);
+    if (!player) continue;
+    const visible = serverViewerWorldContainers(room, player).map(container => container.id).join('|');
+    if (visible === player.lastExplorationVisibility) continue;
+    player.lastExplorationVisibility = visible;
+    emitWorldContainersSnapshot(room, true, socketId);
+  }
 }
 function serverWorldActivityTaskMatchesRoom(task = {}, room = null) {
   if (!task || !room || task.status !== 'active' || !['resource_expedition', 'recon_expedition', 'outpost_defense', 'distress_signal', 'assault_diversion'].includes(task.type)) return false;
@@ -25153,7 +30388,7 @@ function updateServerWorldActivityDirector(room, now = Date.now(), options = {})
 function emitServerWorldActivityState(room, reason = 'worldActivity') {
   if (!room) return null;
   const state = refreshRoomWorldState(room, { force: true });
-  if (room.sockets?.size) io.to(room.id).emit('worldState', { reason, state });
+  if (room.sockets?.size) emitRoomWorldState(room, { reason, state });
   return state;
 }
 
@@ -25294,6 +30529,7 @@ function performServerWorldActivityRally(player = {}, data = {}) {
 
 function updateServerWorldActivity(room, now = Date.now()) {
   if (!room || now - Number(room.lastWorldActivityTickAt || 0) < 1000) return false;
+  if (!serverEconomicMutationFrame) return serverRunWorldEconomicMutation([], () => updateServerWorldActivity(room, now));
   room.lastWorldActivityTickAt = now;
   const previous = room.worldActivity;
   const activity = ensureServerWorldActivityForRoom(room, now);
@@ -25428,7 +30664,10 @@ function performServerWorldActivityExtraction(player = {}, task = {}, taskId = '
     grade: extracted.grade,
     objectiveCurrent,
     approach: activity.approach,
-    rewardCharacterIds: worldActivityRewardCharacterIds(activity)
+    rewardCharacterIds: worldActivityRewardCharacterIds(activity),
+    rewardContributions: Object.fromEntries((activity.participants || [])
+      .filter(row => row.characterId && Number(row.contributed) > 0)
+      .map(row => [row.characterId, Number(row.contributed)]))
   });
   if (!completed?.ok) return { ok: false, error: completed?.error || 'Эвакуация не была засчитана.' };
   const initiatorClaim = performServerWorldTaskAction(player, {
@@ -25461,7 +30700,7 @@ function performServerWorldActivityExtraction(player = {}, task = {}, taskId = '
   };
 }
 
-function livePlayersInRoom(room) { return [...players.values()].filter(p => p.roomId === room.id && socketIsLive(p.id)); }
+function livePlayersInRoom(room) { return players.liveInRoom(room, socketIsLive); }
 function aliveEnemyCount(room) { let n = 0; for (const e of room.enemies.values()) if (!e.dead) n++; return n; }
 function playerWorldClaimFaction(p = {}) {
   return serverWorldFactionKey(p.worldFactionId || p.factionId || p.playerFactionId || '') || 'neutral';
@@ -25514,7 +30753,7 @@ function maybeClaimClearedWastelandSite(room, killedEnemy, player) {
     room.locationOccupantKey = wastelandLocationOccupantKey(loc, room);
     refreshRoomWorldState(room);
     emitEnemySnapshot(room, true);
-    io.to(room.id).emit('worldState', { reason: 'siteClaimed', state: currentRoomWorldState(room) });
+    emitRoomWorldState(room, { reason: 'siteClaimed', state: currentRoomWorldState(room) });
     return true;
   } catch (err) {
     console.error('Failed to claim cleared wasteland site:', err);
@@ -25643,7 +30882,7 @@ function serverTryRespawnSiegePlayer(p, room, cause = {}, now = Date.now()) {
     ok: true, reason: 'clanSiegeWave', cause, roomId: room.id, locationId: room.locationId,
     x: Number(p.x.toFixed(3)), z: Number(p.z.toFixed(3)), hp: p.hp, maxHp: p.maxHp,
     respawnWavesRemaining: wave.remaining, players: [...players.values()].filter(v => v.roomId === room.id && v.id !== p.id).map(publicPlayer),
-    worldState: currentRoomWorldState(room), serverAuthoritativeEnemies: true, t: Number(now)
+    worldState: currentRoomWorldState(room, p), serverAuthoritativeEnemies: true, t: Number(now)
   };
   io.to(p.id).emit('serverRespawn', payload);
   io.to(room.id).emit('playerRespawned', { id: p.id, characterId: p.characterId, visibleHere: true, player: publicPlayer(p), ...payload });
@@ -25655,8 +30894,14 @@ function serverTryRespawnSiegePlayer(p, room, cause = {}, now = Date.now()) {
 
 function serverRespawnPlayer(p, oldRoom, cause = {}) {
   if (!p || !p.id) return;
+  if (!serverEconomicMutationFrame) return serverRunWorldEconomicMutation([p], () => serverRespawnPlayer(p, oldRoom, cause));
+  const deathRoom = oldRoom || rooms.get(String(p.roomId || ''));
+  const deathDims = roomTileDims(deathRoom);
+  p.deathMapMarker = deathMapMarker(String(deathRoom?.locationId || p.locationId || ''),
+    Number(p.x), Number(p.z), deathDims.w * TILE, deathDims.h * TILE);
   serverDismountVehicle(p, 'death');
   p.artifactRuntime = sanitizeArtifactRuntime();
+  p.foodBuff = null;
   p.lastArtifactRuntimeAt = Date.now();
   p.artifactBloodkinHealingUntil = 0;
   delete p.artifactDetectorMemory;
@@ -25740,12 +30985,14 @@ function serverRespawnPlayer(p, oldRoom, cause = {}) {
   p.lastRespawnAt = now;
   p.lastServerDamageAt = now;
 
+  movementArrivalSequence.advance(p);
   ensureRoomWorld(settlement);
   refreshRoomWorldState(settlement);
   const others = [...players.values()].filter(v => v.roomId === settlement.id && v.id !== p.id).map(publicPlayer);
   socket?.emit('serverRespawn', {
     ok: true,
     reason: 'death',
+    movementSequenceBase: Number(p.movementSequenceBase || 0),
     cause,
     roomId: settlement.id,
     locationId: settlement.locationId,
@@ -25758,7 +31005,7 @@ function serverRespawnPlayer(p, oldRoom, cause = {}) {
     failedWorldActivityIds,
     activityResult: sanitizeServerWorldActivityResult(p.lastWorldActivityResult),
     players: others,
-    worldState: settlement.worldState || publicWorldState(settlement, true),
+    worldState: currentRoomWorldState(settlement, p),
     serverAuthoritativeEnemies: true,
     t: now
   });
@@ -25802,9 +31049,10 @@ function serverEnemyTypeIndexByCreatureId(creatureTypeId = '') {
  * Мирные люди (торговцы, службы, охрана городов) тира не имеют.
  */
 function serverEnemyTierSpecies(type = {}, opts = {}) {
+  // Peaceful rats still have an authored T1 ceiling.
+  if (serverNpcIsNaturalCreature(type, opts)) return String(opts.creatureTypeId || type.creatureTypeId || '');
   const hostile = typeof opts.hostileToPlayer === 'boolean' ? opts.hostileToPlayer : type.hostileByDefault !== false;
   if (!hostile || opts.service) return '';
-  if (serverNpcIsNaturalCreature(type, opts)) return String(opts.creatureTypeId || type.creatureTypeId || '');
   return String(type.lootTier || '') === 'raider' ? 'raider' : '';
 }
 
@@ -25923,7 +31171,9 @@ function spawnServerEnemy(room, opts = {}) {
     const personalInventory = serverNpcPersonalInventory(npcProfile, role, faction, equipment, factionSupply);
     if (!hasPersistedInventory) enemyInventory = serverInventoryEnsureMinimumRows(enemyInventory, personalInventory);
     else if (persistedInventoryVersion < NPC_PERSONAL_INVENTORY_VERSION) {
-      enemyInventory = serverInventoryEnsureMinimumRows(enemyInventory, personalInventory);
+      // Old snapshots may need their equipment, but their spent money is
+      // final. Migration must never refill a restored wallet.
+      enemyInventory = serverInventoryEnsureMinimumRows(enemyInventory, personalInventory.filter(row => row.id !== 'silver'));
     } else if (persistedInventoryVersion < NPC_INVENTORY_VERSION) {
       // Version 2 already tracks spent money, ammunition and supplies. Repair
       // only its missing physical equipment so migration cannot replenish use.
@@ -25936,8 +31186,9 @@ function spawnServerEnemy(room, opts = {}) {
   const explicitCaps = Number(opts.caps ?? opts.traderCaps);
   if (!naturalCreature && Number.isFinite(explicitCaps) && explicitCaps > 0) {
     if (!hasPersistedInventory) enemyInventory = serverInventorySetRows(enemyInventory, 'silver', explicitCaps);
-    else if (persistedInventoryVersion < NPC_PERSONAL_INVENTORY_VERSION) {
-      enemyInventory = serverInventoryEnsureMinimumRows(enemyInventory, [{ id: 'silver', qty: explicitCaps }]);
+    else if (persistedInventoryVersion < NPC_CAPS_INVENTORY_VERSION
+      && !enemyInventory.some(row => row.id === 'silver' && row.qty > 0)) {
+      enemyInventory = serverInventorySetRows(enemyInventory, 'silver', explicitCaps);
     }
   } else if (naturalCreature) {
     enemyInventory = stripServerCreatureInventoryRows(enemyInventory);
@@ -25950,11 +31201,21 @@ function spawnServerEnemy(room, opts = {}) {
       buildNpcEquipmentInventory(equipment, SERVER_ITEM_IDS)
     );
   }
+  if (role === 'trainingTarget') enemyInventory = enemyInventory.filter(row => row.id !== 'silver');
   const initialRoutinePackage = npcProfile ? npcSchedulePackageAt(npcProfile.schedule, Date.now()) : null;
   const initialScheduleState = String(initialRoutinePackage?.state || '');
   const enemy = {
     ...type,
+    generatedNaturalLoot: hasPersistedInventory ? (opts.generatedNaturalLoot || [])
+      : enemyLoot.filter(row => economicItemFlows.naturalInput(KROMKA_ITEM_INDEXES.byId[row.id])),
+    rewardBaseXp: Number(variantType.xp || 0),
+    rewardEventId: crypto.randomUUID(),
     id: makeServerEntityId('enemy'),
+    // Restore provenance before spawn-time inventory repair stages a transition.
+    // Otherwise a returning world actor starts at sequence 1 again.
+    worldBattleActorId: String(opts.worldBattleActorId || ''),
+    monetaryWalletEpoch: opts.monetaryWalletEpoch,
+    itemFlowProof: opts.itemFlowProof ? structuredClone(opts.itemFlowProof) : undefined,
     typeIndex,
     creatureTypeId: String(opts.creatureTypeId || type.creatureTypeId || '').slice(0, 32),
     name: opts.name || type.name,
@@ -26002,6 +31263,7 @@ function spawnServerEnemy(room, opts = {}) {
     traderProfile: String(opts.traderProfile || opts.tradeProfile || '').slice(0, 64),
     dialogueProfile: String(opts.dialogueProfile || '').slice(0, 64),
     personalTrade: typeof opts.personalTrade === 'boolean' ? opts.personalTrade : undefined,
+    tradeEnabled: opts.tradeEnabled !== false,
     equipment,
     weapon: equipment.weapon,
     npcProfile,
@@ -26077,9 +31339,36 @@ function spawnServerEnemy(room, opts = {}) {
   }
   if (Number.isFinite(Number(opts.atk))) enemy.atk = Math.max(0, Math.floor(Number(opts.atk)));
   if (Number.isFinite(Number(opts.speed))) enemy.speed = Math.max(0.1, Number(opts.speed));
+  if (naturalCreature && hasPersistedInventory) {
+    const retired = naturalCreatureRetirement.capture(enemy, opts.inventory || [], opts.loot || [],
+      enemy.inventory || [], enemy.loot || [], { source: 'legacy_natural_strip' });
+    if (retired) enemy.legacyNaturalRetirement = retired;
+  }
   normalizeServerNaturalCreatureState(enemy);
   ensureServerFriendlyNpcSocialState(enemy);
-  roomEnemySet(room, enemy.id, enemy);
+  serverRefreshNpcRetailWallet(enemy);
+  if (!roomEnemySet(room, enemy.id, enemy)) return null;
+  const previousItems = hasPersistedInventory
+    ? sanitizeServerInventorySnapshot(opts.inventory || [], { includeEquipped: true }) : [];
+  const createdItems = npcItemProvenance.positive(previousItems, enemy.inventory || []);
+  try {
+    if (createdItems.length) serverStageNpcItemTransition(enemy, previousItems, enemy.inventory || [],
+      { world: createdItems });
+  } catch (error) {
+    room.enemies.delete(enemy.id);
+    markRoomEnemyStructureDirty(room);
+    throw error;
+  }
+  if (!hasPersistedInventory) {
+    // Natural loot is already included in the physical spawn. Death may add
+    // only a later perk delta; it must not issue the starting rows twice.
+    enemy.naturalFlowRecorded = npcItemProvenance.rows(enemy.generatedNaturalLoot || []);
+    enemy.naturalFlowSettled = true;
+  }
+  if (!hasPersistedInventory && !enemy.traderMarketKey) {
+    const wallet = serverNpcWalletMarks(enemy);
+    if (wallet > 0) serverRecordMonetaryFlow('npc-wallet-spawn', { issued: wallet });
+  }
   return enemy;
 }
 
@@ -26091,7 +31380,12 @@ function spawnEncounterActor(room, tx, tz, opts = {}) {
     modelKey: opts.modelKey || opts.model || visualModel.modelKey,
     tx,
     tz,
-    force: true
+    force: true,
+    // The private authored prologue uses a peaceful override for players,
+    // but still needs its scripted cast and hostile encounter actors.
+    allowSafeLocation: opts.allowSafeLocation === true || (room?.locationId === 'randomRuinedRoad'
+      && String(room.id || '').startsWith('randomRuinedRoad#intro_')
+      && room.encounterId === 'kromka_caravan_twelve_ambush')
   });
   if (!enemy) return null;
   if (Number.isFinite(Number(opts.hp))) {
@@ -26137,9 +31431,7 @@ function serverEncounterActorVisualModel(opts = {}) {
     return { visual: 'caravanGuard', modelKey: 'caravanGuard' };
   }
   if (role === 'civilian') return { visual: 'wastelandSettler', modelKey: 'wastelandSettler' };
-  if (role === 'animal' || name.includes('брамин') || name.includes('brahmin')) {
-    return { visual: 'brahmin', modelKey: 'friendlyBrahmin' };
-  }
+
   if (name.includes('огнен') && name.includes('геккон')) return { visual: 'fireGecko', modelKey: 'enemyFireGecko' };
   if (name.includes('геккон') || name.includes('gecko')) return { visual: 'gecko', modelKey: 'enemyGecko' };
   if (name.includes('мурав') || name.includes('mutant ant')) return { visual: 'mutantAnt', modelKey: 'enemyMutantAnt' };
@@ -26154,7 +31446,7 @@ function serverEncounterActorVisualModel(opts = {}) {
 }
 
 const SERVER_CARAVAN_STOCK_POOL = [
-  { id: 'water', price: 5, min: 2, max: 6, weight: 8 },
+  { id: 'culinaryHerbs', price: 3, min: 4, max: 12, weight: 8 },
   { id: 'oil', price: 9, min: 2, max: 8, weight: 4 },
   { id: 'stim', price: 12, min: 1, max: 4, weight: 7 },
   { id: 'medkit', price: 22, min: 1, max: 3, weight: 5 },
@@ -26196,7 +31488,7 @@ function rollCaravanTraderProfile(room) {
 
 const SERVER_GUARD_TRADE_POOLS = {
   caravan: [
-    { id: 'water', price: 6, min: 1, max: 3, weight: 7 },
+    { id: 'culinaryHerbs', price: 3, min: 2, max: 6, weight: 7 },
     { id: 'ammo9', price: 3, min: 8, max: 28, weight: 8 },
     { id: 'ammo556', price: 5, min: 6, max: 24, weight: 7 },
     { id: 'shotgunShell', price: 6, min: 4, max: 16, weight: 5 },
@@ -26215,7 +31507,7 @@ const SERVER_GUARD_TRADE_POOLS = {
     { id: 'stim', price: 13, min: 1, max: 3, weight: 6 },
     { id: 'medkit', price: 24, min: 1, max: 1, weight: 3 },
     { id: 'repairKit', price: 21, min: 1, max: 2, weight: 4 },
-    { id: 'water', price: 6, min: 1, max: 2, weight: 4 },
+    { id: 'culinaryHerbs', price: 3, min: 2, max: 4, weight: 4 },
     { id: 'helmet', price: 22, min: 1, max: 1, weight: 2 },
     { id: 'ballisticVest', price: 92, min: 1, max: 1, weight: 1 }
   ]
@@ -26367,7 +31659,9 @@ function setupWorldZoneBattleRoom(room, explicitZone = null) {
     zone = null;
   }
   if (!zone || zone.status !== 'active') return false;
-  const actors = Array.isArray(zone?.details?.actors) ? zone.details.actors : [];
+  const alifeOutpost = OPEN_WORLD_ALIFE.outposts.find(def => def.locationId === room.locationId);
+  const actors = (Array.isArray(zone?.details?.actors) ? zone.details.actors : [])
+    .filter(actor => !(alifeOutpost && zone?.details?.hostileOnsiteRaid && actor?.side === 'defender'));
   const isBattle = !!zone?.details?.simBattle;
   const isPartyEncounter = !!zone?.details?.partyEncounter;
   const isOnsiteParty = !!zone?.details?.onsiteParty;
@@ -26410,7 +31704,14 @@ function setupWorldZoneBattleRoom(room, explicitZone = null) {
     const onsitePartyMember = isOnsiteParty && (!zone.details?.hostileOnsiteRaid
       || String(actor.faction || '') === String(zone.targetFaction || zone.details?.partyFaction || ''));
     const onsiteRoute = onsitePartyMember ? serverOnsitePartyRoute(room, zone, actor, index) : null;
-    const existing = actorId ? existingByActorId.get(actorId) : null;
+    let existing = actorId ? existingByActorId.get(actorId) : null;
+    if (existing && actor.monetaryWalletEpoch
+      && existing.monetaryWalletEpoch !== actor.monetaryWalletEpoch) {
+      roomEnemyDelete(room, existing.id);
+      existingByActorId.delete(actorId);
+      existing = null;
+      changed = true;
+    }
     if (existing) {
       setChangedField(existing, 'worldZoneId', zone.id || '');
       setChangedField(existing, 'worldBattleActorId', actorId);
@@ -26435,6 +31736,9 @@ function setupWorldZoneBattleRoom(room, explicitZone = null) {
     }
     const onsiteSpawnTile = onsiteRoute ? worldToTile(onsiteRoute.entry.x, onsiteRoute.entry.z, roomTileDims(room)) : null;
     const enemy = spawnEncounterActor(room, onsiteSpawnTile?.tx ?? actor.tx ?? (actor.side === 'defender' ? 16 + index : 23 + index), onsiteSpawnTile?.tz ?? actor.tz ?? 18, {
+      worldBattleActorId: actorId,
+      monetaryWalletEpoch: actor.monetaryWalletEpoch,
+      itemFlowProof: actor.itemFlowProof,
       typeName: actor.typeName || actor.name,
       name: actor.name,
       visual: actor.visual,
@@ -26466,6 +31770,23 @@ function setupWorldZoneBattleRoom(room, explicitZone = null) {
     }
     enemy.worldZoneId = zone.id || '';
     enemy.worldBattleActorId = actorId;
+    enemy.monetaryWalletEpoch = actor.monetaryWalletEpoch;
+    if (!enemy.itemFlowProof && actor.itemFlowProof) enemy.itemFlowProof = structuredClone(actor.itemFlowProof);
+    if (!enemy.legacyNaturalRetirement && actor.legacyNaturalRetirement)
+      enemy.legacyNaturalRetirement = structuredClone(actor.legacyNaturalRetirement);
+    enemy.itemRuntimeRecords = structuredClone(actor.itemRuntimeRecords || {});
+    enemy.blackMarketLoot = actor.blackMarketLoot ? structuredClone(actor.blackMarketLoot) : null;
+    // A prepared corpse is a saved owner, not a new loot roll. Human spawns
+    // normally keep loot empty until death; restore the canonical dead rows
+    // before the preparation guard can return that empty local projection.
+    if (actor.dead === true && actor.corpseLootPrepared === true) {
+      enemy.loot = Array.isArray(actor.loot) ? actor.loot.map(row => ({ ...row })) : [];
+    }
+    enemy.corpseLootPrepared = actor.corpseLootPrepared === true;
+    if (actor.dead && actor.corpseLootPrepared && typeof actor.lootBagId === 'string') enemy.lootBagId = actor.lootBagId;
+    enemy.looted = actor.looted === true;
+    enemy.rewardMarketSettled = actor.rewardMarketSettled === true;
+    if (actor.monetaryBurnProof) enemy.monetaryBurnProof = { ...actor.monetaryBurnProof };
     enemy.worldBattleSide = String(actor.side || '').slice(0, 16);
     enemy.encounterRole = actor.role === 'merchant'
       ? 'merchant'
@@ -26489,7 +31810,7 @@ function setupWorldZoneBattleRoom(room, explicitZone = null) {
     if (actor.dead || enemy.hp <= 0) {
       const diedAt = Date.now() - Math.max(1000,
         Math.round(Math.max(0, Number(zone.worldHour || 0) - Number(actor.diedHour || 0)) * 60000));
-      finalizeNpcDeathState(enemy, diedAt);
+      serverFinalizeNpcDeathState(enemy, diedAt);
       serverPrepareNpcCorpseLoot(enemy, room);
     }
   });
@@ -26627,6 +31948,7 @@ function syncWorldBattleRoomActors(room, force = false) {
       return {
         actorId: enemy.worldBattleActorId,
         id: enemy.worldBattleActorId,
+        monetaryWalletEpoch: enemy.monetaryWalletEpoch,
         side: enemy.worldBattleSide || '',
         faction: enemy.faction || '',
         x: Number(enemy.x || 0),
@@ -26636,8 +31958,16 @@ function syncWorldBattleRoomActors(room, force = false) {
         hp: Math.max(0, Number(enemy.hp || 0)),
         maxHp: Math.max(1, Number(enemy.maxHp || enemy.hp || 1)),
         equipment: serverNpcEquipmentSnapshot(enemy.equipment),
-        inventory: sanitizeServerInventorySnapshot(enemy.inventory || [], { includeEquipped: true }),
+        inventory: structuredClone(enemy.inventory || []),
+        itemRuntimeRecords: structuredClone(enemy.itemRuntimeRecords || {}),
+        blackMarketLoot: enemy.blackMarketLoot ? structuredClone(enemy.blackMarketLoot) : null,
         inventoryVersion: Math.max(0, Math.floor(Number(enemy.inventoryVersion || 0))),
+        ...(serverNpcItemProofSnapshot(enemy) ? { itemFlowProof: serverNpcItemProofSnapshot(enemy) } : {}),
+        ...(enemy.legacyNaturalRetirement ? { legacyNaturalRetirement: structuredClone(enemy.legacyNaturalRetirement) } : {}),
+        ...(enemy.monetaryBurnProof ? { monetaryBurnProof: { ...enemy.monetaryBurnProof } } : {}),
+        ...(enemy.dead ? { loot: structuredClone(enemy.loot || []), looted: !!enemy.looted,
+          corpseLootPrepared: !!(enemy.corpseLootPrepared || enemy.corpseEconomyApplied || enemy.rewardMarketSettled),
+          rewardMarketSettled: !!enemy.rewardMarketSettled } : {}),
         dead: !!enemy.dead || Number(enemy.hp || 0) <= 0
       };
     });
@@ -26663,6 +31993,7 @@ function worldZoneActorSnapshotsFromRoom(room) {
       return {
         actorId: enemy.worldBattleActorId,
         id: enemy.worldBattleActorId,
+        monetaryWalletEpoch: enemy.monetaryWalletEpoch,
         side: enemy.worldBattleSide || '',
         faction: enemy.faction || '',
         x: Number(enemy.x || 0),
@@ -26672,8 +32003,16 @@ function worldZoneActorSnapshotsFromRoom(room) {
         hp: Math.max(0, Number(enemy.hp || 0)),
         maxHp: Math.max(1, Number(enemy.maxHp || enemy.hp || 1)),
         equipment: serverNpcEquipmentSnapshot(enemy.equipment),
-        inventory: sanitizeServerInventorySnapshot(enemy.inventory || [], { includeEquipped: true }),
+        inventory: structuredClone(enemy.inventory || []),
+        itemRuntimeRecords: structuredClone(enemy.itemRuntimeRecords || {}),
+        blackMarketLoot: enemy.blackMarketLoot ? structuredClone(enemy.blackMarketLoot) : null,
         inventoryVersion: Math.max(0, Math.floor(Number(enemy.inventoryVersion || 0))),
+        ...(serverNpcItemProofSnapshot(enemy) ? { itemFlowProof: serverNpcItemProofSnapshot(enemy) } : {}),
+        ...(enemy.legacyNaturalRetirement ? { legacyNaturalRetirement: structuredClone(enemy.legacyNaturalRetirement) } : {}),
+        ...(enemy.monetaryBurnProof ? { monetaryBurnProof: { ...enemy.monetaryBurnProof } } : {}),
+        ...(enemy.dead ? { loot: structuredClone(enemy.loot || []), looted: !!enemy.looted,
+          corpseLootPrepared: !!(enemy.corpseLootPrepared || enemy.corpseEconomyApplied || enemy.rewardMarketSettled),
+          rewardMarketSettled: !!enemy.rewardMarketSettled } : {}),
         dead: !!enemy.dead || Number(enemy.hp || 0) <= 0
       };
     });
@@ -27079,8 +32418,10 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
   const oneFactionCrowd = liveFactionGroups.size <= 1;
   for (const actor of actors) {
     if (!actor || actor.dead) continue;
-    if (npcHitStaggerActive(actor, now)) {
-      actor.aiState = 'stagger';
+    actor.crouching = false;
+    if (room.npcCreatureLocks?.has(actor.id)) { engaged.add(actor.id); continue; }
+    if (npcHitStaggerActive(actor, now) || isArtifactStunned(actor, now)) {
+      actor.aiState = isArtifactStunned(actor, now) ? 'stunned' : 'stagger';
       actor.vx = 0;
       actor.vz = 0;
       engaged.add(actor.id);
@@ -27124,20 +32465,36 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
     actor.investigateX = null;
     actor.investigateZ = null;
     actor.aiState = 'factionCombat';
-    actor.lastKnownX = foe.x;
-    actor.lastKnownZ = foe.z;
+    if (!factionTarget.visible) {
+      const point = { x: actor.lastKnownX, z: actor.lastKnownZ };
+      actor.squadTactic = null;
+      setEnemyLookAt(actor, point);
+      if (Math.hypot(actor.x - point.x, actor.z - point.z) < 0.8) {
+        actor.factionTargetId = '';
+        beginEnemySearchAt(room, actor, point.x, point.z, now, { scatter: false });
+      } else moveEnemyTowards(room, actor, point.x, point.z, actor.speed * 0.9, dt,
+        { ignoreEcologyTerritory: true });
+      continue;
+    }
     setEnemyLookAt(actor, foe);
+    if (serverUpdateMournerScream(room, actor, foe, now)) continue;
     const dist = Math.hypot(foe.x - actor.x, foe.z - actor.z);
-    if (updateEnemyCombatRetreat(room, actor, foe, dt, now)) continue;
     const actorRadius = Math.max(0.35, Number(actor.scale || 1) * 0.42);
     const foeRadius = Math.max(0.35, Number(foe.scale || 1) * 0.42);
     const meleeGoalRange = Math.max(1.15, Math.min(2.1, actorRadius + foeRadius + 0.55));
     const weapon = serverNpcPrepareCombatWeapon(actor, foe);
     const ranged = !!weapon?.ammoType;
     const attackRange = ranged ? serverNpcAttackRange(actor, foe) : Math.max(meleeGoalRange, serverNpcAttackRange(actor, foe));
-    const hasLine = !ranged || serverNpcLineOfFireClear(room, actor, foe);
+    if (ranged && updateNpcSquadManeuver(room, actor, foe, weapon, dt, now)) continue;
+    if (ranged && updateNpcSquadCoverHold(room, actor, foe, weapon, now)) continue;
+    const hasLine = ranged ? serverNpcLineOfFireClear(room, actor, foe)
+      : roomHasHighLineOfSight(room, actor.x, actor.z, foe.x, foe.z);
+    const meleeGoal = !ranged ? enemyFactionMeleeGoalNearTarget(room, actor, foe, attackRange) : null;
+    const needsMeleeSlot = !serverNpcIsNaturalCreature(actor, actor) || meleeGoal?.kind === 'packFlank';
+    const outsideMeleeSlot = needsMeleeSlot && !actor.creatureStrikeReady && meleeGoal
+      && Math.hypot(meleeGoal.x - actor.x, meleeGoal.z - actor.z) > 0.45;
     const tooCloseForRanged = ranged && dist < serverNpcRangedComfortMin(actor, foe);
-    if (dist > attackRange || !hasLine || tooCloseForRanged) {
+    if (dist > attackRange || !hasLine || tooCloseForRanged || outsideMeleeSlot) {
       if (ranged && updateRangedNpcTacticalMovement(room, actor, foe, weapon, dt, {
         aiState: 'factionCombat',
         ignoreSeparationIds: foe.id,
@@ -27145,11 +32502,12 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
         separationWeight: 0.22
       })) continue;
       const goal = !ranged
-        ? (enemyFactionMeleeGoalNearTarget(room, actor, foe, meleeGoalRange) || foe)
+        ? (meleeGoal || { x: actor.x, z: actor.z })
         : foe;
       const moveOptions = {
         ignoreSeparationIds: foe.id,
-        separationWeight: 0.28
+        separationWeight: 0.28,
+        ignoreEcologyTerritory: true
       };
       const baseSpeed = Math.max(0.8, Number(actor.speed || 1.6) * 0.9);
       if (!ranged) moveEnemyTowardsMeleeSlot(room, actor, goal, baseSpeed, dt, moveOptions);
@@ -27157,6 +32515,7 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
       continue;
     }
     clearEnemyTacticalGoal(actor);
+    if (ranged) claimEnemyCombatPoint(room, actor, foe, { x: actor.x, z: actor.z, kind: 'ranged' }, now);
     actor.vx = 0;
     actor.vz = 0;
     const readiness = serverNpcCombatWeaponReady(actor, weapon, now);
@@ -27164,7 +32523,8 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
       actor.aiState = readiness.reloading ? 'reload' : 'factionCombat';
       continue;
     }
-    if (now < Number(actor.nextFactionAttackAt || 0)) continue;
+    if (!actor.creatureStrikeReady && now < Number(actor.nextFactionAttackAt || 0)) continue;
+    if (!ranged && serverBeginHeavyAttack(room, actor, foe, attackRange, now)) continue;
     actor.aiState = 'attack';
     actor.nextFactionAttackAt = now + Math.round(serverNpcAttackCooldownSeconds(actor, weapon, room.rng || Math.random) * 1000);
     const hitChance = npcAttackHitChance(actor, foe, weapon, dist, {
@@ -27178,6 +32538,7 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
         serverNpcConsumeCombatAmmo(actor, weapon, foe, now);
       } else {
         emitServerNpcMelee(room, actor, foe, weapon, { hit: false });
+        serverFinishHeavyAttack(actor, now, false);
       }
       continue;
     }
@@ -27187,15 +32548,23 @@ function updateEncounterFactionCombat(room, dt, roomPlayers = [], roomPlayersByI
     const mitigation = serverMitigateNpcDamage(raw, foe, attackProfile.damageType || weapon.damageType || 'ballistic');
     const dmg = mitigation.damage;
     if (ranged) emitServerNpcShot(room, actor, foe, weapon, { hit: true });
-    else emitServerNpcMelee(room, actor, foe, weapon, { hit: true });
+    else {
+      emitServerNpcMelee(room, actor, foe, weapon, { hit: true, attackProfile });
+      serverFinishHeavyAttack(actor, now, true);
+    }
     foe.hp = Math.max(0, Number(foe.hp || 0) - dmg);
     if (ranged) serverNpcConsumeCombatAmmo(actor, weapon, foe, now);
     foe.aiState = foe.hp <= 0 ? 'dead' : 'factionCombat';
     if (foe.hp <= 0 && !foe.dead) {
-      finalizeNpcDeathState(foe, now);
+      serverFinalizeNpcDeathState(foe, now);
       foe.killerId = actor.id;
       serverPrepareNpcCorpseLoot(foe, room);
       serverDropNpcLootBag(room, foe, now);
+      serverSyncRoomGroundDrops(room);
+      serverSyncNpcMonetaryBurnProof(room, foe);
+      const recipients = new Set(foe.rewardMarketRecipients || []);
+      persistActivePlayerStates([...players.values()].filter(player => recipients.has(player.characterId)));
+      persistSaves();
       clearEnemyTacticalGoal(foe);
       invalidateEnemyPath(foe);
       recordServerWorldActivityEnemyKill(room, foe, null, now);
@@ -27213,6 +32582,7 @@ function serverOnsiteActorSnapshot(enemy = {}) {
   return {
     actorId: enemy.worldBattleActorId || '',
     id: enemy.worldBattleActorId || '',
+    monetaryWalletEpoch: enemy.monetaryWalletEpoch,
     side: enemy.worldBattleSide || '',
     faction: enemy.faction || '',
     x: Number(enemy.x || 0),
@@ -27222,8 +32592,16 @@ function serverOnsiteActorSnapshot(enemy = {}) {
     hp: Math.max(0, Number(enemy.hp || 0)),
     maxHp: Math.max(1, Number(enemy.maxHp || enemy.hp || 1)),
     equipment: serverNpcEquipmentSnapshot(enemy.equipment),
-    inventory: sanitizeServerInventorySnapshot(enemy.inventory || [], { includeEquipped: true }),
+    inventory: structuredClone(enemy.inventory || []),
+    itemRuntimeRecords: structuredClone(enemy.itemRuntimeRecords || {}),
+    blackMarketLoot: enemy.blackMarketLoot ? structuredClone(enemy.blackMarketLoot) : null,
     inventoryVersion: Math.max(0, Math.floor(Number(enemy.inventoryVersion || 0))),
+    ...(serverNpcItemProofSnapshot(enemy) ? { itemFlowProof: serverNpcItemProofSnapshot(enemy) } : {}),
+    ...(enemy.legacyNaturalRetirement ? { legacyNaturalRetirement: structuredClone(enemy.legacyNaturalRetirement) } : {}),
+    ...(enemy.monetaryBurnProof ? { monetaryBurnProof: { ...enemy.monetaryBurnProof } } : {}),
+    ...(enemy.dead ? { loot: structuredClone(enemy.loot || []), looted: !!enemy.looted,
+      corpseLootPrepared: !!(enemy.corpseLootPrepared || enemy.corpseEconomyApplied || enemy.rewardMarketSettled),
+      rewardMarketSettled: !!enemy.rewardMarketSettled } : {}),
     dead: !!enemy.dead || Number(enemy.hp || 0) <= 0
   };
 }
@@ -27341,7 +32719,167 @@ function completeDepartedOnsiteParties(room = null) {
   return changed;
 }
 
+function resolveServerNpcGrenade(room, enemy, roomPlayers, now) {
+  const resolved = finishNpcGrenade(enemy, now, roomPlayers,
+    (target, impact) => serverActorHostileToPlayer(enemy, target)
+      && serverLineOfFireClearFrom(room, impact.x, impact.z, target, { shooterCrouching: false }),
+    (target, raw, impact) => {
+      serverApplyDerivedVitals(target);
+      const mitigation = serverMitigateDamage(raw, target, 'explosive');
+      const secondChance = serverTrySecondChance(target, mitigation.damage, now);
+      if (!secondChance) target.hp = Math.max(0, serverCurrentHp(target) - mitigation.damage);
+      const newInjuries = serverApplyInjuriesFromHit(target, mitigation.damage,
+        'explosive', `${enemy.name || 'Налётчик'}: граната`);
+      target.lastServerDamageAt = now;
+      serverVehicleHitDismount(target, mitigation.damage, now);
+      serverApplyArtifactImpact(target, room, impact, 'explosive', 1.2, now);
+      const downed = !secondChance && Number(target.hp || 0) <= 0
+        && serverTryDownWorldActivityPlayer(target, room, now);
+      const packet = {
+        locationId: room.locationId, enemyId: enemy.id, enemyName: enemy.name,
+        creatureTypeId: String(enemy.creatureTypeId || ''), attackId: 'npc_grenade',
+        raw, damage: mitigation.damage, damageType: 'explosive',
+        injurySource: `${enemy.name || 'Налётчик'}: граната`,
+        absorbed: mitigation.absorbed, secondChance, downed,
+        injuries: sanitizeInjuries(target.injuries || {}), newInjuries,
+        hp: Math.round(target.hp), maxHp: Math.round(target.maxHp),
+        x: Number(enemy.x.toFixed(2)), z: Number(enemy.z.toFixed(2)),
+        impactX: Number(impact.x.toFixed(2)), impactZ: Number(impact.z.toFixed(2)),
+        weapon: 'npc_grenade', ranged: true, t: now
+      };
+      io.to(target.id).emit('enemyAttack', packet);
+      io.to(room.id).emit('playerDamaged', {
+        ...packet, playerId: target.id, characterId: target.characterId || '',
+        sourceX: packet.impactX, sourceZ: packet.impactZ, killed: !secondChance && target.hp <= 0
+      });
+      if (target.hp <= 0 && !target.dead) {
+        target.dead = true;
+        target.diedAt = now;
+        const deathLoc = roomLocation(room);
+        const droppedItems = serverDropPvpLootForMode(room, target, null, deathLoc, now);
+        serverRespawnPlayer(target, room, {
+          enemyId: enemy.id, enemyName: enemy.name,
+          pvpMode: locationPvpMode(deathLoc),
+          fullDrop: locationHasFullInventoryDrop(deathLoc),
+          totalDrop: locationDropsEverything(deathLoc), droppedItems
+        });
+      }
+      return mitigation.damage;
+    });
+  if (resolved.state === 'detonated') {
+    enemy.attackTimer = Math.max(0.7, Number(enemy.attackTimer || 0));
+    io.to(room.id).emit('enemyGrenadeDetonate', {
+      locationId: room.locationId, enemyId: enemy.id,
+      x: resolved.impact.x, z: resolved.impact.z,
+      radius: NPC_GRENADE_RADIUS, hits: resolved.hits.length, t: now
+    });
+    emitEnemySnapshot(room, true);
+  }
+  return resolved;
+}
+
+function serverBeginHeavyAttack(room, actor, target, range, now) {
+  if (actor.creatureTypeId !== 'rykhlyak') return false;
+  if (actor.creatureStrikeReady) return target.id !== actor.creatureWindup?.targetId;
+  const attack = serverCreatureAttackFor(actor, now);
+  if (!attack || now < Number(actor.creatureAttackReadyAt?.[attack.id] || 0)) return true;
+  if (!npcDoctrine.beginHeavyAttack(actor, target, attack, range, now)) return true;
+  actor.aiState = 'attack';
+  actor.attackTimer = attack.telegraphMs / 1000;
+  actor.vx = actor.vz = 0;
+  setEnemyLookAt(actor, actor.creatureWindup);
+  emitEnemySnapshot(room, true);
+  return true;
+}
+
+function serverUpdateMournerScream(room, actor, target, now) {
+  if (actor.creatureTypeId !== 'mourner') return false;
+  const attack = KROMKA_MUTANT_BY_ID.mourner.attacks.find(row => row.kind === 'coneStun');
+  if (!attack) return false;
+  if (!actor.mournerScream) {
+    if (!target || !roomHasHighLineOfSight(room, actor.x, actor.z, target.x, target.z)
+      || !mournerScream.beginScream(actor, target, attack, now)) return false;
+    clearEnemyTacticalGoal(actor);
+    cancelEnemyMeleeCommit(room, actor, now, 180);
+  }
+  const windup = actor.mournerScream;
+  const result = mournerScream.resolveScream(actor,
+    [...(room.enemyAiPlayers || []), ...room.enemies.values()], attack, now,
+    candidate => players.has(candidate.id)
+      ? serverActorHostileToPlayer(actor, candidate)
+      : serverFactionsHostile(actor, candidate),
+    (from, candidate) => roomHasHighLineOfSight(room, from.x, from.z, candidate.x, candidate.z),
+    npcHitStaggerActive(actor, now) || isArtifactStunned(actor, now));
+  actor.lookX = windup.x + windup.dx * attack.range;
+  actor.lookZ = windup.z + windup.dz * attack.range;
+  actor.vx = actor.vz = 0;
+  if (result.phase === 'windup') {
+    actor.aiState = 'attack'; actor.attackTimer = (windup.until - now) / 1000;
+  } else {
+    actor.aiState = 'chase'; actor.attackTimer = .35;
+    if (result.phase === 'released') {
+      emitServerNpcMelee(room, actor, { id: windup.targetId, x: actor.lookX, z: actor.lookZ }, null,
+        { hit: result.hits.length > 0, attackProfile: { attackId: attack.id, effect: attack.effect } });
+      for (const hit of result.hits) {
+        if (players.has(hit.id)) {
+          emitAuthoritativePlayerState(hit, { reason: 'mournerScream' });
+          emitServerArtifactState(hit, 'mournerScream');
+          io.to(hit.id).emit('playerStatusEffect', { effect: 'stun', sourceId: actor.id,
+            durationMs: attack.stunMs, protectionMs: attack.immunityMs, t: now });
+        } else hit.aiState = 'stunned';
+      }
+    }
+  }
+  return true;
+}
+
+function serverFinishHeavyAttack(actor, now, hit) {
+  if (!actor.creatureWindup) return;
+  const attack = KROMKA_MUTANT_BY_ID[actor.creatureTypeId]?.attacks
+    ?.find(row => row.id === actor.creatureWindup.attackId);
+  serverCommitCreatureAttack(actor, attack, now);
+  npcDoctrine.finishHeavyAttack(actor, now, hit);
+}
+
+function updateServerCreatureCommit(room, actor, now) {
+  if (!actor.creatureWindup && now >= Number(actor.creatureRecoverUntil || 0)) return false;
+  const windup = actor.creatureWindup;
+  const target = windup && (room.enemies.get(windup.targetId)
+    || (room.enemyAiPlayers || []).find(player => player.id === windup.targetId));
+  const line = target && roomHasHighLineOfSight(room, actor.x, actor.z, target.x, target.z);
+  const phase = npcDoctrine.heavyAttackPhase(actor, target, now, line,
+    npcHitStaggerActive(actor, now) || actor.creatureStrikeReady === true);
+  actor.vx = actor.vz = 0;
+  if (phase === 'recover') { actor.aiState = 'recover'; return true; }
+  setEnemyLookAt(actor, windup);
+  if (phase === 'windup') {
+    actor.aiState = 'attack';
+    actor.attackTimer = Math.max(0.001, (windup.until - now) / 1000);
+    return true;
+  }
+  if (phase === 'strike') {
+    actor.creatureStrikeReady = true;
+    actor.attackTimer = 0;
+    actor.nextFactionAttackAt = 0;
+    return false;
+  }
+  if (phase === 'miss') {
+    const aim = { id: windup.targetId, x: windup.x, z: windup.z };
+    emitServerNpcMelee(room, actor, aim, null, { hit: false });
+    if (target && players.has(target.id)) io.to(target.id).emit('enemyAttackMiss', {
+      locationId: room.locationId, enemyId: actor.id, enemyName: actor.name,
+      weapon: 'fists', ranged: false, evaded: true, x: actor.x, z: actor.z, t: now
+    });
+    finishEnemyMeleeCommit(room, actor, now);
+    serverFinishHeavyAttack(actor, now, false);
+    actor.attackTimer = 0.5;
+    return true;
+  }
+  return false;
+}
+
 function updateServerEnemies(room, dt, opts = {}) {
+  if (!serverEconomicMutationFrame) return serverRunWorldEconomicMutation([], () => updateServerEnemies(room, dt, opts));
   if (caravanCinematicHeld(room)) {
     for (const enemy of room.enemies.values()) { enemy.vx = 0; enemy.vz = 0; }
     return false;
@@ -27370,6 +32908,15 @@ function updateServerEnemies(room, dt, opts = {}) {
   // Reused by every movement probe in this AI pass. NPCs and players now obey
   // the same non-penetration rule without repeatedly rebuilding the room list.
   room.enemyAiPlayers = roomPlayers;
+  room.npcCreatureLocks = new Set();
+  room.npcHasListeners = false;
+  for (const actor of room.enemies.values()) {
+    if (!actor.dead && actor.creatureTypeId === 'listener') room.npcHasListeners = true;
+    if (!actor.dead && actor.mournerScream && serverUpdateMournerScream(room, actor, null, Date.now())) {
+      room.npcCreatureLocks.add(actor.id); continue;
+    }
+    if (!actor.dead && updateServerCreatureCommit(room, actor, Date.now())) room.npcCreatureLocks.add(actor.id);
+  }
   const roomPlayersById = new Map(roomPlayers.map(player => [String(player.id || ''), player]));
   const factionCombatActors = updateEncounterFactionCombat(room, dt, roomPlayers, roomPlayersById);
   rebuildRoomEnemyAiLookupCaches(room);
@@ -27391,18 +32938,38 @@ function updateServerEnemies(room, dt, opts = {}) {
   if (updateCityCritterSlots(room, loc, now)) enemyStructureChanged = true;
   for (const enemy of [...room.enemies.values()]) {
     if (enemy.dead) {
-      if (serverShouldRemoveCorpse(enemy, now)) {
-        if (roomEnemyDelete(room, enemy.id)) enemyStructureChanged = true;
+      if (enemy.ecologyCaravanMerchant) serverCloseCaravanTrade(room, enemy, 'combat', now);
+      if (serverShouldRemoveCorpse(enemy, now, room)) {
+        const carcass = room.resources?.get(enemy.carcassId);
+        if (carcass?.carcass) {
+          serverRemoveCarcass(room, carcass, now);
+          enemyStructureChanged = true;
+        } else if (roomEnemyDelete(room, enemy.id)) enemyStructureChanged = true;
       }
       continue;
     }
-    if (npcHitStaggerActive(enemy, now)) {
-      enemy.aiState = 'stagger';
+    if (enemy.ecologyCaravanMerchant) serverTickCaravanTrade(room, enemy, now);
+    if (room.npcCreatureLocks.has(enemy.id)) continue;
+    if (npcHitStaggerActive(enemy, now) || isArtifactStunned(enemy, now)) {
+      if (enemy.npcGrenade) {
+        enemy.npcGrenade = null;
+        enemy.ecologyVisualAction = '';
+        emitEnemySnapshot(room, true);
+      }
+      enemy.aiState = isArtifactStunned(enemy, now) ? 'stunned' : 'stagger';
       enemy.vx = 0;
       enemy.vz = 0;
       continue;
     }
+    if (enemy.npcGrenade) {
+      const grenade = resolveServerNpcGrenade(room, enemy, roomPlayers, now);
+      enemy.aiState = grenade.state === 'windup' ? 'grenade' : 'chase';
+      enemy.vx = 0;
+      enemy.vz = 0;
+      if (grenade.state === 'windup' || grenade.state === 'detonated') continue;
+    }
     ensureEnemyHome(enemy);
+    if (serverNpcArtifactCombatAbility(enemy, now)) continue;
     // Городской зверёк не дерётся и не живёт по расписанию: пасётся у своего
     // места и удирает от удара.
     if (enemy.cityCritter === true) {
@@ -27417,6 +32984,10 @@ function updateServerEnemies(room, dt, opts = {}) {
       continue;
     }
     if (factionCombatActors.has(enemy.id)) {
+      if (enemy.ecologyCaravanGroup) {
+        const merchant = serverCaravanMerchant(room, enemy);
+        if (merchant) serverCloseCaravanTrade(room, merchant, 'combat', now);
+      }
       enemy.dialogueFocusUntil = 0;
       enemy.dialoguePlayerId = '';
       enemy.npcScheduleState = 'combat';
@@ -27432,6 +33003,42 @@ function updateServerEnemies(room, dt, opts = {}) {
       });
       enemy.npcRoutineInvalidated = true;
       continue;
+    }
+    enemy.crouching = false;
+    if (enemy.ecologyCaravanGroup) {
+      const merchant = serverCaravanMerchant(room, enemy);
+      const groupFighting = serverCaravanGroupInCombat(room, enemy, now);
+      const sharedLease = dangerEcologyState?.groups.get(enemy.ecologyGroupId);
+      const trading = merchant && (caravanTradeActive(merchant, now)
+        || (sharedLease?.tradePlayerId && Number(sharedLease.tradeUntil || 0) > now));
+      if (trading && !groupFighting) {
+        if (enemy !== merchant && Math.hypot(merchant.x - enemy.x, merchant.z - enemy.z) > 8) {
+          enemy.aiState = 'return';
+          moveEnemyTowards(room, enemy, merchant.x, merchant.z,
+            Math.max(1.5, Number(enemy.speed || 1.8) * 0.9), dt, { separationWeight: 0.42 });
+          enemy.homeX = enemy.x;
+          enemy.homeZ = enemy.z;
+          continue;
+        }
+        enemy.aiState = enemy === merchant ? 'dialogue' : 'idle';
+        enemy.vx = 0;
+        enemy.vz = 0;
+        enemy.lookX = enemy === merchant ? Number(players.get(merchant.caravanTradePlayerId)?.x ?? enemy.x) : null;
+        enemy.lookZ = enemy === merchant ? Number(players.get(merchant.caravanTradePlayerId)?.z ?? enemy.z) : null;
+        clearEnemyTacticalGoal(enemy);
+        invalidateEnemyPath(enemy);
+        continue;
+      }
+      const leader = merchant || serverCaravanLeader(room, enemy);
+      if (leader && leader !== enemy && !groupFighting
+        && Math.hypot(leader.x - enemy.x, leader.z - enemy.z) > 8) {
+        enemy.aiState = 'return';
+        moveEnemyTowards(room, enemy, leader.x, leader.z,
+          Math.max(1.5, Number(enemy.speed || 1.8) * 0.9), dt, { separationWeight: 0.42 });
+        enemy.homeX = enemy.x;
+        enemy.homeZ = enemy.z;
+        continue;
+      }
     }
     const dialogueInterruptType = Number(enemy.dialogueFocusUntil || 0) > 0
       ? npcRoutineDialogueInterruptType(room, enemy, now)
@@ -27502,9 +33109,9 @@ function updateServerEnemies(room, dt, opts = {}) {
       enemy.wanderTimer = 1.5;
       continue;
     }
-    if (updateServerNpcCorpseLooting(room, enemy, dt, now)) continue;
     if (updateOnsitePartyActorLifecycle(room, enemy, dt)) continue;
     if (updateEcologyActorLifecycle(room, enemy, dt)) continue;
+    if (serverUpdateStalkerArtifactSearch(room, enemy, dt, now)) continue;
     if (updateNpcDailySchedule(room, enemy, dt, loc, now)) continue;
     if (updateWastelandSiteWorkerLabor(room, enemy, dt, loc)) continue;
     if (updateTerritoryGarrisonActor(room, enemy, dt, now)) continue;
@@ -27581,16 +33188,51 @@ function updateServerEnemies(room, dt, opts = {}) {
 
     const hasFreshTarget = !!(target && enemy.targetId && now - Number(enemy.lastSenseAt || 0) <= enemyChaseMemoryMs(enemy));
     if (hasFreshTarget && target) {
-      if (visibleTarget && updateEnemyCombatRetreat(room, enemy, visibleTarget, dt, now)) continue;
+      if (visibleTarget && serverUpdateMournerScream(room, enemy, visibleTarget, now)) continue;
       const weapon = serverNpcPrepareCombatWeapon(enemy, target);
       const ranged = !!weapon?.ammoType;
+      if (ranged && visibleTarget && updateNpcSquadManeuver(room, enemy, target, weapon, dt, now)) continue;
+      if (ranged && visibleTarget && updateNpcSquadCoverHold(room, enemy, target, weapon, now)) continue;
+      if (!visibleTarget) enemy.squadTactic = null;
+      if (visibleTarget && ranged && weapon.damageType !== 'explosive'
+        && serverNpcLineOfFireClear(room, enemy, visibleTarget)) {
+        const groupId = String(enemy.ecologyGroupId || '');
+        const ecologyGroup = groupId ? dangerEcologyState?.groups.get(groupId) : null;
+        const allyFaction = serverCombatFactionGroup(enemy.faction || '');
+        const allies = groupId ? [...room.enemies.values()].filter(actor => actor && !actor.dead
+          && serverCombatFactionGroup(actor.faction || '') === allyFaction) : [];
+        if (ecologyGroup && !ecologyGroup.lairId
+          && canPrimeNpcGrenade(enemy, visibleTarget, roomPlayers, allies, now,
+          Number(ecologyGroup?.grenadeGroupReadyAt || 0),
+          player => serverActorHostileToPlayer(enemy, player))) {
+          const grenade = primeNpcGrenade(enemy, visibleTarget, now);
+          if (ecologyGroup) {
+            ecologyGroup.grenadeGroupReadyAt = now + NPC_GRENADE_GROUP_COOLDOWN_MS;
+            ecologyGroup.grenadeMemberReadyAt ||= {};
+            ecologyGroup.grenadeMemberReadyAt[enemy.ecologyMemberId] = enemy.npcGrenadeCooldownUntil;
+            dangerEcologyState.dirty = true;
+            serverSaveEcology(true, now);
+          }
+          setEnemyLookAt(enemy, visibleTarget);
+          io.to(room.id).emit('enemyGrenadeTelegraph', {
+            locationId: room.locationId, enemyId: enemy.id, enemyName: enemy.name,
+            x: grenade.x, z: grenade.z, radius: NPC_GRENADE_RADIUS,
+            fuseMs: NPC_GRENADE_WINDUP_MS, t: now
+          });
+          emitEnemySnapshot(room, true);
+          continue;
+        }
+      }
       const meleeGoal = visibleTarget && !ranged ? enemyMeleeGoalNearTarget(room, enemy, target) : null;
       const chaseX = visibleTarget ? Number(meleeGoal?.x ?? target.x) : Number(enemy.lastKnownX ?? target.x);
       const chaseZ = visibleTarget ? Number(meleeGoal?.z ?? target.z) : Number(enemy.lastKnownZ ?? target.z);
       const attackRange = serverNpcAttackRange(enemy, target);
       const hasLine = visibleTarget && (!ranged || serverNpcLineOfFireClear(room, enemy, target));
       const tooCloseForRanged = ranged && visibleDistance < serverNpcRangedComfortMin(enemy, target);
-      const canAttack = visibleTarget && visibleDistance <= attackRange && !tooCloseForRanged && hasLine;
+      const needsMeleeSlot = !serverNpcIsNaturalCreature(enemy, enemy) || meleeGoal?.kind === 'packFlank';
+      const outsideMeleeSlot = needsMeleeSlot && !enemy.creatureStrikeReady && meleeGoal
+        && Math.hypot(meleeGoal.x - enemy.x, meleeGoal.z - enemy.z) > 0.45;
+      const canAttack = visibleTarget && visibleDistance <= attackRange && !tooCloseForRanged && hasLine && !outsideMeleeSlot;
       if (!canAttack) {
         if (!ranged && Number(enemy.meleeCommitUntil || 0) > 0)
           cancelEnemyMeleeCommit(room, enemy, now, 180);
@@ -27602,21 +33244,25 @@ function updateServerEnemies(room, dt, opts = {}) {
             speedMul: 0.86,
             separationWeight: 0.2
           });
-          if (!handled) moveEnemyTowards(room, enemy, chaseX, chaseZ, enemy.speed, dt);
+          if (!handled) moveEnemyTowards(room, enemy, chaseX, chaseZ, enemy.speed, dt,
+            { ignoreEcologyTerritory: true });
         } else {
           const goal = { x: chaseX, z: chaseZ };
           if (visibleTarget) {
             moveEnemyTowardsMeleeSlot(room, enemy, goal, enemy.speed, dt, {
               ignoreSeparationIds: target.id,
-              separationWeight: 0.28
+              separationWeight: 0.28,
+              ignoreEcologyTerritory: true
             });
-          } else moveEnemyTowards(room, enemy, chaseX, chaseZ, enemy.speed, dt);
+          } else moveEnemyTowards(room, enemy, chaseX, chaseZ, enemy.speed, dt,
+            { ignoreEcologyTerritory: true });
         }
         if (!visibleTarget && Math.hypot(chaseX - enemy.x, chaseZ - enemy.z) < 0.8) {
           beginEnemySearchAt(room, enemy, chaseX, chaseZ, now, { scatter: false, pointCount: 3 });
         }
       } else {
         clearEnemyTacticalGoal(enemy);
+        if (ranged) claimEnemyCombatPoint(room, enemy, target, { x: enemy.x, z: enemy.z, kind: 'ranged' }, now);
         setEnemyLookAt(enemy, target);
         enemy.vx = 0;
         enemy.vz = 0;
@@ -27633,6 +33279,7 @@ function updateServerEnemies(room, dt, opts = {}) {
           enemy.attackTimer = Math.max(0.18, Number(enemy.attackTimer || 0));
           continue;
         }
+        if (!ranged && serverBeginHeavyAttack(room, enemy, target, attackRange, now)) continue;
         enemy.attackTimer -= dt;
         if (enemy.attackTimer <= 0) {
           enemy.attackTimer = serverNpcAttackCooldownSeconds(enemy, weapon, rng);
@@ -27648,6 +33295,7 @@ function updateServerEnemies(room, dt, opts = {}) {
             } else {
               emitServerNpcMelee(room, enemy, target, weapon, { hit: false });
               finishEnemyMeleeCommit(room, enemy, now);
+              serverFinishHeavyAttack(enemy, now, false);
             }
             io.to(target.id).emit('enemyAttackMiss', {
               locationId: room.locationId,
@@ -27663,6 +33311,7 @@ function updateServerEnemies(room, dt, opts = {}) {
             continue;
           }
           if (serverPlayerHasProtectedClanRally(target, room, now)) {
+            serverFinishHeavyAttack(enemy, now, false);
             io.to(target.id).emit('enemyAttackMiss', {
               locationId: room.locationId,
               enemyId: enemy.id,
@@ -27684,8 +33333,9 @@ function updateServerEnemies(room, dt, opts = {}) {
           const damage = mitigation.damage;
           if (ranged) emitServerNpcShot(room, enemy, target, weapon, { hit: true });
           else {
-            emitServerNpcMelee(room, enemy, target, weapon, { hit: true });
+            emitServerNpcMelee(room, enemy, target, weapon, { hit: true, attackProfile });
             finishEnemyMeleeCommit(room, enemy, now);
+            serverFinishHeavyAttack(enemy, now, true);
           }
           serverApplyDerivedVitals(target);
           const secondChance = serverTrySecondChance(target, damage, now);
@@ -27782,7 +33432,8 @@ function updateServerEnemies(room, dt, opts = {}) {
 
     const home = ensureEnemyHome(enemy);
     const homeDist = Math.hypot(home.x - Number(enemy.x || 0), home.z - Number(enemy.z || 0));
-    if (enemy.aiState === 'return' || homeDist > ENEMY_RETURN_HOME_DISTANCE) {
+    if (enemy.aiState === 'return' || homeDist > ENEMY_RETURN_HOME_DISTANCE
+      || !enemyEcologyTerritoryContains(enemy, enemy.x, enemy.z)) {
       enemy.aiState = 'return';
       const d = moveEnemyTowards(room, enemy, home.x, home.z, enemy.speed * 0.62, dt);
       if (d < 1.1) {
@@ -27823,6 +33474,7 @@ function updateServerEnemies(room, dt, opts = {}) {
   completeDepartedOnsiteParties(room);
   } finally {
     room.enemyAiPlayers = null;
+    room.npcCreatureLocks = null;
     room.enemyLiveFactionGroups = null;
     room.enemyAttackersByTargetId = null;
     room.enemyMeleeFormationActorsByTargetId = null;
@@ -27899,6 +33551,7 @@ function emitFullEnemySnapshotToSockets(room, socketIds, now = Date.now()) {
 }
 
 function emitEnemySnapshot(room, force = false) {
+  if (room?.sockets?.size) serverUpdateExplorationVisibility(room);
   if (!room || !room.sockets.size) return;
   const now = Date.now();
   const reliable = !!force || !!room.enemyStructureDirty;
@@ -28001,6 +33654,8 @@ function emitEnemyTradeUpdated(room, actor, now = Date.now()) {
       locationId: room.locationId,
       enemyId: actor.id,
       enemy: publicEnemy(actor, viewer),
+        ...((serverIsBlackMarketActor(actor) || actor.ecologyCaravanMerchant === true)
+          ? { market: serverBlackMarketTradeMarket(viewer, actor, room) } : {}),
       t: now
     });
   }
@@ -28056,11 +33711,11 @@ function getOrCreateRoom(roomId = 'settlement', locationId = '') {
       locationId: loc,
       worldSiteId: worldSiteIdFromRoomId(id, loc) || authoredWorldSiteId,
       pvpModeOverride: '',
-      sockets: new Set(),
+      sockets: new RoomSocketSet(),
       enemies: new Map(),
       groundItems: new Map(),
       containers: new Map(),
-      resources: new Map(),
+      resources: new ResourceMap(),
       noiseSourceLocks: new Map(),
       factionHostilityMemory: new Map(),
       map: [],
@@ -28106,6 +33761,8 @@ function getOrCreateRoom(roomId = 'settlement', locationId = '') {
 
 function roomHasActiveWorldOwner(room) {
   if (!room) return false;
+  if ([...(room.enemies?.values() || [])].some(enemy => enemy?.legacyNaturalRetirement?.pendingProof === true
+    && naturalCreatureRetirement.pending(enemy))) return true;
   const zoneIds = new Set([
     room.worldZoneId,
     room.serverRealTimeBattleZoneId,
@@ -28153,6 +33810,7 @@ function pruneSleepingZoneRooms(now = Date.now()) {
     now,
     idleTtlMs: ZONE_SLEEP_MS,
     shouldPruneRoom: room => ZONE_RUNTIME.isZone(room?.locationId),
+    hasActiveOwner: roomHasActiveWorldOwner,
     beforeRemove(room) {
       if (room.ecologyGroupIds?.size) serverEcologyReleaseRoom(room, now);
       clearRoomEnemies(room);
@@ -28204,7 +33862,7 @@ function invalidateRoomsForLocation(locationId, reason = 'location-updated') {
     refreshRoomWorldState(room);
     count++;
     if (room.sockets && room.sockets.size > 0) {
-      io.to(room.id).emit('worldState', {
+      emitRoomWorldState(room, {
         reason: 'locationFull',
         source: String(reason || 'location-updated').slice(0, 48),
         state: currentRoomWorldState(room)
@@ -28299,9 +33957,9 @@ function serverFastTravelLoad(p = {}) {
   return { equipment, cargo };
 }
 
-/** Города фракций, между которыми ведёт проводник: место, его имя для игрока и его зона. */
+/** Города проводника, включая нейтральные Ключи. */
 function serverFastTravelCapitals() {
-  return (ZONE_RUNTIME.graph.capitals || []).map(locationId => ({
+  return [...new Set([...(ZONE_RUNTIME.graph.capitals || []), 'settlement'])].map(locationId => ({
     locationId,
     name: serverLocationPublicName(locationId),
     // Столица занимает свой сектор целиком: её зона — она сама.
@@ -28535,7 +34193,10 @@ function prepareWorldZoneTransferRoom(zone = {}) {
   if (!zone || !zone.id) return null;
   const locationId = normalizeLocationId(zone.locationId || 'randomRuinedRoad');
   const safeZoneId = worldTransferId(zone.id) || Date.now().toString(36);
-  const roomId = sanitizeEncounterRoomId(zone.roomId || '', locationId) || `${locationId}#${safeZoneId}`;
+  // An onsite battle lives in the site's room. Its party synchronizer uses
+  // that same room; creating an encounter copy duplicates physical NPC owners.
+  const roomId = sanitizeEncounterRoomId(zone.roomId || '', locationId)
+    || (zone.details?.onsiteParty ? locationId : `${locationId}#${safeZoneId}`);
   const room = getOrCreateRoom(roomId, locationId);
   const loc = roomLocation(room);
   const previousEncounterKey = [
@@ -28690,6 +34351,9 @@ function transferPlayerToServerRoom(p, room, options = {}) {
       restoreServerWorldTransferPlayer(p, previous);
       return false;
     }
+    // Onboarding stages its step, reward book and wallet before this write.
+    // Distinguish durable success from later socket/UI delivery failures.
+    if (typeof options.onPersisted === 'function') serverAfterEconomicCommit(() => options.onPersisted(p));
   } catch (error) {
     restoreServerWorldTransferPlayer(p, previous);
     console.error('World transfer persistence failed:', p.id, error);
@@ -28697,6 +34361,7 @@ function transferPlayerToServerRoom(p, room, options = {}) {
   }
 
   try {
+    movementArrivalSequence.advance(p);
     movePlayerSocketToServerRoom(p, socket, room, previous, options.reason || 'worldTransfer');
   } catch (error) {
     console.error('World transfer room membership failed:', p.id, room.id, error);
@@ -28717,6 +34382,7 @@ function transferPlayerToServerRoom(p, room, options = {}) {
     payload = {
       ok: true,
       reason: String(options.reason || 'worldTransfer').slice(0, 40),
+      movementSequenceBase: Number(p.movementSequenceBase || 0),
       cinematicId: String(options.cinematicId || '').replace(/[^a-zA-Z0-9_:-]/g, '').slice(0, 96),
       message: String(options.message || '').slice(0, 160),
       roomId: room.id,
@@ -28730,7 +34396,7 @@ function transferPlayerToServerRoom(p, room, options = {}) {
       maxHp: Math.round(Number(p.maxHp || 100)),
       pvpMode: roomPvpMode(room),
       pvpLabel: LOCATION_PVP_LABELS[roomPvpMode(room)] || roomPvpMode(room),
-      worldState: currentRoomWorldState(room),
+      worldState: currentRoomWorldState(room, p),
       players: others,
       serverAuthoritativeEnemies: true,
       encounterId: room.encounterId || '',
@@ -28932,6 +34598,7 @@ function syncWorldOnsitePartyTransfers(state = null) {
 
 function syncWorldCaravanPlayerTransfers() {
   if (typeof WASTELAND_SIM.state !== 'function') return;
+  if (!serverEconomicMutationFrame) return serverRunWorldEconomicMutation([], () => syncWorldCaravanPlayerTransfers());
   const simState = WASTELAND_SIM.state();
   syncWorldBattleRooms(simState);
   syncWorldPartyPlayerAttachments(simState);
@@ -28941,13 +34608,28 @@ function syncWorldCaravanPlayerTransfers() {
   settleServerWorldActivityPlayers();
 }
 
+function serverPublicWeaponVisuals(p = {}) {
+  const result = {};
+  for (const entry of serverEquippedWeaponRuntimeEntries(p)) {
+    const weapon = SERVER_WEAPONS[entry.baseId];
+    if (!weapon?.ammoType) continue;
+    result[entry.slot] = {
+      itemId: entry.baseId,
+      itemRuntimeId: entry.itemKey,
+      weaponMods: sanitizeServerWeaponModifications(p.serverCombat?.weapons?.[entry.itemKey]?.weaponMods || {}, weapon)
+    };
+  }
+  return result;
+}
+
 function publicPlayer(p) {
   const worldFactionId = serverWorldFactionKey(p.worldFactionId || p.factionId || '');
   return {
     id: p.id,
+    movementWireId: p.movementWireId || 0,
     characterId: p.characterId || '',
     deviceType: normalizeDeviceType(p.deviceType || 'desktop'),
-    movementNoiseMultiplier: 1 + serverArtifactEffects(p).movementNoisePct,
+    movementNoiseMultiplier: 1 + serverArtifactEffects(p, true).movementNoisePct,
     controlType: normalizeControlType(p.controlType || '', p.deviceType || 'desktop'),
     name: p.name,
     appearance: sanitizeCharacterAppearance(p.appearance || {}),
@@ -28965,6 +34647,7 @@ function publicPlayer(p) {
     crouching: !!p.crouching,
     moving: !!p.moving,
     turning: !!p.turning,
+    invisible: Number(p.artifactRuntime?.invisibleUntil || 0) > Date.now(),
     // Что игрок сейчас собирает (ore, wood, fiber, oil, hide) — другие видят анимацию сбора.
     gathering: serverPlayerGatheringType(p),
     // На чём игрок едет; пешком — null. Остальные клиенты сажают его в седло.
@@ -28978,6 +34661,7 @@ function publicPlayer(p) {
     downedUntil: p.downed ? Math.max(0, Number(p.downedUntil || 0)) : 0,
     weapon: serverActiveWeaponId(p),
     equipment: sanitizeEquipment(p.equipment, { weapon: p.weapon || 'pistol' }),
+    weaponVisuals: serverPublicWeaponVisuals(p),
     combatProtection: serverPublicCombatProtection(p, false),
     injuries: sanitizeInjuries(p.injuries || {}),
     level: p.level,
@@ -29105,6 +34789,8 @@ function publicAuthoritativePlayerState(p = {}) {
   };
   return {
     ...publicPlayer(p),
+    movementSequenceBase: Number(p.movementSequenceBase || 0),
+    movementSequenceAccepted: Number.isSafeInteger(p.lastAcceptedMovementSeq) ? p.lastAcceptedMovementSeq : 0,
     boltRangeMeters: serverHasMagneticBolt(p)
       ? Number(KROMKA_ANOMALY_CATALOG.bolt?.magneticRangeMeters || 13)
       : Number(KROMKA_ANOMALY_CATALOG.bolt?.rangeMeters || 10),
@@ -29124,6 +34810,7 @@ function publicAuthoritativePlayerState(p = {}) {
     equipmentRevision: Math.max(0, Math.floor(Number(p.equipmentRevision || 0))),
     weaponInventoryRuntime: serverWeaponInventoryRuntimeSnapshot(p),
     weaponModifications: serverWeaponModificationSnapshot(p),
+    weaponModificationRefunds: serverWeaponModRefundMap(p.weaponModificationRefunds),
     gearPower: serverGearPower(p),
     storage: sanitizeServerInventorySnapshot(storage, { includeEquipped: true }),
     storageFaction,
@@ -29152,7 +34839,11 @@ function publicAuthoritativePlayerState(p = {}) {
     // Синь на счёте аккаунта и премиум (экономика v3).
     account: serverPublicSinAccount(p),
     artifactRuntime: publicArtifactRuntime(p),
-    radiation: Math.max(0, Number(p.radiation) || 0),
+    foodBuff: culinary.sanitizeFoodBuff(KROMKA_CULINARY_CATALOG, p.foodBuff),
+    foodEffects: culinary.foodEffects(KROMKA_CULINARY_CATALOG, p),
+    radiation: clamp(Number(p.radiation) || 0, 0, 500),
+    radiationRate: Number(p.artifactRuntime?.radiationRate || 0),
+    radiationDoseResistance: ARTIFACT_RADIATION.doseResistance(p, serverArtifactEffects(p)),
     kromkaOnboarding: publicKromkaOnboarding(
       p.kromkaOnboarding || {}, KROMKA_ONBOARDING_CATALOG
     ),
@@ -29162,6 +34853,7 @@ function publicAuthoritativePlayerState(p = {}) {
     zoneRules: zoneRules(currentPvpMode, serverZoneRulesExtra(p.onGlobalMap ? null : roomLocation(rooms.get(String(p.roomId || ''))))),
     territoryFaction: publicTerritoryMembership(p.territoryFaction, KROMKA_TERRITORY_CATALOG),
     lastWorldActivityResult: sanitizeServerWorldActivityResult(p.lastWorldActivityResult),
+    deathMapMarker: activeDeathMapMarker(p.deathMapMarker),
     socialState,
     personalBase: shelterState,
     uiSnapshots,
@@ -29190,10 +34882,39 @@ function serverZoneSelfView(p = {}) {
   };
 }
 
+function serverPublishArtifactVisibility(player, now = Date.now()) {
+  // Reliable transition: remote clients must reveal even a stationary actor.
+  if (player.roomId) io.to(player.roomId).emit('snapshot', {
+    roomId: player.roomId, locationId: player.locationId, t: now, players: [publicPlayer(player)]
+  });
+  emitAuthoritativePlayerState(player, { reason: 'artifactVisibility' });
+}
+
+function serverBreakArtifactInvisibility(player, now = Date.now()) {
+  if (!breakArtifactInvisibility(player, now)) return false;
+  serverPublishArtifactVisibility(player, now);
+  return true;
+}
+
+function serverUpdateArtifactCloudInvisibility(player, now = Date.now()) {
+  if (!updateArtifactCloudInvisibility(player, now)) return;
+  if (player.artifactRuntime.invisibleUntil > now) {
+    const room = rooms.get(player.roomId);
+    if (room) for (const enemy of room.enemies.values())
+      if (enemy.targetId === player.id) clearEnemyTarget(enemy);
+  }
+  serverPublishArtifactVisibility(player, now);
+}
+
 function emitAuthoritativePlayerState(p = {}, extra = {}) {
   if (!p?.id) return;
   // Кассеты сини, попавшие в рюкзак, уходят на счёт раньше, чем их увидит клиент.
   serverConvertSinCassettes(p);
+  if (serverEconomicMutationFrame) {
+    serverQueueEconomicParticipants([p]);
+    serverAfterEconomicCommit(() => emitAuthoritativePlayerState(p, extra));
+    return;
+  }
   const target = io.sockets.sockets.get(p.id);
   if (!target) return;
   target.emit('authoritativePlayerState', { ...publicAuthoritativePlayerState(p), ...extra, t: Date.now() });
@@ -29246,36 +34967,66 @@ function serverTutorialEquipmentReady(p) {
     && !!p.equipment?.armor && !!p.equipment?.boots;
 }
 
-function serverRefreshTutorialSupplies(p, container) {
-  if (p.locationId !== 'tutorialCaravanYard' || container.defId !== 'yard_supply') return false;
-  const state = p.kromkaOnboarding;
-  if (!state || state.phase !== 'tutorial') { container.loot = []; return true; }
-  state.issuedSupplies = state.issuedSupplies || {};
-  const supplies = buildTutorialSupplies(p);
-  container.loot = supplies.map(row => ({ id: row.id,
-    qty: Math.max(0, row.qty - Number(state.issuedSupplies[row.id] || 0))
-  })).filter(row => row.qty > 0);
-  // Practice must remain recoverable if the player spends all rounds or uses
-  // the medicine on themselves. Replacements appear only when none remain.
-  if (state.evidence?.suppliesTaken) {
-    const loaded = Object.values(serverEnsureCombatState(p).weapons)
-      .some(row => row.ammoType === 'ammo9' && row.loaded > 0);
-    if (!state.evidence.targetHit && !loaded && serverOwnedItemQty(p, 'ammo9') === 0)
-      container.loot.push({ id: 'ammo9', qty: 24 });
-    if (!state.evidence.npcHealed && serverOwnedItemQty(p, 'medkit') === 0)
-      container.loot.push({ id: 'medkit', qty: 2 });
-  }
-  return true;
+function serverTutorialSupplyOwnedQty(p, itemId) {
+  const quantity = raw => Array.isArray(raw) ? raw.filter(row => serverBaseItemId(row?.id || row?.itemId) === itemId)
+    .reduce((sum, row) => sum + Math.max(0, Number(row.qty || 0)), 0)
+    : Math.max(0, Number(raw?.[itemId]?.qty ?? raw?.[itemId] ?? 0) || 0);
+  let total = serverOwnedItemQty(p, itemId) + quantity(p.storage);
+  for (const store of Object.values(p.factionStorages || {})) total += quantity(store);
+  total += quantity(serverPersonalBaseForAccount(p.userId, false)?.inventory);
+  total += quantity(serverKromkaClanForPlayer(p)?.storage);
+  if (itemId === 'ammo9') total += Object.values(serverEnsureCombatState(p).weapons || {})
+    .filter(row => row.ammoType === itemId).reduce((sum, row) => sum + Math.max(0, Number(row.loaded || 0)), 0);
+  for (const room of rooms.values()) for (const bag of room.lootBags?.values?.() || [])
+    if (bag.sourceType === 'drop' && bag.sourceId === p.characterId) total += quantity(bag.loot);
+  return total;
 }
 
-function serverTakeTutorialSupplies(p, container, rows) {
-  if (p.locationId !== 'tutorialCaravanYard' || container.defId !== 'yard_supply'
-      || p.kromkaOnboarding?.phase !== 'tutorial') return;
+function serverRefreshTutorialSupplies(p, source, options = {}) {
+  if (!p || p.dead || Number(p.hp || 0) <= 0) return false;
+  const skip = options.skip === true;
   const state = p.kromkaOnboarding;
-  state.issuedSupplies = state.issuedSupplies || {};
+  if (!state || (!skip && (p.locationId !== 'tutorialCaravanYard' || state.phase !== 'tutorial'))) return false;
+  if (skip && state.phase !== 'firstMission') return false;
+  if (!skip) {
+    if (source?.kromkaOnboardingNpcId !== 'yard_quartermaster') return false;
+    const verified = serverKromkaOnboardingActor(p, source.id, 'yard_quartermaster');
+    if (!verified.ok || verified.actor !== source) return { ok: false, error: verified.error || 'Начните разговор с Глебом.' };
+    if (state.stepId !== 'equipment' && !state.evidence?.suppliesTaken) return { ok: true, issued: [] };
+  }
+  const plan = planTutorialSupplies(p, KROMKA_ONBOARDING_CATALOG,
+    id => serverTutorialSupplyOwnedQty(p, id), { skip });
+  const carry = serverLimitItemsByCarry(p, {}, plan.rows, { apply: false });
+  return serverTakeTutorialSupplies(p, source, carry.items || [], {
+    plan, skip, blocked: !!carry.blocked, deferCommit: options.deferCommit === true });
+}
+
+function serverTakeTutorialSupplies(p, source, rows, options = {}) {
+  const state = p.kromkaOnboarding;
+  if (!state || !options.plan || (!options.skip && source?.kromkaOnboardingNpcId !== 'yard_quartermaster')) return false;
+  const before = { inventory: p.inventory, inventoryUpdatedAt: p.inventoryUpdatedAt, kromkaOnboarding: state, itemConditions: p.itemConditions,
+    itemRuntime: p.itemRuntime, serverCombat: p.serverCombat };
+  const previousLedger = savesDb.monetaryLedger;
+  const previousMarket = savesDb.blackMarket;
+  serverReplacePlayerInventory(p, JSON.parse(JSON.stringify(p.inventory || [])));
+  p.kromkaOnboarding = JSON.parse(JSON.stringify(state));
+  p.itemConditions = JSON.parse(JSON.stringify(p.itemConditions || {}));
+  p.itemRuntime = JSON.parse(JSON.stringify(p.itemRuntime || {}));
+  if (p.serverCombat) p.serverCombat = JSON.parse(JSON.stringify(p.serverCombat));
+  const next = p.kromkaOnboarding;
+  next.issuedSupplies ||= {};
+  next.supplyGrantVersion = options.plan.version;
+  next.practiceIssueBaseline = options.plan.baseline;
+  next.practiceLegacyAllowance = options.plan.legacyAllowance;
+  const issued = [];
   for (const row of rows) {
-    const previous = Number(state.issuedSupplies[row.id] || 0);
-    state.issuedSupplies[row.id] = previous + row.qty;
+    const previous = Math.max(0, Number(next.issuedSupplies[row.id] || 0));
+    const ownedBefore = serverInventoryQty(p.inventory, row.id);
+    serverInventoryAdd(p, row.id, row.qty);
+    const count = serverInventoryQty(p.inventory, row.id) - ownedBefore;
+    if (count <= 0) continue;
+    next.issuedSupplies[row.id] = previous + count;
+    issued.push({ id: row.id, qty: count });
     if (row.id === 'pistol' && !previous) {
       serverSetPlayerItemCondition(p, 'pistol', 55);
       const weapon = serverWeaponState(p, SERVER_WEAPONS.pistol);
@@ -29283,19 +35034,38 @@ function serverTakeTutorialSupplies(p, container, rows) {
       weapon.loaded = 0;
     }
   }
-  if (buildTutorialSupplies(p).every(row => Number(state.issuedSupplies[row.id] || 0) >= row.qty))
-    serverRecordTutorialFact(p, 'suppliesTaken');
-  persistActivePlayerState(p);
-  emitKromkaOnboardingState(p);
+  next.evidence ||= {};
+  if (buildTutorialSupplies(p).every(row => Number(next.issuedSupplies[row.id] || 0) >= row.qty)) next.evidence.suppliesTaken = 1;
+  const changed = issued.length > 0 || JSON.stringify(next) !== JSON.stringify(state);
+  if (!changed) { Object.assign(p, before); savesDb.blackMarket = previousMarket; return { ok: true, issued: [] }; }
+  next.updatedAt = Date.now();
+  try {
+    const marks = issued.filter(row => row.id === 'silver').reduce((sum, row) => sum + row.qty, 0);
+    if (marks > 0) serverRecordMonetaryFlow('starter', { issued: marks });
+    const world = issued.filter(row => row.id !== 'silver');
+    if (world.length) serverRecordItemFlow({ world });
+    if (options.deferCommit !== true && persistActivePlayerState(p) === false) throw new Error('Tutorial issue was not saved');
+  } catch (error) {
+    savesDb.monetaryLedger = previousLedger;
+    savesDb.blackMarket = previousMarket;
+    Object.assign(p, before);
+    return { ok: false, error: 'Комплект не удалось сохранить. Попробуйте поговорить с Глебом ещё раз.' };
+  }
+  if (options.deferCommit !== true) {
+    emitKromkaOnboardingState(p);
+    emitAuthoritativePlayerState(p, { reason: 'tutorialSupplies' });
+  }
+  return { ok: true, issued, partial: options.blocked, self: publicAuthoritativePlayerState(p) };
 }
 
 function serverAdvanceKromkaOnboarding(p = {}, action = '', options = {}) {
   if (!p?.id) return { ok: false, error: 'Персонаж не найден.' };
+  const previousOnboarding = p.kromkaOnboarding;
   if (action === 'confirm_equipment') {
     const equipped = serverTutorialEquipmentReady(p);
     const supplied = serverInventoryQty(p.inventory || [], 'medkit') >= 1
       && serverInventoryQty(p.inventory || [], 'food') >= 1
-      && serverInventoryQty(p.inventory || [], 'water') >= 1;
+      && serverInventoryQty(p.inventory || [], 'culinaryHerbs') >= 2;
     if (!equipped || !supplied) return { ok: false, error: 'Сначала экипируйте оружие, одежду и проверьте выданные припасы.' };
   }
   if (action === 'cross_ambush_anomaly') {
@@ -29314,69 +35084,117 @@ function serverAdvanceKromkaOnboarding(p = {}, action = '', options = {}) {
         accountCompleted: accountCompletedKromkaTutorial(p)
       }, KROMKA_ONBOARDING_CATALOG);
   if (!result.ok) return result;
-  p.kromkaOnboarding = result.state;
+  const livePlayer = p, originalPlayer = { ...p };
   const activeRoom = rooms.get(String(p.roomId || ''));
-  if (activeRoom && ensureKromkaOnboardingLocationActors(activeRoom, roomLocation(activeRoom)) > 0) {
-    refreshRoomWorldState(activeRoom);
-    emitEnemySnapshot(activeRoom, true);
-  }
-  if (result.skipped && !p.kromkaOnboarding.evidence?.suppliesTaken) {
-    for (const row of buildTutorialSupplies(p)) {
-      const remaining = Math.max(0, row.qty - Number(p.kromkaOnboarding.issuedSupplies?.[row.id] || 0));
-      if (remaining > 0) serverInventoryAdd(p, row.id, remaining);
+  // Auction migration/expiry completes before the reward transaction starts.
+  const hubId = [activeRoom?.locationId, p.lastVisitedSettlementId, 'settlement']
+    .find(id => ZONE_RUNTIME.cityOf(id)) || 'settlement';
+  const book = result.completed ? serverAuctionStore(hubId) : null;
+  if (result.completed) serverBlackMarketStore();
+  const previousMarket = savesDb.blackMarket, previousClaims = savesDb.rewardSettlements;
+  const previousLedger = savesDb.monetaryLedger;
+  const previousShelves = book?.shelves;
+  let committed = false, liveApplied = false;
+  p = structuredClone(p);
+  p.kromkaOnboarding = result.state;
+  try {
+    if (result.skipped) {
+      const supplies = serverRefreshTutorialSupplies(p, null, { skip: true, deferCommit: true });
+      if (supplies?.ok === false) throw new Error(supplies.error);
     }
-    // Use the ordinary equipment transaction: direct assignment would leave
-    // a second copy of each equipped item in the bag. If AP is low, items stay
-    // in the bag and the returning player can equip them after recovering AP.
-    serverApplyEquipmentRequest(p, { ...serverEquipmentRuntimePresentation(p),
-      weapon: 'pistol', armor: 'leather', boots: 'boots' });
+    if (result.completed) {
+      savesDb.rewardSettlements = structuredClone(previousClaims || {});
+      book.shelves = structuredClone(previousShelves || {});
+      p.kromkaQuestState = sanitizeKromkaQuestState(p.kromkaQuestState || {}, KROMKA_QUEST_CATALOG);
+      const legacyPaid = previousOnboarding?.missionCompleted === true
+        || !!p.kromkaQuestState.completed.campaign_prologue_twelfth
+        || p.kromkaQuestState.rewardClaims.includes('quest:campaign_prologue_twelfth');
+      const keys = ['onboarding:completion', 'kromkaQuest:campaign_prologue_twelfth'];
+      if (legacyPaid) {
+        // The old path always paid the completion bonus before its prologue
+        // grant. Its saved proof covers both; it cannot prove historical rates.
+        const claims = savesDb.rewardSettlements[p.characterId] ||= {};
+        for (const key of keys) claims[key] ||= { sequence: 1, legacy: true, at: Date.now() };
+        result.rewardDelivery = { completion: { replay: true }, prologue: { replay: true } };
+      } else {
+        const bonus = KROMKA_ONBOARDING_CATALOG.completionReward || {};
+        const prologue = serverKromkaQuestById('campaign_prologue_twelfth')?.reward || {};
+        result.rewardDelivery = {
+          completion: serverGrantActivityReward(p, { key: keys[0],
+            baseMarks: Number(bonus.marks || 0), baseXp: Number(bonus.xp || 0),
+            items: bonus.items || [], auctionBook: book, deferNotice: true }, activeRoom),
+          prologue: serverGrantActivityReward(p, { key: keys[1],
+            baseMarks: Number(prologue.silver || 0), baseXp: Number(prologue.xp || 0),
+            items: prologue.items || {}, auctionBook: book, deferNotice: true }, activeRoom)
+        };
+      }
+      p.kromkaQuestState.completed.campaign_prologue_twelfth ||= { outcomeId: '', completedAt: Date.now() };
+      if (!p.kromkaQuestState.rewardClaims.includes('quest:campaign_prologue_twelfth'))
+        p.kromkaQuestState.rewardClaims.push('quest:campaign_prologue_twelfth');
+      if (!p.kromkaQuestState.knownSecrets.includes('caravan_module_targeted'))
+        p.kromkaQuestState.knownSecrets.push('caravan_module_targeted');
+    }
+    if (result.transition) {
+      const room = prepareKromkaOnboardingRoom(p, result.transition);
+      serverWithItemBasis(livePlayer, () => Object.assign(livePlayer, p));
+      liveApplied = true;
+      const moved = transferPlayerToServerRoom(livePlayer, room, {
+        reason: result.transition.reason, cinematicId: result.transition.cinematicId,
+        entryKey: result.transition.locationId === 'settlement' ? 'entryFromWasteland' : 'spawn',
+        onPersisted: () => { committed = true; },
+        message: result.completed
+          ? 'Вы добрались до Ключей. Пролог завершён, открыты карта, торговля и контракты.'
+          : 'Караван «Двенадцатый» вошёл в Кромку и попал в засаду.'
+      });
+      if (!moved && !committed) throw new Error('Переход не подтверждён сервером.');
+      if (!moved) result.transferPending = true;
+      p = livePlayer;
+    } else {
+      serverWithItemBasis(livePlayer, () => Object.assign(livePlayer, p));
+      liveApplied = true;
+      p = livePlayer;
+      if (!persistActivePlayerState(p)) throw new Error('Этап подготовки не удалось сохранить.');
+      committed = true;
+    }
+  } catch (error) {
+    if (!committed) {
+      savesDb.blackMarket = previousMarket;
+      savesDb.rewardSettlements = previousClaims;
+      savesDb.monetaryLedger = previousLedger;
+      if (book) book.shelves = previousShelves;
+      if (liveApplied) {
+        for (const key of Object.keys(livePlayer)) if (!Object.hasOwn(originalPlayer, key)) delete livePlayer[key];
+        Object.assign(livePlayer, originalPlayer);
+      }
+      console.error('Onboarding transaction failed:', error.message);
+      return { ok: false, error: 'Этап и награду не удалось сохранить. Попробуйте ещё раз.',
+        state: previousOnboarding };
+    }
+    // Once persisted, a transport failure must not roll money or progress back.
+    p = livePlayer;
+    result.transferPending = true;
+    console.error('Onboarding committed; notification pending:', error.message);
   }
   if (result.state.tutorialCompleted && !accountCompletedKromkaTutorial(p)) {
     const user = usersDb.users?.[p.accountLogin];
     if (user) {
+      const previous = user.kromkaTutorialCompletedAt;
       user.kromkaTutorialCompletedAt = Date.now();
-      persistUsers();
+      try { persistUsers(); }
+      catch (error) {
+        if (previous === undefined) delete user.kromkaTutorialCompletedAt;
+        else user.kromkaTutorialCompletedAt = previous;
+        console.error('Tutorial account marker persistence failed:', error.message);
+      }
     }
   }
-  if (result.completed) {
-    const reward = KROMKA_ONBOARDING_CATALOG.completionReward || {};
-    serverGrantXp(p, reward.xp || 0);
-    p.inventory = serverInventorySetRows(p.inventory || [], 'silver',
-      serverInventoryQty(p.inventory || [], 'silver') + Math.max(0, Number(reward.marks || 0)));
-    for (const row of Array.isArray(reward.items) ? reward.items : []) {
-      const itemId = String(row?.id || '');
-      if (!SERVER_ITEM_IDS.has(itemId)) continue;
-      p.inventory = serverInventorySetRows(p.inventory || [], itemId,
-        serverInventoryQty(p.inventory || [], itemId) + Math.max(0, Number(row.qty || 0)));
-    }
-    p.kromkaQuestState = sanitizeKromkaQuestState(p.kromkaQuestState || {}, KROMKA_QUEST_CATALOG);
-    if (!p.kromkaQuestState.completed.campaign_prologue_twelfth) {
-      p.kromkaQuestState.completed.campaign_prologue_twelfth = { outcomeId: '', completedAt: Date.now() };
-      p.kromkaQuestState.rewardClaims.push('quest:campaign_prologue_twelfth');
-      if (!p.kromkaQuestState.knownSecrets.includes('caravan_module_targeted')) p.kromkaQuestState.knownSecrets.push('caravan_module_targeted');
-      // Пролог закрывается здесь, минуя serverApplyKromkaQuestResult: это
-      // единственный путь его завершить. Поэтому награду берём из каталога, а
-      // не повторяем числом — иначе опыт за пролог лёг бы в quests.json
-      // мёртвым грузом, как до этого лежала вся сюжетная линия.
-      const prologueReward = serverKromkaQuestById('campaign_prologue_twelfth')?.reward || {};
-      const prologueSilver = Math.max(0, Math.floor(Number(prologueReward.silver || 0)));
-      if (prologueSilver > 0) serverInventoryAdd(p, 'silver', prologueSilver);
-      const prologueXp = Math.max(0, Math.floor(Number(prologueReward.xp || 0)));
-      if (prologueXp > 0) serverGrantXp(p, prologueXp);
-    }
+  if (activeRoom && ensureKromkaOnboardingLocationActors(activeRoom, roomLocation(activeRoom)) > 0) {
+    refreshRoomWorldState(activeRoom);
+    emitEnemySnapshot(activeRoom, true);
   }
-  persistActivePlayerState(p);
-  if (result.transition) {
-    const room = prepareKromkaOnboardingRoom(p, result.transition);
-    const moved = transferPlayerToServerRoom(p, room, {
-      reason: result.transition.reason,
-      cinematicId: result.transition.cinematicId,
-      entryKey: result.transition.locationId === 'settlement' ? 'entryFromWasteland' : 'spawn',
-      message: result.completed
-        ? 'Вы добрались до Ключей. Пролог завершён, открыты карта, торговля и контракты.'
-        : 'Караван «Двенадцатый» вошёл в Кромку и попал в засаду.'
-    });
-    if (!moved) return { ok: false, error: 'Переход не подтверждён сервером.', state: result.state };
+  for (const delivery of Object.values(result.rewardDelivery || {})) if (delivery.notice) {
+    try { io.to(p.id).emit('systemNotice', delivery.notice); }
+    catch (error) { console.error('Onboarding reward notification pending:', error.message); }
   }
   emitKromkaOnboardingState(p, {
     completedStepId: result.completedStepId || '',
@@ -29387,19 +35205,56 @@ function serverAdvanceKromkaOnboarding(p = {}, action = '', options = {}) {
   return { ...result, onboarding: publicKromkaOnboarding(p.kromkaOnboarding, KROMKA_ONBOARDING_CATALOG) };
 }
 
-function persistActivePlayerStates(playerList = []) {
+function persistActivePlayerStates(playerList = [], options = {}) {
+  const requested = Array.isArray(playerList) ? playerList : [];
+  if (serverEconomicMutationFrame) {
+    serverQueueEconomicParticipants(requested);
+    serverEconomicMutationFrame.persistenceRequested = true;
+    return true;
+  }
+  for (const player of requested) if (player?.id && players.get(player.id) === player)
+    SERVER_PENDING_PLAYER_PERSISTENCE.add(player);
+  // Every save writes the shared plot book. Include only its pending touched
+  // wallets, including when an unrelated character triggers the next commit.
+  const batch = [...new Set([...requested, ...SERVER_PENDING_PLAYER_PERSISTENCE])];
+  // An older detached holder must never overwrite a newly loaded holder's
+  // account, nor be skipped as a duplicate character row. Join flushes these
+  // pending wallets before loading; reject any caller that bypasses that gate.
+  const liveAccountHolders = new Set([...players.values()]
+    .filter(holder => holder?.marksOnAccount === true).map(holder => holder.userId));
+  for (const pending of SERVER_PENDING_PLAYER_PERSISTENCE) {
+    if (!pending?.marksOnAccount || players.get(pending.id) === pending) continue;
+    if (liveAccountHolders.has(pending.userId))
+      throw new Error('A detached account holder must be saved before loading another holder');
+  }
+  const batchSeen = new Set(batch);
+  for (let index = 0; index < batch.length; index++) {
+    const player = batch[index];
+    for (const linked of [SERVER_DEFERRED_PLOT_PAYOUTS.get(player), SERVER_DEFERRED_PLOT_PAYERS.get(player)]) {
+      for (const actor of linked || []) if (!batchSeen.has(actor)) { batchSeen.add(actor); batch.push(actor); }
+    }
+  }
+  const payeesToNotify = new Set();
   const staged = [];
   const seen = new Set();
   let persistenceStartedAt = 0;
   let persistenceAttempted = false;
   try {
-    for (const p of Array.isArray(playerList) ? playerList : []) {
+    for (const p of batch) {
+      const queued = SERVER_DEFERRED_PLOT_PAYOUTS.has(p) || SERVER_DEFERRED_PLOT_PAYERS.has(p);
       const userId = String(p?.userId || '');
       const characterId = normalizeCharacterId(p?.characterId || '');
-      if (!userId || !characterId) continue;
+      if (!userId || !characterId) {
+        if (queued) throw new Error('A pending plot participant has no saved identity');
+        continue;
+      }
       const store = ensureUserCharacterStore(userId);
       const row = store[characterId];
-      if (!row?.state || seen.has(row)) continue;
+      if (!row?.state) {
+        if (queued) throw new Error('A pending plot participant has no character save');
+        continue;
+      }
+      if (seen.has(row)) continue;
       seen.add(row);
       const previous = {
         state: row.state,
@@ -29415,12 +35270,13 @@ function persistActivePlayerStates(playerList = []) {
         state.inventory = serverStateInventoryWithout(state.inventory, 'silver');
       }
       const now = Date.now();
+      persistSaves.characterJsonVersions?.touch(store);
       row.state = state;
       row.updatedAt = now;
       row.summary = summarizeState(state, characterId);
     }
     if (!staged.length) return false;
-    // One atomic file replacement commits the whole party transition. This
+    // One prepared journal commits the world and the whole party transition. This
     // avoids N synchronous serializations/writes when a group enters, arrives,
     // cancels, or is released from global travel.
     activePlayerPersistenceMetrics.writeAttempts++;
@@ -29428,11 +35284,10 @@ function persistActivePlayerStates(playerList = []) {
     activePlayerPersistenceMetrics.coalescedWritesAvoided += Math.max(0, staged.length - 1);
     persistenceStartedAt = performance.now();
     persistenceAttempted = true;
-    persistSaves();
+    persistSaves({ ...options, players: batch, pendingPlayersStaged: true });
     const persistenceMs = Math.max(0, performance.now() - persistenceStartedAt);
     activePlayerPersistenceMetrics.writeTotalMs += persistenceMs;
     activePlayerPersistenceMetrics.writeMaxMs = Math.max(activePlayerPersistenceMetrics.writeMaxMs, persistenceMs);
-    return true;
   } catch (error) {
     if (persistenceAttempted) {
       const persistenceMs = Math.max(0, performance.now() - persistenceStartedAt);
@@ -29448,8 +35303,20 @@ function persistActivePlayerStates(playerList = []) {
       row.summary = previous.summary;
       if (marksAccount) marksAccount.marks = previousMarks;
     }
+    persistSaves.characterJsonVersions?.invalidate();
     throw error;
   }
+  for (const player of batch) {
+    for (const payee of SERVER_DEFERRED_PLOT_PAYOUTS.get(player) || []) payeesToNotify.add(payee);
+    SERVER_DEFERRED_PLOT_PAYOUTS.delete(player);
+    SERVER_DEFERRED_PLOT_PAYERS.delete(player);
+    SERVER_PENDING_PLAYER_PERSISTENCE.delete(player);
+  }
+  for (const payee of payeesToNotify) {
+    try { emitAuthoritativePlayerState(payee, { reason: 'plotPayout' }); }
+    catch (error) { console.error('Committed plot payout notification failed:', error.message); }
+  }
+  return true;
 }
 
 function persistActivePlayerState(p = {}) {
@@ -29533,24 +35400,12 @@ function serverPlayerCanLeaveByEdge(p = {}) {
 
 function serverClosedLocationMovementBounds(p = {}, room = null, radius = PLAYER_COLLISION_RADIUS) {
   if (!room || serverPlayerCanLeaveByEdge(p)) return null;
-  const loc = roomLocation(room);
-  const bounds = normalizedLocationPlayableBounds(loc);
+  const context=room.movementContext?.read();
+  const loc = context?.location||roomLocation(room);
+  const bounds = context?.bounds||normalizedLocationPlayableBounds(loc);
   const inset = Math.max(1, WORLD_MAP_EXIT_BAND_TILES);
-  // У зоны сторона, открытая в соседнюю зону, — полоса перехода: к ней подходят вплотную.
-  const edges = serverZoneEdgeSides(loc);
-  const minTileX = edges.has('west') ? bounds.minX : Math.min(bounds.maxX, bounds.minX + inset);
-  const maxTileX = edges.has('east') ? bounds.maxX : Math.max(bounds.minX, bounds.maxX - inset);
-  const minTileZ = edges.has('south') ? bounds.minZ : Math.min(bounds.maxZ, bounds.minZ + inset);
-  const maxTileZ = edges.has('north') ? bounds.maxZ : Math.max(bounds.minZ, bounds.maxZ - inset);
   const safeRadius = clamp(Number(radius || 0), 0, TILE * 0.45);
-  const epsilon = 0.001;
-  const boundsDims = roomTileDims(room);
-  return {
-    minX: (minTileX - boundsDims.w / 2) * TILE + safeRadius,
-    maxX: (maxTileX + 1 - boundsDims.w / 2) * TILE - safeRadius - epsilon,
-    minZ: (minTileZ - boundsDims.h / 2) * TILE + safeRadius,
-    maxZ: (maxTileZ + 1 - boundsDims.h / 2) * TILE - safeRadius - epsilon
-  };
+  return roomGeometryCache.closed(room, loc, bounds, context?.dims||roomTileDims(room), safeRadius, inset, TILE, serverZoneEdgeSides);
 }
 
 function serverPointInsideClosedLocationBounds(x, z, bounds = null) {
@@ -29565,6 +35420,7 @@ function serverPointInsideClosedLocationBounds(x, z, bounds = null) {
 // портал в проёме ворот, в зоне — у края, обращённого к городу.
 const ZONE_EDGE_ARRIVAL_INSET_TILES = 4;
 const CITY_GATE_PORTAL_RADIUS = 5;
+const ZONE_OPPOSITE_SIDE = Object.freeze({ north: 'south', south: 'north', east: 'west', west: 'east' });
 
 /** Как проходят ворота зоны: 'edge' — полосой края, 'portal' — порталом (в город). */
 function serverZoneGateCrossing(row = {}) {
@@ -29613,6 +35469,12 @@ function serverZoneEdgeArrival(target = {}, side = '', crossedAt = null) {
 /** Портал выхода из города со стороны `side`: в проёме ворот стены. */
 function serverCityGatePortal(loc = {}, side = '') {
   const gate = (loc.cityPlan?.gates || []).find(row => row?.dir === side);
+  if (transitionBounds.validBounds(gate?.activationBounds)) {
+    const b = gate.activationBounds, dims = locationTileDims(loc);
+    return { tx: (b.minX + b.maxX) / 4 + dims.w / 2 - .5,
+      tz: (b.minZ + b.maxZ) / 4 + dims.h / 2 - .5,
+      radius: CITY_GATE_PORTAL_RADIUS, activationBounds: { ...b } };
+  }
   const centre = CITY_TILES / 2;
   const fallback = {
     north: { tx: centre, tz: centre + CITY_WALL_HALF }, south: { tx: centre, tz: centre - CITY_WALL_HALF },
@@ -29673,6 +35535,85 @@ function publicPlayerMovement(p) {
     turning: !!p.turning
   };
 }
+
+const playerMovementFrames = new PlayerMovementFrames();
+const reliablePlayerMovementFrames = new PlayerMovementFrames();
+const playerFrameCompression = new (require('./src/server/player-frame-compression').PlayerFrameCompression)();
+const playerMovementInterest = new (require('./src/server/player-movement-interest').PlayerMovementInterest)({ enabled: process.env.PLAYER_INTEREST_MODE === 'spatial' });
+const playerFrameBinary = require('./src/server/player-frame-binary');
+const playerFrameBinaryMetrics = { frames: 0, rows: 0, bytes: 0, fanoutBytes: 0, fallbacks: 0 };
+let nextPlayerWireId = 0;
+let reliablePlayerMovementFlush = null;
+function serverFlushPlayerMovementFrames(queue, reliable = false) {
+  queue.flush(p => players.get(p.id) === p && socketIsLive(p.id), (roomId, rows) => {
+    const room = rooms.get(roomId);
+    if (!room) return;
+    const eligible = [];
+    for (const sid of room.sockets) {
+      const viewer = players.get(sid);
+      if (viewer?.roomId === roomId && viewer.playerFrameVersion === 1 && socketIsLive(sid))
+        eligible.push(viewer);
+    }
+    if (!eligible.length) return;
+    const envelope = { roomId, t: Date.now(), reliable };
+    const groups = playerMovementInterest.group(room, rows, eligible, envelope.t, reliable, id => {
+      const actor = players.get(id);
+      return actor?.roomId === roomId && !actor.dead && socketIsLive(id);
+    });
+    for (const group of groups) {
+      const viewers = [], compressedViewers = [], binaryViewers = [], groupRows = group.rows;
+      for (const viewer of group.viewers)
+        (viewer.playerFrameBinaryVersion === 1 ? binaryViewers
+          : viewer.playerFrameCompressionVersion === 1 ? compressedViewers : viewers).push(viewer.id);
+      let binaryFields = null;
+      if (binaryViewers.length) {
+        try {
+          binaryFields = { playersBinary: playerFrameBinary.encodeRows(groupRows, id => players.get(id)?.movementWireId) };
+          const bytes = 16 + Buffer.byteLength(roomId) + binaryFields.playersBinary.length;
+          playerFrameBinaryMetrics.frames++; playerFrameBinaryMetrics.rows += groupRows.length;
+          playerFrameBinaryMetrics.bytes += bytes; playerFrameBinaryMetrics.fanoutBytes += bytes * binaryViewers.length;
+        }
+        catch { playerFrameBinaryMetrics.fallbacks++; binaryFields = { players: groupRows }; }
+      }
+      for (const [recipients, fields] of [
+        [viewers, { players: groupRows }],
+        [compressedViewers, compressedViewers.length ? playerFrameCompression.encode(groupRows, compressedViewers.length) : null],
+        [binaryViewers, binaryFields]
+      ]) {
+        if (!recipients.length) continue;
+        realtimeNetworkMetrics.playerFrameEmits++;
+        if (reliable) realtimeNetworkMetrics.playerFrameReliableEmits++;
+        realtimeNetworkMetrics.playerFrameFanoutDeliveries += recipients.length;
+        realtimeNetworkMetrics.playerFrameRows += groupRows.length;
+        const transport = io.to(recipients);
+        (reliable ? transport : transport.volatile).emit('playerFrame', { ...envelope, ...fields });
+      }
+    }
+    // A reliable absolute row already carries this pending motion. Keep a
+    // later ingress, but do not fan the same state out again on the 20 Hz clock.
+    if (reliable) realtimeNetworkMetrics.playerFrameRowsAvoided += playerMovementFrames.discardThrough(roomId, rows);
+  }, p => movementFrameRow(p, clampPlayerVelocity));
+}
+
+function serverQueueReliablePlayerMovement(player) {
+  reliablePlayerMovementFrames.queue(player);
+  if (reliablePlayerMovementFlush) return;
+  // Flush within one 60 Hz frame, without waiting for the motion clock.
+  // The short window also bounds fanout when many starts are staggered.
+  // 200 simultaneous starts/stops stay reliable without 39,800 tiny packets.
+  reliablePlayerMovementFlush = setTimeout(() => {
+    reliablePlayerMovementFlush = null;
+    serverFlushPlayerMovementFrames(reliablePlayerMovementFrames, true);
+  }, 16);
+}
+
+let nextPlayerMovementFrameAt = performance.now() + PLAYER_STATE_TOKEN_INTERVAL_MS;
+setInterval(() => {
+  const now = performance.now();
+  if (now < nextPlayerMovementFrameAt) return;
+  nextPlayerMovementFrameAt = Math.max(nextPlayerMovementFrameAt + PLAYER_STATE_TOKEN_INTERVAL_MS, now + 1);
+  serverFlushPlayerMovementFrames(playerMovementFrames);
+}, 10); // Deadline pacing also preserves 20 Hz on coarse Windows timers.
 
 function leaveCurrentRoom(socket, reason = 'roomChange', extra = {}) {
   const p = players.get(socket.id);
@@ -29748,7 +35689,7 @@ function currentJoinedSocketAck(p, options = {}) {
     combats: serverCombatAcksForPlayer(p),
     self: publicAuthoritativePlayerState(p),
     players: others,
-    worldState: currentRoomWorldState(room),
+    worldState: currentRoomWorldState(room, p),
     serverAuthoritativeEnemies: true
   };
 }
@@ -29756,7 +35697,7 @@ function currentJoinedSocketAck(p, options = {}) {
 function liveOtherSessionForLogin(login, deviceId, token, currentSocketId = '') {
   pruneStaleSessions(login);
   const now = Date.now();
-  for (const [t, session] of Object.entries(usersDb.sessions || {})) {
+  for (const [t, session] of SERVER_SESSION_INDEX.entries(login)) {
     if (!session || session.login !== login || t === token) continue;
     if (deviceId && session.deviceId === deviceId) continue;
     if (session.activeSocketId && socketIsLive(session.activeSocketId)) return session;
@@ -29771,14 +35712,68 @@ function liveOtherSessionForLogin(login, deviceId, token, currentSocketId = '') 
 }
 
 
+// Named chat rooms exist only while members are online; membership is never
+// inferred from a client-supplied message destination.
+const customChatChannels = new Map();
+const MAX_CUSTOM_CHAT_CHANNELS_PER_PLAYER = 5;
+
 io.on('connection', (socket) => {
+  socket.use((packet, next) => {
+    try {
+      serverRequireStateRecovery();
+      if (packet[0] !== 'state' && packet[0] !== 'networkPing') {
+        const player = players.get(socket.id);
+        if (player) persistSaves.characterJsonVersions?.touch(savesDb.characters?.[player.userId]);
+      }
+      next();
+    }
+    catch (error) {
+      console.error('State recovery blocked a socket action:', error.message);
+      const ack = packet[packet.length - 1];
+      if (typeof ack === 'function') ack({ ok: false, error: 'Сервер восстанавливает сохранение. Повторите позже.' });
+    }
+  });
+  socket.on('chatCustomJoin', (data = {}, ack) => {
+    const fail = error => { if (typeof ack === 'function') ack({ ok: false, error }); };
+    if (!players.has(socket.id)) return fail('Войдите в мир, чтобы открыть канал.');
+    const name = customChannelName(data?.name);
+    if (!name) return fail('Название канала: 3–24 буквы или цифры. Допустимы пробел, _ и -.');
+    const id = `custom:${name.toLowerCase()}`;
+    const joined = [...customChatChannels.values()].filter(row => row.members.has(socket.id));
+    if (!joined.some(row => row.id === id) && joined.length >= MAX_CUSTOM_CHAT_CHANNELS_PER_PLAYER)
+      return fail('Можно подключить не более пяти своих каналов.');
+    let room = customChatChannels.get(id);
+    const created = !room;
+    if (!room) {
+      room = { id, name, members: new Set() };
+      customChatChannels.set(id, room);
+    }
+    room.members.add(socket.id);
+    if (typeof ack === 'function') ack({ ok: true, id, name: room.name, created });
+  });
+
+  socket.on('chatCustomLeave', (data = {}, ack) => {
+    const id = customChannelId(data?.id);
+    const room = customChatChannels.get(id);
+    if (!room || !room.members.has(socket.id)) {
+      if (typeof ack === 'function') ack({ ok: false, error: 'Вы не состоите в этом канале.' });
+      return;
+    }
+    room.members.delete(socket.id);
+    if (room.members.size === 0) customChatChannels.delete(id);
+    if (typeof ack === 'function') ack({ ok: true });
+  });
+
   socket.on('playerChatSend', (data = {}, ack) => {
     if (!data || typeof data !== 'object') data = {};
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error }); };
     const sender = players.get(socket.id);
     if (!sender) return fail('Войдите в мир, чтобы отправить сообщение.');
-    const channel = chatChannel(data.channel);
+    const channel = chatChannel(data.channel) || customChannelId(data.channel);
     if (!channel) return fail('Неизвестный канал чата.');
+    const customRoom = customChatChannels.get(channel);
+    if (channel.startsWith('custom:') && !customRoom?.members.has(socket.id))
+      return fail('Вы не состоите в этом канале.');
     const text = cleanChatText(data.text);
     if (!text) return fail('Введите сообщение.');
     const now = Date.now();
@@ -29789,7 +35784,7 @@ io.on('connection', (socket) => {
       chatClanId: serverKromkaClanForPlayer(player)?.id ||
         player.socialState?.clan?.id || '' });
     const source = withClan(sender);
-    if (!chatScope(source, channel))
+    if (!customRoom && !chatScope(source, channel))
       return fail(channel === 'faction' ? 'Вы не состоите во фракции.'
         : channel === 'group' ? 'Вы не состоите в группе.'
         : channel === 'clan' ? 'Вы не состоите в клане.'
@@ -29801,9 +35796,14 @@ io.on('connection', (socket) => {
       senderName: String(sender.name || 'Странник').slice(0, 40),
       text, t: now
     };
-    const members = [...players.values()].map(withClan);
-    for (const receiver of chatRecipients(source, members, channel))
-      io.to(receiver.id).emit('playerChatMessage', message);
+    if (customRoom) {
+      for (const memberId of customRoom.members)
+        if (players.has(memberId)) io.to(memberId).emit('playerChatMessage', message);
+    } else {
+      const members = [...players.values()].map(withClan);
+      for (const receiver of chatRecipients(source, members, channel))
+        io.to(receiver.id).emit('playerChatMessage', message);
+    }
     if (typeof ack === 'function') ack({ ok: true, id: message.id, t: now });
   });
 
@@ -29817,24 +35817,32 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('join', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'join', (data = {}, ack) => {
     const token = String(data.token || data.authToken || '');
     const deviceId = normalizeDeviceId(data.deviceId || '');
     const clientInstanceId = normalizeClientInstanceId(data.clientInstanceId || socket.handshake?.auth?.clientInstanceId || '');
     const deviceType = normalizeDeviceType(data.deviceType || socket.handshake?.auth?.deviceType || '');
     const controlType = normalizeControlType(data.controlType || socket.handshake?.auth?.controlType || '', deviceType);
     const enemyFrameVersion = Number(data.enemyFrameVersion || 0) >= 1 ? 1 : 0;
+    const playerFrameVersion = Number(data.playerFrameVersion || 0) >= 1 ? 1 : 0;
+    const playerFrameCompressionVersion = Number(data.playerFrameCompressionVersion || 0) === 1 ? 1 : 0;
+    const playerSnapshotVersion = Number(data.playerSnapshotVersion || 0) >= 1 ? 1 : 0;
+    const playerFrameBinaryVersion = Number(data.playerFrameBinaryVersion || 0) === 1 && process.env.PLAYER_FRAME_BINARY === '1' ? 1 : 0;
     const auth = getUserByToken(token, deviceId);
     if (!auth) return rejectJoin(socket, ack, 'Не выполнен вход или сессия открыта на другом устройстве.');
+    if (socket.connected === false) return;
+    const requestedCharacterId = normalizeCharacterId(data.characterId || data.serverCharacterId || '');
+    const assignedAlias = socket.data?.serverJoinCharacterAlias;
+    const joinCharacterId = assignedAlias?.userId === auth.user.id && assignedAlias.requestedId === requestedCharacterId
+      ? assignedAlias.assignedId : requestedCharacterId;
     const joinedPlayer = players.get(socket.id);
     if (joinedPlayer) {
-      const requestedCharacterId = normalizeCharacterId(data.characterId || data.serverCharacterId || '');
       const sameJoinedIdentity = (
         String(joinedPlayer.userId || '') === String(auth.user.id || '')
         && String(joinedPlayer.token || '') === token
         && String(joinedPlayer.deviceId || '') === deviceId
         && normalizeClientInstanceId(joinedPlayer.clientInstanceId || '') === clientInstanceId
-        && normalizeCharacterId(joinedPlayer.characterId || '') === requestedCharacterId
+        && normalizeCharacterId(joinedPlayer.characterId || '') === joinCharacterId
       );
       if (typeof ack === 'function' && sameJoinedIdentity) {
         ack(currentJoinedSocketAck(joinedPlayer, { alreadyJoined: true }));
@@ -29858,11 +35866,15 @@ io.on('connection', (socket) => {
       return rejectJoin(socket, ack, 'Этот аккаунт уже находится в игре на другом устройстве.', 'session-busy');
     }
 
-    let characterId = normalizeCharacterId(data.characterId || data.serverCharacterId || '');
+    let characterId = joinCharacterId;
     if (!characterId) return rejectJoin(socket, ack, 'Не выбран персонаж.');
     const characterStore = ensureUserCharacterStore(auth.user.id);
     if (!characterStore[characterId] && characterIdOwnerUserIds(characterId).some(userId => userId !== String(auth.user.id || ''))) {
       characterId = makeGloballyUniqueCharacterId();
+      // A rejected prepare must retry the same server-created character,
+      // including when the requested legacy ID belonged to another account.
+      socket.data = socket.data || {};
+      socket.data.serverJoinCharacterAlias = { userId: auth.user.id, requestedId: requestedCharacterId, assignedId: characterId };
     }
     const activeCharLock = getActiveCharacterLock(characterId);
     if (activeCharLock && activeCharLock.socketId !== socket.id) {
@@ -29880,6 +35892,7 @@ io.on('connection', (socket) => {
     migrateSavedStateToKromka(savedState, KROMKA_SAVE_MIGRATION, GLOBAL_MAP);
     // Глобальной карты нет: сохранённый «на карте» или в сцене её клетки встаёт в зону своей точки.
     migrateSaveStateToZones(savedState, ZONE_RUNTIME.graph);
+    migrateSavedPhysicalWeaponMods(savedState);
     const savedProfile = savedState.characterProfile || {};
     const savedPlayer = savedState.player || {};
     const savedDownedState = restoreDownedState(savedPlayer);
@@ -29895,8 +35908,8 @@ io.on('connection', (socket) => {
       baseLoc = LOCATIONS[locationId] || LOCATIONS.settlement || {};
       savedState.currentLocationId = locationId;
     }
-    // Reconnect внутри Сердцевины или на базе фракции требует действующего
-    // членства: иначе персонаж возвращается в последнее доступное поселение.
+    // Reconnect внутри Сердцевины требует действующего членства: иначе
+    // персонаж возвращается в последнее доступное поселение.
     if (!territoryLocationAccess(baseLoc, savedState.territoryFaction, KROMKA_TERRITORY_CATALOG).allowed) {
       locationId = serverAccessibleSettlementId(savedState.lastVisitedSettlementId || 'settlement', savedState.territoryFaction);
       baseLoc = LOCATIONS[locationId] || LOCATIONS.settlement || {};
@@ -29921,17 +35934,31 @@ io.on('connection', (socket) => {
       && normalizeLocationId(savedTemporaryZone.locationId || locationId) === locationId
       ? savedTemporaryZone
       : null;
+    const trustedIntroContext = {
+      locationId, characterId, encounterId: savedLocationContext.encounterId,
+      onboarding: sanitizeKromkaOnboarding(savedState.kromkaOnboarding || {}, KROMKA_ONBOARDING_CATALOG),
+      questState: savedState.kromkaQuestState,
+      settlements: savesDb.rewardSettlements?.[characterId]
+    };
+    const ownedOnboardingIntroResume = !savedLocationContext.worldZoneId
+      && ownedOnboardingIntroContext({ ...trustedIntroContext, roomId: savedTemporaryRoomId });
     const hasSavedTemporaryContext = temporaryRoomContextIsResumable({
       temporaryLocation,
       roomId: savedTemporaryRoomId,
       roomExists: rooms.has(savedTemporaryRoomId),
       worldZoneId: savedLocationContext.worldZoneId,
-      activeWorldZone: activeSavedTemporaryZone
+      activeWorldZone: activeSavedTemporaryZone,
+      onboardingIntro: trustedIntroContext
     });
     if (temporaryLocation && !hasSavedTemporaryContext) {
       locationId = normalizeRespawnSettlementId(savedState.lastVisitedSettlementId || 'settlement');
       baseLoc = LOCATIONS[locationId] || LOCATIONS.settlement || {};
       savedLocationContext = sanitizeServerLocationContext({}, locationId);
+    }
+    if (ownedOnboardingIntroResume) {
+      // Resume the private scene without replaying departure or its initial kit.
+      savedLocationContext = { ...savedLocationContext, pvpMode: 'peaceful', worldZoneId: '',
+        partyId: '', siteId: '', worldPoint: null };
     }
     const sharedRealityLocation = locationUsesSharedReality(baseLoc);
     const candidateSavedZone = serverActiveWorldZoneById(savedLocationContext.worldZoneId);
@@ -30006,17 +36033,9 @@ io.on('connection', (socket) => {
       }
     }
     if (ensureWastelandSiteResourceNodes(room, roomLocation(room))) refreshRoomWorldState(room);
-    socket.join(room.id);
-    room.sockets.add(socket.id);
-    room.emptySince = 0;
-
-    activeAccountSockets.set(auth.login, socket.id);
-    const characterLeaseId = setActiveCharacterLock(characterId, socket, token, clientInstanceId);
-    auth.session.activeSocketId = socket.id;
-    auth.session.deviceType = deviceType;
-    auth.session.controlType = controlType;
-    auth.session.lastSeenAt = Date.now();
-    persistUsers();
+    const admission = serverBeginCharacterAdmission(socket, auth, room, characterId,
+      token, clientInstanceId, deviceType, controlType);
+    const characterLeaseId = admission.characterLeaseId;
 
     const worldFactionId = '';
     const savedEquipment = serverSavedEquipment(savedState);
@@ -30024,12 +36043,13 @@ io.on('connection', (socket) => {
     const savedInventory = serverBagInventoryFromSavedState(savedState);
     const savedFactionStorages = serverFactionStoragesFromState(savedState);
     const savedFactionStorageRuntime = serverFactionStorageRuntimeFromState(savedState);
-    const savedStorageFaction = serverStorageFactionKey(locationCapitalFaction(room.locationId));
+    const savedStorageFaction = serverStorageFactionKey(locationStorageFaction(roomLocation(room)));
     const savedGlobalMap = savedState.globalMap && typeof savedState.globalMap === 'object' ? savedState.globalMap : {};
     const savedGlobalWorldPoint = sanitizeServerGlobalMapPoint({ x: savedGlobalMap.playerX, y: savedGlobalMap.playerY });
     const savedPendingLocationTransition = sanitizePendingLocationTransition(savedGlobalMap.pendingWorldDrop);
     const p = {
       id: socket.id,
+      movementWireId: ++nextPlayerWireId,
       token,
       userId: auth.user.id,
       deviceId,
@@ -30038,6 +36058,12 @@ io.on('connection', (socket) => {
       deviceType,
       controlType,
       enemyFrameVersion,
+      playerFrameVersion,
+      movementSequenceVersion: Number(data.movementSequenceVersion) === 1 ? 1 : 0,
+      movementSequenceBase: movementArrivalSequence.initial(data.movementSequenceVersion),
+      playerFrameCompressionVersion,
+      playerFrameBinaryVersion,
+      playerSnapshotVersion,
       lastLegacyEnemySnapshotAt: 0,
       accountLogin: auth.login,
       characterId,
@@ -30065,6 +36091,7 @@ io.on('connection', (socket) => {
       hp: clampPlayerHp(savedPlayer.hp ?? savedPlayer.maxHp ?? 100, savedPlayer.maxHp || 100),
       ...savedDownedState,
       ...restoreDeathState(savedState, savedPlayer),
+      deathMapMarker: activeDeathMapMarker(savedState.deathMapMarker),
       equipment: savedEquipment,
       equipmentRuntime: savedEquipmentRuntime,
       equipmentRevision: 0,
@@ -30084,6 +36111,7 @@ io.on('connection', (socket) => {
       lastMovementProposalAt: Date.now(),
       carry: null,
       inventory: savedInventory,
+      weaponModificationRefunds: serverWeaponModRefundMap(savedState.weaponModificationRefunds),
       storage: savedStorageFaction ? savedFactionStorages[savedStorageFaction] : [],
       storageFaction: savedStorageFaction,
       factionStorages: savedFactionStorages,
@@ -30107,7 +36135,8 @@ io.on('connection', (socket) => {
       artifactRecords: Array.isArray(savedState.artifactRecords) ? savedState.artifactRecords : [],
       artifactSlots: Array.isArray(savedState.artifactSlots) ? savedState.artifactSlots : [],
       artifactRuntime: sanitizeArtifactRuntime(savedState.artifactRuntime),
-      radiation: Math.max(0, Number(savedState.radiation) || 0),
+      foodBuff: culinary.sanitizeFoodBuff(KROMKA_CULINARY_CATALOG, savedState.foodBuff),
+      radiation: clamp(Number(savedState.radiation) || 0, 0, 500),
       lastServerDamageAt: Math.min(Date.now(), Math.max(0, Number(savedState.lastServerDamageAt) || 0)),
       artifactBloodkinCooldownUntil: Math.min(Date.now() + 90000, Math.max(0, Number(savedState.artifactBloodkinCooldownUntil) || 0)),
       artifactBloodkinHealingUntil: Math.min(Date.now() + 10000, Math.max(0, Number(savedState.artifactBloodkinHealingUntil) || 0)),
@@ -30130,7 +36159,9 @@ io.on('connection', (socket) => {
       lastWorldEntryOrigin: null,
       lastWorldEntryRadius: SERVER_GLOBAL_LOCATION_RADIUS
     };
+    admission.register(p);
     sanitizeArtifactLoadout(p, KROMKA_ARTIFACT_CATALOG);
+    serverClaimWeaponModRefunds(p);
     {
       const loc = roomLocation(room);
       if (loc.encounterOnly || (loc.randomTemplate && room.encounterId) || room.locationWorldEvent) {
@@ -30140,9 +36171,19 @@ io.on('connection', (socket) => {
           pvpMode: room.pvpModeOverride || ''
         });
       }
+      if (ownedOnboardingIntroResume) ensureKromkaOnboardingLocationActors(room, loc);
     }
     {
-      const safePos = findRoomSafeSpawnWorld(room, p.x, p.z, {
+      const retainIntroPosition = ownedOnboardingIntroResume && Number.isFinite(p.x) && Number.isFinite(p.z)
+        && isRoomWalkableWorld(room, p.x, p.z, 0.48)
+        && [...room.enemies.values()].every(enemy => enemy.dead
+          || Math.hypot(Number(enemy.x || 0) - p.x, Number(enemy.z || 0) - p.z) >= 1.35)
+        && livePlayersInRoom(room).every(other => other.id === p.id
+          || Math.hypot(Number(other.x || 0) - p.x, Number(other.z || 0) - p.z) >= 1.15);
+      const safePos = retainIntroPosition ? null : findRoomSafeSpawnWorld(room, p.x, p.z, {
+        preferExactPosition: (sharedRealityLocation || ZONE_RUNTIME.isZone(locationId))
+          && savedLocationId === locationId && Number.isFinite(savedPlayer.x) && Number.isFinite(savedPlayer.z)
+          && p.x === savedPlayer.x && p.z === savedPlayer.z,
         maxRadius: 10,
         radius: 0.48,
         minEnemyDistance: 1.35,
@@ -30160,7 +36201,10 @@ io.on('connection', (socket) => {
     rememberPlayerSettlement(p, room.locationId);
     serverLoadAccountMarks(p);
     serverConvertSinCassettes(p);
-    players.set(socket.id, p);
+    serverApplyPendingPveBalances(p);
+    serverReleaseLegacyCurrencyCredits(p);
+    const alifeRewards = serverOpenWorldAlifeState();
+    if (serverAlifeMigrateLegacyPendingXp(alifeRewards)) serverAlifeApplyCaptureAwards(p);
     if (pveJoinRoomId) serverPveRoomEntered(room, p, Date.now());
     if (resumableSiege) {
       room.siegeEventId = resumableSiege.id;
@@ -30180,17 +36224,19 @@ io.on('connection', (socket) => {
     const others = [...players.values()].filter(v => v.roomId === room.id && v.id !== socket.id).map(publicPlayer);
     ensureServerWorldActivityForRoom(room, Date.now());
     refreshRoomWorldState(room, { force: true });
-    if (typeof ack === 'function') ack({ ok: true, id: socket.id, roomId: room.id, locationId: room.locationId, lastVisitedSettlementId: p.lastVisitedSettlementId || 'settlement', characterId, characterLeaseId, x: Number(p.x.toFixed(3)), z: Number(p.z.toFixed(3)), combat: serverCombatAck(p, serverWeaponDef(serverActiveWeaponId(p)), Date.now()), combats: serverCombatAcksForPlayer(p), self: publicAuthoritativePlayerState(p), players: others, worldState: currentRoomWorldState(room), serverAuthoritativeEnemies: true });
-    emitKromkaOnboardingState(p);
-    socket.to(room.id).emit('playerJoined', publicPlayer(p));
-    emitEnemyBaselineForSocket(room, socket.id);
-    emitGroundItemsSnapshot(room, true, socket.id);
-    emitWorldContainersSnapshot(room, true, socket.id);
-    emitServerArtifactState(p, 'join');
-    if (p.locationId === 'personalBase') emitServerPersonalBaseState(p, 'join');
-    emitServerKromkaClanState(p, 'join');
-    emitServerKromkaSiegeState(p, resumableSiege ? 'reconnected' : 'join');
-  });
+    if (typeof ack === 'function') ack({ ok: true, id: socket.id, roomId: room.id, locationId: room.locationId, lastVisitedSettlementId: p.lastVisitedSettlementId || 'settlement', characterId, characterLeaseId, x: Number(p.x.toFixed(3)), z: Number(p.z.toFixed(3)), combat: serverCombatAck(p, serverWeaponDef(serverActiveWeaponId(p)), Date.now()), combats: serverCombatAcksForPlayer(p), self: publicAuthoritativePlayerState(p), players: others, worldState: currentRoomWorldState(room, p), serverAuthoritativeEnemies: true });
+    serverAfterEconomicCommit(() => {
+      emitKromkaOnboardingState(p);
+      socket.to(room.id).emit('playerJoined', publicPlayer(p));
+      emitEnemyBaselineForSocket(room, socket.id);
+      emitGroundItemsSnapshot(room, true, socket.id);
+      emitWorldContainersSnapshot(room, true, socket.id);
+      emitServerArtifactState(p, 'join');
+      if (p.locationId === 'personalBase') emitServerPersonalBaseState(p, 'join');
+      emitServerKromkaClanState(p, 'join');
+      emitServerKromkaSiegeState(p, resumableSiege ? 'reconnected' : 'join');
+    });
+  }, { batched: true });
 
   socket.on('state', (data = {}, ack) => {
     const p = players.get(socket.id);
@@ -30203,7 +36249,8 @@ io.on('connection', (socket) => {
     const incomingMovementSeq = Number(data.seq || 0);
     const hasMovementSeq = Number.isFinite(incomingMovementSeq) && incomingMovementSeq > 0;
     const lastAcceptedSeq = Number(p.lastAcceptedMovementSeq || 0);
-    const staleMovementPacket = hasMovementSeq && lastAcceptedSeq && incomingMovementSeq <= lastAcceptedSeq;
+    const staleMovementPacket = !movementArrivalSequence.accepts(p, incomingMovementSeq)
+      || (hasMovementSeq && lastAcceptedSeq && incomingMovementSeq <= lastAcceptedSeq);
     const hasMovementPosition = serverStateHasFiniteMovementPosition(data);
     if (hasMovementPosition) realtimeNetworkMetrics.movementPacketsReceived++;
     if (hasMovementPosition && staleMovementPacket) realtimeNetworkMetrics.movementPacketsStaleDropped++;
@@ -30330,19 +36377,27 @@ io.on('connection', (socket) => {
         // копиться в очереди сокета и потом приходить рывками. Если клиент
         // не успел принять промежуточный пакет, следующий пакет + скорость
         // плавно продолжат движение.
-        const roomRelay = socket.to(p.roomId);
-        const movementTransport = reliableStateTransition ? roomRelay : (roomRelay.volatile || roomRelay);
-        realtimeNetworkMetrics.playerStateEmits++;
+        const relayRoom = rooms.get(p.roomId);
+        // Modern clients batch reliable transitions in a short 16 ms window.
+        // Legacy clients retain the original immediate actor packets.
+        const legacyViewers = legacyRoomViewers(relayRoom, players, socketIsLive, p.id);
+        if (reliableStateTransition) serverQueueReliablePlayerMovement(p);
+        else playerMovementFrames.queue(p);
+        const fanout = legacyViewers.length;
+        if (fanout) realtimeNetworkMetrics.playerStateEmits++;
         if (reliableStateTransition) realtimeNetworkMetrics.playerStateReliableTransitions++;
         if (emergencyTransitionApplied) realtimeNetworkMetrics.playerStateEmergencyTransitions++;
-        const relayRoom = rooms.get(p.roomId);
-        realtimeNetworkMetrics.playerStateFanoutDeliveries += Math.max(0, Number(relayRoom?.sockets?.size || 0) - 1);
-        movementTransport.emit('playerState', {
+        realtimeNetworkMetrics.playerStateFanoutDeliveries += fanout;
+        if (fanout) {
+          const roomRelay = io.to(legacyViewers);
+          const movementTransport = reliableStateTransition ? roomRelay : (roomRelay.volatile || roomRelay);
+          movementTransport.emit('playerState', {
           roomId: p.roomId,
           locationId: p.locationId || '',
           t: nowStateRelay,
           player: publicPlayerMovement(p)
-        });
+          });
+        }
       }
     }
     if (typeof ack === 'function') {
@@ -30426,6 +36481,8 @@ io.on('connection', (socket) => {
       // Корпус вызванного транспорта не должен стоять в стене, укрытии или враге.
       blocked: !!vehicle && serverVehicleHullPenalty(mountRoom, p, vehicle.hull,
         Number(p.x || 0), Number(p.z || 0), Number(p.angle || 0)) > 0.001,
+      lastAttackAt: p.serverCombat?.lastAttackAt,
+      lastDamageAt: p.lastServerDamageAt,
       lastToggleAt: p.vehicleToggledAt,
       now
     });
@@ -30734,7 +36791,9 @@ io.on('connection', (socket) => {
         const fits = carryCheck ? Math.max(0, Math.min(bought.qty,
           carryCheck.items.find(entry => entry.id === bought.itemId)?.qty || 0)) : 0;
         if (fits > 0) {
-          serverInventoryAdd(p, bought.itemId, fits);
+          const feeMicros = Number(BigInt(placed.setupFee) * 1000000n * BigInt(fits) / BigInt(qty));
+          serverInventoryAdd(p, bought.itemId, fits, { kind: 'purchase',
+            cashCostMicros: bought.price * fits * 1000000 + feeMicros });
           if (bought.records?.length) serverRestoreWeaponRuntimeRecords(p, bought.records);
         }
         if (fits < bought.qty) {
@@ -30768,7 +36827,7 @@ io.on('connection', (socket) => {
         marketCreditShelfItems(store, p.characterId,
           [{ itemId: bought.order.itemId, qty: bought.qty, records: bought.records || [], reason: 'bought' }], now);
       } else {
-        serverInventoryAdd(p, bought.order.itemId, bought.qty);
+        serverInventoryAdd(p, bought.order.itemId, bought.qty, { kind: 'purchase', cashCostMicros: bought.cost * 1000000 });
         serverRestoreWeaponRuntimeRecords(p, bought.records || []);
       }
       sanitizeArtifactLoadout(p, KROMKA_ARTIFACT_CATALOG);
@@ -30942,7 +37001,7 @@ io.on('connection', (socket) => {
     if (typeof ack === 'function') ack({ ok: true, state });
   });
 
-  socket.on('pickupArtifact', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'pickupArtifact', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error }); };
     if (!p || !p.roomId || p.dead || p.downed || p.onGlobalMap) return fail('Сейчас нельзя забрать артефакт.');
@@ -30950,6 +37009,8 @@ io.on('connection', (socket) => {
     if (!room) return fail('Локация уже недоступна.');
     serverEnsureRoomArtifacts(room, Date.now());
     const candidate = room.kromkaArtifactState?.artifacts?.find(row => row.id === String(data.artifactId || ''));
+    if (candidate?.birth && !findArtifactBirth(serverArtifactBirthStore(), room.locationId, candidate.id))
+      return fail('Артефакт уже исчез из пятна.');
     if (candidate && !candidate.pickedUp) {
       const carryCheck = serverLimitItemsByCarry(p, data, [{ id: candidate.itemId, qty: 1 }], { apply: false });
       if (!carryCheck.items.some(row => row.id === candidate.itemId && row.qty >= 1))
@@ -30968,12 +37029,8 @@ io.on('connection', (socket) => {
       scheduleServerArtifactBirthPersist();
     }
     serverInventoryAdd(p, result.record.itemId, 1);
-    serverRecordKromkaQuestEvent(p, 'recover_magnetic_core', {
-      locationId: p.locationId,
-      objectId: result.record.id,
-      itemId: String(result.record.itemId || ''),
-      source: 'artifact_pickup'
-    });
+    serverRecordItemFlow({ world: [{ id: result.record.itemId, qty: 1 }] });
+    serverGrantPremiumArtifactReward(p, result.record, room, Date.now());
     sanitizeArtifactLoadout(p, KROMKA_ARTIFACT_CATALOG);
     persistActivePlayerState(p);
     for (const occupant of livePlayersInRoom(room)) emitServerArtifactState(occupant, 'pickedUp');
@@ -31013,7 +37070,9 @@ io.on('connection', (socket) => {
     const shortage = serverArtifactCostShortage(p, cost);
     if (shortage) return fail(shortage);
     if (cost.silver > 0) serverInventoryRemove(p, 'silver', cost.silver);
+    if (cost.silver > 0) serverRecordMonetaryFlow('artifact-stabilization', { burned: cost.silver });
     for (const row of cost.items) serverInventoryRemove(p, row.id, row.qty);
+    serverRecordItemFlow({ consumed: cost.items });
     stabilizeArtifactRecord(record);
     sanitizeArtifactLoadout(p, KROMKA_ARTIFACT_CATALOG);
     const publicRecord = publicArtifactRecord(p.artifactRecords.find(row => row.id === record.id) || record, KROMKA_ARTIFACT_CATALOG);
@@ -31057,6 +37116,7 @@ io.on('connection', (socket) => {
     serverInventoryRemove(p, record.itemId, 1);
     serverFinalizeWeaponRuntimeRemoval(p, { id: record.itemId, qty: 1 }, validation);
     for (const row of yields) serverInventoryAdd(p, row.id, row.qty);
+    serverRecordItemFlow({ destroyed: [{ id: record.itemId, qty: 1 }], recycled: yields });
     sanitizeArtifactLoadout(p, KROMKA_ARTIFACT_CATALOG);
     const payload = { ok: true, recordId: record.id, itemId: record.itemId, tier: record.tier, yields };
     commitCriticalAction(p, transaction, payload);
@@ -31065,6 +37125,240 @@ io.on('connection', (socket) => {
     persistActivePlayerState(p);
     emitAuthoritativePlayerState(p, { reason: 'artifactSalvaged' });
     if (typeof ack === 'function') ack({ ...payload, inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
+  });
+
+  socket.on('useArtifactAbility', (data = {}, ack) => {
+    const p = players.get(socket.id);
+    const fail = error => { if (typeof ack === 'function') ack({ ok: false, error }); };
+    if (!p || p.dead || p.downed || p.onGlobalMap) return fail('Умение недоступно.');
+    const now = Date.now();
+    const ability = ARTIFACT_ACTIVE.activeAbility(p, KROMKA_ARTIFACT_CATALOG, String(data.recordId || '').slice(0, 96), now);
+    if (!ability.ok) {
+      if (typeof ack === 'function') ack({ ok: false, error: ability.error,
+        retryAfterMs: ability.retryAfterMs || 0, self: publicAuthoritativePlayerState(p) });
+      return;
+    }
+    const room = rooms.get(p.roomId);
+    if (!room) return fail('Комната недоступна.');
+    const def = ability.definition;
+    const strength = ability.strength;
+    const runtime = p.artifactRuntime || (p.artifactRuntime = {});
+    const radius = strength(def.radius, 1);
+    const durationMs = strength(def.duration, 1) * 1000;
+    const targetX = Number(data.x), targetZ = Number(data.z);
+    const pointValid = typeof data.x === 'number' && typeof data.z === 'number' && Number.isFinite(targetX) && Number.isFinite(targetZ);
+    const directed = ['spring', 'vein', 'warmer', 'thunderer'].includes(ability.typeId);
+    let aim = directed && pointValid ? ARTIFACT_ACTIVE.directionAim(p, { x: targetX, z: targetZ }, strength(def.range, 1)) : null;
+    // Old clients may omit a point for a facing-based flame or an explicit
+    // lightning target. New casts always supply cursor X/Z and never need an ID.
+    const legacyAim = data.x === undefined && data.z === undefined;
+    if (ability.typeId === 'warmer' && legacyAim)
+      aim = ARTIFACT_ACTIVE.directionAim(p, { x: p.x + Math.sin(p.angle), z: p.z + Math.cos(p.angle) }, strength(def.range, 1));
+    if (directed && !aim && !(ability.typeId === 'thunderer' && legacyAim && data.targetId)) return fail('Укажите направление умения.');
+    let castAngle = aim ? aim.angle : p.angle;
+    let visualTarget = aim ? { x: aim.x, z: aim.z } : { x: p.x, z: p.z };
+    const validMove = (fromX, fromZ, x, z) => {
+      const bounds = serverClosedLocationMovementBounds(p, room, PLAYER_COLLISION_RADIUS);
+      return Math.abs(x) <= roomWorldExtent(room) && Math.abs(z) <= roomWorldExtent(room)
+        && (!bounds || serverPointInsideClosedLocationBounds(x, z, bounds))
+        && !sectorTerrain.crossesWater(roomLocation(room)?.id, fromX, fromZ, x, z, PLAYER_COLLISION_RADIUS)
+        && isRoomTerrainWalkableWorld(room, x, z, PLAYER_COLLISION_RADIUS)
+        && roomStaticCollisionMoveAllowed(room, fromX, fromZ, x, z, PLAYER_COLLISION_RADIUS)
+        && roomEnemyCollisionMoveAllowed(room, fromX, fromZ, x, z, PLAYER_COLLISION_RADIUS);
+    };
+    const moveToward = maxDistance => {
+      const moveAim = pointValid ? ARTIFACT_ACTIVE.directionAim(p, { x: targetX, z: targetZ }, maxDistance) : null;
+      if (!moveAim) return { ok: false, error: 'Выберите направление перемещения.' };
+      const dx = moveAim.x - p.x, dz = moveAim.z - p.z, distance = Math.hypot(dx, dz);
+      if (distance < .2) return { ok: false, error: 'Укажите направление перемещения.' };
+      const steps = Math.ceil(distance / 0.15);
+      let x = p.x, z = p.z;
+      for (let i = 1; i <= steps; i++) {
+        const nx = p.x + dx * i / steps, nz = p.z + dz * i / steps;
+        if (!validMove(x, z, nx, nz)) {
+          if (ability.typeId === 'spring' || i === 1) return { ok: false, error: 'Путь перекрыт.' };
+          break;
+        }
+        x = nx; z = nz;
+      }
+      p.x = x; p.z = z;
+      delete p.artifactFootstepPosition;
+      return { ok: true, x, z };
+    };
+    const enemyCandidates = (x, z, r) => [...room.enemies.values()].filter(enemy => enemy && !enemy.dead && Number(enemy.hp || 0) > 0
+      && serverPlayerCanDamageNpc(p, enemy, room)
+      && Math.hypot(Number(enemy.x || 0) - x, Number(enemy.z || 0) - z) <= r);
+    const playerCandidates = (x, z, r) => livePlayersInRoom(room).filter(target => target.id !== p.id && !target.dead
+      && serverPlayerCanDamagePlayer(p, target, room, now)
+      && Math.hypot(Number(target.x || 0) - x, Number(target.z || 0) - z) <= r);
+    const hit = (target, rawDamage, damageType) => {
+      if (room.enemies.has(target.id)) {
+        const mitigation = serverMitigateEnemyDamage(Math.max(1, Math.round(rawDamage)), target, damageType);
+        mitigation.damage = serverWorldBossDamageAfterShield(room, target, mitigation.damage);
+        mitigation.damage = serverLabDamageModifier(room, target, mitigation.damage);
+        serverNoteRewardDamage(target, p, mitigation.damage);
+        target.hp = Math.max(0, Number(target.hp || 0) - mitigation.damage);
+        if (target.hp > 0) aggroEnemyFromHit(room, target, p, now);
+        else serverFinishEnemyKilledByPlayer(room, target, p, now, { sourceX: p.x, sourceZ: p.z, damage: mitigation.damage });
+        return mitigation.damage;
+      }
+      serverApplyDerivedVitals(target);
+      const mitigation = serverMitigateDamage(Math.max(1, Math.round(rawDamage)), target, damageType);
+      const secondChance = serverTrySecondChance(target, mitigation.damage, now);
+      if (!secondChance) target.hp = Math.max(0, serverCurrentHp(target) - mitigation.damage);
+      target.lastServerDamageAt = now;
+      serverNotePvpExchange(p, target, now);
+      const downed = !secondChance && target.hp <= 0 && serverTryDownWorldActivityPlayer(target, room, now);
+      if (!secondChance && target.hp <= 0 && !downed) {
+        target.dead = true; target.diedAt = now;
+        const droppedItems = serverDropPvpLootForMode(room, target, p, roomLocation(room), now);
+        serverRespawnPlayer(target, room, { pvpMode: locationPvpMode(roomLocation(room)), droppedItems });
+      }
+      io.to(room.id).emit('playerDamaged', { roomId: room.id, playerId: target.id, attackerId: p.id,
+        damage: mitigation.damage, damageType, hp: target.hp, maxHp: target.maxHp, downed, t: now });
+      return mitigation.damage;
+    };
+    const areaHit = (x, z, r, damage, damageType, slowPct = 0, slowMs = 0) => {
+      const targets = [...enemyCandidates(x, z, r), ...playerCandidates(x, z, r)];
+      for (const target of targets) {
+        if (damage > 0) hit(target, damage, damageType);
+        if (slowPct > 0) {
+          target.artifactSlowPct = Math.max(Number(target.artifactSlowPct || 0), slowPct);
+          target.artifactSlowUntil = Math.max(Number(target.artifactSlowUntil || 0), now + slowMs);
+        }
+      }
+      return targets.length;
+    };
+    const castX = p.x, castZ = p.z;
+    let outcome = {};
+    switch (ability.typeId) {
+      case 'spring':
+        outcome = moveToward(strength(def.range, 1));
+        if (!outcome.ok) return fail(outcome.error);
+        break;
+      case 'vein':
+        outcome = moveToward(strength(def.range, 1));
+        if (!outcome.ok) return fail(outcome.error);
+        outcome.hitCount = areaHit(p.x, p.z, radius, strength(def.damage), 'anomalous', Math.min(0.8, strength(def.slowPct, 3)), durationMs);
+        break;
+      case 'node':
+        runtime.activeField = { x: p.x, z: p.z, radius, slowPct: Math.min(0.8, strength(def.slowPct, 3)), until: now + durationMs };
+        break;
+      case 'drop': {
+        const ally = livePlayersInRoom(room).filter(other => other.id !== p.id && !other.dead && serverPlayersAllied(p, other)
+          && Math.hypot(other.x - p.x, other.z - p.z) <= 6).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        for (const target of [p, ally].filter(Boolean)) {
+          const state = target.artifactRuntime || (target.artifactRuntime = {});
+          state.activeHealUntil = now + durationMs;
+          state.activeHealRate = strength(def.heal) / (durationMs / 1000);
+          state.activeHealLastTick = now;
+        }
+        outcome.allyId = ally?.id || '';
+        break;
+      }
+      case 'bloodkin':
+        if (p.hp <= Number(def.healthCost || 0) + 1) return fail('Недостаточно здоровья.');
+        p.hp -= Number(def.healthCost || 0);
+        outcome.hitCount = areaHit(p.x, p.z, radius, strength(def.damage), 'anomalous');
+        p.hp = Math.min(p.maxHp, p.hp + Math.min(strength(def.healMax), outcome.hitCount * strength(def.healPerHit)));
+        break;
+      case 'shell':
+        runtime.activeShield = Math.max(Number(runtime.activeShield || 0), strength(def.shield));
+        runtime.activeShieldUntil = now + durationMs;
+        break;
+      case 'warmer': {
+        const reach = strength(def.range, 1), cone = Math.PI / 4;
+        const targets = [...enemyCandidates(p.x, p.z, reach), ...playerCandidates(p.x, p.z, reach)]
+          .filter(target => Math.abs(Math.atan2(Math.sin(Math.atan2(target.x - p.x, target.z - p.z) - castAngle),
+            Math.cos(Math.atan2(target.x - p.x, target.z - p.z) - castAngle))) <= cone
+            && roomHasHighLineOfSight(room, p.x, p.z, target.x, target.z));
+        for (const target of targets) {
+          hit(target, strength(def.damage), 'fire');
+          target.artifactBurnUntil = now + durationMs;
+          target.artifactBurnRate = strength(def.dotDamage) / (durationMs / 1000);
+          target.artifactBurnSourceId = p.id;
+          target.artifactBurnLastTick = now;
+        }
+        outcome.hitCount = targets.length;
+        break;
+      }
+      case 'sieve': runtime.radiationFilterUntil = now + durationMs; break;
+      case 'thunderer': {
+        const reach = strength(def.range, 1);
+        const candidates = [...enemyCandidates(p.x, p.z, reach), ...playerCandidates(p.x, p.z, reach)];
+        const canSee = (x, z) => roomHasHighLineOfSight(room, p.x, p.z, x, z);
+        if (!aim) {
+          const selected = candidates.find(row => row.id === String(data.targetId || '') && canSee(row.x, row.z));
+          if (!selected) return fail('Цель не видна.');
+          aim = ARTIFACT_ACTIVE.directionAim(p, selected, reach);
+          if (!aim) return fail('Укажите направление умения.');
+          castAngle = aim.angle;
+        }
+        visualTarget = ARTIFACT_ACTIVE.directionalEnd(p, aim, reach, canSee);
+        let target = ARTIFACT_ACTIVE.firstDirectionalTarget(p, aim, reach, candidates, canSee,
+          row => room.enemies.has(row.id) ? enemyBodyRadius(row) : PLAYER_COLLISION_RADIUS);
+        const seen = new Set();
+        const hitIds = [], hitPoints = [];
+        for (const raw of def.damage) {
+          if (!target) break;
+          const hitPoint = { x: target.x, z: target.z };
+          hit(target, strength(raw), 'electric');
+          seen.add(target.id); hitIds.push(target.id); hitPoints.push(hitPoint);
+          const remaining = [...enemyCandidates(target.x, target.z, strength(def.jumpRange, 1)), ...playerCandidates(target.x, target.z, strength(def.jumpRange, 1))]
+            .filter(row => !seen.has(row.id) && roomHasHighLineOfSight(room, target.x, target.z, row.x, row.z));
+          remaining.sort((a, b) => Math.hypot(a.x - target.x, a.z - target.z) - Math.hypot(b.x - target.x, b.z - target.z));
+          target = remaining[0];
+        }
+        outcome.hitIds = hitIds; outcome.hitPoints = hitPoints;
+        break;
+      }
+      case 'husher':
+        runtime.invisibleUntil = now + durationMs;
+        runtime.invisibleKind = 'husher';
+        for (const enemy of room.enemies.values()) if (enemy.targetId === p.id) clearEnemyTarget(enemy);
+        break;
+      case 'anchor': runtime.anchorUntil = now + durationMs; runtime.activeAnchorResistance = strength(def.anomalousResistance, 3); break;
+      case 'dew':
+        runtime.cloudRevealUntil = 0;
+        runtime.activeCloud = { roomId: room.id, x: p.x, z: p.z, radius, until: now + durationMs, lastTick: now, damageRate: strength(def.damage) / (durationMs / 1000) };
+        runtime.invisibleUntil = now + durationMs;
+        runtime.invisibleKind = 'dew';
+        for (const enemy of room.enemies.values()) if (enemy.targetId === p.id) clearEnemyTarget(enemy);
+        break;
+      case 'memory':
+        outcome.revealed = [...enemyCandidates(p.x, p.z, radius), ...playerCandidates(p.x, p.z, radius)]
+          .map(target => ({ id: target.id, x: target.x, z: target.z }));
+        outcome.durationSeconds = durationMs / 1000;
+        break;
+      default: return fail('Умение не найдено.');
+    }
+    if (!['husher', 'dew'].includes(ability.typeId)) serverBreakArtifactInvisibility(p, now);
+    const readyAt = ARTIFACT_ACTIVE.commitActiveAbility(p, ability, now);
+    persistActivePlayerState(p);
+    emitAuthoritativePlayerState(p, { reason: ['spring', 'vein'].includes(ability.typeId) ? 'artifactMovement' : 'artifactAbility' });
+    io.to(room.id).emit('artifactAbilityUsed', { roomId: room.id, playerId: p.id, typeId: ability.typeId,
+      x: p.x, z: p.z, castX, castZ, angle: castAngle, targetX: visualTarget.x, targetZ: visualTarget.z,
+      radius, durationSeconds: durationMs / 1000, hitPoints: outcome.hitPoints || [], t: now });
+    if (typeof ack === 'function') ack({ ok: true, typeId: ability.typeId, recordId: ability.recordId,
+      cooldownUntil: readyAt, ...outcome, self: publicAuthoritativePlayerState(p) });
+  });
+
+  socket.on('useRadiationMedicine', (data = {}, ack) => {
+    const p = players.get(socket.id);
+    const fail = error => { if (typeof ack === 'function') ack({ ok: false, error }); };
+    if (!p || p.dead || p.downed) return fail('Препарат сейчас недоступен.');
+    const itemId = String(data.itemId || '').slice(0, 32);
+    if (!['radioprotector', 'sorbent', 'strongAntirad'].includes(itemId)) return fail('Неизвестный препарат.');
+    if (serverOwnedItemQty(p, itemId) < 1) return fail('Препарата нет в инвентаре.');
+    const result = ARTIFACT_RADIATION.useRadiationMedicine(p, itemId, Date.now());
+    if (!result.ok) return fail(result.error);
+    if (!serverConsumeOwnedItem(p, itemId, 1)) return fail('Препарата больше нет в инвентаре.');
+    serverBreakArtifactInvisibility(p);
+    serverApplyDerivedVitals(p);
+    persistActivePlayerState(p);
+    emitAuthoritativePlayerState(p, { reason: 'radiationMedicine' });
+    if (typeof ack === 'function') ack({ ok: true, itemId, radiation: p.radiation,
+      inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
   });
 
   socket.on('artifactLoadoutAction', (data = {}, ack) => {
@@ -31160,7 +37454,7 @@ io.on('connection', (socket) => {
       const created = !event;
       if (!event) {
         event = createSiegeEvent({
-          ...window, defenderClanId, roomId: serverSiegeRoomId(baseId, window.id)
+          ...window, defenderClanId, defenderBase: base, roomId: serverSiegeRoomId(baseId, window.id)
         }, KROMKA_SIEGE_CATALOG, now);
         savesDb.kromkaSieges.events[event.id] = event;
       }
@@ -31170,7 +37464,7 @@ io.on('connection', (socket) => {
       }
       const challenge = serverAddSiegeChallenge(event, clan.id, now, KROMKA_SIEGE_CATALOG.pledge || {});
       if (!challenge.ok) { if (created) delete savesDb.kromkaSieges.events[event.id]; return fail(challenge.error); }
-      if (!serverConsumeCost(p, KROMKA_SIEGE_CATALOG.pledge || {})) {
+      if (!serverConsumeCost(p, KROMKA_SIEGE_CATALOG.pledge || {}, { currencyKind: 'transfer', source: 'siege-pledges' })) {
         event.challengers = event.challengers.filter(row => row.clanId !== clan.id);
         delete event.relayScores[clan.id];
         if (created && event.challengers.length === 0) delete savesDb.kromkaSieges.events[event.id];
@@ -31213,7 +37507,7 @@ io.on('connection', (socket) => {
     if (typeof ack === 'function') ack({ ok: true, state: serverPublicKromkaSiegeState(p, now), self: publicAuthoritativePlayerState(p) });
   });
 
-  socket.on('kromkaClanAction', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'kromkaClanAction', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error, state: p ? serverPublicKromkaClanState(p) : null }); };
     if (!p || p.dead) return fail('Клановое действие сейчас недоступно.');
@@ -31223,6 +37517,23 @@ io.on('connection', (socket) => {
     const now = Date.now();
     if (action === 'claimBase') {
       return fail('Даже нейтральную базу можно занять только через объявленное окно осады.');
+    } else if (action === 'upgradeModule') {
+      const baseId = String(data.baseId || ''), socketId = String(data.socketId || '');
+      const transaction = beginCriticalAction(p, 'clanBuildingUpgrade', data,
+        ['action', 'baseId', 'socketId', 'expectedFromTier'], now);
+      if (!transaction.ok) return fail(transaction.error);
+      if (transaction.replay) return typeof ack === 'function' && ack({ ...transaction.result,
+        replay: true, state: serverPublicKromkaClanState(p), self: publicAuthoritativePlayerState(p) });
+      if (!Number.isInteger(data.expectedFromTier)) return fail('Обновите состояние модуля.');
+      const context = { clanId: clan.id, baseId, socketId, characterId: p.characterId,
+        catalog: KROMKA_CLAN_BASE_CATALOG, expectedFromTier: data.expectedFromTier };
+      const quote = previewClanModuleUpgrade(savesDb.kromkaClans, context);
+      if (!quote.ok) return fail(quote.error);
+      const result = applyClanModuleUpgrade(savesDb.kromkaClans, quote, { ...context, paidCost: quote.cost, now });
+      if (!result.ok) return fail(result.error);
+      if (!serverConsumeCost(p, quote.cost)) return fail('Не хватает материалов или марок для улучшения модуля.');
+      savesDb.kromkaClans.bases[baseId] = result.next;
+      commitCriticalAction(p, transaction, { ok: true, action, baseId, socketId, buildingTier: result.toTier });
     } else if (action === 'installModule') {
       const baseId = String(data.baseId || '');
       const socketId = String(data.socketId || '');
@@ -31230,7 +37541,10 @@ io.on('connection', (socket) => {
       if (!result.ok) return fail(result.error);
       if (!serverConsumeCost(p, result.cost)) {
         const base = savesDb.kromkaClans.bases[baseId];
-        if (base?.modules?.[socketId] === result.module.moduleId) delete base.modules[socketId];
+        if (base?.modules?.[socketId] === result.module.moduleId) {
+          delete base.modules[socketId];
+          delete base.moduleTiers?.[socketId];
+        }
         return fail('Не хватает материалов для модуля.');
       }
     } else if (action === 'deposit') {
@@ -31290,9 +37604,12 @@ io.on('connection', (socket) => {
       if (!order.ready) return fail('Следующая партия по этому заказу ещё не готова.');
       if (!serverConsumeCost(p, order.cost || {})) return fail('Не хватает ресурсов для особого заказа.');
       clan.storage = clan.storage && typeof clan.storage === 'object' ? clan.storage : {};
+      const marksBefore = Number(clan.storage.silver || 0);
       for (const [itemId, qty] of Object.entries(order.reward || {})) {
         clan.storage[itemId] = Math.max(0, Math.floor(Number(clan.storage[itemId] || 0))) + Math.max(0, Math.floor(Number(qty || 0)));
       }
+      const issued = Number(clan.storage.silver || 0) - marksBefore;
+      if (issued > 0) serverRecordMonetaryFlow('clan-orders', { issued }, now);
       const readyAt = serverMarkClanBenefitOrderCompleted(context.runtime, order, now);
       context.runtime.history.push({
         type: 'benefit_order',
@@ -31320,7 +37637,6 @@ io.on('connection', (socket) => {
       clan.protectedRallyCooldowns[characterId] = now + 24 * 60 * 60 * 1000;
       p.clanRallyProtectionUntil = now + 10000;
       clan.lastActiveAt = now;
-      persistSaves();
       persistActivePlayerState(p);
       emitAuthoritativePlayerState(p, { reason: 'protectedClanRally' });
       emitKromkaClanStateToAll(action);
@@ -31338,24 +37654,27 @@ io.on('connection', (socket) => {
       if (!profile || !base || base.ownerClanId !== clan.id) return fail('У клана нет базы для содержания.');
       if (!serverConsumeCost(p, profile.upkeep || {})) return fail('Не хватает ресурсов для содержания базы.');
       base.lastUpkeepAt = now;
+      const marksBefore = Number(clan.storage?.silver || 0);
       serverClaimWeeklyClanBaseGrant(savesDb.kromkaClans, KROMKA_CLAN_BASE_CATALOG, clan.id, now);
+      const issued = Number(clan.storage?.silver || 0) - marksBefore;
+      if (issued > 0) serverRecordMonetaryFlow('clan-weekly', { issued }, now);
       base.history.push({ type: 'upkeep', clanId: clan.id, at: now });
     } else return fail('Неизвестное клановое действие.');
     clan.lastActiveAt = now;
-    persistSaves();
     persistActivePlayerState(p);
     emitAuthoritativePlayerState(p, { reason: 'kromkaClanAction' });
     emitKromkaClanStateToAll(action);
     if (typeof ack === 'function') ack({ ok: true, state: serverPublicKromkaClanState(p), self: publicAuthoritativePlayerState(p) });
   });
 
-  socket.on('personalBaseAction', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'personalBaseAction', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error, state: p ? publicServerPersonalBase(p) : null }); };
     if (!p || p.dead || p.downed) return fail('Действие с убежищем сейчас недоступно.');
     const action = String(data.action || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
     const now = Date.now();
     let permissionTransaction = null;
+    let baseTransaction = null;
     const ownBase = serverPersonalBaseForAccount(p.userId, true);
     const hostAccountId = serverPersonalBaseHostAccountId(p);
     let base = serverPersonalBaseForAccount(hostAccountId, hostAccountId === p.userId);
@@ -31385,7 +37704,6 @@ io.on('connection', (socket) => {
         if (rightsXp > 0) serverGrantXp(p, rightsXp);
       }
       base.updatedAt = now;
-      persistSaves();
       persistActivePlayerState(p);
     } else if (action === 'enter') {
       base = ownBase;
@@ -31421,6 +37739,19 @@ io.on('connection', (socket) => {
       const access = serverPersonalBaseAccess(base, p);
       const remotePermissionEdit = action === 'setPermission' && access.isOwner && serverPlayerCanRetreatToBase(p, now);
       if (!base.rights.granted || (!remotePermissionEdit && (p.locationId !== 'personalBase' || p.roomId !== expectedRoomId || !access.visit))) return fail('У вас больше нет доступа к этому убежищу.');
+      if (['build', 'remove', 'upgrade', 'upgradeObject'].includes(action)) {
+        baseTransaction = beginCriticalAction(p, 'personalBaseBuilding', data,
+          ['action', 'objectId', 'typeId', 'x', 'z', 'rotation', 'expectedFromTier'], now);
+      } else if (['deposit', 'withdraw', 'startJob', 'claimJob'].includes(action)) {
+        baseTransaction = beginCriticalAction(p, 'personalBaseInventoryAndJobs', { ...data, hostAccountId },
+          ['hostAccountId', 'action', 'itemId', 'qty', 'itemRuntimeId', 'itemRuntimeIds', 'typeId', 'jobId'], now);
+      }
+      if (baseTransaction) {
+        if (!baseTransaction.ok) return fail(baseTransaction.error);
+        if (baseTransaction.replay) return typeof ack === 'function' && ack({
+          ...baseTransaction.result, replay: true, state: publicServerPersonalBase(p), self: publicAuthoritativePlayerState(p)
+        });
+      }
       if (action === 'build') {
         if (!access.build) return fail('Владелец не разрешил вам строительство.');
         const result = serverPlaceBaseObject(base, data, KROMKA_BASE_BUILDING_CATALOG, id => serverInventoryQty(p.inventory, id), now);
@@ -31436,11 +37767,25 @@ io.on('connection', (socket) => {
         serverGrantItems(p, result.refund);
       } else if (action === 'upgrade') {
         if (!access.isOwner) return fail('Расширять участок может только владелец.');
+        if (data.expectedFromTier !== Number(base.tier)) return fail('Уровень убежища изменился. Обновите окно.');
         const nextTier = serverBaseTierProfile(KROMKA_BASE_BUILDING_CATALOG, Number(base.tier || 1) + 1);
         if (!nextTier || Number(nextTier.level) <= Number(base.tier)) return fail('Убежище уже достигло предельного уровня.');
-        if (!serverConsumeCost(p, nextTier.upgradeCost || {})) return fail('Не хватает материалов для расширения участка.');
+        if (!serverConsumePersonalBuildingCost(p, base, nextTier.upgradeCost || {})) return fail('Не хватает материалов в рюкзаке и на складе базы или марок на счёте.');
         base.tier = Number(nextTier.level);
         base.updatedAt = now;
+      } else if (action === 'upgradeObject') {
+        if (!access.isOwner) return fail('Улучшать постройки может только владелец.');
+        const index = base.objects.findIndex(row => row.id === String(data.objectId || ''));
+        if (index < 0) return fail('Постройка не найдена.');
+        const object = base.objects[index];
+        if (!Number.isInteger(data.expectedFromTier)) return fail('Обновите стоимость улучшения.');
+        const quote = buildingTiers.previewUpgrade(object, { scope: 'personal', typeId: object.typeId,
+          expectedFromTier: data.expectedFromTier });
+        if (!quote.ok) return fail(quote.reason === 'maximum-tier' ? 'Постройка уже достигла T5.' : 'Уровень постройки изменился. Обновите окно.');
+        const applied = buildingTiers.applyUpgrade(object, quote, { scope: 'personal', typeId: object.typeId, paidCost: quote.cost });
+        if (!applied.ok) return fail('Не удалось подтвердить стоимость улучшения.');
+        if (!serverConsumePersonalBuildingCost(p, base, quote.cost)) return fail('Не хватает материалов в рюкзаке и на складе базы или марок на счёте.');
+        base.objects[index] = applied.next;
       } else if (action === 'startJob') {
         if (!access.stations) return fail('Владелец не разрешил пользоваться станциями.');
         const result = serverStartBaseJob(base, String(data.typeId || ''), KROMKA_BASE_BUILDING_CATALOG, id => serverCostItemQty(p, id), now, {
@@ -31465,12 +37810,7 @@ io.on('connection', (socket) => {
         const result = serverClaimBaseJob(base, String(data.jobId || ''), KROMKA_BASE_BUILDING_CATALOG, now);
         if (!result.ok) return fail(result.error);
         const bonuses = calculateResidentBonuses(base, KROMKA_BASE_RESIDENT_CATALOG);
-        for (const [id, qty] of Object.entries(result.output || {})) {
-          let multiplier = 1;
-          if (id === 'medicine' || id === 'water') multiplier += Number(id === 'medicine' ? bonuses.medicineOutputPct || 0 : bonuses.filterOutputPct || 0);
-          if (id === 'food') multiplier += Number(bonuses.foodOutputPct || 0);
-          base.inventory[id] = Number(base.inventory[id] || 0) + Math.max(1, Math.floor(Number(qty || 0) * multiplier));
-        }
+        serverApplyBaseJobOutput(base, result.output, bonuses, now, result.record?.typeId || '');
       } else if (action === 'withdraw') {
         if (!access.storage) return fail('Владелец не разрешил пользоваться складом.');
         const itemId = serverBaseItemId(data.itemId);
@@ -31499,9 +37839,9 @@ io.on('connection', (socket) => {
         const qty = Math.max(1, Math.min(999, Math.floor(Number(data.qty || 1))));
         if (!itemId || itemId === 'fists' || serverInventoryQty(p.inventory, itemId) < qty) return fail('В рюкзаке нет такого количества.');
         if (itemId === 'silver' && p.marksOnAccount) return fail('Марки лежат на счёте аккаунта — на склад их класть не нужно.');
-        if (Number(base.inventory[itemId] || 0) + qty > serverItemStackLimit(itemId)) return fail('На складе достигнут предел этого стека.');
+        if (!Number.isSafeInteger(Number(base.inventory[itemId] || 0) + qty)) return fail('На складе достигнут предел количества.');
         const storageBonus = Math.max(0, Number(calculateResidentBonuses(base, KROMKA_BASE_RESIDENT_CATALOG).storageCapacityPct || 0));
-        const storageLimit = Math.floor(500 * (1 + storageBonus));
+        const storageLimit = Math.floor((500 + personalBuildingCapacity(base, KROMKA_BASE_BUILDING_CATALOG).storage) * (1 + storageBonus));
         const storageUsed = Object.values(base.inventory || {}).reduce((sum, value) => sum + Math.max(0, Number(value || 0)), 0);
         if (storageUsed + qty > storageLimit) return fail(`Склад базы заполнен: ${Math.floor(storageUsed)}/${storageLimit}.`);
         const runtimeRemoval = serverValidateWeaponRuntimeRemoval(p, {
@@ -31510,7 +37850,7 @@ io.on('connection', (socket) => {
         if (!runtimeRemoval.ok) return fail(runtimeRemoval.error);
         const records = serverCaptureWeaponRuntimeRecords(p, { id: itemId, qty }, runtimeRemoval);
         serverInventoryRemove(p, itemId, qty);
-        base.inventory[itemId] = Math.min(serverItemStackLimit(itemId), Number(base.inventory[itemId] || 0) + qty);
+        base.inventory[itemId] = Number(base.inventory[itemId] || 0) + qty;
         base.inventoryRuntime = sanitizeServerWeaponRuntimeStore(base.inventoryRuntime || {});
         for (const record of records) base.inventoryRuntime[record.id] = record;
         serverFinalizeWeaponRuntimeRemoval(p, { id: itemId, qty }, runtimeRemoval);
@@ -31555,15 +37895,28 @@ io.on('connection', (socket) => {
           {
             inventoryQty: itemId => serverInventoryQty(p.inventory, itemId),
             consumeItem: (itemId, qty) => {
-              if (serverInventoryQty(p.inventory, itemId) < qty) return false;
+              const beforeQty = serverInventoryQty(p.inventory, itemId);
+              if (beforeQty < qty) return false;
               serverInventoryRemove(p, itemId, qty);
-              return true;
+              const removed = beforeQty - serverInventoryQty(p.inventory, itemId);
+              if (removed > 0) serverRecordItemFlow({ consumed: [{ id: itemId, qty: removed }] }, now);
+              if (itemId === 'silver' && removed > 0) serverRecordMonetaryFlow('item-costs', { burned: removed }, now);
+              return removed === qty;
             }
           }
         );
         if (!result.ok) return fail(result.error);
       } else return fail('Неизвестное действие убежища.');
       base.updatedAt = now;
+      if (action === 'build' || action === 'remove') {
+        const room = rooms.get(expectedRoomId);
+        if (room) {
+          room.staticCollisionKey = '';
+          room.staticCollisionObjects = null;
+        }
+      }
+      if (baseTransaction) commitCriticalAction(p, baseTransaction, { ok: true, action,
+        objectId: String(data.objectId || ''), tier: Number(base.tier) });
       if (permissionTransaction) {
         commitCriticalAction(p, permissionTransaction, {
           ok: true,
@@ -31571,10 +37924,16 @@ io.on('connection', (socket) => {
           targetId: String(data.characterId || '')
         });
       }
-      persistSaves();
       persistActivePlayerState(p);
     }
     const payload = emitServerPersonalBaseState(p, action);
+    if (action === 'build' || action === 'remove') {
+      const room = rooms.get(p.roomId);
+      for (const socketId of room?.sockets || []) {
+        const visitor = players.get(socketId);
+        if (visitor?.roomId === room.id && visitor.id !== p.id) emitServerPersonalBaseState(visitor, action);
+      }
+    }
     // Стройка, снос, наём и права меняют вклад жителей и у игрока, и у хозяина базы.
     serverForgetResidentBonuses(p.userId, base?.accountId);
     serverApplyDerivedVitals(p);
@@ -31612,9 +37971,11 @@ io.on('connection', (socket) => {
       hasLineOfThrow: (fromX, fromZ, toX, toZ) => roomHasHighLineOfSight(room, fromX, fromZ, toX, toZ)
     });
     if (!result.ok) return fail(result.error);
+    serverBreakArtifactInvisibility(p);
     io.to(room.id).emit('boltThrown', result);
     if (result.hit) {
-      if (result.anomaly?.type === 'chime') {
+      const state = ANOMALY_SYSTEM.snapshot(room.id, room.locationId);
+      if (result.anomaly?.type === 'chime' && state.fields.some(field => field.id === result.anomaly.id && field.coreOwnerId === p.id)) {
         serverRecordKromkaQuestEvents(p, ['find_magnetic_chime', 'discharge_with_bolt'], {
           locationId: p.locationId,
           objectId: result.anomaly.id,
@@ -31622,7 +37983,6 @@ io.on('connection', (socket) => {
           source: 'bolt_discharge'
         });
       }
-      const state = ANOMALY_SYSTEM.snapshot(room.id, room.locationId);
       io.to(room.id).emit('anomalyState', state);
       room.worldStateDirty = true;
       if (p.locationId === 'tutorialCaravanYard'
@@ -31653,12 +38013,13 @@ io.on('connection', (socket) => {
     if (!p || !p.roomId || p.onGlobalMap || p.dead || p.downed || Number(p.hp || 0) <= 0) {
       return fail('Сейчас нельзя взаимодействовать с объектом задания.');
     }
-    const source = serverKromkaQuestObject(p, String(data.objectId || ''));
+    const source = serverKromkaQuestObject(p, String(data.objectId || ''), String(data.roomId || ''));
     if (!source.ok) return fail(source.error);
     const questProgress = serverRecordKromkaQuestEvent(p, source.objective, {
       // Объект задания на площадке места в зоне засчитывается месту, а не сектору.
       locationId: serverPlayerSite(p)?.id || p.locationId,
       objectId: String(source.row.id || ''),
+      anomalyType: source.anomalyType,
       source: 'quest_object'
     });
     if (!questProgress.length) return fail('Сервер не подтвердил выполнение цели.');
@@ -31692,6 +38053,7 @@ io.on('connection', (socket) => {
       const spend = serverPrepareFixedActionAp(healer, data, serverMedicalItemApCost(healer, itemId), Date.now(), 'лечение');
       if (!spend.ok) return fail(spend.error, serverMedicalApAck(healer));
       if (!serverConsumeOwnedItem(healer, itemId, 1)) return fail('Аптечка больше недоступна.');
+      serverBreakArtifactInvisibility(healer);
       npc.hp = Math.min(Number(npc.maxHp || 100), before + serverFirstAidAmount(healer, itemId, npc));
       const healed = npc.hp - before;
       if (healed > 0 && npc.kromkaOnboardingNpcId === 'yard_casualty_shurik')
@@ -31714,9 +38076,9 @@ io.on('connection', (socket) => {
     const room = rooms.get(healer.roomId);
     if (!room || !serverInteractionHasLineOfSight(room, healer, target)) return fail('Между вами и игроком есть препятствие.');
     const itemId = String(data.itemId || 'medkit').slice(0, 32);
-    if (!['medkit', 'stim', 'doctorBag', 'antibiotics', 'food', 'water'].includes(itemId)) return fail('Этот предмет нельзя применить для лечения.');
-    if (['food', 'water'].includes(itemId)) {
-      if (target.id !== healer.id || healer.onGlobalMap) return fail('Еду и воду можно использовать только на себе в локации.');
+    if (!['medkit', 'stim', 'doctorBag', 'antibiotics', 'food'].includes(itemId)) return fail('Этот предмет нельзя применить для лечения.');
+    if (itemId === 'food') {
+      if (target.id !== healer.id || healer.onGlobalMap) return fail('Еду можно использовать только на себе в локации.');
       const effects = serverArtifactEffects(target);
       const problem = consumableProblem(target, itemId, effects);
       if (problem) return fail(problem);
@@ -31724,6 +38086,7 @@ io.on('connection', (socket) => {
       const spend = serverPrepareFixedActionAp(healer, data, 1, Date.now(), 'употребление припасов');
       if (!spend.ok) return fail(spend.error);
       if (!serverConsumeOwnedItem(healer, itemId, 1)) return fail('Предмет больше недоступен.');
+      serverBreakArtifactInvisibility(healer);
       const result = consumeArtifactProvision(target, itemId, effects);
       persistActivePlayerState(healer);
       emitAuthoritativePlayerState(healer, { reason: 'provisionConsumed' });
@@ -31778,6 +38141,7 @@ io.on('connection', (socket) => {
       const ok = Math.random() <= chance;
       const refundItem = ok && serverDoctorBagPreserved(healer) ? 'doctorBag' : '';
       if (!refundItem && !serverConsumeOwnedItem(healer, itemId, 1)) return fail('Докторская сумка больше недоступна.');
+      serverBreakArtifactInvisibility(healer);
       if (ok) {
         delete target.injuries[curedInjury];
         target.injuries = sanitizeInjuries(target.injuries || {});
@@ -31810,6 +38174,7 @@ io.on('connection', (socket) => {
       const spend = serverPrepareFixedActionAp(healer, data, serverMedicalItemApCost(healer, itemId), Date.now(), 'лечение');
       if (!spend.ok) return fail(spend.error, { apCost: spend.apCost, ...serverMedicalApAck(healer) });
       if (!serverConsumeOwnedItem(healer, itemId, 1)) return fail('Антибиотики больше недоступны.');
+      serverBreakArtifactInvisibility(healer);
       delete target.injuries.infection;
       target.injuries = sanitizeInjuries(target.injuries || {});
       target.lastHealedAt = Date.now();
@@ -31836,6 +38201,7 @@ io.on('connection', (socket) => {
     const spend = serverPrepareFixedActionAp(healer, data, serverMedicalItemApCost(healer, itemId), Date.now(), 'лечение');
     if (!spend.ok) return fail(spend.error, { apCost: spend.apCost, ...serverMedicalApAck(healer) });
     if (!serverConsumeOwnedItem(healer, itemId, 1)) return fail('Медицинский предмет больше недоступен.');
+    serverBreakArtifactInvisibility(healer);
     target.hp = clampPlayerHp(before + amount, maxHp);
     if (itemId === 'stim') startArtifactStim(target, serverArtifactEffects(target));
     target.lastHealedAt = Date.now();
@@ -32086,6 +38452,8 @@ io.on('connection', (socket) => {
     if (!enemy || enemy.dead) return fail('НПС недоступен.');
     const active = data.active !== false;
     if (!active) {
+      if (enemy.ecologyCaravanMerchant && enemy.caravanTradePlayerId === socket.id)
+        serverCloseCaravanTrade(room, enemy, 'closed');
       if (!enemy.dialoguePlayerId || enemy.dialoguePlayerId === socket.id) {
         enemy.dialogueFocusUntil = 0;
         enemy.dialoguePlayerId = '';
@@ -32137,6 +38505,9 @@ io.on('connection', (socket) => {
     clearEnemyTacticalGoal(enemy);
     invalidateEnemyPath(enemy);
     emitEnemySnapshot(room);
+    const tutorialSupplies = enemy.kromkaOnboardingNpcId === 'yard_quartermaster'
+      ? serverRefreshTutorialSupplies(p, enemy) : null;
+    if (tutorialSupplies?.ok === false) return fail(tutorialSupplies.error);
     const questProgress = serverRecordKromkaNpcDialogue(p, enemy);
     if (typeof ack === 'function') ack({
       ok: true,
@@ -32153,7 +38524,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('worldActivityQuickJoin', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'worldActivityQuickJoin', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error, self: p ? publicAuthoritativePlayerState(p) : null }); };
     if (!p || p.dead || Number(p.hp || 0) <= 0) return fail('Игрок недоступен.');
@@ -32211,7 +38582,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('worldActivityContinue', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'worldActivityContinue', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error, self: p ? publicAuthoritativePlayerState(p) : null }); };
     if (!p || p.dead || Number(p.hp || 0) <= 0) return fail('Игрок недоступен.');
@@ -32227,7 +38598,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('worldTaskAction', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'worldTaskAction', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error, self: p ? publicAuthoritativePlayerState(p) : null }); };
     if (!p || p.dead || Number(p.hp || 0) <= 0) return fail('Игрок недоступен.');
@@ -32236,11 +38607,13 @@ io.on('connection', (socket) => {
     if (transaction.replay) {
       return typeof ack === 'function' && ack({
         ...transaction.result,
-        sim: WASTELAND_SIM.publicState(),
+        sim: serverWorldTaskReplaySim(),
         self: publicAuthoritativePlayerState(p)
       });
     }
     try {
+      // Another action in this batch may change unsaved world state.
+      if (serverEconomicMutationFrame) serverEconomicMutationFrame.worldTaskReplaySim = null;
       const result = performServerWorldTaskAction(p, data);
       if (!result?.ok) return fail(result?.error || 'Сервер отклонил действие с работой пустоши.');
       commitCriticalAction(p, transaction, result);
@@ -32254,7 +38627,7 @@ io.on('connection', (socket) => {
       console.error('worldTaskAction failed:', err);
       fail('Сервер не смог обработать работу пустоши.');
     }
-  });
+  }, { batched: true, persistSuccessfulAck: false });
 
   socket.on('worldFactionJoin', (data = {}, ack) => {
     const p = players.get(socket.id);
@@ -32286,12 +38659,18 @@ io.on('connection', (socket) => {
       });
       return;
     }
-    // Предложение контракта: доли фракций среди персонажей и причина отказа по
-    // каждой. Клиент показывает его окном у ворот Сердцевины.
+    // Предложение фракций доступно только в городах; у входа в Сердцевину
+    // контракт не подписывают. Клиент может открыть этот список у регистратора.
     if (action === 'offer') {
+      const room = p.roomId ? rooms.get(p.roomId) : null;
+      const cityFaction = locationCapitalFaction(roomLocation(room));
+      const registrar = serverNearbyServiceActor(p, 'registrar');
+      if (!cityFaction || String(registrar?.territoryFactionId || '') !== cityFaction) {
+        return fail('Обратитесь к регистратору во фракционном городе.');
+      }
       if (typeof ack === 'function') ack({
         ok: true,
-        atGate: serverPlayerAtTerritoryGate(p),
+        atGate: false,
         contract: serverTerritoryContractOffer(p, now),
         membership: publicTerritoryMembership(p.territoryFaction, KROMKA_TERRITORY_CATALOG, now),
         catalog: publicTerritoryCatalog()
@@ -32299,12 +38678,10 @@ io.on('connection', (socket) => {
       return;
     }
     if (action !== 'join' && action !== 'leave') return fail('Неизвестное действие с фракцией.');
-    // Первый контракт подписывают у ворот Сердцевины прямо с глобальной карты;
-    // смена фракции и выход по-прежнему оформляются у регистратора базы или в
-    // столице фракции.
-    const atGate = action === 'join' && serverPlayerAtTerritoryGate(p);
-    if (!atGate && (p.onGlobalMap || !p.roomId)) {
-      return fail('Контракт подписывают у ворот Сердцевины, на базе или в столице фракции.');
+    // Вступление, выход и смену оформляют в городе фракции. Портал в
+    // Сердцевину не является регистратором и не принимает подписи группы.
+    if (p.onGlobalMap || !p.roomId) {
+      return fail('Вступление во фракцию оформляют у регистратора её города.');
     }
     const transaction = beginCriticalAction(p, 'territoryFactionAction', data, ['action', 'factionId']);
     if (!transaction.ok) return fail(transaction.error);
@@ -32312,66 +38689,34 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ...transaction.result, self: publicAuthoritativePlayerState(p) });
       return;
     }
-    const room = atGate ? null : rooms.get(p.roomId);
-    const loc = atGate ? {} : roomLocation(room);
-    const registrar = atGate ? null : serverNearbyServiceActor(p, 'registrar');
-    const capitalFaction = atGate ? '' : locationCapitalFaction(loc);
+    const room = rooms.get(p.roomId);
+    const loc = roomLocation(room);
+    const registrar = serverNearbyServiceActor(p, 'registrar');
+    const capitalFaction = locationCapitalFaction(loc);
     const factionId = action === 'join'
       ? String(data.factionId || registrar?.territoryFactionId || capitalFaction || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32)
       : '';
-    const currentFactionId = String(p.territoryFaction?.factionId || '');
-    if (action === 'join' && atGate) {
-      if (currentFactionId && currentFactionId !== factionId) {
-        return fail('Сменить фракцию можно только у регистратора на её базе.');
-      }
-    } else if (action === 'join') {
-      const registrarFaction = String(registrar?.territoryFactionId || '');
-      const atOwnCapital = !!capitalFaction && capitalFaction === factionId && !String(loc.territoryId || '');
-      const atRegistrar = !!registrar && (!registrarFaction || registrarFaction === factionId);
-      if (!atOwnCapital && !atRegistrar) {
-        return fail('Вступить можно в столице этой фракции или у её регистратора на базе.');
-      }
-    } else if (!registrar && !capitalFaction) {
-      return fail('Выйти из фракции можно у регистратора или в столице фракции.');
+    // Регистратор принадлежит городу фракции; удалённые вызовы отвергаются.
+    if (!capitalFaction || String(loc.territoryId || '')
+      || String(registrar?.territoryFactionId || '') !== capitalFaction) {
+      return fail('Подойдите к регистратору фракционного города.');
     }
-    // Контракт у ворот подписывает лидер: спутники без контракта вступают в ту
-    // же фракцию, уже состоящие в ней сохраняют свою принадлежность.
-    const companions = atGate ? serverTerritoryGateCompanions(p) : [];
+    if (action === 'join' && capitalFaction !== factionId) {
+      return fail('Вступить можно только во фракцию этого города.');
+    }
+    const companions = [];
     const reputation = Number(sanitizeServerWorldFactionReputation(p.worldFactionReputation || {})[factionId] || 0);
-    let result;
-    if (action === 'join' && atGate && currentFactionId === factionId && factionId) {
-      if (!companions.length) return fail('Вы уже состоите в этой фракции.');
-      result = {
-        ok: true,
-        membership: sanitizeTerritoryMembership(p.territoryFaction, KROMKA_TERRITORY_CATALOG),
-        previousFactionId: currentFactionId
-      };
-    } else {
-      result = action === 'join'
-        ? joinTerritoryFaction(p.territoryFaction, factionId, KROMKA_TERRITORY_CATALOG, now, { reputation })
-        : leaveTerritoryFaction(p.territoryFaction, KROMKA_TERRITORY_CATALOG, now);
-    }
+    const result = action === 'join'
+      ? joinTerritoryFaction(p.territoryFaction, factionId, KROMKA_TERRITORY_CATALOG, now, { reputation })
+      : leaveTerritoryFaction(p.territoryFaction, KROMKA_TERRITORY_CATALOG, now);
     if (!result.ok) return fail(result.error);
     p.territoryFaction = result.membership;
     const joinedCompanions = [];
-    if (action === 'join' && atGate) {
-      for (const member of companions) {
-        const memberReputation = Number(
-          sanitizeServerWorldFactionReputation(member.worldFactionReputation || {})[factionId] || 0
-        );
-        const memberResult = joinTerritoryFaction(
-          member.territoryFaction, factionId, KROMKA_TERRITORY_CATALOG, now, { reputation: memberReputation }
-        );
-        if (!memberResult.ok) continue;
-        member.territoryFaction = memberResult.membership;
-        joinedCompanions.push(member);
-      }
-    }
     invalidateTerritoryFactionSharesCache();
     const payload = {
       ok: true,
       action,
-      atGate,
+      atGate: false,
       factionId: result.membership.factionId,
       previousFactionId: String(result.previousFactionId || ''),
       companions: joinedCompanions.map(member => String(member.name || 'Игрок')),
@@ -32482,9 +38827,14 @@ io.on('connection', (socket) => {
       cost = injuryCount * KROMKA_TERRITORY_MEDIC_INJURY_PRICE;
     }
     if (serverInventoryQty(p.inventory, 'silver') < cost) return fail(`Не хватает марок: нужно ${cost}.`);
-    serverInventoryRemove(p, 'silver', cost);
+    serverInventoryRemove(p, 'silver', cost, { incomePurpose: 'service' });
+    serverRecordMonetaryFlow('medic', { burned: cost });
     if (action === 'heal') p.hp = Math.max(1, Math.round(Number(p.maxHp || 1)));
     else p.injuries = {};
+    serverRecordRewardTelemetry(p, 'recordCashSpend', {
+      operationId: serverPlayerUseTelemetryId(p, 'medic', transaction.requestId || ''),
+      purpose: 'service', amount: cost
+    });
     const payload = {
       ok: true, service, action, cost,
       hp: Math.round(Number(p.hp || 0)), maxHp: Math.round(Number(p.maxHp || 0)),
@@ -32509,9 +38859,9 @@ io.on('connection', (socket) => {
     const room = rooms.get(p.roomId);
     if (!room) return fail('Локация не найдена.');
     const loc = roomLocation(room);
-    const storageFaction = serverStorageFactionKey(locationCapitalFaction(loc));
-    if (!locationIsFactionCapital(loc) || !storageFaction) {
-      return fail('\u0425\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0430 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u0441\u0442\u043e\u043b\u0438\u0446\u0430\u0445 \u0444\u0440\u0430\u043a\u0446\u0438\u0439.');
+    const storageFaction = serverStorageFactionKey(locationStorageFaction(loc));
+    if (!storageFaction) {
+      return fail('В этой локации нет личного хранилища.');
     }
     const point = serverLocationObjectWorldPoint(loc.storage || {}, locationTileDims(loc));
     if (!point) return fail('В этой локации нет личного хранилища.');
@@ -32531,7 +38881,7 @@ io.on('connection', (socket) => {
       return typeof ack === 'function' && ack({
         ...transaction.result,
         storageFaction,
-        inventory: p.inventory,
+        inventory: syncServerInventorySnapshot(p),
         storage,
         storageWeaponRuntime: serverFactionStorageWeaponRuntimeSnapshot(p, storageFaction),
         carry: sanitizeCarrySnapshot(p),
@@ -32560,13 +38910,19 @@ io.on('connection', (socket) => {
     if (transaction.replay) {
       return typeof ack === 'function' && ack({
         ...transaction.result,
-        inventory: p.inventory,
+        inventory: syncServerInventorySnapshot(p),
         carry: sanitizeCarrySnapshot(p),
         self: publicAuthoritativePlayerState(p)
       });
     }
     let result = null;
-    if (action === 'repair') result = performServerRepairItem(p, data);
+    if (action === 'claimweaponmodrefund') {
+      const returned = serverClaimWeaponModRefunds(p);
+      result = { ok: true, action: 'claimWeaponModRefund', returned,
+        inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) };
+    }
+    else if (action === 'repair') result = performServerRepairItem(p, data);
+    else if (action === 'eat') result = performServerEatMeal(p, data);
     else if (action === 'salvage') result = performServerSalvageItem(p, data);
     else if (action === 'modifyweapon') {
       if (data.equipment && typeof data.equipment === 'object'
@@ -32584,8 +38940,14 @@ io.on('connection', (socket) => {
     }
     else return fail('Неизвестное действие с предметом.');
     if (!result?.ok) return fail(result?.error || 'Сервер отклонил действие с предметом.');
+    if (action !== 'claimweaponmodrefund' && serverBreakArtifactInvisibility(p))
+      result.self = publicAuthoritativePlayerState(p);
     commitInventoryMutation(p, transaction, result);
     persistActivePlayerState(p);
+    if (action === 'modifyweapon' && result.changed) {
+      io.to(p.roomId).emit('snapshot', { roomId: p.roomId, locationId: p.locationId,
+        t: Date.now(), players: [publicPlayer(p)] });
+    }
     if (typeof ack === 'function') ack(result);
   });
 
@@ -32617,7 +38979,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Проводник в городе фракции: карта с городами, куда он ведёт, и сама дорога —
+  // Проводник в городе фракции или Ключах: карта с городами, куда он ведёт, —
   // бесплатно, но только налегке: без экипировки и с пустым рюкзаком.
   socket.on('fastTravel', (data = {}, ack) => {
     const p = players.get(socket.id);
@@ -32735,6 +39097,7 @@ io.on('connection', (socket) => {
       if (!placed.ok) return fail(placed.error);
       spendSin(account, WORLD_ECONOMY.accountSin, qty, 'exchangeSell', now);
       serverInventoryRemove(p, 'silver', fee);
+      if (fee > 0) serverRecordMonetaryFlow('sin-exchange-fees', { burned: fee }, now);
       const shelvedSilver = serverPayMarketProceeds(p, store, p.userId, placed.proceeds);
       payload = { ok: true, action, orderId: placed.order ? placed.order.id : '', soldQty: placed.soldQty, restingQty: placed.restingQty, proceeds: placed.proceeds, fee, shelvedSilver };
     } else if (action === 'buy') {
@@ -32746,6 +39109,7 @@ io.on('connection', (socket) => {
       }, SERVER_SIN_EXCHANGE_RULES, now);
       if (!placed.ok) return fail(placed.error);
       serverInventoryRemove(p, 'silver', placed.spent + placed.escrow + fee);
+      if (fee > 0) serverRecordMonetaryFlow('sin-exchange-fees', { burned: fee }, now);
       const boughtSin = placed.bought.reduce((sum, row) => sum + row.qty, 0);
       if (boughtSin > 0) creditSin(account, WORLD_ECONOMY.accountSin, boughtSin, 'exchangeBuy', now);
       payload = { ok: true, action, orderId: placed.order ? placed.order.id : '', boughtQty: placed.boughtQty, restingQty: placed.restingQty, spent: placed.spent, escrow: placed.escrow, fee };
@@ -32789,7 +39153,7 @@ io.on('connection', (socket) => {
   });
 
   // Участок станка: снимок участков локации, ставка на аренду, плата арендатора.
-  socket.on('craftingPlotAction', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'craftingPlotAction', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error, self: p ? publicAuthoritativePlayerState(p) : null }); };
     if (!p || !p.roomId || p.dead || Number(p.hp || 0) <= 0) return fail('Игрок недоступен.');
@@ -32805,12 +39169,12 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ok: true, ...payload, ...state, self: publicAuthoritativePlayerState(p) });
     };
     if (action === 'state') return reply({ action });
-    if (!['bid', 'setFee', 'build', 'demolish'].includes(action)) return fail('Неизвестное действие участка.');
+    if (!['bid', 'setFee', 'build', 'demolish', 'upgrade'].includes(action)) return fail('Неизвестное действие участка.');
     if (!serverLocationHasPlots(loc)) return fail('Здесь нет участков.');
     const plotId = String(data.plotId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 170);
     const plot = serverLocationPlots(loc).find(row => row.id === plotId);
     if (!plot) return fail('Такого участка в этой локации нет.');
-    const transaction = beginCriticalAction(p, 'craftingPlotAction', data, ['action', 'plotId', 'amount', 'feePct', 'station']);
+    const transaction = beginCriticalAction(p, 'craftingPlotAction', data, ['action', 'plotId', 'amount', 'feePct', 'station', 'expectedFromTier']);
     if (!transaction.ok) return fail(transaction.error);
     if (transaction.replay) return reply({ ...transaction.result, replay: true });
     const store = serverCraftingPlotStore();
@@ -32821,13 +39185,13 @@ io.on('connection', (socket) => {
       const placed = placePlotBid(store, WORLD_ECONOMY.plots, plot.id, { characterId: p.characterId, name: p.name }, amount, now);
       if (!placed.ok) return fail(placed.error);
       serverInventoryRemove(p, 'silver', amount);
-      if (placed.refunded) serverDeliverPlotPayout(placed.refunded.characterId);
+      if (placed.refunded) serverDeliverPlotPayout(placed.refunded.characterId, { deferFor: p });
       payload = { ok: true, action, plotId: plot.id, amount };
     } else if (action === 'build') {
       // Станок ставит только арендатор участка и только один раз: участок — место,
       // а станок на нём — то, ради чего за место и торговались. Материалы платит
       // он сам, и город запоминает их: при переходе участка строителю вернётся
-      // половина их нынешней цены.
+      // фиксированная доля их авторской стоимости.
       const station = String(data.station || '').replace(/[^a-z_]/g, '').slice(0, 32);
       if (!SERVER_CRAFT_STATION_MODELS[station]) return fail('Такой станок не строят.');
       if (!leaseActive(plot, now)) return fail('Участок ещё не ваш: выиграйте торги.');
@@ -32839,12 +39203,32 @@ io.on('connection', (socket) => {
         .filter(([itemId, qty]) => serverInventoryQty(p.inventory || [], itemId) < qty)
         .map(([itemId, qty]) => `${serverItemDisplayName(itemId)} — ${qty}`);
       if (missing.length) return fail(`Не хватает материалов: ${missing.join(', ')}.`);
+      const construction = { id: plot.id, station,
+        stationOwner: { characterId: String(p.characterId || ''), name: String(p.name || '') }, stationCost: cost };
+      freezeStationRefund(construction, WORLD_ECONOMY.plots, serverPlotAuthoredMaterialPrice, crypto.randomUUID());
       for (const [itemId, qty] of Object.entries(cost)) serverInventoryRemove(p, itemId, qty);
+      if (Number(cost.silver || 0) > 0) serverRecordMonetaryFlow('station-construction', { burned: Number(cost.silver) }, now);
+      serverRecordItemFlow({ consumed: Object.entries(cost).map(([id, qty]) => ({ id, qty })) });
       plot.station = station;
-      plot.stationOwner = { characterId: String(p.characterId || ''), name: String(p.name || '') };
+      plot.stationOwner = construction.stationOwner;
       plot.stationCost = cost;
+      plot.stationRefund = construction.stationRefund;
+      Object.assign(plot, buildingTiers.normalizeBuildingState({}));
       serverRebuildCity(loc.id);
       payload = { ok: true, action, plotId: plot.id, station, cost };
+    } else if (action === 'upgrade') {
+      if (!leaseActive(plot, now) || String(plot.lessee?.characterId || '') !== String(p.characterId || ''))
+        return fail('Улучшать станок может только действующий арендатор.');
+      if (!plot.station || !Number.isInteger(data.expectedFromTier)) return fail('Обновите состояние станка.');
+      const quote = buildingTiers.previewUpgrade(plot, { scope: 'city', typeId: plot.station, expectedFromTier: data.expectedFromTier });
+      if (!quote.ok) return fail(quote.reason === 'maximum-tier' ? 'Станок уже достиг T5.' : 'Уровень станка изменился. Обновите окно.');
+      const applied = applyStationUpgrade(plot, quote, { paidCost: quote.cost, config: WORLD_ECONOMY.plots,
+        priceOf: serverPlotAuthoredMaterialPrice, generation: crypto.randomUUID(),
+        payer: { characterId: p.characterId, name: p.name } });
+      if (!applied.ok) return fail(applied.error);
+      if (!serverConsumeCost(p, quote.cost)) return fail('Не хватает материалов или марок для улучшения.');
+      Object.assign(plot, applied.next);
+      payload = { ok: true, action, plotId: plot.id, station: plot.station, buildingTier: plot.buildingTier, cost: quote.cost };
     } else if (action === 'demolish') {
       // Снос ничего не возвращает: материалы забрал тот, кто станок строил, а
       // новый владелец начинает с пустого места.
@@ -32855,6 +39239,9 @@ io.on('connection', (socket) => {
       plot.station = '';
       plot.stationOwner = null;
       plot.stationCost = null;
+      delete plot.stationRefund;
+      delete plot.stationUpgradeRefunds;
+      Object.assign(plot, buildingTiers.normalizeBuildingState({}));
       plot.earned = 0;
       serverRebuildCity(loc.id);
       payload = { ok: true, action, plotId: plot.id, station: '', demolished: removed };
@@ -32871,7 +39258,7 @@ io.on('connection', (socket) => {
     reply(payload);
   });
 
-  socket.on('craftingStationUsed', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'craftingStationUsed', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = error => { if (typeof ack === 'function') ack({ ok: false, error }); };
     if (!p || !p.roomId || p.dead || Number(p.hp || 0) <= 0) return fail('Игрок недоступен.');
@@ -32881,13 +39268,13 @@ io.on('connection', (socket) => {
         p,
         'craftingStationUsed',
         data,
-        ['recipeId', 'station', 'fee', 'locationId', 'stationObjectId', 'useFocus']
+        ['recipeId', 'station', 'fee', 'locationId', 'stationObjectId', 'craftingNpcId', 'useFocus']
       );
       if (!transaction.ok) return fail(transaction.error);
       if (transaction.replay) {
         return typeof ack === 'function' && ack({
           ...transaction.result,
-          inventory: p.inventory,
+          inventory: syncServerInventorySnapshot(p),
           carry: sanitizeCarrySnapshot(p),
           self: publicAuthoritativePlayerState(p)
         });
@@ -33002,6 +39389,7 @@ io.on('connection', (socket) => {
     if (result.ok && Number(result.take || 0) > 0 && serverActiveWeaponId(p) === 'pistol')
       serverRecordTutorialFact(p, 'weaponReloaded');
     if (!result.ok) return fail(result.error || 'Сервер: перезарядка отклонена.', { inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p), combat: serverCombatAck(p, serverWeaponDef(serverActiveWeaponId(p), p), Date.now()) });
+    serverBreakArtifactInvisibility(p);
     socket.to(p.roomId).emit('playerReloaded', {
       shooterId: socket.id,
       characterId: p.characterId || '',
@@ -33073,7 +39461,9 @@ io.on('connection', (socket) => {
           }
           if (typeof ack === 'function') ack({ ...results[results.length - 1],
             enemyResults: results, combat: results[0]?.combat, combats: results[0]?.combats,
-            self: results[0]?.self });
+            // All targets can award money/XP. The first target's self predates
+            // later deaths and would roll back the already broadcast rewards.
+            self: publicAuthoritativePlayerState(p) });
           return;
         }
       }
@@ -33183,10 +39573,13 @@ io.on('connection', (socket) => {
       const dmgInfo = serverMitigateEnemyDamage(raw, enemy, 'explosive');
       dmgInfo.damage = serverWorldBossDamageAfterShield(room, enemy, dmgInfo.damage);
       dmgInfo.damage = serverLabDamageModifier(room, enemy, dmgInfo.damage);
+      serverNoteRewardDamage(enemy, p, dmgInfo.damage);
       enemy.hp = Math.max(0, Number(enemy.hp || 0) - dmgInfo.damage);
+      if (enemy.ecologySiteKind === 'lair' && dmgInfo.damage > 0) aggroEnemyFromHit(room, enemy, p, now);
       if (enemy.hp > 0) {
-        aggroEnemyFromHit(room, enemy, p, now);
-        applyNpcHitStagger(enemy, dmgInfo.damage, now, {
+        if (enemy.ecologySiteKind !== 'lair' && (enemy.cityCritter !== true || dmgInfo.damage > 0))
+          aggroEnemyFromHit(room, enemy, p, now);
+        if (enemy.cityCritter !== true || dmgInfo.damage > 0) applyNpcHitStagger(enemy, dmgInfo.damage, now, {
           critical: explosionCritical.critical
         });
       }
@@ -33291,7 +39684,7 @@ io.on('connection', (socket) => {
       criticalMultiplier: explosionCritical.multiplier,
       enemyHits,
       playerHits: playerHits.map(row => ({ ...row, injuries: undefined })),
-      enemies: enemyTargets.map(publicEnemy),
+      enemies: enemyTargets.map(enemy => publicEnemy(enemy)),
       combat: spend.combat,
       self: publicAuthoritativePlayerState(p)
     });
@@ -33458,6 +39851,7 @@ io.on('connection', (socket) => {
       raw = dmgInfo.raw;
       dmgInfo.damage = serverWorldBossDamageAfterShield(room, enemy, dmgInfo.damage);
       dmgInfo.damage = serverLabDamageModifier(room, enemy, dmgInfo.damage);
+      serverNoteRewardDamage(enemy, p, dmgInfo.damage);
       enemy.hp = Math.max(0, enemy.hp - dmgInfo.damage);
       hits.push({
         handSlot: entry.slot,
@@ -33482,9 +39876,11 @@ io.on('connection', (socket) => {
     const damage = hits.reduce((sum, row) => sum + Number(row.damage || 0), 0);
     const rawDamage = hits.reduce((sum, row) => sum + Number(row.rawDamage || 0), 0);
     const absorbed = hits.reduce((sum, row) => sum + Number(row.absorbed || 0), 0);
+    if (enemy.ecologySiteKind === 'lair' && damage > 0) aggroEnemyFromHit(room, enemy, p, now);
     if (enemy.hp > 0) {
-      aggroEnemyFromHit(room, enemy, p, now);
-      applyNpcHitStagger(enemy, damage, now, { critical: criticalHits > 0 });
+      if (enemy.ecologySiteKind !== 'lair' && (enemy.cityCritter !== true || damage > 0))
+        aggroEnemyFromHit(room, enemy, p, now);
+      if (enemy.cityCritter !== true || damage > 0) applyNpcHitStagger(enemy, damage, now, { critical: criticalHits > 0 });
     }
     const killed = anyHit ? serverFinishEnemyKilledByPlayer(room, enemy, p, now, {
       sourceX: origin.x,
@@ -33782,7 +40178,9 @@ io.on('connection', (socket) => {
     const { room, resource, yieldItemId, resourceTier, gatherSkill } = ctx;
     const now = Date.now();
     const cycle = gathering.checkGatherCycle(KROMKA_TIER_CONFIG, p.gather, {
-      resourceId: resource.id, roomId: p.roomId, player: p, now, lastDamageAt: p.lastServerDamageAt
+      resourceId: resource.id, roomId: p.roomId, player: p, now, lastDamageAt: p.lastServerDamageAt,
+      toolAvailable: !p.gather?.toolId || serverPlayerOwnsBaseItem(p, p.gather.toolId),
+      fieldKitAvailable: !!ctx.tool.fieldKit
     });
     if (!cycle.ok) {
       if (cycle.stop) serverEndGather(p);
@@ -33821,7 +40219,13 @@ io.on('connection', (socket) => {
 
     const item = { id: yieldItemId, qty };
     if (toolId) serverWearPlayerItem(p, toolId, 1.5);
-    serverInventoryAdd(p, item.id, item.qty);
+    serverInventoryAdd(p, item.id, item.qty, { kind: 'gather' });
+    const bonusItems = [];
+    if (normalizeServerResourceType(resource.type) === 'fiber' && rng() < KROMKA_CULINARY_CATALOG.herbs.gatherChance) {
+      const herbs = serverLimitItemsByCarry(p, {}, [{ id: 'culinaryHerbs', qty: rollQuantity(premiumGather, rng) }], { apply: false }).items;
+      for (const row of herbs) { serverInventoryAdd(p, row.id, row.qty, { kind: 'gather' }); bonusItems.push(row); }
+    }
+    serverRecordItemFlow({ world: [item, ...bonusItems] }, now);
     if (resource.id === 'yard_ore') serverRecordTutorialFact(p, 'oreGathered', item.qty);
     if (resource.id === 'yard_wood') serverRecordTutorialFact(p, 'woodGathered', item.qty);
     const workUnits = Math.max(1, Math.round(qty / premiumGather));
@@ -33837,9 +40241,9 @@ io.on('connection', (socket) => {
     if (depleted) serverEndGather(p);
     else gathering.advanceGatherSession(p.gather, now);
     // Освежёванная туша исчезает сразу; клиент убирает её по resourceUpdated.
-    if (depleted && resource.carcass) room.resources.delete(resource.id);
+    if (depleted && resource.carcass) serverRemoveCarcass(room, resource, now, false);
     const publicRes = publicResource(resource);
-    if (typeof ack === 'function') ack({ ok: true, item, xp, profession, apCost: 0, cycleMs, next: !depleted, ...serverMedicalApAck(p), inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p), resource: publicRes, activity: activityUpdate.activity, depleted });
+    if (typeof ack === 'function') ack({ ok: true, item, bonusItems, xp, profession, apCost: 0, cycleMs, next: !depleted, ...serverMedicalApAck(p), inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p), resource: publicRes, activity: activityUpdate.activity, depleted });
     emitResourceUpdate(room, resource, socket.id, item);
   });
 
@@ -33857,35 +40261,77 @@ io.on('connection', (socket) => {
     if (dist > 5.2) return fail('NPC слишком далеко.');
     if (!serverInteractionHasLineOfSight(room, p, actor)) return fail('NPC находится за препятствием.');
     if (actor.hostileToPlayer !== false || serverNpcIsNaturalCreature(actor, actor)) return fail('С этим NPC нельзя торговать.');
-    if (npcScheduledServiceClosed(room, actor, Date.now())) return fail('Торговец сейчас не работает или занят. Приходите позже.');
-    const grudgeHours = serverCaravanGrievanceHours(actor, p);
+    if (actor.ecologyCaravanMerchant === true && serverActorHostileToPlayer(actor, p)) return fail('С этим NPC нельзя торговать.');
+    if (!actor.ecologyCaravanMerchant && npcScheduledServiceClosed(room, actor, Date.now()))
+      return fail('Торговец сейчас не работает или занят. Приходите позже.');
+    const grudgeHours = actor.ecologyCaravanMerchant === true ? 0 : serverCaravanGrievanceHours(actor, p);
     if (grudgeHours > 0) return fail(`Торговцы фракции не работают с грабителями их караванов. Обида остынет через ${grudgeHours} ч.`);
 
     if (!serverNpcTradeOpen(actor, room.locationId)) return fail(SERVER_NPC_TRADE_CLOSED_ERROR);
+    let caravanLease = null;
+    if (actor.ecologyCaravanMerchant) {
+      const now = Date.now();
+      if (serverCaravanGroupInCombat(room, actor, now)) return fail('Отряд каравана сейчас в бою.');
+      // Истёкшую сессию закрываем до проверки паузы: новый запрос не продлевает лимит.
+      serverTickCaravanTrade(room, actor, now);
+      const group = dangerEcologyState?.groups.get(actor.ecologyGroupId);
+      if (group?.tradePlayerId && group.tradePlayerId !== socket.id && Number(group.tradeUntil || 0) > now)
+        return fail('Караванщик уже торгует с другим игроком.');
+      actor.caravanTradeCooldownUntil = Math.max(Number(actor.caravanTradeCooldownUntil || 0),
+        Number(group?.tradeCooldownUntil || 0));
+      caravanLease = beginCaravanTrade(actor, socket.id, now);
+      if (!caravanLease.ok) return fail(caravanLease.error);
+      if (group) {
+        group.tradePlayerId = socket.id;
+        group.tradeUntil = caravanLease.until;
+      }
+      actor.vx = 0;
+      actor.vz = 0;
+      emitEnemySnapshot(room);
+    }
     const enemy = publicEnemy(actor);
-    const market = serverIsBlackMarketActor(actor) ? serverBlackMarketTradeMarket(p) : serverNpcTradeMarket(actor);
-    if (typeof ack === 'function') ack({ ok: true, enemy, market, readOnly: true });
+    const market = (serverIsBlackMarketActor(actor) || actor.ecologyCaravanMerchant === true) ? serverBlackMarketTradeMarket(p, actor, room) : serverNpcTradeMarket(actor, p, room);
+    if (typeof ack === 'function') ack({ ok: true, enemy, market, readOnly: true,
+      caravanTradeUntil: caravanLease?.until || 0,
+      caravanTradeRemainingMs: caravanLease ? Math.max(0, caravanLease.until - Date.now()) : 0 });
   });
 
-  socket.on('npcTradeExchange', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'npcTradeExchange', (data = {}, ack) => {
     const p = players.get(socket.id);
     const fail = (error, extra = {}) => { if (typeof ack === 'function') ack({ ok: false, error, ...extra }); };
     if (!p || !p.roomId || p.dead || Number(p.hp || 0) <= 0) return fail('Игрок недоступен.');
     const room = rooms.get(p.roomId);
     if (!room) return fail('Локация не найдена.');
+    const transaction = beginCriticalAction(p, 'npcTradeExchange', data,
+      ['enemyId', 'buys', 'sells', 'marketRevision', 'expectedBuyTotal', 'expectedSellTotal']);
+    if (!transaction.ok) return fail(transaction.error);
+    if (transaction.replay) {
+      if (typeof ack === 'function') ack({ ...transaction.result, self: publicAuthoritativePlayerState(p), inventory: syncServerInventorySnapshot(p) });
+      return;
+    }
     ensureRoomWorld(room);
     const enemyId = String(data.enemyId || data.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
     const actor = room.enemies.get(enemyId);
     if (!actor || actor.dead) return fail('NPC недоступен.');
     if (actor.hostileToPlayer !== false || serverNpcIsNaturalCreature(actor, actor)) return fail('С этим NPC нельзя торговать.');
-    if (npcScheduledServiceClosed(room, actor, Date.now())) return fail('Торговец сейчас не работает или занят. Приходите позже.');
-    const grudgeHours = serverCaravanGrievanceHours(actor, p);
+    if (actor.ecologyCaravanMerchant === true && serverActorHostileToPlayer(actor, p)) return fail('С этим NPC нельзя торговать.');
+    if (!actor.ecologyCaravanMerchant && npcScheduledServiceClosed(room, actor, Date.now()))
+      return fail('Торговец сейчас не работает или занят. Приходите позже.');
+    const grudgeHours = actor.ecologyCaravanMerchant === true ? 0 : serverCaravanGrievanceHours(actor, p);
     if (grudgeHours > 0) return fail(`Торговцы фракции не работают с грабителями их караванов. Обида остынет через ${grudgeHours} ч.`);
     if (Math.hypot(Number(p.x || 0) - Number(actor.x || 0), Number(p.z || 0) - Number(actor.z || 0)) > 5.2) return fail('NPC слишком далеко.');
     if (!serverInteractionHasLineOfSight(room, p, actor)) return fail('NPC находится за препятствием.');
+    if (actor.ecologyCaravanMerchant) {
+      const now = Date.now();
+      if (!serverTickCaravanTrade(room, actor, now)
+        || actor.caravanTradePlayerId !== socket.id || !caravanTradeActive(actor, now))
+        return fail('Торговля с караваном завершена.');
+    }
     const result = performServerNpcTradeExchange(room, actor, data, p);
-    if (!result?.ok) return fail(result?.error || 'Сервер отклонил обмен.', { market: serverIsBlackMarketActor(actor) ? serverBlackMarketTradeMarket(p) : serverNpcTradeMarket(actor), inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
+    if (!result?.ok) return fail(result?.error || 'Сервер отклонил обмен.', { market: (serverIsBlackMarketActor(actor) || actor.ecologyCaravanMerchant === true) ? serverBlackMarketTradeMarket(p, actor, room) : serverNpcTradeMarket(actor, p, room), inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
     const playerResult = { ...result, enemy: publicEnemy(actor, p) };
+    commitCriticalAction(p, transaction, playerResult);
+    persistActivePlayerState(p);
     if (typeof ack === 'function') ack(playerResult);
     emitEnemyTradeUpdated(room, actor);
   });
@@ -33899,19 +40345,25 @@ io.on('connection', (socket) => {
     ensureRoomWorld(room);
     const loc = roomLocation(room);
     if (!locationAllowsNpcCombat(loc) && !room.locationWorldEvent) return fail('В мирной локации нельзя нападать или грабить НПС.');
-    if (!loc.encounterOnly && !loc.randomTemplate) return fail('Ограбление каравана доступно только в событии каравана.');
     const enemyId = String(data.enemyId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
     const actor = room.enemies.get(enemyId);
     if (serverNpcIsKromkaOnboardingProtected(actor)) return fail('Сюжетного персонажа нельзя ограбить.');
     if (!actor || actor.dead) return fail('Цель уже недоступна.');
-    if (actor.hostileToPlayer !== false) return fail('Цель уже враждебна.');
+    const openWorldCaravan = actor.ecologyCaravanMerchant === true
+      && actor.ecologyCaravanRobbable === true && !!actor.ecologyGroupId;
+    if (!loc.encounterOnly && !loc.randomTemplate && !openWorldCaravan)
+      return fail('Ограбление доступно только у каравана.');
+    if (actor.hostileToPlayer !== false || serverActorHostileToPlayer(actor, p)) return fail('Цель уже враждебна.');
     const dist = Math.hypot(Number(p.x || 0) - Number(actor.x || 0), Number(p.z || 0) - Number(actor.z || 0));
     if (dist > 4.4) return fail('Подойдите ближе, чтобы ограбить.');
     if (!serverInteractionHasLineOfSight(room, p, actor)) return fail('Цель находится за препятствием.');
-    const changed = setEncounterFactionHostileToPlayer(room, actor.faction, p, Date.now());
+    const changed = setEncounterFactionHostileToPlayer(room, actor.faction, p, Date.now(), openWorldCaravan
+      ? { remember: false, ecologyGroupId: actor.ecologyGroupId } : {});
+    if (openWorldCaravan) serverCloseCaravanTrade(room, actor, 'combat');
     addRoomNoise(room, p.x, p.z, serverPlayerNoiseRadius(p, ENEMY_HEARING_SHOT_RANGE), socket.id, 'combat');
     refreshRoomWorldState(room);
-    const factionEnemies = [...room.enemies.values()].filter(e => e && e.faction === actor.faction);
+    const factionEnemies = [...room.enemies.values()].filter(e => e && e.faction === actor.faction
+      && (!openWorldCaravan || e.ecologyGroupId === actor.ecologyGroupId));
     const enemies = factionEnemies.map(enemy => publicEnemy(enemy, p));
     if (typeof ack === 'function') ack({ ok: true, targetName: actor.name, faction: actor.faction, changed, enemies });
     const hostilityTime = Date.now();
@@ -33971,16 +40423,18 @@ io.on('connection', (socket) => {
     }
     const now = Date.now();
     serverReleaseCorpseLootHold(enemy, socket.id, now);
-    const removed = serverShouldRemoveCorpse(enemy, now);
+    const removed = serverShouldRemoveCorpse(enemy, now, room);
     if (removed) {
-      roomEnemyDelete(room, enemy.id);
+      const carcass = room.resources?.get(enemy.carcassId);
+      if (carcass?.carcass) serverRemoveCarcass(room, carcass, now);
+      else roomEnemyDelete(room, enemy.id);
       refreshRoomWorldState(room);
       emitEnemySnapshot(room, true);
     }
     if (typeof ack === 'function') ack({ ok: true, removed });
   });
 
-  socket.on('lootEnemy', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'lootEnemy', (data = {}, ack) => {
     const p = players.get(socket.id);
     // Мёртвый игрок обыскивать не может — как при подборе с земли, из контейнера
     // и при выбросе. Здесь проверки не было, и упавший рядом с трупом персонаж
@@ -34008,16 +40462,25 @@ io.on('connection', (socket) => {
       return;
     }
     serverTouchCorpseLootHold(enemy, socket.id, Date.now());
+    // Legacy world corpses still expose a body rather than a bag. Move their
+    // exact canonical source once before handing any of its contents to a
+    // player. Bag/world/character writes share the surrounding economic frame.
+    const bag = enemy.lootBagId ? room.lootBags?.get(enemy.lootBagId)
+      : serverDropNpcLootBag(room, enemy, Date.now());
+    if (!bag) {
+      if (typeof ack === 'function') ack({ ok: false, error: 'Содержимое трупа недоступно.', enemy: publicEnemy(enemy) });
+      return;
+    }
     const requested = sanitizeLootRequest(data);
     const requestedMap = new Map();
     for (const r of requested) requestedMap.set(r.id, (requestedMap.get(r.id) || 0) + r.qty);
 
     if (requested.length === 0 && String(data.mode || '') === 'all') {
-      for (const entry of enemy.loot || []) requestedMap.set(entry.id, (requestedMap.get(entry.id) || 0) + entry.qty);
+      for (const entry of bag.loot || []) requestedMap.set(entry.id, (requestedMap.get(entry.id) || 0) + entry.qty);
     }
 
     const availableTake = [];
-    for (const entry of enemy.loot || []) {
+    for (const entry of bag.loot || []) {
       const want = requestedMap.get(entry.id) || 0;
       if (want <= 0 || entry.qty <= 0 || !SERVER_ITEM_IDS.has(entry.id)) continue;
       const qty = Math.min(entry.qty, want);
@@ -34034,32 +40497,41 @@ io.on('connection', (socket) => {
     }
     const takenMap = new Map();
     for (const row of taken) takenMap.set(row.id, (takenMap.get(row.id) || 0) + row.qty);
-    for (const entry of enemy.loot || []) {
+    for (const entry of bag.loot || []) {
       const qty = takenMap.get(entry.id) || 0;
       if (qty > 0) entry.qty = Math.max(0, Number(entry.qty || 0) - qty);
     }
-    enemy.loot = (enemy.loot || []).filter(x => x.qty > 0);
-    if (enemy.loot.length === 0) {
-      enemy.looted = true;
-      enemy.diedAt = Date.now() - 1000;
+    bag.loot = (bag.loot || []).filter(x => x.qty > 0);
+    enemy.diedAt = Date.now() - 1000;
+    const blackMarketHeld = bag.blackMarketLoot ? serverOwnedItemQty(p, bag.blackMarketLoot.itemId) : 0;
+    for (const row of taken) {
+      serverInventoryAdd(p, row.id, row.qty);
+      serverRestoreWeaponRuntimeRecords(p, lootBags.takeLootBagRecords(bag, row.id, row.qty));
     }
-    const blackMarketHeld = enemy.blackMarketLoot ? serverOwnedItemQty(p, enemy.blackMarketLoot.itemId) : 0;
-    taken.forEach(row => serverInventoryAdd(p, row.id, row.qty));
-    // Премиум: +50% марок с NPC — сверх взятого, труп не беднеет.
-    // Касса торговца — марки игроков, а не NPC: с неё бонуса нет.
-    const premiumMarks = serverNpcHoldsTraderBalance(enemy) ? 1 : serverPremiumMultiplier(p, 'npcMarksMultiplier');
+    // These are existing physical marks, not a new PvE award. New rewards and
+    // premium were fixed at completion; migrating a corpse cannot mint more.
     const takenMarks = taken.filter(row => row.id === 'silver').reduce((sum, row) => sum + Number(row.qty || 0), 0);
-    if (premiumMarks > 1 && takenMarks > 0) serverInventoryAdd(p, 'silver', rollQuantity(takenMarks * (premiumMarks - 1), Math.random));
-    serverApplyBlackMarketLootCondition(p, enemy, taken, blackMarketHeld);
+    if (takenMarks > 0) serverRecordMonetaryFlow('legacy-corpse-player-transfer', { transferred: takenMarks });
+    serverApplyBlackMarketLootCondition(p, bag, taken, blackMarketHeld);
+    if (!bag.loot.length) serverRemoveLootBag(room, bag);
+    serverSyncRoomGroundDrops(room);
+    persistActivePlayerState(p);
     refreshRoomWorldState(room);
     const publicLootEnemy = publicEnemy(enemy);
     const now = Date.now();
-    const removed = serverShouldRemoveCorpse(enemy, now);
+    const removed = serverShouldRemoveCorpse(enemy, now, room);
     if (typeof ack === 'function') ack({ ok: true, items: taken, enemy: publicLootEnemy, removed, partial: !!carryCheck.blocked, carry: carryCheck.carry, inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
-    if (removed) roomEnemyDelete(room, enemy.id);
+    if (removed) {
+      const carcass = room.resources?.get(enemy.carcassId);
+      if (carcass?.carcass) serverRemoveCarcass(room, carcass, now);
+      else roomEnemyDelete(room, enemy.id);
+    }
     refreshRoomWorldState(room);
-    emitEnemySnapshot(room, true);
-  });
+    serverAfterEconomicCommit(() => {
+      emitEnemySnapshot(room, true);
+      emitWorldContainersSnapshot(room, true);
+    });
+  }, { persistSuccessfulAck: false });
 
   socket.on('dropItem', (data = {}, ack) => {
     const p = players.get(socket.id);
@@ -34109,26 +40581,28 @@ io.on('connection', (socket) => {
       z = p.z + Math.cos(a) * 0.95;
       if (!isRoomWalkableWorld(room, x, z, 0.25)) { x = p.x; z = p.z; }
     }
-    const groundItem = {
-      id: makeServerEntityId('drop'),
-      itemId,
-      qty,
-      x,
-      z,
-      droppedBy: socket.id,
-      itemRuntimeRecords: serverCaptureWeaponRuntimeRecords(p, { id: itemId, qty }, runtimeRemoval),
-      createdAt: Date.now()
-    };
-    room.groundItems.set(groundItem.id, groundItem);
+    const now = Date.now();
+    const records = serverCaptureWeaponRuntimeRecords(p, { id: itemId, qty }, runtimeRemoval);
+    const characterId = String(p.characterId || p.id || '');
+    let bag = lootBags.nearbyPlayerDropBag(room.lootBags?.values(), characterId, p, now);
+    if (bag) {
+      lootBags.appendPlayerDrop(bag, itemId, qty, records, now);
+    } else {
+      const tile = worldToTile(x, z, roomTileDims(room));
+      bag = lootBags.buildLootBag({
+        id: makeServerEntityId('bag'), kind: 'backpack', ownerName: p.name || '',
+        x, z, tx: tile.tx, tz: tile.tz,
+        rows: [{ id: itemId, qty }], records: { [itemId]: records }, now,
+        source: { type: 'drop', id: characterId },
+        isItem: id => SERVER_ITEM_IDS.has(id)
+      });
+      if (bag) bag.name = `Сумка — ${String(p.name || 'Странник').trim().slice(0, 48)}`;
+    }
     serverInventoryRemove(p, itemId, qty);
     serverFinalizeWeaponRuntimeRemoval(p, { id: itemId, qty }, runtimeRemoval);
-    serverSyncRoomGroundDrops(room);
+    serverPlaceLootBag(room, bag, now);
     persistActivePlayerState(p);
-    refreshRoomWorldState(room);
-    const pub = publicGroundItem(groundItem);
-    if (typeof ack === 'function') ack({ ok: true, item: pub, apCost: spend.apCost, inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
-    io.to(room.id).emit('groundItemDropped', { roomId: room.id, locationId: room.locationId, item: pub, t: Date.now() });
-    emitGroundItemsSnapshot(room, true);
+    if (typeof ack === 'function') ack({ ok: true, bag: publicWorldContainer(bag), qty, apCost: spend.apCost, inventory: syncServerInventorySnapshot(p), self: publicAuthoritativePlayerState(p) });
   });
 
   socket.on('pickupGroundItem', (data = {}, ack) => {
@@ -34195,7 +40669,13 @@ io.on('connection', (socket) => {
     }
     ensureRoomWorld(room);
     const id = String(data.id || data.containerId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
-    const container = room.containers && room.containers.get(id);
+    const container = serverPlayerWorldContainer(p, room, id);
+    if (container?.managedRewardContainer) {
+      const result = serverExplorationSecurityAction(p, room, container, data, 'lock');
+      if (typeof ack === 'function') ack(result);
+      emitWorldContainersSnapshot(room, true, container.explorationCache ? socket.id : '');
+      return;
+    }
     if (!container) {
       if (typeof ack === 'function') ack({ ok: false, error: 'Контейнер не найден.' });
       emitWorldContainersSnapshot(room, true);
@@ -34289,7 +40769,13 @@ io.on('connection', (socket) => {
     }
     ensureRoomWorld(room);
     const id = String(data.id || data.containerId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
-    const container = room.containers && room.containers.get(id);
+    const container = serverPlayerWorldContainer(p, room, id);
+    if (container?.managedRewardContainer) {
+      const result = serverExplorationSecurityAction(p, room, container, data, 'terminal');
+      if (typeof ack === 'function') ack(result);
+      emitWorldContainersSnapshot(room, true, container.explorationCache ? socket.id : '');
+      return;
+    }
     if (!container) {
       if (typeof ack === 'function') ack({ ok: false, error: 'Терминал не найден.' });
       emitWorldContainersSnapshot(room, true);
@@ -34393,7 +40879,13 @@ io.on('connection', (socket) => {
     }
     ensureRoomWorld(room);
     const id = String(data.id || data.containerId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
-    const container = room.containers && room.containers.get(id);
+    const container = serverPlayerWorldContainer(p, room, id);
+    if (container?.managedRewardContainer) {
+      const result = serverOpenExplorationCache(p, room, container);
+      if (typeof ack === 'function') ack({ ...result, container: result.container ? publicWorldContainer(result.container) : null });
+      emitWorldContainersSnapshot(room, true, container.explorationCache ? socket.id : '');
+      return;
+    }
     if (!container) {
       if (typeof ack === 'function') ack({ ok: false, error: 'Контейнер не найден.' });
       emitWorldContainersSnapshot(room, true);
@@ -34425,7 +40917,7 @@ io.on('connection', (socket) => {
     if (typeof ack === 'function') ack({ ok: true, container: publicWorldContainer(container) });
   });
 
-  socket.on('lootWorldContainer', (data = {}, ack) => {
+  serverOnWorldEconomicAction(socket, 'lootWorldContainer', (data = {}, ack) => {
     const p = players.get(socket.id);
     if (!p || !p.roomId || p.dead) {
       if (typeof ack === 'function') ack({ ok: false, error: 'Игрок недоступен.' });
@@ -34438,7 +40930,13 @@ io.on('connection', (socket) => {
     }
     ensureRoomWorld(room);
     const id = String(data.id || data.containerId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
-    const container = room.containers && room.containers.get(id);
+    const container = serverPlayerWorldContainer(p, room, id);
+    if (container?.managedRewardContainer) {
+      const result = serverLootExplorationCache(p, room, container, data);
+      if (typeof ack === 'function') ack(result);
+      emitWorldContainersSnapshot(room, true, container.explorationCache ? socket.id : '');
+      return;
+    }
     if (!container) {
       if (typeof ack === 'function') ack({ ok: false, error: 'Контейнер уже недоступен.' });
       emitWorldContainersSnapshot(room, true);
@@ -34500,6 +40998,7 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ok: false, error, container: pub, empty: pub.empty, carry: carryCheck.carry });
       return;
     }
+    const incomeSourceBefore = (container.loot || []).map(row => ({ id: row.id, qty: row.qty }));
     const finalTaken = container.factionWarehouseSiteId
       ? takeWastelandSiteStockpileRows(container.factionWarehouseSiteId, taken)
       : taken;
@@ -34522,20 +41021,34 @@ io.on('connection', (socket) => {
     }
     const finalCarry = serverLimitItemsByCarry(p, data, finalTaken).carry;
     const blackMarketHeld = container.blackMarketLoot ? serverOwnedItemQty(p, container.blackMarketLoot.itemId) : 0;
-    finalTaken.forEach(row => serverInventoryAdd(p, row.id, row.qty));
+    const rewardHeld = Object.fromEntries(finalTaken.map(row => [row.id, serverOwnedItemQty(p, row.id)]));
+    serverReceiveNaturalIncomeRows(p, room, container, incomeSourceBefore, container.loot || [], finalTaken);
+    if (!container.rewardMarketSettled) serverAlifeRecordLairLoot(room, container);
     serverTakeTutorialSupplies(p, container, finalTaken);
-    serverNoteBossRewardTaken(room, container);
+    if (!container.rewardMarketSettled) serverNoteBossRewardTaken(room, container);
     let removed = false;
+    if (!container.lootBag && container.rewardMarketSettled) {
+      for (const row of finalTaken) serverRestoreWeaponRuntimeRecords(p, lootBags.takeLootBagRecords(container, row.id, row.qty));
+      for (const row of finalTaken) {
+        const conditions = container.rewardItemConditions?.[row.id]?.splice(0, row.qty) || [];
+        if (conditions.length && !SERVER_WEAPONS[row.id]?.ammoType && !rewardHeld[row.id])
+          serverSetPlayerItemCondition(p, row.id, Math.min(...conditions));
+      }
+      serverApplyBlackMarketLootCondition(p, container, finalTaken, blackMarketHeld);
+      serverAlifeRecordLairLoot(room, container);
+      serverNoteBossRewardTaken(room, container);
+      persistActivePlayerState(p);
+    }
     if (container.lootBag) {
-      // Мешок или рюкзак: оружие уходит со своим магазином и модулями, марки
-      // с NPC получают премиум, как с трупа, опустевший контейнер исчезает.
+      // A bag holds existing property. Weapon records move intact; old cash
+      // is transferred without reapplying a completion reward or premium.
       for (const row of finalTaken) {
         serverRestoreWeaponRuntimeRecords(p, lootBags.takeLootBagRecords(container, row.id, row.qty));
       }
+      const transferredMarks = finalTaken.filter(row => row.id === 'silver')
+        .reduce((sum, row) => sum + Number(row.qty || 0), 0);
+      if (transferredMarks > 0) serverRecordMonetaryFlow('legacy-bag-player-transfer', { transferred: transferredMarks });
       if (container.sourceType === 'npc') {
-        const premiumMarks = container.traderBalance ? 1 : serverPremiumMultiplier(p, 'npcMarksMultiplier');
-        const takenMarks = finalTaken.filter(row => row.id === 'silver').reduce((sum, row) => sum + Number(row.qty || 0), 0);
-        if (premiumMarks > 1 && takenMarks > 0) serverInventoryAdd(p, 'silver', rollQuantity(takenMarks * (premiumMarks - 1), Math.random));
         serverApplyBlackMarketLootCondition(p, container, finalTaken, blackMarketHeld);
       }
       removed = !container.loot.length;
@@ -34569,14 +41082,13 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ok: false, error: 'Неизвестная локация.' });
       return;
     }
-    // Портал в Сердцевину в её зоне мира — ворота территории: с подписанным
-    // контрактом сервер заводит игрока на базу его фракции (в саму Сердцевину —
-    // только метро базы), без контракта возвращает предложение фракций.
+    // Пеший портал в зоне мира ведёт напрямую в общую Сердцевину. Членство
+    // проверяется сервером; вступление у портала невозможно.
     let territoryGateEntry = false;
     if (serverIsTerritoryGateLocation(locationId) && ZONE_RUNTIME.isZone(p.locationId) && serverNearbyTransitionTo(p, locationId)) {
       const gate = serverTerritoryGateArrival(p, [p], Date.now());
       if (!gate.ok) {
-        if (typeof ack === 'function') ack({ ok: false, error: gate.error, contractRequired: true, contract: gate.contract || null });
+        if (typeof ack === 'function') ack({ ok: false, error: gate.error, contractRequired: false });
         return;
       }
       locationId = gate.locationId;
@@ -34602,9 +41114,9 @@ io.on('connection', (socket) => {
         if (typeof ack === 'function') ack({ ok: false, error: territoryAccess.error || 'Вход закрыт.', zoneRules: zoneRules(locationPvpMode(baseLoc), serverZoneRulesExtra(baseLoc)) });
         return;
       }
-      // В Сердцевину из пустоши не входят: только метро своей базы.
+      // Портал в родительской зоне — единственный пеший вход в Сердцевину.
       if (baseLoc.noGlobalMapEntry === true && !territoryGateEntry && !ZONE_RUNTIME.isSector(locationId) && ZONE_RUNTIME.isZone(p.locationId)) {
-        if (typeof ack === 'function') ack({ ok: false, error: 'В Сердцевину входят только через платформу метро на базе своей фракции.' });
+        if (typeof ack === 'function') ack({ ok: false, error: 'Подойдите к входу в Сердцевину в её зоне мира.' });
         return;
       }
       const platformFaction = String(localTransition?.factionAccess || '');
@@ -34663,7 +41175,7 @@ io.on('connection', (socket) => {
         z: Number(p.z.toFixed(3)),
         self: publicAuthoritativePlayerState(p),
         players: others,
-        worldState: currentRoomWorldState(currentRoom),
+        worldState: currentRoomWorldState(currentRoom, p),
         serverAuthoritativeEnemies: true
       });
       return;
@@ -34748,9 +41260,24 @@ io.on('connection', (socket) => {
     const edgeArrival = !transitionTicket && localTransition?.crossing === 'edge'
       ? serverZoneEdgeArrival(LOCATIONS[locationId], localTransition.direction, localTransition.crossedAt)
       : null;
-    const spawn = edgeArrival || (entryTile
+    let spawn = edgeArrival || (entryTile
       ? tileToWorld(entryTile.tx, entryTile.tz + 2, locationTileDims(LOCATIONS[locationId]))
       : playerSpawnWorld(locationId, entryKey));
+    // A city entry marker can lie inside the return portal radius. Put the
+    // arrival just inside the same authored gate so it cannot bounce back.
+    let returnPortal = null;
+    if (!edgeArrival && localTransition?.type === 'zoneGate' && serverZoneGateCrossing(localTransition) === 'portal'
+      && ZONE_RUNTIME.cityOf(locationId)) {
+      const returnSide = ZONE_OPPOSITE_SIDE[localTransition.direction];
+      const portal = serverCityGatePortal(LOCATIONS[locationId], returnSide);
+      const at = tileToWorld(portal.tx, portal.tz, locationTileDims(LOCATIONS[locationId]));
+      returnPortal = { ...at, radius: portal.radius };
+      if (Math.hypot(spawn.x - at.x, spawn.z - at.z) <= portal.radius + 2) {
+        const inward = Math.hypot(at.x, at.z) || 1;
+        spawn = { x: at.x - at.x / inward * (portal.radius + 6),
+          z: at.z - at.z / inward * (portal.radius + 6) };
+      }
+    }
     p.x = spawn.x;
     p.z = spawn.z;
     if (zoneCrossing && ZONE_RUNTIME.isZone(locationId)) p.zoneArrivalShieldUntil = Date.now() + ZONE_ARRIVAL_SHIELD_MS;
@@ -34779,13 +41306,24 @@ io.on('connection', (socket) => {
       }
     }
     {
-      const safePos = findRoomSafeSpawnWorld(room, p.x, p.z, {
+      const spawnOptions = {
         maxRadius: 10,
         radius: 0.48,
         minEnemyDistance: 1.35,
         minPlayerDistance: 1.15,
-        ignorePlayerId: p.id
-      });
+        ignorePlayerId: p.id,
+        ...((returnPortal || edgeArrival) ? { acceptPosition: point =>
+          (!returnPortal || Math.hypot(point.x - returnPortal.x, point.z - returnPortal.z) > returnPortal.radius + 1.5)
+          && (!edgeArrival || !serverPlayerAtZoneEdge({ roomId: room.id, x: point.x, z: point.z },
+            roomLocation(room), ZONE_OPPOSITE_SIDE[localTransition.direction])) } : {})
+      };
+      let safePos = findRoomSafeSpawnWorld(room, p.x, p.z, spawnOptions);
+      if (!safePos && edgeArrival) {
+        const returnSide = ZONE_OPPOSITE_SIDE[localTransition.direction];
+        const gate = sectorTerrain.find(locationId)?.gates?.find(row => row.side === returnSide);
+        if (gate?.entry) safePos = findRoomSafeSpawnWorld(room, gate.entry.x, gate.entry.z,
+          { ...spawnOptions, maxRadius: 8 });
+      }
       if (safePos) {
         p.x = safePos.x;
         p.z = safePos.z;
@@ -34798,9 +41336,10 @@ io.on('connection', (socket) => {
     // entered room instead of resurrecting a stale world-map transition.
     persistActivePlayerStates([p]);
     const others = [...players.values()].filter(v => v.roomId === room.id && v.id !== socket.id).map(publicPlayer);
+    movementArrivalSequence.advance(p);
     ensureServerWorldActivityForRoom(room, Date.now());
     refreshRoomWorldState(room, { force: true });
-    if (typeof ack === 'function') ack({ ok: true, roomId: room.id, locationId: room.locationId, lastVisitedSettlementId: p.lastVisitedSettlementId || 'settlement', x: Number(p.x.toFixed(3)), z: Number(p.z.toFixed(3)), combat: serverCombatAck(p, serverWeaponDef(serverActiveWeaponId(p), p), Date.now()), combats: serverCombatAcksForPlayer(p), self: publicAuthoritativePlayerState(p), players: others, worldState: currentRoomWorldState(room), questProgress, serverAuthoritativeEnemies: true });
+    if (typeof ack === 'function') ack({ ok: true, roomId: room.id, locationId: room.locationId, lastVisitedSettlementId: p.lastVisitedSettlementId || 'settlement', x: Number(p.x.toFixed(3)), z: Number(p.z.toFixed(3)), combat: serverCombatAck(p, serverWeaponDef(serverActiveWeaponId(p), p), Date.now()), combats: serverCombatAcksForPlayer(p), self: publicAuthoritativePlayerState(p), players: others, worldState: currentRoomWorldState(room, p), questProgress, serverAuthoritativeEnemies: true });
     socket.to(room.id).emit('playerJoined', publicPlayer(p));
     emitEnemyBaselineForSocket(room, socket.id);
     emitGroundItemsSnapshot(room, true, socket.id);
@@ -34833,11 +41372,15 @@ io.on('connection', (socket) => {
     ack({
       ok: true,
       reason: String(data?.reason || 'resync').slice(0, 32),
-      state: currentRoomWorldState(room)
+      state: currentRoomWorldState(room, p)
     });
   });
 
   socket.on('disconnect', () => {
+    for (const [id, room] of customChatChannels) {
+      room.members.delete(socket.id);
+      if (room.members.size === 0) customChatChannels.delete(id);
+    }
     const p = players.get(socket.id);
     const trade = p ? serverPlayerTradeFor(p.id) : null;
     if (trade) cancelServerPlayerTrade(trade, 'disconnected', 'Торговля отменена: один из игроков отключился.');
@@ -34871,40 +41414,49 @@ setInterval(() => {
 }, 1000);
 
 // Фракционные аукционы: истёкшие лоты возвращаются на полку продавца.
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickAuctions(Date.now());
   } catch (error) {
     console.error('Auction tick failed:', error);
   }
-}, 60000);
+}, 60000, 350);
 
 // Чёрный рынок: цены полос возвращаются к норме, дешёвый склад тает.
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickBlackMarket(Date.now());
   } catch (error) {
     console.error('Black market tick failed:', error);
   }
-}, 60000);
+}, 60000, 750);
 
 // A-Life опасных клеток: жизнь групп без игроков и приход в занятые сцены.
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickEcology(Date.now());
   } catch (error) {
     console.error('Danger ecology tick failed:', error);
   }
-}, Math.round(DANGER_ECOLOGY.tickSeconds * 1000));
+}, Math.round(DANGER_ECOLOGY.tickSeconds * 1000), 650);
+
+// Only mobile party coordinates travel over the socket; the large world map
+// and the detailed A-Life room snapshot are not re-sent every second.
+const mobilePartyPositionTicker = require('./src/server/cooperative-ticker').createCooperativeTicker({
+  intervalMs: 1000,
+  yieldDeadlineMs: 500,
+  onError: error => console.error('Mobile party map positions tick failed:', error),
+  run: sweep => serverEmitMobilePartyPositions(Date.now(), sweep)
+});
 
 // Участки станков: итоги торгов и конец аренды.
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickCraftingPlots(Date.now());
   } catch (error) {
     console.error('Crafting plot tick failed:', error);
   }
-}, 30000);
+}, 30000, 1150);
 
 // Мировой босс: щит, уязвимость, импульсы, перерождение.
 setInterval(() => {
@@ -34921,14 +41473,14 @@ serverSyncPveAreaZones();
 
 // Публичные события: появление, предупреждение, спорный сундук, истечение.
 serverRestorePublicEventZones();
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickPublicEvents(Date.now());
     serverTickZoneEncounters(Date.now());
   } catch (error) {
     console.error('Public event tick failed:', error);
   }
-}, 5000);
+}, 5000, 850);
 
 // Залы лабораторий: шкала угрозы, объявление удара и урон по секторам.
 setInterval(() => {
@@ -34941,22 +41493,22 @@ setInterval(() => {
 }, 1000);
 
 // Встречи в PvE-областях: плановые проверки и сброс пустых личных комнат.
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickPveRooms(Date.now());
   } catch (error) {
     console.error('PvE area tick failed:', error);
   }
-}, 5000);
+}, 5000, 1450);
 
 // Рождение артефактов идёт по реальному времени даже в пустых локациях.
-setInterval(() => {
+phasedInterval(() => {
   try {
     serverTickAnomalyBirths(Date.now());
   } catch (error) {
     console.error('Anomaly artifact birth tick failed:', error);
   }
-}, 15000);
+}, 15000, 1850);
 
 // Аванпосты Сердцевины считаются по реальному времени независимо от игроков,
 // загрузки сцены и скорости игрового времени.
@@ -34968,16 +41520,29 @@ setInterval(() => {
   }
 }, Math.max(250, Number(KROMKA_TERRITORY_CATALOG.outpostRules?.captureTickMs) || 1000));
 
-setInterval(() => {
+let wastelandTickRunning = false;
+phasedInterval(async () => {
+  if (wastelandTickRunning) return;
+  wastelandTickRunning = true;
   const startedAt = Date.now();
   try {
-    if (WASTELAND_SIM.tick(Date.now())) invalidateWastelandPublicCache();
-    syncWorldSiteLocationDefinitions();
-    pruneExpiredEphemeralRooms(Date.now());
-    pruneSleepingZoneRooms(Date.now());
+    const advanced = await WASTELAND_SIM.tickInSlices(startedAt, step => serverRunWorldEconomicMutation([], () => {
+      const advanced = step();
+      if (advanced) {
+        invalidateWastelandPublicCache();
+        syncWorldSiteLocationDefinitions();
+      }
+      return advanced;
+    }));
+    serverRunWorldEconomicMutation([], () => {
+      if (!advanced) syncWorldSiteLocationDefinitions();
+      pruneExpiredEphemeralRooms(Date.now());
+      pruneSleepingZoneRooms(Date.now());
+    });
   } catch (err) {
     console.error('Wasteland simulation tick failed:', err);
   } finally {
+    wastelandTickRunning = false;
     const durationMs = Date.now() - startedAt;
     wastelandTickMetrics = {
       lastMs: durationMs,
@@ -34987,7 +41552,7 @@ setInterval(() => {
       console.warn(`Slow wasteland simulation tick: ${durationMs}ms`);
     }
   }
-}, WASTELAND_SIM_TICK_MS);
+}, WASTELAND_SIM_TICK_MS, 2750);
 
 setInterval(() => {
   if (!players.size) return;
@@ -34999,7 +41564,11 @@ setInterval(() => {
 }, 1000);
 
 let lastKromkaShiftRevision = '';
-setInterval(() => {
+const shiftTicker = require('./src/server/cooperative-ticker').createCooperativeTicker({
+  intervalMs: 500,
+  yieldDeadlineMs: 250,
+  onError: error => console.error('Shift/artifact runtime tick failed:', error),
+  run: async sweep => {
   const now = Date.now();
   const globalShift = KROMKA_SHIFT_CYCLE.state(now);
   const revision = `${globalShift.shiftId}:${globalShift.phase}`;
@@ -35013,17 +41582,31 @@ setInterval(() => {
       console.error('Anomaly Shift world simulation failed:', err);
     }
   }
-  for (const room of rooms.values()) {
+  for (const room of [...rooms.values()]) {
+    if (sweep.due()) await sweep.pause();
+    if (rooms.get(room.id) !== room) continue;
     const beforeShiftId = String(room.kromkaArtifactState?.shiftId || '');
-    serverEnsureRoomArtifacts(room, now);
+    serverEnsureRoomArtifacts(room, Date.now());
     if (beforeShiftId !== String(room.kromkaArtifactState?.shiftId || '')) room.worldStateDirty = true;
   }
-  for (const p of players.values()) {
-    if (!p || !p.roomId || p.onGlobalMap || p.dead) continue;
+  for (const p of [...players.values()]) {
+    if (sweep.due()) await sweep.pause();
+    if (!p || players.get(p.id) !== p || !p.roomId || p.onGlobalMap || p.dead) continue;
+    // A yielded sweep must use the player's current room, shelter and clock.
+    // Damage/respawn for one player remain synchronous before the next yield.
+    const now = Date.now();
     const shift = serverCurrentShiftState(now, p);
     // Выброс бьёт того, над кем сейчас идёт буря: у передней кромки слабее, в
     // глубине полосы в полную силу. Укрытие (город, база) защищает целиком.
     const stormHere = shift.storm?.here;
+    // Storm exposure uses the same dose path and Geiger rate as anomaly fields.
+    // The storm is another source in the same exposure pipeline; the helper
+    // returns zero in shelters or outside its moving band, so the player loop
+    // can merge it with active anomaly fields before equipment mitigation.
+    const stormRate = ARTIFACT_RADIATION.stormRadiationRate(shift);
+    p.artifactRuntime ||= {};
+    p.artifactRuntime.stormRadiationRate = stormRate;
+    p.artifactRuntime.stormRadiationUntil = now + 1500;
     if (stormHere?.inside && !shift.sheltered && now - Number(p.lastShiftDamageAt || 0) >= 3000) {
       p.lastShiftDamageAt = now;
       const rawDamage = Math.max(1, Math.round((4 + Number(shift.strength || 1) * 2) * Math.max(0.5, Number(stormHere.intensity || 0))));
@@ -35055,7 +41638,7 @@ setInterval(() => {
         newInjuries,
         t: now
       });
-      if (Number(p.hp || 0) <= 0) {
+      if (Number(p.hp || 0) <= 0 && !downed) {
         p.dead = true;
         p.diedAt = now;
         const shiftLoc = shiftRoom ? roomLocation(shiftRoom) : null;
@@ -35068,12 +41651,33 @@ setInterval(() => {
         });
       }
     }
-    if (phaseChanged || now - Number(p.lastArtifactStateAt || 0) >= 1000) {
+    if (phaseChanged) {
       p.lastArtifactStateAt = now;
       emitServerArtifactState(p, phaseChanged ? 'shiftPhase' : 'proximity');
     }
   }
-}, 500);
+  }
+});
+
+// Detector/proximity snapshots stay at 1 Hz per player, with independent
+// phases. A storm phase change above still publishes immediately to everyone.
+const artifactStatePhases = new (require('./src/server/periodic-actor-phases').PeriodicActorPhases)(1000);
+const artifactStateTicker = require('./src/server/cooperative-ticker').createCooperativeTicker({
+  intervalMs: 50,
+  budgetMs: 2,
+  yieldDeadlineMs: 500,
+  onError: error => console.error('Artifact proximity state tick failed:', error),
+  run: async sweep => {
+    for (const p of [...players.values()]) {
+      if (sweep.due()) await sweep.pause();
+      if (players.get(p.id) !== p || !p.roomId || p.onGlobalMap || p.dead) continue;
+      const now = Date.now();
+      if (!artifactStatePhases.due(p, now)) continue;
+      p.lastArtifactStateAt = now;
+      emitServerArtifactState(p, 'proximity');
+    }
+  }
+});
 
 // Погода комнат с игроками: пересчёт раз в WEATHER_REFRESH_MS, рассылка — когда
 // снимок заметно изменился. При входе погода приходит в состоянии комнаты.
@@ -35088,9 +41692,123 @@ setInterval(() => {
   }
 }, WEATHER_REFRESH_MS);
 
+function serverActiveArtifactDamage(owner, target, room, raw, damageType, now) {
+  if (!owner || !target || target.dead || Number(target.hp || 0) <= 0) return 0;
+  if (room.enemies?.has(target.id)) {
+    if (!serverPlayerCanDamageNpc(owner, target, room)) return 0;
+    const mitigation = serverMitigateEnemyDamage(raw, target, damageType);
+    mitigation.damage = serverWorldBossDamageAfterShield(room, target, mitigation.damage);
+    mitigation.damage = serverLabDamageModifier(room, target, mitigation.damage);
+    serverNoteRewardDamage(target, owner, mitigation.damage);
+    target.hp = Math.max(0, target.hp - mitigation.damage);
+    if (target.hp > 0) aggroEnemyFromHit(room, target, owner, now);
+    else serverFinishEnemyKilledByPlayer(room, target, owner, now,
+      { sourceX: owner.x, sourceZ: owner.z, damage: mitigation.damage });
+    return mitigation.damage;
+  }
+  if (owner.id === target.id || !serverPlayerCanDamagePlayer(owner, target, room, now)) return 0;
+  serverApplyDerivedVitals(target);
+  const mitigation = serverMitigateDamage(raw, target, damageType);
+  const secondChance = serverTrySecondChance(target, mitigation.damage, now);
+  if (!secondChance) target.hp = Math.max(0, serverCurrentHp(target) - mitigation.damage);
+  target.lastServerDamageAt = now;
+  serverNotePvpExchange(owner, target, now);
+  const downed = !secondChance && target.hp <= 0 && serverTryDownWorldActivityPlayer(target, room, now);
+  io.to(room.id).emit('playerDamaged', { roomId: room.id, playerId: target.id, attackerId: owner.id,
+    damage: mitigation.damage, damageType, hp: target.hp, maxHp: target.maxHp, downed, t: now });
+  if (!secondChance && target.hp <= 0 && !downed) {
+    target.dead = true; target.diedAt = now;
+    const droppedItems = serverDropPvpLootForMode(room, target, owner, roomLocation(room), now);
+    serverRespawnPlayer(target, room, { pvpMode: locationPvpMode(roomLocation(room)), droppedItems });
+  }
+  return mitigation.damage;
+}
+
+// Sustained artifact abilities tick at a fixed cadence, independently of client frames.
 setInterval(() => {
+  const now = Date.now();
+  for (const owner of players.values()) {
+    const state = owner.artifactRuntime;
+    if (!state || owner.dead || owner.onGlobalMap) continue;
+    const room = rooms.get(owner.roomId);
+    if (!room) continue;
+    if (state.activeHealUntil > Number(state.activeHealLastTick || 0) && state.activeHealRate > 0 && owner.hp > 0) {
+      const healUntil = Math.min(now, state.activeHealUntil);
+      const healElapsed = Math.max(0, healUntil - Number(state.activeHealLastTick || healUntil)) / 1000;
+      owner.hp = Math.min(owner.maxHp, owner.hp + state.activeHealRate * healElapsed);
+      state.activeHealLastTick = healUntil;
+    }
+    const field = state.activeField;
+    if (field?.until > now) {
+      for (const target of [...room.enemies.values(), ...livePlayersInRoom(room)]) {
+        if (target.id === owner.id || target.dead || Math.hypot(target.x - field.x, target.z - field.z) > field.radius) continue;
+        if (room.enemies.has(target.id) ? !serverPlayerCanDamageNpc(owner, target, room)
+          : !serverPlayerCanDamagePlayer(owner, target, room, now)) continue;
+        target.artifactSlowPct = Math.max(Number(target.artifactSlowPct || 0), field.slowPct);
+        target.artifactSlowUntil = now + 1100;
+      }
+    }
+    const cloud = state.activeCloud;
+    if (cloud?.until > Number(cloud?.lastTick || 0)) {
+      const cloudUntil = Math.min(now, cloud.until);
+      const cloudElapsed = Math.max(0, cloudUntil - Number(cloud.lastTick || cloudUntil)) / 1000;
+      for (const target of [...room.enemies.values(), ...livePlayersInRoom(room)]) {
+        if (target.id === owner.id || target.dead || Math.hypot(target.x - cloud.x, target.z - cloud.z) > cloud.radius) continue;
+        target.artifactDotDebt ||= {};
+        const key = `cloud:${owner.id}`;
+        target.artifactDotDebt[key] = Number(target.artifactDotDebt[key] || 0) + cloud.damageRate * cloudElapsed;
+        const damage = Math.floor(target.artifactDotDebt[key]);
+        if (damage > 0) {
+          target.artifactDotDebt[key] -= damage;
+          serverActiveArtifactDamage(owner, target, room, damage, 'toxic', now);
+        }
+      }
+      cloud.lastTick = cloudUntil;
+    }
+  }
+  for (const room of rooms.values()) {
+    if (!room.sockets?.size) continue;
+    for (const target of [...room.enemies.values(), ...livePlayersInRoom(room)]) {
+      if (target.artifactBurnUntil <= Number(target.artifactBurnLastTick || 0) || target.dead || target.artifactBurnRate <= 0) continue;
+      const owner = players.get(target.artifactBurnSourceId);
+      if (!owner || owner.roomId !== room.id) continue;
+      const burnUntil = Math.min(now, target.artifactBurnUntil);
+      const burnElapsed = Math.max(0, burnUntil - Number(target.artifactBurnLastTick || burnUntil)) / 1000;
+      target.artifactBurnDebt = Number(target.artifactBurnDebt || 0) + target.artifactBurnRate * burnElapsed;
+      target.artifactBurnLastTick = burnUntil;
+      const damage = Math.floor(target.artifactBurnDebt);
+      if (damage > 0) {
+        target.artifactBurnDebt -= damage;
+        serverActiveArtifactDamage(owner, target, room, damage, 'fire', now);
+      }
+    }
+  }
+}, 1000);
+
+const playerSnapshotPhases = new (require('./src/server/periodic-actor-phases').PeriodicActorPhases)(1000);
+const activeRoomAiTicker = require('./src/server/active-room-ai-ticker').createActiveRoomAiTicker({
+  rooms, isLive: socketIsLive, intervalMs: ACTIVE_ROOM_AI_TICK_MS, maxDt: ACTIVE_ROOM_AI_MAX_DT, floorDt: DT,
+  onError: error => console.error('Active room AI tick failed:', error),
+  run: (room, dt) => {
+    const enemyStructureChanged = updateServerEnemies(room, dt);
+    syncWorldBattleRoomActors(room);
+    emitEnemySnapshot(room, enemyStructureChanged);
+  }
+});
+const runtimeTicker = require('./src/server/cooperative-ticker').createCooperativeTicker({
+  intervalMs: 1000 / TICK_RATE,
+  onError: error => console.error('Player/room runtime tick failed:', error),
+  run: async sweep => {
   // 1) Сначала двигаем игроков.
-  for (const p of players.values()) {
+  const radiationFieldsByRoom = new Map();
+  const authoredFieldsByLocation = new Map();
+  const wetZonesByLocation = new Map();
+  const tickPlayers = [...players.values()];
+  for (let offset = 0; offset < tickPlayers.length; offset += 32) {
+    if (sweep.due()) await sweep.pause();
+    serverRunWorldEconomicMutation([], () => {
+    for (const p of tickPlayers.slice(offset, offset + 32)) {
+    if (players.get(p.id) !== p) continue;
     const playerTickNow = Date.now();
     serverSettleMountedVehicle(p, playerTickNow);
     if (p.downed) {
@@ -35128,15 +41846,20 @@ setInterval(() => {
     serverRegenPlayerAp(p, playerTickNow);
     repairImpossibleServerPlayerVitals(p, playerTickNow);
     updateServerPlayerMedicalEffects(p, playerTickNow);
-    updateServerArtifactRegeneration(p, playerTickNow);
     const supportRoom = rooms.get(p.roomId);
-    const supportEffects = serverArtifactEffects(p);
+    const supportEffects = serverArtifactEffects(p, true);
+    updateServerArtifactRegeneration(p, playerTickNow, supportEffects);
     // Под дождём игрок мокнет так же, как в росе аномалии.
     const rainWet = !!supportRoom?.weather && !supportRoom.weather.sheltered
       && (supportRoom.weather.state === 'rain' || supportRoom.weather.state === 'storm');
+    const supportLocationId = supportRoom?.locationId;
+    if (supportRoom && !authoredFieldsByLocation.has(supportLocationId)) {
+      authoredFieldsByLocation.set(supportLocationId, ANOMALY_SYSTEM.authoredFields(supportLocationId));
+      wetZonesByLocation.set(supportLocationId,
+        (KROMKA_LOCATION_CATALOG.locations || []).find(row => row.id === supportLocationId)?.wetZones || []);
+    }
     tickArtifactRuntime(p, supportEffects, rainWet || (!!supportRoom && isWetEnvironment(p,
-      ANOMALY_SYSTEM.authoredFields(supportRoom.locationId),
-      (KROMKA_LOCATION_CATALOG.locations || []).find(row => row.id === supportRoom.locationId)?.wetZones || [])), playerTickNow);
+      authoredFieldsByLocation.get(supportLocationId), wetZonesByLocation.get(supportLocationId))), playerTickNow);
     if (isArtifactStunned(p, playerTickNow)) {
       p.input = { forward: 0, right: 0 }; p.vx = 0; p.vz = 0; p.moving = false;
     }
@@ -35151,8 +41874,9 @@ setInterval(() => {
     const moving = Math.abs(p.input.forward) + Math.abs(p.input.right) > 0.01;
     if (moving) {
       const speedFactor = (p.input.forward < -0.15 ? 0.58 : 1)
-        * (1 + serverArtifactEffects(p).speedPct)
-        * Number(supportRoom?.weather?.effects?.moveSpeedMultiplier ?? 1);
+        * (1 + supportEffects.speedPct)
+        * Number(supportRoom?.weather?.effects?.moveSpeedMultiplier ?? 1)
+        * (Number(p.artifactSlowUntil || 0) > playerTickNow ? 1 - Math.min(0.8, Number(p.artifactSlowPct || 0)) : 1);
       const legacyExtent = playerWorldExtent(p);
       const nextX = clamp(p.x + dx * PLAYER_SPEED * speedFactor * DT, -legacyExtent, legacyExtent);
       const nextZ = clamp(p.z + dz * PLAYER_SPEED * speedFactor * DT, -legacyExtent, legacyExtent);
@@ -35160,9 +41884,9 @@ setInterval(() => {
       const closedBounds = serverClosedLocationMovementBounds(p, room, PLAYER_COLLISION_RADIUS);
       if (!room || (
         (!closedBounds || serverPointInsideClosedLocationBounds(nextX, nextZ, closedBounds))
-        && (!room.damRoadRiverVersion
-          || !damRoadRiver.crossesWater(p.x, p.z, nextX, nextZ, PLAYER_COLLISION_RADIUS))
+        && !sectorTerrain.crossesWater(roomLocation(room)?.id,p.x,p.z,nextX,nextZ,PLAYER_COLLISION_RADIUS)
         && isRoomTerrainWalkableWorld(room, nextX, nextZ, PLAYER_COLLISION_RADIUS)
+        && !sectorTerrain.steepUphill(roomLocation(room)?.id,p.x,p.z,nextX,nextZ,PLAYER_COLLISION_RADIUS)
         && roomStaticCollisionMoveAllowed(room, p.x, p.z, nextX, nextZ, PLAYER_COLLISION_RADIUS)
         && roomEnemyCollisionMoveAllowed(room, p.x, p.z, nextX, nextZ, PLAYER_COLLISION_RADIUS)
       )) {
@@ -35171,15 +41895,34 @@ setInterval(() => {
       }
     }
 
+    serverUpdateArtifactCloudInvisibility(p, playerTickNow);
     const stepRadius = artifactFootstep(p, supportEffects, playerTickNow);
+    if (p.listenerFootstepX == null) { p.listenerFootstepX = p.x; p.listenerFootstepZ = p.z; }
+    if (supportRoom && !p.crouching && !p.mountedVehicle && p.moving
+      && Math.hypot(p.x - p.listenerFootstepX, p.z - p.listenerFootstepZ) > 0.25
+      && playerTickNow >= Number(p.nextListenerFootstepAt || 0)) {
+      p.nextListenerFootstepAt = playerTickNow + npcDoctrine.config.listener.footstepIntervalMs;
+      p.listenerFootstepX = p.x; p.listenerFootstepZ = p.z;
+      addRoomNoise(supportRoom, p.x, p.z, npcDoctrine.config.listener.footstepRange
+        * Number(supportRoom.weather?.effects?.hearingMultiplier ?? 1), p.id, 'listenerStep');
+    }
     // Шум дождя глушит шаги: враги слышат их ближе (room.weather.effects).
     if (stepRadius > 0) addRoomNoise(supportRoom, p.x, p.z, serverPlayerNoiseRadius(p, stepRadius)
       * Number(supportRoom?.weather?.effects?.hearingMultiplier ?? 1), p.id, 'footstep');
     const anomalyRoom = rooms.get(p.roomId);
+    if (anomalyRoom && !radiationFieldsByRoom.has(anomalyRoom.id))
+      radiationFieldsByRoom.set(anomalyRoom.id, ANOMALY_SYSTEM.snapshot(anomalyRoom.id, anomalyRoom.locationId, playerTickNow).fields);
+    const radiationFields = anomalyRoom ? radiationFieldsByRoom.get(anomalyRoom.id) : [];
+    const fieldDoseRate = ARTIFACT_RADIATION.fieldRadiationRate(radiationFields, p.x, p.z);
+    const stormDoseRate = Number(p.artifactRuntime?.stormRadiationUntil || 0) > playerTickNow
+      ? Number(p.artifactRuntime?.stormRadiationRate || 0) : 0;
+    ARTIFACT_RADIATION.applyRadiation(p, Math.max(fieldDoseRate, stormDoseRate), supportEffects, DT, playerTickNow);
+    serverApplyDerivedVitals(p, supportEffects);
     const anomalyHit = anomalyRoom ? ANOMALY_SYSTEM.evaluatePlayer({
       roomId: anomalyRoom.id,
       locationId: anomalyRoom.locationId,
       playerId: p.id,
+      authoredFields: authoredFieldsByLocation.get(anomalyRoom.locationId),
       x: p.x,
       z: p.z,
       now: playerTickNow
@@ -35201,7 +41944,7 @@ setInterval(() => {
         anomalyHit.damageType, anomalyHit.anomalyType === 'pull' ? -0.8 : anomalyHit.anomalyType === 'carousel' ? 0.8 : 0, playerTickNow);
       const downed = !secondChance && Number(p.hp || 0) <= 0
         && serverTryDownWorldActivityPlayer(p, anomalyRoom, playerTickNow);
-      const killed = Number(p.hp || 0) <= 0 && !secondChance;
+      const killed = Number(p.hp || 0) <= 0 && !secondChance && !downed;
       const payload = {
         ...anomalyHit,
         playerId: p.id,
@@ -35239,12 +41982,14 @@ setInterval(() => {
     }
   }
 
-  // 2) Потом серверный AI мобов. Здесь игрок может умереть и сменить комнату.
-  // Поэтому snapshots игроков собираем только после этого шага, иначе старый room
-  // может повторно добавить модель умершего игрока после события playerLeft.
-  let activeRoomAiBudget = 1;
+    });
+  }
+  // 2) Room housekeeping and low-priority empty-room AI. Occupied rooms have
+  // their own phased cooperative AI ticker above, independent of player work.
   let emptyRoomAiBudget = 1;
-  for (const room of rooms.values()) {
+  for (const room of [...rooms.values()]) {
+    if (sweep.due()) await sweep.pause();
+    if (rooms.get(room.id) !== room) continue;
     const beforeCleanupSize = room.sockets.size;
     for (const sid of [...room.sockets]) if (!socketIsLive(sid)) room.sockets.delete(sid);
     if (beforeCleanupSize > 0 && room.sockets.size === 0) markRoomEmptyIfNeeded(room, 'staleSocketCleanup');
@@ -35253,16 +41998,6 @@ setInterval(() => {
     if (room.sockets.size > 0) {
       room.emptyRoomAiUntil = 0;
       room.lastEmptyAiTickAt = roomNow;
-      const previousActiveAiTickAt = Number(room.lastActiveEnemyAiTickAt || roomNow - ACTIVE_ROOM_AI_TICK_MS);
-      const activeAiElapsedMs = Math.max(0, roomNow - previousActiveAiTickAt);
-      if (activeRoomAiBudget > 0 && activeAiElapsedMs >= ACTIVE_ROOM_AI_TICK_MS) {
-        activeRoomAiBudget -= 1;
-        room.lastActiveEnemyAiTickAt = roomNow;
-        const enemyDt = Math.min(ACTIVE_ROOM_AI_MAX_DT, Math.max(DT, activeAiElapsedMs / 1000));
-        const enemyStructureChanged = updateServerEnemies(room, enemyDt);
-        syncWorldBattleRoomActors(room);
-        emitEnemySnapshot(room, enemyStructureChanged);
-      }
       if (roomNow - Number(room.lastActiveHousekeepingAt || 0) >= ACTIVE_ROOM_HOUSEKEEPING_MS) {
         room.lastActiveHousekeepingAt = roomNow;
         if (restockRoomWorldContainersIfNeeded(room)) {
@@ -35273,7 +42008,7 @@ setInterval(() => {
           emitGroundItemsSnapshot(room, true);
         }
         if (updateRoomResourceRespawns(room, roomNow)) {
-          io.to(room.id).emit('worldState', { reason: 'resourceRespawn', state: currentRoomWorldState(room) });
+          emitRoomWorldState(room, { reason: 'resourceRespawn', state: currentRoomWorldState(room) });
         }
       }
     } else if (room.worldReady && roomNow - Number(room.lastEmptyAiTickAt || 0) >= EMPTY_ROOM_AI_TICK_MS) {
@@ -35305,20 +42040,44 @@ setInterval(() => {
     if (!byRoom.has(p.roomId)) byRoom.set(p.roomId, []);
     byRoom.get(p.roomId).push(p);
   }
-  const snapshotNow = Date.now();
   for (const [roomId, roomPlayers] of byRoom.entries()) {
+    if (sweep.due()) await sweep.pause();
     const room = rooms.get(roomId);
     if (!room) continue;
+    const snapshotNow = Date.now();
     // v7.74.55: the full player snapshot is no longer the movement stream.
     // playerState carries motion immediately; snapshot only reconciles room
     // membership/status. Throttling it removes small CPU/GC spikes on mobile and
     // prevents a second stream from fighting remote-player smoothing.
-    if (snapshotNow - Number(room.lastPlayerSnapshotAt || 0) < 1000) continue;
+    if (!playerSnapshotPhases.due(room, snapshotNow)) continue;
     room.lastPlayerSnapshotAt = snapshotNow;
-    const list = roomPlayers.map(publicPlayer);
-    io.to(roomId).volatile.emit('snapshot', { roomId, locationId: room?.locationId || '', t: snapshotNow, players: list });
+    // A socket may leave/join while a prior room yields. Rebuild membership at
+    // publication so no departed/dead actor reappears in an older snapshot.
+    const currentPlayers = [...room.sockets].map(sid => players.get(sid))
+      .filter(p => p && p.roomId === roomId && socketIsLive(p.id)
+        && (!p.dead || p.downed) && Number(p.hp || 0) > 0);
+    serverPublishPlayerSnapshots(roomId, room, currentPlayers, snapshotNow);
   }
-}, 1000 / TICK_RATE);
+  }
+});
+
+function serverPublishPlayerSnapshots(roomId, room, roomPlayers, now) {
+  const modern = [], legacy = [];
+  for (const sid of io.sockets.adapter.rooms.get(roomId) || []) {
+    const viewer = players.get(sid);
+    if (!viewer || viewer.roomId !== roomId || !socketIsLive(sid)) continue;
+    (viewer.playerSnapshotVersion === 1 ? modern : legacy).push(sid);
+  }
+  if (!modern.length && !legacy.length) return;
+  const list = roomPlayers.map(publicPlayer);
+  const envelope = { roomId, locationId: room.locationId || '', t: now };
+  if (legacy.length) io.to(legacy).volatile.emit('snapshot', { ...envelope, players: list });
+  if (!modern.length) return;
+  if (!room.playerStatusFrames) room.playerStatusFrames = new PlayerStatusFrames();
+  const frame = room.playerStatusFrames.build(list);
+  if (frame.changed.length) io.to(modern).emit('snapshot', { ...envelope, players: frame.changed });
+  io.to(modern).volatile.emit('playerVitals', { ...envelope, players: frame.rows });
+}
 
 function getLanUrls(port) {
   const urls = [];
@@ -35334,8 +42093,49 @@ function getLanUrls(port) {
 // Построенное на участках живёт в сохранениях: при старте города собираются уже
 // с ним, иначе мастерские пропадали до первой новой стройки.
 for (const city of ZONE_RUNTIME.cities()) serverRebuildCity(city.locationId);
+serverRewardBudgetPolicyReady = true;
+serverBlackMarketStore();
+serverSyncWorldSiteItemOpening();
+WASTELAND_SIM.setRewardSettlementHandler(serverWorldTaskRewardGroup);
+for (const city of ZONE_RUNTIME.cities()) serverAuctionStore(city.locationId);
+serverReleaseLegacyCurrencyCredits();
 
-server.listen(PORT, '0.0.0.0', () => {
+// Imported opening is fixed once, after legacy migrations, world creation and
+// seed books. Timers/join cannot run until this synchronous startup finishes.
+const discardedEphemeralMoney = ephemeralMoney.normalize(savesDb.ephemeralMonetaryCustody);
+if (savesDb.monetaryLedger && discardedEphemeralMoney.total > 0)
+  serverRecordMonetaryFlow('npc-wallet-restart', { burned: discardedEphemeralMoney.total });
+savesDb.ephemeralMonetaryCustody = ephemeralMoney.normalize(null);
+serverRetireRestartNpcItems();
+if (!savesDb.monetaryLedger) savesDb.monetaryLedger = monetaryLedger.initialize(
+  serverMonetaryCustody(), serverMonetaryCounterSources(), Date.now());
+serverMonetaryReady = true;
+serverSyncWorldItemFlows();
+serverEnsureItemCustodyOpening();
+persistSaves({ audit: true });
+
+const startupWarmupMetrics = startRuntime({
+  warmup() {
+    // Vertex packing was captured during the immutable runtime catalog read.
+    // Final startup GC still releases initialization temporaries before listen.
+    // Complete immutable saved city support before startup GC and listen.
+    sectorTerrain.prepareSavedGroundSupport();
+    // Authored support geometry is immutable during a server epoch. Mutable
+    // authoring/probe routes retain point-by-point cache invalidation.
+    const { pinBridgeRibbon } = require('./src/server/sector-bridge-ribbon');
+    for (const location of Object.values(LOCATIONS))
+      for (const bridge of sectorTerrain.find(location.id)?.bridges || []) pinBridgeRibbon(bridge);
+    serverRunWorldEconomicMutation([], () => {
+      serverTickEcology(Date.now());
+      if (WASTELAND_SIM.tick(Date.now(), { force: true })) invalidateWastelandPublicCache();
+      syncWorldSiteLocationDefinitions();
+    });
+    syncWorldCaravanPlayerTransfers();
+    serverMobilePartyPositions(Date.now());
+    persistSaves.characterJsonVersions?.enable();
+  },
+  collectGarbage: typeof global.gc === 'function' ? global.gc : null,
+  listen() { server.listen(PORT, UNITY_REVIEW_BUILD_DIR ? '127.0.0.1' : '0.0.0.0', () => {
   const address = server.address();
   const boundPort = address && typeof address === 'object'
     ? Number(address.port || PORT)
@@ -35347,10 +42147,12 @@ server.listen(PORT, '0.0.0.0', () => {
       ...defaultLocalServerOrigins(boundPort).split(',').filter(Boolean)
     );
   }
+  io.setAllowedOrigins?.(allowedOrigins);
   console.log(`${GAME_NAME} v${GAME_VERSION} server listening on :${boundPort}`);
   console.log(`Dev API mode: ${DEV_ACCESS_POLICY.mode}`);
   console.log(`Local: http://localhost:${boundPort}`);
   const lanUrls = getLanUrls(boundPort);
   if (lanUrls.length) console.log(`LAN: ${lanUrls.join('  |  ')}`);
   console.log(`Data directory: ${DATA_DIR}`);
+  }); }
 });

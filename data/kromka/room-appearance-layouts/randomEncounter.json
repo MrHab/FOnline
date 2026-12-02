@@ -1,0 +1,75 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "randomEncounter",
+  "theme": "Событие пути: открытый коридор с региональным окружением",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_randomEncounter_abandoned_service",
+    "room_randomEncounter_discarded_freight",
+    "room_randomEncounter_meeting_sign",
+    "room_randomEncounter_meeting_supply"
+  ],
+  "replacements": [
+    {
+      "id": "randomEncounter-cover-0",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomEncounter-cover-1",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomEncounter-cover-2",
+      "prefab": "SM_Env_Rock_02",
+      "x": 8,
+      "z": 12,
+      "y": -0.2
+    },
+    {
+      "id": "randomEncounter-cover-3",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomEncounter-cover-4",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_randomEncounter_abandoned_service",
+      "prefab": "SM_Bld_Junk_Shelter_01",
+      "x": -12,
+      "z": 15
+    },
+    {
+      "id": "room_randomEncounter_discarded_freight",
+      "prefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "x": 14,
+      "z": 16
+    },
+    {
+      "id": "room_randomEncounter_meeting_supply",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -8,
+      "z": 9
+    },
+    {
+      "id": "room_randomEncounter_meeting_sign",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "x": -8,
+      "z": 5
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "corridor",
+      "x": 0,
+      "z": 12
+    }
+  ]
+}

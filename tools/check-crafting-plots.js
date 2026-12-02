@@ -7,9 +7,13 @@
 // формуле 1 − 1/(1 + бонус/100) и нормализация сохранения.
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const plots = require('../src/server/crafting-plots');
 const { loadWorldEconomy } = require('../src/server/world-economy');
+const auction = require('../src/server/faction-market');
+const { readTieredCatalogs } = require('../src/server/kromka-tiers');
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -39,8 +43,8 @@ assert.equal(plots.plotIdFor('', 'x'), '');
   // Ремесло города (угодья, библия 4.5): переработка его семейства — профильный бонус на любом станке.
   assert.equal(Number(plots.plotReturnRate(config, 'settlement', 'tool_bench', false, true).toFixed(4)), Number((1 - 1 / 1.33).toFixed(4)),
     'the city craft adds the profile bonus on any bench');
-  const rows = plots.rollPlotReturns([{ id: 'scrap', qty: 10 }, { id: 'silver', qty: 5 }, { id: 'wood', qty: 1 }], 0.25, () => 0.4);
-  assert.deepEqual(plain(rows), [{ id: 'scrap', qty: 3 }], '2.5 scrap → 2 + roll; marks never return; 0.25 wood fails the roll');
+  const rows = plots.rollPlotReturns([{ id: 'ore', qty: 10 }, { id: 'silver', qty: 5 }, { id: 'wood', qty: 1 }], 0.25, () => 0.4);
+  assert.deepEqual(plain(rows), [{ id: 'ore', qty: 3 }], '2.5 ore → 2 + roll; marks never return; 0.25 wood fails the roll');
 }
 
 // --- торги ---------------------------------------------------------------------------------
@@ -138,7 +142,7 @@ assert.equal(plots.plotIdFor('', 'x'), '');
   const state = plots.normalizeCraftingPlotState(null, config);
   const plot = plots.ensurePlot(state, config, { locationId: 'balanceBunker', objectId: 'yard', station: 'weapon_bench' });
   plot.stationOwner = { characterId: 'builder', name: 'Строитель' };
-  plot.stationCost = { scrap: 20, weaponParts: 6 };
+  plot.stationCost = { ore: 20, weaponParts: 6 };
   assert(plots.placePlotBid(state, config, plot.id, { characterId: 'bidder', name: 'Ставящий' }, config.minBid, DAY).ok);
   const kept = plots.ensurePlot(state, config, { locationId: 'scrapTown', objectId: 'bench', station: 'tool_bench' });
   const changes = plots.retireLocationPlots(state, config, ['balanceBunker'], () => 2);
@@ -149,4 +153,109 @@ assert.equal(plots.plotIdFor('', 'x'), '');
   assert.deepEqual(plots.retireLocationPlots(state, config, ['balanceBunker'], () => 2), [], 'a second start changes nothing');
 }
 
-console.log('Crafting plots OK: lease auctions with refunds, late-bid extension, renewal and expiry, lessee fees and burned settlement fees, 15–43% material returns, plots of a former city closed with refunds, and a clean saved state.');
+// --- fixed authored compensation, genuine server price callback and restart -----------
+{
+  const catalogs = readTieredCatalogs(path.join(__dirname, '..', 'data'));
+  const basePrices = Object.fromEntries(catalogs.itemCatalog.items.map(item => [item.id, item.basePrice]));
+  for (const id of ['ore', 'weaponParts'])
+    assert(Number.isSafeInteger(basePrices[id]) && basePrices[id] > 0, `${id} must have an actual positive catalog price`);
+  const book = auction.normalizeMarketStore();
+  const forged = auction.placeBuyOrder(book, { ownerCharacterId: 'price-spoofer', ownerName: 'Bidder',
+    itemId: 'ore', qty: 1, price: 100000, durationMs: 86400000 }, undefined, DAY);
+  assert.equal(forged.ok, true);
+  assert.equal(auction.bestPrice(book, 'ore', 'buy', DAY), 100000, 'fixture has an unexecuted high bid');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  const context = vm.createContext({ Number, String, Math,
+    KROMKA_ITEM_INDEXES: { basePrices }, serverBaseItemId: id => id,
+    WORLD_ECONOMY: { ...economy, worldModel: { ...economy.worldModel, cityAuctions: true } },
+    normalizeLocationId: id => id, serverAuctionStore: () => book,
+    marketBestPrice: (store, id, side) => auction.bestPrice(store, id, side, DAY) });
+  for (const name of ['serverPlotAuthoredMaterialPrice', 'serverPlotMaterialPrice']) {
+    const start = source.indexOf(`function ${name}(`);
+    assert(start >= 0, `The production price helper ${name} is unavailable`);
+    vm.runInContext(source.slice(start, source.indexOf('\n}', start) + 2), context);
+  }
+  assert.equal(context.serverPlotMaterialPrice('scrapTown', 'ore'), basePrices.ore,
+    'unexecuted bid does not alter the actual server valuation');
+  const t0 = 50 * DAY;
+  const state = plots.normalizeCraftingPlotState(null, config, context.serverPlotAuthoredMaterialPrice);
+  const plot = plots.ensurePlot(state, config, { locationId: 'scrapTown', objectId: 'compensation', station: 'weapon_bench' });
+  plot.stationOwner = { characterId: 'builder', name: 'Builder' };
+  plot.stationCost = { ore: 20, weaponParts: 6 };
+  plot.lessee = { ...plot.stationOwner };
+  plot.leaseStartsAt = t0;
+  plot.leaseEndsAt = t0 + DAY;
+  const expected = Math.floor((20 * basePrices.ore + 6 * basePrices.weaponParts) * config.stationRefundPct);
+  const frozen = plots.freezeStationRefund(plot, config, context.serverPlotAuthoredMaterialPrice, 'build:paid-one');
+  assert.deepEqual(frozen, { version: 1, amount: expected, generation: 'build:paid-one',
+    prices: { ore: basePrices.ore, weaponParts: basePrices.weaponParts }, source: 'builtAuthored' });
+  assert.strictEqual(plots.freezeStationRefund(plot, { ...config, stationRefundPct: 1 }, () => 999999,
+    'build:replacement'), frozen, 'an existing entitlement is neither repriced nor replaced');
+  assert.equal(plots.stationRefundValue(plot), expected);
+  const restarted = plots.normalizeCraftingPlotState(plain(state), { ...config, stationRefundPct: 1 }, () => 1);
+  assert.deepEqual(restarted.plots[plot.id].stationRefund, frozen, 'saved valuation survives price/config changes');
+  const row = restarted.plots[plot.id];
+  assert(plots.placePlotBid(restarted, config, row.id, row.lessee, config.minBid, row.leaseEndsAt - 1).ok);
+  const renewedAt = row.auctionEndsAt;
+  assert.equal(plots.settleCraftingPlots(restarted, config, renewedAt, { priceOf: () => 100000 })[0].kind, 'renewed');
+  assert.equal(restarted.payouts.builder, undefined, 'renewal does not pay construction compensation');
+  assert.deepEqual(row.stationRefund, frozen, 'renewal retains the original entitlement');
+  assert(plots.placePlotBid(restarted, config, row.id, { characterId: 'heir', name: 'Heir' },
+    config.minBid, row.leaseEndsAt - 1).ok);
+  const transferAt = row.auctionEndsAt;
+  const changes = plots.settleCraftingPlots(restarted, config, transferAt, { priceOf: () => 100000 });
+  assert.equal(changes.find(change => change.kind === 'stationRefunded').refund, expected);
+  assert.equal(row.station, 'weapon_bench');
+  assert.equal(row.stationOwner, null);
+  assert.equal(row.stationCost, null);
+  assert.equal(row.stationRefund, undefined, 'handover consumes the compensation entitlement');
+  assert.deepEqual(plots.settleCraftingPlots(restarted, config, transferAt + 1), []);
+  const paid = plots.normalizeCraftingPlotState(plain(restarted), config, () => 999999);
+  assert.equal(plots.takePayout(paid, 'builder', 1), 1);
+  const partial = plots.normalizeCraftingPlotState(plain(paid), config, () => 999999);
+  assert.equal(plots.takePayout(partial, 'builder'), expected - 1);
+  assert.equal(plots.takePayout(partial, 'builder'), 0);
+  assert.equal(partial.plots[row.id].stationRefund, undefined, 'restart does not recreate a consumed entitlement');
+
+  const legacy = plain(state);
+  delete legacy.plots[plot.id].stationRefund;
+  legacy.version = 1;
+  const deferred = plots.normalizeCraftingPlotState(legacy, config);
+  assert.equal(deferred.plots[plot.id].stationRefund, undefined, 'missing author prices cannot freeze a zero legacy payment');
+  const migrated = plots.normalizeCraftingPlotState(legacy, config, context.serverPlotAuthoredMaterialPrice);
+  assert.equal(migrated.plots[plot.id].stationRefund.amount, expected);
+  assert.equal(migrated.plots[plot.id].stationRefund.source, 'legacyAuthored');
+  assert.equal(migrated.plots[plot.id].stationRefund.generation, `legacy:${plot.id}`);
+  const secondMigration = plots.normalizeCraftingPlotState(plain(migrated), { ...config, stationRefundPct: 1 }, () => 100000);
+  assert.deepEqual(secondMigration.plots[plot.id].stationRefund, migrated.plots[plot.id].stationRefund);
+  assert.equal(plots.retireLocationPlots(secondMigration, config, ['scrapTown'], () => 100000)
+    .find(change => change.kind === 'stationRefunded').refund, expected);
+  assert.equal(plots.takePayout(secondMigration, 'builder'), expected);
+  assert.deepEqual(plots.retireLocationPlots(secondMigration, config, ['scrapTown'], () => 100000), []);
+
+  for (const badRefund of [null, { ...frozen, amount: Infinity }, { ...frozen, amount: 1.5 },
+    { ...frozen, amount: Number.MAX_SAFE_INTEGER + 1 }, { ...frozen, version: 0 },
+    { ...frozen, prices: { ore: -1 } }, { ...frozen, generation: '' }]) {
+    const corrupted = plain(state);
+    corrupted.plots[plot.id].stationRefund = badRefund;
+    const blocked = plots.normalizeCraftingPlotState(corrupted, config, () => 100000);
+    assert.equal(blocked.plots[plot.id].stationRefund.invalid, true);
+    assert.equal(plots.stationRefundValue(blocked.plots[plot.id]), 0);
+    const again = plots.normalizeCraftingPlotState(plain(blocked), config, context.serverPlotAuthoredMaterialPrice);
+    assert.equal(again.plots[plot.id].stationRefund.invalid, true, 'damaged entitlement cannot be reminted as legacy');
+    plots.retireLocationPlots(again, config, ['scrapTown'], context.serverPlotAuthoredMaterialPrice);
+    assert.equal(plots.takePayout(again, 'builder'), 0, 'damaged compensation cannot be paid');
+  }
+  const overflowPlot = () => ({ id: 'safe', station: 'weapon_bench', stationOwner: { characterId: 'owner' },
+    stationCost: { ore: Number.MAX_SAFE_INTEGER } });
+  for (const price of [Infinity, 1.5, -1, 2]) {
+    const unsafe = overflowPlot();
+    assert.throws(() => plots.freezeStationRefund(unsafe, config, () => price, 'build:bad'));
+    assert.equal(unsafe.stationRefund, undefined, 'failed valuation does not create an entitlement');
+  }
+  const unsafeTotal = overflowPlot();
+  unsafeTotal.stationCost.weaponParts = 1;
+  assert.throws(() => plots.freezeStationRefund(unsafeTotal, config, () => 1, 'build:bad'), /safe integer/);
+}
+
+console.log('Crafting plots OK: lease auctions/refunds, guest fees and returns unchanged; fixed authored construction compensation, unexecuted bid immunity, renewal, one-time handover/retirement, legacy normalization/restart and safe fail-closed entitlements.');

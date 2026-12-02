@@ -1,0 +1,17 @@
+{
+    "schema": "roa.dryRoadCutRetainingResources.v1",
+    "ownerZoneId": "z_15_10",
+    "recipeId": "z_15_10_relay_closed_street_cut",
+    "sourceGroundHash": "b0cccc7e2556f6067148241a1b93a1b3e0ac40755d6f1cb04a040f377f59fe88",
+    "sourceProfileHash": "8ba1ac84f00d968280b95053bebc69c5387ad7004fa01d450453543eb8c01b2f",
+    "sourceCodeHash": "ab981a89f01ee4ea8494bdd9f8e8e98716b4737a0c9c705d137993b1af056f07",
+    "acceptedGeometryHash": "de283bd60f8c105c3cd783f02563237b4d415af283b9e0292a9fc00084374bb7",
+    "beforeMeshHash": "97b448c3d67f2a4a5375fdfcb7c9298b4526c276e982f331b1ce3b43ac5bbf20",
+    "beforeResourceKey": "RealmOfAshes/DryRoadCutBefore/z_15_10_97b448c3d67f2a4a5375fdfcb7c9298b4526c276e982f331b1ce3b43ac5bbf20",
+    "acceptanceResourceKey": "RealmOfAshes/DryRoadCutAcceptance/z_15_10_7293d09b53a4428af0db31ed116fafaf39b18b72ad77c584e6dfe5521d54cab8",
+    "acceptanceSHA256": "de07d3fda56a7fed62fb3f05d71350aee89861d932721a7f83ce8bc8c12e2e45",
+    "nativeCaptureManifestSHA256": "d0c664bdea7f581384d6e8cb2891bed9472c00138ff00c5b4adf90d28362cf5d",
+    "renderMeshHash": "893a3754a269139ae2d06d3d44261ef14ed318d419df2be315bb56f88bba7bad",
+    "renderResourceKey": "RealmOfAshes/DryRoadCutMeshes/z_15_10_893a3754a269139ae2d06d3d44261ef14ed318d419df2be315bb56f88bba7bad",
+    "bakedPieceCount": 174069
+}

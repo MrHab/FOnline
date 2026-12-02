@@ -1,0 +1,15 @@
+{
+  "id": "node",
+  "provider": "Hyper3D Rodin",
+  "generationId": "94f5a597-e377-42df-8b80-feaf0f7442ea",
+  "reference_upload_ids": [
+    "10deabfa-c336-4d8a-97a7-84c887aef601"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. An asymmetrical knot of intertwined swollen violet mineral tendrils, three bent tubes threading through each other with visible holes and dark cavities. Grown porous amethyst-black surface, lavender fissures, organic gravitational knot. No plumbing connectors. Match the reference silhouette and materials, one object only, no base, PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/node.png"
+}

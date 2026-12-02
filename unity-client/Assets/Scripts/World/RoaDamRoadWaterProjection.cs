@@ -104,6 +104,19 @@ namespace RealmOfAshes.World
         {
             float land = RoaZoneReliefProjection.RawHeightAt(relief, x, z, width, depth);
             if (!ProfileAt(z, out float center, out float halfWidth)) return land;
+            return BedFromProfile(land,x,z,center,halfWidth,depth);
+        }
+
+        public static float ExtendedBedHeightAt(RoaGlobalMapRelief relief,float x,float z)
+        {
+            Prepare(relief,320,320);
+            float land=RoaZoneReliefProjection.RawHeightAt(relief,x,z,320,320);
+            if(!ProfileAt(Mathf.Clamp(z,-160,160),out float center,out float halfWidth))return land;
+            return BedFromProfile(land,x,z,center,halfWidth,320);
+        }
+
+        private static float BedFromProfile(float land,float x,float z,float center,float halfWidth,float depth)
+        {
             float distance = Mathf.Abs(x - center);
             float canal = Pinch(z, depth);
             float water = WaterHeightAt(z);

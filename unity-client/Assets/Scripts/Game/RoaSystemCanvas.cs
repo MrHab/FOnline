@@ -39,12 +39,24 @@ namespace RealmOfAshes.Game
         private Canvas _canvas;
         private RectTransform _root;
         private GameObject _gearButton;
+        private RoaMobileControlsCanvas _mobileCanvas;
         private GameObject _menu;
         private GameObject _graphics;
         private GameObject _tutorial;
         private GameObject _hudToolbar;
         private Text _menuStatus;
         private Text _audioButtonLabel;
+        private Text _menuHeading;
+        private Button _menuClose;
+        private ScrollRect _menuScroll;
+        private readonly List<Button> _menuActions = new List<Button>(7);
+        private Rect _menuSafe;
+        private Rect _menuScreen;
+        private float _menuScale;
+        private float _menuDensity;
+        private bool _menuTouch;
+        private bool _menuPending;
+        private bool _menuLayoutValid;
         private Text _graphicsCurrent;
         private readonly List<Button> _presetButtons = new List<Button>();
         private readonly Dictionary<string, Text> _graphicsRows = new Dictionary<string, Text>();
@@ -62,9 +74,17 @@ namespace RealmOfAshes.Game
             if (!_root.gameObject.activeSelf) _root.gameObject.SetActive(true);
 
             bool editing = RoaHudLayout.Editing;
-            _gearButton.SetActive(!editing);
+            bool touchMenuVisible = _mobileCanvas != null && _mobileCanvas.Visible;
+            _gearButton.SetActive(!editing && !RoaGameBootstrap.BlocksWorldHud && !touchMenuVisible && Bootstrap.HudCanvas?.DesktopField != true);
             ((RectTransform)_gearButton.transform).anchoredPosition = new Vector2(-10f, -10f);
-            _menu.SetActive(Bootstrap.GameMenuOpen && !editing);
+            bool showMenu = Bootstrap.GameMenuOpen && !editing;
+            if (showMenu)
+            {
+                bool touch = Bootstrap.MobileControls != null
+                    ? Bootstrap.MobileControls.ControlsEnabled : Application.isMobilePlatform;
+                LayoutGameMenu(touch, !(_menu.activeInHierarchy && _menuLayoutValid));
+            }
+            _menu.SetActive(showMenu);
             _graphics.SetActive(Bootstrap.GraphicsOpen && !editing);
             _tutorial.SetActive(Bootstrap.TutorialOpen && !editing);
             _hudToolbar.SetActive(editing);
@@ -74,10 +94,8 @@ namespace RealmOfAshes.Game
             if (_menu.activeSelf)
             {
                 _menuStatus.text = Bootstrap.GameMenuActionPending ? Bootstrap.StatusText
-                    : "Локальная локация · Esc — закрыть";
-                foreach (Button button in _menu.GetComponentsInChildren<Button>())
-                    if (button.name == "SwitchCharacter" || button.name == "Logout")
-                        button.interactable = !Bootstrap.GameMenuActionPending;
+                    : (_menuTouch ? "" : "Локальная локация · Esc — закрыть");
+                _menuActions[0].interactable = _menuActions[1].interactable = !Bootstrap.GameMenuActionPending;
                 RefreshAudioLabel();
             }
             if (_graphics.activeSelf) RefreshGraphics();
@@ -88,6 +106,7 @@ namespace RealmOfAshes.Game
         private void EnsureBuilt()
         {
             if (_root != null) return;
+            _mobileCanvas = Bootstrap.GetComponent<RoaMobileControlsCanvas>();
 
             var canvasGo = new GameObject("SystemCanvas", typeof(RectTransform), typeof(Canvas),
                                           typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -111,21 +130,32 @@ namespace RealmOfAshes.Game
         /// <summary>#game-settings-btn: ⚙ в правом верхнем углу.</summary>
         private void BuildGearButton()
         {
-            Button gear = UiButton("GearButton", _root, "⚙", 22, () => Bootstrap.MenuOpenGameMenu(!Bootstrap.GameMenuOpen));
+            Button gear = UiButton("GearButton", _root, null, 22, () => Bootstrap.MenuOpenGameMenu(!Bootstrap.GameMenuOpen));
             var rect = (RectTransform)gear.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = new Vector2(-10f, -10f);
             rect.sizeDelta = new Vector2(40f, 40f);
+            RoaChatGearGraphic.Attach(rect, ButtonInk);
             _gearButton = gear.gameObject;
         }
 
         /// <summary>#game-settings-panel: 310px под ⚙, список кнопок и заметка.</summary>
         private void BuildMenu()
         {
-            RectTransform panel = Panel("GameMenu", new Vector2(1f, 1f), new Vector2(-10f, -58f), new Vector2(310f, 404f));
+            RectTransform panel = Panel("GameMenu", new Vector2(1f, 1f), new Vector2(-10f, -58f), new Vector2(310f, 404f), fieldMenu: true);
             _menu = panel.gameObject;
             PanelTitle(panel, "Меню", () => Bootstrap.MenuOpenGameMenu(false));
+
+            _menuHeading = panel.Find("Title").GetComponent<Text>();
+            _menuClose = panel.Find("Close").GetComponent<Button>();
+            _menuHeading.color = RoaUiPalette.Accent;
+            StyleGameMenuButton(_menuClose, RoaUiPalette.InkPrimary);
+            RectTransform viewport = Child("ActionsViewport", panel);
+            _menuScroll = viewport.gameObject.AddComponent<ScrollRect>();
+            RoaUiScroll.Configure(_menuScroll);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            _menuScroll.content = Child("Actions", viewport);
 
             string[] names = { "SwitchCharacter", "Logout", "EditHud", "ResetHud", "Graphics", "Audio", "Tutorial" };
             string[] labels = { "Сменить персонажа", "Выйти из аккаунта", "Редактировать HUD", "Сбросить HUD", "Настройки графики", "Звук", "Обучение и управление (F1)" };
@@ -141,18 +171,134 @@ namespace RealmOfAshes.Game
             };
             for (int i = 0; i < names.Length; i++)
             {
-                Button button = UiButton(names[i], panel, labels[i], 12, actions[i]);
-                var rect = (RectTransform)button.transform;
-                Place(rect, 0f, 1f, 1f, 1f, new Vector2(12f, -48f - i * 44f - 36f), new Vector2(-12f, -48f - i * 44f));
+                Button button = UiButton(names[i], _menuScroll.content, labels[i], 12, actions[i]);
+                StyleGameMenuButton(button, names[i] == "Logout" ? RoaUiPalette.Negative : RoaUiPalette.InkPrimary);
+                _menuActions.Add(button);
                 Text buttonLabel = button.GetComponentInChildren<Text>();
                 buttonLabel.alignment = TextAnchor.MiddleLeft;
                 if (names[i] == "Audio") _audioButtonLabel = buttonLabel;
             }
             RefreshAudioLabel();
 
-            _menuStatus = Label("Note", panel, 10, TextAnchor.UpperLeft, NoteInk);
+            _menuStatus = Label("Note", panel, 10, TextAnchor.UpperLeft, RoaUiPalette.InkLabel);
             _menuStatus.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(_menuStatus.rectTransform, 0f, 0f, 1f, 0f, new Vector2(12f, 8f), new Vector2(-12f, 34f));
+        }
+
+        private static void StyleGameMenuButton(Button button, Color ink)
+        {
+            Image image = button.image;
+            image.sprite = RoaUiPalette.Plate();
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
+            button.GetComponent<Outline>().effectColor = RoaUiPalette.TileBorder;
+            button.GetComponentInChildren<Text>(true).color = ink;
+            ColorBlock colors = button.colors;
+            colors.normalColor = RoaUiPalette.TileBg;
+            colors.highlightedColor = new Color32(56, 73, 76, 255);
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = RoaUiPalette.TileSelected;
+            colors.disabledColor = RoaUiPalette.PanelBg;
+            button.colors = colors;
+        }
+
+        private void LayoutGameMenu(bool touch, bool opening)
+        {
+            Rect screen = _canvas.pixelRect;
+            Rect safe = Screen.safeArea;
+            float scale = Mathf.Max(0.01f, _canvas.scaleFactor);
+            float density = RoaUiViewport.PixelsPerCssPixel(_canvas);
+            bool pending = Bootstrap.GameMenuActionPending;
+            if (!opening && _menuScreen == screen && _menuSafe == safe && _menuTouch == touch
+                && _menuPending == pending && Mathf.Approximately(scale, _menuScale)
+                && Mathf.Approximately(density, _menuDensity)) return;
+
+            _menuLayoutValid = true;
+            _menuScreen = screen;
+            _menuSafe = safe;
+            _menuTouch = touch;
+            _menuPending = pending;
+            _menuScale = scale;
+            _menuDensity = density;
+
+            // Mobile layout dimensions are CSS pixels. Desktop retains authored units when
+            // seven 36-unit rows already meet the same minimum hit height.
+            float cssUnit = density / scale;
+            float unit = touch ? cssUnit : Mathf.Max(1f, 44f * cssUnit / 36f);
+            float unitsToPixels = unit * scale;
+            float safeWidth = safe.width / unitsToPixels;
+            float safeHeight = safe.height / unitsToPixels;
+            float preferredWidth = touch ? Mathf.Clamp(safeWidth * 0.48f, 304f, 400f) : 310f;
+            float width = Mathf.Min(preferredWidth, Mathf.Max(1f, safeWidth - 16f));
+            bool grid = touch && width >= 300f;
+            float rowHeight = touch ? 48f : 36f;
+            float gap = touch ? 6f : 8f;
+            int rows = grid ? 4 : 7;
+            float contentHeight = rows * rowHeight + (rows - 1) * gap;
+            float head = touch ? 62f : 48f;
+            float foot = touch ? (pending ? 42f : 10f) : 56f;
+            float topMargin = touch ? 8f : Mathf.Min(58f, Mathf.Max(8f, safeHeight - head - foot - rowHeight - 8f));
+            float height = Mathf.Min(head + contentHeight + foot, Mathf.Max(1f, safeHeight - topMargin - 8f));
+            RectTransform panel = (RectTransform)_menu.transform;
+            panel.pivot = new Vector2(1f, 1f);
+            float right = Mathf.Min(touch ? 8f : 10f, safeWidth - width);
+            float top = touch ? (safeHeight - height) * 0.5f : topMargin;
+            panel.anchoredPosition = new Vector2((safe.xMax - screen.xMax) / scale - right * unit,
+                (safe.yMax - screen.yMax) / scale - top * unit);
+            panel.sizeDelta = new Vector2(width, height) * unit;
+
+            float side = touch ? 10f : 12f;
+            float closeHeight = touch ? 46f : Mathf.Max(26f, 44f * cssUnit / unit);
+            Place((RectTransform)_menuClose.transform, 1f, 1f, 1f, 1f,
+                new Vector2(-90f, -8f - closeHeight) * unit, new Vector2(-10f, -8f) * unit);
+            Text closeLabel = _menuClose.GetComponentInChildren<Text>(true);
+            closeLabel.fontSize = Mathf.RoundToInt((touch ? 15f : 11f) * unit);
+            Stretch(closeLabel.rectTransform, 2f * unit);
+            _menuHeading.fontSize = Mathf.RoundToInt((touch ? 19f : 16f) * unit);
+            Place(_menuHeading.rectTransform, 0f, 1f, 1f, 1f,
+                new Vector2(side, -head + 6f) * unit, new Vector2(-102f, -5f) * unit);
+
+            RectTransform viewport = _menuScroll.viewport;
+            Place(viewport, 0f, 0f, 1f, 1f, new Vector2(side, foot) * unit, new Vector2(-side, -head) * unit);
+            RectTransform content = _menuScroll.content;
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = Vector2.one;
+            content.pivot = new Vector2(0f, 1f);
+            content.sizeDelta = new Vector2(0f, contentHeight * unit);
+            bool overflow = head + foot + contentHeight > height + .01f;
+            _menuScroll.vertical = overflow;
+            if (opening || !overflow)
+            {
+                _menuScroll.StopMovement();
+                content.anchoredPosition = Vector2.zero;
+            }
+
+            for (int i = 0; i < _menuActions.Count; i++)
+            {
+                // Touch: graphics/audio, HUD edit/reset, help, then account actions.
+                int row = !grid ? i : i < 2 ? 3 : i < 4 ? 1 : i < 6 ? 0 : 2;
+                bool half = grid && i != 6;
+                bool rightColumn = half && i % 2 == 1;
+                float xMin = rightColumn ? .5f : 0f;
+                float xMax = half && !rightColumn ? .5f : 1f;
+                float rowTop = -row * (rowHeight + gap);
+                Button button = _menuActions[i];
+                Place((RectTransform)button.transform, xMin, 1f, xMax, 1f,
+                    new Vector2(rightColumn ? gap / 2f : 0f, rowTop - rowHeight) * unit,
+                    new Vector2(half && !rightColumn ? -gap / 2f : 0f, rowTop) * unit);
+                Text label = button.GetComponentInChildren<Text>(true);
+                label.fontSize = Mathf.RoundToInt((touch ? 15f : 12f) * unit);
+                label.horizontalOverflow = touch ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+                label.rectTransform.offsetMin = new Vector2(8f, touch ? 2f : 8f) * unit;
+                label.rectTransform.offsetMax = -label.rectTransform.offsetMin;
+                if (i == 6) label.text = touch ? "Обучение и управление" : "Обучение и управление (F1)";
+            }
+
+            _menuStatus.gameObject.SetActive(!touch || pending);
+            _menuStatus.fontSize = Mathf.RoundToInt((touch ? 14f : 10f) * unit);
+            _menuStatus.text = pending ? Bootstrap.StatusText : (touch ? "" : "Локальная локация · Esc — закрыть");
+            Place(_menuStatus.rectTransform, 0f, 0f, 1f, 0f,
+                new Vector2(side, 6f) * unit, new Vector2(-side, touch ? 38f : 34f) * unit);
         }
 
         private void RefreshAudioLabel()
@@ -240,7 +386,7 @@ namespace RealmOfAshes.Game
                 ? Mathf.RoundToInt(urp.renderScale * 100f) + "% · " + Screen.width + "×" + Screen.height
                 : Screen.width + "×" + Screen.height;
             _graphicsRows["shadows"].text = urp != null
-                ? (urp.supportsMainLightShadows ? "вкл · " + Mathf.RoundToInt(urp.shadowDistance) + " м" : "выкл")
+                ? (urp.supportsMainLightShadows && urp.shadowDistance > 0f ? "вкл · " + Mathf.RoundToInt(urp.shadowDistance) + " м" : "выкл")
                 : (QualitySettings.shadows == UnityEngine.ShadowQuality.Disable ? "выкл" : "вкл");
             RoaFogOfWar fog = FindAnyObjectByType<RoaFogOfWar>();
             _graphicsRows["fog"].text = fog == null ? "—" : (fog.ShowVisualFog ? "вкл · обзор " + fog.Radius + " кл." : "только видимость · обзор " + fog.Radius + " кл.");
@@ -287,7 +433,7 @@ namespace RealmOfAshes.Game
                 new[] { "Бой", "ЛКМ или ОГОНЬ атакует выбранную точку/цель. R — перезарядка, X — режим оружия. Урон, ОД, магазин и попадание всегда подтверждает сервер." },
                 new[] { "Взаимодействие", "Короткое E открывает разговор, торговлю, хранилище, контейнер, ресурс, станок, доску работ или переход между локациями. Удержание E открывает круг быстрых слотов; клавиши 1–6 используют слот сразу." },
                 new[] { "ПУТНИК", "Tab — состояние, I — инвентарь, K — навыки, P — крафт, Esc — закрыть. M — карта локации, нажатие колеса мыши — бросить болт. В инвентаре вкладки категорий и сортировка; кнопка «быстро» назначает предмет в быстрый слот." },
-                new[] { "HUD", "Имя, здоровье, опыт, миникарта и панель действий всегда видны во время игры. В меню ⚙ можно включить «Редактировать HUD» и перетащить панели; «Сбросить HUD» возвращает раскладку." },
+                new[] { "HUD", "Имя, здоровье, опыт, миникарта и панель действий всегда видны во время игры. В игровом меню можно включить «Редактировать HUD» и перетащить панели; «Сбросить HUD» возвращает раскладку." },
                 new[] { "Зоны и ворота", "Мир — сетка зон. Ворота на краю зоны ведут в соседнюю, золотая полоса на краю поселения — в его зону. Кнопка «КАРТА МИРА» у миникарты показывает, где вы. Проводник в городе фракции бесплатно ведёт в другой город, но только налегке: без экипировки и с пустым рюкзаком." },
                 new[] { "Активности", "Задания берут на доске работ. В локации следуйте золотым целям; после основной задачи доберитесь до зелёной «ЭВАКУАЦИИ». Результат и начисленную награду подтверждает сервер." }
             };
@@ -408,7 +554,7 @@ namespace RealmOfAshes.Game
 
         // --- Утилиты ---------------------------------------------------------
 
-        private RectTransform Panel(string name, Vector2 anchor, Vector2 position, Vector2 size)
+        private RectTransform Panel(string name, Vector2 anchor, Vector2 position, Vector2 size, bool fieldMenu = false)
         {
             RectTransform panel = Child(name, _root);
             panel.anchorMin = panel.anchorMax = anchor;
@@ -417,9 +563,15 @@ namespace RealmOfAshes.Game
             panel.sizeDelta = size;
             Image surface = panel.gameObject.AddComponent<Image>();
             surface.color = PanelBg;
-            RoaApocalypseUiKit.StyleWindow(surface, true);
+            if (fieldMenu)
+            {
+                surface.sprite = RoaUiPalette.Plate();
+                surface.type = Image.Type.Sliced;
+                surface.color = RoaUiPalette.CanvasBg;
+            }
+            else RoaApocalypseUiKit.StyleWindow(surface, true);
             Outline outline = panel.gameObject.AddComponent<Outline>();
-            outline.effectColor = PanelBorder;
+            outline.effectColor = fieldMenu ? RoaUiPalette.PanelBorder : PanelBorder;
             outline.effectDistance = new Vector2(1f, -1f);
             panel.gameObject.SetActive(false);
             return panel;
@@ -450,9 +602,12 @@ namespace RealmOfAshes.Game
             outline.effectDistance = new Vector2(1f, -1f);
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
-            Text label = Label("Label", (RectTransform)go.transform, size, TextAnchor.MiddleCenter, ButtonInk);
-            Stretch(label.rectTransform, 8f);
-            label.text = caption;
+            if (caption != null)
+            {
+                Text label = Label("Label", (RectTransform)go.transform, size, TextAnchor.MiddleCenter, ButtonInk);
+                Stretch(label.rectTransform, 8f);
+                label.text = caption;
+            }
             button.onClick.AddListener(() => onClick());
             return button;
         }

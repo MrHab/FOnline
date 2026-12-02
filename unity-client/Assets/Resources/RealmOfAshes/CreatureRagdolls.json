@@ -1,0 +1,1777 @@
+{
+  "schema": "roa.hybridRagdolls.v1",
+  "maxActive": 12,
+  "maxBuildsPerFrame": 1,
+  "maxDistance": 45,
+  "profiles": [
+    {
+      "id": "burned",
+      "rootBone": "root",
+      "modelKeys": [
+        "kromkaBurned"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "pelvis",
+          "end": "spine_01",
+          "radius": 0.135,
+          "mass": 11.0,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "spine_01",
+          "end": "spine_02",
+          "radius": 0.138183,
+          "mass": 12.0,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "spine_02",
+          "end": "neck_01",
+          "radius": 0.17,
+          "mass": 10.0,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "head",
+          "length": 0.24,
+          "radius": 0.063861,
+          "mass": 4.5,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35,
+          "centerForward": 0.035
+        },
+        {
+          "bone": "upperarm_l",
+          "end": "lowerarm_l",
+          "radius": 0.065,
+          "mass": 3.0,
+          "low": -60,
+          "high": 120,
+          "twist": 45,
+          "side": 80
+        },
+        {
+          "bone": "lowerarm_l",
+          "end": "hand_l",
+          "radius": 0.055,
+          "mass": 2.0,
+          "low": 0,
+          "high": 135,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "hand_l",
+          "length": 0.168628,
+          "radius": 0.045,
+          "mass": 2.0,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "thigh_l",
+          "end": "calf_l",
+          "radius": 0.09,
+          "mass": 6.0,
+          "low": -45,
+          "high": 100,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "calf_l",
+          "end": "foot_l",
+          "radius": 0.07,
+          "mass": 3.0,
+          "low": 0,
+          "high": 130,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "foot_l",
+          "length": 0.169001,
+          "radius": 0.05,
+          "mass": 2.0,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "upperarm_r",
+          "end": "lowerarm_r",
+          "radius": 0.065,
+          "mass": 3.0,
+          "low": -60,
+          "high": 120,
+          "twist": 45,
+          "side": 80
+        },
+        {
+          "bone": "lowerarm_r",
+          "end": "hand_r",
+          "radius": 0.055,
+          "mass": 2.0,
+          "low": 0,
+          "high": 135,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "hand_r",
+          "length": 0.16639,
+          "radius": 0.045,
+          "mass": 2.0,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "thigh_r",
+          "end": "calf_r",
+          "radius": 0.09,
+          "mass": 6.0,
+          "low": -45,
+          "high": 100,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "calf_r",
+          "end": "foot_r",
+          "radius": 0.07,
+          "mass": 3.0,
+          "low": 0,
+          "high": 130,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "foot_r",
+          "length": 0.186239,
+          "radius": 0.05,
+          "mass": 2.0,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        }
+      ]
+    },
+    {
+      "id": "fold",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaFold"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Torso",
+          "radius": 0.29,
+          "mass": 33.962264,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Torso",
+          "end": "Neck",
+          "radius": 0.3,
+          "mass": 29.716981,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Neck",
+          "end": "Head",
+          "radius": 0.17,
+          "mass": 7.075472,
+          "low": -30,
+          "high": 45,
+          "twist": 25,
+          "side": 30
+        },
+        {
+          "bone": "Head",
+          "length": 0.38,
+          "radius": 0.2,
+          "mass": 9.90566,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "FrontUpper.L",
+          "end": "FrontLower.L",
+          "radius": 0.13,
+          "mass": 12.735849,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.L",
+          "end": "FrontFoot.L",
+          "radius": 0.1,
+          "mass": 8.490566,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "end": "Knuckles.L",
+          "radius": 0.09,
+          "mass": 4.245283,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.L",
+          "end": "RearLower.L",
+          "radius": 0.065821,
+          "mass": 4.245283,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.L",
+          "end": "RearFoot.L",
+          "radius": 0.07,
+          "mass": 2.830189,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearFoot.L",
+          "length": 0.19,
+          "radius": 0.06,
+          "mass": 2.122642,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "FrontUpper.R",
+          "end": "FrontLower.R",
+          "radius": 0.13,
+          "mass": 12.735849,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.R",
+          "end": "FrontFoot.R",
+          "radius": 0.1,
+          "mass": 8.490566,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "end": "Knuckles.R",
+          "radius": 0.09,
+          "mass": 4.245283,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.R",
+          "end": "RearLower.R",
+          "radius": 0.069493,
+          "mass": 4.245283,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.R",
+          "end": "RearFoot.R",
+          "radius": 0.07,
+          "mass": 2.830189,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearFoot.R",
+          "length": 0.19,
+          "radius": 0.06,
+          "mass": 2.122642,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        }
+      ]
+    },
+    {
+      "id": "rykhlyak",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaRykhlyak"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Torso",
+          "radius": 0.22,
+          "mass": 27.777778,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Torso",
+          "end": "Neck",
+          "radius": 0.22,
+          "mass": 30.0,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Neck",
+          "end": "Head",
+          "radius": 0.121,
+          "mass": 7.777778,
+          "low": -30,
+          "high": 45,
+          "twist": 25,
+          "side": 30
+        },
+        {
+          "bone": "Head",
+          "length": 0.379687,
+          "radius": 0.143,
+          "mass": 8.888889,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "FrontUpper.L",
+          "end": "FrontLower.L",
+          "radius": 0.088,
+          "mass": 3.333333,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.L",
+          "end": "FrontFoot.L",
+          "radius": 0.066,
+          "mass": 2.222222,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "length": 0.104461,
+          "radius": 0.055,
+          "mass": 1.111111,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.L",
+          "end": "RearLower.L",
+          "radius": 0.11,
+          "mass": 4.444444,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.L",
+          "end": "RearHock.L",
+          "radius": 0.067121,
+          "mass": 2.777778,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "end": "RearFoot.L",
+          "radius": 0.049219,
+          "mass": 1.111111,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.L",
+          "length": 0.134129,
+          "radius": 0.055,
+          "mass": 1.111111,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "FrontUpper.R",
+          "end": "FrontLower.R",
+          "radius": 0.088,
+          "mass": 3.333333,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.R",
+          "end": "FrontFoot.R",
+          "radius": 0.066,
+          "mass": 2.222222,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "length": 0.103198,
+          "radius": 0.055,
+          "mass": 1.111111,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.R",
+          "end": "RearLower.R",
+          "radius": 0.11,
+          "mass": 4.444444,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.R",
+          "end": "RearHock.R",
+          "radius": 0.065571,
+          "mass": 2.777778,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "end": "RearFoot.R",
+          "radius": 0.048585,
+          "mass": 1.111111,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.R",
+          "length": 0.129444,
+          "radius": 0.055,
+          "mass": 1.111111,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "Tail1",
+          "end": "Tail2",
+          "radius": 0.0594,
+          "mass": 2.222222,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail2",
+          "length": 0.112493,
+          "radius": 0.0297,
+          "mass": 1.111111,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        }
+      ]
+    },
+    {
+      "id": "listener",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaListener"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Torso",
+          "radius": 0.18,
+          "mass": 18.939394,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Torso",
+          "end": "Neck",
+          "radius": 0.164605,
+          "mass": 20.454545,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Neck",
+          "end": "Head",
+          "radius": 0.099,
+          "mass": 5.30303,
+          "low": -30,
+          "high": 45,
+          "twist": 25,
+          "side": 30
+        },
+        {
+          "bone": "Head",
+          "length": 0.324,
+          "radius": 0.117,
+          "mass": 6.060606,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "FrontUpper.L",
+          "end": "FrontLower.L",
+          "radius": 0.072,
+          "mass": 2.272727,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.L",
+          "end": "FrontFoot.L",
+          "radius": 0.054,
+          "mass": 1.515152,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "length": 0.155451,
+          "radius": 0.045,
+          "mass": 0.757576,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.L",
+          "end": "RearLower.L",
+          "radius": 0.09,
+          "mass": 3.030303,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.L",
+          "end": "RearHock.L",
+          "radius": 0.063,
+          "mass": 1.893939,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "end": "RearFoot.L",
+          "radius": 0.045,
+          "mass": 0.757576,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.L",
+          "length": 0.08074,
+          "radius": 0.045,
+          "mass": 0.757576,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "FrontUpper.R",
+          "end": "FrontLower.R",
+          "radius": 0.072,
+          "mass": 2.272727,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.R",
+          "end": "FrontFoot.R",
+          "radius": 0.054,
+          "mass": 1.515152,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "length": 0.15795,
+          "radius": 0.045,
+          "mass": 0.757576,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.R",
+          "end": "RearLower.R",
+          "radius": 0.09,
+          "mass": 3.030303,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.R",
+          "end": "RearHock.R",
+          "radius": 0.063,
+          "mass": 1.893939,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "end": "RearFoot.R",
+          "radius": 0.045,
+          "mass": 0.757576,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.R",
+          "length": 0.075517,
+          "radius": 0.045,
+          "mass": 0.757576,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "Tail1",
+          "end": "Tail2",
+          "radius": 0.0486,
+          "mass": 1.515152,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail2",
+          "length": 0.126,
+          "radius": 0.0243,
+          "mass": 0.757576,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        }
+      ]
+    },
+    {
+      "id": "mourner",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaMourner"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Torso",
+          "radius": 0.176798,
+          "mass": 22.462562,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Torso",
+          "end": "Neck",
+          "radius": 0.165105,
+          "mass": 24.259567,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Neck",
+          "end": "Head",
+          "radius": 0.1155,
+          "mass": 6.289517,
+          "low": -30,
+          "high": 45,
+          "twist": 25,
+          "side": 30
+        },
+        {
+          "bone": "Head",
+          "length": 0.216824,
+          "radius": 0.1365,
+          "mass": 7.18802,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "FrontUpper.L",
+          "end": "FrontLower.L",
+          "radius": 0.084,
+          "mass": 2.695507,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.L",
+          "end": "FrontFoot.L",
+          "radius": 0.063,
+          "mass": 1.797005,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "length": 0.189,
+          "radius": 0.0525,
+          "mass": 0.898502,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.L",
+          "end": "RearLower.L",
+          "radius": 0.04826,
+          "mass": 3.59401,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.L",
+          "end": "RearHock.L",
+          "radius": 0.057946,
+          "mass": 2.246256,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "end": "RearFoot.L",
+          "radius": 0.0525,
+          "mass": 0.898502,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.L",
+          "length": 0.076214,
+          "radius": 0.049562,
+          "mass": 0.898502,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "FrontUpper.R",
+          "end": "FrontLower.R",
+          "radius": 0.075218,
+          "mass": 2.695507,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.R",
+          "end": "FrontFoot.R",
+          "radius": 0.063,
+          "mass": 1.797005,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "length": 0.189,
+          "radius": 0.0525,
+          "mass": 0.898502,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.R",
+          "end": "RearLower.R",
+          "radius": 0.054891,
+          "mass": 3.59401,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.R",
+          "end": "RearHock.R",
+          "radius": 0.053174,
+          "mass": 2.246256,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "end": "RearFoot.R",
+          "radius": 0.049546,
+          "mass": 0.898502,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.R",
+          "length": 0.189,
+          "radius": 0.049033,
+          "mass": 0.898502,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "Tail1",
+          "end": "Tail2",
+          "radius": 0.0567,
+          "mass": 1.797005,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail2",
+          "end": "Tail3",
+          "radius": 0.02835,
+          "mass": 0.898502,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail3",
+          "end": "Tail4",
+          "radius": 0.0189,
+          "mass": 0.599002,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail4",
+          "length": 0.103953,
+          "radius": 0.014175,
+          "mass": 0.449251,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        }
+      ]
+    },
+    {
+      "id": "lantern",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaLantern"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Torso",
+          "radius": 0.31,
+          "mass": 78.125,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Torso",
+          "end": "Neck",
+          "radius": 0.275575,
+          "mass": 84.375,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Neck",
+          "end": "Head",
+          "radius": 0.1705,
+          "mass": 21.875,
+          "low": -30,
+          "high": 45,
+          "twist": 25,
+          "side": 30
+        },
+        {
+          "bone": "Head",
+          "length": 0.217,
+          "radius": 0.068212,
+          "mass": 25.0,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "FrontUpper.L",
+          "end": "FrontLower.L",
+          "radius": 0.086523,
+          "mass": 9.375,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.L",
+          "end": "FrontFoot.L",
+          "radius": 0.049744,
+          "mass": 6.25,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "length": 0.08238,
+          "radius": 0.056194,
+          "mass": 3.125,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.L",
+          "end": "RearLower.L",
+          "radius": 0.057861,
+          "mass": 12.5,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.L",
+          "end": "RearHock.L",
+          "radius": 0.084924,
+          "mass": 7.8125,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "end": "RearFoot.L",
+          "radius": 0.0775,
+          "mass": 3.125,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.L",
+          "length": 0.098008,
+          "radius": 0.059315,
+          "mass": 3.125,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "FrontUpper.R",
+          "end": "FrontLower.R",
+          "radius": 0.097526,
+          "mass": 9.375,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontLower.R",
+          "end": "FrontFoot.R",
+          "radius": 0.048289,
+          "mass": 6.25,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "length": 0.077661,
+          "radius": 0.055018,
+          "mass": 3.125,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearUpper.R",
+          "end": "RearLower.R",
+          "radius": 0.05983,
+          "mass": 12.5,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "RearLower.R",
+          "end": "RearHock.R",
+          "radius": 0.1085,
+          "mass": 7.8125,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "end": "RearFoot.R",
+          "radius": 0.0775,
+          "mass": 3.125,
+          "low": -35,
+          "high": 45,
+          "twist": 8,
+          "side": 10
+        },
+        {
+          "bone": "RearFoot.R",
+          "length": 0.193795,
+          "radius": 0.0775,
+          "mass": 3.125,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        }
+      ]
+    },
+    {
+      "id": "dustling",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaDustling"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.35,
+      "backVelocity": 0.3,
+      "contactPadding": 0.01,
+      "foldVelocity": 0.9,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Head",
+          "radius": 0.2,
+          "mass": 17.964072,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Head",
+          "length": 0.24,
+          "radius": 0.11,
+          "mass": 4.491018,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "FrontCoxa.L",
+          "end": "FrontFemur.L",
+          "radius": 0.038,
+          "mass": 0.449102,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "FrontFemur.L",
+          "end": "FrontTibia.L",
+          "radius": 0.032,
+          "mass": 0.359281,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "FrontTibia.L",
+          "end": "FrontTarsus.L",
+          "radius": 0.026,
+          "mass": 0.299401,
+          "low": -90,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontTarsus.L",
+          "length": 0.035,
+          "radius": 0.020856,
+          "mass": 0.149701,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "MiddleCoxa.L",
+          "end": "MiddleFemur.L",
+          "radius": 0.038,
+          "mass": 0.449102,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "MiddleFemur.L",
+          "end": "MiddleTibia.L",
+          "radius": 0.032,
+          "mass": 0.359281,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "MiddleTibia.L",
+          "end": "MiddleTarsus.L",
+          "radius": 0.026,
+          "mass": 0.299401,
+          "low": -90,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "MiddleTarsus.L",
+          "length": 0.035,
+          "radius": 0.019624,
+          "mass": 0.149701,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearCoxa.L",
+          "end": "RearFemur.L",
+          "radius": 0.038,
+          "mass": 0.449102,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "RearFemur.L",
+          "end": "RearTibia.L",
+          "radius": 0.032,
+          "mass": 0.359281,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "RearTibia.L",
+          "end": "RearTarsus.L",
+          "radius": 0.026,
+          "mass": 0.299401,
+          "low": -90,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearTarsus.L",
+          "length": 0.035,
+          "radius": 0.020993,
+          "mass": 0.149701,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "FrontCoxa.R",
+          "end": "FrontFemur.R",
+          "radius": 0.038,
+          "mass": 0.449102,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "FrontFemur.R",
+          "end": "FrontTibia.R",
+          "radius": 0.032,
+          "mass": 0.359281,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "FrontTibia.R",
+          "end": "FrontTarsus.R",
+          "radius": 0.026,
+          "mass": 0.299401,
+          "low": -90,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontTarsus.R",
+          "length": 0.035,
+          "radius": 0.022,
+          "mass": 0.149701,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "MiddleCoxa.R",
+          "end": "MiddleFemur.R",
+          "radius": 0.038,
+          "mass": 0.449102,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "MiddleFemur.R",
+          "end": "MiddleTibia.R",
+          "radius": 0.032,
+          "mass": 0.359281,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "MiddleTibia.R",
+          "end": "MiddleTarsus.R",
+          "radius": 0.026,
+          "mass": 0.299401,
+          "low": -90,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "MiddleTarsus.R",
+          "length": 0.035,
+          "radius": 0.018347,
+          "mass": 0.149701,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        },
+        {
+          "bone": "RearCoxa.R",
+          "end": "RearFemur.R",
+          "radius": 0.038,
+          "mass": 0.449102,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "RearFemur.R",
+          "end": "RearTibia.R",
+          "radius": 0.032,
+          "mass": 0.359281,
+          "low": -35,
+          "high": 55,
+          "twist": 15,
+          "side": 25
+        },
+        {
+          "bone": "RearTibia.R",
+          "end": "RearTarsus.R",
+          "radius": 0.026,
+          "mass": 0.299401,
+          "low": -90,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "RearTarsus.R",
+          "length": 0.035,
+          "radius": 0.020251,
+          "mass": 0.149701,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18
+        }
+      ]
+    },
+    {
+      "id": "rat",
+      "rootBone": "root",
+      "modelKeys": [
+        "kromkaRat"
+      ],
+      "anatomicalMass": true,
+      "animationSeconds": 0.12,
+      "blendSeconds": 0.18,
+      "minimumSeconds": 3.2,
+      "maximumSeconds": 8,
+      "sideVelocity": 0.12,
+      "backVelocity": 0.1,
+      "contactPadding": 0.003,
+      "foldVelocity": 0.5,
+      "parts": [
+        {
+          "bone": "Body",
+          "end": "Shoulders",
+          "radius": 0.05783,
+          "mass": 1.127349,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Shoulders",
+          "end": "Neck",
+          "radius": 0.052887,
+          "mass": 0.751566,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "Neck",
+          "end": "Head",
+          "radius": 0.04,
+          "mass": 0.208768,
+          "low": -30,
+          "high": 45,
+          "twist": 25,
+          "side": 30
+        },
+        {
+          "bone": "Head",
+          "length": 0.094214,
+          "radius": 0.037992,
+          "mass": 0.417537,
+          "low": -30,
+          "high": 60,
+          "twist": 25,
+          "side": 35
+        },
+        {
+          "bone": "Back",
+          "end": "Tail1",
+          "radius": 0.065,
+          "mass": 0.417537,
+          "low": -18,
+          "high": 25,
+          "twist": 15,
+          "side": 18
+        },
+        {
+          "bone": "FrontLeg.L",
+          "end": "FrontUpLeg.L",
+          "radius": 0.024,
+          "mass": 0.083507,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontUpLeg.L",
+          "end": "FrontLowLeg.L",
+          "radius": 0.019,
+          "mass": 0.083507,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontLowLeg.L",
+          "end": "FrontFoot.L",
+          "radius": 0.012426,
+          "mass": 0.041754,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "length": 0.051943,
+          "radius": 0.012003,
+          "mass": 0.029228,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18,
+          "parentBone": "FrontLowLeg.L"
+        },
+        {
+          "bone": "BackLeg.L",
+          "end": "BackUpLeg.L",
+          "radius": 0.024,
+          "mass": 0.083507,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "BackUpLeg.L",
+          "end": "BackLowLeg.L",
+          "radius": 0.019,
+          "mass": 0.083507,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "BackLowLeg.L",
+          "end": "BackFoot.L",
+          "radius": 0.015,
+          "mass": 0.041754,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "BackFoot.L",
+          "length": 0.06,
+          "radius": 0.015,
+          "mass": 0.029228,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18,
+          "parentBone": "BackLowLeg.L"
+        },
+        {
+          "bone": "FrontLeg.R",
+          "end": "FrontUpLeg.R",
+          "radius": 0.024,
+          "mass": 0.083507,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "FrontUpLeg.R",
+          "end": "FrontLowLeg.R",
+          "radius": 0.019,
+          "mass": 0.083507,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontLowLeg.R",
+          "end": "FrontFoot.R",
+          "radius": 0.014305,
+          "mass": 0.041754,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "length": 0.051943,
+          "radius": 0.01409,
+          "mass": 0.029228,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18,
+          "parentBone": "FrontLowLeg.R"
+        },
+        {
+          "bone": "BackLeg.R",
+          "end": "BackUpLeg.R",
+          "radius": 0.024,
+          "mass": 0.083507,
+          "low": -45,
+          "high": 75,
+          "twist": 20,
+          "side": 30
+        },
+        {
+          "bone": "BackUpLeg.R",
+          "end": "BackLowLeg.R",
+          "radius": 0.019,
+          "mass": 0.083507,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "BackLowLeg.R",
+          "end": "BackFoot.R",
+          "radius": 0.015,
+          "mass": 0.041754,
+          "low": -100,
+          "high": 5,
+          "twist": 0,
+          "side": 0
+        },
+        {
+          "bone": "BackFoot.R",
+          "length": 0.06,
+          "radius": 0.015,
+          "mass": 0.029228,
+          "low": -45,
+          "high": 55,
+          "twist": 12,
+          "side": 18,
+          "parentBone": "BackLowLeg.R"
+        },
+        {
+          "bone": "Tail1",
+          "end": "Tail3",
+          "radius": 0.014783,
+          "mass": 0.041754,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail3",
+          "end": "Tail5",
+          "radius": 0.011553,
+          "mass": 0.041754,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        },
+        {
+          "bone": "Tail5",
+          "length": 0.150424,
+          "radius": 0.008716,
+          "mass": 0.041754,
+          "low": -25,
+          "high": 25,
+          "twist": 20,
+          "side": 25
+        }
+      ]
+    }
+  ]
+}

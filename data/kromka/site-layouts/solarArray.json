@@ -1,0 +1,1793 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "solarArray",
+  "site": {
+    "id": "solarArray",
+    "zone": "z_17_07",
+    "name": "Солнечное поле №4",
+    "kind": "production",
+    "safe": false,
+    "center": {
+      "x": -80,
+      "z": -64
+    },
+    "size": {
+      "x": 60,
+      "z": 48
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -28
+  },
+  "objects": [
+    {
+      "id": "panel_0_0",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -20,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-0-0",
+      "sourceObjectId": "solarArray-panel-0-0",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-0-0 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_0_0_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -23.1,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_0_0_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -16.9,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_0_1",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -20,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-0-1",
+      "sourceObjectId": "solarArray-panel-0-1",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-0-1 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_0_1_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -23.1,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_0_1_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -16.9,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_0_2",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -20,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-0-2",
+      "sourceObjectId": "solarArray-panel-0-2",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-0-2 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_0_2_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -23.1,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_0_2_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -16.9,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_1_0",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -10,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-1-0",
+      "sourceObjectId": "solarArray-panel-1-0",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-1-0 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_1_0_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -13.1,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_1_0_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -6.9,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_1_1",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -10,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-1-1",
+      "sourceObjectId": "solarArray-panel-1-1",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-1-1 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_1_1_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -13.1,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_1_1_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -6.9,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_1_2",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -10,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-1-2",
+      "sourceObjectId": "solarArray-panel-1-2",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-1-2 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_1_2_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -13.1,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_1_2_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -6.9,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_2_0",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 0,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-2-0",
+      "sourceObjectId": "solarArray-panel-2-0",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-2-0 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_2_0_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -3.1,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_2_0_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 3.1,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_2_1",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-2-1",
+      "sourceObjectId": "solarArray-panel-2-1",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-2-1 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_2_1_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -3.1,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_2_1_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 3.1,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_2_2",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 0,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-2-2",
+      "sourceObjectId": "solarArray-panel-2-2",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-2-2 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_2_2_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": -3.1,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_2_2_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 3.1,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_3_0",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 10,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-3-0",
+      "sourceObjectId": "solarArray-panel-3-0",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-3-0 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_3_0_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 6.9,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_3_0_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 13.1,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_3_1",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 10,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-3-1",
+      "sourceObjectId": "solarArray-panel-3-1",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-3-1 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_3_1_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 6.9,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_3_1_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 13.1,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_3_2",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-3-2",
+      "sourceObjectId": "solarArray-panel-3-2",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-3-2 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_3_2_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 6.9,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_3_2_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 13.1,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_4_0",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 20,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-4-0",
+      "sourceObjectId": "solarArray-panel-4-0",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-4-0 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_4_0_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 16.9,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_4_0_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 23.1,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_4_1",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 20,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-4-1",
+      "sourceObjectId": "solarArray-panel-4-1",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-4-1 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_4_1_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 16.9,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_4_1_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 23.1,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_4_2",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 20,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Опорная солнечная секция",
+      "stableId": "solarArray-panel-4-2",
+      "sourceObjectId": "solarArray-panel-4-2",
+      "tags": [
+        "resource",
+        "solar",
+        "electrical"
+      ],
+      "serverMetadata": {
+        "model": "solar_panel",
+        "name": "solarArray-panel-4-2 EDITABLE",
+        "role": "resource",
+        "tags": [
+          "solar",
+          "electronics",
+          "glasslands"
+        ],
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "panel_string_4_2_west",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 16.9,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "panel_string_4_2_east",
+      "prefab": "SM_Prop_Roof_SolarPanel_01",
+      "x": 23.1,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Панель того же электрического стринга",
+      "tags": [
+        "solar",
+        "electrical"
+      ]
+    },
+    {
+      "id": "power_support_0",
+      "prefab": "SM_Prop_Powerpole_Single_01",
+      "x": -21,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": false,
+      "role": "structure",
+      "name": "Опора выходной электролинии"
+    },
+    {
+      "id": "power_support_1",
+      "prefab": "SM_Prop_Powerpole_Single_01",
+      "x": -6,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": false,
+      "role": "structure",
+      "name": "Опора выходной электролинии"
+    },
+    {
+      "id": "power_support_2",
+      "prefab": "SM_Prop_Powerpole_Single_01",
+      "x": 9,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": false,
+      "role": "structure",
+      "name": "Опора выходной электролинии"
+    },
+    {
+      "id": "power_support_3",
+      "prefab": "SM_Prop_Powerpole_Single_01",
+      "x": 24,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": false,
+      "role": "structure",
+      "name": "Опора выходной электролинии"
+    },
+    {
+      "id": "power_span_0",
+      "prefab": "SM_Prop_Powerpole_Single_Line_01",
+      "x": -21,
+      "z": 19,
+      "y": 0,
+      "rotY": 90,
+      "centered": false,
+      "role": "structure",
+      "name": "Выходная линия инверторов",
+      "collision": "none"
+    },
+    {
+      "id": "power_span_1",
+      "prefab": "SM_Prop_Powerpole_Single_Line_01",
+      "x": -6,
+      "z": 19,
+      "y": 0,
+      "rotY": 90,
+      "centered": false,
+      "role": "structure",
+      "name": "Выходная линия инверторов",
+      "collision": "none"
+    },
+    {
+      "id": "power_span_2",
+      "prefab": "SM_Prop_Powerpole_Single_Line_01",
+      "x": 9,
+      "z": 19,
+      "y": 0,
+      "rotY": 90,
+      "centered": false,
+      "role": "structure",
+      "name": "Выходная линия инверторов",
+      "collision": "none"
+    },
+    {
+      "id": "inverter_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 0,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инверторная №4",
+      "tags": [
+        "industrial",
+        "electrical"
+      ]
+    },
+    {
+      "id": "inverter_controller",
+      "prefab": "SM_Prop_PowerBoxes_01",
+      "x": -3.82,
+      "z": -18,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Пульт инверторной №4"
+    },
+    {
+      "id": "panel_locker_visual",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -9,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Шкаф монтажных комплектов"
+    },
+    {
+      "id": "cargo_crate_visual",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -20,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ящик монтажников"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 10,
+      "z": -18,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол проверки накопителей"
+    },
+    {
+      "id": "field_toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 12,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент обходчика"
+    },
+    {
+      "id": "spare_panels",
+      "prefab": "SM_Prop_Solar_Panel_01",
+      "x": 17,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Запасная солнечная секция"
+    },
+    {
+      "id": "generator_backup",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 5,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Резервный генератор"
+    },
+    {
+      "id": "fence_north_0",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -27.58,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_1",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -23.639999999999997,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_2",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -19.7,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_3",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -15.759999999999998,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_4",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -11.819999999999999,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_5",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -7.879999999999999,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_6",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -3.9399999999999977,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_7",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 0,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_8",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 3.9400000000000013,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_9",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 7.880000000000003,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_10",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 11.82,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_11",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 15.759999999999998,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_12",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 19.700000000000003,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_13",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 23.64,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_north_14",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 27.58,
+      "z": 22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Северная ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_0",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": -19.7,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_1",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": -15.76,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_2",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": -11.82,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_3",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": -7.879999999999999,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_4",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": -3.9399999999999995,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_5",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": 0,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_6",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": 3.9400000000000013,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_7",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": 7.879999999999999,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_8",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": 11.82,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_9",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": 15.760000000000002,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_west_10",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -29.55,
+      "z": 19.7,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_south_west_0",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -7.88,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_west_1",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -11.82,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_west_2",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -15.76,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_west_3",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -19.7,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_west_4",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -23.64,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_west_5",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -27.58,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_side_east_0",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": -19.7,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_1",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": -15.76,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_2",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": -11.82,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_3",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": -7.879999999999999,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_4",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": -3.9399999999999995,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_5",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": 0,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_6",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": 3.9400000000000013,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_7",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": 7.879999999999999,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_8",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": 11.82,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_9",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": 15.760000000000002,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_side_east_10",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.55,
+      "z": 19.7,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда солнечного поля"
+    },
+    {
+      "id": "fence_south_east_0",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 7.88,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_east_1",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 11.82,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_east_2",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 15.76,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_east_3",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 19.7,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_east_4",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 23.64,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    },
+    {
+      "id": "fence_south_east_5",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 27.58,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда у служебного въезда"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "solar_cargo_crate",
+      "name": "Ящик монтажников",
+      "tier": "tools",
+      "tx": 9,
+      "tz": 10,
+      "x": -20,
+      "y": 0.1,
+      "z": -18,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "electronics",
+          "qty": 2
+        },
+        {
+          "id": "ore",
+          "qty": 3
+        }
+      ],
+      "visual": "cargo_crate_visual",
+      "rotY": 0
+    },
+    {
+      "id": "solar_panel_locker",
+      "name": "Шкаф панельного набора",
+      "tier": "rare",
+      "tx": 16,
+      "tz": 21,
+      "x": -9,
+      "y": 0.1,
+      "z": -18,
+      "rotationY": 0,
+      "locked": true,
+      "terminalLocked": true,
+      "terminalUnlocksLock": true,
+      "terminalName": "Пульт инверторной №4",
+      "lockDifficulty": "medium",
+      "terminalDifficulty": "medium",
+      "loot": [
+        {
+          "id": "electronics",
+          "qty": 8
+        },
+        {
+          "id": "ore",
+          "qty": 4
+        },
+        {
+          "id": "chemicals",
+          "qty": 2
+        }
+      ],
+      "visual": "panel_locker_visual",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "array",
+      "x": 0,
+      "z": 5,
+      "distance": 26
+    },
+    {
+      "label": "inverter",
+      "x": -5,
+      "z": -18,
+      "distance": 16
+    },
+    {
+      "label": "service-entry",
+      "x": 0,
+      "z": -24,
+      "distance": 20
+    }
+  ],
+  "notes": "Открытая возвышенность Стеколья. 15 электрических стрингов по три нативных панели; сохраняются 15 ресурсных ID, два тайника, блокировки инверторного терминала и небезопасный режим. Площадка расширена до 60 × 48 м ради свободных обходов; щит закреплён на западном фасаде, защищённый кабельный канал связывает панельные ряды, инверторную и выходную линию.",
+  "cables": [
+    {
+      "points": [
+        {
+          "z": -18,
+          "y": 1.2,
+          "x": -3.92
+        },
+        {
+          "z": -18,
+          "y": 0.06,
+          "x": -3.92
+        },
+        {
+          "z": -14.5,
+          "y": 0.06,
+          "x": -3.92
+        },
+        {
+          "z": -14.5,
+          "y": 0.06,
+          "x": -28.6
+        },
+        {
+          "z": 19,
+          "y": 0.06,
+          "x": -28.6
+        },
+        {
+          "z": 19,
+          "y": 0.06,
+          "x": -21
+        },
+        {
+          "z": 19,
+          "y": 5.2,
+          "x": -21
+        }
+      ],
+      "id": "inverter_to_export"
+    },
+    {
+      "points": [
+        {
+          "z": -10,
+          "y": 0.06,
+          "x": -28.6
+        },
+        {
+          "z": -10,
+          "y": 0.06,
+          "x": -24.6
+        }
+      ],
+      "id": "collector_-10"
+    },
+    {
+      "points": [
+        {
+          "z": 0,
+          "y": 0.06,
+          "x": -28.6
+        },
+        {
+          "z": 0,
+          "y": 0.06,
+          "x": -24.6
+        }
+      ],
+      "id": "collector_0"
+    },
+    {
+      "points": [
+        {
+          "z": 10,
+          "y": 0.06,
+          "x": -28.6
+        },
+        {
+          "z": 10,
+          "y": 0.06,
+          "x": -24.6
+        }
+      ],
+      "id": "collector_10"
+    }
+  ]
+}

@@ -56,6 +56,8 @@ namespace RealmOfAshes.World
         [SerializeField] private Transform _staticContentRoot;
         [SerializeField] private Transform _dynamicContentRoot;
         [SerializeField] private Collider _selectionSurface;
+        [SerializeField] private bool _runtimeIsolationBaked;
+        [SerializeField] private RoaWorldMapSectorAppearance[] _sectorAppearances = Array.Empty<RoaWorldMapSectorAppearance>();
 
         [Header("Runtime handles (authored prefab instances)")]
         [SerializeField] private GameObject _playerMarker;
@@ -79,10 +81,17 @@ namespace RealmOfAshes.World
         public Transform StaticContentRoot => _staticContentRoot;
         public Transform DynamicContentRoot => _dynamicContentRoot;
         public Collider SelectionSurface => _selectionSurface;
+        public bool RuntimeIsolationBaked => _runtimeIsolationBaked;
+        public RoaWorldMapSectorAppearance[] SectorAppearances => _sectorAppearances;
         public GameObject PlayerMarker => _playerMarker;
         public GameObject SelectionMarker => _selectionMarker;
         public Transform CameraAnchor => _cameraAnchor;
         public int ActiveLiveInstanceCount => _activeInstances.Count;
+#if UNITY_EDITOR
+        public void SetRuntimeIsolationBaked(bool baked) => _runtimeIsolationBaked = baked;
+        public void SetSectorAppearances(RoaWorldMapSectorAppearance[] appearances) =>
+            _sectorAppearances = appearances ?? Array.Empty<RoaWorldMapSectorAppearance>();
+#endif
         public int NodeCount
         {
             get

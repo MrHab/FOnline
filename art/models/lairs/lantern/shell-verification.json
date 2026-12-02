@@ -1,0 +1,14 @@
+{
+  "scope": "actual saved native model; open mesh boundaries, not adult passage",
+  "deliveredSHA256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+  "objects": [
+    {
+      "object": "Lantern_ContinuousEarth",
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 507,
+      "wireEdges": 0,
+      "overlappingEdges": 507,
+      "vertices": 35234
+    }
+  ]
+}

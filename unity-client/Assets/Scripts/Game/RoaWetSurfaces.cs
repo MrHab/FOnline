@@ -32,7 +32,7 @@ namespace RealmOfAshes.Game
         public const float ScanInterval = 3f;
         public const float ApplyInterval = 0.25f;
         /// <summary>UI (5), карта мира (RoaWorldMap3D.MapLayer), превью персонажа (RoaCharacterPreview.PreviewLayer).</summary>
-        public const int ExcludedLayers = (1 << 5) | (1 << RoaWorldMap3D.MapLayer) | (1 << RoaCharacterPreview.PreviewLayer);
+        public const int ExcludedLayers = (1 << 5) | (1 << RoaWorldMap3D.MapLayer) | (1 << RoaCharacterPreview.PreviewLayer) | (1 << RoaFrontendStage.PresentationLayer);
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
@@ -138,6 +138,21 @@ namespace RealmOfAshes.Game
             }
         }
 
+        /// <summary>Track a dry copy in its existing wet owner and synchronize
+        /// its currently applied wetness immediately, without a renderer scan.</summary>
+        public static void RegisterDryCopy(Material source, Material copy)
+        {
+            if (source == null || copy == null) return;
+            for (int i = 0; i < Instances.Count; i++)
+            {
+                RoaWetSurfaces owner = Instances[i];
+                if (owner == null || !owner._entries.ContainsKey(source)) continue;
+                owner.Register(copy);
+                if (owner._entries.TryGetValue(copy, out Entry entry)) ApplyEntry(entry, owner._applied);
+                return;
+            }
+        }
+
         /// <summary>Сухое значение цвета и гладкости материала в реестре (пробы).</summary>
         public bool TryGetDry(Material material, out Color color, out float smoothness)
         {
@@ -195,6 +210,20 @@ namespace RealmOfAshes.Game
             _buffer.Clear();
         }
 
+        // Called only with the roof-owned opaque copy, by the configured local
+        // world's cutaway. No global owner selection and no renderer enumeration.
+        internal void TrackLocalWorldCopy(Renderer renderer, Material copy)
+        {
+            if (!_active || !isActiveAndEnabled || renderer == null || copy == null
+                || !renderer.gameObject.activeInHierarchy
+                || (ExcludedLayers & (1 << renderer.gameObject.layer)) != 0) return;
+            if (renderer is ParticleSystemRenderer || renderer is TrailRenderer || renderer is LineRenderer
+                || renderer is SpriteRenderer || renderer is BillboardRenderer) return;
+            if (_entries.ContainsKey(copy)) return;
+            Register(copy);
+            if (_entries.TryGetValue(copy, out Entry entry)) ApplyEntry(entry, _applied);
+        }
+
         private void Register(Material material)
         {
             if (material == null || _entries.ContainsKey(material) || _rejected.Contains(material)) return;
@@ -232,21 +261,7 @@ namespace RealmOfAshes.Game
                     removed = true;
                     continue;
                 }
-                Color current = GetColor(entry);
-                // Цвет поменял кто-то ещё — это новый сухой цвет.
-                if (entry.Written && !SameRgb(current, entry.WrittenColor)) entry.DryColor = current;
-                float value = GetValue(entry);
-                if (entry.Written && Mathf.Abs(value - entry.WrittenValue) > 0.0001f)
-                    entry.DrySmoothness = entry.Gltf ? 1f - value : value;
-
-                WetValues(entry.DryColor, entry.DrySmoothness, entry.Metallic, wetness, out Color wet, out float smoothness);
-                wet.a = current.a;
-                float written = entry.Gltf ? 1f - smoothness : smoothness;
-                SetColor(entry, wet);
-                SetValue(entry, written);
-                entry.WrittenColor = wet;
-                entry.WrittenValue = written;
-                entry.Written = true;
+                ApplyEntry(entry, wetness);
             }
             if (removed)
             {
@@ -256,6 +271,25 @@ namespace RealmOfAshes.Game
             }
             _applied = wetness;
             _dirty = false;
+        }
+
+        private static void ApplyEntry(Entry entry, float wetness)
+        {
+            Color current = GetColor(entry);
+            // Цвет поменял кто-то ещё — это новый сухой цвет.
+            if (entry.Written && !SameRgb(current, entry.WrittenColor)) entry.DryColor = current;
+            float value = GetValue(entry);
+            if (entry.Written && Mathf.Abs(value - entry.WrittenValue) > 0.0001f)
+                entry.DrySmoothness = entry.Gltf ? 1f - value : value;
+
+            WetValues(entry.DryColor, entry.DrySmoothness, entry.Metallic, wetness, out Color wet, out float smoothness);
+            wet.a = current.a;
+            float written = entry.Gltf ? 1f - smoothness : smoothness;
+            SetColor(entry, wet);
+            SetValue(entry, written);
+            entry.WrittenColor = wet;
+            entry.WrittenValue = written;
+            entry.Written = true;
         }
 
         /// <summary>

@@ -24,12 +24,10 @@ namespace RealmOfAshes.EditorTools
 
             RoaGlobalMapRelief relief = Resources.Load<RoaGlobalMapRelief>(RoaGlobalMapRelief.ResourceKey);
             Require(relief != null && relief.Ready, "The authored global-map height field is unavailable.");
-            Require(Mathf.Abs(RoaZoneReliefProjection.HeightAt(relief, -82f, -106f, 320f, 320f)) < 0.001f,
-                "Checkpoint apron is not level.");
-            Require(Mathf.Abs(RoaZoneReliefProjection.HeightAt(relief, -31f, -106f, 320f, 320f)) < 0.001f,
-                "The checkpoint approach is not level.");
-            Require(Mathf.Abs(RoaZoneReliefProjection.HeightAt(relief, -12f, -106f, 320f, 320f)) < 0.001f,
-                "The railway and road exit is buried by the relief.");
+            var sector=RoaSectorSurface.Find(RoaZoneReliefProjection.DamRoadZone);
+            bool engineered=sector?.railInfrastructure?.Length>0;
+            foreach(float x in new[]{-82f,-31f,-12f})
+                Require(Mathf.Abs(RoaZoneReliefProjection.HeightAt(relief,x,-106f,320f,320f))<(engineered?.151f:.001f),"Checkpoint apron rose above its accepted native structures at "+x);
             Vector2 outer = RoaZoneReliefProjection.MapPoint(120f, 120f, 320f, 320f);
             float mapDelta = relief.HeightAt(outer.x, outer.y) - relief.HeightAt(site.x, site.y);
             Require(Mathf.Abs(RoaZoneReliefProjection.HeightAt(relief, 120f, 120f, 320f, 320f)
@@ -112,6 +110,13 @@ namespace RealmOfAshes.EditorTools
                     "The checkpoint NPC area was flooded by the river.");
                 Require(RoaDamRoadWaterProjection.BedDepthAt(-104.755f, -106f) > 1.6f,
                     "The outpost spillway has no recessed bed.");
+                foreach(float bedX in new[]{-115f,-110f,-105f,-100f,-95f})
+                {
+                    Require(ground.GetComponent<MeshCollider>().Raycast(new Ray(new Vector3(bedX,10,-106),Vector3.down),out RaycastHit bedHit,30),
+                        "The rendered riverbed has no collision beneath the crossing.");
+                    Require(bedHit.point.y<RoaDamRoadWaterProjection.SurfaceHeightAt(-106)-.5f,
+                        "Rail earthworks created a dry embankment across the rendered riverbed.");
+                }
                 Require(RoaDamRoadWaterProjection.SurfaceHeightAt(-106f) > -0.3f
                     && RoaDamRoadWaterProjection.SurfaceHeightAt(-106f) < -0.05f,
                     "Water does not fill the spillway below the bridge deck.");
@@ -143,8 +148,9 @@ namespace RealmOfAshes.EditorTools
                 }
                 Require(bendBlocked, "The river bend can be crossed without using the bridge.");
                 Require(!dryBankBlocked, "The river bend has an invisible wall on dry land.");
+                float walkHeight=engineered?RoaSectorSurface.Height(sector,relief,-104.755f,-106f,true):RoaDamRoadWaterProjection.BridgeWalkHeightAt(-106f);
                 Require(Mathf.Abs(RoaZoneReliefProjection.GroundHeightAt(-104.755f, -106f)
-                    - RoaDamRoadWaterProjection.BridgeWalkHeightAt(-106f)) < 0.01f,
+                    - walkHeight) < 0.01f,
                     "The bridge deck is not at the authored walk height.");
                 Require(water.transform.Find("OutpostBridgeWalkSurface")?.GetComponent<BoxCollider>() != null,
                     "The outpost bridge cannot be crossed.");

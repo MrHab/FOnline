@@ -1,0 +1,118 @@
+{
+  "schema": "roa.worldRoadLayouts.v1",
+  "enabled": false,
+  "scope": "all_existing_routes_all_197_profiles",
+  "preserveGlobalTraceIds": [
+    "tesma_service_road",
+    "cascade_canal",
+    "ore_freight_rail",
+    "tract_main",
+    "zero_service_line",
+    "fuel_ramp_access",
+    "zero_admin_access"
+  ],
+  "roadDesignGradeRange": [
+    0.12,
+    0.18
+  ],
+  "railPinnedGrade": 0.04,
+  "turnRadiusCandidate": 11,
+  "seamFrame": "mapXY/normalizedHeight",
+  "constraints": {
+    "fixedStructureFootprints": [],
+    "waterNoFill": [],
+    "drainageOutlets": [],
+    "terrainUnits": []
+  },
+  "replacements": [],
+  "serviceTraceAdapters": [
+    {
+      "traceId": "zero_service_line",
+      "enabled": true,
+      "supportMode": "single-ground",
+      "coveredPlayableFloor": false,
+      "purpose": "Открытый служебный проход Нуля вдоль вскрытого ремонтного коллектора; грунтовая опора, реальные вход и выход без подземного игрового этажа."
+    }
+  ],
+  "defaultAutoTargetGrade": 0.15,
+  "cityRampRun": 36,
+  "junctionLandingRun": 4.05,
+  "defaultAutoVehicleMask": [
+    "moped",
+    "motorcycle",
+    "pickup",
+    "armyTruck"
+  ],
+  "junctionOverrides": [
+    {
+      "schema": "roa.roadJunctionSource.v1",
+      "zone": "z_08_13",
+      "sourceFrameSHA256": "be7c06429ee0b49f30e0182740cb46c305f117b69ba2357455dcd45c74f0cb77",
+      "sourceObjectsSHA256": "64e0907bcc1ae5a568f78bfa435a4f81e219c15c4bee28572c438892d78823ad",
+      "sourceGraphEdgesSHA256": "2ba6e29e70983bd305e0d0b8b40537d3187122b276a9f019f9fcbcd36204c87e",
+      "arrivalHub": {
+        "x": 15,
+        "z": 47
+      },
+      "roadHub": {
+        "x": 4,
+        "z": 47
+      },
+      "roadIds": [
+        "gate_east",
+        "gate_north",
+        "gate_south",
+        "gate_west"
+      ],
+      "gateContracts": [
+        {
+          "side": "north",
+          "along": 0.5375,
+          "boundary": {
+            "x": 5.9999999999999964,
+            "z": 80
+          }
+        },
+        {
+          "side": "west",
+          "along": 0.5,
+          "boundary": {
+            "x": -80,
+            "z": 0
+          }
+        },
+        {
+          "side": "south",
+          "along": 0.525,
+          "boundary": {
+            "x": 4.0000000000000036,
+            "z": -80
+          }
+        },
+        {
+          "side": "east",
+          "along": 0.5125,
+          "boundary": {
+            "x": 80,
+            "z": 1.999999999999993
+          }
+        }
+      ]
+    }
+  ],
+  "siteVehicleArrivals": [
+    {
+      "schema": "roa.siteMotorNormalArrival.v1",
+      "zoneId": "z_10_02",
+      "siteId": "clanFortZero",
+      "tailMetres": 36,
+      "departureHandleMetres": 18,
+      "arrivalHandleMetres": 18,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "segments": 120
+    }
+  ]
+}

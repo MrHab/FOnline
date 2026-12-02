@@ -1,0 +1,69 @@
+{
+  "schema": "kromka.rykhlyak-reference-acceptance.v1",
+  "modelSHA256": "30d684fdf9cfaf9b738f1e3e15073317aed572b9d8c3b519a914f9f668fc2b79",
+  "status": "runtime integration verified; owner artistic acceptance pending",
+  "topology": {
+    "vertices": 6418,
+    "triangles": 12832,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 24,
+  "maxInfluences": 4,
+  "checks": {
+    "glb": "PASS: six moving clips, normalized finite skin, four moving hooves in walk/run, sideways death, single UV and textured surface",
+    "collider": "selected model entry regenerated from actual GLB",
+    "unityProbe": {
+      "status": "PASS",
+      "models": [
+        {
+          "species": "rykhlyak",
+          "renderers": 1,
+          "bones": 24,
+          "animations": [
+            "idle",
+            "walk",
+            "run",
+            "attack",
+            "hurt",
+            "death"
+          ]
+        }
+      ],
+      "at": "2026-10-16T12:28:19.6613950Z"
+    },
+    "compile": "PASS",
+    "unityParity": "PASS",
+    "liveClient": {
+      "status": "PASS",
+      "captures": 6,
+      "samples": 11
+    },
+    "health": "HTTP 200",
+    "socketIO": "joined disposable test arena"
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 896,
+      "height": 414
+    }
+  ],
+  "restoration": {
+    "environment": true,
+    "preferences": true,
+    "quality": true,
+    "sceneDirty": false
+  },
+  "comparison": "reference-comparison.png",
+  "limitations": [
+    "Artistic acceptance awaits owner feedback; concept and actual renders are shown side by side",
+    "Six base clips; no new gameplay ability or separate burrowing clip added",
+    "Mobile landscape rendered in Unity on PC; no physical mobile-device test",
+    "No 100-player benchmark",
+    "Other seven species unchanged; they were not rechecked"
+  ]
+}

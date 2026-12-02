@@ -58,7 +58,7 @@ namespace RealmOfAshes.EditorTools
                 int allies = 0, raiders = 0;
                 foreach (RoaCaravanAmbushStage.Role role in RoaCaravanAmbushStage.Cast)
                     if (role.FallsAt > 0f) { if (role.Raider) raiders++; else allies++; }
-                Require(allies == 3 && raiders == 3 && RoaCaravanAmbushStage.BrahminCount == 2,
+                Require(RoaCaravanAmbushStage.Cast.Length == 9 && allies == 3 && raiders == 3,
                     "authored ambush cast and persistent casualties are incomplete");
 
                 host = new GameObject("CaravanDepartureCinematicProbe");

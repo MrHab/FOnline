@@ -231,7 +231,7 @@ namespace RealmOfAshes.EditorTools
                 },
                 new RoaWorldOverlayCanvas.GroundLabel
                 {
-                    Id = "ground-scrap", ItemId = "scrap", Quantity = 2,
+                    Id = "ground-ore", ItemId = "ore", Quantity = 2,
                     World = new Vector3(1.25f, 0.5f, 0f), DistanceSquared = 0.5f
                 }
             };
@@ -291,7 +291,7 @@ namespace RealmOfAshes.EditorTools
                 float z = i < 7 ? -1.5f : 1.5f;
                 overflowGround.Add(new RoaWorldOverlayCanvas.GroundLabel
                 {
-                    Id = "ground-overflow-" + i, ItemId = "scrap", Quantity = 1,
+                    Id = "ground-overflow-" + i, ItemId = "ore", Quantity = 1,
                     World = new Vector3(x, 0.5f, z), DistanceSquared = i + 1f
                 });
                 overflowSpeech.Add(new RoaCombatFx.SpeechBubble

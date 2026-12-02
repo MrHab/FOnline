@@ -17,15 +17,15 @@ const { normalizeLootPerkConfig } = require('./loot-perks');
  */
 const DEFAULT_WORLD_MODEL = Object.freeze({
   // Торговля с NPC-торговцами.
-  npcTraders: true,
+  npcTraders: false,
   // Торговля с любым мирным NPC вне столиц; иначе торгуют только торговцы-люди
   // в столицах фракций и на базах Сердцевины (и скупщик Чёрного рынка).
-  wildTraders: true,
+  wildTraders: false,
   // Станки NPC без аренды; выключенный флаг превращает станки поселений в
   // участки с торгами за аренду и платой арендатору.
   npcStations: true,
   // Снаряжение с трупов NPC; заменяется останками и Чёрным рынком.
-  npcGearDrops: true,
+  npcGearDrops: false,
   // Опасные клетки: цвет клетки карты по правилам и серверные стычки в пути.
   dangerCells: false,
   // Синь на счёте аккаунта, обменник сини и премиум.
@@ -38,7 +38,7 @@ const DEFAULT_WORLD_MODEL = Object.freeze({
   // Чёрный рынок в хабе Сердцевины: скупка снаряжения и добыча NPC с его склада.
   blackMarket: true,
   // Своя книга ордеров у каждой столицы вместо общей, налог v3 и довоенный запас.
-  cityAuctions: false
+  cityAuctions: true
 });
 
 const DEFAULT_ZONES = Object.freeze({
@@ -46,12 +46,12 @@ const DEFAULT_ZONES = Object.freeze({
   brokenBelowCondition: 10,
   // Износ надетого при смерти по режиму зоны, в процентах состояния.
   deathWear: Object.freeze({ pve: 5, pvp: 5, pvpFullDrop: 20 }),
-  // Чёрная зона: выпадает всё, каждая единица может стать ломом.
+  // Чёрная зона: выпадает всё, каждая единица может быть уничтожена.
   blackDrop: Object.freeze({
     trashChance: 0.33,
-    trashItemId: 'scrap',
-    // Лом от уничтоженного — доля базовой цены в пересчёте на цену лома.
-    trashValueShare: 0.25,
+    trashItemId: 'ore',
+    // Новая смерть не превращает цену изготовленного предмета в сырьё.
+    trashValueShare: 0,
     droppedWearMin: 20,
     droppedWearMax: 40
   }),
@@ -81,9 +81,9 @@ const DEFAULT_ZONES = Object.freeze({
 // доля, которая действительно достаётся (дробная часть бросается).
 const DEFAULT_NPC_REMNANTS = Object.freeze({
   share: 0.5,
-  firearm: Object.freeze({ weaponParts: 1, scrap: 2 }),
-  melee: Object.freeze({ scrap: 1 }),
-  armor: Object.freeze({ scrap: 3 })
+  firearm: Object.freeze({ weaponParts: 1, ore: 2 }),
+  melee: Object.freeze({ ore: 1 }),
+  armor: Object.freeze({ ore: 3 })
 });
 const NPC_REMNANT_KINDS = Object.freeze(['firearm', 'melee', 'armor']);
 
@@ -164,7 +164,7 @@ function normalizeWorldEconomy(input = {}) {
     zones: normalizeZones(src.zones),
     npcRemnants: normalizeNpcRemnants(src.npcRemnants),
     lootPerks: normalizeLootPerkConfig(src.lootPerks),
-    blackMarket: normalizeBlackMarketConfig(src.blackMarket),
+    blackMarket: normalizeBlackMarketConfig({ ...src.blackMarket, ...src.rewardMarket }),
     auctions: normalizeCityAuctionConfig(src.auctions),
     plots: normalizeCraftingPlotConfig(src.plots),
     dangerCells: normalizeDangerCellConfig(src.dangerCells),

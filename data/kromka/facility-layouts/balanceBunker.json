@@ -1,0 +1,252 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "balanceBunker",
+  "zone": "z_12_02",
+  "width": 32,
+  "depth": 28,
+  "center": {
+    "x": -48,
+    "z": 34
+  },
+  "entrance": {
+    "x": -48,
+    "z": 21
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_balanceBunker_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CableTunnelPortal.prefab",
+      "x": 0,
+      "z": -10,
+      "tags": [
+        "facility-door",
+        "room-entry",
+        "bunker-entry"
+      ]
+    },
+    {
+      "id": "facility_balanceBunker_wall_-14_-6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14,
+      "z": -6,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_-14_-1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14,
+      "z": -1.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_-14_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14,
+      "z": 3,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_-14_7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14,
+      "z": 7.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_14_-6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 14,
+      "z": -6,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_14_-1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 14,
+      "z": -1.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_14_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 14,
+      "z": 3,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_wall_14_7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 14,
+      "z": 7.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_balanceBunker_rear_wall_-12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -12,
+      "z": 12
+    },
+    {
+      "id": "facility_balanceBunker_rear_wall_-7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -7.5,
+      "z": 12
+    },
+    {
+      "id": "facility_balanceBunker_rear_wall_-3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -3,
+      "z": 12
+    },
+    {
+      "id": "facility_balanceBunker_rear_wall_1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 1.5,
+      "z": 12
+    },
+    {
+      "id": "facility_balanceBunker_rear_wall_6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 6,
+      "z": 12
+    },
+    {
+      "id": "facility_balanceBunker_rear_wall_10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 10.5,
+      "z": 12
+    },
+    {
+      "id": "facility_balanceBunker_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 9,
+      "z": -2
+    },
+    {
+      "id": "facility_balanceBunker_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 9,
+      "z": -7
+    },
+    {
+      "id": "facility_balanceBunker_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 11,
+      "z": 7
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_-8",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -8,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_-5.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -5.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_-3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -3,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_-0.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -0.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_2",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 2,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_4.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 4.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_service_walk_7",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 7,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_balanceBunker_archive",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRegistrarBay.prefab",
+      "x": -7,
+      "z": 7
+    },
+    {
+      "id": "facility_balanceBunker_archive_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -7,
+      "z": 7,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 9,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 6,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 6,
+          "y": 0.06,
+          "z": 9
+        },
+        {
+          "x": -7,
+          "y": 0.06,
+          "z": 9
+        },
+        {
+          "x": -7,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [],
+  "earthworks": [],
+  "doorway": {
+    "x": -48,
+    "z": 24
+  }
+}

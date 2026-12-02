@@ -33,6 +33,10 @@ namespace RealmOfAshes.Game
         private bool _dirty;
         private bool _saving;
         private bool _worldActive;
+        private bool _artifactStatus;
+        private string _cooldownFeedbackRecord;
+        private bool _loadPending;
+        private readonly bool[] _editedDuringLoad = new bool[SlotCount];
         private int _loadVersion;
         private bool _eHeld;
         private float _ePressedAt;
@@ -68,13 +72,28 @@ namespace RealmOfAshes.Game
             string item = ValidIndex(index) ? _slots[index] : string.Empty;
             return !string.IsNullOrEmpty(item) && _inventory != null ? _inventory.QuickItemQuantity(item) : 0;
         }
-        public string CanvasStatus { get { return _saving ? "Saving..." : _status; } }
+        public string CanvasStatus
+        {
+            get
+            {
+                if (_artifactStatus && _inventory != null)
+                {
+                    if (!string.IsNullOrEmpty(_cooldownFeedbackRecord))
+                    {
+                        float remaining = _inventory.ArtifactCooldownSeconds(_cooldownFeedbackRecord);
+                        return remaining > 0f ? "Восстановление умения: " + Mathf.CeilToInt(remaining) + " с." : "Умение готово.";
+                    }
+                    return _inventory.ActionStatus;
+                }
+                return _saving ? "Сохранение…" : _status;
+            }
+        }
         public bool CanvasVisible
         {
             get
             {
                 if (!InputEnabled || !_worldActive) return false;
-                bool pipboyOpen = _combat != null && _combat.Pipboy != null && _combat.Pipboy.IsOpen;
+                bool pipboyOpen = CanvasPipboyOpen() || (_combat != null && _combat.Pipboy != null && _combat.Pipboy.IsOpen);
                 bool interactionOpen = _interaction != null && _interaction.IsPanelOpen;
                 if (pipboyOpen || interactionOpen) return false;
 
@@ -90,13 +109,21 @@ namespace RealmOfAshes.Game
         public bool IsSlotActive(int index)
         {
             string item = index >= 0 && index < _slots.Length ? _slots[index] : string.Empty;
-            return !string.IsNullOrEmpty(item) && _inventory != null && _inventory.IsEquipped(item);
+            return !string.IsNullOrEmpty(item) && _inventory != null &&
+                (_inventory.ArtifactRecord(item) != null ? _inventory.ArtifactEquipped(item) : _inventory.IsEquipped(item));
         }
 
         public bool IsSlotAvailable(int index)
         {
             string item = index >= 0 && index < _slots.Length ? _slots[index] : string.Empty;
-            return !string.IsNullOrEmpty(item) && _inventory != null && _inventory.OwnsItem(item);
+            return !string.IsNullOrEmpty(item) && _inventory != null &&
+                (_inventory.ArtifactRecord(item) != null ? string.IsNullOrEmpty(_inventory.ArtifactAbilityProblem(item)) : _inventory.OwnsItem(item));
+        }
+
+        public float SlotCooldownSeconds(int index)
+        {
+            string item = ValidIndex(index) ? _slots[index] : string.Empty;
+            return _inventory != null && _inventory.ArtifactRecord(item) != null ? _inventory.ArtifactCooldownSeconds(item) : 0f;
         }
 
         public void TriggerSlot(int index)
@@ -124,6 +151,7 @@ namespace RealmOfAshes.Game
             _worldActive = active;
             if (!active)
             {
+                _inventory?.CancelArtifactAim(false);
                 _assignItem = string.Empty;
                 _clearMode = false;
             }
@@ -154,6 +182,8 @@ namespace RealmOfAshes.Game
             }
 
             _slots[index] = itemRuntimeId;
+            if (_loadPending) _editedDuringLoad[index] = true;
+            _artifactStatus = false;
             _assignItem = string.Empty;
             _clearMode = false;
             _status = "Быстрый слот " + (index + 1) + " обновлён.";
@@ -165,6 +195,8 @@ namespace RealmOfAshes.Game
         {
             if (!ValidIndex(index) || string.IsNullOrEmpty(_slots[index])) return false;
             _slots[index] = string.Empty;
+            if (_loadPending) _editedDuringLoad[index] = true;
+            _artifactStatus = false;
             _clearMode = false;
             _status = "Быстрый слот " + (index + 1) + " очищен.";
             MarkDirty();
@@ -179,8 +211,12 @@ namespace RealmOfAshes.Game
                 _status = "Быстрый слот " + (index + 1) + " пуст.";
                 return false;
             }
+            _artifactStatus = _inventory.ArtifactRecord(_slots[index]) != null;
+            _cooldownFeedbackRecord = null;
             bool activated = _inventory.ActivateQuickItem(_slots[index], _combat);
-            if (!activated) _status = "Предмет в слоте сейчас недоступен.";
+            if (_artifactStatus && !activated && _inventory.ArtifactCooldownSeconds(_slots[index]) > 0f)
+                _cooldownFeedbackRecord = _slots[index];
+            if (!activated && !_artifactStatus) _status = "Предмет в слоте сейчас недоступен.";
             return activated;
         }
 
@@ -214,7 +250,7 @@ namespace RealmOfAshes.Game
             }
 
             bool desktopWorld = _worldActive && (_mobile == null || !_mobile.ControlsEnabled);
-            if (!desktopWorld || AnyPanelOpen())
+            if (!desktopWorld || AnyPanelOpen() || RoaPipboyCanvas.TypingInInputField())
             {
                 if (_eHeld || _radialOpen) ResetHeldRadial();
                 return;
@@ -223,7 +259,7 @@ namespace RealmOfAshes.Game
             // Цифры применяют слот сразу — так обещают обучение и README.
             // Пока открыт круг, выбор ведёт он: иначе цифра и отпускание E применили бы
             // два предмета за одно нажатие.
-            if (!_radialOpen && !RoaPipboyCanvas.TypingInInputField())
+            if (!_radialOpen)
             {
                 for (int i = 0; i < SlotCount; i++)
                 {
@@ -287,6 +323,11 @@ namespace RealmOfAshes.Game
             _characterId = ack.CharacterId;
             _leaseId = ack.CharacterLeaseId;
             _loaded = false;
+            _loadPending = true;
+            _dirty = false;
+            _artifactStatus = false;
+            System.Array.Clear(_slots, 0, SlotCount);
+            System.Array.Clear(_editedDuringLoad, 0, SlotCount);
             _assignItem = string.Empty;
             _clearMode = false;
             int version = ++_loadVersion;
@@ -297,6 +338,7 @@ namespace RealmOfAshes.Game
         {
             if (_auth == null)
             {
+                _loadPending = false;
                 _status = "Сессия сохранения недоступна.";
                 yield break;
             }
@@ -311,18 +353,28 @@ namespace RealmOfAshes.Game
             if (version != _loadVersion || characterId != _characterId || leaseId != _leaseId) yield break;
             if (state == null)
             {
+                _loadPending = false;
                 _status = error ?? "Быстрые слоты не загружены.";
                 yield break;
             }
 
-            for (int i = 0; i < SlotCount; i++) _slots[i] = string.Empty;
-            if (state["quickbarSlots"] is JArray saved)
+            MergeLoadedSlots(state["quickbarSlots"] as JArray);
+            _loaded = true;
+            _loadPending = false;
+            _status = string.Empty;
+            if (_dirty && !_saving) StartCoroutine(SaveLoop());
+        }
+
+        private void MergeLoadedSlots(JArray saved)
+        {
+            var loaded = new string[SlotCount];
+            if (saved != null)
             {
                 for (int i = 0; i < Mathf.Min(SlotCount, saved.Count); i++)
                 {
                     JToken token = saved[i];
                     if (token != null && token.Type != JTokenType.Null)
-                        _slots[i] = token.ToString().Trim();
+                        loaded[i] = token.ToString().Trim();
                 }
                 // Older characters may still have items in slots 7–8. Keep them
                 // in any empty visible slot when loading the six-slot bar.
@@ -332,26 +384,28 @@ namespace RealmOfAshes.Game
                     if (string.IsNullOrEmpty(item)) continue;
                     for (int target = 0; target < SlotCount; target++)
                     {
-                        if (!string.IsNullOrEmpty(_slots[target])) continue;
-                        _slots[target] = item;
+                        if (!string.IsNullOrEmpty(loaded[target])) continue;
+                        loaded[target] = item;
                         break;
                     }
                 }
             }
-            _loaded = true;
-            _status = string.Empty;
+            for (int i = 0; i < SlotCount; i++)
+                if (!_editedDuringLoad[i]) _slots[i] = loaded[i] ?? string.Empty;
         }
 
         private void MarkDirty()
         {
             _dirty = true;
-            if (!_saving) StartCoroutine(SaveLoop());
+            if (!_saving && !_loadPending) StartCoroutine(SaveLoop());
         }
 
         private IEnumerator SaveLoop()
         {
             _saving = true;
-            while (_dirty)
+            int version = _loadVersion;
+            string character = _characterId, lease = _leaseId;
+            while (_dirty && version == _loadVersion && !_loadPending)
             {
                 _dirty = false;
                 var snapshot = new string[SlotCount];
@@ -360,13 +414,15 @@ namespace RealmOfAshes.Game
                 string error = null;
                 if (_auth != null && !string.IsNullOrEmpty(_characterId) && !string.IsNullOrEmpty(_leaseId))
                 {
-                    yield return _auth.SaveQuickbar(_characterId, _leaseId, snapshot, (saved, message) =>
+                    yield return _auth.SaveQuickbar(character, lease, snapshot, (saved, message) =>
                     {
                         ok = saved;
                         error = message;
                     });
                 }
                 else error = "Нет активной сессии персонажа.";
+
+                if (version != _loadVersion) break;
 
                 if (!ok)
                 {
@@ -376,6 +432,7 @@ namespace RealmOfAshes.Game
                 if (!_dirty) _status = string.Empty;
             }
             _saving = false;
+            if (version != _loadVersion && _dirty && !_loadPending) StartCoroutine(SaveLoop());
         }
 
         private void OpenAssignRadial()
@@ -407,10 +464,17 @@ namespace RealmOfAshes.Game
 
         private bool AnyPanelOpen()
         {
-            return (_inventory != null && _inventory.IsOpen)
+            return RoaGameBootstrap.Active?.AnyGameplayPanelOpen(includeQuickbar: false) == true
+                || CanvasPipboyOpen() || (_inventory != null && _inventory.IsOpen)
                 || (_interaction != null && _interaction.IsPanelOpen)
                 || (_mobile != null && _mobile.ControlsEnabled)
                 || (_combat != null && _combat.Pipboy != null && _combat.Pipboy.IsOpen);
+        }
+
+        private bool CanvasPipboyOpen()
+        {
+            return (_combat != null && _combat.PipboyCanvas != null && _combat.PipboyCanvas.IsOpen)
+                || GetComponent<RoaPipboyCanvas>()?.IsOpen == true;
         }
 
         private void UpdateRadialSelection()
@@ -447,13 +511,26 @@ namespace RealmOfAshes.Game
                                Mathf.Clamp(point.y, margin, height - margin));
         }
 
+        public string SlotItemId(int index)
+        {
+            string item = ValidIndex(index) ? _slots[index] : string.Empty;
+            return _inventory != null ? _inventory.QuickItemId(item) : item;
+        }
+
+        public string SlotName(int index)
+        {
+            string item = ValidIndex(index) ? _slots[index] : string.Empty;
+            return _inventory != null ? _inventory.QuickItemName(item) : RoaItemData.Name(item);
+        }
+
         public string SlotLabel(int index, string itemRuntimeId)
         {
             if (string.IsNullOrEmpty(itemRuntimeId)) return (index + 1) + "\n—";
-            string baseId = RoaItemData.Name(itemRuntimeId);
+            string baseId = _inventory != null ? _inventory.QuickItemName(itemRuntimeId) : RoaItemData.Name(itemRuntimeId);
             if (baseId.Length > 10) baseId = baseId.Substring(0, 9) + "…";
             int qty = _inventory != null ? _inventory.QuickItemQuantity(itemRuntimeId) : 0;
-            return (index + 1) + "\n" + baseId + (qty > 1 ? " ×" + qty : string.Empty);
+            float cooldown = SlotCooldownSeconds(index);
+            return (index + 1) + "\n" + baseId + (cooldown > 0f ? "\n" + Mathf.CeilToInt(cooldown) + " с" : qty > 1 ? " ×" + qty : string.Empty);
         }
 
         private static bool ValidIndex(int index)

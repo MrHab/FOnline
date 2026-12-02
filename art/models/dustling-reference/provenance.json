@@ -1,0 +1,24 @@
+{
+  "schema": "kromka.dustling-reference-provenance.v1",
+  "reference": "art/concepts/creatures-v1/02-listener-dustling.png",
+  "referenceSHA256": "180f139400165f7e64df8b4dc83de6194afc3b2ff7b090ee1ca01a5d5af08dfa",
+  "surface": {
+    "provider": "Rodin Sketch via Blender MCP free trial",
+    "task": "9870c8c3-80f2-47b8-b8f3-07ac9ec72826",
+    "input": "three Dustling concept views; no Listener",
+    "source": "source/dustling-reference-clean.blend",
+    "sha256": "e183404a2aa585e7ce93cc529185b1d2fdc6ed14a45494b60fff5c7209398ef0",
+    "licenseStatement": "Generated surface; no external CC0 donor license is attributed"
+  },
+  "projectWork": [
+    "native-size retopology and matte shell material",
+    "35-bone anatomical rig",
+    "normalized skin",
+    "six authored actions and alternating tripod gait",
+    "ground contact correction"
+  ],
+  "motion": {
+    "source": "project authored; no external motion donor"
+  },
+  "generator": "tools/blender/build_reference_dustling.py"
+}

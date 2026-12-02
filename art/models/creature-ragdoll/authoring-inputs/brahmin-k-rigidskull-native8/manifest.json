@@ -1,0 +1,158 @@
+{
+  "schema": "roa-creature-rigid-skull-candidate-1",
+  "species": "brahmin",
+  "accepted": false,
+  "status": "CANDIDATE_NOT_ACCEPTED",
+  "sourcePackage": "self-contained K-frame fixture and experimental native report",
+  "fixture": {
+    "archive": "art/models/creature-ragdoll/authoring-inputs/brahmin-k-rigidskull-native8/fixture.json.gz",
+    "contentSHA256": "362c14f9b343a3b1d37de2d73e2e1d6f37f4baef2168c8df2443220767c48cc2",
+    "archiveSHA256": "160f1bba097f93c69236ee7847d96631ee69374638cab68ce89e0e35e0705b4b",
+    "contentBytes": 9549345,
+    "archiveBytes": 1387375
+  },
+  "nativeReport": {
+    "archive": "art/models/creature-ragdoll/authoring-inputs/brahmin-k-rigidskull-native8/nativeReport.json.gz",
+    "contentSHA256": "272c3ecdd9f26c074b54914bfc17b41ee4ac2426ccd32c02f661689d746843db",
+    "archiveSHA256": "f4e1a939c66fdd90227d011438bd5cb8d6f62525316dfa0490b09892ec67a232",
+    "contentBytes": 522382,
+    "archiveBytes": 59827
+  },
+  "sourceFixtureSHA256": "362c14f9b343a3b1d37de2d73e2e1d6f37f4baef2168c8df2443220767c48cc2",
+  "sourceProfileSHA256": "b4435c2f71096af68c026d39a420882abaf1945b3d41ce68165609cd7c157d86",
+  "sourceGLBSHA256": "f61fca471caafe50a592697e075cac253840f944c81ce4f54626d15d35d94f66",
+  "anchors": {
+    "archive": "art/models/creature-ragdoll/authoring-inputs/brahmin-k-rigidskull-native8/anchors.json.gz",
+    "contentSHA256": "1e8d8cef4b1099b3df7f54d974af389d56fa0b4077d6fd000567b3045b6cf2ac",
+    "archiveSHA256": "104af8561f7d5f9ad2833e096907f0da7c8295cba7020b31ef6488991f07e768",
+    "contentBytes": 41411,
+    "archiveBytes": 7553
+  },
+  "tool": {
+    "path": "tools/blender/build_creature_corpse_skin.py",
+    "sha256": "2e0075b4ce03662fb60d83da40a114d48837010a875d30f2ae19e25ed31de18a"
+  },
+  "commandArgs": [
+    "--mesh",
+    "0",
+    "--fit",
+    "--valid-natural-only",
+    "--allow-incomplete-training",
+    "--geodesic-contacts",
+    "--map-source-frame",
+    "--author-samples",
+    "64",
+    "--author-seed",
+    "1942",
+    "--iterations",
+    "300"
+  ],
+  "fitReport": {
+    "archive": "art/models/creature-ragdoll/authoring-inputs/brahmin-k-rigidskull-native8/fitReport.json.gz",
+    "contentSHA256": "e83fef9e77c11d13a755991c0230aaa54e3aac177bf96bb0547a4e7708f23548",
+    "archiveSHA256": "d8725e41ced304749c95747b174acf5473558f2ce0d05640c05435095e66aa43",
+    "contentBytes": 302962,
+    "archiveBytes": 54161
+  },
+  "candidateBytes": {
+    "path": "art/models/creature-ragdoll/authoring-inputs/brahmin-k-rigidskull-native8/candidate.bytes",
+    "sha256": "7973de127b2d95ca4355c3ca2c5a8f16b074996c21dc565769c7523f38599ac4",
+    "bytes": 127000
+  },
+  "rigidCoreContract": {
+    "source": "nearest reviewed geodesic owner",
+    "transitionRings": 1,
+    "transitionSide": "outside_head_on_neck",
+    "heads": {
+      "Head": {
+        "boneIndex": 5,
+        "ownerUniqueVertices": 180,
+        "coreUniqueVertices": 180,
+        "transitionUniqueVertices": 43,
+        "ownerFlatVertices": 738,
+        "coreFlatVertices": 738,
+        "transitionFlatVertices": 182
+      },
+      "Head.R": {
+        "boneIndex": 8,
+        "ownerUniqueVertices": 169,
+        "coreUniqueVertices": 169,
+        "transitionUniqueVertices": 48,
+        "ownerFlatVertices": 689,
+        "coreFlatVertices": 689,
+        "transitionFlatVertices": 208
+      }
+    }
+  },
+  "rigidHeadAcceptance": {
+    "trainingStretchMaximum": 1.9339052499731413,
+    "stressHoldoutStretchMaximum": 1.6656419840868903,
+    "optimizationTarget": 1.65,
+    "optimizationTargetNotMet": true,
+    "nativeStretchScreenLimit": 2.0,
+    "nativeStretchScreenPassed": true,
+    "headNaturalAndAuthorPassed": true,
+    "headStressHoldoutPassed": true,
+    "passed": true
+  },
+  "naturalAndAuthorHead": {
+    "thresholds": {
+      "minimumVolumeRatio": 0.85,
+      "minimumMinorPcaRatio": 0.9,
+      "maximumP95OffsetOverWidth": 0.1
+    },
+    "passed": true,
+    "minimumVolumeRatio": 1.0,
+    "minimumMinorPcaRatio": 1.0,
+    "maximumP95OffsetOverWidth": 0.0,
+    "maximumCoreOffsetMetres": 0.0,
+    "failed": 0
+  },
+  "stressHoldoutHead": {
+    "thresholds": {
+      "minimumVolumeRatio": 0.85,
+      "minimumMinorPcaRatio": 0.9,
+      "maximumP95OffsetOverWidth": 0.1
+    },
+    "passed": true,
+    "minimumVolumeRatio": 1.0,
+    "minimumMinorPcaRatio": 1.0,
+    "maximumP95OffsetOverWidth": 0.0,
+    "maximumCoreOffsetMetres": 0.0,
+    "failed": 0
+  },
+  "trainingCoverage": {
+    "normalSource": 3,
+    "motionSource": 12,
+    "normalUsed": 3,
+    "motionUsed": 10,
+    "incompleteNaturalCoverage": true,
+    "excludedNaturalPoses": [
+      {
+        "scenario": "slope",
+        "seconds": 0.5333335,
+        "angularExcessDegrees": 3.77344513,
+        "anchorErrorMetres": 0.0050005205
+      },
+      {
+        "scenario": "stairs",
+        "seconds": 0.5000002,
+        "angularExcessDegrees": 6.435974,
+        "anchorErrorMetres": 0.00500161434
+      }
+    ]
+  },
+  "worstTrainingEdge": {
+    "scenario": "author-limit-10",
+    "vertices": [
+      548,
+      594
+    ],
+    "owners": [
+      "Neck3.R",
+      "Neck2.R"
+    ],
+    "restMetres": 0.04263693549351104,
+    "stretch": 1.9339052499731413
+  }
+}

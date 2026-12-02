@@ -15,10 +15,10 @@ const TIER_COLORS = ['', '#8a939b', '#d8d2c0', '#efd078', '#9fd7ff', '#ff9a54'];
 const BENEFIT_WHEN_POSITIVE = new Set([
   'speedPct', 'apRegenPct', 'carryKg', 'meleeDamagePct', 'maxHpFlat', 'medkitEffectPct',
   'regenHpPerSecond', 'maxApPct', 'hearingRangePct', 'knockbackResistance', 'stimDurationPct',
-  'detectorTraceDurationPct', 'lowHealthHeal'
+  'detectorTraceDurationPct', 'detectorRangePct', 'radiationDoseResistance', 'lowHealthHeal'
 ]);
 const BENEFIT_WHEN_NEGATIVE = new Set([
-  'movementNoisePct', 'waterUsePct', 'regenDelaySeconds', 'radiationOnTrigger', 'lowHealthCooldownSeconds'
+  'movementNoisePct', 'regenDelaySeconds', 'bleedingDurationPct', 'radiationOnTrigger', 'lowHealthCooldownSeconds'
 ]);
 
 /**
@@ -38,7 +38,30 @@ function cleanId(value = '', max = 96) {
   return String(value || '').replace(/[^a-zA-Z0-9_:.-]/g, '').slice(0, max);
 }
 
+const preparedIndexes = new WeakMap();
+
+// Opt in only for an immutable startup catalogue. Mutable tool/test catalogues
+// retain their original behaviour and never return a stale lookup after edits.
+function prepareArtifactCatalog(catalog) {
+  const seen = new WeakSet();
+  function freeze(value) {
+    if (!value || typeof value !== 'object' || seen.has(value)) return;
+    seen.add(value);
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  }
+  freeze(catalog);
+  if (!preparedIndexes.has(catalog)) {
+    const indexes = artifactIndexes(catalog);
+    for (const index of Object.values(indexes)) Object.freeze(index);
+    preparedIndexes.set(catalog, Object.freeze(indexes));
+  }
+  return catalog;
+}
+
 function artifactIndexes(catalog = {}) {
+  const prepared = preparedIndexes.get(catalog);
+  if (prepared) return prepared;
   return {
     byId: Object.fromEntries((catalog.types || []).map(row => [String(row.id), row])),
     byItem: Object.fromEntries((catalog.types || []).map(row => [String(row.itemId), row])),
@@ -128,7 +151,7 @@ function instanceProperties(record = {}, catalog = {}) {
   const spreadD = clamp(Number(catalog.instanceRoll?.drawbackSpread ?? 0.3), 0, 0.9);
   const qBenefit = seed ? unit(seed, 'benefit') : 0.5;
   const qDrawback = seed ? unit(seed, 'drawback') : 0.5;
-  const benefitMul = Number(((tiers[tier - 1].benefitScale / tiers[base - 1].benefitScale) * (1 + (qBenefit - 0.5) * spreadB)).toFixed(4));
+  const benefitMul = seed ? Number(((tiers[tier - 1].benefitScale / tiers[clamp(Math.floor(Number(type.effectBaseTier || base)), 1, 5) - 1].benefitScale) * (1 + (qBenefit - 0.5) * spreadB)).toFixed(4)) : 1;
   const drawbackMul = Number(((tiers[tier - 1].drawbackScale / tiers[base - 1].drawbackScale) * (1 - (qDrawback - 0.5) * spreadD)).toFixed(4));
   const effects = {};
   const primary = [];
@@ -283,6 +306,7 @@ function publicArtifactRecord(record = {}, catalog = {}, options = {}) {
     const properties = instanceProperties(record, catalog);
     if (properties) {
       out.properties = properties;
+      out.activeAbility = catalog.activeAbilities?.[type.id] || null;
       out.benefit = String(type?.benefit || '');
       out.cost = String(type?.cost || '');
     }
@@ -306,11 +330,12 @@ function publicArtifactCatalog(catalog = {}) {
     },
     salvage: tierRows(catalog).map(row => ({ tier: row.tier, items: itemRows(row.salvage.items), familyComponentQty: Math.max(0, Math.floor(Number(row.salvage.familyComponentQty || 0))) })),
     births: { ...(catalog.births || {}) },
+    activeAbilities: { ...(catalog.activeAbilities || {}) },
     detectors: (catalog.detectors || []).map(row => ({ ...row })),
     belts: (catalog.belts || []).map(row => ({ ...row })),
     types: (catalog.types || []).map(row => ({
       id: row.id, itemId: row.itemId, displayName: row.displayName, rarity: row.rarity,
-      baseTier: baseTierOfType(row), family: String(row.family || ''), color: row.color,
+      baseTier: baseTierOfType(row), effectBaseTier: Number(row.effectBaseTier || baseTierOfType(row)), family: String(row.family || ''), color: row.color,
       effects: row.effects || {}, benefit: row.benefit || '', cost: row.cost || ''
     }))
   };
@@ -335,6 +360,7 @@ module.exports = {
   TIER_COLORS,
   artifactEffectBenefitSign,
   artifactIndexes,
+  prepareArtifactCatalog,
   baseTierOfType,
   instanceProperties,
   pickBirthType,

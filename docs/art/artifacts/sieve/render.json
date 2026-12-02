@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactSieve",
+  "modelSha256": "a4f59f9c1e0d56483c72a8070d50db1c0f7b5800711ef8a14ac5ebe7006d0261",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.11000000685453415,
+      -0.01845690980553627,
+      -7.450580596923828e-09
+    ],
+    "max": [
+      0.10999999940395355,
+      0.01845691166818142,
+      0.21001392602920532
+    ]
+  },
+  "orthographicScaleMeters": 0.3190000057220459,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "listener",
+  "factor": 4.5,
+  "sourceGLBSHA256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+  "sourceBlendSHA256": "06c35a845f50fecb0709c8d6ab89a730a92b7840146100884839cd5d0b5fc0c0",
+  "file": "listener-lair.glb",
+  "sha256": "319c337b34c050acd4ee649dcf0a338840fc7cc5b4e6d506d120501d93379de8",
+  "dimensionsBlenderXYZ": [
+    12.763065338134766,
+    7.098801612854004,
+    4.108136177062988
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -6.305137634277344,
+      -3.7115378379821777,
+      -0.8232071399688721
+    ],
+    "max": [
+      6.457927227020264,
+      3.387263536453247,
+      3.284929037094116
+    ]
+  },
+  "creature": "public/assets/models/wasteland/npc_kromka_listener.glb",
+  "creatureSHA256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    1.566385269165039,
+    1.897456169128418,
+    1.432280421257019
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity."
+}

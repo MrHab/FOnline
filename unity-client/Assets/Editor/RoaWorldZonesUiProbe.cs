@@ -193,6 +193,10 @@ namespace RealmOfAshes.EditorTools
             string warning = RoaInteraction.TransitionZoneWarning(coreRules, "Платформа метро");
             Require(warning.Contains("Платформа метро") && warning.Contains("Выпадает рюкзак") && warning.Contains("Нажмите ещё раз"),
                 "The warning names the transition, the loss and how to continue: " + warning);
+            string edgeWarning = RoaInteraction.TransitionZoneWarning(coreRules, "Железная насыпь №146", "Нажмите E в проходе, чтобы войти.");
+            Require(edgeWarning.Contains("Железная насыпь №146") && edgeWarning.Contains("Выпадает рюкзак")
+                && edgeWarning.Contains("Нажмите E в проходе") && !edgeWarning.Contains("Нажмите ещё раз"),
+                "The edge warning gives an explicit confirmation key: " + edgeWarning);
             var peacefulRules = JObject.Parse(@"{'mode':'peaceful','label':'Мирная зона','loss':'none','confirmBeforeEntry':false}");
             Require(!RoaInteraction.TransitionNeedsConfirmation(peacefulRules, string.Empty), "A peaceful transition does not ask");
             Require(!RoaInteraction.TransitionNeedsConfirmation(null, string.Empty), "Without rules the transition works as before");

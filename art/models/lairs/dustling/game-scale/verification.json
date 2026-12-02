@@ -1,0 +1,28 @@
+{
+  "species": "dustling",
+  "status": "pass",
+  "sha256": "732d9cdb9dc2aa06c626bba515abef9e2db43d1ab42f118b9c8f97de0ef31438",
+  "sourceSHA256": "11bfba5150881250ac05274378e8f203bd25d3e27d822854087ea1e9fbf48e9c",
+  "creatureSHA256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+  "factor": 6,
+  "dimensionsGltfXYZ": [
+    19.160537719726562,
+    5.913544297218323,
+    19.615047454833984
+  ],
+  "verticesChecked": 36846,
+  "triangles": 55510,
+  "maximumUniformScaleErrorMetres": 4.76837158203125e-7,
+  "topologyUnchanged": true,
+  "uvUnchanged": true,
+  "normalsUnchanged": true,
+  "pbrImagesUnchanged": true,
+  "nodeScale": [
+    1,
+    1,
+    1
+  ],
+  "sourcePreserved": true,
+  "creatureUnchanged": true,
+  "clearance": "Adult comparison only; no collision or emergence acceptance."
+}

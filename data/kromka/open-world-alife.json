@@ -1,0 +1,2191 @@
+{
+  "schema": "kromka.openWorldAlife.v1",
+  "version": 1,
+  "lairRewards": {
+    "1": [{ "id": "ore", "qty": 3 }, { "id": "ammo9", "qty": 12 }],
+    "2": [{ "id": "ore", "qty": 5 }, { "id": "ammo9", "qty": 18 }],
+    "3": [{ "id": "ore", "qty": 7 }, { "id": "ammo9", "qty": 24 }, { "id": "medkit", "qty": 1 }],
+    "4": [{ "id": "ore", "qty": 9 }, { "id": "ammo9", "qty": 30 }, { "id": "medkit", "qty": 1 }],
+    "5": [{ "id": "ore", "qty": 12 }, { "id": "ammo9", "qty": 36 }, { "id": "medkit", "qty": 2 }]
+  },
+  "caravanRobberyRewards": {
+    "1": [{ "id": "ore", "qty": 2 }, { "id": "ammo9", "qty": 8 }],
+    "2": [{ "id": "ore", "qty": 3 }, { "id": "ammo9", "qty": 12 }],
+    "3": [{ "id": "ore", "qty": 4 }, { "id": "ammo556", "qty": 10 }, { "id": "medkit", "qty": 1 }],
+    "4": [{ "id": "ore", "qty": 6 }, { "id": "ammo556", "qty": 16 }, { "id": "medkit", "qty": 1 }],
+    "5": [{ "id": "ore", "qty": 8 }, { "id": "ammo556", "qty": 24 }, { "id": "medkit", "qty": 2 }]
+  },
+  "anomalyRoutes": ["z_08_07", "z_09_06", "z_09_07", "z_09_08", "z_17_07"],
+  "lairAnchors": [
+    {
+      "id": "lair_z_10_00_0",
+      "locationId": "z_10_00",
+      "speciesId": "gari_pack",
+      "tx": 81,
+      "tz": 104,
+      "x": 3,
+      "z": 49
+    },
+    {
+      "id": "lair_z_05_01_0",
+      "locationId": "z_05_01",
+      "speciesId": "lantern_herd",
+      "tx": 21,
+      "tz": 129,
+      "x": -117,
+      "z": 99
+    },
+    {
+      "id": "lair_z_06_01_0",
+      "locationId": "z_06_01",
+      "speciesId": "lantern_herd",
+      "tx": 88,
+      "tz": 149,
+      "x": 17,
+      "z": 139
+    },
+    {
+      "id": "lair_z_07_01_0",
+      "locationId": "z_07_01",
+      "speciesId": "lantern_herd",
+      "tx": 139,
+      "tz": 29,
+      "x": 119,
+      "z": -101
+    },
+    {
+      "id": "lair_z_08_01_0",
+      "locationId": "z_08_01",
+      "speciesId": "gari_pack",
+      "tx": 62,
+      "tz": 32,
+      "x": -35,
+      "z": -95
+    },
+    {
+      "id": "lair_z_09_01_0",
+      "locationId": "z_09_01",
+      "speciesId": "gari_pack",
+      "tx": 50,
+      "tz": 136,
+      "x": -59,
+      "z": 113
+    },
+    {
+      "id": "lair_z_10_01_0",
+      "locationId": "z_10_01",
+      "speciesId": "dustling_brood",
+      "tx": 60,
+      "tz": 109,
+      "x": -39,
+      "z": 59
+    },
+    {
+      "id": "lair_z_11_01_0",
+      "locationId": "z_11_01",
+      "speciesId": "lantern_herd",
+      "tx": 64,
+      "tz": 114,
+      "x": -31,
+      "z": 69
+    },
+    {
+      "id": "lair_z_12_01_0",
+      "locationId": "z_12_01",
+      "speciesId": "lantern_herd",
+      "tx": 108,
+      "tz": 8,
+      "x": 57,
+      "z": -143
+    },
+    {
+      "id": "lair_z_13_01_0",
+      "locationId": "z_13_01",
+      "speciesId": "lantern_herd",
+      "tx": 111,
+      "tz": 114,
+      "x": 63,
+      "z": 69
+    },
+    {
+      "id": "lair_z_14_01_0",
+      "locationId": "z_14_01",
+      "speciesId": "lantern_herd",
+      "tx": 66,
+      "tz": 134,
+      "x": -27,
+      "z": 109
+    },
+    {
+      "id": "lair_z_03_02_0",
+      "locationId": "z_03_02",
+      "speciesId": "lantern_herd",
+      "tx": 40,
+      "tz": 149,
+      "x": -79,
+      "z": 139
+    },
+    {
+      "id": "lair_z_04_02_0",
+      "locationId": "z_04_02",
+      "speciesId": "lantern_herd",
+      "tx": 150,
+      "tz": 94,
+      "x": 141,
+      "z": 29
+    },
+    {
+      "id": "lair_z_05_02_0",
+      "locationId": "z_05_02",
+      "speciesId": "lantern_herd",
+      "tx": 151,
+      "tz": 126,
+      "x": 143,
+      "z": 93
+    },
+    {
+      "id": "lair_z_06_02_0",
+      "locationId": "z_06_02",
+      "speciesId": "raider_band",
+      "tx": 132,
+      "tz": 38,
+      "x": 105,
+      "z": -83
+    },
+    {
+      "id": "lair_z_08_02_0",
+      "locationId": "z_08_02",
+      "speciesId": "lantern_herd",
+      "tx": 119,
+      "tz": 25,
+      "x": 79,
+      "z": -109
+    },
+    {
+      "id": "lair_z_09_02_0",
+      "locationId": "z_09_02",
+      "speciesId": "lantern_herd",
+      "tx": 87,
+      "tz": 112,
+      "x": 15,
+      "z": 65
+    },
+    {
+      "id": "lair_z_10_02_0",
+      "locationId": "z_10_02",
+      "speciesId": "raider_band",
+      "tx": 50,
+      "tz": 109,
+      "x": -59,
+      "z": 59
+    },
+    {
+      "id": "lair_z_10_02_1",
+      "locationId": "z_10_02",
+      "speciesId": "lantern_herd",
+      "tx": 95,
+      "tz": 21,
+      "x": 31,
+      "z": -117
+    },
+    {
+      "id": "lair_z_11_02_0",
+      "locationId": "z_11_02",
+      "speciesId": "lantern_herd",
+      "tx": 11,
+      "tz": 97,
+      "x": -137,
+      "z": 35
+    },
+    {
+      "id": "lair_z_12_02_0",
+      "locationId": "z_12_02",
+      "speciesId": "listener_pack",
+      "tx": 70,
+      "tz": 13,
+      "x": -19,
+      "z": -133
+    },
+    {
+      "id": "lair_z_13_02_0",
+      "locationId": "z_13_02",
+      "speciesId": "lantern_herd",
+      "tx": 21,
+      "tz": 125,
+      "x": -117,
+      "z": 91
+    },
+    {
+      "id": "lair_z_14_02_0",
+      "locationId": "z_14_02",
+      "speciesId": "lantern_herd",
+      "tx": 10,
+      "tz": 14,
+      "x": -139,
+      "z": -131
+    },
+    {
+      "id": "lair_z_15_02_0",
+      "locationId": "z_15_02",
+      "speciesId": "dustling_brood",
+      "tx": 93,
+      "tz": 109,
+      "x": 27,
+      "z": 59
+    },
+    {
+      "id": "lair_z_02_03_0",
+      "locationId": "z_02_03",
+      "speciesId": "dustling_brood",
+      "tx": 41,
+      "tz": 146,
+      "x": -77,
+      "z": 133
+    },
+    {
+      "id": "lair_z_03_03_0",
+      "locationId": "z_03_03",
+      "speciesId": "lantern_herd",
+      "tx": 43,
+      "tz": 28,
+      "x": -73,
+      "z": -103
+    },
+    {
+      "id": "lair_z_04_03_0",
+      "locationId": "z_04_03",
+      "speciesId": "raider_band",
+      "tx": 110,
+      "tz": 115,
+      "x": 61,
+      "z": 71
+    },
+    {
+      "id": "lair_z_05_03_0",
+      "locationId": "z_05_03",
+      "speciesId": "dustling_brood",
+      "tx": 151,
+      "tz": 119,
+      "x": 143,
+      "z": 79
+    },
+    {
+      "id": "lair_z_06_03_0",
+      "locationId": "z_06_03",
+      "speciesId": "raider_band",
+      "tx": 20,
+      "tz": 149,
+      "x": -119,
+      "z": 139
+    },
+    {
+      "id": "lair_z_07_03_0",
+      "locationId": "z_07_03",
+      "speciesId": "gari_pack",
+      "tx": 55,
+      "tz": 129,
+      "x": -49,
+      "z": 99
+    },
+    {
+      "id": "lair_z_08_03_0",
+      "locationId": "z_08_03",
+      "speciesId": "lantern_herd",
+      "tx": 114,
+      "tz": 149,
+      "x": 69,
+      "z": 139
+    },
+    {
+      "id": "lair_z_09_03_0",
+      "locationId": "z_09_03",
+      "speciesId": "raider_band",
+      "tx": 114,
+      "tz": 68,
+      "x": 69,
+      "z": -23
+    },
+    {
+      "id": "lair_z_10_03_0",
+      "locationId": "z_10_03",
+      "speciesId": "lantern_herd",
+      "tx": 131,
+      "tz": 109,
+      "x": 103,
+      "z": 59
+    },
+    {
+      "id": "lair_z_10_03_1",
+      "locationId": "z_10_03",
+      "speciesId": "listener_pack",
+      "tx": 60,
+      "tz": 133,
+      "x": -39,
+      "z": 107
+    },
+    {
+      "id": "lair_z_11_03_0",
+      "locationId": "z_11_03",
+      "speciesId": "listener_pack",
+      "tx": 70,
+      "tz": 151,
+      "x": -19,
+      "z": 143
+    },
+    {
+      "id": "lair_z_11_03_1",
+      "locationId": "z_11_03",
+      "speciesId": "gari_pack",
+      "tx": 77,
+      "tz": 120,
+      "x": -5,
+      "z": 81
+    },
+    {
+      "id": "lair_z_12_03_0",
+      "locationId": "z_12_03",
+      "speciesId": "raider_band",
+      "tx": 62,
+      "tz": 125,
+      "x": -35,
+      "z": 91
+    },
+    {
+      "id": "lair_z_13_03_0",
+      "locationId": "z_13_03",
+      "speciesId": "dustling_brood",
+      "tx": 45,
+      "tz": 102,
+      "x": -69,
+      "z": 45
+    },
+    {
+      "id": "lair_z_15_03_0",
+      "locationId": "z_15_03",
+      "speciesId": "raider_band",
+      "tx": 7,
+      "tz": 108,
+      "x": -145,
+      "z": 57
+    },
+    {
+      "id": "lair_z_16_03_0",
+      "locationId": "z_16_03",
+      "speciesId": "dustling_brood",
+      "tx": 23,
+      "tz": 126,
+      "x": -113,
+      "z": 93
+    },
+    {
+      "id": "lair_z_02_04_0",
+      "locationId": "z_02_04",
+      "speciesId": "raider_band",
+      "tx": 145,
+      "tz": 58,
+      "x": 131,
+      "z": -43
+    },
+    {
+      "id": "lair_z_03_04_0",
+      "locationId": "z_03_04",
+      "speciesId": "listener_pack",
+      "tx": 90,
+      "tz": 115,
+      "x": 21,
+      "z": 71
+    },
+    {
+      "id": "lair_z_04_04_0",
+      "locationId": "z_04_04",
+      "speciesId": "lantern_herd",
+      "tx": 100,
+      "tz": 149,
+      "x": 41,
+      "z": 139
+    },
+    {
+      "id": "lair_z_05_04_0",
+      "locationId": "z_05_04",
+      "speciesId": "lantern_herd",
+      "tx": 141,
+      "tz": 149,
+      "x": 123,
+      "z": 139
+    },
+    {
+      "id": "lair_z_06_04_0",
+      "locationId": "z_06_04",
+      "speciesId": "listener_pack",
+      "tx": 35,
+      "tz": 141,
+      "x": -89,
+      "z": 123
+    },
+    {
+      "id": "lair_z_07_04_0",
+      "locationId": "z_07_04",
+      "speciesId": "lantern_herd",
+      "tx": 113,
+      "tz": 59,
+      "x": 67,
+      "z": -41
+    },
+    {
+      "id": "lair_z_08_04_0",
+      "locationId": "z_08_04",
+      "speciesId": "listener_pack",
+      "tx": 97,
+      "tz": 62,
+      "x": 35,
+      "z": -35
+    },
+    {
+      "id": "lair_z_09_04_0",
+      "locationId": "z_09_04",
+      "speciesId": "lantern_herd",
+      "tx": 50,
+      "tz": 71,
+      "x": -59,
+      "z": -17
+    },
+    {
+      "id": "lair_z_10_04_0",
+      "locationId": "z_10_04",
+      "speciesId": "mourner_flock",
+      "tx": 62,
+      "tz": 82,
+      "x": -35,
+      "z": 5,
+      "yawDegrees": 180
+    },
+    {
+      "id": "lair_z_10_04_1",
+      "locationId": "z_10_04",
+      "speciesId": "rykhlyak_herd",
+      "tx": 107,
+      "tz": 40,
+      "x": 55,
+      "z": -79
+    },
+    {
+      "id": "lair_z_11_04_0",
+      "locationId": "z_11_04",
+      "speciesId": "listener_pack",
+      "tx": 65,
+      "tz": 81,
+      "x": -29,
+      "z": 3
+    },
+    {
+      "id": "lair_z_11_04_1",
+      "locationId": "z_11_04",
+      "speciesId": "rykhlyak_herd",
+      "tx": 45,
+      "tz": 58,
+      "x": -69,
+      "z": -43
+    },
+    {
+      "id": "lair_z_12_04_0",
+      "locationId": "z_12_04",
+      "speciesId": "raider_band",
+      "tx": 57,
+      "tz": 96,
+      "x": -45,
+      "z": 33
+    },
+    {
+      "id": "lair_z_13_04_0",
+      "locationId": "z_13_04",
+      "speciesId": "lantern_herd",
+      "tx": 11,
+      "tz": 148,
+      "x": -137,
+      "z": 137
+    },
+    {
+      "id": "lair_z_14_04_0",
+      "locationId": "z_14_04",
+      "speciesId": "lantern_herd",
+      "tx": 125,
+      "tz": 13,
+      "x": 91,
+      "z": -133
+    },
+    {
+      "id": "lair_z_15_04_0",
+      "locationId": "z_15_04",
+      "speciesId": "raider_band",
+      "tx": 84,
+      "tz": 41,
+      "x": 9,
+      "z": -77
+    },
+    {
+      "id": "lair_z_16_04_0",
+      "locationId": "z_16_04",
+      "speciesId": "lantern_herd",
+      "tx": 142,
+      "tz": 71,
+      "x": 125,
+      "z": -17
+    },
+    {
+      "id": "lair_z_17_04_0",
+      "locationId": "z_17_04",
+      "speciesId": "dustling_brood",
+      "tx": 28,
+      "tz": 76,
+      "x": -103,
+      "z": -7
+    },
+    {
+      "id": "lair_z_01_05_0",
+      "locationId": "z_01_05",
+      "speciesId": "lantern_herd",
+      "tx": 62,
+      "tz": 151,
+      "x": -35,
+      "z": 143
+    },
+    {
+      "id": "lair_z_02_05_0",
+      "locationId": "z_02_05",
+      "speciesId": "gari_pack",
+      "tx": 114,
+      "tz": 70,
+      "x": 69,
+      "z": -19
+    },
+    {
+      "id": "lair_z_03_05_0",
+      "locationId": "z_03_05",
+      "speciesId": "raider_band",
+      "tx": 59,
+      "tz": 104,
+      "x": -41,
+      "z": 49
+    },
+    {
+      "id": "lair_z_04_05_0",
+      "locationId": "z_04_05",
+      "speciesId": "dustling_brood",
+      "tx": 47,
+      "tz": 120,
+      "x": -65,
+      "z": 81
+    },
+    {
+      "id": "lair_z_05_05_0",
+      "locationId": "z_05_05",
+      "speciesId": "gari_pack",
+      "tx": 110,
+      "tz": 78,
+      "x": 61,
+      "z": -3
+    },
+    {
+      "id": "lair_z_05_05_1",
+      "locationId": "z_05_05",
+      "speciesId": "lantern_herd",
+      "tx": 32,
+      "tz": 43,
+      "x": -95,
+      "z": -73
+    },
+    {
+      "id": "lair_z_06_05_0",
+      "locationId": "z_06_05",
+      "speciesId": "lantern_herd",
+      "tx": 89,
+      "tz": 109,
+      "x": 19,
+      "z": 59
+    },
+    {
+      "id": "lair_z_06_05_1",
+      "locationId": "z_06_05",
+      "speciesId": "listener_pack",
+      "tx": 49,
+      "tz": 16,
+      "x": -61,
+      "z": -127
+    },
+    {
+      "id": "lair_z_07_05_0",
+      "locationId": "z_07_05",
+      "speciesId": "lantern_herd",
+      "tx": 9,
+      "tz": 129,
+      "x": -141,
+      "z": 99
+    },
+    {
+      "id": "lair_z_07_05_1",
+      "locationId": "z_07_05",
+      "speciesId": "lantern_herd",
+      "tx": 50,
+      "tz": 38,
+      "x": -59,
+      "z": -83
+    },
+    {
+      "id": "lair_z_08_05_0",
+      "locationId": "z_08_05",
+      "speciesId": "fold_cluster",
+      "tx": 119,
+      "tz": 88,
+      "x": 79,
+      "z": 17
+    },
+    {
+      "id": "lair_z_08_05_1",
+      "locationId": "z_08_05",
+      "speciesId": "gari_pack",
+      "tx": 138,
+      "tz": 42,
+      "x": 117,
+      "z": -75
+    },
+    {
+      "id": "lair_z_09_05_0",
+      "locationId": "z_09_05",
+      "speciesId": "gari_pack",
+      "tx": 19,
+      "tz": 125,
+      "x": -121,
+      "z": 91
+    },
+    {
+      "id": "lair_z_10_05_0",
+      "locationId": "z_10_05",
+      "speciesId": "lantern_herd",
+      "tx": 150,
+      "tz": 138,
+      "x": 141,
+      "z": 117
+    },
+    {
+      "id": "lair_z_10_05_1",
+      "locationId": "z_10_05",
+      "speciesId": "rykhlyak_herd",
+      "tx": 82,
+      "tz": 16,
+      "x": 5,
+      "z": -127
+    },
+    {
+      "id": "lair_z_11_05_0",
+      "locationId": "z_11_05",
+      "speciesId": "gari_pack",
+      "tx": 130,
+      "tz": 89,
+      "x": 101,
+      "z": 19
+    },
+    {
+      "id": "lair_z_11_05_1",
+      "locationId": "z_11_05",
+      "speciesId": "listener_pack",
+      "tx": 110,
+      "tz": 29,
+      "x": 61,
+      "z": -101
+    },
+    {
+      "id": "lair_z_12_05_0",
+      "locationId": "z_12_05",
+      "speciesId": "lantern_herd",
+      "tx": 63,
+      "tz": 59,
+      "x": -33,
+      "z": -41
+    },
+    {
+      "id": "lair_z_13_05_0",
+      "locationId": "z_13_05",
+      "speciesId": "listener_pack",
+      "tx": 127,
+      "tz": 14,
+      "x": 95,
+      "z": -131
+    },
+    {
+      "id": "lair_z_14_05_0",
+      "locationId": "z_14_05",
+      "speciesId": "gari_pack",
+      "tx": 21,
+      "tz": 33,
+      "x": -117,
+      "z": -93
+    },
+    {
+      "id": "lair_z_15_05_0",
+      "locationId": "z_15_05",
+      "speciesId": "raider_band",
+      "tx": 50,
+      "tz": 15,
+      "x": -59,
+      "z": -129
+    },
+    {
+      "id": "lair_z_16_05_0",
+      "locationId": "z_16_05",
+      "speciesId": "listener_pack",
+      "tx": 23,
+      "tz": 9,
+      "x": -113,
+      "z": -141
+    },
+    {
+      "id": "lair_z_17_05_0",
+      "locationId": "z_17_05",
+      "speciesId": "lantern_herd",
+      "tx": 95,
+      "tz": 45,
+      "x": 31,
+      "z": -69
+    },
+    {
+      "id": "lair_z_01_06_0",
+      "locationId": "z_01_06",
+      "speciesId": "lantern_herd",
+      "tx": 42,
+      "tz": 54,
+      "x": -75,
+      "z": -51
+    },
+    {
+      "id": "lair_z_02_06_0",
+      "locationId": "z_02_06",
+      "speciesId": "lantern_herd",
+      "tx": 138,
+      "tz": 59,
+      "x": 117,
+      "z": -41
+    },
+    {
+      "id": "lair_z_03_06_0",
+      "locationId": "z_03_06",
+      "speciesId": "lantern_herd",
+      "tx": 130,
+      "tz": 39,
+      "x": 101,
+      "z": -81
+    },
+    {
+      "id": "lair_z_04_06_0",
+      "locationId": "z_04_06",
+      "speciesId": "dustling_brood",
+      "tx": 99,
+      "tz": 113,
+      "x": 39,
+      "z": 67
+    },
+    {
+      "id": "lair_z_05_06_0",
+      "locationId": "z_05_06",
+      "speciesId": "raider_band",
+      "tx": 70,
+      "tz": 115,
+      "x": -19,
+      "z": 71
+    },
+    {
+      "id": "lair_z_06_06_0",
+      "locationId": "z_06_06",
+      "speciesId": "raider_band",
+      "tx": 122,
+      "tz": 22,
+      "x": 85,
+      "z": -115
+    },
+    {
+      "id": "lair_z_06_06_1",
+      "locationId": "z_06_06",
+      "speciesId": "gari_pack",
+      "tx": 108,
+      "tz": 50,
+      "x": 57,
+      "z": -59
+    },
+    {
+      "id": "lair_z_07_06_0",
+      "locationId": "z_07_06",
+      "speciesId": "raider_band",
+      "tx": 132,
+      "tz": 19,
+      "x": 105,
+      "z": -121
+    },
+    {
+      "id": "lair_z_07_06_1",
+      "locationId": "z_07_06",
+      "speciesId": "burned_drifters",
+      "tx": 113,
+      "tz": 45,
+      "x": 67,
+      "z": -69
+    },
+    {
+      "id": "lair_z_08_06_0",
+      "locationId": "z_08_06",
+      "speciesId": "listener_pack",
+      "tx": 55,
+      "tz": 117,
+      "x": -49,
+      "z": 75
+    },
+    {
+      "id": "lair_z_08_06_1",
+      "locationId": "z_08_06",
+      "speciesId": "lantern_herd",
+      "tx": 25,
+      "tz": 112,
+      "x": -109,
+      "z": 65
+    },
+    {
+      "id": "lair_z_09_06_0",
+      "locationId": "z_09_06",
+      "speciesId": "lantern_herd",
+      "tx": 139,
+      "tz": 134,
+      "x": 119,
+      "z": 109
+    },
+    {
+      "id": "lair_z_09_06_1",
+      "locationId": "z_09_06",
+      "speciesId": "listener_pack",
+      "tx": 24,
+      "tz": 36,
+      "x": -111,
+      "z": -87
+    },
+    {
+      "id": "lair_z_10_06_0",
+      "locationId": "z_10_06",
+      "speciesId": "lantern_herd",
+      "tx": 44,
+      "tz": 134,
+      "x": -71,
+      "z": 109
+    },
+    {
+      "id": "lair_z_10_06_1",
+      "locationId": "z_10_06",
+      "speciesId": "rykhlyak_herd",
+      "tx": 101,
+      "tz": 74,
+      "x": 43,
+      "z": -11
+    },
+    {
+      "id": "lair_z_11_06_0",
+      "locationId": "z_11_06",
+      "speciesId": "listener_pack",
+      "tx": 110,
+      "tz": 29,
+      "x": 61,
+      "z": -101
+    },
+    {
+      "id": "lair_z_11_06_1",
+      "locationId": "z_11_06",
+      "speciesId": "fold_cluster",
+      "tx": 70,
+      "tz": 23,
+      "x": -19,
+      "z": -113
+    },
+    {
+      "id": "lair_z_12_06_0",
+      "locationId": "z_12_06",
+      "speciesId": "fold_cluster",
+      "tx": 55,
+      "tz": 121,
+      "x": -49,
+      "z": 83
+    },
+    {
+      "id": "lair_z_12_06_1",
+      "locationId": "z_12_06",
+      "speciesId": "gari_pack",
+      "tx": 24,
+      "tz": 111,
+      "x": -111,
+      "z": 63
+    },
+    {
+      "id": "lair_z_13_06_0",
+      "locationId": "z_13_06",
+      "speciesId": "lantern_herd",
+      "tx": 29,
+      "tz": 116,
+      "x": -101,
+      "z": 73
+    },
+    {
+      "id": "lair_z_13_06_1",
+      "locationId": "z_13_06",
+      "speciesId": "listener_pack",
+      "tx": 12,
+      "tz": 142,
+      "x": -135,
+      "z": 125
+    },
+    {
+      "id": "lair_z_14_06_0",
+      "locationId": "z_14_06",
+      "speciesId": "fold_cluster",
+      "tx": 87,
+      "tz": 128,
+      "x": 15,
+      "z": 97
+    },
+    {
+      "id": "lair_z_14_06_1",
+      "locationId": "z_14_06",
+      "speciesId": "raider_band",
+      "tx": 90,
+      "tz": 9,
+      "x": 21,
+      "z": -141,
+      "yawDegrees": 90
+    },
+    {
+      "id": "lair_z_15_06_0",
+      "locationId": "z_15_06",
+      "speciesId": "listener_pack",
+      "tx": 52,
+      "tz": 63,
+      "x": -55,
+      "z": -33
+    },
+    {
+      "id": "lair_z_15_06_1",
+      "locationId": "z_15_06",
+      "speciesId": "raider_band",
+      "tx": 22,
+      "tz": 68,
+      "x": -115,
+      "z": -23
+    },
+    {
+      "id": "lair_z_16_06_0",
+      "locationId": "z_16_06",
+      "speciesId": "gari_pack",
+      "tx": 8,
+      "tz": 147,
+      "x": -143,
+      "z": 135
+    },
+    {
+      "id": "lair_z_17_06_0",
+      "locationId": "z_17_06",
+      "speciesId": "gari_pack",
+      "tx": 128,
+      "tz": 64,
+      "x": 97,
+      "z": -31
+    },
+    {
+      "id": "lair_z_01_07_0",
+      "locationId": "z_01_07",
+      "speciesId": "lantern_herd",
+      "tx": 91,
+      "tz": 54,
+      "x": 23,
+      "z": -51
+    },
+    {
+      "id": "lair_z_02_07_0",
+      "locationId": "z_02_07",
+      "speciesId": "raider_band",
+      "tx": 97,
+      "tz": 73,
+      "x": 35,
+      "z": -13
+    },
+    {
+      "id": "lair_z_03_07_0",
+      "locationId": "z_03_07",
+      "speciesId": "lantern_herd",
+      "tx": 151,
+      "tz": 140,
+      "x": 143,
+      "z": 121
+    },
+    {
+      "id": "lair_z_04_07_0",
+      "locationId": "z_04_07",
+      "speciesId": "lantern_herd",
+      "tx": 79,
+      "tz": 125,
+      "x": -1,
+      "z": 91
+    },
+    {
+      "id": "lair_z_05_07_0",
+      "locationId": "z_05_07",
+      "speciesId": "raider_band",
+      "tx": 16,
+      "tz": 81,
+      "x": -127,
+      "z": 3
+    },
+    {
+      "id": "lair_z_06_07_0",
+      "locationId": "z_06_07",
+      "speciesId": "dustling_brood",
+      "tx": 117,
+      "tz": 75,
+      "x": 75,
+      "z": -9
+    },
+    {
+      "id": "lair_z_07_07_0",
+      "locationId": "z_07_07",
+      "speciesId": "listener_pack",
+      "tx": 50,
+      "tz": 33,
+      "x": -59,
+      "z": -93
+    },
+    {
+      "id": "lair_z_07_07_1",
+      "locationId": "z_07_07",
+      "speciesId": "listener_pack",
+      "tx": 15,
+      "tz": 55,
+      "x": -129,
+      "z": -49
+    },
+    {
+      "id": "lair_z_08_07_0",
+      "locationId": "z_08_07",
+      "speciesId": "gari_pack",
+      "tx": 19,
+      "tz": 125,
+      "x": -121,
+      "z": 91
+    },
+    {
+      "id": "lair_z_08_07_1",
+      "locationId": "z_08_07",
+      "speciesId": "raider_band",
+      "tx": 123,
+      "tz": 103,
+      "x": 87,
+      "z": 47,
+      "yawDegrees": 90
+    },
+    {
+      "id": "lair_z_09_07_0",
+      "locationId": "z_09_07",
+      "speciesId": "lantern_herd",
+      "tx": 50,
+      "tz": 151,
+      "x": -59,
+      "z": 143
+    },
+    {
+      "id": "lair_z_09_07_1",
+      "locationId": "z_09_07",
+      "speciesId": "listener_pack",
+      "tx": 81,
+      "tz": 152,
+      "x": 3,
+      "z": 145
+    },
+    {
+      "id": "lair_z_11_07_0",
+      "locationId": "z_11_07",
+      "speciesId": "raider_band",
+      "tx": 91,
+      "tz": 141,
+      "x": 23,
+      "z": 123
+    },
+    {
+      "id": "lair_z_11_07_1",
+      "locationId": "z_11_07",
+      "speciesId": "gari_pack",
+      "tx": 68,
+      "tz": 120,
+      "x": -23,
+      "z": 81
+    },
+    {
+      "id": "lair_z_12_07_0",
+      "locationId": "z_12_07",
+      "speciesId": "raider_band",
+      "tx": 33,
+      "tz": 11,
+      "x": -93,
+      "z": -137
+    },
+    {
+      "id": "lair_z_12_07_1",
+      "locationId": "z_12_07",
+      "speciesId": "raider_band",
+      "tx": 51,
+      "tz": 35,
+      "x": -57,
+      "z": -89
+    },
+    {
+      "id": "lair_z_13_07_0",
+      "locationId": "z_13_07",
+      "speciesId": "gari_pack",
+      "tx": 61,
+      "tz": 90,
+      "x": -37,
+      "z": 21
+    },
+    {
+      "id": "lair_z_13_07_1",
+      "locationId": "z_13_07",
+      "speciesId": "gari_pack",
+      "tx": 50,
+      "tz": 46,
+      "x": -59,
+      "z": -67
+    },
+    {
+      "id": "lair_z_14_07_0",
+      "locationId": "z_14_07",
+      "speciesId": "raider_band",
+      "tx": 8,
+      "tz": 41,
+      "x": -143,
+      "z": -77
+    },
+    {
+      "id": "lair_z_14_07_1",
+      "locationId": "z_14_07",
+      "speciesId": "lantern_herd",
+      "tx": 50,
+      "tz": 49,
+      "x": -59,
+      "z": -61
+    },
+    {
+      "id": "lair_z_15_07_0",
+      "locationId": "z_15_07",
+      "speciesId": "raider_band",
+      "tx": 63,
+      "tz": 45,
+      "x": -33,
+      "z": -69
+    },
+    {
+      "id": "lair_z_15_07_1",
+      "locationId": "z_15_07",
+      "speciesId": "lantern_herd",
+      "tx": 129,
+      "tz": 46,
+      "x": 99,
+      "z": -67
+    },
+    {
+      "id": "lair_z_16_07_0",
+      "locationId": "z_16_07",
+      "speciesId": "lantern_herd",
+      "tx": 68,
+      "tz": 104,
+      "x": -23,
+      "z": 49
+    },
+    {
+      "id": "lair_z_17_07_0",
+      "locationId": "z_17_07",
+      "speciesId": "dustling_brood",
+      "tx": 93,
+      "tz": 138,
+      "x": 27,
+      "z": 117
+    },
+    {
+      "id": "lair_z_01_08_0",
+      "locationId": "z_01_08",
+      "speciesId": "lantern_herd",
+      "tx": 14,
+      "tz": 17,
+      "x": -131,
+      "z": -125
+    },
+    {
+      "id": "lair_z_02_08_0",
+      "locationId": "z_02_08",
+      "speciesId": "lantern_herd",
+      "tx": 91,
+      "tz": 89,
+      "x": 23,
+      "z": 19
+    },
+    {
+      "id": "lair_z_04_08_0",
+      "locationId": "z_04_08",
+      "speciesId": "lantern_herd",
+      "tx": 27,
+      "tz": 49,
+      "x": -105,
+      "z": -61
+    },
+    {
+      "id": "lair_z_05_08_0",
+      "locationId": "z_05_08",
+      "speciesId": "lantern_herd",
+      "tx": 128,
+      "tz": 36,
+      "x": 97,
+      "z": -87
+    },
+    {
+      "id": "lair_z_06_08_0",
+      "locationId": "z_06_08",
+      "speciesId": "lantern_herd",
+      "tx": 152,
+      "tz": 14,
+      "x": 145,
+      "z": -131
+    },
+    {
+      "id": "lair_z_07_08_0",
+      "locationId": "z_07_08",
+      "speciesId": "listener_pack",
+      "tx": 70,
+      "tz": 21,
+      "x": -19,
+      "z": -117
+    },
+    {
+      "id": "lair_z_08_08_0",
+      "locationId": "z_08_08",
+      "speciesId": "raider_band",
+      "tx": 73,
+      "tz": 100,
+      "x": -13,
+      "z": 41
+    },
+    {
+      "id": "lair_z_08_08_1",
+      "locationId": "z_08_08",
+      "speciesId": "listener_pack",
+      "tx": 129,
+      "tz": 29,
+      "x": 99,
+      "z": -101
+    },
+    {
+      "id": "lair_z_09_08_0",
+      "locationId": "z_09_08",
+      "speciesId": "mourner_flock",
+      "tx": 137,
+      "tz": 83,
+      "x": 115,
+      "z": 7,
+      "yawDegrees": 0
+    },
+    {
+      "id": "lair_z_09_08_1",
+      "locationId": "z_09_08",
+      "speciesId": "rykhlyak_herd",
+      "tx": 66,
+      "tz": 112,
+      "x": -27,
+      "z": 65
+    },
+    {
+      "id": "lair_z_10_08_0",
+      "locationId": "z_10_08",
+      "speciesId": "fold_cluster",
+      "tx": 4,
+      "tz": 8,
+      "x": -151,
+      "z": -143
+    },
+    {
+      "id": "lair_z_10_08_1",
+      "locationId": "z_10_08",
+      "speciesId": "fold_cluster",
+      "tx": 23,
+      "tz": 32,
+      "x": -113,
+      "z": -95
+    },
+    {
+      "id": "lair_z_11_08_0",
+      "locationId": "z_11_08",
+      "speciesId": "raider_band",
+      "tx": 18,
+      "tz": 9,
+      "x": -123,
+      "z": -141
+    },
+    {
+      "id": "lair_z_11_08_1",
+      "locationId": "z_11_08",
+      "speciesId": "listener_pack",
+      "tx": 11,
+      "tz": 39,
+      "x": -137,
+      "z": -81
+    },
+    {
+      "id": "lair_z_12_08_0",
+      "locationId": "z_12_08",
+      "speciesId": "raider_band",
+      "tx": 42,
+      "tz": 105,
+      "x": -75,
+      "z": 51
+    },
+    {
+      "id": "lair_z_13_08_0",
+      "locationId": "z_13_08",
+      "speciesId": "raider_band",
+      "tx": 103,
+      "tz": 88,
+      "x": 47,
+      "z": 17
+    },
+    {
+      "id": "lair_z_14_08_0",
+      "locationId": "z_14_08",
+      "speciesId": "listener_pack",
+      "tx": 121,
+      "tz": 9,
+      "x": 83,
+      "z": -141
+    },
+    {
+      "id": "lair_z_15_08_0",
+      "locationId": "z_15_08",
+      "speciesId": "gari_pack",
+      "tx": 55,
+      "tz": 83,
+      "x": -49,
+      "z": 7
+    },
+    {
+      "id": "lair_z_16_08_0",
+      "locationId": "z_16_08",
+      "speciesId": "lantern_herd",
+      "tx": 68,
+      "tz": 62,
+      "x": -23,
+      "z": -35
+    },
+    {
+      "id": "lair_z_17_08_0",
+      "locationId": "z_17_08",
+      "speciesId": "lantern_herd",
+      "tx": 115,
+      "tz": 93,
+      "x": 71,
+      "z": 27
+    },
+    {
+      "id": "lair_z_01_09_0",
+      "locationId": "z_01_09",
+      "speciesId": "lantern_herd",
+      "tx": 90,
+      "tz": 152,
+      "x": 21,
+      "z": 145
+    },
+    {
+      "id": "lair_z_02_09_0",
+      "locationId": "z_02_09",
+      "speciesId": "lantern_herd",
+      "tx": 133,
+      "tz": 110,
+      "x": 107,
+      "z": 61
+    },
+    {
+      "id": "lair_z_03_09_0",
+      "locationId": "z_03_09",
+      "speciesId": "lantern_herd",
+      "tx": 129,
+      "tz": 69,
+      "x": 99,
+      "z": -21
+    },
+    {
+      "id": "lair_z_04_09_0",
+      "locationId": "z_04_09",
+      "speciesId": "lantern_herd",
+      "tx": 33,
+      "tz": 126,
+      "x": -93,
+      "z": 93
+    },
+    {
+      "id": "lair_z_05_09_0",
+      "locationId": "z_05_09",
+      "speciesId": "raider_band",
+      "tx": 146,
+      "tz": 27,
+      "x": 133,
+      "z": -105,
+      "yawDegrees": 0
+    },
+    {
+      "id": "lair_z_06_09_0",
+      "locationId": "z_06_09",
+      "speciesId": "gari_pack",
+      "tx": 79,
+      "tz": 109,
+      "x": -1,
+      "z": 59
+    },
+    {
+      "id": "lair_z_07_09_0",
+      "locationId": "z_07_09",
+      "speciesId": "lantern_herd",
+      "tx": 40,
+      "tz": 9,
+      "x": -79,
+      "z": -141
+    },
+    {
+      "id": "lair_z_07_09_1",
+      "locationId": "z_07_09",
+      "speciesId": "lantern_herd",
+      "tx": 19,
+      "tz": 31,
+      "x": -121,
+      "z": -97
+    },
+    {
+      "id": "lair_z_08_09_0",
+      "locationId": "z_08_09",
+      "speciesId": "gari_pack",
+      "tx": 60,
+      "tz": 27,
+      "x": -39,
+      "z": -105
+    },
+    {
+      "id": "lair_z_08_09_1",
+      "locationId": "z_08_09",
+      "speciesId": "listener_pack",
+      "tx": 28,
+      "tz": 16,
+      "x": -103,
+      "z": -127
+    },
+    {
+      "id": "lair_z_09_09_0",
+      "locationId": "z_09_09",
+      "speciesId": "gari_pack",
+      "tx": 10,
+      "tz": 10,
+      "x": -139,
+      "z": -139
+    },
+    {
+      "id": "lair_z_09_09_1",
+      "locationId": "z_09_09",
+      "speciesId": "raider_band",
+      "tx": 39,
+      "tz": 22,
+      "x": -81,
+      "z": -115
+    },
+    {
+      "id": "lair_z_10_09_0",
+      "locationId": "z_10_09",
+      "speciesId": "mourner_flock",
+      "tx": 29,
+      "tz": 29,
+      "x": -101,
+      "z": -101,
+      "yawDegrees": 90
+    },
+    {
+      "id": "lair_z_10_09_1",
+      "locationId": "z_10_09",
+      "speciesId": "listener_pack",
+      "tx": 45,
+      "tz": 88,
+      "x": -69,
+      "z": 17
+    },
+    {
+      "id": "lair_z_11_09_0",
+      "locationId": "z_11_09",
+      "speciesId": "listener_pack",
+      "tx": 120,
+      "tz": 66,
+      "x": 81,
+      "z": -27
+    },
+    {
+      "id": "lair_z_11_09_1",
+      "locationId": "z_11_09",
+      "speciesId": "lantern_herd",
+      "tx": 85,
+      "tz": 49,
+      "x": 11,
+      "z": -61
+    },
+    {
+      "id": "lair_z_12_09_0",
+      "locationId": "z_12_09",
+      "speciesId": "gari_pack",
+      "tx": 20,
+      "tz": 125,
+      "x": -119,
+      "z": 91
+    },
+    {
+      "id": "lair_z_12_09_1",
+      "locationId": "z_12_09",
+      "speciesId": "gari_pack",
+      "tx": 150,
+      "tz": 8,
+      "x": 141,
+      "z": -143
+    },
+    {
+      "id": "lair_z_13_09_0",
+      "locationId": "z_13_09",
+      "speciesId": "lantern_herd",
+      "tx": 116,
+      "tz": 88,
+      "x": 73,
+      "z": 17
+    },
+    {
+      "id": "lair_z_14_09_0",
+      "locationId": "z_14_09",
+      "speciesId": "lantern_herd",
+      "tx": 53,
+      "tz": 114,
+      "x": -53,
+      "z": 69
+    },
+    {
+      "id": "lair_z_15_09_0",
+      "locationId": "z_15_09",
+      "speciesId": "lantern_herd",
+      "tx": 98,
+      "tz": 7,
+      "x": 37,
+      "z": -145
+    },
+    {
+      "id": "lair_z_16_09_0",
+      "locationId": "z_16_09",
+      "speciesId": "lantern_herd",
+      "tx": 115,
+      "tz": 148,
+      "x": 71,
+      "z": 137
+    },
+    {
+      "id": "lair_z_17_09_0",
+      "locationId": "z_17_09",
+      "speciesId": "lantern_herd",
+      "tx": 145,
+      "tz": 61,
+      "x": 131,
+      "z": -37
+    },
+    {
+      "id": "lair_z_02_10_0",
+      "locationId": "z_02_10",
+      "speciesId": "lantern_herd",
+      "tx": 97,
+      "tz": 61,
+      "x": 35,
+      "z": -37
+    },
+    {
+      "id": "lair_z_03_10_0",
+      "locationId": "z_03_10",
+      "speciesId": "dustling_brood",
+      "tx": 37,
+      "tz": 33,
+      "x": -85,
+      "z": -93
+    },
+    {
+      "id": "lair_z_04_10_0",
+      "locationId": "z_04_10",
+      "speciesId": "dustling_brood",
+      "tx": 151,
+      "tz": 80,
+      "x": 143,
+      "z": 1
+    },
+    {
+      "id": "lair_z_05_10_0",
+      "locationId": "z_05_10",
+      "speciesId": "lantern_herd",
+      "tx": 29,
+      "tz": 109,
+      "x": -101,
+      "z": 59
+    },
+    {
+      "id": "lair_z_06_10_0",
+      "locationId": "z_06_10",
+      "speciesId": "lantern_herd",
+      "tx": 97,
+      "tz": 17,
+      "x": 35,
+      "z": -125
+    },
+    {
+      "id": "lair_z_06_10_1",
+      "locationId": "z_06_10",
+      "speciesId": "gari_pack",
+      "tx": 115,
+      "tz": 64,
+      "x": 71,
+      "z": -31
+    },
+    {
+      "id": "lair_z_07_10_0",
+      "locationId": "z_07_10",
+      "speciesId": "lantern_herd",
+      "tx": 53,
+      "tz": 139,
+      "x": -53,
+      "z": 119
+    },
+    {
+      "id": "lair_z_07_10_1",
+      "locationId": "z_07_10",
+      "speciesId": "raider_band",
+      "tx": 31,
+      "tz": 16,
+      "x": -97,
+      "z": -127
+    },
+    {
+      "id": "lair_z_08_10_0",
+      "locationId": "z_08_10",
+      "speciesId": "raider_band",
+      "tx": 10,
+      "tz": 116,
+      "x": -139,
+      "z": 73
+    },
+    {
+      "id": "lair_z_09_10_0",
+      "locationId": "z_09_10",
+      "speciesId": "lantern_herd",
+      "tx": 122,
+      "tz": 100,
+      "x": 85,
+      "z": 41
+    },
+    {
+      "id": "lair_z_10_10_0",
+      "locationId": "z_10_10",
+      "speciesId": "mourner_flock",
+      "tx": 59,
+      "tz": 52,
+      "x": -41,
+      "z": -55,
+      "yawDegrees": 270
+    },
+    {
+      "id": "lair_z_10_10_1",
+      "locationId": "z_10_10",
+      "speciesId": "raider_band",
+      "tx": 38,
+      "tz": 89,
+      "x": -83,
+      "z": 19
+    },
+    {
+      "id": "lair_z_11_10_0",
+      "locationId": "z_11_10",
+      "speciesId": "listener_pack",
+      "tx": 70,
+      "tz": 118,
+      "x": -19,
+      "z": 77
+    },
+    {
+      "id": "lair_z_11_10_1",
+      "locationId": "z_11_10",
+      "speciesId": "listener_pack",
+      "tx": 44,
+      "tz": 101,
+      "x": -71,
+      "z": 43
+    },
+    {
+      "id": "lair_z_12_10_0",
+      "locationId": "z_12_10",
+      "speciesId": "listener_pack",
+      "tx": 145,
+      "tz": 144,
+      "x": 131,
+      "z": 129
+    },
+    {
+      "id": "lair_z_12_10_1",
+      "locationId": "z_12_10",
+      "speciesId": "fold_cluster",
+      "tx": 15,
+      "tz": 18,
+      "x": -129,
+      "z": -123
+    },
+    {
+      "id": "lair_z_13_10_0",
+      "locationId": "z_13_10",
+      "speciesId": "raider_band",
+      "tx": 132,
+      "tz": 129,
+      "x": 105,
+      "z": 99
+    },
+    {
+      "id": "lair_z_14_10_0",
+      "locationId": "z_14_10",
+      "speciesId": "lantern_herd",
+      "tx": 42,
+      "tz": 109,
+      "x": -75,
+      "z": 59
+    },
+    {
+      "id": "lair_z_16_10_0",
+      "locationId": "z_16_10",
+      "speciesId": "lantern_herd",
+      "tx": 64,
+      "tz": 70,
+      "x": -31,
+      "z": -19
+    },
+    {
+      "id": "lair_z_02_11_0",
+      "locationId": "z_02_11",
+      "speciesId": "lantern_herd",
+      "tx": 37,
+      "tz": 17,
+      "x": -85,
+      "z": -125
+    },
+    {
+      "id": "lair_z_03_11_0",
+      "locationId": "z_03_11",
+      "speciesId": "raider_band",
+      "tx": 61,
+      "tz": 126,
+      "x": -37,
+      "z": 93
+    },
+    {
+      "id": "lair_z_04_11_0",
+      "locationId": "z_04_11",
+      "speciesId": "gari_pack",
+      "tx": 80,
+      "tz": 109,
+      "x": 1,
+      "z": 59
+    },
+    {
+      "id": "lair_z_05_11_0",
+      "locationId": "z_05_11",
+      "speciesId": "raider_band",
+      "tx": 115,
+      "tz": 127,
+      "x": 71,
+      "z": 95
+    },
+    {
+      "id": "lair_z_06_11_0",
+      "locationId": "z_06_11",
+      "speciesId": "lantern_herd",
+      "tx": 118,
+      "tz": 131,
+      "x": 77,
+      "z": 103
+    },
+    {
+      "id": "lair_z_07_11_0",
+      "locationId": "z_07_11",
+      "speciesId": "gari_pack",
+      "tx": 104,
+      "tz": 50,
+      "x": 49,
+      "z": -59
+    },
+    {
+      "id": "lair_z_08_11_0",
+      "locationId": "z_08_11",
+      "speciesId": "gari_pack",
+      "tx": 80,
+      "tz": 60,
+      "x": 1,
+      "z": -39
+    },
+    {
+      "id": "lair_z_09_11_0",
+      "locationId": "z_09_11",
+      "speciesId": "lantern_herd",
+      "tx": 53,
+      "tz": 27,
+      "x": -53,
+      "z": -105
+    },
+    {
+      "id": "lair_z_10_11_0",
+      "locationId": "z_10_11",
+      "speciesId": "gari_pack",
+      "tx": 136,
+      "tz": 127,
+      "x": 113,
+      "z": 95
+    },
+    {
+      "id": "lair_z_11_11_0",
+      "locationId": "z_11_11",
+      "speciesId": "listener_pack",
+      "tx": 148,
+      "tz": 39,
+      "x": 137,
+      "z": -81
+    },
+    {
+      "id": "lair_z_11_11_1",
+      "locationId": "z_11_11",
+      "speciesId": "lantern_herd",
+      "tx": 120,
+      "tz": 27,
+      "x": 81,
+      "z": -105
+    },
+    {
+      "id": "lair_z_12_11_0",
+      "locationId": "z_12_11",
+      "speciesId": "lantern_herd",
+      "tx": 62,
+      "tz": 46,
+      "x": -35,
+      "z": -67
+    },
+    {
+      "id": "lair_z_12_11_1",
+      "locationId": "z_12_11",
+      "speciesId": "listener_pack",
+      "tx": 34,
+      "tz": 34,
+      "x": -91,
+      "z": -91
+    },
+    {
+      "id": "lair_z_13_11_0",
+      "locationId": "z_13_11",
+      "speciesId": "dustling_brood",
+      "tx": 94,
+      "tz": 113,
+      "x": 29,
+      "z": 67
+    },
+    {
+      "id": "lair_z_14_11_0",
+      "locationId": "z_14_11",
+      "speciesId": "dustling_brood",
+      "tx": 125,
+      "tz": 67,
+      "x": 91,
+      "z": -25
+    },
+    {
+      "id": "lair_z_15_11_0",
+      "locationId": "z_15_11",
+      "speciesId": "gari_pack",
+      "tx": 139,
+      "tz": 110,
+      "x": 119,
+      "z": 61
+    },
+    {
+      "id": "lair_z_16_11_0",
+      "locationId": "z_16_11",
+      "speciesId": "raider_band",
+      "tx": 23,
+      "tz": 117,
+      "x": -113,
+      "z": 75
+    },
+    {
+      "id": "lair_z_02_12_0",
+      "locationId": "z_02_12",
+      "speciesId": "lantern_herd",
+      "tx": 61,
+      "tz": 85,
+      "x": -37,
+      "z": 11
+    },
+    {
+      "id": "lair_z_03_12_0",
+      "locationId": "z_03_12",
+      "speciesId": "raider_band",
+      "tx": 58,
+      "tz": 108,
+      "x": -43,
+      "z": 57
+    },
+    {
+      "id": "lair_z_04_12_0",
+      "locationId": "z_04_12",
+      "speciesId": "lantern_herd",
+      "tx": 86,
+      "tz": 145,
+      "x": 13,
+      "z": 131
+    },
+    {
+      "id": "lair_z_05_12_0",
+      "locationId": "z_05_12",
+      "speciesId": "raider_band",
+      "tx": 22,
+      "tz": 79,
+      "x": -115,
+      "z": -1
+    },
+    {
+      "id": "lair_z_06_12_0",
+      "locationId": "z_06_12",
+      "speciesId": "lantern_herd",
+      "tx": 70,
+      "tz": 55,
+      "x": -19,
+      "z": -49
+    },
+    {
+      "id": "lair_z_07_12_0",
+      "locationId": "z_07_12",
+      "speciesId": "dustling_brood",
+      "tx": 96,
+      "tz": 143,
+      "x": 33,
+      "z": 127
+    },
+    {
+      "id": "lair_z_08_12_0",
+      "locationId": "z_08_12",
+      "speciesId": "gari_pack",
+      "tx": 125,
+      "tz": 49,
+      "x": 91,
+      "z": -61
+    },
+    {
+      "id": "lair_z_09_12_0",
+      "locationId": "z_09_12",
+      "speciesId": "lantern_herd",
+      "tx": 151,
+      "tz": 84,
+      "x": 143,
+      "z": 9
+    },
+    {
+      "id": "lair_z_10_12_0",
+      "locationId": "z_10_12",
+      "speciesId": "gari_pack",
+      "tx": 151,
+      "tz": 106,
+      "x": 143,
+      "z": 53
+    },
+    {
+      "id": "lair_z_11_12_0",
+      "locationId": "z_11_12",
+      "speciesId": "raider_band",
+      "tx": 52,
+      "tz": 89,
+      "x": -55,
+      "z": 19,
+      "yawDegrees": 90
+    },
+    {
+      "id": "lair_z_12_12_0",
+      "locationId": "z_12_12",
+      "speciesId": "gari_pack",
+      "tx": 101,
+      "tz": 117,
+      "x": 43,
+      "z": 75
+    },
+    {
+      "id": "lair_z_13_12_0",
+      "locationId": "z_13_12",
+      "speciesId": "listener_pack",
+      "tx": 68,
+      "tz": 113,
+      "x": -23,
+      "z": 67
+    },
+    {
+      "id": "lair_z_14_12_0",
+      "locationId": "z_14_12",
+      "speciesId": "lantern_herd",
+      "tx": 82,
+      "tz": 62,
+      "x": 5,
+      "z": -35
+    },
+    {
+      "id": "lair_z_15_12_0",
+      "locationId": "z_15_12",
+      "speciesId": "raider_band",
+      "tx": 66,
+      "tz": 39,
+      "x": -27,
+      "z": -81
+    },
+    {
+      "id": "lair_z_04_13_0",
+      "locationId": "z_04_13",
+      "speciesId": "lantern_herd",
+      "tx": 86,
+      "tz": 50,
+      "x": 13,
+      "z": -59
+    },
+    {
+      "id": "lair_z_05_13_0",
+      "locationId": "z_05_13",
+      "speciesId": "lantern_herd",
+      "tx": 68,
+      "tz": 71,
+      "x": -23,
+      "z": -17
+    },
+    {
+      "id": "lair_z_06_13_0",
+      "locationId": "z_06_13",
+      "speciesId": "raider_band",
+      "tx": 30,
+      "tz": 25,
+      "x": -99,
+      "z": -109
+    },
+    {
+      "id": "lair_z_07_13_0",
+      "locationId": "z_07_13",
+      "speciesId": "raider_band",
+      "tx": 34,
+      "tz": 103,
+      "x": -91,
+      "z": 47
+    },
+    {
+      "id": "lair_z_09_13_0",
+      "locationId": "z_09_13",
+      "speciesId": "gari_pack",
+      "tx": 11,
+      "tz": 102,
+      "x": -137,
+      "z": 45
+    },
+    {
+      "id": "lair_z_10_13_0",
+      "locationId": "z_10_13",
+      "enabled": false,
+      "retireImmediately": true,
+      "placementReason": "Нет сухой пологой площадки вне дорог, мостов и точек входа для нативного основания логова.",
+      "tx": 143,
+      "tz": 143,
+      "x": 127,
+      "z": 127
+    },
+    {
+      "id": "lair_z_11_13_0",
+      "locationId": "z_11_13",
+      "speciesId": "listener_pack",
+      "tx": 29,
+      "tz": 152,
+      "x": -101,
+      "z": 145
+    },
+    {
+      "id": "lair_z_12_13_0",
+      "locationId": "z_12_13",
+      "speciesId": "lantern_herd",
+      "tx": 57,
+      "tz": 106,
+      "x": -45,
+      "z": 53
+    },
+    {
+      "id": "lair_z_13_13_0",
+      "locationId": "z_13_13",
+      "speciesId": "raider_band",
+      "tx": 89,
+      "tz": 46,
+      "x": 19,
+      "z": -67
+    },
+    {
+      "id": "lair_z_08_14_0",
+      "locationId": "z_08_14",
+      "speciesId": "gari_pack",
+      "tx": 39,
+      "tz": 90,
+      "x": -81,
+      "z": 21
+    },
+    {
+      "id": "lair_z_09_14_0",
+      "locationId": "z_09_14",
+      "speciesId": "lantern_herd",
+      "tx": 62,
+      "tz": 48,
+      "x": -35,
+      "z": -63
+    },
+    {
+      "id": "lair_z_10_14_0",
+      "locationId": "z_10_14",
+      "speciesId": "lantern_herd",
+      "tx": 127,
+      "tz": 83,
+      "x": 95,
+      "z": 7
+    },
+    {
+      "id": "lair_geckoCanyon_0",
+      "locationId": "geckoCanyon",
+      "speciesId": "listener_pack",
+      "tx": 19,
+      "tz": 22,
+      "x": 1,
+      "z": 7
+    },
+    {
+      "id": "lair_radscorpionNest_0",
+      "locationId": "radscorpionNest",
+      "speciesId": "rykhlyak_herd",
+      "tx": 16,
+      "tz": 23,
+      "x": -5,
+      "z": 9
+    }
+  ],
+  "huntingGrounds": [
+    { "id": "hunt_z_03_09_gari", "displayName": "Угодья гари", "locationId": "z_03_09", "tx": 136, "tz": 137, "x": 113, "z": 115, "radius": 26, "outline": [[-20,-10],[-13,20],[11,23],[25,0],[9,-22]], "maxPopulation": 15, "respawnSeconds": 60, "speciesId": "gari_pack" },
+    { "id": "hunt_z_04_07_dustlings", "displayName": "Угодья пыльников", "locationId": "z_04_07", "tx": 30, "tz": 112, "x": -99, "z": 65, "radius": 30, "outline": [[-27,-7],[-14,25],[9,27],[28,9],[17,-24]], "maxPopulation": 15, "respawnSeconds": 60, "speciesId": "dustling_brood" },
+    { "id": "hunt_z_02_12_listeners", "displayName": "Угодья слухачей", "locationId": "z_02_12", "tx": 136, "tz": 126, "x": 113, "z": 93, "radius": 30, "outline": [[-25,-16],[-20,20],[3,29],[27,9],[16,-24]], "maxPopulation": 15, "respawnSeconds": 60, "speciesId": "listener_pack" }
+  ],
+  "outposts": [
+    { "id": "alife_scrap_outpost", "displayName": "Сторожевая артель", "locationId": "z_06_10", "siteLocationId": "scrapOutpost", "x": 55, "z": 47, "radius": 20, "bounds": { "minX": 26, "maxX": 86, "minZ": 22, "maxZ": 74 }, "ownerFaction": "free_artels", "garrisonSize": 4, "bossType": "patrol_guard" },
+    { "id": "alife_relay_outpost", "displayName": "Периметр К-3", "locationId": "z_13_10", "siteLocationId": "relayOutpost", "x": 0, "z": 122, "radius": 20, "bounds": { "minX": -28, "maxX": 28, "minZ": 96, "maxZ": 148 }, "ownerFaction": "contour", "garrisonSize": 4, "bossType": "patrol_guard" }
+  ]
+}

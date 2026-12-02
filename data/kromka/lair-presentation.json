@@ -1,0 +1,502 @@
+{
+  "schema": "kromka.lair-presentation.v1",
+  "units": "metres",
+  "coordinates": "Unity XZ; glTF X mirrored by glTFast; authored uniform size is baked",
+  "lairs": [
+    {
+      "speciesId": "gari_pack",
+      "id": "gari",
+      "resource": "RealmOfAshes/LairModels/gari",
+      "source": "art/models/lairs/gari/game-scale/gari-lair.glb",
+      "sha256": "b7a8f0d918c8fb9894b0aa41fa40bf2a383b601bd1918e014f40033a7c9f9935",
+      "bounds": {
+        "min": [
+          -4.582104682922363,
+          -0.07199999690055847,
+          -5.672783851623535
+        ],
+        "max": [
+          4.582104682922363,
+          4.071547508239746,
+          5.672783851623535
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 1.8
+      },
+      "spawn": {
+        "x": 0,
+        "z": 4
+      },
+      "guard": {
+        "x": 0,
+        "z": 9
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0,
+          "z": -3,
+          "halfX": 2.5,
+          "halfZ": 1.8,
+          "height": 4.071547508239746
+        },
+        {
+          "x": -2.4,
+          "z": 0,
+          "halfX": 0.45,
+          "halfZ": 1.5,
+          "height": 4.071547508239746
+        },
+        {
+          "x": 2.4,
+          "z": 0,
+          "halfX": 0.45,
+          "halfZ": 1.5,
+          "height": 4.071547508239746
+        }
+      ]
+    },
+    {
+      "speciesId": "listener_pack",
+      "id": "listener",
+      "resource": "RealmOfAshes/LairModels/listener",
+      "source": "art/models/lairs/listener/game-scale/listener-lair.glb",
+      "sha256": "319c337b34c050acd4ee649dcf0a338840fc7cc5b4e6d506d120501d93379de8",
+      "bounds": {
+        "min": [
+          -6.457927227020264,
+          -0.8232071399688721,
+          -3.387263536453247
+        ],
+        "max": [
+          6.305137634277344,
+          3.284929037094116,
+          3.7115378379821777
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 1.3
+      },
+      "spawn": {
+        "x": 0,
+        "z": 3.5
+      },
+      "guard": {
+        "x": 0,
+        "z": 9
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0,
+          "z": -1.8,
+          "halfX": 2.8,
+          "halfZ": 0.65,
+          "height": 3.284929037094116
+        },
+        {
+          "x": -2.9,
+          "z": 0.1,
+          "halfX": 0.6,
+          "halfZ": 1.6,
+          "height": 3.284929037094116
+        },
+        {
+          "x": 2.9,
+          "z": 0.1,
+          "halfX": 0.6,
+          "halfZ": 1.6,
+          "height": 3.284929037094116
+        }
+      ]
+    },
+    {
+      "speciesId": "rykhlyak_herd",
+      "id": "rykhlyak",
+      "resource": "RealmOfAshes/LairModels/rykhlyak",
+      "source": "art/models/lairs/rykhlyak/game-scale/rykhlyak-lair.glb",
+      "sha256": "5d34156c4a9501e9b6e5750681d7ab2cf3927221574b3ac3394c13bcca5b88c0",
+      "bounds": {
+        "min": [
+          -4.642714977264404,
+          -0.332409143447876,
+          -4.538585662841797
+        ],
+        "max": [
+          4.532871723175049,
+          1.5485403537750244,
+          4.973080158233643
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 0
+      },
+      "spawn": {
+        "x": 0,
+        "z": 2.8
+      },
+      "guard": {
+        "x": 0,
+        "z": 8
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": []
+    },
+    {
+      "speciesId": "dustling_brood",
+      "id": "dustling",
+      "resource": "RealmOfAshes/LairModels/dustling",
+      "source": "art/models/lairs/dustling/game-scale/dustling-lair.glb",
+      "sha256": "732d9cdb9dc2aa06c626bba515abef9e2db43d1ab42f118b9c8f97de0ef31438",
+      "bounds": {
+        "min": [
+          -9.694955825805664,
+          -0.3847314119338989,
+          -9.359514236450195
+        ],
+        "max": [
+          9.465581893920898,
+          5.528812885284424,
+          10.255533218383789
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 4.5
+      },
+      "spawn": {
+        "x": 0,
+        "z": 7
+      },
+      "guard": {
+        "x": 0,
+        "z": 12.5
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0,
+          "z": -3.8,
+          "halfX": 4.5,
+          "halfZ": 1.8,
+          "height": 5.528812885284424
+        },
+        {
+          "x": -4,
+          "z": 0.1,
+          "halfX": 0.75,
+          "halfZ": 2.1,
+          "height": 5.528812885284424
+        },
+        {
+          "x": 4,
+          "z": 0.1,
+          "halfX": 0.75,
+          "halfZ": 2.1,
+          "height": 5.528812885284424
+        }
+      ]
+    },
+    {
+      "speciesId": "fold_cluster",
+      "id": "fold",
+      "resource": "RealmOfAshes/LairModels/fold",
+      "source": "art/models/lairs/fold/game-scale/fold-lair.glb",
+      "sha256": "f8784f6f0e4d998b29e5f9043a85d5ccbf9d9065a1f3711b4145797bcea68057",
+      "bounds": {
+        "min": [
+          -3.8270297050476074,
+          -0.19499999284744263,
+          -3.425004243850708
+        ],
+        "max": [
+          3.736485242843628,
+          3.2376861572265625,
+          3.752891778945923
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 1.4
+      },
+      "spawn": {
+        "x": 0,
+        "z": 3.4
+      },
+      "guard": {
+        "x": 0,
+        "z": 9
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0,
+          "z": -2.1,
+          "halfX": 2.4,
+          "halfZ": 0.3,
+          "height": 3.2376861572265625
+        },
+        {
+          "x": -2.4,
+          "z": 0,
+          "halfX": 0.3,
+          "halfZ": 1.9,
+          "height": 3.2376861572265625
+        },
+        {
+          "x": 2.4,
+          "z": 0,
+          "halfX": 0.3,
+          "halfZ": 1.9,
+          "height": 3.2376861572265625
+        }
+      ]
+    },
+    {
+      "speciesId": "lantern_herd",
+      "id": "lantern",
+      "resource": "RealmOfAshes/LairModels/lantern",
+      "source": "art/models/lairs/lantern/game-scale/lantern-lair.glb",
+      "sha256": "b098eca8904c6244e61284bc561d74fd4dd770e95fbabe6d28bc7f032762e776",
+      "bounds": {
+        "min": [
+          -4.233832836151123,
+          -0.25433284044265747,
+          -4.547452926635742
+        ],
+        "max": [
+          4.133663654327393,
+          1.1537144184112549,
+          4.9827961921691895
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": -1.5
+      },
+      "spawn": {
+        "x": 0,
+        "z": 2.8
+      },
+      "guard": {
+        "x": 0,
+        "z": 8
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": []
+    },
+    {
+      "speciesId": "mourner_flock",
+      "id": "mourner",
+      "resource": "RealmOfAshes/LairModels/mourner",
+      "source": "art/models/mourner-pond-lair/mourner-pond-lair.glb",
+      "sha256": "c1a10f5deea6d2bfee2c0a68c87f4ea4e7731e3aecac21311c84ba5861b8162c",
+      "bounds": {
+        "min": [
+          -4.400000095367432,
+          -0.6499999761581421,
+          -6
+        ],
+        "max": [
+          4,
+          1.8484606742858887,
+          5
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": -1.15,
+        "z": -3.7
+      },
+      "spawn": {
+        "x": -1.15,
+        "z": -5.6
+      },
+      "guard": {
+        "x": -1.15,
+        "z": -10.5
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0.38,
+          "z": 0.64,
+          "halfX": 2.6,
+          "halfZ": 3.05,
+          "height": 2
+        },
+        {
+          "x": -2,
+          "z": -3.5,
+          "halfX": 0.25,
+          "halfZ": 0.85,
+          "height": 2
+        },
+        {
+          "x": -0.3,
+          "z": -3.5,
+          "halfX": 0.25,
+          "halfZ": 0.85,
+          "height": 2
+        }
+      ],
+      "terrainCut": {
+        "x": -0.2,
+        "z": 0.5,
+        "halfX": 3,
+        "halfZ": 3.5
+      }
+    },
+    {
+      "speciesId": "burned_drifters",
+      "id": "burned",
+      "resource": "RealmOfAshes/LairModels/burned",
+      "source": "art/models/lairs/burned/game-scale/burned-lair.glb",
+      "sha256": "7d731f84c842366dadfc083e0a8ba8ba03665853b863b16d80380e4378319e65",
+      "bounds": {
+        "min": [
+          -5.1006035804748535,
+          -0.07199996709823608,
+          -5.674352645874023
+        ],
+        "max": [
+          5.1006035804748535,
+          4.366732597351074,
+          5.674352645874023
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 3.4
+      },
+      "spawn": {
+        "x": 0,
+        "z": 6.3
+      },
+      "guard": {
+        "x": 0,
+        "z": 11.5
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0,
+          "z": -3.4,
+          "halfX": 3.7,
+          "halfZ": 0.45,
+          "height": 4.366732597351074
+        },
+        {
+          "x": -3.7,
+          "z": -0.3,
+          "halfX": 0.35,
+          "halfZ": 2.7,
+          "height": 4.366732597351074
+        },
+        {
+          "x": 3.7,
+          "z": -0.3,
+          "halfX": 0.35,
+          "halfZ": 2.7,
+          "height": 4.366732597351074
+        }
+      ]
+    },
+    {
+      "speciesId": "raider_band",
+      "id": "raider",
+      "resource": "RealmOfAshes/LairModels/raider",
+      "source": "art/models/lairs/raider/game-scale/raider-lair.glb",
+      "sha256": "eb809db0ee9ff60d9c0b2be7c69ff72a8ce44d7aadb1b7b5d2f3051aed886891",
+      "bounds": {
+        "min": [
+          -4.545438289642334,
+          -0.09599995613098145,
+          -6.405424118041992
+        ],
+        "max": [
+          4.545438289642334,
+          2.783357858657837,
+          6.405424118041992
+        ]
+      },
+      "emergenceIntervalMs": 700,
+      "mouth": {
+        "x": 0,
+        "z": 4.7
+      },
+      "spawn": {
+        "x": 0,
+        "z": 7.3
+      },
+      "guard": {
+        "x": 0,
+        "z": 11.5
+      },
+      "patrolRadius": 2.5,
+      "collisionParts": [
+        {
+          "x": 0,
+          "z": -3.7,
+          "halfX": 2.6,
+          "halfZ": 1.5,
+          "height": 2.5
+        },
+        {
+          "x": -3.4,
+          "z": 0,
+          "halfX": 0.2,
+          "halfZ": 2.4,
+          "height": 1.25
+        },
+        {
+          "x": 3.4,
+          "z": 0,
+          "halfX": 0.2,
+          "halfZ": 2.4,
+          "height": 1.25
+        }
+      ]
+    }
+  ],
+  "creatures": [
+    {
+      "modelKey": "kromkaFold",
+      "species": "fold",
+      "source": "art/models/fold-reference/npc_fold_reference.glb",
+      "report": "art/models/fold-reference/technical-report.json",
+      "file": "npc_fold_reference.glb",
+      "url": "/assets/models/wasteland/npc_fold_reference.glb",
+      "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8"
+    },
+    {
+      "modelKey": "kromkaLantern",
+      "species": "lantern",
+      "source": "art/models/lantern-cow/npc_lantern_cow.glb",
+      "report": "art/models/lantern-cow/technical-report.json",
+      "file": "npc_lantern_cow.glb",
+      "url": "/assets/models/wasteland/npc_lantern_cow.glb",
+      "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6"
+    },
+    {
+      "modelKey": "kromkaBurned",
+      "species": "burned",
+      "source": "art/models/burned-bare/npc_burned_bare.glb",
+      "report": "art/models/burned-bare/technical-report.json",
+      "file": "npc_burned_bare.glb",
+      "url": "/assets/models/wasteland/npc_burned_bare.glb",
+      "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d"
+    }
+  ]
+}

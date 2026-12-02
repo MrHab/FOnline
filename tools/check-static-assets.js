@@ -14,6 +14,10 @@ const unityScriptsDir = path.join(root, 'unity-client', 'Assets', 'Scripts');
 // входит и локально может отставать от исходников. Её страница проверяется по
 // исходному шаблону в unity-client/Assets/WebGLTemplates.
 const generatedUnityBuildDir = path.join(publicDir, 'unity');
+// RoaWebGlStagingBuild publishes this whole directory with the WebGL player.
+const generatedWorldMapDir = path.join(publicDir, 'assets', 'world-map');
+const generatedWorldMapManifest = path.join(generatedWorldMapDir, 'manifest.json');
+const worldMapNeedsBuild = !fs.existsSync(generatedWorldMapDir);
 const unityWebGlTemplatesDir = path.join(root, 'unity-client', 'Assets', 'WebGLTemplates');
 const checkedExtensions = new Set(['.html', '.css', '.js']);
 const manifestListKeys = new Set(['files', 'bundled_files']);
@@ -151,13 +155,73 @@ function shouldCheckManifestRef(url) {
 // Снимки зон (RoaZoneMapBaker): клиент строит адрес из id зоны — <id>.jpg рядом
 // с манифестом, — а значение ключа только добавляет к адресу как ?v=хэш.
 const zoneMapsSchema = 'kromka.zoneMaps.v1';
+const worldIdentitiesSchema = 'roa.worldRebuildIdentities.v1';
+const donorCatalogSchemas = new Set([
+  'realm.free-equipment-catalog.v2', 'realm.layered-suits.v2', 'realm.vehicle-model-manifest.v1'
+]);
+const buildMetadataFields = new Map([
+  ['roa.municipalCatchmentSourceControls.v1', ['sourceInputs', 'routeSourceAuthoring', 'priorSourceAuthoring']],
+  ['roa.sectorEngineering.v1', ['municipalCatchmentSource']],
+  ['roa.solvedConnectedRailSource.v1', ['provenance']],
+  ['roa.stvorDamBody.v1', ['inputs']],
+  ['roa.urbanSupports.v1', ['bindings']],
+  ['roa.terrainPreservedSavedTransportRoads.v1', ['physicalSourceReplay']]
+]);
+
+// Identity baselines refer to authored repository definitions, not HTTP assets.
+// Validate those references separately; nested runtime assets keep normal checks.
+function authoredIdentityProblems(manifest, repoRoot = root) {
+  const problems = [];
+  if (manifest?.schema !== worldIdentitiesSchema
+    || typeof manifest.sourceRef !== 'string' || !manifest.sourceRef.trim()
+    || !Array.isArray(manifest.definitions) || !manifest.definitions.length) {
+    return ['invalid world-rebuild identity schema'];
+  }
+  const seen = new Set();
+  const dataRoot = fs.realpathSync(path.join(repoRoot, 'data'));
+  for (const row of manifest.definitions) {
+    if (!row || typeof row.id !== 'string' || !row.id
+      || row.flags?.id !== row.id || !Array.isArray(row.objects)
+      || !Array.isArray(row.spawns) || !Array.isArray(row.transitions)
+      || typeof row.file !== 'string'
+      || !/^data\/(?:locations|zones\/authored)\/[^/\\]+\.json$/.test(row.file)) {
+      problems.push('invalid authored definition row/path');
+      continue;
+    }
+    if (seen.has(row.file)) problems.push(`${row.file}: duplicate authored definition`);
+    seen.add(row.file);
+    const target = path.resolve(repoRoot, row.file);
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+      problems.push(`${row.file}: missing authored definition`);
+      continue;
+    }
+    const actual = fs.realpathSync(target);
+    if (!actual.startsWith(dataRoot + path.sep)) {
+      problems.push(`${row.file}: escapes authored data/`);
+      continue;
+    }
+    try {
+      if (JSON.parse(fs.readFileSync(target, 'utf8')).id !== row.id) {
+        problems.push(`${row.file}: authored id differs from identity row`);
+      }
+    } catch (err) {
+      problems.push(`${row.file}: invalid authored JSON: ${err.message}`);
+    }
+  }
+  return problems;
+}
 
 function collectManifestRefs(node, key = '', sourceProvenance = '') {
+  if (node?.schema === worldIdentitiesSchema) {
+    return (node.definitions || []).flatMap(({ file, ...definition }) =>
+      collectManifestRefs(definition));
+  }
   if (node?.schema === zoneMapsSchema) {
     return Object.keys(node.zones || {}).map(id => `${id}.jpg`);
   }
   const refs = [];
-  if (['realm.free-equipment-catalog.v2', 'realm.layered-suits.v2', 'realm.vehicle-model-manifest.v1'].includes(node?.schema)) {
+  if (donorCatalogSchemas.has(node?.schema)
+    || node?.schema === 'kromka.lair-presentation.v1' || node?.schema === 'realm.location.v1') {
     sourceProvenance = node.schema;
   }
   if (Array.isArray(node)) {
@@ -168,11 +232,19 @@ function collectManifestRefs(node, key = '', sourceProvenance = '') {
     return refs;
   }
   if (!node || typeof node !== 'object') return refs;
+  const buildMetadata = buildMetadataFields.get(node.schema);
   for (const [childKey, value] of Object.entries(node)) {
     // Donor filenames are relative to source-assets, not served URLs. Their
     // existence/hash/license is checked by the corresponding model check.
-    if (sourceProvenance && (childKey === 'source' || childKey === 'sources')) continue;
+    if (donorCatalogSchemas.has(sourceProvenance) && (childKey === 'source' || childKey === 'sources')) continue;
     if (sourceProvenance === 'realm.layered-suits.v2' && childKey === 'retainedReference') continue;
+    // Build receipts record generator inputs, including local authoring artefacts.
+    if (buildMetadata?.includes(childKey)) continue;
+    if (sourceProvenance === 'realm.location.v1' && key === 'nativeGround' && childKey === 'file'
+      && value === 'golden-native-ground.json' && typeof node.sourceSceneDependencyHash === 'string') continue;
+    // Each lair creature has a filename and an explicit served URL for that file.
+    if (sourceProvenance === 'kromka.lair-presentation.v1' && key === 'creatures' && childKey === 'file'
+      && typeof node.url === 'string' && node.url.startsWith('/assets/') && path.posix.basename(cleanUrl(node.url)) === value) continue;
     if (typeof value === 'string' && manifestAssetKeys.has(childKey)) {
       refs.push(cleanUrl(value));
     } else {
@@ -185,11 +257,11 @@ function collectManifestRefs(node, key = '', sourceProvenance = '') {
 // Хэш — первые 5 байт SHA-1 снимка (RoaZoneMapBaker.Hash). Если снимок
 // перезапекли без манифеста, игроки получат старую картинку из кэша; снимок
 // зоны, которой нет в мире, клиент не запросит никогда.
-function zoneMapProblems(manifest, dir, worldZoneIds) {
+function zoneMapProblems(manifest, dir, mapLocationIds) {
   const problems = [];
   for (const [id, hash] of Object.entries(manifest.zones || {})) {
-    if (!worldZoneIds.has(id)) {
-      problems.push(`${id}: not a zone of data/kromka/zone-graph.json`);
+    if (!mapLocationIds.has(id)) {
+      problems.push(`${id}: not an authored map location`);
       continue;
     }
     const image = path.join(dir, `${id}.jpg`);
@@ -224,6 +296,8 @@ assert.deepEqual(collectManifestRefs({ schema: 'realm.free-equipment-catalog.v2'
     retainedReference: { file: 'public/assets/original.glb' } }] }),
 ['/assets/result.glb', 'public/assets/original.glb']);
 assert.deepEqual(collectManifestRefs({ source: { file: 'ordinary.glb' } }), ['ordinary.glb']);
+assert.deepEqual(collectManifestRefs({ schema: 'roa.urbanSupports.v1', bindings: [{ file: 'data/locations/settlement.json' }],
+  preview: { file: '/assets/preview.webp' } }), ['/assets/preview.webp']);
 assert.deepEqual(collectManifestRefs({ schema: 'realm.layered-suits.v2', files: [
   { file: '/assets/suit.glb', source: { file: 'Build/donor.gltf' },
     retainedReference: { file: 'docs/review.glb' },
@@ -231,6 +305,26 @@ assert.deepEqual(collectManifestRefs({ schema: 'realm.layered-suits.v2', files: 
 ] }), ['/assets/suit.glb', 'public/assets/body.glb']);
 assert.deepEqual(collectManifestRefs({ schema: zoneMapsSchema, pixels: 512,
   zones: { z_01_05: '0000000000', caravanCamp: '0000000000' } }), ['z_01_05.jpg', 'caravanCamp.jpg']);
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kromka-authored-refs-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'data', 'locations'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'data', 'locations', 'fixture.json'), '{"id":"fixture"}');
+    const row = { file: 'data/locations/fixture.json', id: 'fixture', flags: { id: 'fixture' },
+      objects: [], spawns: [], transitions: [] };
+    const manifest = { schema: worldIdentitiesSchema, sourceRef: 'fixture', definitions: [row] };
+    assert.deepEqual(authoredIdentityProblems(manifest, dir), []);
+    assert(authoredIdentityProblems({ ...manifest, schema: 'unknown' }, dir).length);
+    for (const file of ['../outside.json', 'data/locations/../outside.json', 'data/locations/missing.json']) {
+      assert(authoredIdentityProblems({ ...manifest, definitions: [{ ...row, file }] }, dir).length);
+    }
+    assert(authoredIdentityProblems({ ...manifest, definitions: [{ ...row, id: 'other', flags: { id: 'other' } }] }, dir).length);
+    assert.deepEqual(collectManifestRefs({ ...manifest, definitions: [{ ...row,
+      objects: [{ file: '/assets/runtime.glb' }] }] }), ['/assets/runtime.glb']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
 {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kromka-zone-maps-'));
   try {
@@ -241,15 +335,19 @@ assert.deepEqual(collectManifestRefs({ schema: zoneMapsSchema, pixels: 512,
       fresh: sha('fresh'), stale: sha('before'), absent: sha('absent'), removed: sha('removed')
     } }, dir, new Set(['fresh', 'stale', 'absent'])), [
       `stale.jpg: manifest hash ${sha('before')}, file SHA-1 prefix ${sha('rebaked')}`,
-      'removed: not a zone of data/kromka/zone-graph.json'
+      'removed: not an authored map location'
     ]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
-const worldZoneIds = new Set(JSON.parse(fs.readFileSync(path.join(authoredDataDir, 'kromka', 'zone-graph.json'), 'utf8'))
+const mapLocationIds = new Set(JSON.parse(fs.readFileSync(path.join(authoredDataDir, 'kromka', 'zone-graph.json'), 'utf8'))
   .zones.map(zoneLocationId));
+for (const file of fs.readdirSync(path.join(authoredDataDir, 'locations')).filter(name => name.endsWith('.json'))) {
+  const location = JSON.parse(fs.readFileSync(path.join(authoredDataDir, 'locations', file), 'utf8'));
+  if (location.id) mapLocationIds.add(location.id);
+}
 const missing = [];
 const zoneMapIssues = [];
 let zoneMapCount = 0;
@@ -296,6 +394,7 @@ for (const file of [
     if (/^\/assets\/models-lite(\/|$)/.test(ref)) continue;
     serverRefCount += 1;
     const target = publicPathFor(ref, file);
+    if (worldMapNeedsBuild && target === generatedWorldMapManifest) continue;
     if (!target.startsWith(publicDir + path.sep) && target !== publicDir) {
       missing.push(`${path.relative(root, file)} -> ${ref} escapes public/`);
       continue;
@@ -325,6 +424,7 @@ for (const [file, refs] of unitySources) {
     if (/^\/assets\/models-lite(\/|$)/.test(ref)) continue;
     unityRefCount += 1;
     const target = publicPathFor(ref, file);
+    if (worldMapNeedsBuild && target === generatedWorldMapManifest) continue;
     if (!target.startsWith(publicDir + path.sep) && target !== publicDir) {
       missing.push(`${path.relative(root, file)} -> ${ref} escapes public/`);
       continue;
@@ -344,6 +444,12 @@ for (const file of walkFiles(authoredDataDir, [], new Set(['.json']))) {
   } catch (err) {
     missing.push(`${path.relative(root, file)} is not valid JSON: ${err.message}`);
     continue;
+  }
+  if (path.basename(file) === 'world-rebuild-identities.json'
+    || authoredData?.schema === worldIdentitiesSchema) {
+    const problems = authoredIdentityProblems(authoredData);
+    missing.push(...problems.map(problem => `${path.relative(root, file)} -> ${problem}`));
+    if (problems.length) continue;
   }
   for (const ref of collectManifestRefs(authoredData)) {
     authoredRefCount += 1;
@@ -383,8 +489,23 @@ for (const file of manifestFiles()) {
   }
   if (manifest?.schema === zoneMapsSchema) {
     zoneMapCount += Object.keys(manifest.zones || {}).length;
-    zoneMapIssues.push(...zoneMapProblems(manifest, path.dirname(file), worldZoneIds)
+    zoneMapIssues.push(...zoneMapProblems(manifest, path.dirname(file), mapLocationIds)
       .map(problem => `${path.relative(root, file)} -> ${problem}`));
+  }
+  if (file === generatedWorldMapManifest) {
+    const relative = path.relative(root, file);
+    if (!Array.isArray(manifest?.tiles) || !manifest.tiles.length) {
+      missing.push(`${relative} has no generated world map tiles`);
+      continue;
+    }
+    for (const tile of manifest.tiles) {
+      const bundle = tile?.bundle;
+      if (typeof bundle !== 'string' || !/^map-[0-9]+-[0-9]+-[a-f0-9]{32}\.bundle$/.test(bundle)) {
+        missing.push(`${relative} has an invalid world map bundle name: ${bundle}`);
+      } else if (!fs.statSync(path.join(generatedWorldMapDir, bundle), { throwIfNoEntry: false })?.isFile()) {
+        missing.push(`${relative} -> ${bundle}`);
+      }
+    }
   }
 }
 

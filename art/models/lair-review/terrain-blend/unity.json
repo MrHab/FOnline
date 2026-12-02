@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "siteId": "lair_z_13_03_0",
+  "cases": [
+    {
+      "enabled": false,
+      "materials": 0,
+      "contactVertices": 0,
+      "nativeVertices": 0,
+      "sameNativeVertices": true
+    },
+    {
+      "enabled": true,
+      "materials": 2,
+      "contactVertices": 3614,
+      "nativeVertices": 17028,
+      "sameNativeVertices": true
+    }
+  ],
+  "weatherSynced": true,
+  "unlistedSiteUnchanged": true
+}

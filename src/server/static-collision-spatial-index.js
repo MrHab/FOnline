@@ -135,20 +135,29 @@ function queryStaticCollisionSpatialIndex(index, minX, minZ, maxX, maxZ) {
   if (!Number.isSafeInteger(queryCellReferences) || queryCellReferences > MAX_QUERY_CELL_REFERENCES) {
     throw new RangeError('static collision query cell budget exceeded');
   }
-  const byOrder = new Map();
+  // Cell lists are populated in blocker order by the builder. A query wholly
+  // inside one cell needs neither deduplication nor a second sort.
+  if (queryCellReferences === 1) {
+    const records = index.cells.get(cellKey(minCellX,minCellZ)), result = [];
+    if (records) for (const record of records) if (boundsOverlap(record,query)) result.push(record.blocker);
+    return result;
+  }
+  let byOrder = null;
 
   for (let cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
     for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
       const records = index.cells.get(cellKey(cellX, cellZ));
       if (!records) continue;
       for (const record of records) {
-        if (!byOrder.has(record.order) && boundsOverlap(record, query)) {
+        if (!byOrder?.has(record.order) && boundsOverlap(record, query)) {
+          if (!byOrder) byOrder = new Map();
           byOrder.set(record.order, record.blocker);
         }
       }
     }
   }
 
+  if (!byOrder) return [];
   return [...byOrder.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([, blocker]) => blocker);

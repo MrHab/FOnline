@@ -75,7 +75,7 @@ const globalMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/global-map.js
 function checkFactions() {
   assert.strictEqual(factionGroup('super_mutants'), 'mutants');
   assert.strictEqual(factionGroup('scrap_town'), 'scrap_union');
-  assert.strictEqual(factionLabel('relay'), 'техники Ретранслятора');
+  assert.strictEqual(factionLabel('relay'), 'техники Контура');
   assert.strictEqual(isJoinableWorldFaction('old_klim'), true);
   assert.strictEqual(isJoinableWorldFaction('caravans'), false);
   assert.strictEqual(isJoinableWorldFaction('raiders'), false);
@@ -133,25 +133,20 @@ function checkFactionPresentationContract() {
 
   const pipboy = fs.readFileSync(path.join(ROOT, 'unity-client/Assets/Scripts/Game/RoaPipboy.cs'), 'utf8');
   const canvas = fs.readFileSync(path.join(ROOT, 'unity-client/Assets/Scripts/Game/RoaPipboyCanvas.cs'), 'utf8');
+  const registrar = fs.readFileSync(path.join(ROOT, 'unity-client/Assets/Scripts/Game/RoaDialogueCanvas.cs'), 'utf8');
   const quotedIds = source => [...String(source || '').matchAll(/['\"]([a-z0-9_]+)['\"]/g)]
     .map(match => match[1]);
 
   const unityAllowlist = pipboy.match(/PrimaryFactionIds\s*=\s*\{([^}]*)\}/);
   assert(unityAllowlist, 'Unity PIP-Boy main-faction allowlist is missing');
   assert.deepStrictEqual(quotedIds(unityAllowlist[1]), kromkaTerritorial,
-    'Unity RoaPipboy does not show all six Kromka contract sides');
-  const unityJoinability = pipboy.slice(
-    pipboy.indexOf('public static bool IsJoinableFaction('),
-    pipboy.indexOf('public static bool IsKnownFaction(', pipboy.indexOf('public static bool IsJoinableFaction('))
-  );
-  assert(unityJoinability.includes('return false;')
-    && pipboy.includes('Наёмник не вступает во фракцию навсегда'),
-    'Unity must present factions as temporary contracts for an independent mercenary');
-
-  assert(canvas.includes('foreach (string id in RoaPipboy.PrimaryFactionIds)'),
-    'RoaPipboyCanvas no longer renders the shared three-faction allowlist');
-  assert(canvas.includes('Pipboy.FactionCatalog.Count.ToString()'),
-    'RoaPipboyCanvas dashboard no longer counts the authoritative Kromka faction catalog');
+    'Unity RoaPipboy does not recognize all six Kromka factions');
+  assert(registrar.includes('RoaTerritoryNet.RequestContractOffer(Interaction.Socket, completed)')
+    && registrar.includes('token?["canSign"]?.Value<bool>() == true')
+    && registrar.includes('RoaTerritoryNet.JoinFaction(Interaction.Socket, baseFaction, AfterServiceAction)'),
+    'City registrar must request the current offer and use the authoritative faction join');
+  assert(canvas.includes('RoaPipboy.FactionLabel(self?["worldFactionId"]?.ToString()'),
+    'RoaPipboyCanvas must show the current authoritative faction');
   assert(!/\bFactionIds\s*=/.test(canvas),
     'RoaPipboyCanvas reintroduced a separate faction allowlist that can drift');
 }
@@ -220,7 +215,7 @@ function checkStockpiles() {
   assert.deepStrictEqual(takeStockpile(stock, { water: 5, scrap: 8 }), { water: 5, scrap: 4 });
   assert.strictEqual(stockpileTotal(stock), 8);
   assert.deepStrictEqual(compactStockpile({ water: 3.9, scrap: 0.2, medicine: -1 }), { water: 3 });
-  assert(stockpileSummary({ water: 3, medicine: 1 }).includes('вода'));
+  assert(stockpileSummary({ culinaryHerbs: 3, medicine: 1 }).includes('травы'));
 }
 
 function checkTaskNormalization() {

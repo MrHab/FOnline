@@ -81,6 +81,18 @@ namespace RealmOfAshes.Game
 
         private static Task _loading;
 
+#if UNITY_EDITOR
+        public static string DiagnosticLoadPhase { get; private set; } = "not-started";
+#endif
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private static void SetDiagnosticLoadPhase(string phase)
+        {
+#if UNITY_EDITOR
+            DiagnosticLoadPhase = phase;
+#endif
+        }
+
         public static Task Ensure(string baseUrl)
         {
             if (Ready) return Task.CompletedTask;
@@ -101,8 +113,9 @@ namespace RealmOfAshes.Game
         private static async Task Load(string baseUrl)
         {
             var settings = new ImportSettings { AnimationMethod = AnimationMethod.Legacy };
-            var import = new GltfImport();
+            var import = RoaModelImport.Create();
 
+            SetDiagnosticLoadPhase("download-and-import");
             if (!await import.Load(RoaModelUrl.Lite(baseUrl.TrimEnd('/') + GripUrl), settings))
             {
                 Debug.LogError("[ROA] Поза хвата не загрузилась: " + GripUrl);
@@ -121,6 +134,7 @@ namespace RealmOfAshes.Game
             var probe = new GameObject("RoaGripProbe");
             probe.transform.position = new Vector3(0f, -10000f, 0f);
 
+            SetDiagnosticLoadPhase("instantiate");
             if (!await import.InstantiateMainSceneAsync(probe.transform))
             {
                 Debug.LogError("[ROA] Экземпляр позы хвата не создан.");
@@ -129,6 +143,7 @@ namespace RealmOfAshes.Game
                 return;
             }
 
+            SetDiagnosticLoadPhase("sample-grip");
             AnimationClip[] clips = import.GetAnimationClips();
             AnimationClip grip = null;
 
@@ -224,6 +239,7 @@ namespace RealmOfAshes.Game
             }
 
             Ready = true;
+            SetDiagnosticLoadPhase("ready");
 
             DestroyProbe(probe);
             import.Dispose();
@@ -268,8 +284,8 @@ namespace RealmOfAshes.Game
                 Transform bone;
                 if (!bones.TryGetValue(entry.Key, out bone) || bone == null) continue;
 
-                bone.localRotation = entry.Value.Rotation;
-                if (entry.Value.HasPosition) bone.localPosition = entry.Value.Position;
+                bone.localRotation = RoaBoneSpace.LocalRotation(bone,entry.Value.Rotation);
+                if (entry.Value.HasPosition) bone.localPosition = RoaBoneSpace.LocalPosition(bone,entry.Value.Position);
             }
         }
 

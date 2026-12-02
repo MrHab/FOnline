@@ -1,0 +1,18 @@
+{
+  "species": "listener",
+  "status": "pass",
+  "deliveredSHA256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+  "sourceSHA256": "f2869eb8469ba6f041f7a9cd53243cf1ac824807a7d4a4017d76854315f9329f",
+  "triangles": 62042,
+  "dimensionsGltfXYZ": [
+    2.8362,
+    0.9129,
+    1.5775
+  ],
+  "components": 1,
+  "largestComponentFraction": 1,
+  "sharedMaterialEdges": 3593,
+  "embeddedImages": 5,
+  "nativeScalePreserved": true,
+  "clearance": "not accepted for full-size creatures; authored scale decision and Unity integration remain separate"
+}

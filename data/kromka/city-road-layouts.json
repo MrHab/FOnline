@@ -1,0 +1,1282 @@
+{
+  "schema": "roa.cityRoadLayouts.v1",
+  "enabled": false,
+  "designGradeRange": [
+    0.12,
+    0.18
+  ],
+  "turnRadius": 11,
+  "straightWidth": 6,
+  "curveWidth": 7,
+  "cityRampRun": 36,
+  "truck": {
+    "length": 8.1,
+    "width": 2.5,
+    "offsetX": 0.43,
+    "offsetZ": -1.17,
+    "pivotX": 0.43,
+    "pivotZ": -3.38
+  },
+  "routes": [
+    {
+      "zone": "z_07_02",
+      "road": "gate_north",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_07_02",
+        "z_07_01"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": 80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          44
+        ],
+        [
+          1,
+          56
+        ],
+        [
+          1,
+          69
+        ],
+        [
+          4.0000000000000036,
+          80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          69
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_07_02",
+      "road": "gate_west",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_07_02",
+        "z_06_02"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -80,
+          "z": -2.0000000000000018
+        }
+      },
+      "cityAnchors": [
+        [
+          -44,
+          1
+        ],
+        [
+          -56,
+          1
+        ],
+        [
+          -67,
+          1
+        ],
+        [
+          -80,
+          -2.0000000000000018
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          -67,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_07_02",
+      "road": "gate_south",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_07_02",
+        "z_07_03"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": -80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          -44
+        ],
+        [
+          1,
+          -56
+        ],
+        [
+          1,
+          -67
+        ],
+        [
+          4.0000000000000036,
+          -80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          -67
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_07_02",
+      "road": "gate_east",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_07_02",
+        "z_08_02"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 80,
+          "z": 4.0000000000000036
+        }
+      },
+      "cityAnchors": [
+        [
+          44,
+          1
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          80,
+          4.0000000000000036
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          69,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_14_03",
+      "road": "gate_north",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_14_03",
+        "z_14_02"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": 80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          44
+        ],
+        [
+          1,
+          56
+        ],
+        [
+          1,
+          69
+        ],
+        [
+          4.0000000000000036,
+          80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          69
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_14_03",
+      "road": "gate_west",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_14_03",
+        "z_13_03"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -80,
+          "z": 4.0000000000000036
+        }
+      },
+      "cityAnchors": [
+        [
+          -44,
+          1
+        ],
+        [
+          -56,
+          1
+        ],
+        [
+          -67,
+          1
+        ],
+        [
+          -80,
+          4.0000000000000036
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          -67,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_14_03",
+      "road": "gate_south",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_14_03",
+        "z_14_04"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -2.0000000000000018,
+          "z": -80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          -44
+        ],
+        [
+          1,
+          -56
+        ],
+        [
+          1,
+          -67
+        ],
+        [
+          -2.0000000000000018,
+          -80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          -67
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_14_03",
+      "road": "gate_east",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_14_03",
+        "z_15_03",
+        "z_16_03"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 80,
+          "z": 4.0000000000000036
+        }
+      },
+      "cityAnchors": [
+        [
+          44,
+          1
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          80,
+          4.0000000000000036
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          69,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_10_07",
+      "road": "gate_north",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_10_07",
+        "z_10_06"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 1.999999999999993,
+          "z": 80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          44
+        ],
+        [
+          1,
+          56
+        ],
+        [
+          1,
+          69
+        ],
+        [
+          1.999999999999993,
+          80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          69
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_10_07",
+      "road": "gate_west",
+      "action": "preserve",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_10_07",
+        "z_09_07"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -80,
+          "z": 0
+        }
+      },
+      "cityAnchors": [
+        [
+          -44,
+          1
+        ],
+        [
+          -56,
+          1
+        ],
+        [
+          -67,
+          1
+        ],
+        [
+          -80,
+          0
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          -67,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_10_07",
+      "road": "gate_south",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_10_07",
+        "z_10_08"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": -80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          -44
+        ],
+        [
+          1,
+          -56
+        ],
+        [
+          1,
+          -67
+        ],
+        [
+          4.0000000000000036,
+          -80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          -67
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_10_07",
+      "road": "gate_east",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_10_07",
+        "z_11_07"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 80,
+          "z": 4.0000000000000036
+        }
+      },
+      "cityAnchors": [
+        [
+          44,
+          1
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          80,
+          4.0000000000000036
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          69,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_03_08",
+      "road": "gate_north",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_03_08",
+        "z_03_07",
+        "z_03_06"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -2.0000000000000018,
+          "z": 80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          44
+        ],
+        [
+          1,
+          56
+        ],
+        [
+          1,
+          69
+        ],
+        [
+          -2.0000000000000018,
+          80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          69
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_03_08",
+      "road": "gate_west",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_03_08",
+        "z_02_08"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -80,
+          "z": -2.0000000000000018
+        }
+      },
+      "cityAnchors": [
+        [
+          -44,
+          1
+        ],
+        [
+          -56,
+          1
+        ],
+        [
+          -67,
+          1
+        ],
+        [
+          -80,
+          -2.0000000000000018
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          -67,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_03_08",
+      "road": "gate_south",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_03_08",
+        "z_03_09",
+        "z_03_10"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": -80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          -44
+        ],
+        [
+          1,
+          -56
+        ],
+        [
+          1,
+          -67
+        ],
+        [
+          4.0000000000000036,
+          -80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          -67
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_03_08",
+      "road": "gate_east",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_03_08",
+        "z_04_08"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 80,
+          "z": -2.0000000000000018
+        }
+      },
+      "cityAnchors": [
+        [
+          44,
+          1
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          80,
+          -2.0000000000000018
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          69,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_15_10",
+      "road": "gate_north",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_15_10",
+        "z_15_09"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -2.0000000000000018,
+          "z": 80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          44
+        ],
+        [
+          1,
+          56
+        ],
+        [
+          1,
+          69
+        ],
+        [
+          -2.0000000000000018,
+          80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          69
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_15_10",
+      "road": "gate_west",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_15_10",
+        "z_14_10"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -80,
+          "z": -2.0000000000000018
+        }
+      },
+      "cityAnchors": [
+        [
+          -44,
+          1
+        ],
+        [
+          -56,
+          1
+        ],
+        [
+          -67,
+          1
+        ],
+        [
+          -80,
+          -2.0000000000000018
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          -67,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_15_10",
+      "road": "gate_south",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_15_10",
+        "z_15_11"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": -80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          -44
+        ],
+        [
+          1,
+          -56
+        ],
+        [
+          1,
+          -67
+        ],
+        [
+          4.0000000000000036,
+          -80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          -67
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_15_10",
+      "road": "gate_east",
+      "action": "replace",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_15_10",
+        "z_16_10"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 80,
+          "z": -2.400000000000002
+        }
+      },
+      "cityAnchors": [
+        [
+          44,
+          1
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          80,
+          -2.400000000000002
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          69,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_08_13",
+      "road": "gate_north",
+      "action": "preserve",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_08_13",
+        "z_08_12"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 4.0000000000000036,
+          "z": 80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          44
+        ],
+        [
+          1,
+          56
+        ],
+        [
+          1,
+          69
+        ],
+        [
+          4.0000000000000036,
+          80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          69
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_08_13",
+      "road": "gate_west",
+      "action": "preserve",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_08_13",
+        "z_07_13"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": -80,
+          "z": -2.0000000000000018
+        }
+      },
+      "cityAnchors": [
+        [
+          -44,
+          1
+        ],
+        [
+          -56,
+          1
+        ],
+        [
+          -67,
+          1
+        ],
+        [
+          -80,
+          -2.0000000000000018
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          -67,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_08_13",
+      "road": "gate_south",
+      "action": "preserve",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_08_13",
+        "z_08_14"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 5.9999999999999964,
+          "z": -80
+        }
+      },
+      "cityAnchors": [
+        [
+          1,
+          -44
+        ],
+        [
+          1,
+          -56
+        ],
+        [
+          1,
+          -67
+        ],
+        [
+          5.9999999999999964,
+          -80
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          1,
+          -67
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    },
+    {
+      "zone": "z_08_13",
+      "road": "gate_east",
+      "action": "preserve",
+      "state": "requires_geometry_solve",
+      "targetGrade": 0.15,
+      "radius": 3.5,
+      "halfWidth": 3,
+      "earthworkHalfWidth": 3.5,
+      "blend": 6,
+      "chain": [
+        "z_08_13",
+        "z_09_13"
+      ],
+      "fixedEndpoints": {
+        "a": {
+          "x": 0,
+          "z": 24
+        },
+        "b": {
+          "x": 80,
+          "z": 4.0000000000000036
+        }
+      },
+      "cityAnchors": [
+        [
+          44,
+          1
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          80,
+          4.0000000000000036
+        ]
+      ],
+      "gateFooting": {
+        "wallOpening": [
+          69,
+          1
+        ],
+        "status": "requires_native_footing_on_solved_ramp",
+        "preserveImportedScale": true
+      },
+      "controlProfile": null
+    }
+  ],
+  "terminal": {
+    "zone": "z_15_10",
+    "rail": "ore_freight_rail_14",
+    "action": "exposed_upper_interface_only",
+    "state": "requires_single_support_native_access",
+    "preserveRailXYZ": true,
+    "newRuntimeLayers": false,
+    "truckTurnIn8mCourt": false
+  }
+}

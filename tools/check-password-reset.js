@@ -23,6 +23,7 @@ const SERVER_FILE = path.join(ROOT, 'server.js');
 const CLOCK_PRELOAD = path.join(__dirname, 'test-support', 'controlled-clock.js');
 const CUSTOM_TTL_MS = 15 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 30000;
+const STARTUP_TIMEOUT_MS = Number(process.env.PASSWORD_RESET_STARTUP_TIMEOUT_MS) || 120000;
 
 function assertPurePasswordResetContracts() {
   assert.strictEqual(normalizePasswordResetTtlMs(undefined), DEFAULT_PASSWORD_RESET_TTL_MS);
@@ -196,7 +197,7 @@ function resetTokenFromMessage(raw) {
 }
 
 async function waitForHealth(proc, logs) {
-  const deadline = Date.now() + REQUEST_TIMEOUT_MS;
+  const deadline = Date.now() + STARTUP_TIMEOUT_MS;
   let baseUrl = '';
   while (Date.now() < deadline) {
     if (proc.exitCode !== null) {

@@ -1,0 +1,17 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { MovementRoundTripSamples } = require('./lib/movement-round-trip-samples');
+const samples = new MovementRoundTripSamples(4);
+assert.equal(samples.summary().p95, null);
+samples.sent('a', 1, 100); samples.sent('b', 1, 200);
+samples.received('b', 1, 241); samples.received('a', 1, 125.2);
+assert.equal(samples.summary().samples, 2);
+assert.equal(samples.summary().p50, 41); assert.equal(samples.summary().p95, 41);
+assert.equal(samples.summary().max, 41);
+samples.sent('a', 5, 300); samples.received('a', 1, 400);
+samples.received('unknown', 1, 400); samples.received('a', 0, 400);
+assert.equal(samples.summary().unmatched, 2, 'An evicted/unknown sequence must not become a fast latency sample');
+samples.received('a', 5, 7000);
+assert.equal(samples.summary().p95, 5000); assert.equal(samples.summary().max, 6700);
+assert.equal(samples.summary().samples, 3);
+console.log('Movement round-trip samples OK: actor/sequence matching, send-to-receive timing, rounding, bounded history and explicit missing/overflow evidence.');

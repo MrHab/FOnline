@@ -1,11 +1,12 @@
 // Мост к браузерному WebSocket для RoaWebGlWebSocket (RoaWebSocketTransport.cs).
-// Текстовые кадры только: Socket.IO-протокол проекта бинарных вложений не шлёт.
+// Standard text events/ACKs and negotiated single-frame binary movement.
 var RoaWebSocketPlugin = {
   $RoaWs: {
     sockets: {},
     nextId: 1,
     onOpen: null,
     onMessage: null,
+    onBinary: null,
     onClose: null,
     onError: null,
     callString: function (cb, id, text) {
@@ -29,6 +30,8 @@ var RoaWebSocketPlugin = {
     RoaWs.onError = onError;
   },
 
+  RoaWs_InitBinary: function (onBinary) { RoaWs.onBinary = onBinary; },
+
   RoaWs_Connect: function (urlPtr) {
     var url = UTF8ToString(urlPtr);
     var id = RoaWs.nextId++;
@@ -39,12 +42,25 @@ var RoaWebSocketPlugin = {
       return -1;
     }
     RoaWs.sockets[id] = socket;
+    socket.binaryType = 'arraybuffer';
     socket.onopen = function () {
       if (RoaWs.onOpen) {{{ makeDynCall('vi', 'RoaWs.onOpen') }}}(id);
     };
     socket.onmessage = function (event) {
-      if (typeof event.data !== 'string') return; // бинарные кадры протокол не использует
-      if (RoaWs.onMessage) RoaWs.callString(RoaWs.onMessage, id, event.data);
+      if (typeof event.data === 'string') {
+        if (RoaWs.onMessage) RoaWs.callString(RoaWs.onMessage, id, event.data);
+      } else if (event.data instanceof ArrayBuffer && RoaWs.onBinary) {
+        var bytes = new Uint8Array(event.data);
+        if (bytes.length < 17 || bytes.length > 262144) {
+          if (RoaWs.onError) RoaWs.callString(RoaWs.onError, id, 'Invalid binary frame size');
+          return;
+        }
+        var ptr = _malloc(bytes.length);
+        try {
+          HEAPU8.set(bytes, ptr);
+          {{{ makeDynCall('viii', 'RoaWs.onBinary') }}}(id, ptr, bytes.length);
+        } finally { _free(ptr); }
+      }
     };
     socket.onerror = function () {
       if (RoaWs.onError) RoaWs.callString(RoaWs.onError, id, 'WebSocket error');
@@ -73,6 +89,11 @@ var RoaWebSocketPlugin = {
   RoaWs_State: function (id) {
     var socket = RoaWs.sockets[id];
     return socket ? socket.readyState : 3;
+  },
+
+  RoaWs_BufferedBytes: function (id) {
+    var socket = RoaWs.sockets[id];
+    return socket ? Math.min(socket.bufferedAmount, 2147483647) : 0;
   }
 };
 

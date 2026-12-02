@@ -54,6 +54,7 @@ namespace RealmOfAshes.Game
             public Vector3 CurlAxisLocal;
             public Vector3 OppositionAxisLocal;
             public Vector3 SpreadAxisLocal;
+            public Quaternion AppliedLocal;
         }
 
         private readonly Transform _hand;
@@ -68,6 +69,9 @@ namespace RealmOfAshes.Game
         private readonly List<Joint> _index = new List<Joint>();
         private readonly List<Joint> _fingers = new List<Joint>();
         private readonly List<Joint> _thumb = new List<Joint>();
+        private bool _hasFingerPose;
+        private RoaFingerPose _fingerPose;
+        private float _fingerRadius;
 
         public Transform Hand => _hand;
         public bool Ready { get; }
@@ -82,7 +86,8 @@ namespace RealmOfAshes.Game
             _hand = hand;
             _left = left;
             if (hand == null || bind == null || !bind.ContainsKey(hand) || index == null || index.Length == 0
-                || fingers == null || fingers.Length == 0 || !bind.ContainsKey(index[0]) || !bind.ContainsKey(fingers[0]))
+                || fingers == null || fingers.Length == 0 || index[0] == null || fingers[0] == null
+                || !bind.ContainsKey(index[0]) || !bind.ContainsKey(fingers[0]))
                 return;
             Matrix4x4 handBind = bind[hand];
             Vector3 wrist = handBind.GetColumn(3);
@@ -105,7 +110,7 @@ namespace RealmOfAshes.Game
             Vector3 spread = Vector3.Cross(finger, lateral);
             Build(_index, index, bind, curl, opposition, spread);
             Build(_fingers, fingers, bind, curl, opposition, spread);
-            if (thumb != null && thumb.Length > 0 && bind.ContainsKey(thumb[0]))
+            if (thumb != null && thumb.Length > 0 && thumb[0] != null && bind.ContainsKey(thumb[0]))
             {
                 Vector3 thumbDir = thumb.Length > 1 && bind.ContainsKey(thumb[1])
                     ? ((Vector3)bind[thumb[1]].GetColumn(3) - (Vector3)bind[thumb[0]].GetColumn(3)).normalized : finger;
@@ -177,6 +182,14 @@ namespace RealmOfAshes.Game
         public void ApplyFingers(RoaFingerPose pose, float radius)
         {
             if (!Ready) return;
+            // Animation/retargeting may overwrite these bones between calls.
+            // Reapply the pose, but reuse the exact joint rotations while the
+            // grip is unchanged instead of rebuilding every angle-axis product.
+            if (_hasFingerPose && pose == _fingerPose && radius == _fingerRadius)
+            {
+                Restore(_index); Restore(_fingers); Restore(_thumb);
+                return;
+            }
             // Чем тоньше рукоять, тем сильнее сгиб: сегмент пальца обходит окружность.
             // Чем толще рукоять, тем меньше сгиб: 70° на тонкой (2.4 см), ~55° на цевье (5–6 см).
             float wrap = Mathf.Clamp(70f - (radius - 0.012f) * 900f, 45f, 78f);
@@ -223,6 +236,18 @@ namespace RealmOfAshes.Game
                     Thumb(62f, 26f, 22f);
                     break;
             }
+            Remember(_index); Remember(_fingers); Remember(_thumb);
+            _fingerPose = pose; _fingerRadius = radius; _hasFingerPose = true;
+        }
+
+        private static void Remember(List<Joint> chain)
+        {
+            foreach (Joint joint in chain) joint.AppliedLocal = joint.Bone.localRotation;
+        }
+
+        private static void Restore(List<Joint> chain)
+        {
+            foreach (Joint joint in chain) joint.Bone.localRotation = joint.AppliedLocal;
         }
 
         private static void Curl(List<Joint> chain, float a, float b, float c)

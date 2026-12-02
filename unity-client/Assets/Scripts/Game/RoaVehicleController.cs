@@ -173,6 +173,7 @@ namespace RealmOfAshes.Game
 
         private void ShowStatus(string text, float seconds)
         {
+            RoaChatCanvas.WriteSystem(text);
             EnsureHint();
             StatusText = text ?? string.Empty;
             _hint.text = StatusText;

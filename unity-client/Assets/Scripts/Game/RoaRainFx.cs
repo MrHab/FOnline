@@ -13,8 +13,8 @@ namespace RealmOfAshes.Game
     /// в упор струя стала бы полосой через весь экран.
     ///
     /// Частицы — CPU-система Unity: в WebGL нет вычислительных шейдеров, а пара тысяч
-    /// коротких струй дешевле лишнего прохода по сцене. Материал тот же, что у пыли
-    /// шагов (RoaMovementFx), поэтому в сборке уже есть его вариант шейдера.
+    /// коротких струй дешевле лишнего прохода по сцене. Струи и круги используют
+    /// один прозрачный шейдер и разные маски формы.
     /// </summary>
     public sealed class RoaRainFx : MonoBehaviour
     {
@@ -94,6 +94,14 @@ namespace RealmOfAshes.Game
         {
             float drift = Mathf.Lerp(0.6f, 3.8f, Mathf.Clamp01(windSpeed));
             return new Vector3(wind.x * drift, -FallSpeed, wind.y * drift);
+        }
+
+        public void ClearParticles()
+        {
+            if (_streaks != null) _streaks.Clear();
+            if (_ripples != null) _ripples.Clear();
+            _streakCarry = _rippleCarry = 0f;
+            SetFlash(0f);
         }
 
         private void Awake()
@@ -206,10 +214,11 @@ namespace RealmOfAshes.Game
         private void EnsureSystems()
         {
             if (Ready) return;
+            var shader = Resources.Load<Shader>("RealmOfAshes/RainParticle");
             _streakTexture = CreateStreakTexture();
             _rippleTexture = CreateRippleTexture();
-            _streakMaterial = RoaMovementFx.CreateParticleMaterial("RainStreakMaterial", _streakTexture);
-            _rippleMaterial = RoaMovementFx.CreateParticleMaterial("RainRippleMaterial", _rippleTexture);
+            _streakMaterial = new Material(shader) { name = "RainStreakMaterial", mainTexture = _streakTexture };
+            _rippleMaterial = new Material(shader) { name = "RainRippleMaterial", mainTexture = _rippleTexture };
             bool mobile = Application.isMobilePlatform;
             _streaks = CreateSystem("RainStreaks", mobile ? MobileStreakCapacity : DesktopStreakCapacity,
                 ParticleSystemRenderMode.Stretch, _streakMaterial, null, null);
@@ -308,9 +317,9 @@ namespace RealmOfAshes.Game
                 float nx = ((x + 0.5f) / TextureSize - 0.5f) * 2f;
                 float ny = ((y + 0.5f) / TextureSize - 0.5f) * 2f;
                 float radius = Mathf.Sqrt(nx * nx + ny * ny);
-                float ring = Mathf.Clamp01(1f - Mathf.Abs(radius - 0.78f) / 0.12f);
+                float ring = Mathf.Clamp01(1f - Mathf.Abs(radius - 0.72f) / 0.22f);
                 float inner = radius < 0.7f ? 0.12f * (1f - radius / 0.7f) : 0f;
-                float alpha = Mathf.Clamp01(ring * ring + inner);
+                float alpha = Mathf.SmoothStep(0f, 1f, ring) + inner;
                 pixels[y * TextureSize + x] = new Color(1f, 1f, 1f, alpha);
             }
             texture.SetPixels32(pixels);

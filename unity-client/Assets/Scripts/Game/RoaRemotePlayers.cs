@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.Net;
 using RealmOfAshes.World;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace RealmOfAshes.Game
@@ -9,13 +10,16 @@ namespace RealmOfAshes.Game
     /// <summary>
     /// Другие игроки комнаты.
     ///
-    /// Пакеты playerState приходят ~20 Гц и volatile: часть теряется намеренно.
+    /// Кадры playerFrame приходят ~20 Гц; обычное движение volatile.
     /// Поэтому между пакетами позиция интерполируется, а серверная скорость (vx, vz)
     /// продолжает движение, если следующий пакет задержался. Без этого удалённые
     /// игроки телепортируются рывками.
     /// </summary>
     public sealed class RoaRemotePlayers : MonoBehaviour
     {
+        private static readonly ProfilerMarker UpdateMarker = new ProfilerMarker("ROA.RemotePlayers");
+        private static readonly ProfilerMarker GroundMarker=new ProfilerMarker("ROA.RemoteGround");
+        private static readonly ProfilerMarker StateMarker=new ProfilerMarker("ROA.RemoteState");
         [Tooltip("Время сглаживания к последней серверной позиции, сек.")]
         public float SmoothTime = 0.1f;
 
@@ -32,6 +36,10 @@ namespace RealmOfAshes.Game
 
         [Tooltip("Туман войны. Пока не назначен, другие игроки видны всегда.")]
         public RoaFogOfWar Fog;
+        public bool ForceMobilePresentation;
+        public const int DesktopDetailedPoseBudget = 24;
+        public const int MobileDetailedPoseBudget = 12;
+        public bool LogPlayerLifecycle;
 
         private RoaMovementFx _movementFx;
         private Camera _worldCamera;
@@ -39,6 +47,12 @@ namespace RealmOfAshes.Game
         private sealed class Remote
         {
             public GameObject Root;
+            public Transform Transform;
+            public Vector3 FramePosition;
+            public string VehicleItemId = string.Empty;
+            public Quaternion TargetRotation;
+            public float RotationYaw = float.NaN;
+            public string NameplateKey;
             public RoaVisibilityGate Gate;
             public RoaCharacterView View;
             public PublicPlayer Player;
@@ -58,6 +72,17 @@ namespace RealmOfAshes.Game
             public Vector3 AimPoint;
             public float AimUntil;
             public RoaMovementFx.ActorStepState StepFx;
+            public bool DetailedPose;
+            public float PosePriority;
+            public string AppliedWeapon;
+            public JObject AppliedEquipment, AppliedWeaponVisuals;
+            public int EquipmentRequest;
+            public bool EquipmentApplied;
+            public RoaRemotePresentationClock StateClock;
+            public bool StateMoving,StateCrouching;
+            public float StateYaw;
+            public bool FrameSnapped;
+            public bool FrameInView;
         }
 
         private const float DeathVisualLifetime = 3.2f;
@@ -70,6 +95,14 @@ namespace RealmOfAshes.Game
 
         private readonly Dictionary<string, Remote> _remotes = new Dictionary<string, Remote>();
         private readonly List<DeathVisual> _deathVisuals = new List<DeathVisual>();
+        private readonly List<Remote> _poseCandidates = new List<Remote>();
+        private readonly List<Remote> _farStateCandidates = new List<Remote>();
+        private RoaPresentationWorkBudget _stateBudget;
+        private readonly Plane[] _viewPlanes=new Plane[6];
+        public int LastFrameFarStateUpdates { get; private set; }
+        private readonly Queue<Remote> _pendingVisuals = new Queue<Remote>();
+        private int _visualLoadsInFlight;
+        private int _visualGeneration;
 
         public int DeathVisualCount { get { return _deathVisuals.Count; } }
         public static float DeathVisualSeconds { get { return DeathVisualLifetime; } }
@@ -91,6 +124,7 @@ namespace RealmOfAshes.Game
             Socket.OnShot += HandleAttackVisual;
             Socket.OnMelee += HandleAttackVisual;
             Socket.OnRoomSnapshot += HandleSnapshot;
+            Socket.OnPlayerVitals += HandleVitals;
             Socket.OnPlayerRespawned += HandlePlayerRespawned;
             Socket.OnPlayerDamaged += HandlePlayerDamaged;
             Socket.OnPlayerHealed += HandlePlayerHealed;
@@ -109,6 +143,7 @@ namespace RealmOfAshes.Game
             Socket.OnShot -= HandleAttackVisual;
             Socket.OnMelee -= HandleAttackVisual;
             Socket.OnRoomSnapshot -= HandleSnapshot;
+            Socket.OnPlayerVitals -= HandleVitals;
             Socket.OnPlayerRespawned -= HandlePlayerRespawned;
             Socket.OnPlayerDamaged -= HandlePlayerDamaged;
             Socket.OnPlayerHealed -= HandlePlayerHealed;
@@ -135,11 +170,13 @@ namespace RealmOfAshes.Game
             if (cycleMs > 0f) remote.GatherCycleSeconds = cycleMs / 1000f;
             if (!string.IsNullOrEmpty(remote.GatherType) && !remote.PresentationMoving)
                 RoaInteraction.PlayGatherClip(remote.View, remote.GatherType, remote.GatherCycleSeconds + 0.4f);
+            else if (string.IsNullOrEmpty(remote.GatherType)) remote.View?.StopGatherAction();
         }
 
         private void ApplyRemoteVehicle(Remote remote)
         {
             if (remote?.View == null) return;
+            remote.VehicleItemId = RemoteVehicleItemId(remote);
             remote.View.SetVehicle(BaseUrl, RemoteVehicleItemId(remote));
             // Чужая машина твёрдая: сквозь её кузов не пройти и не проехать.
             if (remote.View.Riding && remote.View.Vehicle != null)
@@ -168,7 +205,8 @@ namespace RealmOfAshes.Game
 
             Vector3 start;
             Vector3 end;
-            if (RoaCombatFx.TryShotEndpoints(payload, out start, out end))
+            if (RoaCombatFx.TryShotEndpoints(payload, out start, out end,
+                RoaGameBootstrap.Active?.Loader?.SurfaceOverlay))
             {
                 remote.AimPoint = end;
                 remote.AimUntil = Time.time + 0.32f;
@@ -223,6 +261,10 @@ namespace RealmOfAshes.Game
             var remote = new Remote
             {
                 Root = root,
+                Transform = root.transform,
+                FramePosition = position,
+                StateClock = new RoaRemotePresentationClock(player.Id.GetHashCode()),
+                NameplateKey = "player:" + player.Id,
                 Gate = root.AddComponent<RoaVisibilityGate>(),
                 View = view,
                 Player = player,
@@ -238,10 +280,10 @@ namespace RealmOfAshes.Game
             };
             view.OnVisualChanged += remote.Gate.Invalidate;
             _remotes[player.Id] = remote;
-            Debug.Log("[ROA] Другой игрок вошёл: "
+            if (LogPlayerLifecycle) Debug.Log("[ROA] Другой игрок вошёл: "
                 + (string.IsNullOrEmpty(player.Name) ? player.Id : player.Name)
                 + "; в комнате: " + _remotes.Count);
-            _ = LoadRemoteVisuals(remote);
+            _pendingVisuals.Enqueue(remote);
             if (player.Downed) view.SetDead(true);
             else ApplyRemoteVehicle(remote);
             if (player.Dead || player.Hp <= 0) BeginRemoteDeath(player.Id, Time.unscaledTime);
@@ -261,6 +303,8 @@ namespace RealmOfAshes.Game
                 if (_remotes.TryGetValue(player.Id, out Remote remote))
                 {
                     remote.Player = player;
+                    // Invisible actors stay networked; hide only their model.
+                    if (remote.Root != null) remote.Root.SetActive(!player.Invisible);
                     remote.GatherType = player.Gathering ?? string.Empty;
                     if (remote.View != null) remote.View.SetDead(player.Downed);
                     if (remote.View != null) remote.View.SetInjuries(player.Injuries);
@@ -268,6 +312,18 @@ namespace RealmOfAshes.Game
                     if (remote.View != null && remote.View.Ready) _ = ApplyRemoteEquipment(remote);
                 }
             }
+        }
+
+        private void HandleVitals(PlayerVitals state)
+        {
+            if (state == null || !_remotes.TryGetValue(state.Id,out Remote remote) || remote.Player == null) return;
+            if (state.Dead || state.Hp<=0) { BeginRemoteDeath(state.Id,Time.unscaledTime); return; }
+            var p = remote.Player;
+            p.Hp=state.Hp; p.MaxHp=state.MaxHp; p.Ap=state.Ap; p.MaxAp=state.MaxAp;
+            p.Dead=state.Dead; p.Downed=state.Downed; p.DownedUntil=state.DownedUntil; p.Invisible=state.Invisible;
+            p.Gathering=state.Gathering; remote.GatherType=state.Gathering;
+            if (remote.Root!=null) remote.Root.SetActive(!state.Invisible);
+            remote.View?.SetDead(state.Downed);
         }
 
         /// <summary>
@@ -291,6 +347,17 @@ namespace RealmOfAshes.Game
             if (string.IsNullOrEmpty(id) || !_remotes.TryGetValue(id, out Remote remote)
                 || remote?.Root == null) return false;
             position = remote.Root.transform.position;
+            return true;
+        }
+
+        public bool TryGetShotOrigin(string id, string handSlot, out Vector3 position, out bool exactMuzzle)
+        {
+            position = Vector3.zero;
+            exactMuzzle = false;
+            if (string.IsNullOrEmpty(id) || !_remotes.TryGetValue(id, out Remote remote)
+                || remote?.Root == null) return false;
+            exactMuzzle = remote.View != null && remote.View.TryGetMuzzle(handSlot, out position);
+            if (!exactMuzzle) position = remote.Root.transform.position + Vector3.up * 0.23f;
             return true;
         }
 
@@ -342,7 +409,7 @@ namespace RealmOfAshes.Game
         private static bool MobileTargetable(Remote remote)
         {
             return remote != null && remote.Root != null && remote.Player != null
-                && !remote.Player.Dead && !remote.Player.Downed
+                && !remote.Player.Dead && !remote.Player.Downed && !remote.Player.Invisible
                 && (remote.Gate == null || remote.Gate.IsVisible);
         }
 
@@ -427,7 +494,8 @@ namespace RealmOfAshes.Game
             rayDistance = float.PositiveInfinity;
             foreach (Remote remote in _remotes.Values)
             {
-                if (remote?.Root == null || remote.Player == null || remote.Player.Dead || remote.Player.Downed) continue;
+                // The direct-click skill uses this resolver too; invisible actors cannot be selected.
+                if (!MobileTargetable(remote)) continue;
                 if (remote.Gate != null && !remote.Gate.IsVisible) continue;
                 float distance;
                 if (!RoaEnemies.RayHitsModel(remote.Root, ray, out distance) || distance >= rayDistance) continue;
@@ -484,6 +552,7 @@ namespace RealmOfAshes.Game
             if (player == null || string.IsNullOrEmpty(player.Id)) return;
             if (!_remotes.TryGetValue(player.Id, out Remote remote)) return;
             remote.Player = player;
+            if (remote.Root != null) remote.Root.SetActive(!player.Invisible);
             remote.GatherType = player.Gathering ?? string.Empty;
             if (remote.View != null) remote.View.SetDead(player.Downed);
             if (remote.View != null) remote.View.SetInjuries(player.Injuries);
@@ -650,20 +719,39 @@ namespace RealmOfAshes.Game
         /// Модель, затем оружие: хвату нужны уже созданные кости.
         /// Оружие приходит в publicPlayer.weapon (server.js:18259).
         /// </summary>
-        private async System.Threading.Tasks.Task LoadRemoteVisuals(Remote remote)
+        private async System.Threading.Tasks.Task LoadRemoteVisuals(Remote remote, int generation)
         {
-            if (remote == null || remote.View == null || remote.Player == null) return;
-            await remote.View.Load(BaseUrl, remote.Player.Appearance);
-            await ApplyRemoteEquipment(remote);
+            try
+            {
+                if (remote == null || remote.View == null || remote.Player == null) return;
+                await remote.View.Load(BaseUrl, remote.Player.Appearance);
+                await ApplyRemoteEquipment(remote);
+            }
+            catch (System.Exception error) { Debug.LogException(error); }
+            finally { if (generation == _visualGeneration) _visualLoadsInFlight = Mathf.Max(0, _visualLoadsInFlight - 1); }
         }
 
         private async System.Threading.Tasks.Task ApplyRemoteEquipment(Remote remote)
         {
             if (remote == null || remote.View == null || !remote.View.Ready || remote.Player == null) return;
             remote.View.SetInjuries(remote.Player.Injuries);
+            var player = remote.Player;
+            bool weaponResolved = remote.View.WeaponReady || string.IsNullOrEmpty(player.Weapon) || player.Weapon == "fists";
+            if (remote.EquipmentApplied && weaponResolved && !remote.View.PendingEquipmentVisuals
+                && remote.AppliedWeapon == player.Weapon
+                && JToken.DeepEquals(remote.AppliedEquipment,player.Equipment)
+                && JToken.DeepEquals(remote.AppliedWeaponVisuals,player.WeaponVisuals)) return;
+            int request = ++remote.EquipmentRequest;
+            string weapon = player.Weapon;
+            var equipment = player.Equipment != null ? (JObject)player.Equipment.DeepClone() : null;
+            var visuals = player.WeaponVisuals != null ? (JObject)player.WeaponVisuals.DeepClone() : null;
             await System.Threading.Tasks.Task.WhenAll(
-                remote.View.EquipWeapon(BaseUrl, remote.Player.Weapon),
-                remote.View.EquipItems(BaseUrl, remote.Player.Equipment));
+                remote.View.EquipWeapon(BaseUrl, weapon),
+                remote.View.EquipItems(BaseUrl, equipment));
+            if (remote.View==null || request!=remote.EquipmentRequest) return;
+            remote.View.ApplyWeaponModifications(visuals);
+            remote.AppliedWeapon=weapon; remote.AppliedEquipment=equipment; remote.AppliedWeaponVisuals=visuals;
+            remote.EquipmentApplied=true;
         }
 
         private void HandlePlayerLeft(string id)
@@ -672,12 +760,12 @@ namespace RealmOfAshes.Game
 
             if (remote.Root != null) Destroy(remote.Root);
             _remotes.Remove(id);
-            Debug.Log("[ROA] Другой игрок вышел: " + id + "; в комнате: " + _remotes.Count);
+            if (LogPlayerLifecycle) Debug.Log("[ROA] Другой игрок вышел: " + id + "; в комнате: " + _remotes.Count);
         }
 
         private void HandleMoved(PlayerMovement movement)
         {
-            if (movement == null || string.IsNullOrEmpty(movement.Id)) return;
+            if (string.IsNullOrEmpty(movement.Id)) return;
             if (!_remotes.TryGetValue(movement.Id, out Remote remote)) return;
 
             // Пакеты volatile и могут обгонять друг друга — устаревший игнорируем.
@@ -698,76 +786,191 @@ namespace RealmOfAshes.Game
 
         private void Update()
         {
+            using (RoaFrameWorkTrace.Measure(RoaFrameWorkTrace.Stage.Remotes))
+            using (UpdateMarker.Auto()) UpdateActors();
+        }
+
+        private void UpdateActors()
+        {
+            // Native prefabs can finish synchronously: do not instantiate 200
+            // complete rigs inside a single join callback, even with warm caches.
+            float loadStarted = Time.realtimeSinceStartup;
+            int loadsStarted = 0;
+            while (_pendingVisuals.Count > 0 && _visualLoadsInFlight < 2 && loadsStarted < 2
+                && Time.realtimeSinceStartup - loadStarted < .002f)
+            {
+                Remote pending = _pendingVisuals.Dequeue();
+                if (pending.Root == null || pending.Player == null
+                    || !_remotes.TryGetValue(pending.Player.Id, out Remote current) || current != pending) continue;
+                _visualLoadsInFlight++; loadsStarted++;
+                _ = LoadRemoteVisuals(pending, _visualGeneration);
+            }
+            bool mobile = Application.isMobilePlatform || ForceMobilePresentation;
+            bool reducedPoses = mobile || QualitySettings.GetQualityLevel() <= 1;
+            int poseBudget = reducedPoses ? MobileDetailedPoseBudget : DesktopDetailedPoseBudget;
+            bool hasCamera = _worldCamera != null;
+            bool cullToView=hasCamera&&_worldCamera.isActiveAndEnabled;
+            if(cullToView)GeometryUtility.CalculateFrustumPlanes(_worldCamera,_viewPlanes);
+            Vector3 cameraPosition = hasCamera ? _worldCamera.transform.position : Vector3.zero;
+            bool crowdMeshes=hasCamera&&_remotes.Count>32&&reducedPoses;
+            float pixelHeight=hasCamera?Mathf.Abs(_worldCamera.projectionMatrix.m11)*_worldCamera.pixelHeight*1.1f:0;
+            bool orthographic=hasCamera&&_worldCamera.orthographic;
+            Vector3 cameraForward=hasCamera?_worldCamera.transform.forward:Vector3.forward;
+            bool blocksWorld = RoaGameBootstrap.BlocksWorldHud;
+            float now = Time.time, dt = Time.deltaTime;
+            float latency = RoaNetworkActorMotion.OneWayLatencySeconds(Socket != null ? Socket.PingMs : -1f, MaxExtrapolationSeconds);
+            float turnBlend = 1f - Mathf.Exp(-12f * dt);
+            _poseCandidates.Clear();
+            foreach (Remote remote in _remotes.Values)
+            {
+                remote.DetailedPose = false;
+                if (remote.Root == null || remote.View == null) continue;
+                Vector3 at = remote.FramePosition = remote.Transform.position;
+                remote.FrameInView=!cullToView||RoaActorPresentationLod.IntersectsView(_viewPlanes,at,!string.IsNullOrEmpty(remote.VehicleItemId));
+                Vector3 observer = hasCamera ? cameraPosition : at;
+                bool visible = (remote.Gate == null || remote.Gate.IsVisible) && !blocksWorld && remote.FrameInView;
+                if (RoaActorPresentationLod.Select(at, observer, visible, mobile, remote.View.PresentationTier) != RoaActorPresentationTier.Near) continue;
+                float dx = at.x - observer.x, dz = at.z - observer.z;
+                // Keep an existing detailed pose through small distance ties.
+                remote.PosePriority = (dx * dx + dz * dz) * (remote.View.PresentationTier == RoaActorPresentationTier.Near ? .9f : 1f);
+                OfferDetailedPose(remote, poseBudget);
+            }
+            foreach (Remote candidate in _poseCandidates) candidate.DetailedPose = true;
+            _farStateCandidates.Clear();
             foreach (Remote remote in _remotes.Values)
             {
                 if (remote.Root == null) continue;
 
-                float sincePacket = Time.time - remote.LastPacketTime
-                    + RoaNetworkActorMotion.OneWayLatencySeconds(
-                        Socket != null ? Socket.PingMs : -1f, MaxExtrapolationSeconds);
-                Transform t = remote.Root.transform;
-                bool riding = !string.IsNullOrEmpty(RemoteVehicleItemId(remote));
+                float sincePacket = now - remote.LastPacketTime + latency;
+                Transform t = remote.Transform;
+                bool riding = !string.IsNullOrEmpty(remote.VehicleItemId);
                 RoaNetworkActorMotion.Sample motion = RoaNetworkActorMotion.Step(
-                    t.position, remote.TargetPosition, remote.Velocity, remote.Moving,
-                    sincePacket, Time.deltaTime, SmoothTime,
+                    remote.FramePosition, remote.TargetPosition, remote.Velocity, remote.Moving,
+                    sincePacket, dt, SmoothTime,
                     MaxExtrapolationSeconds, SnapDistance, ref remote.SmoothVelocity,
                     riding ? RoaNetworkActorMotion.RidingSpeedCeiling : RoaNetworkActorMotion.WalkingSpeedCeiling);
-                t.position = motion.Position;
+                Vector3 presentedPosition = motion.Position;
+                using(RoaFrameWorkTrace.Measure(RoaFrameWorkTrace.Stage.Ground))
+                using(GroundMarker.Auto())presentedPosition = RoaNetworkActorMotion.GroundedPosition(presentedPosition, remote.FramePosition.y);
                 remote.PresentationVelocity = motion.VisualVelocity;
                 remote.PresentationMoving = motion.Moving;
+                remote.FrameSnapped = motion.Snapped;
                 if (motion.Snapped) remote.StepFx = default(RoaMovementFx.ActorStepState);
 
-                t.rotation = Quaternion.Slerp(t.rotation,
-                    Quaternion.Euler(0f, remote.TargetYawDeg, 0f), 1f - Mathf.Exp(-12f * Time.deltaTime));
+                if (remote.RotationYaw != remote.TargetYawDeg)
+                {
+                    remote.RotationYaw = remote.TargetYawDeg;
+                    remote.TargetRotation = Quaternion.Euler(0f, remote.TargetYawDeg, 0f);
+                }
+                t.SetPositionAndRotation(presentedPosition, Quaternion.Slerp(t.rotation, remote.TargetRotation, turnBlend));
+                remote.FramePosition = presentedPosition;
 
                 // Локомоция берётся из серверной скорости: у удалённых игроков
                 // своего ввода нет, а взгляд и путь так же независимы, как у своего.
-                if (remote.View != null)
+                if (remote.View != null && remote.View.Ready)
                 {
-                    remote.View.UpdateLocomotion(remote.PresentationVelocity, remote.TargetYawDeg,
-                        remote.PresentationMoving, remote.Crouching);
-                    remote.View.SetAim(remote.AimPoint, Time.time < remote.AimUntil);
-                    // Пока другой игрок собирает и стоит на месте, он снова берётся за работу,
-                    // когда клип кончился или его оборвал удар.
-                    if (!string.IsNullOrEmpty(remote.GatherType) && !remote.PresentationMoving
-                        && !remote.View.ActionActive)
-                        RoaInteraction.PlayGatherClip(remote.View, remote.GatherType, remote.GatherCycleSeconds + 0.4f);
+                    remote.View.SetAim(remote.AimPoint, now < remote.AimUntil);
+                    if(remote.DetailedPose || riding)ApplyPresentationState(remote,now,reducedPoses,true);
+                    else _farStateCandidates.Add(remote);
                 }
 
                 // Туман скрывает рендереры, но сеть, интерполяция и выбор клипа
                 // продолжают обновляться. Сэмплинг костей для невидимого актёра
                 // Unity отсекает отдельно через BasedOnRenderers.
                 if (remote.Gate != null)
-                    remote.Gate.SetVisible(Fog == null || Fog.IsVisible(t.position, remote.Crouching));
+                    remote.Gate.SetVisible(Fog == null || Fog.IsVisible(presentedPosition, remote.Crouching));
 
                 bool visible = remote.Gate == null || remote.Gate.IsVisible;
-                bool presentationVisible = visible && !RoaGameBootstrap.BlocksWorldHud;
-                Vector3 observer = _worldCamera != null ? _worldCamera.transform.position : t.position;
+                bool presentationVisible = visible && !blocksWorld && remote.FrameInView;
+                Vector3 observer = hasCamera ? cameraPosition : presentedPosition;
                 if (remote.View != null)
-                    remote.View.SetPresentationLod(RoaActorPresentationLod.Select(
-                        t.position, observer, presentationVisible, Application.isMobilePlatform,
-                        remote.View.PresentationTier));
+                {
+                    bool meshEligible=crowdMeshes&&remote.View.SupportsCrowdMesh;
+                    float pixels=meshEligible?(orthographic?pixelHeight:pixelHeight/Mathf.Max(.1f,Vector3.Dot(presentedPosition-cameraPosition,cameraForward)-1.1f)):0;
+                    remote.View.SetCrowdMeshDetail(RoaActorPresentationLod.UseCrowdMesh(meshEligible,remote.View.CrowdMeshDetail,pixels));
+                    RoaActorPresentationTier tier = RoaActorPresentationLod.Select(
+                        presentedPosition, observer, presentationVisible, mobile,
+                        remote.View.PresentationTier);
+                    if (tier == RoaActorPresentationTier.Near && !remote.DetailedPose) tier = RoaActorPresentationTier.Far;
+                    remote.View.SetPresentationLod(tier);
+                    remote.View.RemotePoseInterval = RoaActorPresentationLod.PoseInterval(tier, reducedPoses);
+                }
                 // Седок не шагает: вместо шагов пыль из-под колёс — без звука шагов.
                 if (_movementFx != null && riding)
                 {
                     RoaVehicleView vehicle = remote.View != null ? remote.View.Vehicle : null;
-                    _movementFx.TrackWheels(ref remote.StepFx, t.position, remote.PresentationVelocity,
+                    _movementFx.TrackWheels(ref remote.StepFx, presentedPosition, remote.PresentationVelocity,
                         remote.PresentationMoving, presentationVisible, observer,
                         vehicle != null ? vehicle.RearWheelOffset : RoaMovementFx.RearWheelOffset,
-                        RoaGroundPrints.TwinTrack(RemoteVehicleItemId(remote)));
+                        RoaGroundPrints.TwinTrack(remote.VehicleItemId));
                 }
                 else if (_movementFx != null)
                 {
-                    _movementFx.TrackActor(ref remote.StepFx, t.position, remote.PresentationVelocity,
+                    _movementFx.TrackActor(ref remote.StepFx, presentedPosition, remote.PresentationVelocity,
                         remote.PresentationMoving, presentationVisible, remote.Crouching, observer,
                         remote.Player != null ? remote.Player.MovementNoiseMultiplier : 1f);
                 }
             }
+            // A synchronized turn/stop must not evaluate all distant rigs in
+            // one frame. Positions above remain current even for deferred rigs.
+            _stateBudget.Begin(_farStateCandidates.Count,reducedPoses?64:96);
+            LastFrameFarStateUpdates=0;
+            while(_stateBudget.Next(out int stateIndex))
+                if(ApplyPresentationState(_farStateCandidates[stateIndex],now,reducedPoses,false))
+                { _stateBudget.Applied();LastFrameFarStateUpdates++; }
             UpdateDeathVisuals(Time.unscaledTime);
+        }
+
+        private bool ApplyPresentationState(Remote remote,float now,bool reduced,bool detailed)
+        {
+            bool urgent=remote.FrameSnapped || remote.StateMoving!=remote.PresentationMoving || remote.StateCrouching!=remote.Crouching
+                || Mathf.Abs(Mathf.DeltaAngle(remote.StateYaw,remote.TargetYawDeg))>=15;
+            if(!remote.StateClock.Due(now,detailed,urgent,reduced,out float stateDelta))return false;
+            using(RoaFrameWorkTrace.Measure(RoaFrameWorkTrace.Stage.Locomotion))
+            using(StateMarker.Auto())
+            {
+                remote.View.UpdateLocomotion(remote.PresentationVelocity,remote.TargetYawDeg,
+                    remote.PresentationMoving,remote.Crouching,presentationDelta:stateDelta);
+                remote.StateMoving=remote.PresentationMoving;remote.StateCrouching=remote.Crouching;remote.StateYaw=remote.TargetYawDeg;
+                if(!string.IsNullOrEmpty(remote.GatherType)&&!remote.PresentationMoving)
+                    RoaInteraction.PlayGatherClip(remote.View,remote.GatherType,remote.GatherCycleSeconds+.4f);
+                else if(string.IsNullOrEmpty(remote.GatherType))remote.View.StopGatherAction();
+            }
+            return true;
+        }
+
+        // A bounded max-heap keeps the closest K actors in O(N log K), without
+        // sorting the whole crowd or allocating a comparer each frame.
+        private void OfferDetailedPose(Remote value, int capacity)
+        {
+            int index;
+            if (_poseCandidates.Count < capacity)
+            {
+                index = _poseCandidates.Count; _poseCandidates.Add(value);
+                while (index > 0)
+                {
+                    int parent = (index - 1) / 2;
+                    if (_poseCandidates[parent].PosePriority >= value.PosePriority) break;
+                    _poseCandidates[index] = _poseCandidates[parent]; index = parent;
+                }
+                _poseCandidates[index] = value;
+                return;
+            }
+            if (capacity == 0 || value.PosePriority >= _poseCandidates[0].PosePriority) return;
+            index = 0;
+            while (index * 2 + 1 < _poseCandidates.Count)
+            {
+                int child = index * 2 + 1;
+                if (child + 1 < _poseCandidates.Count && _poseCandidates[child + 1].PosePriority > _poseCandidates[child].PosePriority) child++;
+                if (_poseCandidates[child].PosePriority <= value.PosePriority) break;
+                _poseCandidates[index] = _poseCandidates[child]; index = child;
+            }
+            _poseCandidates[index] = value;
         }
 
         public void Clear()
         {
+            _visualGeneration++; _visualLoadsInFlight = 0; _pendingVisuals.Clear();
             foreach (Remote remote in _remotes.Values)
                 if (remote.Root != null) DisposeRemoteRoot(remote.Root);
             _remotes.Clear();
@@ -785,7 +988,7 @@ namespace RealmOfAshes.Game
                 if (remote == null || remote.Root == null || remote.Player == null || remote.Player.Dead) continue;
                 if (remote.Gate != null && !remote.Gate.IsVisible) continue;
                 markers.Add(new RoaMinimap.Marker(RoaMinimap.MarkerKind.RemotePlayer,
-                                                   remote.Root.transform.position));
+                                                   remote.FramePosition));
             }
         }
 
@@ -805,17 +1008,17 @@ namespace RealmOfAshes.Game
                 Remote remote = pair.Value;
                 if (remote == null || remote.Root == null || remote.Player == null || remote.Player.Dead) continue;
                 if (remote.Gate != null && !remote.Gate.IsVisible) continue;
-                Vector3 delta = remote.Root.transform.position - origin;
+                Vector3 delta = remote.FramePosition - origin;
                 delta.y = 0f;
                 if (delta.sqrMagnitude > maxSq) continue;
                 rows.Add(new RoaActorNameplates.Entry
                 {
-                    Key = "player:" + pair.Key,
+                    Key = remote.NameplateKey,
                     Name = string.IsNullOrEmpty(remote.Player.Name) ? "Игрок" : remote.Player.Name,
                     Hp = remote.Player.Hp,
                     MaxHp = Mathf.Max(1, remote.Player.MaxHp),
                     Level = remote.Player.Level,
-                    World = remote.Root.transform.position + Vector3.up * 2.05f,
+                    World = remote.FramePosition + Vector3.up * 2.05f,
                     Hostile = true,
                     IsPlayer = true
                 });

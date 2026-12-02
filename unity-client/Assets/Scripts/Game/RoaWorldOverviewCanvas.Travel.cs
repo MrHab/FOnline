@@ -17,11 +17,15 @@ namespace RealmOfAshes.Game
     public sealed partial class RoaWorldOverviewCanvas
     {
         public const string TravelRules = "Проводник ведёт бесплатно, но только налегке: без экипировки и с пустым рюкзаком. Марки остаются на счёте.";
-        private const float TravelButtonWidth = 176f;
-        private const float TravelButtonHeight = 46f;
-        // Кадр карты под шапкой с полосой условий (62 + 50) и над нижней строкой (48), в единицах канвы.
-        private const float TravelTopReserve = 112f;
-        private const float TravelBottomReserve = 48f;
+        // Guide targets retain their physical size as the shared CanvasScaler changes.
+        private float TravelButtonWidth => ChromePixels(176f);
+        private bool CompactTravel => _canvas != null && ((RectTransform)_canvas.transform).rect.height * _canvas.scaleFactor < 540f;
+        private float TravelButtonHeight => CompactTravel
+            ? Mathf.Clamp((((RectTransform)_canvas.transform).rect.height - TravelTopReserve - TravelBottomReserve
+                - ChromePixels(12f)) / 3f, ChromePixels(44f), ChromePixels(52f)) : ChromePixels(52f);
+        // Fit guide destinations between the actual readable map chrome, in this canvas's units.
+        private float TravelTopReserve => _viewChromeTopReserve > 0f ? _viewChromeTopReserve : 112f;
+        private float TravelBottomReserve => _viewChromeBottomReserve > 0f ? _viewChromeBottomReserve : 48f;
 
         private static readonly Color TravelButtonBg = new Color(0.33f, 0.24f, 0.07f, 0.95f);
         private const string TravelWarnHex = "#ff9a7a";
@@ -36,6 +40,11 @@ namespace RealmOfAshes.Game
         private RectTransform _travelBanner;
         private Text _travelBannerText;
         private Vector2Int _travelFitFrame;
+        private float _travelButtonScale = -1f;
+        private float _travelButtonHeight = -1f;
+        private readonly List<Image> _travelLeaders = new List<Image>();
+        private Camera _travelProjectionCamera;
+        private float _travelOriginalFieldOfView;
         private Vector2? _compassHome;
 
         /// <summary>Карта открыта у проводника.</summary>
@@ -70,6 +79,7 @@ namespace RealmOfAshes.Game
         /// <summary>Выложить кнопки городов по текущей камере (пробы: LateUpdate в редакторе не идёт).</summary>
         public void LayoutTravelForProbe()
         {
+            RefreshViewChrome();
             LayoutViewLabels();
             LayoutTravelButtons();
         }
@@ -85,10 +95,18 @@ namespace RealmOfAshes.Game
         private void EndTravel()
         {
             if (!_travelMode) return;
+            RestoreTravelProjection();
             _travelMode = false;
             _travelPending = false;
             _travelTargets.Clear();
             ApplyTravelView();
+        }
+
+        private void RestoreTravelProjection()
+        {
+            if (_travelProjectionCamera != null)
+                _travelProjectionCamera.fieldOfView = _travelOriginalFieldOfView;
+            _travelProjectionCamera = null;
         }
 
         /// <summary>Шапка, подсветка городов и строка условий — по тому, открыта ли карта у проводника.</summary>
@@ -106,6 +124,7 @@ namespace RealmOfAshes.Game
             }
             if (_map3D != null && _map3D.Ready) _map3D.ShowHighlights(travel ? TravelZones() : null, _zoneKm);
             foreach (Button button in _travelButtons) button.gameObject.SetActive(false);
+            foreach (Image line in _travelLeaders) line.gameObject.SetActive(false);
             if (!travel) return;
             if (_card != null) CloseCard();
             RefreshTravelBanner();
@@ -189,7 +208,19 @@ namespace RealmOfAshes.Game
         private void FitTravelView()
         {
             if (!TravelMode || _map3D == null || !_map3D.IsOpen || _canvas == null) return;
+            RefreshTravelButtonScale();
             Camera camera = _map3D.MapCamera;
+            if (camera == null) return;
+            if (_travelProjectionCamera != camera)
+            {
+                RestoreTravelProjection();
+                _travelProjectionCamera = camera;
+                _travelOriginalFieldOfView = camera.fieldOfView;
+            }
+            camera.fieldOfView = _travelOriginalFieldOfView;
+            Vector2 buttonSize = new Vector2(TravelButtonWidth, TravelButtonHeight);
+            foreach (Button button in _travelButtons)
+                buttonSize = Vector2.Max(buttonSize, ((RectTransform)button.transform).rect.size);
             _travelFitFrame = new Vector2Int(camera.pixelWidth, camera.pixelHeight);
             var points = new List<Vector2>();
             foreach (JObject zone in _zonesById.Values)
@@ -209,19 +240,48 @@ namespace RealmOfAshes.Game
             // Свободная часть кадра в пикселях: над городом ещё стоит его кнопка, а под своим
             // городом — его подпись.
             var free = Rect.MinMaxRect(
-                (TravelButtonWidth * 0.5f + 8f) * scale,
-                (TravelBottomReserve + 36f) * scale,
-                _travelFitFrame.x - (TravelButtonWidth * 0.5f + 8f) * scale,
-                _travelFitFrame.y - (TravelTopReserve + TravelButtonHeight + 26f) * scale);
+                (buttonSize.x * 0.5f + ChromePixels(8f)) * scale,
+                (TravelBottomReserve + ChromePixels(36f)) * scale,
+                _travelFitFrame.x - (buttonSize.x * 0.5f + ChromePixels(8f)) * scale,
+                _travelFitFrame.y - (TravelTopReserve + buttonSize.y + ChromePixels(26f)) * scale);
+            if (CompactTravel)
+            {
+                TravelColumns(out float left, out float right);
+                var view = _viewLabels.rect;
+                free = Rect.MinMaxRect((left + buttonSize.x + ChromePixels(12f) - view.xMin) * scale,
+                    (TravelBottomReserve + ChromePixels(8f)) * scale,
+                    (right - ChromePixels(12f) - view.xMin) * scale,
+                    _travelFitFrame.y - (TravelTopReserve + ChromePixels(8f)) * scale);
+            }
             Vector2 frameCentre = new Vector2(_travelFitFrame.x * 0.5f, _travelFitFrame.y * 0.5f);
             for (float distance = 12f; distance <= RoaWorldMap3D.MaxDistance; distance += 1f)
+                if (FrameAt(distance)) return;
+
+            // A short landscape viewport can exhaust the ordinary zoom range
+            // before the readable guide cards fit between its live banners.
+            // Widen only this guide projection; Close restores the normal map.
+            float maxFieldOfView = CompactTravel ? 90f : 110f;
+            for (int attempt = 0; attempt < 10 && camera.fieldOfView < maxFieldOfView; attempt++)
+            {
+                float next = camera.fieldOfView + 8f;
+                if (free.width > 1f && free.height > 1f && TravelScreenBounds(points, out Rect seen))
+                {
+                    float ratio = Mathf.Max(seen.width / free.width, seen.height / free.height);
+                    next = Mathf.Max(next, 2f * Mathf.Atan(Mathf.Tan(camera.fieldOfView * .5f * Mathf.Deg2Rad)
+                        * ratio * 1.04f) * Mathf.Rad2Deg);
+                }
+                camera.fieldOfView = Mathf.Min(maxFieldOfView, next);
+                if (FrameAt(RoaWorldMap3D.MaxDistance)) return;
+            }
+
+            bool FrameAt(float distance)
             {
                 _map3D.FocusOn(middle, distance);
-                if (!TravelScreenBounds(points, out Rect seen)) continue;
+                if (!TravelScreenBounds(points, out Rect seen)) return false;
                 // Середина городов на экране — в середину свободной части.
                 if (_map3D.ScreenToPoint(frameCentre + (seen.center - free.center), out Vector2 shifted))
                     _map3D.FocusOn(shifted, distance);
-                if (TravelScreenBounds(points, out seen) && free.Contains(seen.min) && free.Contains(seen.max)) return;
+                return TravelScreenBounds(points, out seen) && free.Contains(seen.min) && free.Contains(seen.max);
             }
         }
 
@@ -246,25 +306,92 @@ namespace RealmOfAshes.Game
         private void LayoutTravelButtons()
         {
             if (!TravelMode || _map3D == null || !_map3D.IsOpen) return;
+            RefreshTravelButtonScale();
             Camera camera = _map3D.MapCamera;
             if (camera != null && (camera.pixelWidth != _travelFitFrame.x || camera.pixelHeight != _travelFitFrame.y)) FitTravelView();
+            foreach (Image line in _travelLeaders) line.gameObject.SetActive(false);
+            if (CompactTravel)
+            {
+                LayoutCompactTravelButtons();
+                return;
+            }
             int used = 0;
             foreach (JObject zone in TravelZones())
             {
-                if (!_map3D.PointToScreen(ZoneCentre(zone), 0.35f, out Vector2 screen)) continue;
+                if (!StaticLabelPointToScreen(ZoneCentre(zone), 0.35f, out Vector2 screen)) continue;
                 Button button = TakeTravelButton(ref used, _viewLabels, zone);
                 var rect = (RectTransform)button.transform;
                 rect.pivot = new Vector2(0.5f, 0f);
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_viewLabels, screen, CanvasCamera, out Vector2 local))
-                    rect.anchoredPosition = local + new Vector2(0f, 14f);
+                    rect.anchoredPosition = local + new Vector2(0f, ChromePixels(14f));
             }
             for (int i = used; i < _travelButtons.Count; i++) _travelButtons[i].gameObject.SetActive(false);
+        }
+
+        private void TravelColumns(out float left, out float right)
+        {
+            var view = _viewLabels.rect;
+            left = view.xMin + ChromePixels(14f);
+            if (_compassRose != null && _compassRose.parent is RectTransform compass && compass.gameObject.activeInHierarchy)
+                left = Mathf.Max(left, RectTransformUtility.CalculateRelativeRectTransformBounds(_viewLabels, compass).max.x + ChromePixels(8f));
+            right = view.xMax - ChromePixels(14f) - TravelButtonWidth;
+        }
+
+        private void LayoutCompactTravelButtons()
+        {
+            var destinations = new List<(JObject zone, Vector2 anchor)>();
+            foreach (JObject zone in TravelZones())
+                if (StaticLabelPointToScreen(ZoneCentre(zone), .35f, out Vector2 screen)
+                    && RectTransformUtility.ScreenPointToLocalPointInRectangle(_viewLabels, screen, CanvasCamera, out Vector2 local))
+                    destinations.Add((zone, local));
+            destinations.Sort((a, b) => a.anchor.x.CompareTo(b.anchor.x));
+            int leftCount = (destinations.Count + 1) / 2, used = 0;
+            TravelColumns(out float left, out float right);
+            float top = _viewLabels.rect.yMax - TravelTopReserve - ChromePixels(2f);
+            for (int column = 0; column < 2; column++)
+            {
+                var rows = column == 0 ? destinations.GetRange(0, leftCount)
+                    : destinations.GetRange(leftCount, destinations.Count - leftCount);
+                rows.Sort((a, b) => b.anchor.y.CompareTo(a.anchor.y));
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    Button button = TakeTravelButton(ref used, _viewLabels, row.zone);
+                    var rect = (RectTransform)button.transform;
+                    rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+                    rect.anchoredPosition = new Vector2((column == 0 ? left : right) + rect.rect.width * .5f,
+                        top - rect.rect.height * .5f - i * (rect.rect.height + ChromePixels(4f)));
+                    Vector2 from = rect.anchoredPosition + new Vector2((column == 0 ? 1f : -1f) * rect.rect.width * .5f, 0f);
+                    ShowTravelLeader(used - 1, from, row.anchor);
+                }
+            }
+            for (int i = used; i < _travelButtons.Count; i++) _travelButtons[i].gameObject.SetActive(false);
+        }
+
+        private void ShowTravelLeader(int index, Vector2 from, Vector2 to)
+        {
+            if (index == _travelLeaders.Count)
+            {
+                var line = Child("TravelLeader", _viewLabels).gameObject.AddComponent<Image>();
+                line.color = new Color(Accent.r, Accent.g, Accent.b, .65f);
+                line.raycastTarget = false;
+                _travelLeaders.Add(line);
+            }
+            var image = _travelLeaders[index];
+            var rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = (from + to) * .5f;
+            rect.sizeDelta = new Vector2(Vector2.Distance(from, to), ChromePixels(1.5f));
+            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg);
+            rect.SetAsFirstSibling();
+            image.gameObject.SetActive(true);
         }
 
         /// <summary>Плоский вид: кнопка в центре клетки города, поверх его знака.</summary>
         private void LayoutTravelButtonsFlat(float scale)
         {
             if (!TravelMode || _labels == null) return;
+            RefreshTravelButtonScale();
             int used = 0;
             foreach (JObject zone in TravelZones())
             {
@@ -275,6 +402,36 @@ namespace RealmOfAshes.Game
                 rect.anchoredPosition = CellOrigin(zone, scale) + new Vector2(scale * 0.5f, -scale * 0.5f);
             }
             for (int i = used; i < _travelButtons.Count; i++) _travelButtons[i].gameObject.SetActive(false);
+        }
+
+        private void RefreshTravelButtonScale()
+        {
+            // Also initializes ChromePixels/ChromeFont before the first flat guide layout.
+            RefreshViewChrome();
+            float scale = Mathf.Max(0.01f, _canvas != null ? _canvas.scaleFactor : 1f);
+            float height = TravelButtonHeight;
+            if (Mathf.Abs(_travelButtonScale - scale) <= 0.0001f && Mathf.Abs(_travelButtonHeight - height) <= .0001f) return;
+            _travelButtonScale = scale;
+            _travelButtonHeight = height;
+            foreach (Button button in _travelButtons)
+            {
+                Text[] lines = button.GetComponentsInChildren<Text>(true);
+                SizeTravelButton(button, lines[0], lines[1]);
+            }
+            // A same-pixel-frame Canvas scale change must also fit the resized cached targets.
+            _travelFitFrame = default;
+        }
+
+        private void SizeTravelButton(Button button, Text name, Text distance)
+        {
+            ((RectTransform)button.transform).sizeDelta = new Vector2(TravelButtonWidth, TravelButtonHeight);
+            name.fontSize = ChromeFont(14f);
+            distance.fontSize = ChromeFont(12f);
+            name.resizeTextForBestFit = distance.resizeTextForBestFit = false;
+            Place(name.rectTransform, 0f, 0.45f, 1f, 1f,
+                new Vector2(ChromePixels(6f), 0f), new Vector2(-ChromePixels(6f), -ChromePixels(2f)));
+            Place(distance.rectTransform, 0f, 0f, 1f, 0.45f,
+                new Vector2(ChromePixels(6f), ChromePixels(3f)), new Vector2(-ChromePixels(6f), 0f));
         }
 
         private Button TakeTravelButton(ref int used, RectTransform parent, JObject zone)
@@ -294,6 +451,7 @@ namespace RealmOfAshes.Game
             Text[] lines = button.GetComponentsInChildren<Text>(true);
             lines[0].text = row["name"]?.ToString() ?? zone["title"]?.ToString() ?? city;
             lines[1].text = (row["distanceKm"]?.ToObject<int>() ?? 0) + " км · бесплатно";
+            SizeTravelButton(button, lines[0], lines[1]);
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => TravelTo(city));
             button.interactable = !_travelPending;
@@ -312,9 +470,9 @@ namespace RealmOfAshes.Game
             outline.effectDistance = new Vector2(1.5f, -1.5f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            Text name = Label("Name", rect, 15, TextAnchor.MiddleCenter, Accent, FontStyle.Bold);
+            Text name = Label("Name", rect, ChromeFont(14f), TextAnchor.MiddleCenter, Accent, FontStyle.Bold);
             Place(name.rectTransform, 0f, 0.45f, 1f, 1f, new Vector2(6f, 0f), new Vector2(-6f, -2f));
-            Text distance = Label("Distance", rect, 11, TextAnchor.MiddleCenter, Ink);
+            Text distance = Label("Distance", rect, ChromeFont(12f), TextAnchor.MiddleCenter, Ink);
             Place(distance.rectTransform, 0f, 0f, 1f, 0.45f, new Vector2(6f, 3f), new Vector2(-6f, 0f));
             return button;
         }

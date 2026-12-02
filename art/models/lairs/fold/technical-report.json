@@ -1,0 +1,389 @@
+{
+  "schema": "kromka.lair-candidate.v1",
+  "species": "fold",
+  "file": "fold-lair.glb",
+  "sha256": "0363d8bbbc23fed85cb6c4f764e196106bc25a1c695359a3f1b266f2e5a67598",
+  "sourceSHA256": "179290fbfe045d4f8b2d5cdad0a39b96c218450922d09195eda44e30e7cf46e9",
+  "bytes": 16512944,
+  "nativeDimensionsBlenderXYZ": [
+    1.848054051399231,
+    1.9058003425598145,
+    1.0792287588119507
+  ],
+  "dimensionsBlenderXYZ": [
+    2.5211715698242188,
+    2.392632007598877,
+    1.1442286968231201
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -1.245495080947876,
+      -1.2509639263153076,
+      -0.06499999761581421
+    ],
+    "max": [
+      1.2756766080856323,
+      1.1416680812835693,
+      1.0792287588119507
+    ]
+  },
+  "triangles": 64418,
+  "vertices": 32053,
+  "materials": 2,
+  "nativeTriangles": 60000,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "collapseRepair": false,
+  "coreDimensionsBlenderXYZ": [
+    1.848054051399231,
+    1.9058003425598145,
+    1.0792287588119507
+  ],
+  "sculpt": {
+    "rescaled": false,
+    "edits": []
+  },
+  "ground": {
+    "method": "exact volume union with shared world-aligned baked soil at native rim",
+    "boundaryEdges": 0,
+    "materialSeamEdges": 2795,
+    "radiiXY": [
+      1.2381962144374847,
+      1.191125214099884
+    ],
+    "bottom": -0.055,
+    "outerGrade": -0.004,
+    "soil": "dirty_concrete",
+    "scale": 1,
+    "sourceStructureResized": false
+  },
+  "unionCleanup": {
+    "method": "remove detached positive-volume boolean fragments; retain valid negative-volume inner cavity shells",
+    "removed": [
+      {
+        "vertices": 149,
+        "minZ": -0.006379600614309311,
+        "maxZ": -0.006131924223154783
+      },
+      {
+        "vertices": 107,
+        "minZ": -0.004308823961764574,
+        "maxZ": -0.003686740528792143
+      },
+      {
+        "vertices": 87,
+        "minZ": -0.0012983963824808598,
+        "maxZ": 0.005517383571714163
+      },
+      {
+        "vertices": 76,
+        "minZ": -0.004511840175837278,
+        "maxZ": -0.0030852307099848986
+      },
+      {
+        "vertices": 35,
+        "minZ": -0.0050586918368935585,
+        "maxZ": -0.004806944169104099
+      },
+      {
+        "vertices": 34,
+        "minZ": -0.00404732022434473,
+        "maxZ": 0.0001314363325946033
+      },
+      {
+        "vertices": 33,
+        "minZ": 0.002877089660614729,
+        "maxZ": 0.005447607021778822
+      },
+      {
+        "vertices": 22,
+        "minZ": -0.002205055672675371,
+        "maxZ": -0.0017600825522094965
+      },
+      {
+        "vertices": 22,
+        "minZ": -0.0016109603457152843,
+        "maxZ": 0.0037307492457330227
+      },
+      {
+        "vertices": 20,
+        "minZ": -0.003801112063229084,
+        "maxZ": -0.0031065414659678936
+      },
+      {
+        "vertices": 20,
+        "minZ": -0.0031363677699118853,
+        "maxZ": -0.0021995934657752514
+      },
+      {
+        "vertices": 19,
+        "minZ": -0.0011008112924173474,
+        "maxZ": 0.001201155479066074
+      },
+      {
+        "vertices": 19,
+        "minZ": -0.0035466435365378857,
+        "maxZ": -0.003057846799492836
+      },
+      {
+        "vertices": 19,
+        "minZ": 0.0003737375373020768,
+        "maxZ": 0.0029115204233676195
+      },
+      {
+        "vertices": 18,
+        "minZ": -0.004137665499001741,
+        "maxZ": -0.003991894889622927
+      },
+      {
+        "vertices": 18,
+        "minZ": -0.00028913639835081995,
+        "maxZ": 0.004705821629613638
+      },
+      {
+        "vertices": 17,
+        "minZ": 0.0013809623196721077,
+        "maxZ": 0.002122870646417141
+      },
+      {
+        "vertices": 15,
+        "minZ": -0.0031118718907237053,
+        "maxZ": -0.003066614270210266
+      },
+      {
+        "vertices": 14,
+        "minZ": -0.0019983206875622272,
+        "maxZ": 0.0004478221817407757
+      },
+      {
+        "vertices": 14,
+        "minZ": -0.001964717172086239,
+        "maxZ": -0.0002787227858789265
+      },
+      {
+        "vertices": 14,
+        "minZ": 0.12660843133926392,
+        "maxZ": 0.153660386800766
+      },
+      {
+        "vertices": 13,
+        "minZ": -0.004040025174617767,
+        "maxZ": -0.003972921520471573
+      },
+      {
+        "vertices": 12,
+        "minZ": -0.006195705849677324,
+        "maxZ": -0.006192375440150499
+      },
+      {
+        "vertices": 12,
+        "minZ": -0.006169483531266451,
+        "maxZ": -0.00616761390119791
+      },
+      {
+        "vertices": 11,
+        "minZ": -0.001905222306959331,
+        "maxZ": -0.0015110487584024668
+      },
+      {
+        "vertices": 11,
+        "minZ": -0.0026861182413995266,
+        "maxZ": -0.0023761268239468336
+      },
+      {
+        "vertices": 11,
+        "minZ": 0.0763963982462883,
+        "maxZ": 0.09808202087879181
+      },
+      {
+        "vertices": 9,
+        "minZ": 0.0032766410149633884,
+        "maxZ": 0.003830922767519951
+      },
+      {
+        "vertices": 9,
+        "minZ": 5.3245967137627304e-05,
+        "maxZ": 0.0003564041689969599
+      },
+      {
+        "vertices": 8,
+        "minZ": 0.0005602173623628914,
+        "maxZ": 0.0014638577122241259
+      },
+      {
+        "vertices": 8,
+        "minZ": -0.0009951028041541576,
+        "maxZ": -0.0005094605730846524
+      },
+      {
+        "vertices": 8,
+        "minZ": -0.0038179545663297176,
+        "maxZ": -0.0037973420694470406
+      },
+      {
+        "vertices": 8,
+        "minZ": 0.001285142614506185,
+        "maxZ": 0.001746211084537208
+      },
+      {
+        "vertices": 7,
+        "minZ": -0.004515301436185837,
+        "maxZ": -0.004512624815106392
+      },
+      {
+        "vertices": 7,
+        "minZ": -0.0020883744582533836,
+        "maxZ": -0.0020637884736061096
+      },
+      {
+        "vertices": 6,
+        "minZ": -0.003193687880411744,
+        "maxZ": -0.003156903199851513
+      },
+      {
+        "vertices": 6,
+        "minZ": -0.004097031895071268,
+        "maxZ": -0.0040907422080636024
+      },
+      {
+        "vertices": 6,
+        "minZ": -0.0002555770333856344,
+        "maxZ": -8.096946112345904e-05
+      },
+      {
+        "vertices": 5,
+        "minZ": -0.0033294649329036474,
+        "maxZ": -0.0033291352447122335
+      },
+      {
+        "vertices": 5,
+        "minZ": -0.004152609966695309,
+        "maxZ": -0.004152541980147362
+      },
+      {
+        "vertices": 5,
+        "minZ": 0.07328225672245026,
+        "maxZ": 0.08193379640579224
+      },
+      {
+        "vertices": 4,
+        "minZ": 0.007638088893145323,
+        "maxZ": 0.007705146446824074
+      },
+      {
+        "vertices": 4,
+        "minZ": -0.002542523667216301,
+        "maxZ": -0.0025416973512619734
+      }
+    ],
+    "retainedCavities": [],
+    "keptVertices": 32053
+  },
+  "nativeEntrance": null,
+  "materialDetail": [
+    {
+      "method": "spatially masked native albedo with baked fine surface and roughness",
+      "heightRegion": [
+        0.1402997386455536,
+        0.5072375166416168
+      ],
+      "palette": [
+        [
+          0.66,
+          0.65,
+          0.6,
+          1
+        ],
+        [
+          0.79,
+          0.82,
+          0.83,
+          1
+        ]
+      ],
+      "albedo": "fold_habitat_albedo",
+      "normal": "fold_habitat_normal",
+      "roughness": "fold_habitat_roughness",
+      "size": 2048,
+      "sourceAtlasPreserved": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "dirty_concrete_albedo.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "dirty_concrete_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "fold_continuous_ground_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "fold_habitat_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "fold_habitat_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "fold_habitat_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "standalone native sculpture; habitat clearance and Unity publication remain to be reviewed"
+}

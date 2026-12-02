@@ -1,0 +1,23 @@
+{
+  "id": "listener",
+  "species": "listener",
+  "sha256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death",
+    "echo_pounce"
+  ],
+  "attacks": [
+    {
+      "id": "echo_pounce",
+      "clip": "echo_pounce",
+      "impact01": 0.65
+    }
+  ],
+  "importedMaxInfluences": 4
+}

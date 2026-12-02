@@ -35,6 +35,81 @@ const DEFAULT_CATEGORY = 'misc';
 
 const HOUR_MS = 3600000;
 
+function monetaryValue(value = 0) {
+  const amount = Math.floor(Number(value));
+  return Number.isSafeInteger(amount) && amount >= 0 ? amount : 0;
+}
+
+function savedMoney(value) {
+  if (!['number', 'string'].includes(typeof value) || (typeof value === 'string' && !value.trim())) return null;
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
+}
+
+function quarantineSnapshot(value) {
+  return JSON.parse(JSON.stringify(value, (_key, row) => typeof row === 'bigint'
+    ? { unsupportedType: 'bigint', value: row.toString() }
+    : typeof row === 'number' && !Number.isFinite(row) ? { unsupportedType: 'number', value: String(row) } : row));
+}
+
+function coveredBuyQty(order) {
+  const escrow = savedMoney(order.escrow);
+  if (escrow === null || !Number.isSafeInteger(order.price) || order.price <= 0)
+    throw new RangeError('Buy order has invalid monetary collateral');
+  return Math.min(order.qty, Number(BigInt(escrow) / BigInt(order.price)));
+}
+
+function monetaryMetrics(input = {}) {
+  return { ...(input && typeof input === 'object' && !Array.isArray(input) ? input : {}),
+    issued: monetaryValue(input?.issued), burned: monetaryValue(input?.burned),
+    transferred: monetaryValue(input?.transferred) };
+}
+
+function moneySum(left, right) {
+  if (!Number.isSafeInteger(left) || left < 0 || !Number.isSafeInteger(right) || right < 0
+    || !Number.isSafeInteger(left + right)) throw new RangeError('Market currency exceeds the safe integer range');
+  return left + right;
+}
+
+function nextMonetaryMetrics(store, delta = {}) {
+  const metrics = monetaryMetrics(store.metrics);
+  for (const field of ['issued', 'burned', 'transferred']) metrics[field] = moneySum(metrics[field], delta[field] || 0);
+  return metrics;
+}
+
+// Gross currency legs, not turnover or wealth: each accepted seller entitlement,
+// escrow deposit/refund and shelf withdrawal is counted separately. Taxes and
+// fees are sinks; the full price of a system seed replaces its tax as the sink.
+function fillMonetaryPlan(store, owner, itemId, side, qty, price, rules, now) {
+  let remaining = qty, burned = 0, transferred = 0, systemBurned = 0;
+  const shelfCredits = new Map();
+  for (const order of bookSide(store, itemId, side === 'buy' ? 'sell' : 'buy', now)) {
+    if (remaining <= 0 || (side === 'buy' ? order.price > price : order.price < price)) break;
+    if (order.ownerCharacterId === owner) continue;
+    const take = Math.min(remaining, order.qty, side === 'sell' ? coveredBuyQty(order) : order.qty);
+    if (!take) continue;
+    const value = take * order.price;
+    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Market fill value is unsafe');
+    const tax = side === 'buy' ? orderSaleTax(order, value, rules) : saleTax(value, rules);
+    const system = side === 'buy' && String(order.ownerCharacterId).startsWith('system_');
+    burned = moneySum(burned, system ? value : tax);
+    transferred = moneySum(transferred, system ? 0 : value - tax);
+    if (system) systemBurned = moneySum(systemBurned, value);
+    else if (side === 'buy') shelfCredits.set(order.ownerCharacterId,
+      moneySum(shelfCredits.get(order.ownerCharacterId) || 0, value - tax));
+    if (side === 'sell' && take === order.qty && order.escrow > value) {
+      const surplus = order.escrow - value;
+      transferred = moneySum(transferred, surplus);
+      shelfCredits.set(order.ownerCharacterId, moneySum(shelfCredits.get(order.ownerCharacterId) || 0, surplus));
+    }
+    remaining -= take;
+  }
+  for (const [ownerId, amount] of shelfCredits)
+    moneySum(monetaryValue(store.shelves?.[ownerId]?.silver), amount);
+  moneySum(monetaryValue(store.systemBurned), systemBurned);
+  return { remaining, burned, transferred };
+}
+
 const DEFAULT_RULES = Object.freeze({
   // Сроки ордера на выбор торговца: 6 часов, сутки, трое суток, неделя.
   durationChoicesMs: Object.freeze([6 * HOUR_MS, 24 * HOUR_MS, 72 * HOUR_MS, 168 * HOUR_MS]),
@@ -107,7 +182,8 @@ function sanitizeOrder(input = {}) {
   // Лоты прежнего аукциона знали цену выкупа или стартовую — обе становятся
   // ценой ордера на продажу.
   const price = Math.max(0, Math.floor(Number(input?.price ?? input?.buyoutPrice ?? input?.startPrice ?? 0)));
-  if (!id || !itemId || !ownerCharacterId || qty <= 0 || price <= 0) return null;
+  if (!id || !itemId || !ownerCharacterId || !Number.isSafeInteger(qty) || qty <= 0
+    || !Number.isSafeInteger(price) || price <= 0) return null;
   const createdAt = Math.max(0, Math.floor(Number(input?.createdAt || 0)));
   const expiresAt = Math.max(0, Math.floor(Number(input?.expiresAt || 0)));
   return {
@@ -119,7 +195,7 @@ function sanitizeOrder(input = {}) {
     filled: Math.max(0, Math.floor(Number(input?.filled || 0))),
     price,
     // Ордер на выкуп держит марки покупателя до исполнения, отмены или срока.
-    escrow: side === 'buy' ? Math.max(0, Math.floor(Number(input?.escrow ?? qty * price))) : 0,
+    escrow: side === 'buy' ? monetaryValue(input?.escrow) : 0,
     ownerCharacterId,
     ownerName: String(input?.ownerName || input?.sellerName || '').slice(0, 48),
     // Налог продавца фиксируется при выставлении: его премиум и жители базы
@@ -135,15 +211,23 @@ function sanitizeOrder(input = {}) {
   };
 }
 
+function shelfItemCondition(input = {}) {
+  if (!input || typeof input !== 'object' || !Object.hasOwn(input, 'condition')) return {};
+  if (typeof input.condition !== 'number' || !Number.isFinite(input.condition)
+    || input.condition < 0 || input.condition > 100) throw new TypeError('Invalid shelf item condition');
+  return { condition: input.condition };
+}
+
 function sanitizeShelf(input = {}) {
   const src = input && typeof input === 'object' ? input : {};
   return {
-    silver: Math.max(0, Math.floor(Number(src.silver || 0))),
+    silver: monetaryValue(src.silver),
     items: (Array.isArray(src.items) ? src.items : [])
       .map(row => ({
         itemId: cleanId(row?.itemId, 64),
         qty: Math.max(0, Math.floor(Number(row?.qty || 0))),
         records: sanitizeRecords(row?.records),
+        ...shelfItemCondition(row),
         reason: String(row?.reason || 'returned').slice(0, 16),
         at: Math.max(0, Math.floor(Number(row?.at || 0)))
       }))
@@ -160,20 +244,69 @@ function normalizeMarketStore(input = {}) {
   const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
   const orders = {};
   const shelves = {};
+  const monetaryDiagnostics = (Array.isArray(src.monetaryDiagnostics) ? src.monetaryDiagnostics : []).map(quarantineSnapshot);
+  const monetaryQuarantine = (Array.isArray(src.monetaryQuarantine) ? src.monetaryQuarantine : []).map(quarantineSnapshot);
+  let migratedTransfers = 0;
   let counter = Math.max(0, Math.floor(Number(src.counter || 0)));
 
+  const quarantine = (code, path, row, heldSilver = null) => {
+    const originalValue = row && Object.prototype.hasOwnProperty.call(row, 'escrow') ? row.escrow
+      : row && Object.prototype.hasOwnProperty.call(row, 'silver') ? row.silver : 'missing';
+    monetaryDiagnostics.push({ code, path, originalValue: String(originalValue) });
+    monetaryQuarantine.push({ kind: 'unresolvedMoney', code, path, row: quarantineSnapshot(row),
+      ...(heldSilver !== null ? { heldSilver } : {}) });
+  };
+  const releaseEscrow = (owner, amount) => {
+    if (!amount) return;
+    if (!shelves[owner]) shelves[owner] = sanitizeShelf({});
+    const capacity = Number.MAX_SAFE_INTEGER - shelves[owner].silver;
+    const credited = Math.min(capacity, amount);
+    shelves[owner].silver = moneySum(shelves[owner].silver, credited);
+    if (credited < amount) quarantine('shelf_capacity_excess', `shelves.${owner}.silver`,
+      { ownerCharacterId: owner, silver: amount - credited }, amount - credited);
+    migratedTransfers = moneySum(migratedTransfers, amount);
+  };
+
   const addOrder = (row, orderId, side = null) => {
-    const clean = sanitizeOrder({ ...row, id: row?.id || orderId, ...(side ? { side } : {}) });
+    const input = { ...row, id: row?.id || orderId, ...(side ? { side } : {}) };
+    const clean = sanitizeOrder(input);
+    if (input.side === 'buy') {
+      const escrow = savedMoney(input.escrow), owner = cleanId(input.ownerCharacterId || input.sellerCharacterId, 96);
+      if (escrow === null) { quarantine('invalid_buy_escrow', `orders.${orderId}.escrow`, input); return null; }
+      if (!owner) { quarantine('unresolved_buy_owner', `orders.${orderId}.ownerCharacterId`, input, escrow); return null; }
+      if (!clean) {
+        releaseEscrow(owner, escrow);
+        monetaryDiagnostics.push({ code: 'invalid_buy_order_refunded', path: `orders.${orderId}`, refunded: escrow });
+        return null;
+      }
+      // The promised price*quantity may exceed Number's safe range; collateral
+      // coverage and the canonical reservation are calculated exactly.
+      const covered = BigInt(escrow) / BigInt(clean.price);
+      clean.qty = Number(covered < BigInt(clean.qty) ? covered : BigInt(clean.qty));
+      clean.escrow = Number(BigInt(clean.qty) * BigInt(clean.price));
+      const surplus = escrow - clean.escrow;
+      releaseEscrow(owner, surplus);
+      if (clean.qty !== Math.floor(Number(input.qty)) || surplus)
+        monetaryDiagnostics.push({ code: 'buy_escrow_reconciled', path: `orders.${orderId}`,
+          coveredQty: clean.qty, refunded: surplus });
+      if (!clean.qty) return null;
+    }
     if (clean) orders[clean.id] = clean;
     return clean;
   };
   const addShelf = (characterId, shelf) => {
     const key = cleanId(characterId, 96);
     if (!key) return;
+    if (shelf && Object.prototype.hasOwnProperty.call(shelf, 'silver') && savedMoney(shelf.silver) === null)
+      quarantine('invalid_shelf_money', `shelves.${characterId}.silver`, shelf);
     const clean = sanitizeShelf(shelf);
     if (!shelves[key]) { shelves[key] = clean; return; }
     // Один и тот же персонаж мог держать полку в нескольких фракциях.
-    shelves[key].silver += clean.silver;
+    const capacity = Number.MAX_SAFE_INTEGER - shelves[key].silver;
+    const credited = Math.min(capacity, clean.silver);
+    shelves[key].silver = moneySum(shelves[key].silver, credited);
+    if (credited < clean.silver) quarantine('shelf_capacity_excess', `shelves.${characterId}.silver`,
+      { ownerCharacterId: key, silver: clean.silver - credited }, clean.silver - credited);
     shelves[key].sales += clean.sales;
     shelves[key].items = shelves[key].items.concat(clean.items);
   };
@@ -200,10 +333,10 @@ function normalizeMarketStore(input = {}) {
     for (const [listingId, row] of Object.entries(raw.listings && typeof raw.listings === 'object' ? raw.listings : {})) {
       addOrder(row, listingId, 'sell');
       const bidder = cleanId(row?.bidderCharacterId, 96);
-      const bid = Math.max(0, Math.floor(Number(row?.bidAmount || 0)));
+      const bid = monetaryValue(row?.bidAmount);
       if (!bidder || bid <= 0) continue;
       if (!shelves[bidder]) shelves[bidder] = sanitizeShelf({});
-      shelves[bidder].silver += bid;
+      shelves[bidder].silver = moneySum(shelves[bidder].silver, bid);
     }
   }
 
@@ -212,14 +345,27 @@ function normalizeMarketStore(input = {}) {
     const tail = Number(String(id).split('_').pop());
     if (Number.isFinite(tail)) counter = Math.max(counter, tail);
   }
-  return { version: STORE_VERSION, orders, shelves, counter,
-    history: normalizeHistory(src.history), activity: normalizeActivity(src.activity) };
+  let metrics;
+  try { metrics = nextMonetaryMetrics({ metrics: src.metrics }, { transferred: migratedTransfers }); }
+  catch (error) {
+    metrics = monetaryMetrics(src.metrics);
+    monetaryDiagnostics.push({ code: 'monetary_counter_overflow', path: 'metrics.transferred',
+      unrecordedTransfer: String(migratedTransfers) });
+  }
+  return { version: STORE_VERSION, orders, shelves, counter, bootstrap: src.bootstrap || {},
+    systemBurned: monetaryValue(src.systemBurned), metrics,
+    monetaryDiagnostics, monetaryQuarantine,
+    history: normalizeHistory(src.history), activity: normalizeActivity(src.activity),
+    referenceTrades: Object.fromEntries(Object.entries(src.referenceTrades || {}).filter(([, rows]) => Array.isArray(rows))
+      .map(([id, rows]) => [cleanId(id), rows.filter(row => Number.isFinite(row.price) && row.price > 0
+        && Number.isFinite(row.at) && row.buyer && row.seller).slice(-256)])) };
 }
 
 function ensureBook(store = {}) {
   if (!store.orders || typeof store.orders !== 'object') store.orders = {};
   if (!store.shelves || typeof store.shelves !== 'object') store.shelves = {};
   if (!Number.isFinite(Number(store.counter))) store.counter = 0;
+  if (!store.metrics) store.metrics = monetaryMetrics();
   return store;
 }
 
@@ -242,9 +388,9 @@ function activeOrders(store = {}, now = Date.now()) {
 // при равной цене первым стоит тот, кто встал в книгу раньше.
 function bookSide(store = {}, itemId = '', side = 'sell', now = Date.now()) {
   const wanted = cleanId(itemId, 64);
-  const rows = activeOrders(store, now).filter(row => row.itemId === wanted && row.side === side);
-  rows.sort((a, b) => (side === 'sell' ? a.price - b.price : b.price - a.price) || a.createdAt - b.createdAt);
-  return rows;
+  return Object.values(store?.orders || {}).filter(row => row.itemId === wanted && row.side === side
+    && row.expiresAt > Number(now) && row.qty > 0)
+    .sort((a, b) => (side === 'sell' ? a.price - b.price : b.price - a.price) || a.createdAt - b.createdAt);
 }
 
 function bestPrice(store = {}, itemId = '', side = 'sell', now = Date.now()) {
@@ -270,7 +416,8 @@ function orderSaleTax(order = {}, value = 0, rules = DEFAULT_RULES) {
 
 function ordersOf(store = {}, characterId = '', now = Date.now()) {
   const owner = cleanId(characterId, 96);
-  return activeOrders(store, now).filter(row => row.ownerCharacterId === owner);
+  return Object.values(store?.orders || {}).filter(row => row.ownerCharacterId === owner
+    && row.expiresAt > Number(now) && row.qty > 0).sort((a, b) => a.createdAt - b.createdAt);
 }
 
 function validateOrderRequest(store, input = {}, rules = DEFAULT_RULES, now = Date.now()) {
@@ -282,10 +429,11 @@ function validateOrderRequest(store, input = {}, rules = DEFAULT_RULES, now = Da
   if (!ownerCharacterId) return { ok: false, error: 'Торговец не опознан.' };
   if (!itemId || !Number.isSafeInteger(qty) || qty <= 0) return { ok: false, error: 'Выберите предмет и количество.' };
   if (qty > rules.maxQtyPerOrder) return { ok: false, error: `Не больше ${rules.maxQtyPerOrder} в одном ордере.` };
-  if (!Number.isFinite(price) || price < rules.minPrice || price > rules.maxPrice) {
+  if (!Number.isSafeInteger(price) || price < rules.minPrice || price > rules.maxPrice) {
     return { ok: false, error: `Цена за штуку от ${rules.minPrice} до ${rules.maxPrice} марок.` };
   }
   if (!rules.durationChoicesMs.includes(durationMs)) return { ok: false, error: 'Такого срока ордера нет.' };
+  if (!Number.isSafeInteger(qty * price)) return { ok: false, error: 'Стоимость ордера слишком велика.' };
   if (ordersOf(store, ownerCharacterId, now).length >= rules.maxOrdersPerTrader) {
     return { ok: false, error: `У вас уже ${rules.maxOrdersPerTrader} ордеров.` };
   }
@@ -312,6 +460,10 @@ function placeSellOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Dat
   }
   const book = ensureBook(store);
 
+  const fee = setupFeeFor(qty, price, rules);
+  const money = fillMonetaryPlan(book, ownerCharacterId, itemId, 'sell', qty, price, rules, now);
+  const metrics = nextMonetaryMetrics(book, { burned: moneySum(fee, money.burned), transferred: money.transferred });
+
   const fills = [];
   let remaining = qty;
   let proceeds = 0;
@@ -319,7 +471,8 @@ function placeSellOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Dat
   for (const buy of bookSide(store, itemId, 'buy', now)) {
     if (remaining <= 0 || buy.price < price) break;
     if (buy.ownerCharacterId === ownerCharacterId) continue;
-    const take = Math.min(remaining, buy.qty);
+    const take = Math.min(remaining, buy.qty, coveredBuyQty(buy));
+    if (!take) continue;
     const value = take * buy.price;
     const fillTax = saleTax(value, rules);
     const buyerShelf = ensureShelf(store, buy.ownerCharacterId);
@@ -327,7 +480,13 @@ function placeSellOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Dat
     buy.qty -= take;
     buy.filled += take;
     buy.escrow = Math.max(0, buy.escrow - value);
-    if (buy.qty <= 0) delete book.orders[buy.id];
+    if (buy.qty <= 0) {
+      if (buy.escrow > 0) {
+        buyerShelf.silver = moneySum(buyerShelf.silver, buy.escrow);
+        buy.escrow = 0;
+      }
+      delete book.orders[buy.id];
+    }
     remaining -= take;
     proceeds += value - fillTax;
     tax += fillTax;
@@ -357,6 +516,7 @@ function placeSellOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Dat
     if (!order) return { ok: false, error: 'Ордер не удалось создать.' };
     book.orders[order.id] = order;
   }
+  book.metrics = metrics;
   return {
     ok: true,
     order,
@@ -365,7 +525,7 @@ function placeSellOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Dat
     restingQty: remaining,
     proceeds,
     tax,
-    setupFee: setupFeeFor(qty, price, rules)
+    setupFee: fee
   };
 }
 
@@ -376,6 +536,11 @@ function placeBuyOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Date
   if (!check.ok) return check;
   const { ownerCharacterId, itemId, qty, price, durationMs } = check;
   const book = ensureBook(store);
+
+  const fee = setupFeeFor(qty, price, rules);
+  const money = fillMonetaryPlan(book, ownerCharacterId, itemId, 'buy', qty, price, rules, now);
+  const metrics = nextMonetaryMetrics(book, { burned: moneySum(fee, money.burned),
+    transferred: moneySum(money.transferred, money.remaining * price) });
 
   const fills = [];
   const bought = [];
@@ -388,7 +553,8 @@ function placeBuyOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Date
     const value = take * sell.price;
     const fillTax = orderSaleTax(sell, value, rules);
     const sellerShelf = ensureShelf(store, sell.ownerCharacterId);
-    sellerShelf.silver += value - fillTax;
+    if (!String(sell.ownerCharacterId).startsWith('system_')) sellerShelf.silver = moneySum(sellerShelf.silver, value - fillTax);
+    else book.systemBurned = moneySum(monetaryValue(book.systemBurned), value);
     sellerShelf.sales += 1;
     sell.qty -= take;
     sell.filled += take;
@@ -423,6 +589,7 @@ function placeBuyOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Date
     if (!order) return { ok: false, error: 'Ордер не удалось создать.' };
     book.orders[order.id] = order;
   }
+  book.metrics = metrics;
   return {
     ok: true,
     order,
@@ -432,7 +599,7 @@ function placeBuyOrder(store = {}, input = {}, rules = DEFAULT_RULES, now = Date
     restingQty: remaining,
     spent,
     escrow,
-    setupFee: setupFeeFor(qty, price, rules)
+    setupFee: fee
   };
 }
 
@@ -446,15 +613,22 @@ function takeSellOrder(store = {}, orderId = '', buyerCharacterId = '', qty = 0,
   if (order.ownerCharacterId === buyer) return { ok: false, error: 'Свой ордер можно только отменить.' };
   const take = Math.max(1, Math.min(Math.floor(Number(qty || 0)) || order.qty, order.qty));
   const cost = take * order.price;
+  if (!Number.isSafeInteger(cost)) return { ok: false, error: 'Стоимость сделки слишком велика.' };
   const tax = orderSaleTax(order, cost, rules);
+  const system = String(order.ownerCharacterId).startsWith('system_');
+  const metrics = nextMonetaryMetrics(store, { burned: system ? cost : tax, transferred: system ? 0 : cost - tax });
+  if (system) moneySum(monetaryValue(store.systemBurned), cost);
+  else moneySum(monetaryValue(store.shelves?.[order.ownerCharacterId]?.silver), cost - tax);
   const sellerShelf = ensureShelf(store, order.ownerCharacterId);
-  sellerShelf.silver += cost - tax;
+  if (!system) sellerShelf.silver = moneySum(sellerShelf.silver, cost - tax);
+  else store.systemBurned = moneySum(monetaryValue(store.systemBurned), cost);
   sellerShelf.sales += 1;
   order.qty -= take;
   order.filled += take;
   const records = order.qty <= 0 ? order.records : [];
   if (order.qty <= 0) delete store.orders[order.id];
   recordTrade(store, order.itemId, take, order.price, buyer, order.ownerCharacterId, tax, now);
+  store.metrics = metrics;
   return { ok: true, order, qty: take, price: order.price, cost, tax, payout: cost - tax, records };
 }
 
@@ -466,17 +640,27 @@ function takeBuyOrder(store = {}, orderId = '', sellerCharacterId = '', qty = 0,
   if (!order || order.side !== 'buy') return { ok: false, error: 'Ордер уже снят.' };
   if (order.expiresAt <= Number(now)) return { ok: false, error: 'Срок ордера истёк.' };
   if (order.ownerCharacterId === seller) return { ok: false, error: 'Свой ордер можно только отменить.' };
-  const take = Math.max(1, Math.min(Math.floor(Number(qty || 0)) || order.qty, order.qty));
+  const fundedQty = coveredBuyQty(order);
+  if (!fundedQty) return { ok: false, error: 'Ордер не обеспечен марками.' };
+  const take = Math.max(1, Math.min(Math.floor(Number(qty || 0)) || fundedQty, fundedQty));
   const value = take * order.price;
+  if (!Number.isSafeInteger(value)) return { ok: false, error: 'Стоимость сделки слишком велика.' };
   const tax = saleTax(value, rules);
+  const surplus = take === order.qty ? order.escrow - value : 0;
+  const metrics = nextMonetaryMetrics(store, { burned: tax, transferred: moneySum(value - tax, surplus) });
+  if (surplus) moneySum(monetaryValue(store.shelves?.[order.ownerCharacterId]?.silver), surplus);
   const buyerShelf = ensureShelf(store, order.ownerCharacterId);
   buyerShelf.items.push({ itemId: order.itemId, qty: take, records: sanitizeRecords(records), reason: 'bought', at: Number(now) });
   order.qty -= take;
   order.filled += take;
   order.escrow = Math.max(0, order.escrow - value);
-  if (order.qty <= 0) delete store.orders[order.id];
+  if (order.qty <= 0) {
+    if (order.escrow > 0) { buyerShelf.silver = moneySum(buyerShelf.silver, order.escrow); order.escrow = 0; }
+    delete store.orders[order.id];
+  }
   ensureShelf(store, seller).sales += 1;
   recordTrade(store, order.itemId, take, order.price, order.ownerCharacterId, seller, tax, now);
+  store.metrics = metrics;
   return { ok: true, order, qty: take, price: order.price, value, tax, proceeds: value - tax };
 }
 
@@ -500,6 +684,14 @@ function updateOrder(store, orderId, ownerCharacterId, input, rules = DEFAULT_RU
   const result = old.side === 'sell'
     ? placeSellOrder(draft, request, rules, now) : placeBuyOrder(draft, request, rules, now);
   if (!result.ok) return result;
+  const balanceDelta = old.side === 'buy' ? old.escrow - result.spent - result.escrow - fee : result.proceeds - fee;
+  if (old.side === 'buy') {
+    // Rebooking the same escrow is not a new deposit. Count only its growth,
+    // and an actual positive wallet refund after fills and the editing fee.
+    draft.metrics.transferred -= result.escrow;
+    draft.metrics = nextMonetaryMetrics(draft, { transferred: moneySum(
+      Math.max(0, result.escrow - old.escrow), Math.max(0, balanceDelta)) });
+  }
   if (old.side === 'sell' && check.qty < old.qty) creditShelfItems(draft, ownerCharacterId,
     [{ itemId: old.itemId, qty: old.qty - check.qty, records: [], reason: 'returned' }], now);
   if (old.side === 'buy' && result.bought.length) creditShelfItems(draft, ownerCharacterId, result.bought, now);
@@ -513,7 +705,7 @@ function updateOrder(store, orderId, ownerCharacterId, input, rules = DEFAULT_RU
   recordActivity(draft, ownerCharacterId, 'updated', { ...old, qty: check.qty, price: check.price }, now);
   Object.assign(store, draft);
   return { ...result, itemId: old.itemId, side: old.side,
-    balanceDelta: old.side === 'buy' ? old.escrow - result.spent - result.escrow - fee : result.proceeds - fee };
+    balanceDelta };
 }
 
 // Отмена: ордер на продажу возвращает товар, ордер на выкуп — удержанные марки.
@@ -522,11 +714,15 @@ function cancelOrder(store = {}, orderId = '', ownerCharacterId = '', now = Date
   const order = store?.orders?.[cleanId(orderId, 64)];
   if (!order) return { ok: false, error: 'Ордер уже снят.' };
   if (order.ownerCharacterId !== cleanId(ownerCharacterId, 96)) return { ok: false, error: 'Это не ваш ордер.' };
+  const returned = order.side === 'buy' ? monetaryValue(order.escrow) : 0;
+  const metrics = nextMonetaryMetrics(store, { transferred: returned });
+  if (returned) moneySum(monetaryValue(store.shelves?.[order.ownerCharacterId]?.silver), returned);
   delete store.orders[order.id];
   const shelf = ensureShelf(store, order.ownerCharacterId);
-  if (order.side === 'buy') shelf.silver += order.escrow;
+  if (order.side === 'buy') shelf.silver = moneySum(shelf.silver, returned);
   else shelf.items.push({ itemId: order.itemId, qty: order.qty, records: order.records, reason: 'cancelled', at: Number(now) });
   recordActivity(store, order.ownerCharacterId, 'cancelled', order, now);
+  store.metrics = metrics;
   return { ok: true, order };
 }
 
@@ -534,42 +730,60 @@ function cancelOrder(store = {}, orderId = '', ownerCharacterId = '', now = Date
 // на полку. Вызывается по тику.
 function expireOrders(store = {}, rules = DEFAULT_RULES, now = Date.now()) {
   const resolved = [];
+  let returned = 0;
+  const credits = new Map();
+  for (const order of Object.values(store?.orders || {})) if (order.expiresAt <= Number(now) && order.side === 'buy') {
+    const amount = monetaryValue(order.escrow);
+    returned = moneySum(returned, amount);
+    credits.set(order.ownerCharacterId, moneySum(credits.get(order.ownerCharacterId) || 0, amount));
+  }
+  const metrics = nextMonetaryMetrics(store, { transferred: returned });
+  for (const [ownerId, amount] of credits) moneySum(monetaryValue(store.shelves?.[ownerId]?.silver), amount);
   for (const order of Object.values(store?.orders || {})) {
     if (order.expiresAt > Number(now)) continue;
     delete store.orders[order.id];
     const shelf = ensureShelf(store, order.ownerCharacterId);
-    if (order.side === 'buy') shelf.silver += order.escrow;
+    if (order.side === 'buy') shelf.silver = moneySum(shelf.silver, monetaryValue(order.escrow));
     else shelf.items.push({ itemId: order.itemId, qty: order.qty, records: order.records, reason: 'expired', at: Number(now) });
     resolved.push({ ...order, resolution: 'expired' });
     recordActivity(store, order.ownerCharacterId, 'expired', order, now);
   }
+  store.metrics = metrics;
   return resolved;
 }
 
 // Положить на полку то, что не поместилось в рюкзак покупателя прямо сейчас:
 // купленное по ордеру не может пропасть из-за веса.
 function creditShelfItems(store = {}, characterId = '', rows = [], now = Date.now()) {
-  const shelf = ensureShelf(store, characterId);
+  const additions = [];
   for (const row of Array.isArray(rows) ? rows : []) {
     const itemId = cleanId(row?.itemId, 64);
     const qty = Math.max(0, Math.floor(Number(row?.qty || 0)));
     if (!itemId || qty <= 0) continue;
-    shelf.items.push({
+    additions.push({
       itemId,
       qty,
       records: sanitizeRecords(row?.records),
+      ...shelfItemCondition(row),
       reason: String(row?.reason || 'bought').slice(0, 16),
       at: Number(now)
     });
   }
+  const shelf = ensureShelf(store, characterId);
+  shelf.items.push(...additions);
   return shelf;
 }
 
 // Марки, не поместившиеся в стопку продавца при встречном исполнении, ждут на
 // полке: выручка не должна пропасть из-за предела марок в рюкзаке.
 function creditShelfSilver(store = {}, characterId = '', amount = 0) {
+  const value = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Shelf currency must be a safe nonnegative integer');
+  const metrics = nextMonetaryMetrics(store, { transferred: value });
+  moneySum(monetaryValue(store.shelves?.[cleanId(characterId, 96)]?.silver), value);
   const shelf = ensureShelf(store, characterId);
-  shelf.silver += Math.max(0, Math.floor(Number(amount) || 0));
+  shelf.silver = moneySum(shelf.silver, value);
+  store.metrics = metrics;
   return shelf;
 }
 
@@ -581,27 +795,32 @@ function shelfFor(store = {}, characterId = '') {
 }
 
 function commitShelfClaim(store = {}, characterId = '', claimed = {}) {
+  const before = monetaryValue(store?.shelves?.[cleanId(characterId, 96)]?.silver);
+  const amount = Math.min(before, monetaryValue(claimed.silver));
+  const metrics = nextMonetaryMetrics(store, { transferred: amount });
   const shelf = ensureShelf(store, characterId);
-  shelf.silver = Math.max(0, shelf.silver - Math.max(0, Math.floor(Number(claimed.silver || 0))));
+  shelf.silver -= amount;
   const claimedItems = Array.isArray(claimed.items) ? claimed.items : [];
   if (claimedItems.length) {
     const remaining = [];
-    // Несколько поступлений одного предмета в одну секунду делят ключ — суммируем.
+    // Equal arrivals share a count only when their physical condition agrees.
+    const itemKey = row => JSON.stringify([row.itemId, row.at, shelfItemCondition(row).condition ?? null]);
     const wanted = new Map();
     for (const row of claimedItems) {
-      const key = `${row.itemId}:${row.at}`;
+      const key = itemKey(row);
       wanted.set(key, (wanted.get(key) || 0) + Math.max(0, Math.floor(Number(row.qty || 0))));
     }
     for (const row of shelf.items) {
-      const key = `${row.itemId}:${row.at}`;
+      const key = itemKey(row);
       const take = wanted.get(key) || 0;
       if (take <= 0) { remaining.push(row); continue; }
       if (take >= row.qty) { wanted.set(key, take - row.qty); continue; }
-      remaining.push({ ...row, qty: row.qty - take });
+      remaining.push({ ...row, qty: row.qty - take, records: (row.records || []).slice(take) });
       wanted.set(key, 0);
     }
     shelf.items = remaining;
   }
+  store.metrics = metrics;
   return shelf;
 }
 

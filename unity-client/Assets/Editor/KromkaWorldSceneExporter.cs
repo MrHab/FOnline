@@ -251,8 +251,14 @@ namespace Kromka.EditorTools
                 : ProjectPath("data/locations/" + locationId + ".json");
         }
 
-        private static JObject ExportObject(KromkaPlacedObjectAuthoring marker, JObject previous)
+        internal static JObject ExportObject(KromkaPlacedObjectAuthoring marker, JObject previous)
         {
+            if(marker.GameplayTags.Contains("urban-retired"))
+            {
+                if(previous?["urbanPlacement"]?.Value<bool?>("active")!=false||previous.Value<string>("collision")!="none")
+                    throw new InvalidOperationException("Retired city object lacks a nonblocking authored source: "+marker.StableObjectId);
+                return (JObject)previous.DeepClone();
+            }
             JObject row = previous != null ? (JObject)previous.DeepClone() : new JObject();
             Transform transform = marker.transform;
             Vector3 euler = transform.eulerAngles * Mathf.Deg2Rad;
@@ -460,6 +466,7 @@ namespace Kromka.EditorTools
                 .OrderBy(spawn => spawn.SpawnId, StringComparer.Ordinal)
                 .ToArray();
             JArray exportedAnchors = new JArray();
+            var usedGuardPosts = new HashSet<Transform>();
             foreach (KromkaSpawnAuthoring spawn in spawns)
             {
                 JObject point = ExportPoint(spawn.transform, width, depth);
@@ -511,6 +518,25 @@ namespace Kromka.EditorTools
                             ["boots"] = npc.Boots,
                             ["backpack"] = npc.Backpack
                         };
+                        if (string.Equals(npc.Role, "guard", StringComparison.OrdinalIgnoreCase)
+                            && npc.GuardPost != null)
+                        {
+                            if (npc.GuardPost.gameObject.scene != authoring.gameObject.scene)
+                                throw new InvalidOperationException("Пост охраны " + npc.NpcId + " находится в другой сцене.");
+                            if (!npc.GuardPost.gameObject.CompareTag("EditorOnly")
+                                || npc.GuardPost.GetComponents<Component>().Length != 1)
+                                throw new InvalidOperationException("Пост охраны " + npc.NpcId + " должен быть пустым объектом EditorOnly.");
+                            if (!usedGuardPosts.Add(npc.GuardPost))
+                                throw new InvalidOperationException("Пост охраны " + npc.NpcId + " уже закреплён за другим NPC.");
+                            Vector3 post = npc.GuardPost.position;
+                            entity["guardPost"] = new JObject
+                            {
+                                ["id"] = "guard_post_" + npc.NpcId,
+                                ["x"] = Round(post.x),
+                                ["z"] = Round(post.z)
+                            };
+                        }
+                        else entity.Remove("guardPost");
                         actor["entity"] = entity;
                     }
                 }

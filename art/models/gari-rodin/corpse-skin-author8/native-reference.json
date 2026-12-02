@@ -1,0 +1,4744 @@
+{
+  "status": "PASS",
+  "mode": "Unity Play Mode; real skins, isolated PhysX, native camera",
+  "actors": [
+    {
+      "scenario": "ground",
+      "species": "gari",
+      "bodies": 21,
+      "seconds": 3.43333077,
+      "maxJointError": 0.00500023924,
+      "maxBoneLengthError": 0.004933864,
+      "initialAnchorError": 1.88486439E-07,
+      "massProperties": [
+        {
+          "bone": "Body",
+          "kilograms": 18.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            6.08270057E-09,
+            0.143178225,
+            4.47034836E-08
+          ],
+          "inertia": [
+            0.2382,
+            0.230400011,
+            0.2382
+          ]
+        },
+        {
+          "bone": "Torso",
+          "kilograms": 22.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            4.03815648E-09,
+            0.13152945,
+            -1.49011612E-08
+          ],
+          "inertia": [
+            0.325416625,
+            0.3971,
+            0.325416625
+          ]
+        },
+        {
+          "bone": "Neck",
+          "kilograms": 6.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            1.80079951E-09,
+            0.1253994,
+            4.47034836E-08
+          ],
+          "inertia": [
+            0.04645001,
+            0.0300000012,
+            0.04645001
+          ]
+        },
+        {
+          "bone": "Head",
+          "kilograms": 7.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0365346223,
+            0.2574982,
+            -0.114199817
+          ],
+          "inertia": [
+            0.276093364,
+            0.224031538,
+            0.276093364
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0102252346,
+            0.159528285,
+            -0.08317132
+          ],
+          "inertia": [
+            0.0351712741,
+            0.00539999967,
+            0.0351712741
+          ]
+        },
+        {
+          "bone": "FrontLower.L",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00500006275,
+            0.150455087,
+            0.057310693
+          ],
+          "inertia": [
+            0.014648,
+            0.00162,
+            0.014648
+          ]
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0180347953,
+            0.04699663,
+            0.008426322
+          ],
+          "inertia": [
+            0.00516981259,
+            0.0019044,
+            0.00516981259
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            1.89649872E-05,
+            0.155133024,
+            -0.1133249
+          ],
+          "inertia": [
+            0.03960876,
+            0.00539999967,
+            0.03960876
+          ]
+        },
+        {
+          "bone": "FrontLower.R",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.008500129,
+            0.157703012,
+            0.04669378
+          ],
+          "inertia": [
+            0.0152754812,
+            0.00162,
+            0.0152754812
+          ]
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.004666289,
+            0.04573718,
+            0.004604263
+          ],
+          "inertia": [
+            0.005225543,
+            0.0019044,
+            0.005225543
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0620276965,
+            0.102996618,
+            0.08919375
+          ],
+          "inertia": [
+            0.0399450026,
+            0.012656251,
+            0.0399450026
+          ]
+        },
+        {
+          "bone": "RearLower.L",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00194163667,
+            0.115825258,
+            -0.0610655472
+          ],
+          "inertia": [
+            0.0161808431,
+            0.00378125021,
+            0.0161808431
+          ]
+        },
+        {
+          "bone": "RearHock.L",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0110001191,
+            0.0471179821,
+            0.00569209736
+          ],
+          "inertia": [
+            0.00119116856,
+            0.001,
+            0.00119116856
+          ]
+        },
+        {
+          "bone": "RearFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.000890285359,
+            0.0274813846,
+            0.0115759
+          ],
+          "inertia": [
+            0.00385533646,
+            0.0019044,
+            0.00385533646
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.02632136,
+            0.144460768,
+            0.0267494582
+          ],
+          "inertia": [
+            0.0397439972,
+            0.012656251,
+            0.0397439972
+          ]
+        },
+        {
+          "bone": "RearLower.R",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0161119364,
+            0.08498727,
+            -0.04179201
+          ],
+          "inertia": [
+            0.009581466,
+            0.00378125021,
+            0.009581466
+          ]
+        },
+        {
+          "bone": "RearHock.R",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00250007771,
+            0.08142868,
+            -0.0308322422
+          ],
+          "inertia": [
+            0.002929168,
+            0.001,
+            0.002929168
+          ]
+        },
+        {
+          "bone": "RearFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0001440597,
+            0.045332104,
+            0.01095238
+          ],
+          "inertia": [
+            0.00461483561,
+            0.0019044,
+            0.00461483561
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kilograms": 2.4,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.03279757,
+            0.10645768,
+            -0.0504555143
+          ],
+          "inertia": [
+            0.04627092,
+            0.0262848,
+            0.04627092
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0503232069,
+            0.150338978,
+            -0.041670844
+          ],
+          "inertia": [
+            0.0295489486,
+            0.0139392,
+            0.0295489486
+          ]
+        },
+        {
+          "bone": "Tail3",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.04693219,
+            0.08884354,
+            -0.03307701
+          ],
+          "inertia": [
+            0.006623915,
+            0.00538240047,
+            0.006623915
+          ]
+        }
+      ],
+      "partSupports": [
+        {
+          "bone": "Body",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Torso",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Neck",
+          "dynamicBody": "FrontUpper.R",
+          "staticContacts": 2,
+          "dynamicContacts": 2
+        },
+        {
+          "bone": "Head",
+          "dynamicBody": null,
+          "staticContacts": 4,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "dynamicBody": "Neck",
+          "staticContacts": 0,
+          "dynamicContacts": 1
+        },
+        {
+          "bone": "FrontLower.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontLower.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.L",
+          "dynamicBody": "Tail1",
+          "staticContacts": 0,
+          "dynamicContacts": 3
+        },
+        {
+          "bone": "RearLower.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearLower.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail1",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail2",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail3",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        }
+      ],
+      "contactShapes": [
+        {
+          "bone": "Body",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.76275, 0.26768, -0.52371)",
+          "bounds": "Center: (2.71946, 0.26675, -0.50099), Extents: (0.27725, 0.26616, 0.30353)"
+        },
+        {
+          "bone": "Torso",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.84798, 0.27373, -0.25014)",
+          "bounds": "Center: (2.80504, 0.29039, -0.12307), Extents: (0.30910, 0.29067, 0.39243)"
+        },
+        {
+          "bone": "Neck",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.89604, 0.27340, 0.00873)",
+          "bounds": "Center: (2.79757, 0.21213, 0.23535), Extents: (0.20644, 0.21202, 0.27697)"
+        },
+        {
+          "bone": "Head",
+          "shape": "MeshCollider",
+          "enabled": true,
+          "position": "(2.83912, 0.20231, 0.24350)",
+          "bounds": "Center: (2.53137, 0.21566, 0.40122), Extents: (0.27871, 0.21557, 0.25905)",
+          "cloudOutsideCookedHull": 0.00327467034,
+          "cloudSurfaceGap": 9.226799E-05,
+          "lowestCloudPoint": "(2.66502, 0.00009, 0.50380)"
+        },
+        {
+          "bone": "FrontUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.92470, 0.41407, -0.00135)",
+          "bounds": "Center: (2.78173, 0.25536, -0.07190), Extents: (0.13728, 0.14947, 0.13022)"
+        },
+        {
+          "bone": "FrontLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.72990, 0.15493, -0.15901)",
+          "bounds": "Center: (2.61051, 0.11042, -0.13691), Extents: (0.13907, 0.09534, 0.08725)"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.42671, 0.06156, -0.10424)",
+          "bounds": "Center: (2.39153, 0.07878, -0.07152), Extents: (0.09310, 0.07883, 0.11944)"
+        },
+        {
+          "bone": "FrontUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.80906, 0.15917, 0.02040)",
+          "bounds": "Center: (2.57309, 0.10367, 0.13482), Extents: (0.11410, 0.10321, 0.10493)"
+        },
+        {
+          "bone": "FrontLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.45525, 0.07796, 0.14462)",
+          "bounds": "Center: (2.39977, 0.09426, 0.24509), Extents: (0.13292, 0.07690, 0.14491)"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.24505, 0.07445, 0.39959)",
+          "bounds": "Center: (2.24389, 0.07118, 0.44566), Extents: (0.07253, 0.07144, 0.12643)"
+        },
+        {
+          "bone": "RearUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.82357, 0.38041, -0.54294)",
+          "bounds": "Center: (2.64527, 0.20366, -0.62911), Extents: (0.13040, 0.13012, 0.12727)"
+        },
+        {
+          "bone": "RearLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.62089, 0.18563, -0.64655)",
+          "bounds": "Center: (2.55674, 0.12206, -0.69359), Extents: (0.14630, 0.12207, 0.11686)"
+        },
+        {
+          "bone": "RearHock.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.40804, 0.06762, -0.74358)",
+          "bounds": "Center: (2.39415, 0.06182, -0.74366), Extents: (0.05204, 0.05203, 0.05203)"
+        },
+        {
+          "bone": "RearFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.31289, 0.07872, -0.76228)",
+          "bounds": "Center: (2.28923, 0.09631, -0.75771), Extents: (0.08721, 0.09634, 0.08205)"
+        },
+        {
+          "bone": "RearUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.71997, 0.14434, -0.50531)",
+          "bounds": "Center: (2.50500, 0.11718, -0.47955), Extents: (0.12890, 0.11690, 0.11481)"
+        },
+        {
+          "bone": "RearLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.42461, 0.09584, -0.50968)",
+          "bounds": "Center: (2.31809, 0.08804, -0.55865), Extents: (0.12048, 0.08726, 0.09460)"
+        },
+        {
+          "bone": "RearHock.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.24032, 0.08181, -0.56066)",
+          "bounds": "Center: (2.16761, 0.07871, -0.53825), Extents: (0.06025, 0.05418, 0.05616)"
+        },
+        {
+          "bone": "RearFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.07648, 0.07207, -0.50044)",
+          "bounds": "Center: (2.04196, 0.06895, -0.46924), Extents: (0.09657, 0.06909, 0.10853)"
+        },
+        {
+          "bone": "Tail1",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.77182, 0.23654, -0.69298)",
+          "bounds": "Center: (2.67735, 0.26872, -0.76365), Extents: (0.18103, 0.15721, 0.19163)"
+        },
+        {
+          "bone": "Tail2",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.65801, 0.20476, -0.84350)",
+          "bounds": "Center: (2.54573, 0.19307, -0.96236), Extents: (0.17210, 0.16539, 0.18413)"
+        },
+        {
+          "bone": "Tail3",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(2.54638, 0.11176, -0.98860)",
+          "bounds": "Center: (2.46937, 0.11865, -1.06080), Extents: (0.11952, 0.11865, 0.11919)"
+        }
+      ],
+      "finalSpeed": 0.108799316,
+      "restWindowSeconds": 0.0,
+      "restWindowDrift": 0.008033192,
+      "maxAngularExcess": 0.924755633,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": 2.51016235,
+          "twist": -0.155808643,
+          "side": -3.79125834,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": 14.2969971,
+          "twist": 15.26123,
+          "side": -25.261467,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 26.6648865,
+          "twist": 23.86139,
+          "side": -16.8571434,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 77.95593,
+          "twist": -10.9795837,
+          "side": -56.3755264,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -40.306282,
+          "twist": -0.5008033,
+          "side": -0.386765271,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.5008033
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": -36.9159851,
+          "twist": 0.7170105,
+          "side": -20.9448051,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 11.9233093,
+          "twist": 14.2354126,
+          "side": -36.26361,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -27.5567226,
+          "twist": -0.153553084,
+          "side": -0.193022922,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.193022922
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": -25.6599979,
+          "twist": -6.527349,
+          "side": -5.493101,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 46.678833,
+          "twist": 6.90628052,
+          "side": -43.1398849,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": -34.7710075,
+          "twist": -0.441083282,
+          "side": -0.353362262,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.441083282
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": 17.70633,
+          "twist": 0.07559204,
+          "side": -0.0130645633,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.07559204
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": -15.5369015,
+          "twist": -3.72782731,
+          "side": 15.2016907,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 28.8246155,
+          "twist": 11.3785706,
+          "side": -33.45732,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -44.0703239,
+          "twist": -0.924755633,
+          "side": -0.0990283042,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.924755633
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 45.8503723,
+          "twist": 0.6940918,
+          "side": 0.0150146484,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.6940918
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": -17.1059914,
+          "twist": -4.7846,
+          "side": -12.4862032,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": 16.15091,
+          "twist": -0.68140316,
+          "side": -16.0872879,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": 10.9720459,
+          "twist": -0.2506182,
+          "side": -15.9691553,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": -16.0178719,
+          "twist": 7.454895,
+          "side": -6.10766125,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "fastestPart": "FrontLower.L",
+      "skinRebindError": 3.68224732E-07,
+      "corpseSkins": 1,
+      "skinStretch": {
+        "ratio": 1.54279375,
+        "reference": "handoff",
+        "from": "(-0.20, 0.55, 0.25)",
+        "to": "(-0.20, 0.54, 0.27)",
+        "indexA": 23893,
+        "indexB": 24728,
+        "originalA": "(-0.19553, 0.54824, 0.24613)",
+        "originalB": "(-0.20035, 0.53853, 0.26707)",
+        "originalLength": 0.0235803574,
+        "handoffLength": 0.0235805921,
+        "a": "FrontUpper.L:0,6733577/Neck:0,1894083",
+        "b": "FrontUpper.L:0,5989825/Neck:0,2508441"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.837073,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.0438967049,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      },
+      "maximumMovingStretch": 1.46659219,
+      "droppedWeapons": 0,
+      "tailBodyPairs": 4,
+      "releasedWeaponBodyContacts": 0,
+      "tailPenetration": 0.0,
+      "anatomicalPenetration": 0.000273823738,
+      "supportContacts": 25,
+      "minSurfaceGap": -0.04515702,
+      "wallGap": "Infinity",
+      "lowestContact": "Gari_Reference_Surface vertex 11737 local (0.897, -0.059, 0.599) world (2.897, -0.045, 0.599) bone Neck",
+      "bounds": "(1.105, 0.507, 1.869)",
+      "frozen": true,
+      "environmentColliders": 3,
+      "paws": {
+        "FrontFoot.L": 0.00595536362,
+        "FrontFoot.R": 0.00442632567,
+        "RearFoot.L": 0.00345155131,
+        "RearFoot.R": 0.0132653667
+      }
+    },
+    {
+      "scenario": "slope",
+      "species": "gari",
+      "bodies": 21,
+      "seconds": 3.76666379,
+      "maxJointError": 0.00500084041,
+      "maxBoneLengthError": 0.004933536,
+      "initialAnchorError": 2.66560079E-07,
+      "massProperties": [
+        {
+          "bone": "Body",
+          "kilograms": 18.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -3.51763447E-07,
+            0.14317821,
+            8.940697E-08
+          ],
+          "inertia": [
+            0.238199964,
+            0.230400011,
+            0.238199964
+          ]
+        },
+        {
+          "bone": "Torso",
+          "kilograms": 22.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -2.34380423E-07,
+            0.13152945,
+            -1.49011612E-08
+          ],
+          "inertia": [
+            0.325416625,
+            0.3971,
+            0.325416625
+          ]
+        },
+        {
+          "bone": "Neck",
+          "kilograms": 6.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -1.1740849E-07,
+            0.125399455,
+            5.21540642E-08
+          ],
+          "inertia": [
+            0.04645004,
+            0.0300000012,
+            0.04645004
+          ]
+        },
+        {
+          "bone": "Head",
+          "kilograms": 7.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.03653355,
+            0.257498145,
+            -0.114199936
+          ],
+          "inertia": [
+            0.276093483,
+            0.224031538,
+            0.276093483
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0102251144,
+            0.159528285,
+            -0.08317135
+          ],
+          "inertia": [
+            0.0351712853,
+            0.00539999967,
+            0.0351712853
+          ]
+        },
+        {
+          "bone": "FrontLower.L",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.005000301,
+            0.150455,
+            0.0573107526
+          ],
+          "inertia": [
+            0.0146479933,
+            0.00162,
+            0.0146479933
+          ]
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0180345569,
+            0.0469967723,
+            0.008425994
+          ],
+          "inertia": [
+            0.00516976044,
+            0.0019044,
+            0.00516976044
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            1.84918754E-05,
+            0.155133,
+            -0.113324955
+          ],
+          "inertia": [
+            0.0396087654,
+            0.00539999967,
+            0.0396087654
+          ]
+        },
+        {
+          "bone": "FrontLower.R",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0084998915,
+            0.157703072,
+            0.04669387
+          ],
+          "inertia": [
+            0.0152754989,
+            0.00162,
+            0.0152754989
+          ]
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00466462,
+            0.0457372367,
+            0.004604142
+          ],
+          "inertia": [
+            0.00522552757,
+            0.0019044,
+            0.00522552757
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.062027812,
+            0.1029966,
+            0.08919372
+          ],
+          "inertia": [
+            0.0399450138,
+            0.012656251,
+            0.0399450138
+          ]
+        },
+        {
+          "bone": "RearLower.L",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00194127951,
+            0.115825243,
+            -0.0610655472
+          ],
+          "inertia": [
+            0.0161808413,
+            0.00378125021,
+            0.0161808413
+          ]
+        },
+        {
+          "bone": "RearHock.L",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0110001191,
+            0.0471178852,
+            0.005692126
+          ],
+          "inertia": [
+            0.00119116716,
+            0.001,
+            0.00119116716
+          ]
+        },
+        {
+          "bone": "RearFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.000889927731,
+            0.0274813846,
+            0.0115759019
+          ],
+          "inertia": [
+            0.00385535136,
+            0.0019044,
+            0.00385535136
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.026320871,
+            0.144460738,
+            0.0267495066
+          ],
+          "inertia": [
+            0.03974398,
+            0.012656251,
+            0.03974398
+          ]
+        },
+        {
+          "bone": "RearLower.R",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0161121748,
+            0.0849872455,
+            -0.0417919271
+          ],
+          "inertia": [
+            0.009581459,
+            0.00378125021,
+            0.009581459
+          ]
+        },
+        {
+          "bone": "RearHock.R",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.002500554,
+            0.08142878,
+            -0.0308322012
+          ],
+          "inertia": [
+            0.002929174,
+            0.001,
+            0.002929174
+          ]
+        },
+        {
+          "bone": "RearFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.000144298392,
+            0.04533207,
+            0.0109523237
+          ],
+          "inertia": [
+            0.00461479276,
+            0.0019044,
+            0.00461479276
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kilograms": 2.4,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.032796856,
+            0.106457487,
+            -0.0504554473
+          ],
+          "inertia": [
+            0.0462709665,
+            0.0262848,
+            0.0462709665
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0503234155,
+            0.15033868,
+            -0.04167109
+          ],
+          "inertia": [
+            0.0295491144,
+            0.0139392,
+            0.0295491144
+          ]
+        },
+        {
+          "bone": "Tail3",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.04693259,
+            0.08884298,
+            -0.03307707
+          ],
+          "inertia": [
+            0.006623975,
+            0.00538240047,
+            0.006623975
+          ]
+        }
+      ],
+      "partSupports": [
+        {
+          "bone": "Body",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Torso",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Neck",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Head",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "dynamicBody": "Neck",
+          "staticContacts": 0,
+          "dynamicContacts": 1
+        },
+        {
+          "bone": "FrontLower.L",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontLower.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.L",
+          "dynamicBody": "Tail1",
+          "staticContacts": 0,
+          "dynamicContacts": 4
+        },
+        {
+          "bone": "RearLower.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearLower.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail1",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail2",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail3",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        }
+      ],
+      "contactShapes": [
+        {
+          "bone": "Body",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.84984, 0.81968, -0.56108)",
+          "bounds": "Center: (14.80952, 0.84328, -0.54664), Extents: (0.27508, 0.27375, 0.30323)"
+        },
+        {
+          "bone": "Torso",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.91917, 0.87960, -0.28918)",
+          "bounds": "Center: (14.89055, 0.94706, -0.17561), Extents: (0.31130, 0.31286, 0.38952)"
+        },
+        {
+          "bone": "Neck",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.97163, 0.93592, -0.03804)",
+          "bounds": "Center: (14.95768, 0.94741, 0.21588), Extents: (0.19312, 0.18851, 0.28314)"
+        },
+        {
+          "bone": "Head",
+          "shape": "MeshCollider",
+          "enabled": true,
+          "position": "(14.99448, 0.92402, 0.21201)",
+          "bounds": "Center: (14.61192, 0.99277, 0.31969), Extents: (0.22937, 0.21862, 0.28890)",
+          "cloudOutsideCookedHull": 0.00327483728,
+          "cloudSurfaceGap": 0.00020635128,
+          "lowestCloudPoint": "(14.76298, 0.79644, 0.51077)"
+        },
+        {
+          "bone": "FrontUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(15.05334, 1.04392, -0.08339)",
+          "bounds": "Center: (14.90815, 0.88231, -0.14177), Extents: (0.13570, 0.15566, 0.11945)"
+        },
+        {
+          "bone": "FrontLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.86603, 0.75277, -0.18535)",
+          "bounds": "Center: (14.74492, 0.72576, -0.22179), Extents: (0.13839, 0.08712, 0.09751)"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.56494, 0.69961, -0.28880)",
+          "bounds": "Center: (14.51729, 0.70319, -0.30672), Extents: (0.12474, 0.07962, 0.07049)"
+        },
+        {
+          "bone": "FrontUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.84889, 0.87084, -0.00278)",
+          "bounds": "Center: (14.60485, 0.78453, -0.07237), Extents: (0.11314, 0.10637, 0.10449)"
+        },
+        {
+          "bone": "FrontLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.51767, 0.70964, -0.11597)",
+          "bounds": "Center: (14.41210, 0.74310, -0.15023), Extents: (0.16193, 0.08110, 0.10007)"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.19984, 0.72814, -0.20374)",
+          "bounds": "Center: (14.17655, 0.76704, -0.21268), Extents: (0.09119, 0.12002, 0.08387)"
+        },
+        {
+          "bone": "RearUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.95360, 0.88649, -0.60076)",
+          "bounds": "Center: (14.72107, 0.77466, -0.66304), Extents: (0.13226, 0.12785, 0.12646)"
+        },
+        {
+          "bone": "RearLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.69171, 0.76390, -0.67840)",
+          "bounds": "Center: (14.66485, 0.67616, -0.72254), Extents: (0.12448, 0.14035, 0.12483)"
+        },
+        {
+          "bone": "RearHock.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.56365, 0.57349, -0.80674)",
+          "bounds": "Center: (14.55001, 0.56782, -0.80961), Extents: (0.05204, 0.05203, 0.05204)"
+        },
+        {
+          "bone": "RearFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.48040, 0.57733, -0.85708)",
+          "bounds": "Center: (14.46644, 0.59790, -0.84058), Extents: (0.07303, 0.09273, 0.09487)"
+        },
+        {
+          "bone": "RearUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.75861, 0.73724, -0.51750)",
+          "bounds": "Center: (14.55141, 0.68817, -0.56516), Extents: (0.12761, 0.11899, 0.11921)"
+        },
+        {
+          "bone": "RearLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.48866, 0.64495, -0.61258)",
+          "bounds": "Center: (14.38485, 0.63295, -0.66629), Extents: (0.11986, 0.08588, 0.09681)"
+        },
+        {
+          "bone": "RearHock.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.30832, 0.63603, -0.67587)",
+          "bounds": "Center: (14.23324, 0.62783, -0.68557), Extents: (0.06063, 0.05449, 0.05429)"
+        },
+        {
+          "bone": "RearFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.13559, 0.61702, -0.68885)",
+          "bounds": "Center: (14.09055, 0.60966, -0.69844), Extents: (0.11717, 0.06920, 0.07040)"
+        },
+        {
+          "bone": "Tail1",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.85121, 0.73416, -0.71115)",
+          "bounds": "Center: (14.78177, 0.77623, -0.80260), Extents: (0.17997, 0.15699, 0.19246)"
+        },
+        {
+          "bone": "Tail2",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.74104, 0.70318, -0.86465)",
+          "bounds": "Center: (14.64627, 0.68721, -0.99744), Extents: (0.17602, 0.16674, 0.17991)"
+        },
+        {
+          "bone": "Tail3",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(14.61858, 0.60631, -0.99803)",
+          "bounds": "Center: (14.55690, 0.58001, -1.07984), Extents: (0.11919, 0.11977, 0.11830)"
+        }
+      ],
+      "finalSpeed": 0.153434649,
+      "restWindowSeconds": 0.0166666675,
+      "restWindowDrift": 0.0,
+      "maxAngularExcess": 0.994912446,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": -1.54803789,
+          "twist": 2.57147217,
+          "side": -1.70957,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": -8.70579,
+          "twist": 22.8781128,
+          "side": -15.1932611,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 71.19461,
+          "twist": 8.850342,
+          "side": -39.0032,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 115.92691,
+          "twist": -12.0615988,
+          "side": -51.73539,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -35.2925758,
+          "twist": -0.169408292,
+          "side": -0.0265316442,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.169408292
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": -1.9740088,
+          "twist": 3.467926,
+          "side": -18.54205,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 90.3770752,
+          "twist": 12.2070007,
+          "side": -52.7599945,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -22.5421982,
+          "twist": -0.6425831,
+          "side": -0.0362721346,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.6425831
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": -42.49229,
+          "twist": 0.967254639,
+          "side": 22.4030151,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 42.5002747,
+          "twist": 1.54315186,
+          "side": -42.9884644,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": 7.033661,
+          "twist": 0.121673584,
+          "side": -0.398110926,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.398110926
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": 1.7399292,
+          "twist": 0.338500977,
+          "side": 0.9411316,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.9411316
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": -56.1123772,
+          "twist": -1.07480228,
+          "side": -20.6291485,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 59.6636353,
+          "twist": -10.0414219,
+          "side": -49.66678,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -67.57422,
+          "twist": 0.4269104,
+          "side": 0.90448,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.90448
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 71.9548,
+          "twist": -0.102228113,
+          "side": -0.994912446,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.994912446
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": 11.3040771,
+          "twist": -6.87418938,
+          "side": 0.334625244,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": 16.1511841,
+          "twist": -1.70688808,
+          "side": -15.7373915,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": 16.02649,
+          "twist": -0.521393239,
+          "side": -15.944273,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": 0.101501465,
+          "twist": 1.296936,
+          "side": -15.783268,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "fastestPart": "FrontFoot.R",
+      "skinRebindError": 1.18087007E-06,
+      "corpseSkins": 1,
+      "skinStretch": {
+        "ratio": 1.67968869,
+        "reference": "handoff",
+        "from": "(-0.02, 0.90, 0.64)",
+        "to": "(-0.05, 0.89, 0.65)",
+        "indexA": 11580,
+        "indexB": 12947,
+        "originalA": "(-0.01691, 0.90246, 0.63637)",
+        "originalB": "(-0.05081, 0.88620, 0.64959)",
+        "originalLength": 0.03985355,
+        "handoffLength": 0.03985357,
+        "a": "Neck:0,8804604/Head:0,09239741",
+        "b": "Neck:0,8478563/Head:0,07355928"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.84238112,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.04389633,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      },
+      "maximumMovingStretch": 1.52456975,
+      "droppedWeapons": 0,
+      "tailBodyPairs": 4,
+      "releasedWeaponBodyContacts": 0,
+      "tailPenetration": 0.0,
+      "anatomicalPenetration": 0.00155520439,
+      "supportContacts": 26,
+      "minSurfaceGap": -0.08538717,
+      "wallGap": "Infinity",
+      "lowestContact": "Gari_Reference_Surface vertex 11737 local (1.003, -0.114, 0.569) world (15.003, 0.723, 0.569) bone Neck",
+      "bounds": "(1.287, 0.624, 1.808)",
+      "frozen": true,
+      "environmentColliders": 9,
+      "paws": {
+        "FrontFoot.L": 0.0155617,
+        "FrontFoot.R": 0.0280792117,
+        "RearFoot.L": 0.004790306,
+        "RearFoot.R": 0.0121560693
+      }
+    },
+    {
+      "scenario": "stairs",
+      "species": "gari",
+      "bodies": 21,
+      "seconds": 4.31666756,
+      "maxJointError": 0.005001545,
+      "maxBoneLengthError": 0.004969895,
+      "initialAnchorError": 2.4575624E-07,
+      "massProperties": [
+        {
+          "bone": "Body",
+          "kilograms": 18.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -3.51763447E-07,
+            0.14317821,
+            8.940697E-08
+          ],
+          "inertia": [
+            0.238199964,
+            0.230400011,
+            0.238199964
+          ]
+        },
+        {
+          "bone": "Torso",
+          "kilograms": 22.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -2.33929313E-07,
+            0.13152948,
+            -1.34110451E-07
+          ],
+          "inertia": [
+            0.325416625,
+            0.3971,
+            0.325416625
+          ]
+        },
+        {
+          "bone": "Neck",
+          "kilograms": 6.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -1.1740849E-07,
+            0.125399426,
+            5.21540642E-08
+          ],
+          "inertia": [
+            0.0464500263,
+            0.0300000012,
+            0.0464500263
+          ]
+        },
+        {
+          "bone": "Head",
+          "kilograms": 7.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.03653355,
+            0.2574981,
+            -0.114199877
+          ],
+          "inertia": [
+            0.2760933,
+            0.224031538,
+            0.2760933
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0102241635,
+            0.159528345,
+            -0.0831713
+          ],
+          "inertia": [
+            0.0351712666,
+            0.00539999967,
+            0.0351712666
+          ]
+        },
+        {
+          "bone": "FrontLower.L",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0049993475,
+            0.150455058,
+            0.0573107153
+          ],
+          "inertia": [
+            0.0146479933,
+            0.00162,
+            0.0146479933
+          ]
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0180355087,
+            0.0469960943,
+            0.008426353
+          ],
+          "inertia": [
+            0.005169762,
+            0.0019044,
+            0.005169762
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            1.943577E-05,
+            0.155133173,
+            -0.113324925
+          ],
+          "inertia": [
+            0.0396088064,
+            0.00539999967,
+            0.0396088064
+          ]
+        },
+        {
+          "bone": "FrontLower.R",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.008498937,
+            0.157702863,
+            0.04669372
+          ],
+          "inertia": [
+            0.0152754579,
+            0.00162,
+            0.0152754579
+          ]
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00466366671,
+            0.0457371064,
+            0.00460409
+          ],
+          "inertia": [
+            0.005225544,
+            0.0019044,
+            0.005225544
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.062026903,
+            0.102996826,
+            0.08919394
+          ],
+          "inertia": [
+            0.03994498,
+            0.012656251,
+            0.03994498
+          ]
+        },
+        {
+          "bone": "RearLower.L",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00194318616,
+            0.115825281,
+            -0.06106542
+          ],
+          "inertia": [
+            0.0161808375,
+            0.00378125021,
+            0.0161808375
+          ]
+        },
+        {
+          "bone": "RearHock.L",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0110001191,
+            0.047117997,
+            0.00569216441
+          ],
+          "inertia": [
+            0.00119116786,
+            0.001,
+            0.00119116786
+          ]
+        },
+        {
+          "bone": "RearFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0008918355,
+            0.0274812467,
+            0.0115761273
+          ],
+          "inertia": [
+            0.00385530014,
+            0.0019044,
+            0.00385530014
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.026320897,
+            0.144460827,
+            0.0267495587
+          ],
+          "inertia": [
+            0.0397439972,
+            0.012656251,
+            0.0397439972
+          ]
+        },
+        {
+          "bone": "RearLower.R",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0161121748,
+            0.08498726,
+            -0.0417920463
+          ],
+          "inertia": [
+            0.00958143547,
+            0.00378125021,
+            0.00958143547
+          ]
+        },
+        {
+          "bone": "RearHock.R",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00249960087,
+            0.08142866,
+            -0.0308322124
+          ],
+          "inertia": [
+            0.002929167,
+            0.001,
+            0.002929167
+          ]
+        },
+        {
+          "bone": "RearFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.000139528362,
+            0.0453323647,
+            0.0109526049
+          ],
+          "inertia": [
+            0.00461485237,
+            0.0019044,
+            0.00461485237
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kilograms": 2.4,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.03279686,
+            0.106457934,
+            -0.05045585
+          ],
+          "inertia": [
+            0.046270825,
+            0.0262848,
+            0.046270825
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0503235534,
+            0.150340319,
+            -0.0416704044
+          ],
+          "inertia": [
+            0.0295486264,
+            0.0139392,
+            0.0295486264
+          ]
+        },
+        {
+          "bone": "Tail3",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0469318,
+            0.0888442248,
+            -0.033077
+          ],
+          "inertia": [
+            0.00662389258,
+            0.00538240047,
+            0.00662389258
+          ]
+        }
+      ],
+      "partSupports": [
+        {
+          "bone": "Body",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Torso",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Neck",
+          "dynamicBody": null,
+          "staticContacts": 1,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Head",
+          "dynamicBody": "FrontUpper.R",
+          "staticContacts": 0,
+          "dynamicContacts": 1
+        },
+        {
+          "bone": "FrontUpper.L",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontLower.L",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 1,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontLower.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 1,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.L",
+          "dynamicBody": "Tail1",
+          "staticContacts": 0,
+          "dynamicContacts": 2
+        },
+        {
+          "bone": "RearLower.L",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 1,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearLower.R",
+          "dynamicBody": null,
+          "staticContacts": 1,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 1,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail1",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail2",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail3",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        }
+      ],
+      "contactShapes": [
+        {
+          "bone": "Body",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.86013, 0.82400, -0.66780)",
+          "bounds": "Center: (26.82964, 0.85821, -0.65075), Extents: (0.28205, 0.27288, 0.30092)"
+        },
+        {
+          "bone": "Torso",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.97887, 0.87538, -0.41286)",
+          "bounds": "Center: (26.97214, 0.96355, -0.31064), Extents: (0.32043, 0.32140, 0.38478)"
+        },
+        {
+          "bone": "Neck",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(27.05476, 0.95344, -0.17400)",
+          "bounds": "Center: (27.02634, 0.98488, 0.07701), Extents: (0.18473, 0.18524, 0.28365)"
+        },
+        {
+          "bone": "Head",
+          "shape": "MeshCollider",
+          "enabled": true,
+          "position": "(27.05333, 0.94995, 0.07648)",
+          "bounds": "Center: (26.71369, 0.99994, 0.17228), Extents: (0.24512, 0.19994, 0.27141)",
+          "cloudOutsideCookedHull": 0.00327460887,
+          "cloudSurfaceGap": 2.56299973E-06,
+          "lowestCloudPoint": "(26.83240, 0.80000, 0.44369)"
+        },
+        {
+          "bone": "FrontUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(27.15737, 1.03089, -0.23674)",
+          "bounds": "Center: (26.97851, 0.89961, -0.27389), Extents: (0.14763, 0.14831, 0.11214)"
+        },
+        {
+          "bone": "FrontLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.90810, 0.77808, -0.29987)",
+          "bounds": "Center: (26.78976, 0.73421, -0.32807), Extents: (0.13715, 0.09653, 0.09384)"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.61401, 0.67979, -0.38487)",
+          "bounds": "Center: (26.56706, 0.66906, -0.40177), Extents: (0.12576, 0.06927, 0.06902)"
+        },
+        {
+          "bone": "FrontUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.92200, 0.92519, -0.12785)",
+          "bounds": "Center: (26.69513, 0.78526, -0.15618), Extents: (0.11194, 0.10938, 0.10170)"
+        },
+        {
+          "bone": "FrontLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.62153, 0.68934, -0.17040)",
+          "bounds": "Center: (26.51395, 0.70954, -0.20860), Extents: (0.16280, 0.07963, 0.09704)"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.30033, 0.67598, -0.24718)",
+          "bounds": "Center: (26.26013, 0.68861, -0.26614), Extents: (0.11457, 0.08892, 0.09804)"
+        },
+        {
+          "bone": "RearUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.97164, 0.86052, -0.72587)",
+          "bounds": "Center: (26.72219, 0.76980, -0.72636), Extents: (0.13291, 0.12711, 0.12426)"
+        },
+        {
+          "bone": "RearLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.68941, 0.76196, -0.73495)",
+          "bounds": "Center: (26.70031, 0.66582, -0.76665), Extents: (0.10198, 0.15298, 0.11756)"
+        },
+        {
+          "bone": "RearHock.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.65024, 0.52295, -0.83486)",
+          "bounds": "Center: (26.64124, 0.51104, -0.83679), Extents: (0.05204, 0.05204, 0.05204)"
+        },
+        {
+          "bone": "RearFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.57855, 0.47944, -0.88518)",
+          "bounds": "Center: (26.54911, 0.47503, -0.88324), Extents: (0.10222, 0.07511, 0.07939)"
+        },
+        {
+          "bone": "RearUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.75771, 0.77281, -0.60748)",
+          "bounds": "Center: (26.55460, 0.76818, -0.52790), Extents: (0.12853, 0.11602, 0.11831)"
+        },
+        {
+          "bone": "RearLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.47120, 0.74341, -0.53079)",
+          "bounds": "Center: (26.38018, 0.69799, -0.58959), Extents: (0.11654, 0.09831, 0.09824)"
+        },
+        {
+          "bone": "RearHock.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.30677, 0.67316, -0.60136)",
+          "bounds": "Center: (26.23638, 0.67402, -0.57234), Extents: (0.06001, 0.05387, 0.05676)"
+        },
+        {
+          "bone": "RearFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.14936, 0.67550, -0.52613)",
+          "bounds": "Center: (26.11825, 0.67258, -0.49151), Extents: (0.09372, 0.07271, 0.11021)"
+        },
+        {
+          "bone": "Tail1",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.81990, 0.73606, -0.81192)",
+          "bounds": "Center: (26.76001, 0.79705, -0.89938), Extents: (0.18193, 0.14859, 0.19191)"
+        },
+        {
+          "bone": "Tail2",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.70242, 0.73855, -0.96236)",
+          "bounds": "Center: (26.60462, 0.75099, -1.09333), Extents: (0.18313, 0.15367, 0.18055)"
+        },
+        {
+          "bone": "Tail3",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(26.55955, 0.67868, -1.09794)",
+          "bounds": "Center: (26.50515, 0.64624, -1.18266), Extents: (0.11898, 0.11993, 0.11828)"
+        }
+      ],
+      "finalSpeed": 0.0,
+      "restWindowSeconds": 0.450000167,
+      "restWindowDrift": 0.00188549317,
+      "maxAngularExcess": 0.476000428,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": 5.44924927,
+          "twist": 0.869384766,
+          "side": -4.410885,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": -9.910061,
+          "twist": 16.6625366,
+          "side": -24.1228848,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 58.3956,
+          "twist": -3.21193337,
+          "side": -41.1724167,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 116.047348,
+          "twist": -12.7724771,
+          "side": -50.0386848,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -17.0218067,
+          "twist": -0.0272031911,
+          "side": -0.101751879,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.101751879
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": 5.27426147,
+          "twist": 3.848175,
+          "side": -18.9800777,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 115.982758,
+          "twist": -11.4760256,
+          "side": -57.2871437,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -30.4518566,
+          "twist": -0.274033964,
+          "side": -0.07456808,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.274033964
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": -8.088346,
+          "twist": 3.9776,
+          "side": 19.83722,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 45.79013,
+          "twist": -9.05668,
+          "side": -50.60408,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": 39.0186157,
+          "twist": 0.0127563477,
+          "side": -0.13273485,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.13273485
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": 8.039703,
+          "twist": 0.0601806641,
+          "side": -0.00423644949,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.0601806641
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": -11.8234959,
+          "twist": -3.611824,
+          "side": -16.4519711,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 38.05063,
+          "twist": -0.241639316,
+          "side": -71.062706,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -17.0927067,
+          "twist": 0.344909668,
+          "side": -0.476000428,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.476000428
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 28.1976929,
+          "twist": -0.3566888,
+          "side": -0.0907069147,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.3566888
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": -11.5159559,
+          "twist": -0.495254457,
+          "side": -20.4893742,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": 15.3174133,
+          "twist": -7.130036,
+          "side": -8.001328,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": 16.12976,
+          "twist": -1.06273937,
+          "side": -15.5929193,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": 15.9465637,
+          "twist": 0.201446533,
+          "side": -16.0324364,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "fastestPart": "Tail3",
+      "skinRebindError": 2.27690521E-06,
+      "corpseSkins": 1,
+      "skinStretch": {
+        "ratio": 1.57394743,
+        "reference": "handoff",
+        "from": "(-0.12, 0.38, 0.33)",
+        "to": "(-0.14, 0.41, 0.32)",
+        "indexA": 16869,
+        "indexB": 18618,
+        "originalA": "(-0.12137, 0.37881, 0.33134)",
+        "originalB": "(-0.13916, 0.40577, 0.32467)",
+        "originalLength": 0.0329817049,
+        "handoffLength": 0.03298171,
+        "a": "FrontLower.L:0,5106272/FrontUpper.L:0,1813535",
+        "b": "FrontUpper.L:0,3888938/FrontLower.L:0,2313612"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.80452883,
+        "reference": "authoredRest",
+        "from": "(-0.12, 0.32, -0.87)",
+        "to": "(-0.09, 0.31, -0.87)",
+        "indexA": 41311,
+        "indexB": 41304,
+        "originalA": "(-0.11810, 0.32388, -0.86833)",
+        "originalB": "(-0.09480, 0.30713, -0.86955)",
+        "originalLength": 0.0287153367,
+        "handoffLength": 0.05133841,
+        "a": "Tail3:0,667558/Tail2:0,2914903",
+        "b": "Tail3:0,7145104/Tail2:0,2383025"
+      },
+      "maximumMovingStretch": 1.54401112,
+      "droppedWeapons": 0,
+      "tailBodyPairs": 4,
+      "releasedWeaponBodyContacts": 0,
+      "tailPenetration": 0.0,
+      "anatomicalPenetration": 0.00230491161,
+      "supportContacts": 9,
+      "minSurfaceGap": -0.07041687,
+      "wallGap": "Infinity",
+      "lowestContact": "Gari_Reference_Surface vertex 11737 local (0.971, -0.454, 0.434) world (26.971, 0.730, 0.434) bone Neck",
+      "bounds": "(1.192, 0.785, 1.797)",
+      "frozen": true,
+      "environmentColliders": 9,
+      "paws": {
+        "FrontFoot.L": 0.0117762685,
+        "FrontFoot.R": 0.02649802,
+        "RearFoot.L": 0.004446715,
+        "RearFoot.R": 0.014819622
+      }
+    },
+    {
+      "scenario": "wall",
+      "species": "gari",
+      "bodies": 21,
+      "seconds": 3.31666422,
+      "maxJointError": 0.005002614,
+      "maxBoneLengthError": 0.0049925,
+      "initialAnchorError": 1.88486439E-07,
+      "massProperties": [
+        {
+          "bone": "Body",
+          "kilograms": 18.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -3.515379E-07,
+            0.143178225,
+            2.98023224E-08
+          ],
+          "inertia": [
+            0.2382,
+            0.230400011,
+            0.2382
+          ]
+        },
+        {
+          "bone": "Torso",
+          "kilograms": 22.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -2.34380423E-07,
+            0.13152945,
+            -1.49011612E-08
+          ],
+          "inertia": [
+            0.325416625,
+            0.3971,
+            0.325416625
+          ]
+        },
+        {
+          "bone": "Neck",
+          "kilograms": 6.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -1.1740849E-07,
+            0.1253994,
+            4.47034836E-08
+          ],
+          "inertia": [
+            0.04645001,
+            0.0300000012,
+            0.04645001
+          ]
+        },
+        {
+          "bone": "Head",
+          "kilograms": 7.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0365354568,
+            0.257497251,
+            -0.114199758
+          ],
+          "inertia": [
+            0.2760919,
+            0.224031538,
+            0.2760919
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0102241682,
+            0.159528345,
+            -0.08317121
+          ],
+          "inertia": [
+            0.0351712666,
+            0.00539999967,
+            0.0351712666
+          ]
+        },
+        {
+          "bone": "FrontLower.L",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.005003162,
+            0.1504551,
+            0.0573106855
+          ],
+          "inertia": [
+            0.0146480082,
+            0.00162,
+            0.0146480082
+          ]
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.018037416,
+            0.04699594,
+            0.008426223
+          ],
+          "inertia": [
+            0.00516957371,
+            0.0019044,
+            0.00516957371
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kilograms": 3.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            1.753075E-05,
+            0.155133054,
+            -0.113324955
+          ],
+          "inertia": [
+            0.0396087877,
+            0.00539999967,
+            0.0396087877
+          ]
+        },
+        {
+          "bone": "FrontLower.R",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.00849703,
+            0.157702968,
+            0.0466937423
+          ],
+          "inertia": [
+            0.0152754672,
+            0.00162,
+            0.0152754672
+          ]
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.004663668,
+            0.0457366,
+            0.00460413843
+          ],
+          "inertia": [
+            0.005225579,
+            0.0019044,
+            0.005225579
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.0620268956,
+            0.102996752,
+            0.08919394
+          ],
+          "inertia": [
+            0.03994512,
+            0.012656251,
+            0.03994512
+          ]
+        },
+        {
+          "bone": "RearLower.L",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00194127974,
+            0.115825243,
+            -0.0610655174
+          ],
+          "inertia": [
+            0.0161808375,
+            0.00378125021,
+            0.0161808375
+          ]
+        },
+        {
+          "bone": "RearHock.L",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0110001191,
+            0.0471179821,
+            0.00569215976
+          ],
+          "inertia": [
+            0.00119116961,
+            0.001,
+            0.00119116961
+          ]
+        },
+        {
+          "bone": "RearFoot.L",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0008918342,
+            0.0274811015,
+            0.0115757957
+          ],
+          "inertia": [
+            0.00385522214,
+            0.0019044,
+            0.00385522214
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kilograms": 4.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0263227485,
+            0.144460574,
+            0.0267491639
+          ],
+          "inertia": [
+            0.0397439972,
+            0.012656251,
+            0.0397439972
+          ]
+        },
+        {
+          "bone": "RearLower.R",
+          "kilograms": 2.5,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0161121767,
+            0.0849872455,
+            -0.0417920239
+          ],
+          "inertia": [
+            0.009581469,
+            0.00378125021,
+            0.009581469
+          ]
+        },
+        {
+          "bone": "RearHock.R",
+          "kilograms": 1.0,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.00249960087,
+            0.08142866,
+            -0.0308322124
+          ],
+          "inertia": [
+            0.00292916573,
+            0.001,
+            0.00292916573
+          ]
+        },
+        {
+          "bone": "RearFoot.R",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            0.000145252066,
+            0.04533195,
+            0.0109524094
+          ],
+          "inertia": [
+            0.00461478252,
+            0.0019044,
+            0.00461478252
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kilograms": 2.4,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0327968225,
+            0.106456593,
+            -0.0504557975
+          ],
+          "inertia": [
+            0.0462714359,
+            0.0262848,
+            0.0462714359
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kilograms": 1.6,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.0503234863,
+            0.150339246,
+            -0.04167048
+          ],
+          "inertia": [
+            0.029548768,
+            0.0139392,
+            0.029548768
+          ]
+        },
+        {
+          "bone": "Tail3",
+          "kilograms": 0.8,
+          "gravity": true,
+          "kinematic": false,
+          "centerLocal": [
+            -0.04693178,
+            0.08884406,
+            -0.03307698
+          ],
+          "inertia": [
+            0.00662387954,
+            0.00538240047,
+            0.00662387954
+          ]
+        }
+      ],
+      "partSupports": [
+        {
+          "bone": "Body",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Torso",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Neck",
+          "dynamicBody": "FrontUpper.R",
+          "staticContacts": 2,
+          "dynamicContacts": 2
+        },
+        {
+          "bone": "Head",
+          "dynamicBody": null,
+          "staticContacts": 4,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "dynamicBody": "Neck",
+          "staticContacts": 0,
+          "dynamicContacts": 2
+        },
+        {
+          "bone": "FrontLower.L",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontLower.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "FrontFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.L",
+          "dynamicBody": "Tail1",
+          "staticContacts": 0,
+          "dynamicContacts": 3
+        },
+        {
+          "bone": "RearLower.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.L",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.L",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearUpper.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearLower.R",
+          "dynamicBody": null,
+          "staticContacts": 2,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearHock.R",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "RearFoot.R",
+          "dynamicBody": null,
+          "staticContacts": 3,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail1",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail2",
+          "dynamicBody": null,
+          "staticContacts": 0,
+          "dynamicContacts": 0
+        },
+        {
+          "bone": "Tail3",
+          "dynamicBody": "RearFoot.L",
+          "staticContacts": 0,
+          "dynamicContacts": 2
+        }
+      ],
+      "contactShapes": [
+        {
+          "bone": "Body",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.84275, 0.26921, -0.44814)",
+          "bounds": "Center: (38.79614, 0.26652, -0.43362), Extents: (0.27016, 0.26612, 0.30503)"
+        },
+        {
+          "bone": "Torso",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.87691, 0.27471, -0.16373)",
+          "bounds": "Center: (38.81274, 0.29052, -0.04583), Extents: (0.29145, 0.29060, 0.39410)"
+        },
+        {
+          "bone": "Neck",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.88038, 0.27416, 0.09955)",
+          "bounds": "Center: (38.75475, 0.21195, 0.31203), Extents: (0.21767, 0.21193, 0.27354)"
+        },
+        {
+          "bone": "Head",
+          "shape": "MeshCollider",
+          "enabled": true,
+          "position": "(38.79528, 0.20312, 0.32543)",
+          "bounds": "Center: (38.51613, 0.21912, 0.49651), Extents: (0.29053, 0.21902, 0.25167)",
+          "cloudOutsideCookedHull": 0.00327608269,
+          "cloudSurfaceGap": 9.68277454E-05,
+          "lowestCloudPoint": "(38.59654, 0.00010, 0.59153)"
+        },
+        {
+          "bone": "FrontUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.90826, 0.41494, 0.09500)",
+          "bounds": "Center: (38.76046, 0.27194, 0.00382), Extents: (0.13703, 0.14702, 0.13418)"
+        },
+        {
+          "bone": "FrontLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.71512, 0.16798, -0.08276)",
+          "bounds": "Center: (38.59818, 0.12002, -0.11014), Extents: (0.13761, 0.09722, 0.09125)"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.41872, 0.06428, -0.15384)",
+          "bounds": "Center: (38.36978, 0.07626, -0.14571), Extents: (0.11679, 0.07624, 0.09876)"
+        },
+        {
+          "bone": "FrontUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.79441, 0.15901, 0.09557)",
+          "bounds": "Center: (38.54566, 0.10332, 0.17848), Extents: (0.11462, 0.10319, 0.10307)"
+        },
+        {
+          "bone": "FrontLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.42693, 0.07850, 0.17285)",
+          "bounds": "Center: (38.36031, 0.09420, 0.26642), Extents: (0.14051, 0.07717, 0.13786)"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.18899, 0.07401, 0.40123)",
+          "bounds": "Center: (38.18835, 0.06897, 0.44716), Extents: (0.07328, 0.06915, 0.12643)"
+        },
+        {
+          "bone": "RearUpper.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.90182, 0.38435, -0.45540)",
+          "bounds": "Center: (38.72894, 0.21269, -0.56077), Extents: (0.13021, 0.12992, 0.12793)"
+        },
+        {
+          "bone": "RearLower.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.70483, 0.19617, -0.57982)",
+          "bounds": "Center: (38.66119, 0.12934, -0.64304), Extents: (0.13557, 0.12747, 0.12826)"
+        },
+        {
+          "bone": "RearHock.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.53414, 0.05713, -0.72176)",
+          "bounds": "Center: (38.52001, 0.05201, -0.72102), Extents: (0.05204, 0.05203, 0.05203)"
+        },
+        {
+          "bone": "RearFoot.L",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.43843, 0.07461, -0.72911)",
+          "bounds": "Center: (38.41484, 0.07712, -0.71103), Extents: (0.08671, 0.07722, 0.09845)"
+        },
+        {
+          "bone": "RearUpper.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.80167, 0.14480, -0.43842)",
+          "bounds": "Center: (38.58588, 0.11703, -0.42182), Extents: (0.12890, 0.11678, 0.11545)"
+        },
+        {
+          "bone": "RearLower.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.50661, 0.09876, -0.45613)",
+          "bounds": "Center: (38.42212, 0.08931, -0.53723), Extents: (0.11506, 0.08865, 0.10581)"
+        },
+        {
+          "bone": "RearHock.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.35020, 0.07754, -0.56500)",
+          "bounds": "Center: (38.27940, 0.07659, -0.53702), Extents: (0.06006, 0.05401, 0.05664)"
+        },
+        {
+          "bone": "RearFoot.R",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.19164, 0.07193, -0.49267)",
+          "bounds": "Center: (38.15557, 0.06897, -0.46325), Extents: (0.09851, 0.06912, 0.10711)"
+        },
+        {
+          "bone": "Tail1",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.88312, 0.24069, -0.61314)",
+          "bounds": "Center: (38.77510, 0.28496, -0.64955), Extents: (0.19125, 0.14868, 0.18276)"
+        },
+        {
+          "bone": "Tail2",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.73402, 0.23838, -0.73348)",
+          "bounds": "Center: (38.57378, 0.26927, -0.74894), Extents: (0.20197, 0.14553, 0.15099)"
+        },
+        {
+          "bone": "Tail3",
+          "shape": "CapsuleCollider",
+          "enabled": true,
+          "position": "(38.53925, 0.20088, -0.78645)",
+          "bounds": "Center: (38.43410, 0.21201, -0.78326), Extents: (0.12086, 0.11832, 0.11675)"
+        }
+      ],
+      "finalSpeed": 0.07279916,
+      "restWindowSeconds": 0.0333333351,
+      "restWindowDrift": 0.0009779157,
+      "maxAngularExcess": 0.8305853,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": 2.04656982,
+          "twist": -1.53320229,
+          "side": -3.32494855,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": 12.0332031,
+          "twist": 16.5289,
+          "side": -23.94248,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 14.2379456,
+          "twist": 24.7296448,
+          "side": -13.5861845,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 79.9342957,
+          "twist": 4.690216,
+          "side": -55.7402077,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -24.8761311,
+          "twist": -0.8305853,
+          "side": -0.557160735,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.8305853
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": -27.8578434,
+          "twist": 1.76486206,
+          "side": -21.2056313,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 8.983673,
+          "twist": 14.2806091,
+          "side": -35.2894058,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -28.2112312,
+          "twist": 0.09057617,
+          "side": -0.0256020948,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.09057617
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": -32.64477,
+          "twist": -5.79690647,
+          "side": -8.75756,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 34.6661377,
+          "twist": 4.41021729,
+          "side": -42.55005,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": -22.1677513,
+          "twist": -0.179900974,
+          "side": -0.30014497,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.30014497
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": -2.15214443,
+          "twist": 0.0963439941,
+          "side": 0.00497436523,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.0963439941
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": -8.485493,
+          "twist": 1.67797852,
+          "side": -19.7688618,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 19.0679321,
+          "twist": 11.1661377,
+          "side": -32.02621,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -26.3436127,
+          "twist": -0.336334646,
+          "side": 0.038269043,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.336334646
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 21.1172485,
+          "twist": 0.312957764,
+          "side": -0.0441347249,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.312957764
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": -10.01257,
+          "twist": -2.39280558,
+          "side": -8.99518,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": -11.448658,
+          "twist": -1.2387327,
+          "side": -15.8143473,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": -16.0484753,
+          "twist": -0.5645607,
+          "side": -15.9845095,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": -11.464632,
+          "twist": -1.13629174,
+          "side": -15.7737522,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "fastestPart": "RearFoot.L",
+      "skinRebindError": 2.70610985E-06,
+      "corpseSkins": 1,
+      "skinStretch": {
+        "ratio": 1.53352606,
+        "reference": "handoff",
+        "from": "(-0.20, 0.55, 0.25)",
+        "to": "(-0.20, 0.54, 0.27)",
+        "indexA": 23893,
+        "indexB": 24728,
+        "originalA": "(-0.19553, 0.54824, 0.24613)",
+        "originalB": "(-0.20035, 0.53853, 0.26707)",
+        "originalLength": 0.0235803574,
+        "handoffLength": 0.02358059,
+        "a": "FrontUpper.L:0,6733577/Neck:0,1894083",
+        "b": "FrontUpper.L:0,5989825/Neck:0,2508441"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.83725584,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.04389779,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      },
+      "maximumMovingStretch": 1.51191461,
+      "droppedWeapons": 0,
+      "tailBodyPairs": 4,
+      "releasedWeaponBodyContacts": 0,
+      "tailPenetration": 0.0,
+      "anatomicalPenetration": 0.000180393457,
+      "supportContacts": 25,
+      "minSurfaceGap": -0.03645321,
+      "wallGap": 0.0616547465,
+      "lowestContact": "Gari_Reference_Surface vertex 11737 local (0.847, -0.051, 0.691) world (38.847, -0.036, 0.691) bone Neck",
+      "bounds": "(0.968, 0.500, 1.604)",
+      "frozen": true,
+      "environmentColliders": 2,
+      "paws": {
+        "FrontFoot.L": 0.006517449,
+        "FrontFoot.R": 0.00109533314,
+        "RearFoot.L": 0.0110136652,
+        "RearFoot.R": 0.0132847512
+      }
+    }
+  ],
+  "issues": [],
+  "captureStepSeconds": 0.0166666675,
+  "frozenVisualFramePreserved": true,
+  "revival": [
+    {
+      "actor": "gari:ground",
+      "height": 1.09959888,
+      "aliveHeight": 1.0992198,
+      "animationEnabled": true,
+      "culling": "AlwaysAnimate",
+      "idleTime": 0.266666681,
+      "idleWeight": 1.0,
+      "deathWeight": 0.0,
+      "idleEnabled": true,
+      "deathEnabled": false
+    },
+    {
+      "actor": "gari:slope",
+      "height": 1.09959888,
+      "aliveHeight": 1.0992198,
+      "animationEnabled": true,
+      "culling": "AlwaysAnimate",
+      "idleTime": 0.266666681,
+      "idleWeight": 1.0,
+      "deathWeight": 0.0,
+      "idleEnabled": true,
+      "deathEnabled": false
+    },
+    {
+      "actor": "gari:stairs",
+      "height": 1.09959888,
+      "aliveHeight": 1.0992198,
+      "animationEnabled": true,
+      "culling": "AlwaysAnimate",
+      "idleTime": 0.266666681,
+      "idleWeight": 1.0,
+      "deathWeight": 0.0,
+      "idleEnabled": true,
+      "deathEnabled": false
+    },
+    {
+      "actor": "gari:wall",
+      "height": 1.09959888,
+      "aliveHeight": 1.0992198,
+      "animationEnabled": true,
+      "culling": "AlwaysAnimate",
+      "idleTime": 0.266666681,
+      "idleWeight": 1.0,
+      "deathWeight": 0.0,
+      "idleEnabled": true,
+      "deathEnabled": false
+    }
+  ],
+  "angularStress": [
+    {
+      "scenario": "ground",
+      "species": "gari",
+      "settled": true,
+      "maxAngularExcess": 0.789988637,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": 2.389862,
+          "twist": 0.1381836,
+          "side": -3.98757172,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": 14.7431335,
+          "twist": 15.4957886,
+          "side": -24.9561615,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 25.0271,
+          "twist": 23.8627319,
+          "side": -16.8286572,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 79.93594,
+          "twist": -10.8190145,
+          "side": -56.29902,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -41.5435944,
+          "twist": -0.766356468,
+          "side": -0.642663062,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.766356468
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": -32.998848,
+          "twist": 1.3409729,
+          "side": -20.7509613,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 11.7991333,
+          "twist": 14.383667,
+          "side": -36.1634,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -26.7084484,
+          "twist": -0.08098319,
+          "side": 0.06289673,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.08098319
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": -34.8209724,
+          "twist": -7.955544,
+          "side": -7.002037,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 38.2106934,
+          "twist": -4.13518047,
+          "side": -43.7984543,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": -40.85183,
+          "twist": -0.789988637,
+          "side": -0.5764695,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.789988637
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": 15.6392212,
+          "twist": 0.113098145,
+          "side": -0.0182902645,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.113098145
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": -35.59905,
+          "twist": -4.9153595,
+          "side": 9.77533,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 24.6104126,
+          "twist": 11.3100281,
+          "side": -33.9280128,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -42.513134,
+          "twist": 0.09817505,
+          "side": -0.75555,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.75555
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 42.4577942,
+          "twist": -0.452394873,
+          "side": 0.056427002,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.452394873
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": -20.1193867,
+          "twist": 1.52484131,
+          "side": -13.0155888,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": 16.1254272,
+          "twist": -0.552576,
+          "side": -16.0847416,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": 6.515259,
+          "twist": -0.253535241,
+          "side": -15.9322758,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": -16.00361,
+          "twist": 5.54589844,
+          "side": -11.6986074,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "tailPenetration": 0.0,
+      "maxJointError": 0.00500015356,
+      "skinStretch": {
+        "ratio": 1.54407322,
+        "reference": "handoff",
+        "from": "(-0.20, 0.55, 0.25)",
+        "to": "(-0.20, 0.54, 0.27)",
+        "indexA": 23893,
+        "indexB": 24728,
+        "originalA": "(-0.19553, 0.54824, 0.24613)",
+        "originalB": "(-0.20035, 0.53853, 0.26707)",
+        "originalLength": 0.0235803574,
+        "handoffLength": 0.0235805716,
+        "a": "FrontUpper.L:0,6733577/Neck:0,1894083",
+        "b": "FrontUpper.L:0,5989825/Neck:0,2508441"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.84088206,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.0438966863,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      }
+    },
+    {
+      "scenario": "slope",
+      "species": "gari",
+      "settled": true,
+      "maxAngularExcess": 0.9570732,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": -3.74119949,
+          "twist": 3.11486816,
+          "side": 0.642608643,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": -12.8502617,
+          "twist": 24.5360718,
+          "side": -10.2882862,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 70.905,
+          "twist": 5.016144,
+          "side": -40.5307236,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 116.03656,
+          "twist": -13.0039616,
+          "side": -46.6214561,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -24.8801651,
+          "twist": -0.079055,
+          "side": 0.0158081055,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.079055
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": -17.5606651,
+          "twist": 1.04241943,
+          "side": -20.78692,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 105.905243,
+          "twist": 10.8650513,
+          "side": -57.6810722,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -22.49206,
+          "twist": -0.5699021,
+          "side": -0.0119623132,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.5699021
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": -23.3587723,
+          "twist": 1.84420776,
+          "side": 21.538269,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 30.6655273,
+          "twist": -13.0830984,
+          "side": -44.03013,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": 35.0721741,
+          "twist": 0.290344238,
+          "side": -0.9570732,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.9570732
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": 1.06613159,
+          "twist": 0.328735352,
+          "side": -0.09082517,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.328735352
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": -32.9507828,
+          "twist": -4.77380562,
+          "side": 6.525177,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 75.16983,
+          "twist": -12.58296,
+          "side": -49.16602,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -67.6453247,
+          "twist": 0.0963439941,
+          "side": 0.3925476,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.3925476
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 71.92514,
+          "twist": 0.162719727,
+          "side": -0.504962265,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.504962265
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": 16.9028015,
+          "twist": 5.810272,
+          "side": -8.310019,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": 15.9346313,
+          "twist": -4.37652,
+          "side": -13.5497971,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": 16.1192627,
+          "twist": -1.44623256,
+          "side": -15.7019615,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": 15.9806824,
+          "twist": -0.278898269,
+          "side": -16.01112,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "tailPenetration": 0.0,
+      "maxJointError": 0.00500117475,
+      "skinStretch": {
+        "ratio": 1.639366,
+        "reference": "handoff",
+        "from": "(-0.06, 0.88, 0.63)",
+        "to": "(-0.03, 0.89, 0.64)",
+        "indexA": 12940,
+        "indexB": 11575,
+        "originalA": "(-0.05453, 0.87656, 0.63146)",
+        "originalB": "(-0.02337, 0.88943, 0.64101)",
+        "originalLength": 0.0350488238,
+        "handoffLength": 0.0350488164,
+        "a": "Neck:0,8445008/Head:0,08110748",
+        "b": "Neck:0,8790881/Head:0,08650892"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.81427848,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.0438966863,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      }
+    },
+    {
+      "scenario": "stairs",
+      "species": "gari",
+      "settled": true,
+      "maxAngularExcess": 0.987038732,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": -4.38985443,
+          "twist": 3.41558838,
+          "side": -0.207301125,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": 27.2460022,
+          "twist": 20.194519,
+          "side": -20.5245075,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 28.1807861,
+          "twist": -4.780332,
+          "side": -40.3906059,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 115.9787,
+          "twist": -12.8564157,
+          "side": -49.81578,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -17.481102,
+          "twist": 0.009643555,
+          "side": -0.073708266,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.073708266
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": 13.5570984,
+          "twist": 6.58535767,
+          "side": -9.476971,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 115.949615,
+          "twist": -12.2634106,
+          "side": -53.7464752,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -29.02882,
+          "twist": -0.125320852,
+          "side": -0.0294176955,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.125320852
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": 22.14621,
+          "twist": 6.00128174,
+          "side": 9.914612,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 44.1820068,
+          "twist": -13.5893965,
+          "side": -49.8864365,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": 56.24643,
+          "twist": 0.161407471,
+          "side": -0.987038732,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.987038732
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": -12.8472614,
+          "twist": 0.151641846,
+          "side": 0.00735473633,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.151641846
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": 16.5923767,
+          "twist": 7.41259766,
+          "side": -6.236265,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 65.1223755,
+          "twist": -4.327766,
+          "side": -70.12502,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": 42.7427673,
+          "twist": -0.4192887,
+          "side": -0.7263779,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.7263779
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": -0.740312457,
+          "twist": 0.009613037,
+          "side": 6.10351563E-05,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.009613037
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": -3.705242,
+          "twist": -5.31503963,
+          "side": 16.5290222,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": 15.2602844,
+          "twist": 6.39489746,
+          "side": 8.885071,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": 16.3542175,
+          "twist": -2.6860826,
+          "side": -15.2461729,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": 15.9319458,
+          "twist": 2.46386719,
+          "side": -15.1514482,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "tailPenetration": 0.0,
+      "maxJointError": 0.00500290236,
+      "skinStretch": {
+        "ratio": 1.65461409,
+        "reference": "handoff",
+        "from": "(-0.01, 0.54, -0.23)",
+        "to": "(-0.03, 0.55, -0.23)",
+        "indexA": 29060,
+        "indexB": 29050,
+        "originalA": "(-0.00605, 0.53794, -0.22940)",
+        "originalB": "(-0.02920, 0.55055, -0.23373)",
+        "originalLength": 0.0267141387,
+        "handoffLength": 0.0267141517,
+        "a": "Body:0,6150824/Torso:0,2566493",
+        "b": "Body:0,673811/Torso:0,2313973"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.78386283,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.0438966863,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      }
+    },
+    {
+      "scenario": "wall",
+      "species": "gari",
+      "settled": true,
+      "maxAngularExcess": 0.582824647,
+      "jointAngles": [
+        {
+          "bone": "Torso",
+          "flexion": 5.87225342,
+          "twist": -2.90518737,
+          "side": -0.703009367,
+          "low": -8.0,
+          "high": 10.0,
+          "twistLimit": 6.0,
+          "sideLimit": 8.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Neck",
+          "flexion": 13.348175,
+          "twist": 14.888031,
+          "side": -8.957637,
+          "low": -30.0,
+          "high": 45.0,
+          "twistLimit": 30.0,
+          "sideLimit": 35.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Head",
+          "flexion": 17.0429382,
+          "twist": -2.87104177,
+          "side": -1.47544181,
+          "low": -30.0,
+          "high": 75.0,
+          "twistLimit": 30.0,
+          "sideLimit": 45.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.L",
+          "flexion": 13.9162292,
+          "twist": 15.1712036,
+          "side": -28.0932274,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.L",
+          "flexion": -22.4214859,
+          "twist": -0.04924738,
+          "side": 0.0847473145,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.0847473145
+        },
+        {
+          "bone": "FrontFoot.L",
+          "flexion": -10.4214554,
+          "twist": 5.34674072,
+          "side": 14.8547668,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontUpper.R",
+          "flexion": 5.974457,
+          "twist": 13.052124,
+          "side": -2.57154083,
+          "low": -50.0,
+          "high": 120.0,
+          "twistLimit": 20.0,
+          "sideLimit": 80.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "FrontLower.R",
+          "flexion": -36.015934,
+          "twist": -0.5563544,
+          "side": -0.4448634,
+          "low": -95.0,
+          "high": 50.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.5563544
+        },
+        {
+          "bone": "FrontFoot.R",
+          "flexion": 16.0189819,
+          "twist": 6.481201,
+          "side": -0.719767153,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.L",
+          "flexion": 15.3609924,
+          "twist": 15.67749,
+          "side": -19.2903481,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.L",
+          "flexion": -41.8445625,
+          "twist": -0.118435085,
+          "side": 0.08218384,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.118435085
+        },
+        {
+          "bone": "RearHock.L",
+          "flexion": 35.3958435,
+          "twist": -0.177910551,
+          "side": 0.0567932129,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.177910551
+        },
+        {
+          "bone": "RearFoot.L",
+          "flexion": 2.72445679,
+          "twist": -7.94870853,
+          "side": 16.9989319,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearUpper.R",
+          "flexion": 19.65039,
+          "twist": 10.9472351,
+          "side": -1.04767287,
+          "low": -45.0,
+          "high": 110.0,
+          "twistLimit": 20.0,
+          "sideLimit": 75.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "RearLower.R",
+          "flexion": -61.0791664,
+          "twist": 0.313110352,
+          "side": -0.582824647,
+          "low": -90.0,
+          "high": 60.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.582824647
+        },
+        {
+          "bone": "RearHock.R",
+          "flexion": 28.8740234,
+          "twist": -0.573498964,
+          "side": -0.0152969295,
+          "low": -65.0,
+          "high": 75.0,
+          "twistLimit": 0.0,
+          "sideLimit": 0.0,
+          "excess": 0.573498964
+        },
+        {
+          "bone": "RearFoot.R",
+          "flexion": -23.7941055,
+          "twist": -5.717944,
+          "side": -7.452611,
+          "low": -60.0,
+          "high": 90.0,
+          "twistLimit": 10.0,
+          "sideLimit": 25.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail1",
+          "flexion": -16.11175,
+          "twist": -1.870681,
+          "side": -15.5187912,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail2",
+          "flexion": -4.85412836,
+          "twist": -8.013045,
+          "side": -1.971188,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        },
+        {
+          "bone": "Tail3",
+          "flexion": -2.846723,
+          "twist": -3.11227846,
+          "side": 14.8788147,
+          "low": -20.0,
+          "high": 20.0,
+          "twistLimit": 12.0,
+          "sideLimit": 20.0,
+          "excess": 0.0
+        }
+      ],
+      "tailPenetration": 0.0,
+      "maxJointError": 0.00500289071,
+      "skinStretch": {
+        "ratio": 1.57459879,
+        "reference": "handoff",
+        "from": "(0.12, 0.42, -0.36)",
+        "to": "(0.11, 0.38, -0.38)",
+        "indexA": 32470,
+        "indexB": 33075,
+        "originalA": "(0.11693, 0.42170, -0.36442)",
+        "originalB": "(0.11448, 0.37984, -0.37880)",
+        "originalLength": 0.0443282835,
+        "handoffLength": 0.04432833,
+        "a": "RearUpper.R:0,6538868/RearLower.R:0,2035091",
+        "b": "RearLower.R:0,6203448/RearUpper.R:0,2130018"
+      },
+      "skinFromAuthoredRest": {
+        "ratio": 1.828769,
+        "reference": "authoredRest",
+        "from": "(-0.11, 0.36, -0.84)",
+        "to": "(-0.11, 0.36, -0.87)",
+        "indexA": 41040,
+        "indexB": 41187,
+        "originalA": "(-0.11068, 0.35989, -0.84295)",
+        "originalB": "(-0.10948, 0.36342, -0.86627)",
+        "originalLength": 0.0236157719,
+        "handoffLength": 0.0438966863,
+        "a": "Tail2:0,6013157/Tail3:0,3675021",
+        "b": "Tail2:0,6043711/Tail3:0,3649364"
+      }
+    }
+  ],
+  "lateHandoffAnchorError": 3.57627869E-07,
+  "lateHandoffSkinError": 1.00087227E-05,
+  "queuedPrefixPreserved": true,
+  "lateFall": {
+    "settled": true,
+    "maxJointError": 0.00500026345,
+    "skinStretch": {
+      "ratio": 1.69302452,
+      "reference": "handoff",
+      "from": "(-0.60, 0.29, 0.36)",
+      "to": "(-0.61, 0.30, 0.34)",
+      "indexA": 1396,
+      "indexB": 1386,
+      "originalA": "(0.21076, 0.63383, 0.35857)",
+      "originalB": "(0.21552, 0.64192, 0.33781)",
+      "originalLength": 0.02279036,
+      "handoffLength": 0.0227076355,
+      "a": "FrontUpper.R:0,5173616/Neck:0,4469434",
+      "b": "FrontUpper.R:0,4721206/Neck:0,4043094"
+    },
+    "skinFromAuthoredRest": {
+      "ratio": 1.68687916,
+      "reference": "authoredRest",
+      "from": "(0.21, 0.63, 0.36)",
+      "to": "(0.22, 0.64, 0.34)",
+      "indexA": 1396,
+      "indexB": 1386,
+      "originalA": "(0.21076, 0.63383, 0.35857)",
+      "originalB": "(0.21552, 0.64192, 0.33781)",
+      "originalLength": 0.02279036,
+      "handoffLength": 0.0227076355,
+      "a": "FrontUpper.R:0,5173616/Neck:0,4469434",
+      "b": "FrontUpper.R:0,4721206/Neck:0,4043094"
+    },
+    "repairedSkins": 1
+  },
+  "failedBuildRollback": true,
+  "checks": "Gari mass distribution, gravity and individual paw support; ground/slope/stairs/wall; animated prefix/blend; isolated physical bodies/joints; contact; frozen pose; unchanged authority and gameplay colliders; reactivation; revival; angular stress; desktop/mobile",
+  "at": "2026-10-18T17:14:35.4666567Z"
+}

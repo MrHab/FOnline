@@ -1,0 +1,64 @@
+{
+  "schema": "roa.stvorWarehouseParking.v1",
+  "locationId": "sluiceCity",
+  "grading": {
+    "minX": 16.5,
+    "riseStartX": 20.5,
+    "endX": 32.5,
+    "endBlend": 1,
+    "centerZ": 31.8,
+    "halfWidth": 2.2,
+    "blend": 0.5,
+    "startY": 0.4076269,
+    "endY": 1.686463
+  },
+  "lot": {
+    "minX": 25,
+    "maxX": 52,
+    "minZ": 29.6,
+    "maxZ": 37.8,
+    "lift": 0.03
+  },
+  "truck": {
+    "id": "stvor_warehouse_park_truck",
+    "nativePrefab": "SM_Veh_Army_Truck_01",
+    "x": 46,
+    "z": 35.95,
+    "yaw": 270
+  },
+  "passengerBay": {
+    "minX": 33.4,
+    "maxX": 39.7,
+    "minZ": 34.7,
+    "maxZ": 37.6
+  },
+  "freightBay": {
+    "minX": 40.5,
+    "maxX": 51.5,
+    "minZ": 34.3,
+    "maxZ": 37.6
+  },
+  "relocations": {
+    "unloadingZ": 57,
+    "lamp": {
+      "id": "stvor_infra_lamp_4",
+      "x": 52.65,
+      "z": 37.5,
+      "targetX": 40,
+      "targetZ": 33.5
+    },
+    "lamp9": {
+      "id": "stvor_infra_lamp_9",
+      "x": 23.5,
+      "z": 34.85,
+      "targetX": 25,
+      "targetZ": 31.8
+    }
+  },
+  "constraints": {
+    "preservePlots": true,
+    "preserveMainRoad": true,
+    "preserveWarehouseServices": true,
+    "preserveNativeScale": true
+  }
+}

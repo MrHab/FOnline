@@ -1,0 +1,195 @@
+{
+  "schema": "kromka.lair-candidate.v1",
+  "species": "lantern",
+  "file": "lantern-lair.glb",
+  "sha256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+  "sourceSHA256": "8e2c8b38020403688955aaca16478ff60a4e9e4bb3942ff295efa1d486b4e2e2",
+  "bytes": 19496028,
+  "nativeDimensionsBlenderXYZ": [
+    1.5333728790283203,
+    1.8977794647216797,
+    0.2877766489982605
+  ],
+  "dimensionsBlenderXYZ": [
+    2.091874122619629,
+    2.3825621604919434,
+    0.3520117998123169
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -1.0334159135818481,
+      -1.2456990480422974,
+      -0.06358321011066437
+    ],
+    "max": [
+      1.0584582090377808,
+      1.1368632316589355,
+      0.2884286046028137
+    ]
+  },
+  "triangles": 72210,
+  "vertices": 35234,
+  "materials": 2,
+  "nativeTriangles": 60000,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "collapseRepair": false,
+  "coreDimensionsBlenderXYZ": [
+    1.5333728790283203,
+    1.8977794647216797,
+    0.2884286046028137
+  ],
+  "sculpt": {
+    "rescaled": false,
+    "edits": [
+      "Flattened raised bedding rings into shallow ovular resting depressions",
+      "Six pairs of real cloven-hoof impressions",
+      "Fine spatial surface breakup on rear shrub foliage"
+    ]
+  },
+  "ground": {
+    "construction": "volumeUnion",
+    "method": "exact volume union with shared world-aligned baked soil at native rim",
+    "boundaryEdges": 0,
+    "materialSeamEdges": 2134,
+    "radiiXY": [
+      1.0273598289489747,
+      1.1861121654510498
+    ],
+    "bottom": -0.055,
+    "outerGrade": -0.004,
+    "soil": "dirt",
+    "scale": 1,
+    "nativeVerticalPlacement": 0,
+    "sourceStructureResized": false
+  },
+  "unionCleanup": {
+    "method": "remove detached positive-volume boolean fragments; retain valid negative-volume inner cavity shells",
+    "removed": [
+      {
+        "vertices": 8,
+        "minZ": -0.0036338400095701218,
+        "maxZ": -0.0035203909501433372
+      },
+      {
+        "vertices": 5,
+        "minZ": -0.00216280622407794,
+        "maxZ": -0.002160129602998495
+      },
+      {
+        "vertices": 4,
+        "minZ": 0.005149666219949722,
+        "maxZ": 0.00514989485964179
+      }
+    ],
+    "retainedCavities": [],
+    "keptVertices": 35234
+  },
+  "nativeEntrance": null,
+  "materialDetail": [
+    {
+      "method": "spatially masked native albedo with baked fine surface and roughness",
+      "heightRegion": [
+        0.037495718598365785,
+        0.13556144416332244
+      ],
+      "palette": [
+        [
+          0.68,
+          0.73,
+          0.56,
+          1
+        ],
+        [
+          0.56,
+          0.7,
+          0.5,
+          1
+        ]
+      ],
+      "albedo": "lantern_habitat_albedo",
+      "normal": "lantern_habitat_normal",
+      "roughness": "lantern_habitat_roughness",
+      "size": 2048,
+      "sourceAtlasPreserved": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "dirt_albedo.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "dirt_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "lantern_continuous_ground_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "lantern_habitat_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "lantern_habitat_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "lantern_habitat_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "standalone native sculpture; habitat clearance and Unity publication remain to be reviewed"
+}

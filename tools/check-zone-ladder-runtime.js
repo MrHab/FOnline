@@ -5,12 +5,13 @@
 // воронка смерти из server.js выполняется в песочнице. Видно, что жёлтая и
 // синяя зоны только изнашивают надетое, красная роняет рюкзак и изнашивает
 // сильнее, а чёрная снимает всё, роняет вместе с установленными артефактами и
-// превращает часть выпавшего в лом.
+// уничтожает часть выпавшего без создания нового сырья.
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const crypto = require('node:crypto');
 const {
   deathLootPolicy,
   resolveDeathLootTransaction,
@@ -20,6 +21,7 @@ const {
 } = require('../src/server/kromka-death-loot');
 const { loadWorldEconomy, normalizeWorldEconomy, zoneDeathWear } = require('../src/server/world-economy');
 const lootBags = require('../src/server/loot-bags');
+const rewardMarket = require('../src/server/reward-market');
 
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
@@ -32,23 +34,31 @@ function functionSource(name) {
 }
 
 const SLOTS = ['weapon', 'offhand', 'armor', 'helmet', 'boots', 'backpack', 'detector', 'artifactBelt', 'vehicle'];
-const PRICES = { pistol: 40, leather: 30, medkit: 22, scrap: 3, artifactSpring: 120, artifactBelt2: 60 };
+const PRICES = { pistol: 40, leather: 30, medkit: 22, ore: 3, artifactSpring: 120, artifactBelt2: 60 };
 
-function sandbox(trashChance) {
+function sandbox(trashChance, trashRolls = []) {
   const worldEconomy = normalizeWorldEconomy({
     zones: { ...economy.zones, blackDrop: { ...economy.zones.blackDrop, trashChance } }
   });
   const finalized = [];
+  const savesDb = { blackMarket: rewardMarket.attachCatalog(
+    rewardMarket.normalizeState({}, worldEconomy.blackMarket),
+    Object.entries(PRICES).map(([id, basePrice]) => ({ id, basePrice, tier: 1, category: 'misc' }))) };
   const fixedMath = Object.create(Math);
   fixedMath.random = () => 0.5;
+  let trashIndex = 0;
   const context = vm.createContext({
-    Map, Set, Number, String, JSON, Object, Array, console, Math: fixedMath,
+    Map, Set, WeakMap, WeakSet, Number, String, JSON, Object, Array, console, Math: fixedMath, crypto,
+    players: new Map(), serverRewardBudgetPolicyReady: false,
+    SERVER_ITEM_BASIS_FRAMES: new WeakMap(),
+    savesDb, rewardMarket, SERVER_BLACK_MARKET_NORMALIZED: new WeakSet(),
+    serverBlackMarketStore: () => savesDb.blackMarket, serverMarkBlackMarketDirty: () => {},
     WORLD_ECONOMY: worldEconomy,
     zoneDeathWear,
     deathLootPolicy,
     resolveDeathLootTransaction,
     selectBagDropRows,
-    splitTrashRows,
+    splitTrashRows: (rows, chance) => splitTrashRows(rows, chance, () => trashRolls[trashIndex++] ?? .5),
     trashScrapQty,
     clamp: (value, min, max) => Math.min(max, Math.max(min, value)),
     locationPvpMode: loc => loc.pvpMode,
@@ -70,6 +80,7 @@ function sandbox(trashChance) {
     KROMKA_ARTIFACT_CATALOG: {},
     SERVER_ITEM_IDS: new Set(Object.keys(PRICES)),
     SERVER_ITEM_BASE_PRICES: PRICES,
+    KROMKA_ITEM_INDEXES: { basePrices: PRICES }, SERVER_REPAIRMAN_MIN_PRICE: 5, SERVER_REPAIRMAN_PRICE_PCT: .45,
     VALID_EQUIPMENT: Object.fromEntries(SLOTS.map(slot => [slot, new Set()])),
     sanitizeEquipment: (input = {}) => Object.fromEntries(SLOTS.map(slot => [
       slot, input[slot] || (slot === 'weapon' ? 'fists' : '')
@@ -121,9 +132,11 @@ function sandbox(trashChance) {
     persistActivePlayerState: () => {}
   });
   for (const name of [
+    'serverInventoryQty', 'serverReplacePlayerInventory', 'serverWithItemBasis', 'serverItemBasisActive', 'serverRecordItemFlow',
+    'serverRecordRewardTelemetry', 'serverPlayerUseTelemetryId', 'serverRewardWearTelemetry', 'serverRepairmanPrice',
     'serverDropPvpInventory', 'serverStripEquipmentForDeath', 'serverApplyDeathWear', 'serverDropPvpLootForMode'
   ]) vm.runInContext(functionSource(name), context);
-  return { context, finalized };
+  return { context, finalized, savesDb };
 }
 
 function victim() {
@@ -143,18 +156,22 @@ function victim() {
   };
 }
 
-function die(mode, trashChance = economy.zones.blackDrop.trashChance) {
-  const { context, finalized } = sandbox(trashChance);
+function die(mode, trashChance = economy.zones.blackDrop.trashChance, trashRolls = []) {
+  const { context, finalized, savesDb } = sandbox(trashChance, trashRolls);
   const target = victim();
   const room = { id: 'room', locationId: 'loc', groundItems: new Map(), lootBags: new Map() };
+  const priorBook = savesDb.blackMarket, priorFlow = JSON.stringify(priorBook.itemFlows);
   const drops = context.serverDropPvpLootForMode(room, target, null, { pvpMode: mode }, target.diedAt);
+  const acceptedFlow = JSON.stringify(savesDb.blackMarket.itemFlows);
   const replay = context.serverDropPvpLootForMode(room, target, null, { pvpMode: mode }, target.diedAt);
+  assert.equal(JSON.stringify(savesDb.blackMarket.itemFlows), acceptedFlow, 'Replayed death repeated physical destruction');
+  assert.equal(JSON.stringify(priorBook.itemFlows), priorFlow, 'Death flow mutated the previously accepted COW book');
   const bags = [...room.lootBags.values()];
   // Строки рюкзака в виде «предмет — количество — его экземпляры».
   const ground = bags.flatMap(bag => bag.loot.map(row => ({
     itemId: row.id, qty: row.qty, itemRuntimeRecords: bag.itemRuntimeRecords[row.id] || []
   })));
-  return { target, drops, replay, finalized, bags, ground, loose: [...room.groundItems.values()] };
+  return { target, drops, replay, finalized, bags, ground, loose: [...room.groundItems.values()], itemFlows: savesDb.blackMarket.itemFlows };
 }
 
 const byItem = rows => Object.fromEntries(rows.map(row => [row.itemId, row.qty]));
@@ -193,9 +210,10 @@ for (const mode of ['pve', 'pvp']) {
   assert.equal(world.target.serverCombat.weapons.ui_pistol_a_1.condition, 70);
   assert.deepEqual(plain(world.replay), plain(world.drops), 'a replayed death reuses the transaction');
   assert.equal(world.target.itemConditions.leather, 80, 'a replayed death does not wear twice');
+  assert.deepEqual(Object.keys(world.itemFlows.byItem), [], 'Red-zone inventory transfer recorded item destruction');
 }
 
-// --- чёрная без лома: выпадает всё, экипировка снята, магазин и износ в записи -------
+// --- чёрная без уничтожения: выпадает всё, экипировка снята, износ в записи ----------
 {
   const world = die('pvpBlack', 0);
   assert.equal(world.bags.length, 1, 'the black zone drops one backpack too');
@@ -211,18 +229,32 @@ for (const mode of ['pve', 'pvp']) {
   const pistol = world.ground.find(row => row.itemId === 'pistol');
   assert.equal(pistol.itemRuntimeRecords.length, 1, 'the dropped pistol keeps its instance');
   assert.equal(pistol.itemRuntimeRecords[0].condition, 60, 'a dropped weapon is battered by 20..40%');
-  assert.equal(world.ground.some(row => row.itemId === 'scrap'), false, 'without a trash roll there is no scrap');
+  assert.equal(world.ground.some(row => row.itemId === 'ore'), false, 'without a trash roll there is no new material');
+  assert.deepEqual(Object.keys(world.itemFlows.byItem), [], 'Surviving bag records were destroyed in accounting');
 }
 
-// --- чёрная с ломом: уничтоженное уходит, остаётся кучка лома ------------------------
+// --- чёрная с уничтожением: новые материалы и пустой loot-bag не создаются ----------
 {
   const world = die('pvpBlack', 1);
-  const value = PRICES.pistol + PRICES.leather + PRICES.artifactBelt2 + PRICES.medkit * 2 + PRICES.artifactSpring;
-  assert.deepEqual(byItem(world.ground), { scrap: Math.floor(value * economy.zones.blackDrop.trashValueShare / PRICES.scrap) },
-    'everything destroyed turns into a quarter of its price in scrap');
+  assert.equal(economy.zones.blackDrop.trashValueShare, 0);
+  assert.deepEqual(byItem(world.ground), {}, 'destroyed PvP gear manufactured materials');
+  assert.equal(world.bags.length, 0, 'fully destroyed cargo created an empty loot-bag');
   assert.deepEqual(plain(world.target.inventory), [{ id: 'silver', qty: 50 }]);
   assert(world.finalized.includes('ui_pistol_a_1'), 'a destroyed weapon instance is removed too');
-  assert.deepEqual(plain(world.ground.find(row => row.itemId === 'scrap').itemRuntimeRecords), [], 'scrap carries no instance');
+  assert.equal(world.ground.some(row => row.itemId === 'ore'), false, 'destruction created unearned ore');
+  assert.deepEqual(Object.fromEntries(Object.entries(world.itemFlows.byItem).map(([id, row]) => [id, row.destroyed])),
+    { medkit: 2, artifactSpring: 1, pistol: 1, leather: 1, artifactBelt2: 1 },
+    'Actual removed items were not recorded exactly once before the empty-bag return');
+  for (const row of Object.values(world.itemFlows.byItem)) for (const leg of ['world', 'crafted', 'recycled', 'consumed', 'systemConsumed'])
+    assert.equal(row[leg], 0, `PvP destruction recorded the wrong physical flow: ${leg}`);
 }
 
-console.log('Zone ladder runtime OK: peaceful keeps everything, blue and yellow wear the equipment, red drops a backpack and wears harder, black strips everything into the backpack and turns part of it into scrap.');
+{
+  const world = die('pvpBlack', .5, [.1, .9, .9, .9, .9, .9]);
+  assert.deepEqual(byItem(world.ground), { medkit: 1, artifactSpring: 1, pistol: 1, leather: 1, artifactBelt2: 1 });
+  assert.deepEqual(Object.keys(world.itemFlows.byItem), ['medkit'], 'Surviving weapon/artifact bag records counted as destroyed');
+  assert.equal(world.itemFlows.byItem.medkit.destroyed, 1, 'Mixed trash roll counted both medkits as destroyed');
+  assert.equal(world.ground.find(row => row.itemId === 'pistol').itemRuntimeRecords.length, 1);
+}
+
+console.log('Zone ladder runtime OK: blue/yellow/red wear/drop rules; black none/mixed/all destruction, real COW item ledger, no materials, no surviving-record destruction, death replay once.');

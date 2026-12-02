@@ -30,6 +30,14 @@ namespace RealmOfAshes.Game
 
         public void ApplyWorldState(JObject state)
         {
+            // Stvor has authored service areas and NPC routes in its saved scene.
+            // The generic queue/repair cubes duplicate that dressing and use the
+            // terrain's maximum bound as their floor, leaving them in mid-air.
+            if (_loader?.Current?.Id == "sluiceCity")
+            {
+                Clear();
+                return;
+            }
             JObject scene = state?["settlementScene"] as JObject;
             if (scene == null)
             {

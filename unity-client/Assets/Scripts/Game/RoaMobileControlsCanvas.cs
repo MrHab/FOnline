@@ -28,6 +28,9 @@ namespace RealmOfAshes.Game
             public bool VehicleAvailable;
             public bool Mounted;
             public string FireMode;
+            public int Loaded;
+            public int MagazineSize;
+            public int ReserveAmmo;
             public bool JoystickActive;
             public Vector2 JoystickBase;
             public Vector2 JoystickPoint;
@@ -41,6 +44,8 @@ namespace RealmOfAshes.Game
             public Rect Map;
             public Rect Pipboy;
             public Rect Menu;
+            public Rect Settings;
+            public Rect Extra;
             public Rect Fire;
             public Rect Interact;
             public Rect Target;
@@ -72,10 +77,11 @@ namespace RealmOfAshes.Game
         {
             public string Id;
             public RectTransform Rect;
+            public Rect ScreenRect;
             public RawImage Back;
+            public string Skin;
             public RawImage Icon;
             public Image SyntyIcon;
-            public GameObject SyntySelection;
             public Text Label;
             public int BaseFontSize;
             public RoaMobileControlPress Press;
@@ -86,18 +92,96 @@ namespace RealmOfAshes.Game
         // пикселей, поэтому порог подгонки подписи — 10,5 пикселя.
         public const float MinLabelPixels = 10.5f;
 
-        private static readonly Color Ink = new Color(0.96f, 0.86f, 0.66f, 1f);
-        private static readonly Color Normal = new Color(0.78f, 0.74f, 0.62f, 0.94f);
-        private static readonly Color Selected = new Color(1f, 0.82f, 0.43f, 1f);
-        private static readonly Color Fire = new Color(1f, 0.50f, 0.32f, 1f);
-        private static GameObject _syntyButtonPrefab;
+        private static readonly Color Ink = RoaUiPalette.InkPrimary;
+        private static readonly Color Normal = new Color32(27, 35, 36, 222);
+        private static readonly Color Selected = new Color32(50, 73, 68, 230);
+        private static readonly Color Fire = new Color32(235, 170, 68, 250);
+        private static Image _syntyIconTemplate;
+        private static RoaHudCanvas _navigationHud;
+        private static RectTransform _quickbar;
+        private static readonly Vector3[] NavigationStatusCorners = new Vector3[4];
 
         public RoaMobileControls Controls;
         public RoaBoltThrower BoltThrower;
         public RoaVehicleController Vehicles;
 
-        /// <summary>Кнопок всего: четыре на левой рейке, огонь и восемь действий справа.</summary>
-        public const int TotalButtons = 13;
+        /// <summary>Touch actions, including both expandable groups.</summary>
+        public const int TotalButtons = 16 + RoaQuickbar.SlotCount;
+        public RoaQuickbar Quickbar;
+        private readonly ButtonView[] _pocketSlots = new ButtonView[RoaQuickbar.SlotCount];
+        private readonly string[] _pocketItems = new string[RoaQuickbar.SlotCount];
+        private readonly int[] _pocketQuantities = new int[RoaQuickbar.SlotCount];
+        private bool _pocketsOpen;
+        private static readonly string[] ExtraActionIds =
+        {
+            "Target", "Crouch", "Mode", "Bolt"
+        };
+        private static readonly string[] NavigationIds =
+            { "Inventory", "Map", "Pipboy", "Player", "Vehicle", "Settings" };
+        private bool _navigationOpen;
+        private RoaTouchHudGlyph _menuGlyph;
+        public bool NavigationOpen => _navigationOpen && Visible && GameplayButtonsVisible;
+        public static RoaMobileControlsCanvas Active { get; private set; }
+        private bool _extraActionsOpen;
+        private string _fireCaption;
+        private string _fireText;
+        private int _fireLoaded = -1;
+        private int _fireMagazine = -1;
+        private int _fireReserve = -1;
+        public bool ExtraActionsOpen => _extraActionsOpen && Visible && GameplayButtonsVisible;
+
+        public void CloseExtraActions()
+        {
+            _pocketsOpen = false;
+            _extraActionsOpen = false;
+            _navigationOpen = false;
+            foreach (string id in NavigationIds) SetVisible(id, false);
+            foreach (string id in ExtraActionIds) SetVisible(id, false);
+        }
+
+        private void ToggleExtraActions()
+        {
+            if (BoltThrower != null && BoltThrower.IsAiming)
+            {
+                BoltThrower.CancelAim();
+                CloseExtraActions();
+                return;
+            }
+            if (!Visible || !GameplayButtonsVisible) return;
+            if (_extraActionsOpen) CloseExtraActions();
+            else
+            {
+                RoaChatCanvas.Active?.CloseForTouchCommands();
+                Controls?.SetFireHeld(false);
+                _navigationOpen = false;
+                _pocketsOpen = false;
+                _extraActionsOpen = true;
+            }
+        }
+
+        private string FireButtonText(Presentation state)
+        {
+            string caption = Controls != null ? Controls.FireLabel : "ОГОНЬ";
+            int magazine = caption == "ЛЕЧИТЬ" ? 0 : state.MagazineSize;
+            if (_fireCaption != caption || _fireLoaded != state.Loaded || _fireMagazine != magazine || _fireReserve != state.ReserveAmmo)
+            {
+                _fireCaption = caption;
+                _fireLoaded = state.Loaded;
+                _fireMagazine = magazine;
+                _fireReserve = state.ReserveAmmo;
+                _fireText = magazine > 0 ? state.Loaded + "/" + state.ReserveAmmo : caption;
+            }
+            return _fireText;
+        }
+
+        public bool ContainsVisibleControl(Vector2 screenPoint)
+        {
+            if (!Visible) return false;
+            foreach (ButtonView view in _buttons.Values)
+                if (view.Rect.gameObject.activeInHierarchy && TryGetButtonScreenRect(view.Id, out Rect rect)
+                    && rect.Contains(screenPoint)) return true;
+            return false;
+        }
 
         private Canvas _canvas;
         private CanvasScaler _scaler;
@@ -107,13 +191,15 @@ namespace RealmOfAshes.Game
         private RectTransform _joystickKnob;
         private RawImage _joystickOuterImage;
         private RawImage _joystickKnobImage;
-        private Texture2D _disc;
+        private Texture2D _disc, _fireDisc;
         private readonly Dictionary<string, ButtonView> _buttons =
             new Dictionary<string, ButtonView>(StringComparer.Ordinal);
         private Layout _layout;
         private int _layoutWidth;
         private int _layoutHeight;
         private Rect _layoutSafe;
+        private float _layoutScale;
+        private readonly Vector3[] _occupiedCorners = new Vector3[4];
         private bool _visible;
         private bool _gameplayButtonsVisible;
 
@@ -152,6 +238,7 @@ namespace RealmOfAshes.Game
 
         private void Awake()
         {
+            Active = this;
             EnsureCanvas();
         }
 
@@ -163,9 +250,13 @@ namespace RealmOfAshes.Game
 
         private void OnDestroy()
         {
-            if (_disc == null || _disc.hideFlags != HideFlags.DontSave) return;
-            if (Application.isPlaying) Destroy(_disc);
-            else DestroyImmediate(_disc);
+            if (Active == this) Active = null;
+            foreach (Texture2D tex in new[] { _disc, _fireDisc })
+            {
+                if (tex == null) continue;
+                if (Application.isPlaying) Destroy(tex);
+                else DestroyImmediate(tex);
+            }
         }
 
         private void LateUpdate()
@@ -193,8 +284,13 @@ namespace RealmOfAshes.Game
             EnsureCanvas();
             width = Mathf.Max(1, width);
             height = Mathf.Max(1, height);
-            if (_layoutWidth != width || _layoutHeight != height || _layoutSafe != safeArea)
-                ApplyLayout(width, height, safeArea);
+            Layout next = CalculateLayout(width, height, safeArea, RoaUiViewport.PixelsPerCssPixel(_canvas));
+            float scale = CanvasScale(width, height);
+            if (_layoutWidth != width || _layoutHeight != height || _layoutSafe != safeArea
+                || _layout.Inventory != next.Inventory || _layout.Bolt != next.Bolt
+                || _layout.Menu != next.Menu || _layout.Extra != next.Extra
+                || !Mathf.Approximately(_layoutScale, scale))
+                ApplyLayout(width, height, safeArea, next);
 
             _visible = state.Visible;
             _canvas.enabled = state.Visible;
@@ -202,35 +298,44 @@ namespace RealmOfAshes.Game
             if (!state.Visible)
             {
                 Controls?.SetFireHeld(false);
+                CloseExtraActions();
                 return;
             }
 
             bool leftActions = !state.InputSuppressed;
             SetVisible("Menu", true);
-            SetVisible("Inventory", leftActions);
-            SetVisible("Map", leftActions);
-            SetVisible("Pipboy", leftActions);
-            SetLabel("Menu", state.InputSuppressed ? "ЗАКРЫТЬ" : "МЕНЮ");
+
+            bool closeMenu = state.InputSuppressed || _navigationOpen;
+            _menuGlyph.gameObject.SetActive(false);
+            _buttons["Menu"].Icon.enabled = !closeMenu;
+            _buttons["Menu"].Label.enabled = closeMenu;
+            SetSelected("Menu", closeMenu, false);
+            SetLabel("Menu", closeMenu ? "×" : "МЕНЮ");
             SetSelected("Inventory", state.InventoryOpen, false);
 
             _gameplayButtonsVisible = leftActions && !state.PanelOpen;
-            SetVisible("Fire", _gameplayButtonsVisible);
+            if (!_gameplayButtonsVisible) CloseExtraActions();
+            bool extra = _gameplayButtonsVisible && _extraActionsOpen;
+            RefreshPockets(_gameplayButtonsVisible && !extra && !NavigationOpen
+                && !state.BoltAiming && !RoaHudLayout.Editing && Quickbar != null && Quickbar.InputEnabled);
+            SetVisible("Fire", _gameplayButtonsVisible && !state.BoltAiming);
             SetVisible("Interact", _gameplayButtonsVisible);
-            SetVisible("Target", _gameplayButtonsVisible);
-            SetVisible("Crouch", _gameplayButtonsVisible);
-            SetVisible("Reload", _gameplayButtonsVisible);
-            SetVisible("Mode", _gameplayButtonsVisible);
-            SetVisible("Player", _gameplayButtonsVisible);
-            SetVisible("Bolt", _gameplayButtonsVisible);
-            // Кнопку транспорта показываем, только когда он надет: пустая кнопка лишь путала бы.
-            SetVisible("Vehicle", _gameplayButtonsVisible && (state.VehicleAvailable || state.Mounted));
+            SetVisible("Extra", _gameplayButtonsVisible);
+            SetVisible("Reload", _gameplayButtonsVisible && !state.BoltAiming);
+            foreach (string id in ExtraActionIds) SetVisible(id, extra);
+            foreach (string id in NavigationIds) SetVisible(id, NavigationOpen);
+            SetVisible("Vehicle", NavigationOpen && (state.VehicleAvailable || state.Mounted));
+            _buttons["Extra"].Icon.enabled = !extra && !state.BoltAiming;
+            _buttons["Extra"].Label.enabled = extra || state.BoltAiming;
+            SetSelected("Extra", extra || state.BoltAiming, false);
+            SetLabel("Extra", state.BoltAiming || extra ? "×" : "•••");
             SetSelected("Vehicle", state.Mounted, false);
             SetLabel("Vehicle", state.Mounted ? "ВЫЙТИ" : "ЕХАТЬ");
             SetSelected("Target", state.TargetSelected, false);
             // Галки U+2713 нет во вложенном Noto Sans, а в WebGL нет системных
             // шрифтов, которые бы её подставили; точка U+2022 в шрифте есть.
             SetLabel("Target", state.TargetSelected ? "ЦЕЛЬ •" : "ЦЕЛЬ");
-            SetLabel("Fire", Controls != null ? Controls.FireLabel : "ОГОНЬ");
+            SetLabel("Fire", FireButtonText(state));
             SetSelected("Crouch", state.Crouching, false);
             SetLabel("Crouch", state.Crouching ? "ВСТАТЬ" : "ПРИСЕСТЬ");
             SetLabel("Mode", FireModeLabel(state.FireMode));
@@ -239,35 +344,63 @@ namespace RealmOfAshes.Game
             SetSelected("Bolt", state.BoltAiming, false);
             SetLabel("Bolt", state.BoltAiming ? "ОТМЕНА" : "БОЛТ");
 
-            bool joystickVisible = _gameplayButtonsVisible && state.JoystickActive;
+            bool joystickVisible = _gameplayButtonsVisible;
             _joystickOuter.gameObject.SetActive(joystickVisible);
             _joystickKnob.gameObject.SetActive(joystickVisible);
             if (joystickVisible)
-                ApplyJoystick(state.JoystickBase, state.JoystickPoint,
-                              state.JoystickRadius, width, height);
+            {
+                float unit = RoaUiViewport.PixelsPerCssPixel(_canvas);
+                float art = unit * RoaTouchSkin.Factor(_layout.SafeArea.height / unit);
+                float radius = 111f * art;
+                Vector2 idle = _layout.SafeArea.min + new Vector2((RoaTouchSkin.SideInset + 113.5f) * art, radius + 6f * unit);
+                ApplyJoystick(state.JoystickActive ? state.JoystickBase : idle,
+                    state.JoystickActive ? state.JoystickPoint : idle,
+                    state.JoystickActive ? state.JoystickRadius : radius, width, height, state.JoystickActive);
+            }
             if (!_gameplayButtonsVisible) Controls?.SetFireHeld(false);
         }
 
         public bool TryGetButtonScreenRect(string id, out Rect rect)
         {
-            rect = default;
-            switch (id)
+            if (_buttons.TryGetValue(id, out ButtonView view))
             {
-                case "Inventory": rect = _layout.Inventory; return true;
-                case "Map": rect = _layout.Map; return true;
-                case "Pipboy": rect = _layout.Pipboy; return true;
-                case "Menu": rect = _layout.Menu; return true;
-                case "Fire": rect = _layout.Fire; return true;
-                case "Interact": rect = _layout.Interact; return true;
-                case "Target": rect = _layout.Target; return true;
-                case "Crouch": rect = _layout.Crouch; return true;
-                case "Reload": rect = _layout.Reload; return true;
-                case "Mode": rect = _layout.Mode; return true;
-                case "Player": rect = _layout.Player; return true;
-                case "Bolt": rect = _layout.Bolt; return true;
-                case "Vehicle": rect = _layout.Vehicle; return true;
-                default: return false;
+                rect = view.ScreenRect;
+                return rect.width > 0f && rect.height > 0f;
             }
+            rect = default;
+            return false;
+        }
+
+        /// <summary>Appends only visible controls in top-left screen coordinates.</summary>
+        public void CollectOccupiedScreenRects(List<Rect> output)
+        {
+            if (output == null) throw new ArgumentNullException(nameof(output));
+            if (!Visible || !_canvas.isActiveAndEnabled || !_layer.gameObject.activeInHierarchy) return;
+            foreach (ButtonView view in _buttons.Values)
+                if (view.Back.isActiveAndEnabled && (view.Skin != null || view.Back.color.a > 0f))
+                    AppendOccupiedRect(view.Rect, output);
+            if (_joystickOuterImage != null && _joystickOuterImage.isActiveAndEnabled)
+                AppendOccupiedRect(_joystickOuter, output);
+            if (_joystickKnobImage != null && _joystickKnobImage.isActiveAndEnabled)
+                AppendOccupiedRect(_joystickKnob, output);
+        }
+
+        private void AppendOccupiedRect(RectTransform rect, List<Rect> output)
+        {
+            if (rect == null || !rect.gameObject.activeInHierarchy) return;
+            CanvasGroup group = rect.GetComponent<CanvasGroup>();
+            if (group != null && group.alpha <= 0f) return;
+            rect.GetWorldCorners(_occupiedCorners);
+            Camera camera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
+            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            foreach (Vector3 corner in _occupiedCorners)
+            {
+                Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, corner);
+                min = Vector2.Min(min, point); max = Vector2.Max(max, point);
+            }
+            if (max.x > min.x && max.y > min.y)
+                output.Add(new Rect(min.x, Screen.height - max.y, max.x - min.x, max.y - min.y));
         }
 
         public string ButtonLabel(string id)
@@ -288,59 +421,108 @@ namespace RealmOfAshes.Game
 
         public bool SimulatePressForProbe(string id, bool pressed)
         {
-            if (!_buttons.TryGetValue(id, out ButtonView view)) return false;
+            if (!_buttons.TryGetValue(id, out ButtonView view) || !view.Rect.gameObject.activeInHierarchy) return false;
             view.Press.SimulatePress(pressed);
             return true;
         }
 
         public bool SimulateClickForProbe(string id)
         {
-            if (!_buttons.TryGetValue(id, out ButtonView view)) return false;
+            if (!_buttons.TryGetValue(id, out ButtonView view) || !view.Rect.gameObject.activeInHierarchy) return false;
             view.Press.SimulateClick();
             return true;
         }
 
+        // Callers, hit tests and touch input use framebuffer coordinates. Lay out
+        // controls in CSS pixels so a high-density canvas retains the same finger targets.
         public static Layout CalculateLayout(int width, int height, Rect safeArea)
         {
-            width = Mathf.Max(1, width);
-            height = Mathf.Max(1, height);
-            Rect viewport = new Rect(0f, 0f, width, height);
-            safeArea = Intersect(safeArea, viewport);
-            if (safeArea.width < 320f || safeArea.height < 220f) safeArea = viewport;
+            return CalculateLayout(width, height, safeArea, RoaUiViewport.PixelsPerCssPixel());
+        }
 
-            float rail = Mathf.Clamp(safeArea.height * 0.12f, 46f, 58f);
-            float railX = safeArea.xMin + 12f;
-            float railTop = safeArea.yMax - 12f;
-            Rect Rail(int index)
+        private static Layout CalculateLayout(int width, int height, Rect safeArea, float ratio)
+        {
+            float cssWidth = Mathf.Max(1, width) / ratio;
+            float cssHeight = Mathf.Max(1, height) / ratio;
+            Rect viewport = new Rect(0f, 0f, cssWidth, cssHeight);
+            safeArea = Intersect(RoaUiViewport.ScaleRect(safeArea, 1f / ratio), viewport);
+            if (safeArea.width <= 0f || safeArea.height <= 0f) safeArea = viewport;
+
+            Rect ScreenRect(Rect cssRect) => RoaUiViewport.ScaleRect(cssRect, ratio);
+            float factor = RoaTouchSkin.Factor(safeArea.height);
+            const float gap = 6f;
+            float inset = RoaTouchSkin.SideInset * factor;
+            Rect Corner(float xFromRight, float yFromBottom, float size)
             {
-                return new Rect(railX, railTop - rail - index * (rail + 6f), rail, rail);
+                float hit = Mathf.Max(44f, size * factor);
+                return new Rect(safeArea.xMax - xFromRight * factor - hit / 2,
+                    safeArea.yMin + yFromBottom * factor - hit / 2, hit, hit);
             }
-
-            float fireSize = Mathf.Clamp(Mathf.Min(safeArea.width, safeArea.height) * 0.145f,
-                                         76f, 112f);
-            Rect fire = new Rect(safeArea.xMax - fireSize - 18f,
-                                 safeArea.yMin + 22f, fireSize, fireSize);
-            float actionSize = Mathf.Clamp(Mathf.Min(safeArea.width, safeArea.height) * 0.09f,
-                                           54f, 76f);
-            Rect Action(int index)
-            {
-                int column = (index - 1) % 2;
-                int row = Mathf.FloorToInt((index - 1) / 2f);
-                float x = safeArea.xMax - actionSize - 24f
-                    - column * (actionSize + 10f);
-                float y = safeArea.yMin + fireSize + 42f + row * (actionSize + 8f);
-                return new Rect(x, y, actionSize, actionSize);
-            }
-
+            const float fireColumn = 117.5f;
+            Rect fire = Corner(fireColumn, 0, 186);
+            fire.y = safeArea.yMin + gap;
+            Rect interact = Corner(279, 0, 96);
+            interact.y = fire.y;
+            Rect extra = Corner(388, 0, 94);
+            extra.y = fire.y;
+            extra.x = Mathf.Min(extra.x, interact.xMin - extra.width - 2f);
+            Rect reload = Corner(fireColumn, 0, 103);
+            reload.y = fire.yMax + gap;
+            float menuSize = Mathf.Max(44f, 66f * factor);
+            Rect menu = new Rect(safeArea.xMin + 339f * factor - menuSize / 2f,
+                safeArea.yMax - (RoaTouchSkin.TopInset + 32.5f) * factor - menuSize / 2f, menuSize, menuSize);
+            Rect Command(int index) => ScreenRect(new Rect(reload.xMin - gap - (2 - index % 2) * 72f
+                - (1 - index % 2) * gap, fire.yMax + gap + index / 2 * (44f + gap), 72f, 44f));
+            Rect Navigation(int index) => ScreenRect(new Rect(safeArea.xMin + inset + index % 2 * 88f,
+                menu.yMin - gap - 44f - index / 2 * (44f + gap), 82f, 44f));
             return new Layout
             {
-                SafeArea = safeArea,
-                Inventory = Rail(0), Map = Rail(1), Pipboy = Rail(2), Menu = Rail(3),
-                Fire = fire,
-                Interact = Action(1), Target = Action(2), Crouch = Action(3),
-                Reload = Action(4), Mode = Action(5), Player = Action(6), Bolt = Action(7),
-                Vehicle = Action(8)
+                SafeArea = ScreenRect(safeArea), Menu = ScreenRect(menu), Extra = ScreenRect(extra),
+                Fire = ScreenRect(fire), Interact = ScreenRect(interact), Reload = ScreenRect(reload),
+                Target = Command(0), Crouch = Command(1), Mode = Command(2), Bolt = Command(3),
+                Inventory = Navigation(0), Pipboy = Navigation(1), Map = Navigation(2),
+                Player = Navigation(3), Vehicle = Navigation(4), Settings = Navigation(5)
             };
+        }
+
+        private static bool TryHudScreenRect(string name, ref RectTransform panel,
+            float width, float height, out Rect result)
+        {
+            result = default;
+            RoaHudCanvas hud = RoaGameBootstrap.Active?.HudCanvas;
+            if (hud == null) return false;
+            if (_navigationHud != hud)
+            {
+                _navigationHud = hud;
+                _quickbar = null;
+            }
+            if (panel == null)
+            {
+                foreach (RectTransform rect in hud.GetComponentsInChildren<RectTransform>(true))
+                    if (rect.name == name) { panel = rect; break; }
+            }
+            if (panel == null || !panel.gameObject.activeInHierarchy) return false;
+            Canvas canvas = panel.GetComponentInParent<Canvas>()?.rootCanvas;
+            if (canvas == null || !canvas.isActiveAndEnabled) return false;
+            Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            // WorldToScreenPoint already returns projected pixels. A nested
+            // panel Canvas has panel-sized geometry, not a viewport; scaling
+            // by that geometry would put the controls back over their HUD.
+            Rect viewport = camera != null ? camera.pixelRect : new Rect(0f, 0f, Screen.width, Screen.height);
+            if (viewport.width <= 0f || viewport.height <= 0f) return false;
+            panel.GetWorldCorners(NavigationStatusCorners);
+            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            foreach (Vector3 corner in NavigationStatusCorners)
+            {
+                Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, corner);
+                point = new Vector2((point.x - viewport.x) * width / viewport.width,
+                    (point.y - viewport.y) * height / viewport.height);
+                min = Vector2.Min(min, point); max = Vector2.Max(max, point);
+            }
+            if (max.x <= min.x || max.y <= min.y) return false;
+            result = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            return true;
         }
 
         /// <summary>
@@ -372,9 +554,25 @@ namespace RealmOfAshes.Game
 
             bool joystick = Controls.TryGetJoystickVisual(
                 out Vector2 guiBase, out Vector2 guiPoint, out float radius);
+            // A camera capture or a resized player can have a viewport that
+            // differs from Screen. Keep physical target sizes in that viewport.
+            // Canvas geometry can still describe the previous viewport until
+            // its layout pass. Read the output directly, otherwise a resize
+            // briefly produces oversized buttons and stale exclusion areas.
+            Camera outputCamera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null : _canvas.worldCamera;
+            Rect viewport = outputCamera != null ? outputCamera.pixelRect
+                : new Rect(0f, 0f, Screen.width, Screen.height);
+            int width = Mathf.Max(1, Mathf.RoundToInt(viewport.width));
+            int height = Mathf.Max(1, Mathf.RoundToInt(viewport.height));
+            float sx = width / (float)Mathf.Max(1, Screen.width);
+            float sy = height / (float)Mathf.Max(1, Screen.height);
+            Rect safe = Screen.safeArea;
+            safe = new Rect(safe.x * sx, safe.y * sy, safe.width * sx, safe.height * sy);
             var state = new Presentation
             {
-                Visible = Controls.ControlsEnabled && Controls.PlayerReady && !Controls.PipboyOpen,
+                Visible = Controls.ControlsEnabled && Controls.PlayerReady && !Controls.PipboyOpen
+                    && RoaGameBootstrap.Active?.WorldOverview?.IsOpen != true,
                 InputSuppressed = Controls.InputSuppressed,
                 PanelOpen = Controls.PanelOpen,
                 InventoryOpen = Controls.InventoryOpen,
@@ -385,16 +583,20 @@ namespace RealmOfAshes.Game
                 VehicleAvailable = Vehicles != null && Vehicles.HasVehicleEquipped,
                 Mounted = Vehicles != null && Vehicles.Mounted,
                 FireMode = Controls.CurrentFireMode,
+                Loaded = RoaGameBootstrap.Active?.Hud?.Loaded ?? 0,
+                MagazineSize = RoaGameBootstrap.Active?.Hud?.MagSize ?? 0,
+                ReserveAmmo = RoaGameBootstrap.Active?.Hud?.ReserveAmmo ?? 0,
                 JoystickActive = joystick,
-                JoystickBase = new Vector2(guiBase.x, Screen.height - guiBase.y),
-                JoystickPoint = new Vector2(guiPoint.x, Screen.height - guiPoint.y),
-                JoystickRadius = radius
+                JoystickBase = new Vector2(guiBase.x * sx, (Screen.height - guiBase.y) * sy),
+                JoystickPoint = new Vector2(guiPoint.x * sx, (Screen.height - guiPoint.y) * sy),
+                JoystickRadius = radius * Mathf.Min(sx, sy)
             };
-            PresentNow(state, Screen.width, Screen.height, Screen.safeArea);
+            PresentNow(state, width, height, safe);
         }
 
         private void Hide()
         {
+            CloseExtraActions();
             _visible = false;
             _gameplayButtonsVisible = false;
             if (_canvas != null) _canvas.enabled = false;
@@ -429,36 +631,147 @@ namespace RealmOfAshes.Game
             _layer.offsetMin = Vector2.zero;
             _layer.offsetMax = Vector2.zero;
 
-            _disc = Resources.Load<Texture2D>(
-                "ApocalypseHud/SPR_Apocalypse_Dial_Background_01") ?? CreateDiscTexture();
-            CreateButton("Inventory", "СУМКА", "ApocalypseHud/ICON_Apocalpyse_Inventory_Backpack_01",
+            _disc = CreateDiscTexture(new Color32(32, 37, 37, 222), new Color32(185, 178, 157, 235));
+            _fireDisc = CreateDiscTexture(new Color32(38, 39, 37, 239), new Color32(246, 182, 78, 255));
+            CreateExtraButton("Inventory", "СУМКА", "ApocalypseHud/ICON_Apocalpyse_Inventory_Backpack_01",
                 () => Controls?.TriggerInventory());
-            CreateButton("Map", "КАРТА", "ApocalypseHud/ICON_Apocalpyse_Map_Quest_01",
+            CreateExtraButton("Map", "КАРТА", "ApocalypseHud/ICON_Apocalpyse_Map_Quest_01",
                 () => Controls?.TriggerMap());
-            CreateButton("Pipboy", "ПУТНИК", "ApocalypseHud/ICON_Apocalpyse_Inventory_Notes_01",
+            CreateExtraButton("Pipboy", "ПУТНИК", "ApocalypseHud/ICON_Apocalpyse_Inventory_Notes_01",
                 () => Controls?.TriggerPipboy());
-            CreateButton("Menu", "МЕНЮ", "ApocalypseHud/ICON_Input_Xbox_Button_Menu_Clean",
-                () => Controls?.TriggerMenu());
+            CreateExtraButton("Settings", "НАСТРОЙКИ", null, () => Controls?.TriggerMenu());
+            CreateButton("Menu", "МЕНЮ", null,
+                () =>
+                {
+                    if (!GameplayButtonsVisible) { Controls?.TriggerMenu(); return; }
+                    bool open = !_navigationOpen;
+                    CloseExtraActions();
+                    RoaChatCanvas.Active?.CloseForTouchCommands();
+                    Controls?.SetFireHeld(false);
+                    _navigationOpen = open;
+                });
+            _menuGlyph = RoaTouchHudGlyph.Attach(_buttons["Menu"].Rect, RoaTouchHudGlyph.Shape.Menu);
+            CreateButton("Extra", "ЕЩЁ", null, ToggleExtraActions);
             CreateButton("Fire", "ОГОНЬ", "ApocalypseHud/ICON_Apocalpyse_Inventory_Weapon_01", null,
-                held => Controls?.SetFireHeld(held), true);
-            CreateButton("Interact", "ДЕЙСТВИЕ", "ApocalypseHud/ICON_Apocalpyse_Map_Unknown_01",
-                () => Controls?.TriggerInteract());
-            CreateButton("Target", "ЦЕЛЬ", "ApocalypseHud/ICON_Apocalpyse_Map_Target_01",
+                held =>
+                {
+                    if (held) CloseExtraActions();
+                    Controls?.SetFireHeld(held);
+                }, true);
+            CreateButton("Interact", "ДЕЙСТВИЕ", null,
+                () =>
+                {
+                    CloseExtraActions();
+                    Controls?.TriggerInteract();
+                });
+            CreateExtraButton("Target", "ЦЕЛЬ", "ApocalypseHud/ICON_Apocalpyse_Map_Target_01",
                 () => Controls?.TriggerTargetCycle());
-            CreateButton("Crouch", "ПРИСЕСТЬ", "ApocalypseHud/ICON_Input_PC_Arrow_Down_Clean",
+            CreateExtraButton("Crouch", "ПРИСЕСТЬ", "ApocalypseHud/ICON_Input_PC_Arrow_Down_Clean",
                 () => Controls?.TriggerCrouch());
-            CreateButton("Reload", "ПЕРЕЗАР.", "ApocalypseHud/ICON_SM_Wep_Pistol_Ammo_01",
+            CreateExtraButton("Reload", "ПЕРЕЗАР.", null,
                 () => Controls?.TriggerReload());
-            CreateButton("Mode", "РЕЖИМ", "ApocalypseHud/ICON_Input_PC_Tab_Clean",
+            CreateExtraButton("Mode", "РЕЖИМ", "ApocalypseHud/ICON_Input_PC_Tab_Clean",
                 () => Controls?.TriggerFireMode());
-            CreateButton("Player", "ИГРОК", "ApocalypseHud/ICON_Apocalpyse_Map_Message_01",
+            CreateExtraButton("Player", "ИГРОК", "ApocalypseHud/ICON_Apocalpyse_Map_Message_01",
                 () => Controls?.TriggerPlayerOrPing());
-            CreateButton("Bolt", "БОЛТ", "ApocalypseHud/ICON_SM_Wep_CrossBow_Bolt_01",
+            CreateExtraButton("Bolt", "БОЛТ", "ApocalypseHud/ICON_SM_Wep_CrossBow_Bolt_01",
                 () => BoltThrower?.ToggleAim());
-            CreateButton("Vehicle", "ЕХАТЬ", "ApocalypseHud/ICON_Apocalpyse_Map_Vehicle_01",
+            CreateExtraButton("Vehicle", "ЕХАТЬ", "ApocalypseHud/ICON_Apocalpyse_Map_Vehicle_01",
                 () => Vehicles?.Toggle());
+            CreatePockets();
             CreateJoystick();
             Hide();
+        }
+
+        private void CreatePockets()
+        {
+            for (int i = 0; i < _pocketSlots.Length; i++)
+            {
+                int slot = i;
+                string id = "Pocket" + (i + 1);
+                CreateExtraButton(id, "", null, () => Quickbar?.TriggerSlot(slot));
+                ButtonView view = _pocketSlots[i] = _buttons[id];
+                StylePocketButton(view);
+                var image = new GameObject("InventoryIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                image.transform.SetParent(view.Icon.transform, false);
+                image.rectTransform.anchorMin = Vector2.zero;
+                image.rectTransform.anchorMax = Vector2.one;
+                image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
+                view.SyntyIcon = image;
+                view.Icon.rectTransform.anchorMin = new Vector2(.13f, .22f);
+                view.Icon.rectTransform.anchorMax = new Vector2(.83f, .92f);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                image.enabled = false;
+                view.Label.alignment = TextAnchor.LowerRight;
+                view.Label.rectTransform.anchorMin = new Vector2(.13f, .09f);
+                view.Label.rectTransform.anchorMax = new Vector2(.82f, .91f);
+                Shadow shadow = view.Label.gameObject.AddComponent<Shadow>();
+                shadow.effectDistance = new Vector2(1f, -1f);
+                shadow.effectColor = new Color(0f, 0f, 0f, .85f);
+                _pocketQuantities[i] = -1;
+            }
+            CreateButton("Pockets", "", null, () => _pocketsOpen = !_pocketsOpen);
+            StylePocketButton(_buttons["Pockets"]);
+            RectTransform grid = _buttons["Pockets"].Rect;
+            for (int i = 0; i < 4; i++)
+            {
+                var mark = new GameObject("Cell", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                mark.transform.SetParent(grid, false);
+                mark.raycastTarget = false;
+                mark.color = Ink;
+                Vector2 corner = new Vector2(.29f + i % 2 * .24f, .29f + i / 2 * .24f);
+                mark.rectTransform.anchorMin = corner;
+                mark.rectTransform.anchorMax = corner + Vector2.one * .18f;
+                mark.rectTransform.offsetMin = mark.rectTransform.offsetMax = Vector2.zero;
+            }
+        }
+
+        private void StylePocketButton(ButtonView view)
+        {
+            view.Back.texture = _disc;
+            view.Press.SetNormalColor(Color.white);
+        }
+
+        private void RefreshPockets(bool visible)
+        {
+            if (!visible) _pocketsOpen = false;
+            SetVisible("Pockets", visible);
+            SetSelected("Pockets", _pocketsOpen, false);
+            for (int i = 0; i < _pocketSlots.Length; i++)
+            {
+                ButtonView view = _pocketSlots[i];
+                bool shown = visible && (i < 2 || _pocketsOpen);
+                SetVisible(view.Id, shown);
+                if (!shown) continue;
+                string id = Quickbar.SlotItemId(i);
+                bool changed = _pocketItems[i] != id;
+                if (changed)
+                {
+                    _pocketItems[i] = id;
+                    view.SyntyIcon.sprite = RoaApocalypseItemIcons.ForInventory(id);
+                    view.SyntyIcon.enabled = view.SyntyIcon.sprite != null;
+                }
+                int qty = Quickbar.SlotQuantity(i);
+                if (changed || _pocketQuantities[i] != qty)
+                {
+                    _pocketQuantities[i] = qty;
+                    bool empty = string.IsNullOrEmpty(id);
+                    view.Label.alignment = empty ? TextAnchor.MiddleCenter : TextAnchor.LowerRight;
+                    view.Label.color = empty ? new Color32(170, 163, 148, 255) : Ink;
+                    view.Label.text = empty ? (i + 1).ToString() : qty.ToString();
+                }
+                view.SyntyIcon.color = Quickbar.IsSlotAvailable(i) ? Color.white : Color.gray;
+            }
+        }
+
+        private void CreateExtraButton(string id, string label, string iconPath, Action clicked)
+        {
+            CreateButton(id, label, iconPath, () =>
+            {
+                CloseExtraActions();
+                clicked?.Invoke();
+            });
         }
 
         private void CreateButton(string id, string label, string iconPath, Action clicked,
@@ -469,40 +782,39 @@ namespace RealmOfAshes.Game
             root.transform.SetParent(_layer, false);
             RectTransform rect = (RectTransform)root.transform;
             RawImage back = root.GetComponent<RawImage>();
-            back.texture = _disc;
-            back.color = fire ? Fire : Normal;
+            bool primary = id == "Fire" || id == "Interact" || id == "Reload" || id == "Menu" || id == "Extra";
+            back.texture = fire ? _fireDisc : primary ? _disc : Texture2D.whiteTexture;
+            back.color = primary ? Color.white : Normal;
             back.raycastTarget = true;
-            var shadow = root.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.68f);
-            shadow.effectDistance = new Vector2(2f, -3f);
             RoaMobileControlPress press = root.GetComponent<RoaMobileControlPress>();
-            press.Configure(back, fire ? Fire : Normal, clicked, pressed);
+            press.Configure(back, back.color, clicked, pressed);
 
-            Image syntyIcon = AddSyntyButtonVisual(rect, iconPath, out GameObject syntySelection);
+            Image syntyIcon = AddSyntyButtonIcon(rect, iconPath, fire);
 
             var iconRoot = new GameObject("Icon", typeof(RectTransform), typeof(RawImage));
             iconRoot.transform.SetParent(root.transform, false);
             RectTransform iconRect = (RectTransform)iconRoot.transform;
-            iconRect.anchorMin = new Vector2(0.19f, 0.29f);
-            iconRect.anchorMax = new Vector2(0.81f, 0.91f);
+            iconRect.anchorMin = new Vector2(.20f, .48f);
+            iconRect.anchorMax = new Vector2(.80f, .90f);
             iconRect.offsetMin = iconRect.offsetMax = Vector2.zero;
             RawImage icon = iconRoot.GetComponent<RawImage>();
             icon.texture = string.IsNullOrEmpty(iconPath)
                 ? null : Resources.Load<Texture2D>(iconPath);
-            if (icon.texture == null)
-                icon.texture = Resources.Load<Texture2D>(LegacyIconPath(id));
+            string legacyIcon = LegacyIconPath(id);
+            if (icon.texture == null && !string.IsNullOrEmpty(legacyIcon))
+                icon.texture = Resources.Load<Texture2D>(legacyIcon);
             icon.color = Color.white;
             icon.raycastTarget = false;
             // RawImage без текстуры рисует сплошной белый квадрат поверх диска:
             // без спрайта кнопка остаётся текстовой, с подписью по центру.
-            bool hasIcon = icon.texture != null;
+            bool hasIcon = syntyIcon != null || icon.texture != null;
             icon.enabled = hasIcon && syntyIcon == null;
 
             var labelRoot = new GameObject("Label", typeof(RectTransform), typeof(Text));
             labelRoot.transform.SetParent(root.transform, false);
             RectTransform labelRect = (RectTransform)labelRoot.transform;
-            labelRect.anchorMin = new Vector2(0.02f, hasIcon ? 0.03f : 0.30f);
-            labelRect.anchorMax = new Vector2(0.98f, hasIcon ? 0.30f : 0.70f);
+            labelRect.anchorMin = new Vector2(.02f, hasIcon ? .02f : .18f);
+            labelRect.anchorMax = new Vector2(.98f, hasIcon ? .46f : .82f);
             labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
             Text text = labelRoot.GetComponent<Text>();
             text.font = RoaUiFont.Default;
@@ -514,70 +826,90 @@ namespace RealmOfAshes.Game
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.text = label;
-            var outline = labelRoot.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.92f);
-            outline.effectDistance = new Vector2(1f, -1f);
-
+            if (primary && !fire)
+            {
+                if (hasIcon && (id == "Interact" || id == "Reload"))
+                {
+                    RectTransform glyph = syntyIcon != null ? syntyIcon.rectTransform : iconRect;
+                    glyph.anchorMin = Vector2.one * .04f;
+                    glyph.anchorMax = Vector2.one * .96f;
+                    text.enabled = false;
+                }
+                else
+                {
+                    if (syntyIcon != null) syntyIcon.enabled = false;
+                    icon.enabled = false;
+                    labelRect.anchorMin = Vector2.zero;
+                    labelRect.anchorMax = Vector2.one;
+                    text.fontSize = id == "Menu" ? 24 : 16;
+                }
+            }
+            string skin = id == "Fire" ? "fire" : id == "Reload" ? "reload" : id == "Menu" ? "menu"
+                : id == "Extra" ? "more" : id == "Interact" ? "hand" : null;
+            if (skin != null)
+            {
+                if (syntyIcon != null) syntyIcon.enabled = false;
+                icon.texture = RoaTouchSkin.Art(skin).texture;
+                icon.color = Color.white;
+                icon.enabled = true;
+                iconRect.anchorMin = Vector2.zero;
+                iconRect.anchorMax = Vector2.one;
+                iconRect.offsetMax = iconRect.offsetMin = Vector2.zero;
+                text.enabled = fire;
+                if (fire)
+                {
+                    labelRect.anchorMin = new Vector2(.05f, .14f);
+                    labelRect.anchorMax = new Vector2(.95f, .495f);
+                    text.fontStyle = FontStyle.Normal;
+                    text.color = RoaTouchSkin.Ink;
+                }
+                back.color = Color.clear;
+                press.Configure(icon, Color.white, clicked, pressed);
+            }
             _buttons[id] = new ButtonView
             {
-                Id = id, Rect = rect, Back = back, Icon = icon, SyntyIcon = syntyIcon,
-                SyntySelection = syntySelection, Label = text,
+                Id = id, Rect = rect, Back = back, Icon = icon, Skin = skin, SyntyIcon = syntyIcon,
+                Label = text,
                 BaseFontSize = text.fontSize, Press = press
             };
         }
 
-        private static Image AddSyntyButtonVisual(RectTransform parent, string iconPath,
-                                                  out GameObject selection)
+        private static Image AddSyntyButtonIcon(RectTransform parent, string iconPath, bool fire)
         {
-            selection = null;
-            if (_syntyButtonPrefab == null)
-                _syntyButtonPrefab = Resources.Load<GameObject>(
-                    "ApocalypseHud/Button_Apocalypse_HotBar_Item_01");
-            if (_syntyButtonPrefab == null) return null;
-
-            GameObject visual = Instantiate(_syntyButtonPrefab, parent, false);
-            visual.name = "ApocalypseHudControlVisual";
-            RectTransform frame = visual.GetComponent<RectTransform>();
-            frame.anchorMin = Vector2.zero;
-            frame.anchorMax = Vector2.one;
-            frame.offsetMin = Vector2.zero;
-            frame.offsetMax = Vector2.zero;
-            frame.SetAsFirstSibling();
-
-            foreach (Button button in visual.GetComponentsInChildren<Button>(true))
-                button.enabled = false;
-            foreach (Animator animator in visual.GetComponentsInChildren<Animator>(true))
-                animator.enabled = false;
-            foreach (Graphic graphic in visual.GetComponentsInChildren<Graphic>(true))
+            if (string.IsNullOrEmpty(iconPath)) return null;
+            Sprite sprite = Resources.Load<Sprite>(iconPath);
+            if (sprite == null) return null;
+            if (_syntyIconTemplate == null)
             {
-                graphic.raycastTarget = false;
-                if (!(graphic is Image)) graphic.enabled = false;
+                var prefab = Resources.Load<GameObject>("ApocalypseHud/Button_Apocalypse_HotBar_Item_01");
+                if (prefab == null) return null;
+                foreach (Image part in prefab.GetComponentsInChildren<Image>(true))
+                {
+                    if (part.sprite != null && part.sprite.name == "ICON_SM_Wep_Pistol_Metal_01")
+                    {
+                        _syntyIconTemplate = part;
+                        break;
+                    }
+                }
             }
-            CanvasGroup group = visual.AddComponent<CanvasGroup>();
-            group.interactable = false;
-            group.blocksRaycasts = false;
+            if (_syntyIconTemplate == null) return null;
 
-            Transform input = visual.transform.Find("Input");
-            if (input != null) input.gameObject.SetActive(false);
-            Transform highlighted = visual.transform.Find("Highlighted");
-            if (highlighted != null) highlighted.gameObject.SetActive(false);
-            Transform selected = visual.transform.Find("Selected");
-            if (selected != null)
-            {
-                selection = selected.gameObject;
-                selection.SetActive(false);
-            }
-
-            Sprite iconSprite = Resources.Load<Sprite>(iconPath);
-            foreach (Image image in visual.GetComponentsInChildren<Image>(true))
-            {
-                if (image.sprite == null ||
-                    image.sprite.name != "ICON_SM_Wep_Pistol_Metal_01") continue;
-                image.sprite = iconSprite;
-                image.enabled = iconSprite != null;
-                return iconSprite != null ? image : null;
-            }
-            return null;
+            // The action borrows the pack icon. Its hit area and caption belong
+            // to the touch button and must remain clear of decorative hotbar art.
+            Image icon = Instantiate(_syntyIconTemplate, parent, false);
+            icon.name = "ActionIcon";
+            icon.sprite = sprite;
+            icon.color = fire ? Ink : RoaUiPalette.InkLabel;
+            icon.enabled = true;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            RectTransform rect = icon.rectTransform;
+            rect.localScale = Vector3.one;
+            rect.localRotation = Quaternion.identity;
+            rect.anchorMin = new Vector2(.20f, .48f);
+            rect.anchorMax = new Vector2(.80f, .90f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            return icon;
         }
 
         private static string LegacyIconPath(string id)
@@ -603,38 +935,49 @@ namespace RealmOfAshes.Game
 
         private void CreateJoystick()
         {
-            _joystickOuter = CreateJoystickPart("JoystickOuter", 0.52f,
-                new Color(0.77f, 0.68f, 0.48f, 0.80f), out _joystickOuterImage);
-            _joystickKnob = CreateJoystickPart("JoystickKnob", 0.72f,
-                new Color(1f, 0.82f, 0.51f, 0.96f), out _joystickKnobImage);
+            _joystickOuter = CreateJoystickPart("JoystickOuter",
+                Color.white, out _joystickOuterImage);
+            _joystickKnob = CreateJoystickPart("JoystickKnob",
+                Color.white, out _joystickKnobImage);
             _joystickOuter.gameObject.SetActive(false);
             _joystickKnob.gameObject.SetActive(false);
         }
 
-        private RectTransform CreateJoystickPart(string name, float alpha, Color color,
+        private RectTransform CreateJoystickPart(string name, Color color,
                                                   out RawImage image)
         {
             var root = new GameObject(name, typeof(RectTransform), typeof(RawImage));
             root.transform.SetParent(_layer, false);
             RectTransform rect = (RectTransform)root.transform;
             image = root.GetComponent<RawImage>();
-            image.texture = _disc;
-            color.a *= alpha;
+            image.texture = RoaTouchSkin.Art(name == "JoystickOuter" ? "stick-ring" : "stick-thumb").texture;
             image.color = color;
             image.raycastTarget = false;
             return rect;
         }
 
-        private void ApplyLayout(int width, int height, Rect safeArea)
+        private void ApplyLayout(int width, int height, Rect safeArea, Layout next)
         {
             _layoutWidth = width;
             _layoutHeight = height;
             _layoutSafe = safeArea;
-            _layout = CalculateLayout(width, height, safeArea);
+            _layoutScale = CanvasScale(width, height);
+            _layout = next;
             SetScreenRect("Inventory", _layout.Inventory, width, height);
             SetScreenRect("Map", _layout.Map, width, height);
             SetScreenRect("Pipboy", _layout.Pipboy, width, height);
+            SetScreenRect("Settings", _layout.Settings, width, height);
             SetScreenRect("Menu", _layout.Menu, width, height);
+            SetScreenRect("Extra", _layout.Extra, width, height);
+            float unit = RoaUiViewport.PixelsPerCssPixel(_canvas);
+            float gap = 4f * unit;
+            float size = 44f * unit;
+            float right = _layout.Extra.xMin - gap;
+            Rect PocketRect(int column, int row) => new Rect(right - size - column * (size + gap),
+                _layout.Extra.yMin + row * (size + gap), size, size);
+            SetScreenRect("Pockets", PocketRect(0, 0), width, height);
+            for (int i = 0; i < _pocketSlots.Length; i++)
+                SetScreenRect(_pocketSlots[i].Id, i < 2 ? PocketRect(2 - i, 0) : PocketRect(5 - i, 1), width, height);
             SetScreenRect("Fire", _layout.Fire, width, height);
             SetScreenRect("Interact", _layout.Interact, width, height);
             SetScreenRect("Target", _layout.Target, width, height);
@@ -657,12 +1000,37 @@ namespace RealmOfAshes.Game
         private void FitLabel(ButtonView view)
         {
             Text label = view.Label;
-            label.fontSize = view.BaseFontSize;
             if (_layoutWidth <= 0 || !TryGetButtonScreenRect(view.Id, out Rect button)) return;
             float scale = CanvasScale(_layoutWidth, _layoutHeight);
+            if (view.Skin != null)
+            {
+                float density = RoaUiViewport.PixelsPerCssPixel(_canvas);
+                float art = density * RoaTouchSkin.Factor(_layout.SafeArea.height / density);
+                Texture texture = view.Icon.texture;
+                // The fire and reload hit targets share a column. Optical offsets centre
+                // their different silhouettes inside those targets.
+                Vector2 optical = view.Id == "Fire" ? new Vector2(-2.5f, 0f)
+                    : view.Id == "Reload" ? new Vector2(3f, -.5f) : Vector2.zero;
+                Vector2 center = button.center + optical * art;
+                float left = Mathf.Round(center.x - texture.width * art * .5f);
+                float top = Mathf.Round(_layoutHeight - center.y - texture.height * art * .5f);
+                float right = left + Mathf.Round(texture.width * art);
+                float upper = _layoutHeight - top;
+                float bottom = upper - Mathf.Round(texture.height * art);
+                view.Icon.rectTransform.anchorMin = new Vector2((left - button.xMin) / button.width, (bottom - button.yMin) / button.height);
+                view.Icon.rectTransform.anchorMax = new Vector2((right - button.xMin) / button.width, (upper - button.yMin) / button.height);
+                if (view.Id == "Fire")
+                {
+                    label.fontSize = Mathf.RoundToInt(38f * art / scale);
+                    return;
+                }
+            }
+            bool navigation = view.Id == "Inventory" || view.Id == "Map" || view.Id == "Pipboy" || view.Id == "Menu";
+            float ratio = RoaUiViewport.PixelsPerCssPixel(_canvas);
+            int floor = Mathf.CeilToInt((navigation || view.Id == "Extra" ? 14f : 12f) * ratio / scale);
+            label.fontSize = Mathf.Max(floor, navigation ? floor : view.BaseFontSize);
             RectTransform box = label.rectTransform;
             float width = button.width * (box.anchorMax.x - box.anchorMin.x) / scale;
-            int floor = Mathf.CeilToInt(MinLabelPixels / scale);
             while (label.fontSize > floor && label.preferredWidth > width)
                 label.fontSize--;
         }
@@ -682,25 +1050,62 @@ namespace RealmOfAshes.Game
         }
 
         private void ApplyJoystick(Vector2 screenBase, Vector2 screenPoint, float radius,
-                                   int width, int height)
+                                   int width, int height, bool dragging)
         {
-            radius = Mathf.Clamp(radius, 42f, 68f);
-            float outer = radius * 1.28f;
-            Vector2 delta = Vector2.ClampMagnitude(screenPoint - screenBase, radius);
-            SetScreenRect(_joystickOuter,
-                new Rect(screenBase.x - outer, screenBase.y - outer, outer * 2f, outer * 2f),
-                width, height);
-            const float knob = 34f;
-            Vector2 knobCenter = screenBase + delta;
-            SetScreenRect(_joystickKnob,
-                new Rect(knobCenter.x - knob, knobCenter.y - knob, knob * 2f, knob * 2f),
-                width, height);
+            float ratio = RoaUiViewport.PixelsPerCssPixel(_canvas);
+            radius = Mathf.Clamp(radius, 42f * ratio, 68f * ratio);
+            float outer = 111f * ratio * RoaTouchSkin.Factor(_layout.SafeArea.height / ratio);
+            // Keep the input origin and full movement range even when the floating
+            // visual needs to sit beside a slot or a display cutout.
+            Vector2 direction = Vector2.ClampMagnitude((screenPoint - screenBase) / radius, 1f);
+            Vector2 center = JoystickCenter(screenBase, outer, width, height);
+            float art = outer / 111f;
+            Vector2 knobCenter = center + (dragging ? direction * (outer - 44f * art) : new Vector2(1f, 5.5f) * art);
+            SetStickArt(_joystickOuter, _joystickOuterImage.texture, center, new Vector2(119.5f, 122.5f), art, width, height);
+            SetStickArt(_joystickKnob, _joystickKnobImage.texture, knobCenter, new Vector2(51.5f, 54f), art, width, height);
+        }
+
+        private static void SetStickArt(RectTransform target, Texture texture, Vector2 center, Vector2 pivot,
+                                       float art, int width, int height)
+        {
+            Vector2 size = new Vector2(texture.width, texture.height) * art;
+            Vector2 corner = center - pivot * art;
+            var box = new Rect(Mathf.Round(corner.x), Mathf.Round(corner.y), Mathf.Round(size.x), Mathf.Round(size.y));
+            SetScreenRect(target, box, width, height);
+        }
+
+        private Vector2 JoystickCenter(Vector2 desired, float radius, int width, int height)
+        {
+            Rect safe = _layout.SafeArea;
+            Vector2 center = new Vector2(Mathf.Clamp(desired.x, safe.xMin + radius, safe.xMax - radius),
+                Mathf.Clamp(desired.y, safe.yMin + radius, safe.yMax - radius));
+            if (!TryHudScreenRect("Quickbar", ref _quickbar, width, height, out Rect dock))
+                return center;
+
+            float gap = radius + 4f * RoaUiViewport.PixelsPerCssPixel(_canvas);
+            if (center.x <= dock.xMin - gap || center.x >= dock.xMax + gap ||
+                center.y <= dock.yMin - gap || center.y >= dock.yMax + gap) return center;
+
+            // The standard bottom dock leaves space on its left. Also accommodate
+            // a player who moved the dock up the screen or into the left corner.
+            if (dock.xMin - gap >= safe.xMin + radius)
+                center.x = dock.xMin - gap;
+            else if (dock.yMax + gap <= safe.yMax - radius)
+                center.y = dock.yMax + gap;
+            else if (dock.yMin - gap >= safe.yMin + radius)
+                center.y = dock.yMin - gap;
+            else
+                center.x = Mathf.Min(safe.xMax - radius, dock.xMax + gap);
+            return center;
         }
 
         private void SetScreenRect(string id, Rect rect, int width, int height)
         {
             if (_buttons.TryGetValue(id, out ButtonView view))
+            {
+                view.ScreenRect = rect;
                 SetScreenRect(view.Rect, rect, width, height);
+            }
         }
 
         private static void SetScreenRect(RectTransform target, Rect rect, int width, int height)
@@ -729,9 +1134,14 @@ namespace RealmOfAshes.Game
         private void SetSelected(string id, bool selected, bool fire)
         {
             if (!_buttons.TryGetValue(id, out ButtonView view)) return;
-            Color color = fire ? Fire : selected ? Selected : Normal;
+            if (view.Skin != null)
+            {
+                view.Back.color = !view.Icon.enabled ? Normal : Color.clear;
+                view.Press.SetNormalColor(Color.white);
+                return;
+            }
+            Color color = view.Back.texture == _disc ? (selected ? new Color(.87f, 1f, .87f) : Color.white) : fire ? Fire : selected ? Selected : Normal;
             view.Press.SetNormalColor(color);
-            if (view.SyntySelection != null) view.SyntySelection.SetActive(selected);
         }
 
         private static Rect Intersect(Rect a, Rect b)
@@ -744,7 +1154,7 @@ namespace RealmOfAshes.Game
                 ? Rect.MinMaxRect(xMin, yMin, xMax, yMax) : default;
         }
 
-        private static Texture2D CreateDiscTexture()
+        private static Texture2D CreateDiscTexture(Color fill, Color rim)
         {
             const int size = 64;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -762,10 +1172,9 @@ namespace RealmOfAshes.Game
                 for (int x = 0; x < size; x++)
                 {
                     float distance = Vector2.Distance(new Vector2(x, y), center) / radius;
-                    float edge = 1f - Mathf.SmoothStep(0.90f, 1f, distance);
-                    float ring = Mathf.Clamp01(1f - Mathf.Abs(distance - 0.82f) * 18f);
-                    byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(edge * (0.72f + ring * 0.28f)) * 255f);
-                    pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+                    Color c = Color.Lerp(fill, rim, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.88f, .94f, distance)));
+                    c.a *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.94f, 1f, distance));
+                    pixels[y * size + x] = c;
                 }
             }
             texture.SetPixels32(pixels);
@@ -848,8 +1257,8 @@ namespace RealmOfAshes.Game
         private void ApplyVisual()
         {
             if (_graphic != null)
-                _graphic.color = _down ? Color.Lerp(_normal, Color.white, 0.28f) : _normal;
-            transform.localScale = _down ? Vector3.one * 0.91f : Vector3.one;
+                _graphic.color = _down ? Color.Lerp(_normal, Color.gray, .35f) : _normal;
+            // Keep the raycast area stable during a hold, including at its edges.
         }
     }
 }

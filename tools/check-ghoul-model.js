@@ -156,10 +156,8 @@ const unityModelFileByKey = new Map(Array.from(
   unityEnemyModels.matchAll(/\{\s*"(\w+)",\s*Wasteland\s*\+\s*"([^"]+\.glb)"\s*\}/g),
   match => [match[1], match[2]]
 ));
-for (const key of ['enemyGhoul', 'kromkaBurned']) {
-  assert.strictEqual(unityModelFileByKey.get(key), 'npc_ghoul.glb',
-    `ghoul loader integration is missing: Unity key ${key}`);
-}
+assert.strictEqual(unityModelFileByKey.get('enemyGhoul'), 'npc_ghoul.glb', 'legacy ghoul asset route');
+assert.strictEqual(unityModelFileByKey.get('kromkaBurned'), 'npc_kromka_burned.glb', 'current Burned asset route');
 
 async function verifyThreeRuntime() {
   global.ProgressEvent = global.ProgressEvent || class ProgressEvent {};

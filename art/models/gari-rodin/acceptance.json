@@ -1,0 +1,69 @@
+{
+  "schema": "kromka.gari-rodin-acceptance.v1",
+  "modelSHA256": "a096c6dfe9dede7cd8becd16a60d0d9c8dfddb4f890f6f2ffd558c16a7e00cf8",
+  "status": "runtime integration verified; owner artistic acceptance pending",
+  "topology": {
+    "vertices": 9002,
+    "triangles": 18000,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 25,
+  "maxInfluences": 4,
+  "checks": {
+    "glb": "PASS: six moving clips, normalized finite skin, four moving paws in walk/run, sideways death, single UV and textured surface",
+    "collider": "selected model entry regenerated from actual GLB",
+    "unityProbe": {
+      "status": "PASS",
+      "models": [
+        {
+          "species": "gari",
+          "renderers": 1,
+          "bones": 25,
+          "animations": [
+            "idle",
+            "walk",
+            "run",
+            "attack",
+            "hurt",
+            "death"
+          ]
+        }
+      ],
+      "at": "2026-10-16T14:52:30.4039520Z"
+    },
+    "compile": "PASS",
+    "unityParity": "PASS",
+    "liveClient": {
+      "status": "PASS",
+      "captures": 6,
+      "samples": 11
+    },
+    "health": "HTTP 200",
+    "socketIO": "joined disposable test arena"
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 896,
+      "height": 414
+    }
+  ],
+  "restoration": {
+    "environment": true,
+    "preferences": true,
+    "quality": true,
+    "sceneDirty": false
+  },
+  "comparison": "reference-comparison.png",
+  "limitations": [
+    "Artistic acceptance awaits owner feedback; concept and actual renders are shown side by side",
+    "Six base clips; no new gameplay ability added",
+    "Mobile landscape rendered in Unity on PC; no physical mobile-device test",
+    "No 100-player benchmark",
+    "Other seven species unchanged; they were not rechecked"
+  ]
+}

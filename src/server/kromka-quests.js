@@ -29,7 +29,8 @@ function objectiveEventMatches(binding = {}, context = {}) {
   }
   if (type === 'anomaly') {
     const types = (Array.isArray(binding.anomalyTypes) ? binding.anomalyTypes : []).map(String);
-    return source === 'bolt_discharge' && (!types.length || types.includes(String(context.anomalyType || '')));
+    const expectedSource = binding.action === 'extract_core' ? 'quest_object' : 'bolt_discharge';
+    return source === expectedSource && (!types.length || types.includes(String(context.anomalyType || '')));
   }
   if (type === 'artifact') return source === 'artifact_pickup';
   return false;
@@ -202,6 +203,7 @@ function repeatableReward(stateInput = {}, templateId = '', catalog = {}) {
 
 function publicQuestJournal(stateInput = {}, catalog = {}) {
   const state = sanitizeQuestState(stateInput, catalog);
+  const byId = indexes(catalog);
   const stage = completedCampaignOrder(state, catalog) + 1;
   const visible = quest => Number(quest.hiddenUntilStage || -1) <= stage || !!state.active[quest.id] || !!state.completed[quest.id];
   const locked = quest => {
@@ -223,7 +225,12 @@ function publicQuestJournal(stateInput = {}, catalog = {}) {
     if (type === 'object' || type === 'objects') return locations.length
       ? `Найдите и используйте объект задания: ${locations.join(', ')}.`
       : 'Найдите и используйте объект задания.';
-    if (type === 'dialogue' || type === 'allies') return npcs.length ? `Поговорите с: ${npcs.join(', ')}.` : 'Поговорите с указанным персонажем.';
+    if (type === 'dialogue' || type === 'allies') {
+      if (!npcs.length) return 'Поговорите с указанным персонажем.';
+      const label = npcs.length === 1 ? 'Собеседник' : 'Собеседники';
+      return `${label} — ${npcs.join(', ')}.`;
+    }
+    if (type === 'anomaly' && binding.action === 'extract_core') return 'Подойдите к центру Звона после своего броска и исследуйте сердечник. Если поле ожило, бросьте болт ещё раз.';
     if (type === 'anomaly') return 'Найдите указанную аномалию и воздействуйте на неё болтом.';
     if (type === 'artifact') return 'Подберите требуемый артефакт в игровом мире.';
     return '';
@@ -246,6 +253,8 @@ function publicQuestJournal(stateInput = {}, catalog = {}) {
       ? (active.awaitingOutcome ? 'choice' : active.awaitingTurnIn ? 'turnin' : 'active')
       : locked(quest) ? 'locked' : 'available';
     const dialogue = catalog.questDialogues?.[quest.id] || quest.dialogue || {};
+    const outcomeId = state.completed[quest.id]?.outcomeId || '';
+    const outcomeLabel = outcomeId ? (publicOutcomes(quest).find(row => row.id === outcomeId)?.label || '') : '';
     const dialogueKey = status === 'available' ? 'briefing'
       : status === 'active' ? 'progress'
       : status === 'choice' || status === 'turnin' ? 'resolution'
@@ -266,13 +275,14 @@ function publicQuestJournal(stateInput = {}, catalog = {}) {
       objectiveProgressCurrent: target > 1 ? current : 0,
       objectiveProgressTarget: target > 1 ? target : 0,
       outcomes: active?.awaitingOutcome ? publicOutcomes(quest) : [],
-      outcomeId: state.completed[quest.id]?.outcomeId || ''
+      outcomeId,
+      outcomeLabel
     };
   };
   return {
     version: QUEST_STATE_VERSION,
     campaign: (catalog.campaign || []).filter(visible).map(view),
-    factions: Object.fromEntries(Object.entries(catalog.factionChains || {}).map(([factionId, ids]) => [factionId, ids.map(id => indexes(catalog)[id]).filter(quest => quest && visible(quest)).map(view)]).filter(([id]) => id !== 'continuity' || stage >= 3)),
+    factions: Object.fromEntries(Object.entries(catalog.factionChains || {}).map(([factionId, ids]) => [factionId, ids.map(id => byId[id]).filter(quest => quest && visible(quest)).map(view)]).filter(([id]) => id !== 'continuity' || stage >= 3)),
     mechanic: (catalog.mechanicQuests || []).filter(visible).map(view),
     personal: (catalog.personalQuests || []).filter(visible).map(view),
     knownSecrets: [...state.knownSecrets], outcomeTags: [...state.outcomeTags]

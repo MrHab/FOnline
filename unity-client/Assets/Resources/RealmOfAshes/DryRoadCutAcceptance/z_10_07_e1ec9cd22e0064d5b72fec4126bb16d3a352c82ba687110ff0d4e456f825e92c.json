@@ -1,0 +1,28 @@
+{
+    "nativeCaptureManifestSHA256": "807287794b23269c0404391c7cd179add84da90aa613fe3bed4f6893c7e67110",
+    "entries": [
+        {
+            "schema": "roa.dryRoadCutRetainingAcceptance.v1",
+            "id": "z_10_07_closed_street_earthwork",
+            "ownerZoneId": "z_10_07",
+            "acceptedGeometryHash": "71d683bb216a93714c03e3e98cf0fdd720db6f133ae7c75a36a0afc01c8340c9",
+            "sourceGroundHash": "9b6428020b4215e9bf671f3e9f31c19f579050e74966ed5101781fb14ca42b4b",
+            "sourceProfileHash": "470d31e9dd1dbf718f36b98c00bda2204aa200e8391fc9b5620b12937b732480",
+            "recipeHash": "1cfeae73f377461039301da2ac6331676c843429733eb2b18a775128adc4ab94",
+            "beforeMeshHash": "ca1a3e9329e7b7a88551611f688b59c632ddfafb47489a8882736caf4eee1b7d",
+            "afterMeshHash": "f2796da5607aeaa9a612a46cb65fada2b14e199616a1dc5b2a45706004cd2b0f",
+            "actualWaterMeshHash": "5fb0a281849c2c55e392cdd439f2a73755586bd285bb7f943c9d2b29a5f0bca9",
+            "sourceWaterMeshHash": "f04f7e3ef3a69b3866592eaa4f8b771d1a75463d6aa81928bceb9f477b650fd8",
+            "trafficHash": "8b1ab787f48720ac723fa9e2eb1b0433890e61062c923eb67b8a5fe29562f4ac",
+            "bearingsHash": "e7b223795713f1d7b85cb2f29abe43279a241b1c1123f43fcad97035d32871f6",
+            "beforeCaptureSHA256": "252eeb7e92bb3096fcddd235ef2ff29eb06d5f51236ff7db28aa69d61b4f97e8",
+            "afterCaptureSHA256": "807287794b23269c0404391c7cd179add84da90aa613fe3bed4f6893c7e67110",
+            "trafficCaptureSHA256": "06e4e02d1dafe93484cfef623b4f0e3f664ba37df7446ca58cc3de85d2ba8236",
+            "bearingsCaptureSHA256": "c140e6a7ceebe107e22f7583fce5f82462c5189d0d7fc7f349ca07f7e5e42169",
+            "acceptanceHash": "7760d2256c16925d907be93e858c76bf12b73a4d67c413425aa83e87fa15b87f",
+            "acceptedRenderMeshHash": "b825d9eafd584577b1ed0f4364d1116c6705caf7d8ffb44512aaf95cb5cffdc1",
+            "acceptedCompactHeaderHash": "e1ec9cd22e0064d5b72fec4126bb16d3a352c82ba687110ff0d4e456f825e92c",
+            "acceptedPieceCount": 144199
+        }
+    ]
+}

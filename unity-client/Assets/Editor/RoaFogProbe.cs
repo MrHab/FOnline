@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Object = UnityEngine.Object;
 using System.Text;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using RealmOfAshes.Game;
 using RealmOfAshes.World;
 using UnityEditor;
@@ -45,9 +46,9 @@ namespace RealmOfAshes.EditorTools
             int clear = 0;
             var expected = new Dictionary<string, RoaAuthoredVision.Kind>
             {
-                { "oldDepot/depot_scrap_01", RoaAuthoredVision.Kind.Cover },
-                { "relayStation/relay_antenna_01", RoaAuthoredVision.Kind.Cover },
-                { "resourceOldKlimFarm/farm_patch_01", RoaAuthoredVision.Kind.Clear }
+                { "oldDepot/depot_scrap_01", RoaAuthoredVision.Kind.Block },
+                { "tutorialCaravanYard/yard_ore", RoaAuthoredVision.Kind.Cover },
+                { "oldDepot/rest_campfire_01", RoaAuthoredVision.Kind.Clear }
             };
             var found = new HashSet<string>();
 
@@ -106,6 +107,8 @@ namespace RealmOfAshes.EditorTools
             if (found.Count != expected.Count)
                 throw new InvalidOperationException("authored LOS fixtures are missing");
 
+            CheckHarvestClassifiers();
+
             var host = new GameObject("RoaFogAudit");
             host.hideFlags = HideFlags.HideAndDontSave;
             try
@@ -129,6 +132,32 @@ namespace RealmOfAshes.EditorTools
         /// прежнего набора collision всегда "none", и правила укрытий, ждавшие
         /// collision "resource", не срабатывали ни на одной строке.
         /// </summary>
+        private static void CheckHarvestClassifiers()
+        {
+            // These low resource models use collision=none; collision alone must not decide harvest semantics.
+            foreach (string model in new[] { "scrapHeap", "oreOutcrop", "deadTreeB", "deadwood", "gardenPatch" })
+            {
+                var entry = new LocationObject { Id = "harvest-fixture", Model = model, Collision = "none",
+                    ResourceType = "fixture-resource", Vision = JObject.Parse(model == "gardenPatch"
+                        ? "{\"blocks\":false}" : "{\"mode\":\"cover\"}") };
+                RequireHarvestKind(entry, model);
+                entry.ResourceType = null;
+                entry.Tags = new List<string> { "harvestable" };
+                RequireHarvestKind(entry, model);
+            }
+            var nativeSkip = new LocationObject { Model = "scrapHeap", Collision = "solid",
+                Tags = new List<string> { "scrap" }, Vision = JObject.Parse("{\"blocks\":true}") };
+            if (IsHarvestNode(nativeSkip, "solid") || RoaAuthoredVision.Resolve(nativeSkip) != RoaAuthoredVision.Kind.Block)
+                throw new InvalidOperationException("scenery skip was misclassified as a low harvest pile");
+        }
+
+        private static void RequireHarvestKind(LocationObject entry, string model)
+        {
+            RoaAuthoredVision.Kind expected = model == "gardenPatch" ? RoaAuthoredVision.Kind.Clear : RoaAuthoredVision.Kind.Cover;
+            if (!IsHarvestNode(entry, "none") || RoaAuthoredVision.Resolve(entry) != expected)
+                throw new InvalidOperationException(model + " collision=none harvest classifier failed");
+        }
+
         private static bool IsHarvestNode(LocationObject entry, string collision)
         {
             if (!string.IsNullOrEmpty(entry.ResourceType) || !string.IsNullOrEmpty(entry.Resource)) return true;
@@ -272,7 +301,7 @@ namespace RealmOfAshes.EditorTools
             var location = new LocationDefinition
             {
                 Id = "probe",
-                Map = new MapDefinition { Width = 32, Depth = 32, Origin = "center" },
+                Map = new MapDefinition { Width = 64, Depth = 64, Origin = "center" },
                 Objects = new List<LocationObject>()
             };
 

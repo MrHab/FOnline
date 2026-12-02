@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -112,7 +113,17 @@ namespace RealmOfAshes.Game
         public int ChannelTrackCount { get { return _order.Count; } }
         public string NowPlayingTitle { get; private set; } = string.Empty;
         public string NextUpTitle { get; private set; } = string.Empty;
-        public bool MusicPlaying { get { return _music != null && _music.isPlaying && _music.clip != null; } }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] private static extern void RoaRadioPlay(string url, double offset);
+        [DllImport("__Internal")] private static extern void RoaRadioPreload(string url);
+        [DllImport("__Internal")] private static extern int RoaRadioStatus();
+        [DllImport("__Internal")] private static extern void RoaRadioSync(double offset, double tolerance);
+        [DllImport("__Internal")] private static extern void RoaRadioGain(float gain);
+        [DllImport("__Internal")] private static extern void RoaRadioStop();
+        public bool MusicPlaying => _hasCurrentTrack && RoaRadioStatus() == 1;
+#else
+        public bool MusicPlaying => _music != null && _music.isPlaying && _music.clip != null;
+#endif
         public bool Playing { get { return MusicPlaying && _music.volume > 0.001f; } }
         /// <summary>Поправка местных часов к серверным, секунды (из заголовка Date манифеста).</summary>
         public double ClockOffsetSeconds { get; private set; }
@@ -162,7 +173,8 @@ namespace RealmOfAshes.Game
 
         private void OnDestroy()
         {
-            if (Active == this) Active = null;
+            if (Active != this) return;
+            Active = null;
             StopMusic();
         }
 
@@ -209,10 +221,13 @@ namespace RealmOfAshes.Game
             {
                 float musicTarget = live && MusicPlaying ? MusicVolume : 0f;
                 _music.volume = Mathf.MoveTowards(_music.volume, musicTarget, dt * MusicFadeSpeed);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                RoaRadioGain(_music.volume * AudioListener.volume);
+#endif
             }
             if (!live)
             {
-                if (MusicPlaying && _music.volume <= 0.001f) StopMusic();
+                if (_currentSlot >= 0 && _music != null && _music.volume <= 0.001f) StopMusic();
                 return;
             }
 
@@ -351,6 +366,11 @@ namespace RealmOfAshes.Game
                 NowPlayingTitle = string.Empty;
                 _currentSlot = slot;
                 NextUpTitle = _order.Count > 1 ? _tracks[_order[(slot + 1) % _order.Count]].Caption : string.Empty;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                RoaRadioStop();
+                _nextSlot = -1;
+                _nextLoadAttemptAt = 0f;
+#else
                 if (_nextClip != null && _nextSlot == slot)
                 {
                     StartClip(track, _nextClip, offset);
@@ -363,8 +383,40 @@ namespace RealmOfAshes.Game
                     _nextClip = null;
                     _nextSlot = -1;
                 }
+#endif
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (inGap)
+            {
+                if (_hasCurrentTrack) RoaRadioStop();
+                _hasCurrentTrack = false;
+            }
+            else if (_hasCurrentTrack && RoaRadioStatus() < 0)
+            {
+                RoaRadioStop();
+                _hasCurrentTrack = false;
+                NowPlayingTitle = string.Empty;
+                _nextLoadAttemptAt = Time.unscaledTime + Mathf.Min(30f, 2f * ++_trackFailures);
+            }
+            else if (!_hasCurrentTrack && Time.unscaledTime >= _nextLoadAttemptAt)
+            {
+                RoaRadioPlay(TrackUrl(track), offset);
+                _hasCurrentTrack = true;
+                NowPlayingTitle = track.Caption;
+            }
+            else if (MusicPlaying && Time.unscaledTime >= _nextDriftCheckAt)
+            {
+                _trackFailures = 0;
+                _nextDriftCheckAt = Time.unscaledTime + DriftCheckSeconds;
+                RoaRadioSync(offset, DriftToleranceSeconds);
+            }
+            if (_order.Count > 1 && _nextSlot < 0 && slotDuration + GapSeconds - offset <= PreloadLeadSeconds)
+            {
+                _nextSlot = (slot + 1) % _order.Count;
+                RoaRadioPreload(TrackUrl(_tracks[_order[_nextSlot]]));
+            }
+#else
             if (_hasCurrentTrack)
             {
                 if (inGap)
@@ -388,7 +440,11 @@ namespace RealmOfAshes.Game
             if (_order.Count > 1 && _nextClip == null && !_loadingTrack && remaining <= PreloadLeadSeconds
                 && Time.unscaledTime >= _nextLoadAttemptAt)
                 StartCoroutine(LoadTrack((slot + 1) % _order.Count, true));
+#endif
         }
+
+        private string TrackUrl(Track track) =>
+            RadioBaseUrl() + "/radio/" + UnityWebRequest.EscapeURL(track.File).Replace("+", "%20");
 
         private string RadioBaseUrl()
         {
@@ -484,7 +540,7 @@ namespace RealmOfAshes.Game
             _loadingTrack = true;
             int request = ++_trackRequest;
             Track track = _tracks[_order[slot]];
-            string url = RadioBaseUrl() + "/radio/" + UnityWebRequest.EscapeURL(track.File).Replace("+", "%20");
+            string url = TrackUrl(track);
             using (UnityWebRequest web = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG))
             {
                 // Клип грузится целиком: по расписанию нужно вставать в середину записи,
@@ -547,6 +603,10 @@ namespace RealmOfAshes.Game
 
         private void StopMusic()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            RoaRadioStop();
+            RoaRadioPreload(null);
+#endif
             _trackRequest++;
             _loadingTrack = false;
             if (_music != null)

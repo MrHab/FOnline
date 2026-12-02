@@ -183,6 +183,9 @@ async function checkServer() {
     expectFrame(storm, scenario.exposed, scenario.exposed.id);
     assert.equal(storm.here?.inside, true, `${scenario.exposed.id}: the player at the zone centre must be under the storm`);
     await waitFor(() => hits.find(row => row.at >= since), 4500, `no shiftExposure damage under the storm in ${scenario.exposed.id}`);
+    await waitFor(() => states.find(row => row.at >= since && row.payload?.locationId === scenario.exposed.id
+      && row.payload?.radiationRate > 0 && row.payload?.radiation > 0),
+    4500, `no accumulated storm dose in ${scenario.exposed.id}`);
 
     // 2. Ворота зоны лежат по рамке на своей стороне сектора.
     const def = (await getJson(`/api/locations/${scenario.exposed.id}`)).location;

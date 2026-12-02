@@ -39,4 +39,12 @@ namespace RealmOfAshes.Game
             if (canvas != null) canvas.pixelPerfect = true;
         }
     }
+
+    /// <summary>Не перестраивать интерактивные списки между нажатием и отпусканием.</summary>
+    internal static class RoaUiPointerGesture
+    {
+        public static bool Active => Input.GetMouseButton(0) || Input.GetMouseButtonUp(0)
+            || Input.GetMouseButton(1) || Input.GetMouseButtonUp(1)
+            || Input.touchCount > 0;
+    }
 }

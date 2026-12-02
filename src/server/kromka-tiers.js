@@ -1,14 +1,15 @@
 'use strict';
 
 // Тиры мира по образцу Albion: зона опасности N растит ресурсы и держит врагов
-// только тира N, а оружие, броня и инструменты существуют во всех пяти тирах.
+// своего допустимого тира не выше N (или минимального допустимого), а оружие,
+// броня и инструменты существуют во всех пяти тирах.
 // Модуль разворачивает авторские данные (data/kromka/tiers.json, items.json,
 // field-recipes.json) в полный каталог вариантов и считает прокачку профессий.
 
 const TIER_COUNT = 5;
 const TIERED_CATEGORIES = new Set(['weapons', 'armor', 'tools']);
 const PROFESSION_KINDS = new Set(['gather', 'refine', 'craft']);
-const CRAFT_LINES = new Set(['melee', 'firearms', 'heavy', 'throwing', 'armor', 'tools']);
+const CRAFT_LINES = new Set(['melee', 'firearms', 'heavy', 'throwing', 'armor', 'tools', 'cooking']);
 
 function safeId(value = '') {
   return String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
@@ -27,6 +28,19 @@ function clampTier(value) {
 function tierArray(value, fallback, min, max) {
   const source = Array.isArray(value) ? value : [];
   return Object.freeze(Array.from({ length: TIER_COUNT }, (_, index) => finite(source[index], fallback, min, max)));
+}
+
+function normalizePricingPolicy(input) {
+  if (input === undefined || input === null) return null;
+  if (typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Kromka pricing policy must be an object');
+  const out = {};
+  for (const key of ['recipeMarkup', 'conditionedRecipeMarkup']) {
+    const value = input[key];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 1 || value > Number.MAX_SAFE_INTEGER)
+      throw new TypeError(`Kromka pricing ${key} must be a finite multiplier of at least one`);
+    out[key] = value;
+  }
+  return Object.freeze(out);
 }
 
 function normalizeMaterialRow(row = {}, familyId, kind) {
@@ -103,6 +117,9 @@ function normalizeTierConfig(raw = {}) {
     }
   }
   for (const line of CRAFT_LINES) {
+    // Historical/custom tier catalogs may predate cooking; the culinary loader
+    // validates that its own profession exists whenever culinary data is loaded.
+    if (line === 'cooking') continue;
     if (!skills.some(skill => skill.kind === 'craft' && skill.line === line)) {
       throw new Error(`Kromka craft line ${line} has no profession`);
     }
@@ -125,10 +142,12 @@ function normalizeTierConfig(raw = {}) {
   }
   const qty = Array.isArray(hideDrops.qty) ? hideDrops.qty : [1, 2];
   const gathering = raw.gathering || {};
+  const pricing = normalizePricingPolicy(raw.pricing);
   return Object.freeze({
     schema: 'kromka.tiers.v1',
     version: Math.max(1, Math.floor(Number(raw.version || 1))),
     tiers: Object.freeze(tiers),
+    ...(pricing ? { pricing } : {}),
     professions: Object.freeze({
       maxLevel: Math.floor(finite(prof.maxLevel, 100, 1, 1000)),
       xpCurve: finite(prof.xpCurve, 25, 1, 1e6),
@@ -313,6 +332,29 @@ function professionForFamily(config, kind, familyId) {
 }
 
 /**
+ * Only the canonical family raw-to-refined operation may use the previous
+ * station tier. Profession access, ingredients, work and fee keep recipe tier.
+ * Catalog/client flags and recipe-name suffixes never grant this exception.
+ */
+function requiredStationTier(config, recipe) {
+  const tier = clampTier(recipe?.tier || 1);
+  if (recipe?.tier !== tier || !Array.isArray(config?.families)) return tier;
+  const family = config.families.find(row => row.refined?.ids?.[tier - 1] === recipe.output?.id);
+  const profession = family && professionForFamily(config, 'refine', family.id);
+  if (!family || !profession || recipe.id !== `${family.refined.ids[tier - 1]}refine`
+    || recipe.recipeGroup !== `${family.refined.ids[0]}refine` || recipe.station !== family.refineStation
+    || recipe.profession !== profession.id || recipe.output.qty !== 1
+    || recipe.silverFee !== config.refining.silverFee[tier - 1]
+    || recipe.workSeconds !== config.refining.workSeconds[tier - 1]) return tier;
+  const expected = { [family.raw.ids[tier - 1]]: config.refining.rawPerTier[tier - 1] };
+  if (tier > 1 && config.refining.previousRefined > 0)
+    expected[family.refined.ids[tier - 2]] = config.refining.previousRefined;
+  const inputs = Object.entries(recipe.inputs || {});
+  if (inputs.length !== Object.keys(expected).length || inputs.some(([id, qty]) => expected[id] !== qty)) return tier;
+  return Math.max(1, tier - 1);
+}
+
+/**
  * Разворачивает рецепты. Рецепт с выходом из тиражируемой группы даёт пять
  * рецептов: ключ входа «$metal» становится полуфабрикатом семейства этого
  * тира, а авторская линия ремесла (line) задаёт профессию. Переработка сырья
@@ -393,7 +435,7 @@ function expandFieldRecipeSource(rawRecipes = {}, itemIndex = {}, config) {
  * тир, собранный из цепочки полуфабрикатов, продавался бы дешевле сырья.
  * Материалы оцениваются по базовой цене, серебро — по номиналу.
  */
-function priceTieredItemsFromRecipes(rawCatalog = {}, rawRecipes = {}, config) {
+function legacyPriceTieredItemsFromRecipes(rawCatalog = {}, rawRecipes = {}, config) {
   const items = Array.isArray(rawCatalog?.items) ? rawCatalog.items : [];
   const byId = new Map(items.map(item => [item.id, item]));
   const markup = config.refining.priceMarkup;
@@ -417,6 +459,78 @@ function priceTieredItemsFromRecipes(rawCatalog = {}, rawRecipes = {}, config) {
       return floor > Number(item.basePrice || 0) ? { ...item, basePrice: floor } : item;
     })
   };
+}
+
+// Decimal authored multipliers are exact ratios: 1.1 * 100 must not round up
+// from a floating-point 110.00000000000001. Prices and recipe amounts are whole.
+function pricingRatio(value) {
+  const [mantissa, exponentText = '0'] = String(value).toLowerCase().split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  const exponent = Number(exponentText) - fraction.length;
+  const numerator = BigInt(whole + fraction);
+  return exponent >= 0 ? [numerator * 10n ** BigInt(exponent), 1n]
+    : [numerator, 10n ** BigInt(-exponent)];
+}
+
+function pricingWhole(value, label, minimum = 0) {
+  const number = Number(value);
+  if (!Number.isSafeInteger(number) || number < minimum) throw new RangeError(`Unsafe Kromka pricing ${label}`);
+  return number;
+}
+
+function priceTieredItemsFromRecipes(rawCatalog = {}, rawRecipes = {}, config) {
+  const policy = normalizePricingPolicy(config?.pricing);
+  if (!policy) return legacyPriceTieredItemsFromRecipes(rawCatalog, rawRecipes, config);
+  const items = Array.isArray(rawCatalog?.items) ? rawCatalog.items : [];
+  const byId = new Map(), conditioned = new Map(), recipes = new Map();
+  for (const item of items) {
+    if (typeof item?.id !== 'string' || !item.id || byId.has(item.id)) throw new TypeError('Invalid Kromka pricing item identity');
+    pricingWhole(item.basePrice ?? 0, `anchor ${item.id}`);
+    // Match normalizeItemCatalog's default and whitespace handling before the
+    // catalog is normalized; raw missing conditionMode means an ordinary item.
+    const mode = String(item.conditionMode || 'none').trim();
+    if (!['none', 'shared', 'runtime'].includes(mode)) throw new TypeError(`Invalid Kromka pricing condition mode: ${item.id}`);
+    byId.set(item.id, item);
+    conditioned.set(item.id, mode !== 'none');
+  }
+  for (const recipe of Array.isArray(rawRecipes?.recipes) ? rawRecipes.recipes : []) {
+    const id = recipe?.output?.id;
+    if (!byId.has(id)) throw new Error(`Unknown Kromka pricing output: ${id}`);
+    const outputQty = pricingWhole(recipe.output.qty ?? 1, `output quantity ${id}`, 1);
+    const fee = pricingWhole(recipe.silverFee ?? 0, `recipe fee ${id}`);
+    const inputs = Object.entries(recipe.inputs || {}).map(([inputId, qty]) => {
+      if (!byId.has(inputId)) throw new Error(`Unknown Kromka pricing input: ${inputId}`);
+      return [inputId, pricingWhole(qty, `input quantity ${inputId}`, 1)];
+    });
+    const rows = recipes.get(id) || [];
+    rows.push({ outputQty, fee, inputs }); recipes.set(id, rows);
+  }
+  // The old per-recipe evaluation remains an anchor as well as the authored
+  // item price. This pass never lowers an existing initial reference price.
+  const legacy = legacyPriceTieredItemsFromRecipes(rawCatalog, rawRecipes, config);
+  const prices = new Map(legacy.items.map(item => [item.id, pricingWhole(item.basePrice ?? 0, `legacy anchor ${item.id}`)]));
+  const active = new Set(), done = new Set();
+  const ordinaryRatio = pricingRatio(policy.recipeMarkup), conditionedRatio = pricingRatio(policy.conditionedRecipeMarkup);
+  function visit(id) {
+    if (done.has(id)) return prices.get(id);
+    if (active.has(id)) throw new Error(`Cyclic Kromka pricing recipe: ${id}`);
+    active.add(id);
+    let price = prices.get(id);
+    for (const recipe of recipes.get(id) || []) {
+      let batch = BigInt(recipe.fee);
+      for (const [inputId, qty] of recipe.inputs) batch += BigInt(visit(inputId)) * BigInt(qty);
+      const [numerator, denominator] = conditioned.get(id) ? conditionedRatio : ordinaryRatio;
+      const divisor = denominator * BigInt(recipe.outputQty);
+      const floor = (batch * numerator + divisor - 1n) / divisor;
+      if (floor > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`Unsafe Kromka pricing result: ${id}`);
+      price = Math.max(price, Number(floor));
+    }
+    active.delete(id); done.add(id); prices.set(id, price);
+    return price;
+  }
+  for (const id of byId.keys()) visit(id);
+  return { ...rawCatalog, items: items.map(item => prices.get(item.id) === item.basePrice
+    ? item : { ...item, basePrice: prices.get(item.id) }) };
 }
 
 // --- волокно в зонах --------------------------------------------------------------------------
@@ -484,16 +598,29 @@ function scaleArmorForTier(armor = {}, config, fromTier, toTier) {
 }
 
 /**
- * Множители врага вида `speciesId` в зоне тира `zoneTier` относительно его
- * базового тира: здоровье, урон и опыт растут вместе с силой снаряжения игроков.
+ * Фактический тир вида: наибольший допустимый не выше запрошенного, а ниже
+ * диапазона — минимальный допустимый. Неизвестный вид сохраняет тир зоны.
+ */
+function enemyTier(config, speciesId, requested) {
+  const tier = Math.floor(finite(requested, 1, 1, TIER_COUNT));
+  const allowed = config.enemies.species[safeId(speciesId)]?.tiers;
+  if (!allowed?.length) return tier;
+  return allowed.reduce((selected, value) => value <= tier ? Math.max(selected, value) : selected, 0)
+    || Math.min(...allowed);
+}
+
+/**
+ * Множители врага вида `speciesId` в его фактическом допустимом тире
+ * относительно базового тира: здоровье, урон и опыт растут вместе с силой снаряжения игроков.
  * Ниже базового тира вид не слабеет — авторская расстановка сильных видов цела.
  */
 function enemyTierScale(config, speciesId, zoneTier) {
   const row = config.enemies.species[safeId(speciesId)];
-  if (!row) return { tier: clampTier(zoneTier), hp: 1, attack: 1, xp: 1 };
-  const ratio = Math.max(1, tierRatio(config, row.baseTier, zoneTier, 'power'));
+  const tier = enemyTier(config, speciesId, zoneTier);
+  if (!row) return { tier, hp: 1, attack: 1, xp: 1 };
+  const ratio = Math.max(1, tierRatio(config, row.baseTier, tier, 'power'));
   return {
-    tier: clampTier(zoneTier),
+    tier,
     hp: Math.pow(ratio, config.enemies.hpExponent),
     attack: Math.pow(ratio, config.enemies.attackExponent),
     xp: Math.pow(ratio, config.enemies.xpExponent)
@@ -651,22 +778,32 @@ function publicTierConfig(config) {
  * Полные каталоги игры из авторских файлов: предметы и рецепты во всех тирах.
  * Этот же путь проходят сервер и проверки, поэтому они видят одни и те же ряды.
  */
-function buildTieredCatalogs({ items = {}, recipes = {}, tiers = {} } = {}) {
+function buildTieredCatalogs({ items = {}, recipes = {}, tiers = {}, culinary = null, legacyPricing = false } = {}) {
   const { normalizeItemCatalog, normalizeFieldRecipeCatalog } = require('./kromka-items');
-  const config = normalizeTierConfig(tiers);
-  const itemSource = expandItemCatalogSource(items, config);
-  const recipeSource = expandFieldRecipeSource(recipes, Object.fromEntries(itemSource.items.map(item => [item.id, item])), config);
+  const config = normalizeTierConfig(legacyPricing ? { ...tiers, pricing: null } : tiers);
+  let itemSource = expandItemCatalogSource(items, config);
+  let recipeSource = expandFieldRecipeSource(recipes, Object.fromEntries(itemSource.items.map(item => [item.id, item])), config);
+  let culinaryConfig = null;
+  if (culinary) {
+    const culinaryModule = require('./culinary');
+    culinaryConfig = culinaryModule.normalizeCulinaryConfig(culinary, config);
+    const cooking = professionForCraftLine(config, 'cooking');
+    if (cooking?.id !== culinaryConfig.profession) throw new Error('Culinary data requires craftCooking profession');
+    const expanded = culinaryModule.expandCulinaryCatalog(itemSource, recipeSource, config, culinaryConfig);
+    itemSource = expanded.items;
+    recipeSource = expanded.recipes;
+  }
   const itemCatalog = normalizeItemCatalog(priceTieredItemsFromRecipes(itemSource, recipeSource, config));
   const recipeCatalog = normalizeFieldRecipeCatalog(recipeSource, itemCatalog);
-  return { config, itemCatalog, recipeCatalog };
+  return { config, itemCatalog, recipeCatalog, culinaryConfig };
 }
 
 /** То же из каталога data/kromka репозитория (или другого data-каталога). */
-function readTieredCatalogs(dataDir) {
+function readTieredCatalogs(dataDir, { legacyPricing = false } = {}) {
   const fs = require('fs');
   const path = require('path');
   const json = name => JSON.parse(fs.readFileSync(path.join(dataDir, 'kromka', name), 'utf8'));
-  return buildTieredCatalogs({ items: json('items.json'), recipes: json('field-recipes.json'), tiers: json('tiers.json') });
+  return buildTieredCatalogs({ items: json('items.json'), recipes: json('field-recipes.json'), tiers: json('tiers.json'), culinary: json('culinary.json'), legacyPricing });
 }
 
 module.exports = {
@@ -683,9 +820,11 @@ module.exports = {
   designateFiberNodes,
   professionForCraftLine,
   professionForFamily,
+  requiredStationTier,
   scaleWeaponForTier,
   scaleArmorForTier,
   tierWearMultiplier,
+  enemyTier,
   enemyTierScale,
   speciesLivesInTier,
   professionLevel,

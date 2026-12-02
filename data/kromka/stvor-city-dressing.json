@@ -1,0 +1,664 @@
+{
+  "schema": "roa.stvorCityDressing.v1",
+  "locationId": "sluiceCity",
+  "status": "authored-functional-placement",
+  "theme": "Служебный город гидроузла Управы",
+  "placementCoordinates": "x/z are actual rendered bounds centre; preserve complete native root TRS; yaw is degrees",
+  "terrainPolicy": "unchanged",
+  "importedScalePolicy": "preserve-native-authored-size",
+  "pathClearance": 2,
+  "npcClearance": 2,
+  "groups": [
+    {
+      "id": "water-treatment",
+      "name": "Водоочистной узел",
+      "purpose": "Два резервуара, наружный клапанный коллектор и бытовка с двумя напорными фильтрами, насосом и контрольными приборами. Выводы резервуаров примыкают к стенкам; подземные коммуникации связывают узлы. Это окружение существующего гидроузла, без новой игровой услуги.",
+      "items": [
+        {
+          "id": "stvor_dress_water_tank_west",
+          "prefab": "SM_Bld_WaterTank_01",
+          "x": 28,
+          "z": 67,
+          "yaw": 0,
+          "foundationLimit": 1.15,
+          "foundationPurpose": "Engineered concrete plinth / individual native sole piers on existing inclined ground; terrain remains unchanged; critic must inspect actual supports."
+        },
+        {
+          "id": "stvor_dress_water_tank_east",
+          "prefab": "SM_Bld_WaterTank_01",
+          "x": 53,
+          "z": 67,
+          "yaw": 0,
+          "foundationLimit": 1.15,
+          "foundationPurpose": "Engineered concrete plinth / individual native sole piers on existing inclined ground; terrain remains unchanged; critic must inspect actual supports."
+        },
+        {
+          "id": "stvor_dress_water_service_trailer",
+          "prefab": "SM_Bld_Trailer_01",
+          "x": 40,
+          "z": 68,
+          "yaw": 270,
+          "pressureFiltration": true
+        },
+        {
+          "id": "stvor_dress_water_barrel_a",
+          "prefab": "SM_Prop_Barrel_Water_01",
+          "x": 25,
+          "z": 61.9,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_water_barrel_b",
+          "prefab": "SM_Prop_Barrel_Water_01",
+          "x": 26.1,
+          "z": 61.9,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_water_pallet_a",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": 37,
+          "z": 62,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_water_pallet_b",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": 41,
+          "z": 62,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_water_filter_crate_a",
+          "prefab": "SM_Prop_Crate_01",
+          "x": 37,
+          "z": 62,
+          "yaw": 0,
+          "supportId": "stvor_dress_water_pallet_a"
+        },
+        {
+          "id": "stvor_dress_water_filter_crate_b",
+          "prefab": "SM_Prop_Crate_01",
+          "x": 41,
+          "z": 62,
+          "yaw": 0,
+          "supportId": "stvor_dress_water_pallet_b"
+        },
+        {
+          "id": "stvor_dress_water_spares_shelf",
+          "prefab": "SM_Prop_WorkShelf_01",
+          "x": 46.4,
+          "z": 68,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_water_service_bench",
+          "prefab": "SM_Prop_Workbench_01",
+          "x": 46.4,
+          "z": 71.2,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_water_service_tools",
+          "prefab": "SM_Prop_ToolBox_01",
+          "x": 46.4,
+          "z": 71.2,
+          "yaw": 90,
+          "supportId": "stvor_dress_water_service_bench"
+        },
+        {
+          "id": "stvor_dress_water_returns_crate",
+          "prefab": "SM_Prop_Crate_Open_01",
+          "x": 46.4,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_water_staff_cooler",
+          "prefab": "SM_Prop_WaterCooler_01",
+          "x": -25.6,
+          "z": 42.3,
+          "yaw": 180,
+          "supportId": "stvor_townhall",
+          "supportSurface": "walk-floor",
+          "purpose": "Питьевая вода в общественной приемной Управы"
+        },
+        {
+          "id": "stvor_dress_water_manifold",
+          "prefab": "SM_Prop_Pipes_Valves_01",
+          "x": 42,
+          "z": 69.655,
+          "yaw": 180,
+          "hostId": "stvor_dress_water_service_trailer",
+          "mountNormal": "+Z",
+          "mountContactMinY": 0.8,
+          "mountContactMaxY": 2.5
+        },
+        {
+          "id": "stvor_dress_water_outlet_west",
+          "prefab": "SM_Prop_Pipe_Valve_02",
+          "x": 28.0855,
+          "z": 71.1766,
+          "yaw": 0,
+          "hostId": "stvor_dress_water_tank_west",
+          "groundDatumId": "stvor_dress_water_tank_west",
+          "mountNormal": "+Z",
+          "mountContactMinY": 0.8,
+          "mountContactMaxY": 1.08,
+          "mountMinimumColumns": 1,
+          "mountMinimumVerticalSpan": 0.12,
+          "mountKind": "native-pipe-outlet-to-tank",
+          "foundationLimit": 1.15,
+          "foundationPurpose": "Shared tank plinth datum, support only the real pipe sole; native outlet ring meets actual concrete tank wall.",
+          "groundDatumOffset": 0.12
+        },
+        {
+          "id": "stvor_dress_water_outlet_east",
+          "prefab": "SM_Prop_Pipe_Valve_02",
+          "x": 53.0855,
+          "z": 71.1766,
+          "yaw": 0,
+          "hostId": "stvor_dress_water_tank_east",
+          "groundDatumId": "stvor_dress_water_tank_east",
+          "mountNormal": "+Z",
+          "mountContactMinY": 0.8,
+          "mountContactMaxY": 1.08,
+          "mountMinimumColumns": 1,
+          "mountMinimumVerticalSpan": 0.12,
+          "mountKind": "native-pipe-outlet-to-tank",
+          "foundationLimit": 1.15,
+          "foundationPurpose": "Shared tank plinth datum, support only the real pipe sole; native outlet ring meets actual concrete tank wall.",
+          "groundDatumOffset": 0.12
+        }
+      ],
+      "access": {
+        "x": 40,
+        "z": 64.8
+      },
+      "photo": {
+        "x": 40,
+        "z": 67,
+        "distance": 30,
+        "yaw": 145,
+        "pitch": 42
+      }
+    },
+    {
+      "id": "technical-yard",
+      "name": "Технический двор",
+      "purpose": "Два полноразмерных запасных трубных модуля вдоль стены, кабельные барабаны и рабочее место службы гидроузла рядом с существующим электроузлом.",
+      "items": [
+        {
+          "id": "stvor_dress_technical_pipe_a",
+          "prefab": "SM_Prop_Pipe_Large_01",
+          "x": -72,
+          "z": 19,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_technical_pipe_b",
+          "prefab": "SM_Prop_Pipe_Large_01",
+          "x": -72,
+          "z": 26,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_technical_spool_a",
+          "prefab": "SM_Prop_Spool_01",
+          "x": -69,
+          "z": 19.5,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_technical_spool_b",
+          "prefab": "SM_Prop_Spool_01",
+          "x": -69,
+          "z": 22,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_technical_workbench",
+          "prefab": "SM_Prop_Workbench_01",
+          "x": -69,
+          "z": 16.3,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_technical_tools",
+          "prefab": "SM_Prop_ToolBox_01",
+          "x": -69,
+          "z": 16.3,
+          "yaw": 90,
+          "supportId": "stvor_dress_technical_workbench"
+        },
+        {
+          "id": "stvor_dress_technical_shelf",
+          "prefab": "SM_Prop_WorkShelf_01",
+          "x": -67.7,
+          "z": 27.5,
+          "yaw": 90,
+          "foundationLimit": 0.8,
+          "foundationPurpose": "Individual concrete foot supports for the native service shelf on existing sloped technical yard; no full slab or changed terrain."
+        },
+        {
+          "id": "stvor_dress_technical_spares",
+          "prefab": "SM_Prop_Crate_01",
+          "x": -68.1,
+          "z": 25.3,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_technical_barrel_a",
+          "prefab": "SM_Prop_Barrel_01",
+          "x": -66.8,
+          "z": 17.2,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_technical_barrel_b",
+          "prefab": "SM_Prop_Barrel_01",
+          "x": -66.8,
+          "z": 18.3,
+          "yaw": 0
+        }
+      ],
+      "access": {
+        "x": -65.7,
+        "z": 21
+      },
+      "photo": {
+        "x": -69,
+        "z": 22,
+        "distance": 22,
+        "yaw": 235,
+        "pitch": 42
+      }
+    },
+    {
+      "id": "warehouse-unloading",
+      "name": "Разгрузка склада",
+      "purpose": "Три упорядоченные грузовые группы и запасные части у существующего склада, с открытыми подходами к обоим входам.",
+      "items": [
+        {
+          "id": "stvor_dress_unload_pallet_a",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": 29,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "bank_ground"
+        },
+        {
+          "id": "stvor_dress_unload_crate_a",
+          "prefab": "SM_Prop_Crate_01",
+          "x": 29,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "stvor_dress_unload_pallet_a"
+        },
+        {
+          "id": "stvor_dress_unload_pallet_b",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": 34,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "bank_ground"
+        },
+        {
+          "id": "stvor_dress_unload_crate_b",
+          "prefab": "SM_Prop_Crate_Open_01",
+          "x": 34,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "stvor_dress_unload_pallet_b"
+        },
+        {
+          "id": "stvor_dress_unload_pallet_c",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": 44,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "bank_ground"
+        },
+        {
+          "id": "stvor_dress_unload_crate_c",
+          "prefab": "SM_Prop_Crate_01",
+          "x": 44,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "stvor_dress_unload_pallet_c"
+        },
+        {
+          "id": "stvor_dress_unload_cable_spool",
+          "prefab": "SM_Prop_Spool_01",
+          "x": 47,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "bank_ground"
+        },
+        {
+          "id": "stvor_dress_unload_hand_tools",
+          "prefab": "SM_Prop_ToolBox_01",
+          "x": 29,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "stvor_dress_unload_crate_a"
+        },
+        {
+          "id": "stvor_dress_unload_sealed_barrel",
+          "prefab": "SM_Prop_Barrel_01",
+          "x": 49,
+          "z": 57,
+          "yaw": 0,
+          "supportId": "bank_ground"
+        }
+      ],
+      "access": {
+        "x": 39,
+        "z": 55.2
+      },
+      "photo": {
+        "x": 39,
+        "z": 57,
+        "distance": 27,
+        "yaw": 25,
+        "pitch": 42
+      }
+    },
+    {
+      "id": "shift-courtyard",
+      "name": "Двор смены",
+      "purpose": "Служебная бытовка, стол для отдыха и хозяйственный запас рядом с существующим костром и жителями. Проходы к жителям и огню сохраняются.",
+      "items": [
+        {
+          "id": "stvor_dress_shift_trailer",
+          "prefab": "SM_Bld_Trailer_02",
+          "x": 35,
+          "z": -45,
+          "yaw": 0,
+          "foundationLimit": 1.15,
+          "foundationPurpose": "Engineered concrete plinth / individual native sole piers on existing inclined ground; terrain remains unchanged; critic must inspect actual supports."
+        },
+        {
+          "id": "stvor_dress_shift_table",
+          "prefab": "SM_Prop_Park_Table_01",
+          "x": 31,
+          "z": -28,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_shift_chair_a",
+          "prefab": "SM_Prop_Camp_Chair_01",
+          "x": 29.4,
+          "z": -28,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_shift_chair_b",
+          "prefab": "SM_Prop_Camp_Chair_01",
+          "x": 31,
+          "z": -26.6,
+          "yaw": 180
+        },
+        {
+          "id": "stvor_dress_shift_chair_c",
+          "prefab": "SM_Prop_Camp_Chair_01",
+          "x": 32.6,
+          "z": -28,
+          "yaw": 270
+        },
+        {
+          "id": "stvor_dress_shift_water_a",
+          "prefab": "SM_Prop_Barrel_Water_01",
+          "x": 41,
+          "z": -44,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_shift_water_b",
+          "prefab": "SM_Prop_Barrel_Water_01",
+          "x": 41,
+          "z": -45.2,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_shift_bench",
+          "prefab": "SM_Prop_Plank_Bench_01",
+          "x": 31,
+          "z": -36,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_shift_supplies",
+          "prefab": "SM_Prop_Crate_01",
+          "x": 41,
+          "z": -47,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_shift_bin",
+          "prefab": "SM_Prop_RubbishBin_01",
+          "x": 41,
+          "z": -49,
+          "yaw": 0
+        }
+      ],
+      "access": {
+        "x": 39,
+        "z": -41
+      },
+      "photo": {
+        "x": 35,
+        "z": -37,
+        "distance": 29,
+        "yaw": 210,
+        "pitch": 42
+      }
+    },
+    {
+      "id": "household-corner",
+      "name": "Бытовой угол жилого квартала",
+      "purpose": "Ручное хозяйство жилого квартала: запас воды в бочках, ведра, хозяйственный ящик и скамья; без неподключённых приборов.",
+      "items": [
+        {
+          "id": "stvor_dress_household_bench",
+          "prefab": "SM_Prop_Plank_Bench_01",
+          "x": -32,
+          "z": -21,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_household_water_a",
+          "prefab": "SM_Prop_Barrel_Water_01",
+          "x": -35,
+          "z": -25,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_household_water_b",
+          "prefab": "SM_Prop_Barrel_Water_01",
+          "x": -34,
+          "z": -25,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_household_supply_crate",
+          "prefab": "SM_Prop_Crate_01",
+          "x": -36,
+          "z": -25,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_household_bucket_a",
+          "prefab": "SM_Prop_Tool_Bucket_01",
+          "x": -37,
+          "z": -24.5,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_household_bucket_b",
+          "prefab": "SM_Prop_Tool_Bucket_01",
+          "x": -37,
+          "z": -25.3,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_household_bin",
+          "prefab": "SM_Prop_RubbishBin_01",
+          "x": -33,
+          "z": -25,
+          "yaw": 0
+        }
+      ],
+      "access": {
+        "x": -35,
+        "z": -21.1
+      },
+      "photo": {
+        "x": -35,
+        "z": -23,
+        "distance": 19,
+        "yaw": 225,
+        "pitch": 42
+      }
+    },
+    {
+      "id": "clinic-waiting",
+      "name": "Двор ожидания медпункта",
+      "purpose": "Скамьи для наружного ожидания медпункта; питьевой кулер находится внутри на реальном полу. Медицинские запасы хранятся в существующем внутреннем шкафу.",
+      "items": [
+        {
+          "id": "stvor_dress_clinic_bench_a",
+          "prefab": "SM_Prop_Plank_Bench_01",
+          "x": -28,
+          "z": 21.3,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_clinic_bench_b",
+          "prefab": "SM_Prop_Plank_Bench_01",
+          "x": -23,
+          "z": 21.3,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_clinic_water",
+          "prefab": "SM_Prop_WaterCooler_01",
+          "x": -17.05,
+          "z": 26.1,
+          "yaw": 270,
+          "supportId": "stvor_clinic",
+          "supportSurface": "walk-floor",
+          "purpose": "Питьевая вода для посетителей внутри медпункта"
+        },
+        {
+          "id": "stvor_dress_clinic_waiting_bin",
+          "prefab": "SM_Prop_RubbishBin_01",
+          "x": -17,
+          "z": 20.5,
+          "yaw": 0
+        }
+      ],
+      "access": {
+        "x": -25.5,
+        "z": 23
+      },
+      "photo": {
+        "x": -24,
+        "z": 24,
+        "distance": 23,
+        "yaw": 15,
+        "pitch": 42
+      }
+    },
+    {
+      "id": "workshop-supply",
+      "name": "Двор снабжения мастерских",
+      "purpose": "Упорядоченные материалы, кабельный барабан и инструменты за общественными мастерскими; существующие услуги и проходы сохранены.",
+      "items": [
+        {
+          "id": "stvor_dress_workshop_supply_bench",
+          "prefab": "SM_Prop_Workbench_01",
+          "x": -31,
+          "z": -46.5,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_workshop_supply_tools",
+          "prefab": "SM_Prop_ToolBox_01",
+          "x": -31,
+          "z": -46.5,
+          "yaw": 90,
+          "supportId": "stvor_dress_workshop_supply_bench"
+        },
+        {
+          "id": "stvor_dress_workshop_supply_pallet_a",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": -27,
+          "z": -44.5,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_workshop_supply_crate_a",
+          "prefab": "SM_Prop_Crate_01",
+          "x": -27,
+          "z": -44.5,
+          "yaw": 0,
+          "supportId": "stvor_dress_workshop_supply_pallet_a"
+        },
+        {
+          "id": "stvor_dress_workshop_supply_pallet_b",
+          "prefab": "SM_Prop_Pallet_01",
+          "x": -24,
+          "z": -44.5,
+          "yaw": 0
+        },
+        {
+          "id": "stvor_dress_workshop_supply_crate_b",
+          "prefab": "SM_Prop_Crate_01",
+          "x": -24,
+          "z": -44.5,
+          "yaw": 0,
+          "supportId": "stvor_dress_workshop_supply_pallet_b"
+        },
+        {
+          "id": "stvor_dress_workshop_cable_spool",
+          "prefab": "SM_Prop_Spool_01",
+          "x": -23,
+          "z": -47,
+          "yaw": 90
+        },
+        {
+          "id": "stvor_dress_workshop_sealed_barrel",
+          "prefab": "SM_Prop_Barrel_01",
+          "x": -28.5,
+          "z": -47,
+          "yaw": 0
+        }
+      ],
+      "access": {
+        "x": -28.7,
+        "z": -42.6
+      },
+      "photo": {
+        "x": -28,
+        "z": -45,
+        "distance": 20,
+        "yaw": 225,
+        "pitch": 42
+      }
+    }
+  ],
+  "retire": [],
+  "notes": [
+    "План основан на actual native mesh bounds инвентаризации. Высотная опора, все столкновения и взаимодействие контроллера подлежат preflight и визуальной проверке.",
+    "Новые трубы-стояки и тонкие щиты отсутствуют: без проверенных стеновых креплений и точных стыков их установка была бы недостоверной.",
+    "Нативные резервуары имеют диаметр 8.4818м; Trailer_01 повернут вдоль северной стены и занимает 9.53813×3.84515м, Trailer_02 расположен продольно между участками и занимает 3.66382×11.85265м.",
+    "Ни один существующий объект, NPC, участок, переход, дорога, тротуар или грунт не меняется."
+  ],
+  "semanticRevision": 2,
+  "semanticRules": {
+    "coolers": "Only inside a staffed public building on its real walk floor.",
+    "notices": "Plot auction signs only belong to authored building plots; work and ration boards retain their separate services.",
+    "utilities": "No unsupported appliances, orphan valves or unconnected engineering props."
+  }
+}

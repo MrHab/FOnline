@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using RealmOfAshes.Net;
 using UnityEngine;
@@ -85,8 +86,8 @@ namespace RealmOfAshes.Game
             return mobile
                 ? new LayoutProfile(0.9f, new Vector2(12f, -12f),
                     0.625f, new Vector2(0f, 44f),
-                    0.625f, new Vector2(-62f, -8f),
-                    0.625f, new Vector2(0f, 208f))
+                    1.35f, new Vector2(-16f, -8f),
+                    1f, new Vector2(0f, 208f))
                  : new LayoutProfile(1f, new Vector2(12f, -12f),
                     0.875f, new Vector2(0f, 16f),
                     0.875f, new Vector2(-56f, -18f),
@@ -138,7 +139,7 @@ namespace RealmOfAshes.Game
 
         public static Vector2 QuickbarFocusPosition(bool mobile, HudFocusMode focus)
         {
-            return new Vector2(0f, mobile ? 75f : 14f);
+            return new Vector2(0f, 14f);
         }
 
         public static Vector2 ClampBottomPanelPosition(Vector2 position, Vector2 panelSize,
@@ -171,16 +172,18 @@ namespace RealmOfAshes.Game
             return position;
         }
 
-        private static readonly Color Ink = new Color(0.90f, 0.78f, 0.43f, 1f);
-        private static readonly Color MutedInk = new Color(0.73f, 0.66f, 0.43f, 1f);
-        private static readonly Color Panel = new Color(0.055f, 0.06f, 0.052f, 0.91f);
-        private static readonly Color Border = new Color(0.55f, 0.40f, 0.16f, 0.95f);
+        private static readonly Color Ink = new Color(0.92f, 0.90f, 0.86f, 1f);
+        private static readonly Color MutedInk = new Color(0.65f, 0.69f, 0.68f, 1f);
+        private static readonly Color Panel = new Color(0.075f, 0.09f, 0.105f, 0.96f);
+        private static readonly Color Border = new Color(0.23f, 0.27f, 0.29f, 0.72f);
+        private static readonly Color ActionAmber = new Color(0.85f, 0.66f, 0.38f, 1f);
 
         private RoaHud _hud;
         private RoaQuickbar _quickbar;
         private RoaMinimap _minimap;
         private RoaCombat _combat;
         private RoaMobileControls _mobile;
+        private RoaMobileControlsCanvas _mobileCanvas;
         private RoaWorldActivityCanvas _worldActivity;
         private Canvas _canvas;
         private RectTransform _safeRoot;
@@ -198,6 +201,7 @@ namespace RealmOfAshes.Game
         private Text _connectionTitle;
         private Text _connectionDetail;
         private GameObject _pvpPanel;
+
         private Text _pvpText;
         private bool _connectionInterrupted;
         private float _connectionRestoredUntil;
@@ -218,6 +222,13 @@ namespace RealmOfAshes.Game
         private RawImage _playerFrame;
         private Text _nameText;
         private Text _statsText;
+        private Text _identityHpText;
+        private Text _mobileApText;
+        private RectTransform _mobileApMeter;
+        private readonly List<Image> _mobileApSegments = new List<Image>();
+        private int _mobileApTenths = -1, _mobileApMax = -1;
+        private Image _identityHpFill;
+        private int _cachedIdentityHp = int.MinValue, _cachedIdentityMaxHp = int.MinValue;
         private Text _fpsText;
 
         // Оружейная консоль: значения в боксах поверх арта weapon_ui.
@@ -247,14 +258,24 @@ namespace RealmOfAshes.Game
         private static readonly Color ConsoleLabel = new Color(0.965f, 0.886f, 0.706f, 1f);
         private static readonly Color ConsoleValue = Color.white;
         private static readonly Color ConsoleAccent = new Color(0.941f, 0.824f, 0.541f, 1f);
-        private static readonly Color HpHealthy = new Color(0.914f, 1f, 0.812f, 1f);
-        private static readonly Color HpWarning = new Color(1f, 0.847f, 0.435f, 1f);
-        private static readonly Color HpCritical = new Color(1f, 0.431f, 0.345f, 1f);
+        private static readonly Color HpHealthy = new Color(0.60f, 0.75f, 0.65f, 1f);
+        private static readonly Color HpWarning = new Color(0.91f, 0.73f, 0.44f, 1f);
+        private static readonly Color HpCritical = new Color(0.89f, 0.39f, 0.46f, 1f);
         private static readonly Color AmmoEmpty = new Color(1f, 0.427f, 0.337f, 1f);
         private RawImage _mapImage;
         private RectTransform _mapFrame;
         private RectTransform _mapRotor;
         private Text _mapTitle;
+        private RectTransform _mapWorldButton;
+        private Text _mapWorldLabel;
+        private bool _mapLayoutInitialized, _mapLayoutMobile, _mapLayoutWeather, _mapLayoutTier;
+        private float _mapLayoutPixelScale;
+        private bool _mapLayoutCompact, _quickbarLayoutSet, _quickbarLayoutMobile;
+        private float _quickbarLayoutWidth, _quickbarLayoutParentWidth, _quickbarLayoutPixelScale;
+        private Text _mapState, _mapEmptyText;
+        private Button _mapZoomIn, _mapZoomOut;
+        private static readonly string[] MapSchemeLabels = { "СХЕМА · 1×", "СХЕМА · 2×", "СХЕМА · 3×", "СХЕМА · 4×" };
+        private static readonly string[] MapSnapshotLabels = { "ОБЗОР · 1×", "ОБЗОР · 2×", "ОБЗОР · 3×", "ОБЗОР · 4×" };
         private GameObject _tierChip;
         private Text _tierChipText;
         private GameObject _weatherChip;
@@ -276,11 +297,6 @@ namespace RealmOfAshes.Game
         private Text _systemText;
         private RoaInteraction _interaction;
         private RoaKromkaShiftAndDetector _artifacts;
-        private readonly System.Collections.Generic.List<string> _systemLines = new System.Collections.Generic.List<string>();
-        private string _lastCombatLine = string.Empty;
-        private float _combatLogUntil;
-        private string _lastInteractionStatus = string.Empty;
-        private float _systemLastPushAt;
         private readonly Vector3[] _occupiedScreenCorners = new Vector3[4];
 
         /// <summary>Источник подсказок взаимодействия и статусов для системного журнала.</summary>
@@ -306,17 +322,36 @@ namespace RealmOfAshes.Game
             if (output == null) throw new System.ArgumentNullException(nameof(output));
             int before = output.Count;
             AppendOccupiedScreenRect(_playerPanel, output);
+            if (DesktopField)
+            {
+                AppendOccupiedScreenRect(_desktopHealth?.gameObject, output);
+                AppendOccupiedScreenRect(_desktopCompass?.gameObject, output);
+                AppendOccupiedScreenRect(_desktopWeapon?.gameObject, output);
+                AppendOccupiedScreenRect(_desktopChat?.gameObject, output);
+            }
             AppendOccupiedScreenRect(_mapPanel, output);
+            AppendOccupiedScreenRect(_touchJournal?.gameObject, output);
+            AppendOccupiedScreenRect(_apocalypseCompass, output);
+            AppendOccupiedScreenRect(_apocalypseQuest, output);
+            AppendOccupiedScreenRect(_apocalypseWeapon, output);
             AppendOccupiedScreenRect(_quickPanel, output);
             AppendOccupiedScreenRect(_logPanel, output);
             AppendOccupiedScreenRect(_systemPanel, output);
             AppendOccupiedScreenRect(_connectionPanel, output);
             AppendOccupiedScreenRect(_pvpPanel, output);
+            AppendOccupiedScreenRect(_activityButton?.gameObject, output);
+            AppendOccupiedScreenRect(_pinnedButton?.gameObject, output);
+            AppendOccupiedScreenRect(_zoneDetails?.gameObject, output);
             AppendOccupiedScreenRect(_consolePanel, output);
             AppendOccupiedScreenRect(_compactConsolePanel, output);
             AppendOccupiedScreenRect(_economyRoot, output);
-            AppendOccupiedScreenRect(_interactionPrompt, output);
+            if (InteractionPromptVisible)
+                AppendOccupiedScreenRect(_syntyPrompt && _syntyPromptBackground != null
+                    ? _syntyPromptBackground.gameObject : _interactionPrompt, output);
             AppendOccupiedScreenRect(_exitBanner, output);
+            if (_mobileCanvas == null && _mobile != null)
+                _mobileCanvas = _mobile.GetComponent<RoaMobileControlsCanvas>();
+            _mobileCanvas?.CollectOccupiedScreenRects(output);
             return output.Count - before;
         }
 
@@ -337,8 +372,9 @@ namespace RealmOfAshes.Game
         }
 
         private Rect _lastSafeArea;
+        private float _lastHudPixelsPerCssPixel;
         private bool _lastMobile;
-        private const float MinimapPixels = 128f;
+        private const float MinimapPixels = 144f;
 
         public void Configure(RoaHud hud, RoaQuickbar quickbar, RoaMinimap minimap,
                               RoaCombat combat, RoaMobileControls mobile)
@@ -348,6 +384,7 @@ namespace RealmOfAshes.Game
             _minimap = minimap;
             _combat = combat;
             _mobile = mobile;
+            _mobileCanvas = mobile != null ? mobile.GetComponent<RoaMobileControlsCanvas>() : null;
             ConfigureEconomyFeedback(hud != null ? hud.Socket : null);
             ClaimLegacyRenderers(true);
             if (_canvas == null) Build();
@@ -355,6 +392,7 @@ namespace RealmOfAshes.Game
 
         private void OnDestroy()
         {
+            if (_contextEvents != null) _contextEvents.UseCompactCanvas(false);
             ReleaseApocalypseReferenceOverlays();
             ReleaseEconomyFeedback();
             ClaimLegacyRenderers(false);
@@ -370,6 +408,18 @@ namespace RealmOfAshes.Game
 
         private void Update()
         {
+            using (RoaFrameWorkTrace.Measure(RoaFrameWorkTrace.Stage.Hud))
+            using (HudRefreshMarker.Auto()) RefreshFrame();
+        }
+
+        private static readonly Unity.Profiling.ProfilerMarker HudRefreshMarker = new Unity.Profiling.ProfilerMarker("ROA.HudRefresh");
+        private GameObject _cachedPlayerPanel;
+        private string _cachedPlayerName, _cachedMapTitleSource, _cachedMapTitleValue;
+        private float _cachedRadiation, _cachedRadiationRate;
+        private int _cachedMapTitleTier = -1;
+
+        private void RefreshFrame()
+        {
             if (!IsBuilt()) Rebuild();
             if (_canvas == null) return;
             UpdateSafeArea();
@@ -380,38 +430,65 @@ namespace RealmOfAshes.Game
             // До входа в мир (экран аккаунта) HUD не показывается — как в web,
             // где #character-screen перекрывает всё.
             if (RoaGameBootstrap.Active != null && RoaGameBootstrap.Active.FrontendVisible) worldHud = false;
-            bool mobile = MobileHudMode; // mobile HUD and touch controls use one authoritative mode
+            bool mobile = MobileHudMode;
+            bool details = DetailsVisible;
             HudFocusMode focus = HudFocusMode.Detailed;
             RefreshHudFocus(worldHud, mobile, focus);
 
             bool stateVisible = worldHud && _hud != null && _hud.HasState;
-            _playerPanel.SetActive(stateVisible);
+            _playerPanel.SetActive(stateVisible && !DesktopField);
             _mapPanel.SetActive(worldHud && _minimap != null);
             UpdateMinimapZoomInput(worldHud && _minimap != null && !mobile);
-            _quickPanel.SetActive(stateVisible && _quickbar != null);
-            string latestCombat = _combat != null && _combat.LogLines.Count > 0
-                ? _combat.LogLines[_combat.LogLines.Count - 1] : string.Empty;
-            if (latestCombat != _lastCombatLine)
-            {
-                _lastCombatLine = latestCombat;
-                if (!string.IsNullOrEmpty(latestCombat)) _combatLogUntil = Time.unscaledTime + 5f;
-            }
-            _logPanel.SetActive(worldHud && !mobile && !string.IsNullOrEmpty(latestCombat)
-                && Time.unscaledTime < _combatLogUntil);
+            _quickPanel.SetActive(stateVisible && details && _quickbar != null);
+            // Combat notifications are retained in the system chat instead of a second HUD log.
+            _logPanel.SetActive(false);
             RefreshConnectionStatus(gameplayScreen);
-            RefreshPvpStatus(worldHud);
-            RefreshSystemStatus(worldHud && !mobile);
+
+            RefreshSystemStatus();
             RefreshEconomyFeedback(worldHud);
+            RefreshFoodStatus(stateVisible && details);
             RefreshInteractionPrompt(worldHud);
             RefreshGatherBar(worldHud);
             RefreshExitBanner(worldHud);
             RefreshQuickRadial();
             RefreshPlayer();
-            RefreshConsole();
+            if (details && !DesktopField)
+            {
+                RefreshConsole();
+
+                RefreshQuickbar();
+            }
             RefreshMinimap();
-            RefreshQuickbar();
             RefreshLog();
-            RefreshApocalypseReferenceOverlays(worldHud, mobile);
+            RefreshApocalypseReferenceOverlays(worldHud, mobile, details && !DesktopField && (!mobile || RoaHudLayout.Editing));
+            RefreshContextDock(worldHud && stateVisible, Time.unscaledTime);
+            RefreshDesktopHud(DesktopField, stateVisible);
+            bool touchVitals = mobile && !RoaHudLayout.Editing;
+            _mobileApText.gameObject.SetActive(touchVitals);
+            _mobileApMeter.gameObject.SetActive(touchVitals);
+            if (mobile && !RoaHudLayout.Editing)
+            {
+                float art = RoaTouchSkin.CanvasUnit(_canvas);
+                RectTransform status = PlayerStatusRect;
+                status.localScale = Vector3.one * art;
+                status.anchoredPosition = new Vector2(RoaTouchSkin.SideInset, -RoaTouchSkin.TopInset) * art;
+                status.sizeDelta = new Vector2(276f, 65f);
+                RoaTouchSkin.SnapFace(status);
+                Image plate = status.GetComponent<Image>();
+                plate.sprite = RoaTouchSkin.Art("health");
+                plate.type = Image.Type.Simple;
+                plate.color = Color.white;
+                _identityHpText.rectTransform.anchoredPosition = new Vector2(69f, 0f);
+                _identityHpText.rectTransform.localScale = Vector3.one * .5f;
+                _identityHpText.rectTransform.sizeDelta = new Vector2(200f, 84f);
+                _identityHpText.fontSize = 48;
+                _identityHpText.fontStyle = FontStyle.Normal;
+                _identityHpText.color = RoaTouchSkin.Ink;
+                RectTransform bar = (RectTransform)_identityHpFill.transform.parent;
+                bar.anchoredPosition = new Vector2(23f, -41f);
+                bar.sizeDelta = new Vector2(132f, 14f);
+                if (stateVisible) RefreshMobileAp();
+            }
         }
 
         private bool IsBuilt()
@@ -428,6 +505,7 @@ namespace RealmOfAshes.Game
 
         private void Rebuild()
         {
+            ReleaseApocalypseReferenceOverlays();
             if (_canvas != null) Destroy(_canvas.gameObject);
             _canvas = null;
             Build();
@@ -459,9 +537,11 @@ namespace RealmOfAshes.Game
             BuildConnectionStatus();
             BuildPvpStatus();
             BuildEconomyFeedback();
+            BuildFoodStatus();
             BuildCombatLog();
             BuildApocalypseReferenceOverlays();
             RoaApocalypseTmpFonts.Apply(root);
+            ApplyHudTextContrast();
             if (FindAnyObjectByType<EventSystem>() == null)
             {
                 var events = new GameObject("HudEventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
@@ -473,89 +553,109 @@ namespace RealmOfAshes.Game
         /// <summary>
         /// Панель личности игрока — копия web-раскладки (17_player_frame_hud.css):
         /// готовый PNG, поверх которого в процентах позиционируются FPS с пингом,
-        /// имя и чипы прогрессии. HP и ОД здесь НЕ живут — по канону HUD они
-        /// показываются в оружейной консоли внизу.
+        /// имя, здоровье и радиация. Здоровье остаётся доступно и с Synty-панелью,
+        /// которая заменяет старую оружейную консоль; ОД показывают её лампы.
         /// </summary>
         private void BuildPlayerPanel()
         {
             RectTransform panel = PanelRect("PlayerStatus", _safeRoot, new Vector2(0f, 1f),
-                                            new Vector2(0f, 1f), new Vector2(12f, -12f), new Vector2(230f, 48f));
+                                            new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(224f, 116f));
             _playerPanel = panel.gameObject;
             panel.gameObject.AddComponent<RoaHudDragHandle>().Configure("status");
             Image playerBackground = panel.GetComponent<Image>();
-            if (playerBackground != null) playerBackground.color = new Color(0f, 0f, 0f, 0.65f);
+            if (playerBackground != null) playerBackground.color = Panel;
             Outline playerBorder = panel.GetComponent<Outline>();
-            if (playerBorder != null) playerBorder.enabled = false;
+            if (playerBorder != null) playerBorder.effectColor = Border;
 
             _playerFrame = Raw("Frame", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             _playerFrame.raycastTarget = false;
             _playerFrame.color = Color.clear;
             _playerFrame.enabled = false;
-            Image accent = Bar("IdentityAccent", panel, new Vector2(10f, -44f), new Vector2(210f, 2f), ConsoleAccent).transform.parent.GetComponent<Image>();
-            if (accent != null) accent.color = new Color(0.04f, 0.04f, 0.035f, 0.72f);
+            _identityHpFill = Bar("IdentityHealth", panel, new Vector2(16f, -74f),
+                new Vector2(192f, 5f), HpHealthy);
+            Image healthBack = _identityHpFill.transform.parent.GetComponent<Image>();
+            if (healthBack != null) healthBack.color = new Color(0.16f, 0.19f, 0.21f, 1f);
 
             _fpsText = Label("Diagnostics", panel, Vector2.zero, Vector2.zero, 1,
                              TextAnchor.MiddleLeft, Color.clear);
             _fpsText.gameObject.SetActive(false);
-            _nameText = Label("Name", panel, new Vector2(14f, -8f), new Vector2(205f, 28f), 17,
-                              TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
-            _statsText = Label("Progress", panel, new Vector2(14f, -35f), new Vector2(300f, 23f), 11,
-                               TextAnchor.MiddleLeft, MutedInk, FontStyle.Bold);
+            _nameText = Label("Name", panel, new Vector2(16f, -10f), new Vector2(192f, 28f), 14,
+                              TextAnchor.MiddleLeft, MutedInk, FontStyle.Normal);
+            _identityHpText = Label("HealthValue", panel, new Vector2(16f, -40f), new Vector2(192f, 30f), 22,
+                TextAnchor.MiddleLeft, HpHealthy, FontStyle.Bold);
+            _identityHpText.verticalOverflow = VerticalWrapMode.Overflow;
+            _mobileApText = Label("TouchActionPoints", panel, new Vector2(158f, 0f), new Vector2(188f, 84f),
+                43, TextAnchor.MiddleRight, RoaTouchSkin.Ink);
+            _mobileApText.rectTransform.localScale = Vector3.one * .5f;
+            _mobileApMeter = Rect("TouchActionMeter", panel, TopLeft, TopLeft, TopLeft,
+                new Vector2(165f, -43f), new Vector2(88f, 9f));
+            _mobileApSegments.Clear();
+            _mobileApMax = -1;
+            _statsText = Label("Progress", panel, new Vector2(16f, -88f), new Vector2(192f, 48f), 11,
+                               TextAnchor.UpperLeft, MutedInk, FontStyle.Normal);
             _statsText.supportRichText = true;
-            _statsText.gameObject.SetActive(false);
+            _statsText.verticalOverflow = VerticalWrapMode.Overflow;
+            _statsText.gameObject.SetActive(true);
+        }
+
+        private void RefreshMobileAp()
+        {
+            int maximum = Mathf.Max(1, _hud.MaxAp);
+            int tenths = Mathf.RoundToInt(Mathf.Clamp(_hud.Ap, 0f, maximum) * 10f);
+            if (tenths == _mobileApTenths && maximum == _mobileApMax) return;
+            _mobileApTenths = tenths;
+            _mobileApMax = maximum;
+            _mobileApText.text = "ОД " + (tenths / 10f).ToString("0.#") + "/" + maximum;
+            int count = Mathf.Min(12, maximum);
+            while (_mobileApSegments.Count < count)
+            {
+                RectTransform cell = Rect("Point", _mobileApMeter, Vector2.zero, Vector2.one,
+                    Vector2.zero, Vector2.zero, Vector2.zero);
+                var segment = cell.gameObject.AddComponent<Image>();
+                segment.raycastTarget = false;
+                _mobileApSegments.Add(segment);
+            }
+            for (int i = 0; i < _mobileApSegments.Count; i++)
+            {
+                Image cell = _mobileApSegments[i];
+                cell.gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                cell.rectTransform.anchorMin = new Vector2((float)i / count, 0f);
+                cell.rectTransform.anchorMax = new Vector2((i + 1f) / count, 1f);
+                cell.rectTransform.offsetMin = Vector2.zero;
+                cell.rectTransform.offsetMax = new Vector2(-2f, 0f);
+                cell.color = Color.Lerp(new Color32(82, 77, 65, 255), new Color32(231, 198, 128, 255),
+                    tenths * count / (10f * maximum) - i);
+            }
         }
 
         private void BuildMinimapPanel()
         {
+            // Resolve map portraits before the HUD can expose marker Images.
+            _mapLayoutInitialized = false;
+            RoaLairIconCatalog.Preload();
+            RoaWorldSiteIconCatalog.Preload();
             RectTransform panel = PanelRect("Minimap", _safeRoot, new Vector2(1f, 1f),
-                                            new Vector2(1f, 1f), new Vector2(-16f, -16f), new Vector2(190f, 230f));
+                                            new Vector2(1f, 1f), new Vector2(-16f, -16f), new Vector2(200f, 266f));
             _mapPanel = panel.gameObject;
+            // Moving map pins should not invalidate the other HUD panels.
+            panel.gameObject.AddComponent<Canvas>();
+            panel.gameObject.AddComponent<GraphicRaycaster>();
             _mapGroup = panel.gameObject.AddComponent<CanvasGroup>();
             panel.gameObject.AddComponent<RoaHudDragHandle>().Configure("minimap");
-            GameObject mapDevice = Resources.Load<GameObject>(
-                "ApocalypseHud/HUD_Apocalypse_Minimap_Box_02");
-            if (mapDevice == null) RoaApocalypseUiKit.AddMinimapFrame(panel);
-            if (mapDevice != null)
-            {
-                Image panelBackground = panel.GetComponent<Image>();
-                if (panelBackground != null) panelBackground.enabled = false;
-                Outline panelBorder = panel.GetComponent<Outline>();
-                if (panelBorder != null) panelBorder.enabled = false;
-                GameObject device = Instantiate(mapDevice, panel, false);
-                device.name = "ApocalypseMinimapDevice";
-                RectTransform deviceRect = (RectTransform)device.transform;
-                deviceRect.anchorMin = deviceRect.anchorMax = new Vector2(0f, 1f);
-                deviceRect.pivot = new Vector2(0.5f, 0.5f);
-                deviceRect.anchoredPosition = new Vector2(95f, -114f);
-                deviceRect.localScale = Vector3.one * 0.42f;
-                deviceRect.SetAsFirstSibling();
-                Transform sampleMap = deviceRect.Find("Minimap_Contents/Map_Container/Map");
-                if (sampleMap != null) sampleMap.gameObject.SetActive(false);
-                Transform sampleMarkers = deviceRect.Find("Minimap_Contents/Elements_Container");
-                if (sampleMarkers != null) sampleMarkers.gameObject.SetActive(false);
-                Transform samplePlayer = deviceRect.Find("Minimap_Contents/Map_Icon_Player");
-                if (samplePlayer != null) samplePlayer.gameObject.SetActive(false);
-                Transform demoContents = deviceRect.Find("Minimap_Contents");
-                if (demoContents != null) demoContents.gameObject.SetActive(false);
-                Transform scanlines = deviceRect.Find("SPR_Scanlines");
-                if (scanlines != null) scanlines.gameObject.SetActive(false);
-                Transform demoGlow = deviceRect.Find("ParticleFX_Glow");
-                if (demoGlow != null) demoGlow.gameObject.SetActive(false);
-                foreach (Animator animator in device.GetComponentsInChildren<Animator>(true))
-                    animator.enabled = false;
-                foreach (Graphic graphic in device.GetComponentsInChildren<Graphic>(true))
-                    graphic.raycastTarget = false;
-            }
-            _mapTitle = Label("Title", panel, new Vector2(10f, -7f), new Vector2(170f, 22f), 12,
-                              TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
-            _mapTitle.supportRichText = true; // значок тира локации цветом тира
-            if (mapDevice != null) _mapTitle.enabled = false;
+            _mapTitle = NavigationLabel("Title", panel, new Vector2(12f, -8f), new Vector2(176f, 36f), 14,
+                              TextAnchor.MiddleLeft, Ink);
+            _mapTitle.verticalOverflow = VerticalWrapMode.Truncate;
+            _mapTitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _mapTitle.resizeTextForBestFit = true;
+            _mapTitle.resizeTextMinSize = 12 * NavigationFontDensity;
+            _mapTitle.resizeTextMaxSize = 14 * NavigationFontDensity;
             RectTransform frame = Rect("Map", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                                       new Vector2(0f, 1f), new Vector2(31f, -50f), new Vector2(MinimapPixels, MinimapPixels));
+                                       new Vector2(0f, 1f), new Vector2(28f, -48f), new Vector2(MinimapPixels, MinimapPixels));
             Image screenBase = frame.gameObject.AddComponent<Image>();
             screenBase.type = Image.Type.Filled;
             screenBase.fillMethod = Image.FillMethod.Horizontal;
-            screenBase.color = new Color(0.035f, 0.19f, 0.045f, 1f);
+            screenBase.color = new Color(.10f, .14f, .16f, 1f);
             screenBase.raycastTarget = false;
             frame.gameObject.AddComponent<RectMask2D>();
             _mapFrame = frame;
@@ -564,29 +664,26 @@ namespace RealmOfAshes.Game
             _mapImage = map.gameObject.AddComponent<RawImage>();
             _mapImage.color = Color.white;
             _mapImage.raycastTarget = false;
-            // Буря выброса поверх снимка локации, под метками: фронт там же, где стена в сцене.
-            RoaStormMapOverlay.Attach(map).ShowScene();
             _markerLayer = Rect("Markers", map, Vector2.zero, Vector2.one,
                                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            BuildGrid(map);
             BuildCompass(frame);
             // Тир локации — чип в углу экрана миникарты: заголовок под рамкой устройства скрыт.
-            RectTransform chip = Rect("Tier", frame, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                                      new Vector2(0f, 1f), new Vector2(3f, -3f), new Vector2(24f, 15f));
+            RectTransform chip = Rect("Tier", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                                      new Vector2(0f, 1f), new Vector2(12f, -199f), new Vector2(28f, 16f));
             Image chipBack = chip.gameObject.AddComponent<Image>();
-            chipBack.color = new Color(0.03f, 0.04f, 0.03f, 0.82f);
+            ApplyMatteSurface(chipBack, RoaUiPalette.TileBg);
             chipBack.raycastTarget = false;
-            _tierChipText = Label("Text", chip, Vector2.zero, new Vector2(24f, 15f), 11,
-                                  TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
+            _tierChipText = NavigationLabel("Text", chip, Vector2.zero, new Vector2(28f, 16f), 11,
+                                  TextAnchor.MiddleCenter, Ink);
             _tierChip = chip.gameObject;
             _tierChip.SetActive(false);
             // Погода, которая меняет игру (дождь, ливень, грязь), — чип рядом с тиром.
-            RectTransform weatherChip = Rect("Weather", frame, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                                             new Vector2(0f, 1f), new Vector2(30f, -3f), new Vector2(56f, 15f));
+            RectTransform weatherChip = Rect("Weather", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                                             new Vector2(0f, 1f), new Vector2(12f, -199f), new Vector2(72f, 16f));
             Image weatherBack = weatherChip.gameObject.AddComponent<Image>();
-            weatherBack.color = new Color(0.03f, 0.04f, 0.05f, 0.82f);
+            weatherBack.color = Color.clear;
             weatherBack.raycastTarget = false;
-            _weatherChipText = Label("Text", weatherChip, Vector2.zero, new Vector2(56f, 15f), 11,
+            _weatherChipText = NavigationLabel("Text", weatherChip, Vector2.zero, new Vector2(72f, 16f), 11,
                                      TextAnchor.MiddleCenter, new Color(0.66f, 0.8f, 0.95f), FontStyle.Bold);
             _weatherChip = weatherChip.gameObject;
             _weatherChip.SetActive(false);
@@ -605,39 +702,53 @@ namespace RealmOfAshes.Game
                                        new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(18f, 18f));
             _playerArrow = arrow.gameObject.AddComponent<Image>();
             _playerArrow.raycastTarget = false;
-            _playerArrow.color = new Color(0.94f, 0.82f, 0.28f);
+            _playerArrow.color = ActionAmber;
             _playerArrow.sprite = RoaMinimapPlayerIcon.Sprite;
             _playerArrow.preserveAspect = true;
             // Снимок локации пёстрый: без тёмной обводки значок на песке теряется.
             var arrowOutline = arrow.gameObject.AddComponent<Outline>();
             arrowOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
             arrowOutline.effectDistance = new Vector2(1.4f, -1.4f);
-            _cellText = Label("Cell", panel, new Vector2(13f, -190f), new Vector2(164f, 10f), 10,
+            _cellText = NavigationLabel("Cell", panel, new Vector2(13f, -190f), new Vector2(164f, 10f), 10,
                               TextAnchor.MiddleLeft, MutedInk);
             _cellText.gameObject.SetActive(false);
 
             // Карта мира: сетка зон с флажком там, где игрок. Правый край ряда отдан
             // кнопкам приближения, поэтому кнопка карты мира короче рамки.
-            RectTransform world = Rect("WorldMap", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                                       new Vector2(0f, 1f), new Vector2(13f, -201f), new Vector2(116f, 24f));
-            Image worldImage = world.gameObject.AddComponent<Image>();
-            worldImage.color = new Color(0.10f, 0.10f, 0.08f, 0.96f);
-            Button worldButton = world.gameObject.AddComponent<Button>();
-            worldButton.targetGraphic = worldImage;
-            ColorBlock worldColors = worldButton.colors;
-            worldColors.highlightedColor = new Color(0.30f, 0.24f, 0.11f, 1f);
-            worldColors.pressedColor = new Color(0.48f, 0.35f, 0.13f, 1f);
-            worldButton.colors = worldColors;
-            worldButton.onClick.AddListener(() => RoaGameBootstrap.Active?.WorldOverview?.Toggle());
-            Text worldLabel = Label("Label", world, Vector2.zero, new Vector2(116f, 24f), 11,
-                                    TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-            worldLabel.text = "КАРТА МИРА";
+            _mapState = NavigationLabel("MapState", panel, new Vector2(12f, -199f), new Vector2(176f, 19f), 13,
+                TextAnchor.MiddleCenter, MutedInk);
+            _mapState.text = string.Empty;
+            _mapEmptyText = NavigationLabel("MapPlaceholder", frame, Vector2.zero, new Vector2(MinimapPixels, MinimapPixels), 13,
+                TextAnchor.MiddleCenter, MutedInk);
+            _mapEmptyText.text = "Подготовка карты";
 
-            // Приближение: колесом мыши над картой и этими кнопками — на телефоне
-            // колеса нет. Кнопки стоят в нижнем ряду панели: карту они не закрывают, а
-            // верхний правый угол экрана занят кнопкой игрового меню.
-            MinimapZoomButton(panel, "−", new Vector2(133f, -201f), -1);
-            MinimapZoomButton(panel, "+", new Vector2(157f, -201f), 1);
+            RectTransform world = Rect("WorldMap", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(8f, -222f), new Vector2(104f, 36f));
+            Image worldImage = world.gameObject.AddComponent<Image>();
+            ApplyMatteSurface(worldImage, RoaUiPalette.TileBg);
+            Button worldButton = world.gameObject.AddComponent<Button>();
+            ConfigureMapButton(worldButton, worldImage);
+            worldButton.onClick.AddListener(() => RoaGameBootstrap.Active?.WorldOverview?.Toggle());
+            Text worldLabel = NavigationLabel("Label", world, Vector2.zero, new Vector2(104f, 36f), 12,
+                TextAnchor.MiddleCenter, Ink);
+            worldLabel.text = "КАРТА МИРА";
+            _mapWorldButton = world;
+            _mapWorldLabel = worldLabel;
+            MinimapZoomButton(panel, "−", new Vector2(116f, -222f), -1);
+            MinimapZoomButton(panel, "+", new Vector2(156f, -222f), 1);
+            _touchMapFrame = RoaTouchSkin.Plate(panel, "map", DesktopArt("map"));
+            Button casing = _touchMapFrame.gameObject.AddComponent<Button>();
+            casing.transition = Selectable.Transition.None;
+            casing.onClick.AddListener(OpenFieldMap);
+            _touchMapFrame.gameObject.SetActive(false);
+            _touchMapMask = frame.gameObject.AddComponent<Mask>();
+            _touchMapMask.enabled = false;
+            _mapTap = Rect("OpenMap", frame, Vector2.zero, Vector2.one, Vector2.one * .5f,
+                Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            _mapTap.color = Color.clear;
+            _mapTap.gameObject.AddComponent<Button>().onClick.AddListener(OpenFieldMap);
+            _mapTap.gameObject.SetActive(false);
+            BuildTouchJournal();
         }
 
         /// <summary>Кнопка приближения миникарты: +1 ближе, −1 дальше.</summary>
@@ -645,20 +756,29 @@ namespace RealmOfAshes.Game
         {
             RectTransform rect = Rect("MinimapZoom" + (steps > 0 ? "In" : "Out"), panel,
                                       new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                                      position, new Vector2(20f, 24f));
+                                      position, new Vector2(36f, 36f));
             var image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(0.10f, 0.10f, 0.08f, 0.72f);
+            ApplyMatteSurface(image, RoaUiPalette.TileBg);
             var button = rect.gameObject.AddComponent<Button>();
+            ConfigureMapButton(button, image);
+            button.onClick.AddListener(() => _minimap?.ZoomBy(steps));
+            if (steps > 0) _mapZoomIn = button; else _mapZoomOut = button;
+            Text label = NavigationLabel("Label", rect, Vector2.zero, new Vector2(36f, 36f), 22,
+                TextAnchor.MiddleCenter, Ink);
+            label.text = caption;
+        }
+
+        private static void ConfigureMapButton(Button button, Image image)
+        {
+            image.raycastTarget = true;
             button.targetGraphic = image;
             ColorBlock colors = button.colors;
-            colors.highlightedColor = new Color(0.30f, 0.24f, 0.11f, 1f);
-            colors.pressedColor = new Color(0.48f, 0.35f, 0.13f, 1f);
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.3f, 1.3f, 1.3f, 1f);
+            colors.selectedColor = new Color(1.3f, 1.18f, .95f, 1f);
+            colors.pressedColor = new Color(.7f, .7f, .7f, 1f);
+            colors.disabledColor = new Color(.45f, .45f, .45f, .65f);
             button.colors = colors;
-            button.onClick.AddListener(() => _minimap?.ZoomBy(steps));
-            Text label = Label("Label", rect, Vector2.zero, new Vector2(22f, 22f), 14,
-                               TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-            label.text = caption;
-            label.raycastTarget = false;
         }
 
         /// <summary>
@@ -969,6 +1089,7 @@ namespace RealmOfAshes.Game
 
         private void BuildQuickbar()
         {
+            _quickbarLayoutSet = false;
             RectTransform panel = PanelRect("Quickbar", _safeRoot, new Vector2(0.5f, 0f),
                                             new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(566f, 54f));
             _quickPanel = panel.gameObject;
@@ -988,7 +1109,7 @@ namespace RealmOfAshes.Game
                 colors.highlightedColor = new Color(0.30f, 0.24f, 0.11f, 1f);
                 colors.pressedColor = new Color(0.48f, 0.35f, 0.13f, 1f);
                 button.colors = colors;
-                button.onClick.AddListener(() => { if (_quickbar != null) _quickbar.TriggerSlot(slot); });
+                button.onClick.AddListener(() => UseHudSlot(slot));
                 _slotButtons[i] = button;
                 _slotTexts[i] = Label("Label", slotRect, Vector2.zero, slotRect.sizeDelta, 11,
                                       TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
@@ -1024,7 +1145,26 @@ namespace RealmOfAshes.Game
             get { return _mobile != null ? _mobile.ControlsEnabled : Application.isMobilePlatform; }
         }
 
+        // Drawer state controls informational panels without changing the world camera or input scale.
+        public bool DetailsVisible
+        {
+            get
+            {
+                if (!MobileHudMode || RoaHudLayout.Editing) return true;
+                if (_mobileCanvas == null && _mobile != null)
+                    _mobileCanvas = _mobile.GetComponent<RoaMobileControlsCanvas>();
+                return _mobileCanvas != null && _mobileCanvas.NavigationOpen;
+            }
+        }
+
         public HudFocusMode CurrentFocusMode { get { return _focusMode; } }
+
+        public RectTransform QuickbarRect => _quickPanel != null && _quickPanel.activeInHierarchy
+            ? (RectTransform)_quickPanel.transform : null;
+        public RectTransform PlayerStatusRect => _playerPanel != null
+            ? _playerPanel.transform as RectTransform : null;
+        public RectTransform NavigationCompassRect => _apocalypseCompass != null
+            ? _apocalypseCompass.transform as RectTransform : null;
 
         private void RefreshHudFocus(bool worldHud, bool mobile, HudFocusMode resolved)
         {
@@ -1041,9 +1181,7 @@ namespace RealmOfAshes.Game
             {
                 _focusMode = resolved;
                 _focusMobile = mobile;
-                ApplyPanelLayout((RectTransform)_quickPanel.transform,
-                    ResolveLayout(mobile).QuickbarScale,
-                    QuickbarFocusPosition(mobile, _focusMode));
+                ApplyQuickbarLayout(mobile);
                 ApplyPanelLayout((RectTransform)_mapPanel.transform,
                     MapFocusScale(mobile, _focusMode), ResolveLayout(mobile).MapPosition);
                 ApplyPanelLayout((RectTransform)_compactConsolePanel.transform,
@@ -1053,7 +1191,7 @@ namespace RealmOfAshes.Game
             }
             // The selected Apocalypse composition stays in place through combat,
             // activity and input. The legacy console is only a missing-pack fallback.
-            _consolePanel.SetActive(_apocalypseActionBar == null);
+            _consolePanel.SetActive(DetailsVisible && _apocalypseActionBar == null);
             _compactConsolePanel.SetActive(false);
             _consoleGroup.alpha = 1f;
             _compactConsoleGroup.alpha = 0f;
@@ -1067,6 +1205,27 @@ namespace RealmOfAshes.Game
             LayoutProfile layout = ResolveLayout(mobile);
             ApplyPanelLayout((RectTransform)_playerPanel.transform,
                 layout.PlayerScale, layout.PlayerPosition);
+            Image hpPlate = _playerPanel.GetComponent<Image>();
+            hpPlate.sprite = mobile && !RoaHudLayout.Editing ? RoaUiPalette.Pill() : RoaUiPalette.Plate();
+            hpPlate.type = Image.Type.Sliced;
+            _nameText.gameObject.SetActive(!mobile || RoaHudLayout.Editing);
+            _statsText.gameObject.SetActive(!mobile || RoaHudLayout.Editing);
+            bool field = mobile && !RoaHudLayout.Editing;
+            _identityHpText.rectTransform.localScale = Vector3.one;
+            _identityHpText.rectTransform.sizeDelta = new Vector2(192f, 30f);
+            _identityHpText.fontStyle = FontStyle.Bold;
+            _identityHpText.GetComponent<Shadow>().enabled = !field;
+            ((RectTransform)_identityHpFill.transform.parent).sizeDelta = new Vector2(192f, 5f);
+            _identityHpFill.transform.parent.GetComponent<Image>().enabled = !field;
+            _identityHpFill.sprite = field ? RoaTouchSkin.Art("vital-fill") : null;
+            _identityHpFill.type = field ? Image.Type.Sliced : Image.Type.Simple;
+            _playerPanel.GetComponent<Outline>().enabled = !field;
+            _identityHpText.rectTransform.anchoredPosition = new Vector2(16f, -40f);
+            ((RectTransform)_identityHpFill.transform.parent).anchoredPosition = new Vector2(16f, -74f);
+            _cachedPlayerPanel = null;
+            _identityHpText.fontSize = mobile ? 24 : 22;
+            _nameText.fontSize = mobile ? 20 : 14;
+            _statsText.fontSize = mobile ? 17 : 11;
             ApplyPanelLayout((RectTransform)_consolePanel.transform,
                 layout.ConsoleScale, _apocalypseActionBar != null && !mobile
                     ? layout.ConsolePosition + new Vector2(0f, 130f)
@@ -1075,8 +1234,65 @@ namespace RealmOfAshes.Game
                 CompactConsoleFocusScale(mobile, _focusMode), CompactConsolePosition(mobile));
             ApplyPanelLayout((RectTransform)_mapPanel.transform,
                 MapFocusScale(mobile, _focusMode), layout.MapPosition);
-            ApplyPanelLayout((RectTransform)_quickPanel.transform,
-                layout.QuickbarScale, QuickbarFocusPosition(mobile, _focusMode));
+            ApplyQuickbarLayout(mobile);
+        }
+
+        private float HudPixelsPerCssPixel => RoaUiViewport.PixelsPerCssPixel(_canvas);
+        private float HudCssPixelsPerUnit => _canvas.scaleFactor / HudPixelsPerCssPixel;
+
+        private bool CompactQuickbarLayout => MobileHudMode && _safeRoot != null
+            && _safeRoot.rect.width * HudCssPixelsPerUnit < 720f;
+
+        private void ApplyQuickbarLayout(bool mobile)
+        {
+            if (_quickPanel == null || _safeRoot == null || _canvas.scaleFactor <= 0f) return;
+            RectTransform panel = (RectTransform)_quickPanel.transform;
+            float framebufferScale = _canvas.scaleFactor;
+            float pixelsPerCssPixel = HudPixelsPerCssPixel;
+            float pixelScale = framebufferScale / pixelsPerCssPixel;
+            if (_quickbarLayoutSet && _quickbarLayoutMobile == mobile
+                && Mathf.Approximately(_quickbarLayoutWidth, panel.rect.width)
+                && Mathf.Approximately(_quickbarLayoutParentWidth, _safeRoot.rect.width)
+                && Mathf.Approximately(_quickbarLayoutPixelScale, pixelScale)) return;
+            _quickbarLayoutSet = true; _quickbarLayoutMobile = mobile;
+            _quickbarLayoutWidth = panel.rect.width; _quickbarLayoutParentWidth = _safeRoot.rect.width;
+            _quickbarLayoutPixelScale = pixelScale;
+            float scale = ResolveLayout(mobile).QuickbarScale;
+            Vector2 position = QuickbarFocusPosition(mobile, _focusMode);
+            bool compact = mobile && CompactQuickbarLayout;
+            if (mobile) scale = Mathf.Max(scale, 44.25f / (120f * .625f * pixelScale));
+            if (_apocalypseActionBar != null)
+            {
+                RectTransform bar = (RectTransform)_apocalypseActionBar.transform;
+                RectTransform items = bar.Find("ActionBar") as RectTransform;
+                if (items != null) items.sizeDelta = new Vector2(bar.rect.width, items.rect.height);
+                for (int i = 0; i < _slotButtons.Length; i++)
+                {
+                    RectTransform slot = (RectTransform)_slotButtons[i].transform;
+                    slot.sizeDelta = new Vector2(compact ? 120f : 126f, 120f);
+                    slot.anchoredPosition = new Vector2((i - 2.5f) * (bar.rect.width / 6f), 0f);
+                }
+            }
+            if (mobile)
+            {
+                _safeRoot.GetWorldCorners(_occupiedScreenCorners);
+                Vector2 left = RectTransformUtility.WorldToScreenPoint(null, _occupiedScreenCorners[0]);
+                Vector2 right = RectTransformUtility.WorldToScreenPoint(null, _occupiedScreenCorners[2]);
+                Rect safe = UnityEngine.Rect.MinMaxRect(left.x, left.y, right.x, right.y);
+                RoaMobileControlsCanvas.Layout touch = RoaMobileControlsCanvas.CalculateLayout(Screen.width, Screen.height, safe);
+                float half = panel.rect.width * scale * .5f;
+                // Keep this reserve stable while a finger is held; the dock does
+                // not chase the thumb or move a target during pointer-down.
+                float preferredLeft = 88f / pixelScale;
+                position.x = Mathf.Max(0f, preferredLeft + half - _safeRoot.rect.width * .5f);
+                // CalculateLayout already returns framebuffer rectangles.
+                float actionsLeft = Mathf.Min(touch.Extra.xMin, Mathf.Min(touch.Interact.xMin, touch.Fire.xMin));
+                float maximum = (actionsLeft - safe.xMin - 8f * pixelsPerCssPixel) / framebufferScale
+                    - half - _safeRoot.rect.width * .5f;
+                position.x = Mathf.Min(position.x, maximum);
+                position.x = Mathf.Max(position.x, -_safeRoot.rect.width * .5f + half + 4f / pixelScale);
+            }
+            ApplyPanelLayout(panel, scale, position);
         }
 
         private static void ApplyPanelLayout(RectTransform panel, float scale, Vector2 position)
@@ -1154,19 +1370,6 @@ namespace RealmOfAshes.Game
         /// </summary>
         public const float ZoneBannerTop = 78f;
 
-        private void BuildPvpStatus()
-        {
-            RectTransform panel = PanelRect("PvpStatus", _safeRoot, new Vector2(0.5f, 1f),
-                                            new Vector2(0.5f, 1f), new Vector2(0f, -ZoneBannerTop),
-                                            new Vector2(440f, 32f));
-            _pvpPanel = panel.gameObject;
-            panel.GetComponent<Image>().color = new Color(0.22f, 0.035f, 0.025f, 0.92f);
-            panel.GetComponent<Outline>().effectColor = new Color(1f, 0.32f, 0.18f, 0.9f);
-            _pvpText = Label("Mode", panel, new Vector2(8f, -4f), new Vector2(424f, 24f), 11,
-                             TextAnchor.MiddleCenter, new Color(1f, 0.76f, 0.48f, 1f), FontStyle.Bold);
-            _pvpPanel.SetActive(false);
-        }
-
         /// <summary>
         /// Текст баннера режима зоны — лестница экономики v3: синяя `pve`,
         /// жёлтая `pvp`, красная `pvpFullDrop` (инвентарь выпадает, экипировка
@@ -1185,51 +1388,7 @@ namespace RealmOfAshes.Game
             }
         }
 
-        private void RefreshPvpStatus(bool worldHud)
-        {
-            string mode = _hud != null ? _hud.PvpMode : "peaceful";
-            bool visible = worldHud;
-            _pvpPanel.SetActive(visible);
-            if (!visible) return;
-            bool totalLoss = mode == "pvpBlack";
-            bool inventoryLoss = mode == "pvpFullDrop";
-            bool limitedDrop = mode == "pvp";
-            bool pvpNoLoss = mode == "pvpEvent";
-            bool pveOnly = mode == "pve";
-            Image background = _pvpPanel.GetComponent<Image>();
-            Outline outline = _pvpPanel.GetComponent<Outline>();
-            _pvpText.text = ZoneModeBannerText(mode);
-            if (totalLoss)
-            {
-                _pvpText.color = new Color(1f, 0.52f, 0.46f, 1f);
-                background.color = new Color(0.05f, 0.02f, 0.02f, 0.95f);
-                outline.effectColor = new Color(0.86f, 0.10f, 0.10f, 1f);
-            }
-            else if (inventoryLoss)
-            {
-                _pvpText.color = new Color(1f, 0.66f, 0.42f, 1f);
-                background.color = new Color(0.22f, 0.035f, 0.025f, 0.92f);
-                outline.effectColor = new Color(1f, 0.24f, 0.12f, 0.95f);
-            }
-            else if (limitedDrop || pvpNoLoss)
-            {
-                _pvpText.color = new Color(1f, 0.79f, 0.48f, 1f);
-                background.color = new Color(0.17f, 0.09f, 0.025f, 0.92f);
-                outline.effectColor = new Color(0.96f, 0.60f, 0.18f, 0.88f);
-            }
-            else if (pveOnly)
-            {
-                _pvpText.color = new Color(0.78f, 0.90f, 0.62f, 1f);
-                background.color = new Color(0.07f, 0.12f, 0.04f, 0.88f);
-                outline.effectColor = new Color(0.55f, 0.78f, 0.30f, 0.80f);
-            }
-            else
-            {
-                _pvpText.color = new Color(0.62f, 0.94f, 0.66f, 1f);
-                background.color = new Color(0.025f, 0.14f, 0.075f, 0.88f);
-                outline.effectColor = new Color(0.28f, 0.78f, 0.42f, 0.80f);
-            }
-        }
+
 
         public static ConnectionBannerState DescribeConnection(
             RoaSocketClient.ConnectionPhase phase, int reconnectAttempt,
@@ -1323,11 +1482,18 @@ namespace RealmOfAshes.Game
             _connectionDetail.text = state.Detail;
         }
 
+        private bool _lastHudEditing;
+
         private void UpdateSafeArea(bool force = false)
         {
             Rect area = Screen.safeArea;
             bool mobile = MobileHudMode;
-            if (!force && area == _lastSafeArea && mobile == _lastMobile) return;
+            float pixelsPerCssPixel = HudPixelsPerCssPixel;
+            if (!force && area == _lastSafeArea && mobile == _lastMobile && _lastHudEditing == RoaHudLayout.Editing
+                && Mathf.Approximately(pixelsPerCssPixel, _lastHudPixelsPerCssPixel)) return;
+            _lastHudPixelsPerCssPixel = pixelsPerCssPixel;
+            _lastHudEditing = RoaHudLayout.Editing;
+            _quickbarLayoutSet = false;
             _lastSafeArea = area;
             _lastMobile = mobile;
             RoaUiScale.Apply(_canvas != null ? _canvas.GetComponent<CanvasScaler>() : null, mobile);
@@ -1345,60 +1511,49 @@ namespace RealmOfAshes.Game
             ((RectTransform)_logPanel.transform).anchoredPosition = new Vector2(12f, mobile ? 142f : 12f);
             ((RectTransform)_systemPanel.transform).anchoredPosition = new Vector2(-16f, mobile ? -184f : -228f);
             ApplyInteractionPromptLayout(mobile);
+            ApplyGatherBarLayout(mobile);
         }
 
-        private void PushSystemLine(string line)
+        private void RefreshSystemStatus()
         {
-            if (_systemLines.Count > 0 && _systemLines[_systemLines.Count - 1] == line)
-            {
-                _systemLastPushAt = Time.unscaledTime;
-                return;
-            }
-            _systemLines.Add(line);
-            while (_systemLines.Count > 2) _systemLines.RemoveAt(0);
-            _systemLastPushAt = Time.unscaledTime;
-        }
-
-        private void RefreshSystemStatus(bool worldHud)
-        {
-            // Отказ подобрать находку тоже попадает в журнал: своей панели у
-            // детектора нет.
+            // The artifact detector has no own notice surface. Interaction messages
+            // already enter the system chat through RoaInteraction.Show.
             if (_artifacts != null)
             {
                 string failure = _artifacts.ConsumePickupFailure();
-                if (!string.IsNullOrEmpty(failure)) PushSystemLine(failure);
+                if (!string.IsNullOrEmpty(failure)) RoaChatCanvas.WriteSystem(failure);
             }
-
-            // Результаты взаимодействия остаются в журнале; доступное действие
-            // постоянно показывает отдельная центральная плашка.
-            if (_interaction != null)
-            {
-                string line = _interaction.StatusLine ?? string.Empty;
-                if (line != _lastInteractionStatus)
-                {
-                    _lastInteractionStatus = line;
-                    if (!string.IsNullOrEmpty(line)) PushSystemLine(line);
-                }
-            }
-
-            // Журнал виден, пока есть свежие строки (последняя — не старше 12 с).
-            // Как #system-log-panel: виден, пока есть строки (в web панель постоянная).
-            bool visible = worldHud && _systemLines.Count > 0
-                && Time.unscaledTime - _systemLastPushAt < 6f;
-            _systemPanel.SetActive(visible);
-            if (visible) _systemText.text = string.Join("\n", _systemLines);
+            _systemPanel.SetActive(false);
         }
 
         private void RefreshPlayer()
         {
             if (_hud == null || !_playerPanel.activeSelf) return;
+            string playerName = _hud.DisplayName;
+            if (_cachedPlayerPanel == _playerPanel && _cachedPlayerName == playerName
+                && _cachedRadiation == _hud.Radiation && _cachedRadiationRate == _hud.RadiationRate
+                && _cachedIdentityHp == _hud.Hp && _cachedIdentityMaxHp == _hud.MaxHp) return;
+            _cachedPlayerPanel = _playerPanel; _cachedPlayerName = playerName;
+            _cachedRadiation = _hud.Radiation; _cachedRadiationRate = _hud.RadiationRate;
             _playerFrame.texture = null;
             _playerFrame.enabled = false;
-            _nameText.text = _hud.DisplayName;
-            _statsText.text =
-                "<color=#d7e3a2>УР.</color> <color=#ffd16b>" + _hud.Level + "</color>   "
-                + "<color=#d7e3a2>ОПЫТ</color> <color=#ffd16b>" + _hud.Xp + "/" + Mathf.Max(1, _hud.XpNeeded) + "</color>"
-                + "   " + (_hud.Hydration <= 0f ? "<color=#ff805e>ВОДА 0%</color>" : "ВОДА " + _hud.Hydration.ToString("0") + "%");
+            _nameText.text = playerName;
+            _cachedIdentityHp = _hud.Hp; _cachedIdentityMaxHp = _hud.MaxHp;
+            float hp = _hud.MaxHp > 0 ? Mathf.Clamp01((float)_hud.Hp / _hud.MaxHp) : 0f;
+            Color health = hp <= 0.25f ? HpCritical : hp <= 0.55f ? HpWarning : HpHealthy;
+            _identityHpText.text = (MobileHudMode && !RoaHudLayout.Editing ? "" : "ОЗ ") + _hud.Hp + "/" + Mathf.Max(1, _hud.MaxHp);
+            _identityHpText.color = health;
+            _identityHpFill.color = MobileHudMode && !RoaHudLayout.Editing && hp > .55f
+                ? new Color32(133, 203, 143, 255) : health;
+            SetFill(_identityHpFill, hp);
+            bool exposed = _hud.RadiationRate > 0f;
+            ((RectTransform)_playerPanel.transform).sizeDelta = new Vector2(224f, exposed ? 144f : 116f);
+            _statsText.text = "РАД " + _hud.Radiation.ToString("0.#") + "/500"
+                + (exposed ? "\n+" + _hud.RadiationRate.ToString("0.#") + " рад/с" : string.Empty);
+            _statsText.color = exposed ? new Color(1f, 0.80f, 0.37f, 1f) : MutedInk;
+            Image statusBack = _playerPanel.GetComponent<Image>();
+            if (statusBack != null) statusBack.color = exposed
+                ? new Color(0.15f, 0.12f, 0.085f, 0.96f) : Panel;
         }
 
         /// <summary>
@@ -1419,7 +1574,7 @@ namespace RealmOfAshes.Game
                 _weaponArt = gameObject.AddComponent<RoaWeaponArt>();
                 _weaponArt.BaseUrl = RoaGameBootstrap.ActiveBaseUrl;
             }
-            _weaponArt.Show(_hud.WeaponId);
+            _weaponArt.Show(_hud.WeaponId, _hud.WeaponMods);
             _weaponArtImage.texture = _weaponArt.ArtTexture;
             _weaponArtImage.enabled = _weaponArt.ArtTexture != null;
 
@@ -1496,42 +1651,179 @@ namespace RealmOfAshes.Game
             }
         }
 
+        // Landscape touch controls sit beside the map. The projection remains
+        // 144 units; only its presentation contracts in the smallest safe area.
+        private Image _touchMapFrame;
+        private Mask _touchMapMask;
+        private void RefreshMinimapLayout(bool mobile)
+        {
+            bool desktop = DesktopField;
+            bool simple = desktop || mobile && !DetailsVisible;
+            if (_mapSimple != simple || !_mapLayoutInitialized)
+            {
+                _mapSimple = simple;
+                _mapLayoutInitialized = false;
+                _playerArrow.sprite = simple ? RoaTouchSkin.Art("map-bearing") : RoaMinimapPlayerIcon.Sprite;
+                _playerArrow.GetComponent<Outline>().enabled = !simple;
+                _mapTitle.gameObject.SetActive(!simple);
+                _mapWorldButton.gameObject.SetActive(!simple);
+                _mapZoomIn.gameObject.SetActive(!simple);
+                _mapZoomOut.gameObject.SetActive(!simple);
+                _mapState.gameObject.SetActive(!simple);
+                _mapTap.gameObject.SetActive(simple);
+                _touchMapFrame.gameObject.SetActive(simple);
+                _touchMapMask.enabled = simple;
+                _mapFrame.GetComponent<Image>().sprite = simple ? RoaTouchSkin.Art("map-mask") : null;
+                _mapPanel.GetComponent<Image>().enabled = !simple;
+                _mapPanel.GetComponent<Outline>().enabled = !simple;
+                foreach (Transform child in _mapFrame)
+                    if (child.name.StartsWith("Compass", System.StringComparison.Ordinal)) child.gameObject.SetActive(!simple);
+            }
+            if (simple)
+            {
+                RectTransform plate = (RectTransform)_mapPanel.transform;
+                float art = desktop ? DesktopUnit(_canvas) : RoaTouchSkin.CanvasUnit(_canvas);
+                _touchMapFrame.raycastTarget = true;
+                plate.localScale = Vector3.one * art;
+                plate.anchoredPosition = new Vector2(1f - RoaTouchSkin.SideInset, RoaTouchSkin.MapBevel - RoaTouchSkin.TopInset) * art;
+                plate.sizeDelta = new Vector2(214f, 193f);
+                if (desktop) plate.anchoredPosition = new Vector2(-30,-27)*art + RoaHudLayout.CanvasOffset("minimap");
+                RoaTouchSkin.SnapFace(plate);
+                _mapFrame.anchoredPosition = new Vector2(27f, -28f);
+                _mapFrame.localScale = new Vector3(160f / MinimapPixels, 138f / MinimapPixels, 1f);
+                _playerArrow.rectTransform.sizeDelta = Vector2.one * 28f;
+                _playerArrow.color = Color.white;
+                _tierChip.SetActive(false);
+                _weatherChip.SetActive(false);
+                _mapLayoutInitialized = true;
+                return;
+            }
+            _playerArrow.color = ActionAmber;
+            if (mobile) ApplyPanelLayout((RectTransform)_mapPanel.transform, MapFocusScale(true, _focusMode), ResolveLayout(true).MapPosition);
+            bool weather = _weatherChip.activeSelf, tier = _tierChip.activeSelf;
+            bool compact = mobile && _safeRoot.rect.width * HudCssPixelsPerUnit < 720f;
+            float pixelScale = HudCssPixelsPerUnit * MapFocusScale(mobile, _focusMode);
+            if (_mapLayoutInitialized && _mapLayoutMobile == mobile && _mapLayoutCompact == compact
+                && _mapLayoutWeather == weather && _mapLayoutTier == tier
+                && Mathf.Approximately(_mapLayoutPixelScale, pixelScale)) return;
+            _mapLayoutInitialized = true; _mapLayoutCompact = compact;
+            _mapLayoutMobile = mobile; _mapLayoutWeather = weather; _mapLayoutTier = tier;
+            _mapLayoutPixelScale = pixelScale;
+            float zoomSize = mobile ? Mathf.Max(56f, Mathf.Ceil(44f / Mathf.Max(.1f, pixelScale))) : 36f;
+            float controlWidth = zoomSize * 2f + 4f, mapSide = compact ? 112f : MinimapPixels;
+            float controlLeft = 16f + mapSide;
+            int titleFont = mobile ? Mathf.Max(14, Mathf.CeilToInt(11f / Mathf.Max(.1f, pixelScale))) : 14;
+            int metadataFont = mobile ? Mathf.Max(13, Mathf.CeilToInt(10.5f / Mathf.Max(.1f, pixelScale))) : 13;
+            // Noto's actual Cyrillic line height needs two full lines, not 2.4em.
+            float bodyTop = mobile ? Mathf.Max(44f, Mathf.Ceil(titleFont * 3f + 8f)) : 48f;
+            float controlsHeight = zoomSize * 2f + 4f;
+            float modeTop = bodyTop + (compact ? mapSide : controlsHeight);
+            float height = compact ? bodyTop + Mathf.Max(controlsHeight, mapSide + 20f + (weather ? 20f : 0f)) + 8f
+                : Mathf.Max(bodyTop + mapSide + 8f, modeTop + 20f + (weather ? 20f : 0f));
+            RectTransform panel = (RectTransform)_mapPanel.transform;
+            panel.sizeDelta = mobile ? new Vector2(24f + mapSide + controlWidth, height) : new Vector2(200f, 266f);
+            _mapFrame.anchoredPosition = mobile ? new Vector2(8f, -bodyTop) : new Vector2(28f, -48f);
+            _mapFrame.localScale = Vector3.one * (mapSide / MinimapPixels);
+            SetNavigationLabelRect(_mapTitle, mobile ? new Vector2(8f, -4f) : new Vector2(12f, -8f),
+                mobile ? new Vector2(panel.rect.width - (tier ? 48f : 16f), bodyTop - 8f) : new Vector2(176f, 36f));
+            _mapTitle.resizeTextMaxSize = titleFont * NavigationFontDensity;
+            _mapTitle.resizeTextMinSize = (mobile ? Mathf.CeilToInt(10.5f / Mathf.Max(.1f, pixelScale)) : 12) * NavigationFontDensity;
+            ((RectTransform)_tierChip.transform).anchoredPosition = mobile ? new Vector2(panel.rect.width - 36f, -12f) : new Vector2(12f, -199f);
+            ((RectTransform)_tierChip.transform).sizeDelta = new Vector2(28f, mobile ? 20f : 16f);
+            SetNavigationLabelRect(_tierChipText, Vector2.zero, new Vector2(28f, mobile ? 20f : 16f));
+            ((RectTransform)_weatherChip.transform).anchoredPosition = mobile
+                ? new Vector2(compact ? 8f : controlLeft, -modeTop - 20f) : new Vector2(tier ? 44f : 12f, -199f);
+            Vector2 metadataSize = mobile ? new Vector2(compact ? mapSide : controlWidth, 20f) : new Vector2(72f, 16f);
+            ((RectTransform)_weatherChip.transform).sizeDelta = metadataSize;
+            SetNavigationLabelRect(_weatherChipText, Vector2.zero, metadataSize);
+            _weatherChipText.fontSize = (mobile ? metadataFont : 11) * NavigationFontDensity;
+            _tierChipText.fontSize = (mobile ? metadataFont : 11) * NavigationFontDensity;
+            float stateX = 12f + (tier ? 32f : 0f) + (weather ? 76f : 0f);
+            SetNavigationLabelRect(_mapState, mobile ? new Vector2(compact ? 8f : controlLeft, -modeTop) : new Vector2(stateX, -199f),
+                mobile ? new Vector2(compact ? mapSide : controlWidth, 20f) : new Vector2(188f - stateX, 19f));
+            _mapState.fontSize = metadataFont * NavigationFontDensity;
+            _mapWorldButton.anchoredPosition = mobile ? new Vector2(controlLeft, -bodyTop) : new Vector2(8f, -222f);
+            _mapWorldButton.sizeDelta = mobile ? new Vector2(controlWidth, zoomSize) : new Vector2(104f, 36f);
+            SetNavigationLabelRect(_mapWorldLabel, Vector2.zero, _mapWorldButton.sizeDelta);
+            _mapWorldLabel.fontSize = (mobile ? metadataFont : 12) * NavigationFontDensity;
+            SetMinimapZoomRect(_mapZoomOut, mobile ? new Vector2(controlLeft, -bodyTop - 4f - zoomSize) : new Vector2(116f, -222f), zoomSize);
+            SetMinimapZoomRect(_mapZoomIn, mobile ? new Vector2(controlLeft + zoomSize + 4f, -bodyTop - 4f - zoomSize) : new Vector2(156f, -222f), zoomSize);
+            float framePixels = Mathf.Max(.1f, pixelScale * mapSide / MinimapPixels);
+            _mapEmptyText.fontSize = (mobile ? Mathf.CeilToInt(11f / framePixels) : 13) * NavigationFontDensity;
+            foreach (Text label in _mapFrame.GetComponentsInChildren<Text>())
+                if (label.name.StartsWith("Compass", System.StringComparison.Ordinal))
+                {
+                    label.fontSize = (compact ? Mathf.CeilToInt(9f / framePixels) : 12) * NavigationFontDensity;
+                    label.rectTransform.sizeDelta = Vector2.one * (compact ? 20f : 16f) * NavigationFontDensity;
+                }
+            _playerArrow.rectTransform.sizeDelta = Vector2.one * (compact ? 22f : 18f);
+        }
+
+        private static void SetNavigationLabelRect(Text label, Vector2 position, Vector2 size)
+        {
+            label.rectTransform.anchoredPosition = position;
+            label.rectTransform.sizeDelta = size * NavigationFontDensity;
+        }
+
+        private static void SetMinimapZoomRect(Button button, Vector2 position, float size)
+        {
+            RectTransform rect = (RectTransform)button.transform;
+            rect.anchoredPosition = position; rect.sizeDelta = new Vector2(size, size);
+            SetNavigationLabelRect(button.GetComponentInChildren<Text>(), Vector2.zero, rect.sizeDelta);
+        }
+
         private void RefreshMinimap()
         {
             if (_minimap == null || !_mapPanel.activeSelf) return;
             if (!_minimap.IsReady)
             {
-                _mapImage.enabled = true;
-                _mapImage.texture = Texture2D.whiteTexture;
-                _mapImage.color = new Color(0.07f, 0.35f, 0.09f, 1f);
-                _mapTitle.text = "\u041a\u0410\u0420\u0422\u0410: \u0417\u0410\u0413\u0420\u0423\u0417\u041a";
+                _mapImage.enabled = false;
+                _mapRotor.gameObject.SetActive(false);
+                _mapEmptyText.gameObject.SetActive(true);
+                _mapState.text = string.Empty;
+                _mapZoomIn.interactable = _mapZoomOut.interactable = false;
+                _mapTitle.text = "Мини-карта";
                 _cellText.text = string.Empty;
                 _tierChip.SetActive(false);
                 _weatherChip.SetActive(false);
+                RefreshMinimapLayout(MobileHudMode);
                 for (int i = 0; i < _markers.Length; i++) _markers[i].gameObject.SetActive(false);
                 _playerArrow.gameObject.SetActive(false);
                 return;
             }
             _mapImage.enabled = true;
+            _mapRotor.gameObject.SetActive(true);
+            _mapEmptyText.gameObject.SetActive(false);
             _mapImage.color = Color.white;
-            // Снимок локации сверху, пока он не снят — схема из данных локации.
+            int zoomStep = Mathf.Clamp(Mathf.RoundToInt(_minimap.Zoom), 1, 4);
+            _mapState.text = (_minimap.HasSnapshot ? MapSnapshotLabels : MapSchemeLabels)[zoomStep - 1];
+            _mapZoomIn.interactable = _minimap.Zoom < RoaMinimap.MaxZoom;
+            _mapZoomOut.interactable = _minimap.Zoom > RoaMinimap.MinZoom;
+            // Запечённый снимок зоны; до его загрузки — схема из данных локации.
             _mapImage.texture = _minimap.MapTexture;
             // В клетке опасных земель — её имя с номером («Меловая чаша №47»).
             // Вне клетки сервер шлёт dangerCell: null — это JValue, а не C#-null: «?.» его
             // пропускает, и индексатор по нему бросал исключение каждый кадр.
             string cellTitle = (_hud?.Socket?.Session?.Self?["dangerCell"] as Newtonsoft.Json.Linq.JObject)?["title"]?.ToString();
-            _mapTitle.text = _minimap.TitleWithTier(!string.IsNullOrEmpty(cellTitle) ? cellTitle
-                : (string.IsNullOrEmpty(_minimap.LocationName) ? "\u041a\u0430\u0440\u0442\u0430" : _minimap.LocationName));
+            string titleSource = !string.IsNullOrEmpty(cellTitle) ? cellTitle
+                : (string.IsNullOrEmpty(_minimap.LocationName) ? "\u041a\u0430\u0440\u0442\u0430" : _minimap.LocationName);
+            if (_cachedMapTitleSource != titleSource || _cachedMapTitleTier != _minimap.LocationTier)
+            {
+                _cachedMapTitleSource = titleSource; _cachedMapTitleTier = _minimap.LocationTier;
+                _cachedMapTitleValue = titleSource;
+            }
+            if (_mapTitle.text != _cachedMapTitleValue) _mapTitle.text = _cachedMapTitleValue;
             _cellText.text = _minimap.CellLabel;
-            _tierChip.SetActive(_minimap.LocationTier > 0);
+            _tierChip.SetActive((!MobileHudMode || DetailsVisible) && _minimap.LocationTier > 0);
             if (_minimap.LocationTier > 0)
             {
                 _tierChipText.text = "T" + _minimap.LocationTier;
                 _tierChipText.color = RoaTierData.TierColor(_minimap.LocationTier);
             }
             string weatherChip = RoaGameBootstrap.Active?.Weather?.ChipLabel;
-            _weatherChip.SetActive(!string.IsNullOrEmpty(weatherChip));
+            _weatherChip.SetActive((!MobileHudMode || DetailsVisible) && !string.IsNullOrEmpty(weatherChip));
             if (_weatherChip.activeSelf && _weatherChipText.text != weatherChip) _weatherChipText.text = weatherChip;
+            RefreshMinimapLayout(MobileHudMode);
             Vector2 focus = _minimap.HasPlayer ? _minimap.PlayerMapNormalized : new Vector2(0.5f, 0.5f);
             float zoom = ApplyMinimapZoom(focus);
             Vector3 pinScale = Vector3.one / zoom;
@@ -1542,11 +1834,19 @@ namespace RealmOfAshes.Game
                 Vector2 p = _minimap.WorldToMapNormalized(marker.Position);
                 bool visible = p.x >= 0f && p.y >= 0f && p.x <= 1f && p.y <= 1f;
                 Image image = _markers[i];
-                image.gameObject.SetActive(visible);
-                if (!visible) continue;
+                if (!visible)
+                {
+                    if (image.gameObject.activeSelf) image.gameObject.SetActive(false);
+                    continue;
+                }
                 image.rectTransform.anchoredPosition = new Vector2(p.x * MinimapPixels, p.y * MinimapPixels);
                 image.rectTransform.localScale = pinScale;
-                ApplyMarkerStyle(image, marker.Kind);
+                ApplyMarkerStyle(image, marker);
+                image.rectTransform.localRotation = Quaternion.identity;
+                if (_mapSimple && marker.Tracked)
+                    PositionTrackedMarker(image);
+                if (image.gameObject.activeSelf != image.enabled)
+                    image.gameObject.SetActive(image.enabled);
                 // Узел добычи — цветом своего тира.
                 if (marker.Kind == RoaMinimap.MarkerKind.Resource && marker.Tier > 0)
                     image.color = RoaTierData.TierColor(marker.Tier);
@@ -1585,19 +1885,31 @@ namespace RealmOfAshes.Game
         }
 
         /// <summary>
-        /// Приближение окна миникарты. Слой карты растёт вместе с зумом, а окно ведёт
-        /// за игроком: смещение считается в осях карты и упирается в её края, чтобы за
-        /// рамкой не открывалась пустота. Значок игрока и маркеры гасят масштаб — иначе
+        /// Приближение окна миникарты. Слой карты растёт вместе с зумом и удерживает
+        /// игрока в центре даже у края локации. Значок и маркеры гасят масштаб — иначе
         /// на четырёхкратном приближении они расплылись бы кляксами.
         /// </summary>
         private float ApplyMinimapZoom(Vector2 focus)
         {
             float zoom = _minimap != null ? Mathf.Max(1f, _minimap.Zoom) : 1f;
             if (_mapRotor == null) return zoom;
-            RoaMinimap.Viewport(zoom, focus, MinimapPixels, out float scale, out Vector2 offset);
+            if (_mapSimple) zoom = Mathf.Clamp(zoom * 2.25f, 1f, RoaMinimap.MaxZoom);
+            RoaMinimap.Viewport(zoom, focus, MinimapPixels, false, out float scale, out Vector2 offset);
             _mapRotor.localScale = Vector3.one * scale;
             _mapRotor.anchoredPosition = offset;
             return zoom;
+        }
+
+        private void UseHudSlot(int slot)
+        {
+            _quickbar?.TriggerSlot(slot);
+            if (MobileHudMode) _mobileCanvas?.CloseExtraActions();
+        }
+
+        private void OpenFieldMap()
+        {
+            if (DesktopField) RoaGameBootstrap.Active?.MapWindow?.Toggle();
+            else _mobile?.TriggerMap();
         }
 
         private void RefreshQuickbar()
@@ -1643,10 +1955,45 @@ namespace RealmOfAshes.Game
             _logText.text = text.ToString();
         }
 
-        private static void ApplyMarkerStyle(Image image, RoaMinimap.MarkerKind kind)
+        private void PositionTrackedMarker(Image image)
+        {
+            image.color = Color.white;
+            image.sprite = RoaTouchSkin.Art("map-objective");
+            RectTransform pin = image.rectTransform;
+            pin.sizeDelta = Vector2.one * 39f;
+            pin.rotation = _mapFrame.rotation;
+            Rect frame = _mapFrame.rect;
+            Vector2 delta = (Vector2)_mapFrame.InverseTransformPoint(pin.position) - frame.center;
+            // Keep the diamond inside the bevel. An offscreen destination retains
+            // its bearing, including at the four diagonal corners.
+            Vector2 reach = frame.size * .5f - Vector2.one * 23f;
+            float overflow = Mathf.Max(Mathf.Abs(delta.x) / reach.x, Mathf.Abs(delta.y) / reach.y);
+            overflow = Mathf.Max(overflow, (Mathf.Abs(delta.x) + Mathf.Abs(delta.y)) / (reach.x + reach.y - 8f));
+            if (overflow > 1f)
+                pin.position = _mapFrame.TransformPoint(frame.center + delta / overflow);
+        }
+
+        private static void ApplyMarkerStyle(Image image, RoaMinimap.Marker marker)
         {
             float size;
-            switch (kind)
+            bool portrait = marker.Kind == RoaMinimap.MarkerKind.Lair
+                || marker.Kind == RoaMinimap.MarkerKind.Outpost
+                || marker.Kind == RoaMinimap.MarkerKind.Caravan
+                || marker.Kind == RoaMinimap.MarkerKind.Patrol
+                || marker.Kind == RoaMinimap.MarkerKind.RaiderBase;
+            portrait = portrait || marker.Kind == RoaMinimap.MarkerKind.AnomalyCluster;
+            portrait = portrait || marker.Kind == RoaMinimap.MarkerKind.Death;
+            image.sprite = marker.Kind == RoaMinimap.MarkerKind.Lair
+                ? RoaLairIconCatalog.Sprite(marker.SpeciesId)
+                : marker.Kind == RoaMinimap.MarkerKind.Outpost ? RoaWorldSiteIconCatalog.Sprite("outpost", marker.FactionId)
+                : marker.Kind == RoaMinimap.MarkerKind.Caravan ? RoaWorldSiteIconCatalog.Sprite("caravan")
+                : marker.Kind == RoaMinimap.MarkerKind.Patrol ? RoaWorldSiteIconCatalog.Sprite("patrol", marker.FactionId)
+                : marker.Kind == RoaMinimap.MarkerKind.RaiderBase ? RoaWorldSiteIconCatalog.Sprite("raiderBase", marker.FactionId)
+                : marker.Kind == RoaMinimap.MarkerKind.AnomalyCluster ? RoaWorldSiteIconCatalog.Sprite("anomalyCluster")
+                : marker.Kind == RoaMinimap.MarkerKind.Death ? RoaDeathMapMarker.Sprite : null;
+            image.enabled = !portrait || image.sprite != null;
+            image.preserveAspect = image.sprite != null;
+            switch (marker.Kind)
             {
                 case RoaMinimap.MarkerKind.Enemy:
                     image.color = new Color(0.88f, 0.31f, 0.22f); size = 5f; break;
@@ -1664,6 +2011,22 @@ namespace RealmOfAshes.Game
                     image.color = new Color(0.95f, 0.78f, 0.25f); size = 7f; break;
                 case RoaMinimap.MarkerKind.Extraction:
                     image.color = new Color(0.42f, 0.82f, 0.40f); size = 8f; break;
+                case RoaMinimap.MarkerKind.Lair:
+                    image.color = Color.white; size = 23f; break;
+                case RoaMinimap.MarkerKind.HuntingGround:
+                    image.color = new Color(0.79f, 0.47f, 0.78f); size = 9f; break;
+                case RoaMinimap.MarkerKind.Outpost:
+                    image.color = Color.white; size = 23f; break;
+                case RoaMinimap.MarkerKind.Caravan:
+                    image.color = Color.white; size = 23f; break;
+                case RoaMinimap.MarkerKind.Patrol:
+                    image.color = Color.white; size = 23f; break;
+                case RoaMinimap.MarkerKind.RaiderBase:
+                    image.color = Color.white; size = 23f; break;
+                case RoaMinimap.MarkerKind.AnomalyCluster:
+                    image.color = Color.white; size = 23f; break;
+                case RoaMinimap.MarkerKind.Death:
+                    image.color = Color.white; size = 20f; break;
                 default:
                     image.color = new Color(0.78f, 0.62f, 0.30f); size = 4f; break;
             }
@@ -1676,12 +2039,42 @@ namespace RealmOfAshes.Game
             rect.anchorMax = new Vector2(Mathf.Clamp01(value), 1f);
         }
 
+        private static Sprite _matteHudSurface;
+
+        private static void ApplyMatteSurface(Image image, Color color)
+        {
+            if (_matteHudSurface == null)
+            {
+                const int size = 16;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                texture.name = "HUD matte corner";
+                texture.hideFlags = HideFlags.HideAndDontSave;
+                texture.wrapMode = TextureWrapMode.Clamp;
+                texture.filterMode = FilterMode.Bilinear;
+                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Max(3.5f - x, x - 11.5f, 0f);
+                    float dy = Mathf.Max(3.5f - y, y - 11.5f, 0f);
+                    float alpha = Mathf.Clamp01(4.5f - Mathf.Sqrt(dx * dx + dy * dy));
+                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                }
+                texture.Apply(false, true);
+                _matteHudSurface = Sprite.Create(texture, new Rect(0f, 0f, size, size),
+                    new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(4f, 4f, 4f, 4f));
+                _matteHudSurface.name = "HUD matte surface";
+                _matteHudSurface.hideFlags = HideFlags.HideAndDontSave;
+            }
+            image.sprite = _matteHudSurface;
+            image.type = Image.Type.Sliced;
+            image.color = color;
+        }
+
         private static RectTransform PanelRect(string name, Transform parent, Vector2 anchor,
                                                Vector2 pivot, Vector2 position, Vector2 size)
         {
             RectTransform rect = Rect(name, parent, anchor, anchor, pivot, position, size);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.color = Panel;
+            ApplyMatteSurface(image, Panel);
             image.raycastTarget = false;
             Outline outline = rect.gameObject.AddComponent<Outline>();
             outline.effectColor = Border;
@@ -1714,6 +2107,21 @@ namespace RealmOfAshes.Game
             rect.offsetMin = offsetMin;
             rect.offsetMax = offsetMax;
             return rect.gameObject.AddComponent<RawImage>();
+        }
+
+        // Unity rasterizes legacy Text at the Canvas scale before the map panel's transform.
+        // Keep enough font atlas samples for small Cyrillic strokes on landscape phones.
+        private const int NavigationFontDensity = 3;
+
+        private static Text NavigationLabel(string name, Transform parent, Vector2 position, Vector2 size,
+            int fontSize, TextAnchor alignment, Color color, FontStyle style = FontStyle.Normal)
+        {
+            Text label = Label(name, parent, position, size * NavigationFontDensity,
+                fontSize * NavigationFontDensity, alignment, color, style);
+            label.rectTransform.localScale = Vector3.one / NavigationFontDensity;
+            label.GetComponent<Shadow>().enabled = false;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            return label;
         }
 
         private static Text Label(string name, Transform parent, Vector2 position, Vector2 size,
@@ -1787,8 +2195,8 @@ namespace RealmOfAshes.Game
             };
             foreach ((string name, Vector2 anchor, Vector2 offset) in sides)
             {
-                Text label = Label("Compass" + name, frame, offset, new Vector2(16f, 14f), 10,
-                                   TextAnchor.MiddleCenter, new Color(0.94f, 0.88f, 0.62f, 0.85f), FontStyle.Bold);
+                Text label = NavigationLabel("Compass" + name, frame, offset, new Vector2(16f, 16f), 12,
+                                   TextAnchor.MiddleCenter, RoaUiPalette.InkPrimary);
                 RectTransform rect = label.rectTransform;
                 rect.anchorMin = rect.anchorMax = anchor;
                 rect.pivot = new Vector2(0.5f, 0.5f);
@@ -1798,24 +2206,5 @@ namespace RealmOfAshes.Game
             }
         }
 
-        private static void BuildGrid(RectTransform map)
-        {
-            for (int i = 1; i < 10; i++)
-            {
-                float point = i / 10f;
-                RectTransform vertical = Rect("GridV" + i, map, new Vector2(point, 0f),
-                                              new Vector2(point, 1f), new Vector2(0.5f, 0.5f),
-                                              Vector2.zero, new Vector2(1f, 0f));
-                Image vi = vertical.gameObject.AddComponent<Image>();
-                vi.color = new Color(0.89f, 0.76f, 0.43f, 0.18f);
-                vi.raycastTarget = false;
-                RectTransform horizontal = Rect("GridH" + i, map, new Vector2(0f, point),
-                                                new Vector2(1f, point), new Vector2(0.5f, 0.5f),
-                                                Vector2.zero, new Vector2(0f, 1f));
-                Image hi = horizontal.gameObject.AddComponent<Image>();
-                hi.color = vi.color;
-                hi.raycastTarget = false;
-            }
-        }
     }
 }

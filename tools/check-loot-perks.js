@@ -12,6 +12,7 @@ const vm = require('node:vm');
 const { loadWorldEconomy, zoneLootMultiplier, rollQuantity, npcRemnantRows } = require('../src/server/world-economy');
 const { normalizeBlackMarketState, fundBlackMarket, takeBlackMarketLoot, blackMarketFatigueFactor } = require('../src/server/black-market');
 const perks = require('../src/server/loot-perks');
+const npcItemProvenance = require('../src/server/npc-item-provenance');
 
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
@@ -38,22 +39,22 @@ assert(perks.remnantShareMultiplier(config, maxScrounger) < 1.5,
 {
   const pistol = [{ id: 'pistol', qty: 1, kind: 'firearm' }];
   // Деталь: 1 × 0,5 = 0,5 без перка и 0,725 с третьим рангом; бросок 0,6 отделяет одно от другого.
-  assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0.6)), { scrap: 1 });
+  assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0.6)), { ore: 1 });
   assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0.6, perks.remnantShareMultiplier(config, 3))),
-    { weaponParts: 1, scrap: 1 });
+    { weaponParts: 1, ore: 1 });
   // Больше целого предмета с единицы снаряжения не достаётся ни при каком множителе.
-  assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0, 50)), { weaponParts: 1, scrap: 2 });
-  assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0.6, 0)), { scrap: 1 }, 'a multiplier never lowers the share');
+  assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0, 50)), { weaponParts: 1, ore: 2 });
+  assert.deepEqual(byId(npcRemnantRows(economy, pistol, () => 0.6, 0)), { ore: 1 }, 'a multiplier never lowers the share');
 }
 
 // --- «Нюх на тайники»: только материалы, только то, что уже лежит ---------------------
 {
-  const isMaterial = id => id === 'scrap' || id === 'ore';
-  const cache = [{ id: 'scrap', qty: 4 }, { id: 'ore', qty: 3 }, { id: 'medkit', qty: 1 }, { id: 'silver', qty: 10 }];
+  const isMaterial = id => id === 'wood' || id === 'ore';
+  const cache = [{ id: 'wood', qty: 4 }, { id: 'ore', qty: 3 }, { id: 'medkit', qty: 1 }, { id: 'silver', qty: 10 }];
   const frozen = plain(cache);
   const sensed = perks.cacheSenseLoot(config, cache, 2, isMaterial, () => 0.4);
   // 4 × 1,5 = 6; 3 × 1,5 = 4,5 → 4 и ещё один при броске ниже 0,5.
-  assert.deepEqual(byId(sensed.loot), { scrap: 6, ore: 5, medkit: 1, silver: 10 });
+  assert.deepEqual(byId(sensed.loot), { wood: 6, ore: 5, medkit: 1, silver: 10 });
   assert.equal(sensed.changed, true);
   assert.deepEqual(plain(cache), frozen, 'the container rows are copied, not edited in place');
   assert.deepEqual(byId(perks.cacheSenseLoot(config, cache, 2, isMaterial, () => 0.9).loot).ore, 4);
@@ -71,7 +72,7 @@ assert(perks.remnantShareMultiplier(config, maxScrounger) < 1.5,
   assert.deepEqual(byId(perks.scavengerLoot(config, gari, true, () => 0.1).loot), { trophy: 2 });
   assert.deepEqual(byId(perks.scavengerLoot(config, gari, true, () => 0.25).loot), { trophy: 1 }, 'the chance is 25%, not more');
   assert.deepEqual(byId(perks.scavengerLoot(config, gari, false, () => 0).loot), { trophy: 1 });
-  const human = [{ id: 'silver', qty: 8 }, { id: 'water', qty: 1 }];
+  const human = [{ id: 'silver', qty: 8 }, { id: 'food', qty: 1 }];
   assert.deepEqual(plain(perks.scavengerLoot(config, human, true, () => 0)), { loot: human, changed: false },
     'a corpse without trophies gains none');
   assert.deepEqual(plain(gari), [{ id: 'trophy', qty: 1 }]);
@@ -87,8 +88,8 @@ function functionSource(name) {
 const CATALOG = {
   pistol: { category: 'weapons', slot: 'weapon' }, leather: { category: 'armor', slot: 'armor' },
   boots: { category: 'armor', slot: 'boots' }, medkit: { category: 'aid', slot: 'weapon' },
-  ammo9: { category: 'ammo' }, silver: { category: 'currency' }, water: { category: 'misc' },
-  trophy: { category: 'misc' }, scrap: { category: 'materials' }, weaponParts: { category: 'materials' },
+  ammo9: { category: 'ammo' }, silver: { category: 'currency' },
+  trophy: { category: 'misc' }, ore: { category: 'materials' }, weaponParts: { category: 'materials' },
   electronics: { category: 'materials' }
 };
 
@@ -101,6 +102,11 @@ function sandbox(mode, roll) {
     remnantShareMultiplier: perks.remnantShareMultiplier,
     cacheSenseLoot: perks.cacheSenseLoot,
     scavengerLoot: perks.scavengerLoot,
+    npcItemProvenance,
+    // Reward settlement and flow persistence have focused lifecycle checks.
+    // This fixture inspects the physical corpse before those owner transfers.
+    serverSettleNpcReward: () => false,
+    serverStageNpcItemTransition: () => null,
     serverBlackMarketStore: () => market,
     serverBlackMarketItemPrice: () => 0,
     serverMarkBlackMarketDirty: () => {},
@@ -125,7 +131,7 @@ function sandbox(mode, roll) {
     }
   });
   for (const name of [
-    'serverNpcGearKind', 'serverApplyNpcCorpseEconomy', 'serverPrepareNpcCorpseLoot',
+    'serverNpcWalletMarks', 'serverNpcGearKind', 'serverApplyNpcCorpseEconomy', 'serverPrepareNpcCorpseLoot',
     'serverItemIsMaterial', 'applyEnemyProgressionLoot', 'applyContainerProgressionLoot'
   ]) vm.runInContext(functionSource(name), context);
   return { context, room: { loc: { pvpMode: mode }, rng: () => roll } };
@@ -144,22 +150,22 @@ const finder = { talentRanks: { scrounger: 3, cacheSense: 2 }, traits: ['scaveng
 
 // Труп человека: «Редкая находка» прибавляет останки и не трогает ни марки, ни расходники.
 // Бросок 0,65 лежит между базовой долей детали (0,5) и долей третьего ранга (0,725)
-// и в стороне от дробной части марок (26,6), поэтому оба трупа детерминированы.
+// Марки остаются физическими 20 независимо от броска и перка.
 {
   const base = sandbox('pvp', 0.65);
   const plainCorpse = raider();
   base.context.applyEnemyProgressionLoot(base.room, plainCorpse, novice);
-  assert.deepEqual(byId(plainCorpse.loot), { medkit: 2, ammo9: 6, silver: 21, scrap: 3 },
+  assert.deepEqual(byId(plainCorpse.loot), { medkit: 2, ammo9: 6, silver: 20, ore: 3 },
     'without the perk the corpse is the plain v3 corpse: ' + JSON.stringify(plain(plainCorpse.loot)));
 
   const perked = sandbox('pvp', 0.65);
   const richCorpse = raider();
   perked.context.applyEnemyProgressionLoot(perked.room, richCorpse, finder);
-  assert.deepEqual(byId(richCorpse.loot), { medkit: 2, ammo9: 6, silver: 21, scrap: 5, weaponParts: 1 },
-    'rank 3 turns more of the same gear into parts and scrap: ' + JSON.stringify(plain(richCorpse.loot)));
-  assert.equal(byId(richCorpse.loot).silver, byId(plainCorpse.loot).silver, 'marks are left to the premium multiplier');
+  assert.deepEqual(byId(richCorpse.loot), { medkit: 2, ammo9: 6, silver: 20, ore: 5, weaponParts: 1 },
+    'rank 3 turns more of the same gear into parts and ore: ' + JSON.stringify(plain(richCorpse.loot)));
+  assert.equal(byId(richCorpse.loot).silver, 20, 'the perk preserves the exact physical cash');
   for (const id of Object.keys(byId(richCorpse.loot))) {
-    assert(byId(raider().inventory)[id] || ['scrap', 'weaponParts'].includes(id),
+    assert(byId(raider().inventory)[id] || ['ore', 'weaponParts'].includes(id),
       `the perk conjured ${id}: a finder gets more of the remains, never a new kind of item`);
   }
   assert(!byId(richCorpse.loot).pistol && !byId(richCorpse.loot).leather, 'gear still never drops');
@@ -176,7 +182,7 @@ const finder = { talentRanks: { scrounger: 3, cacheSense: 2 }, traits: ['scaveng
   const { context, room } = sandbox('pvp', 0.65);
   const corpse = raider();
   context.serverPrepareNpcCorpseLoot(corpse, room);
-  assert.deepEqual(byId(corpse.loot), { medkit: 2, ammo9: 6, silver: 21, scrap: 3 });
+  assert.deepEqual(byId(corpse.loot), { medkit: 2, ammo9: 6, silver: 20, ore: 3 });
 }
 
 // Существо: «Падальщик» даёт ещё один трофей, «Редкая находка» существу безразлична.
@@ -203,24 +209,24 @@ const finder = { talentRanks: { scrounger: 3, cacheSense: 2 }, traits: ['scaveng
 // Тайник: перк срабатывает у первого открывшего С перком, один раз, и не на наградах.
 {
   const { context, room } = sandbox('pvp', 0.4);
-  const cache = { id: 'ctr', loot: [{ id: 'scrap', qty: 4 }, { id: 'electronics', qty: 2 }, { id: 'medkit', qty: 1 }, { id: 'silver', qty: 10 }] };
+  const cache = { id: 'ctr', loot: [{ id: 'ore', qty: 4 }, { id: 'electronics', qty: 2 }, { id: 'medkit', qty: 1 }, { id: 'silver', qty: 10 }] };
   assert.equal(context.applyContainerProgressionLoot(room, cache, novice), false);
-  assert.deepEqual(byId(cache.loot), { scrap: 4, electronics: 2, medkit: 1, silver: 10 });
+  assert.deepEqual(byId(cache.loot), { ore: 4, electronics: 2, medkit: 1, silver: 10 });
   assert.equal(context.applyContainerProgressionLoot(room, cache, finder), true,
     'a player without the perk who opened first does not spend the bonus of the one who has it');
-  assert.deepEqual(byId(cache.loot), { scrap: 6, electronics: 3, medkit: 1, silver: 10 },
+  assert.deepEqual(byId(cache.loot), { ore: 6, electronics: 3, medkit: 1, silver: 10 },
     'materials grow by 25% per rank, consumables and marks do not: ' + JSON.stringify(plain(cache.loot)));
   assert.equal(context.applyContainerProgressionLoot(room, cache, finder), false, 'the bonus is not applied twice');
-  assert.deepEqual(byId(cache.loot), { scrap: 6, electronics: 3, medkit: 1, silver: 10 });
+  assert.deepEqual(byId(cache.loot), { ore: 6, electronics: 3, medkit: 1, silver: 10 });
 
   const empty = { id: 'empty', loot: [] };
   context.applyContainerProgressionLoot(room, empty, finder);
   assert.deepEqual(plain(empty.loot), [], 'an empty cache stays empty');
 
   for (const reward of [{ bossLoot: 'zero_custodian' }, { publicEventId: 'event_1' }]) {
-    const vault = { id: 'vault', ...reward, loot: [{ id: 'scrap', qty: 4 }] };
+    const vault = { id: 'vault', ...reward, loot: [{ id: 'ore', qty: 4 }] };
     assert.equal(context.applyContainerProgressionLoot(room, vault, finder), false);
-    assert.deepEqual(byId(vault.loot), { scrap: 4 }, 'a boss or event reward is tuned for the victory and is not multiplied');
+    assert.deepEqual(byId(vault.loot), { ore: 4 }, 'a boss or event reward is tuned for the victory and is not multiplied');
   }
 }
 

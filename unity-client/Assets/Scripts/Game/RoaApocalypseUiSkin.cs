@@ -23,7 +23,6 @@ namespace RealmOfAshes.Game
         private static Sprite _sliderTrack;
         private static Sprite _bar;
         private static Sprite _playerMarker;
-        private static Font _displayFont;
 
         private readonly HashSet<Image> _styledImages = new HashSet<Image>();
 
@@ -263,20 +262,9 @@ namespace RealmOfAshes.Game
         private static void StyleText(Text label)
         {
             if (label == null) return;
-            if (_displayFont == null)
-                _displayFont = Resources.Load<Font>(AssetRoot + "SairaCondensed-Regular");
-            bool cyrillic = false;
-            string value = label.text;
-            for (int i = 0; i < value.Length; i++)
-            {
-                if (value[i] >= '\u0400' && value[i] <= '\u052f')
-                {
-                    cyrillic = true;
-                    break;
-                }
-            }
-            Font wanted = !cyrillic && !label.name.StartsWith("LiveSlotLabel_")
-                && _displayFont != null ? _displayFont : RoaUiFont.Default;
+            // One face keeps names, numbers and both alphabets consistent even
+            // when the text changes after a server update.
+            Font wanted = RoaUiFont.Default;
             if (label.font != wanted) label.font = wanted;
 
             Color color = label.color;

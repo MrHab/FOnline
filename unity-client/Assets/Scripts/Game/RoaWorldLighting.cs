@@ -99,6 +99,7 @@ namespace RealmOfAshes.Game
         private LocationDefinition _location;
         private JObject _effectiveProfile;
         private Renderer _groundRenderer;
+        private Renderer _yardBackdrop;
         private MaterialPropertyBlock _groundTint;
         private Color _groundDayColor = Color.white;
         private float _groundDrySmoothness = DryGroundSmoothness;
@@ -207,10 +208,19 @@ namespace RealmOfAshes.Game
 
         public void SetLocation(LocationDefinition location, Renderer groundRenderer)
         {
+            if (!IsCircuitHall(location)) ReleaseCircuitBounce();
             RestoreGround();
             _location = location;
+            if (CircuitInteriorActive && groundRenderer != null)
+            {
+                var scene = groundRenderer.GetComponentInParent<RoaUnityLocationScene>();
+                if (scene != null) RoaCircuitHallLights.Bind(scene, GetComponent<RoaWorldEventsPresentation>());
+            }
+            if (GetComponent<RoaStvorStreetAtmosphere>() == null) gameObject.AddComponent<RoaStvorStreetAtmosphere>();
             _effectiveProfile = ResolveVisualProfile(location);
             _groundRenderer = groundRenderer;
+            if (location?.Id == "personalBase" && groundRenderer != null)
+                _yardBackdrop = groundRenderer.transform.Find(RoaLocalTerrain.YardBackdropName)?.GetComponent<MeshRenderer>();
             if (_groundRenderer != null && _groundRenderer.sharedMaterial != null)
             {
                 _groundDayColor = ReadMaterialColor(_groundRenderer.sharedMaterial);
@@ -381,8 +391,10 @@ namespace RealmOfAshes.Game
                 return;
             }
             _lastRequestedHour = hour;
-            Apply(WithWeather(Evaluate(hour, _effectiveProfile, Application.isMobilePlatform),
-                _weatherCloud, _weatherRain));
+            Apply(CircuitInteriorActive ? EvaluateCircuitInterior(hour)
+                : BankInteriorActive ? EvaluateBankInterior(hour)
+                : WithWeather(StreetSample(Evaluate(hour, _effectiveProfile, Application.isMobilePlatform)),
+                    _weatherCloud, _weatherRain));
         }
 
         /// <summary>
@@ -429,7 +441,7 @@ namespace RealmOfAshes.Game
             if (!_localWorldActive) return;
 
             EnsureLights();
-            RenderSettings.fog = true;
+            RenderSettings.fog = !CircuitInteriorActive;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = sample.FogColor;
             RenderSettings.fogDensity = sample.FogDensity;
@@ -438,8 +450,9 @@ namespace RealmOfAshes.Game
             RenderSettings.ambientEquatorColor = Color.Lerp(sample.FillColor, sample.HemiSkyColor, 0.22f);
             RenderSettings.ambientGroundColor = sample.HemiGroundColor;
             RenderSettings.ambientIntensity = sample.HemiIntensity;
-            RenderSettings.reflectionIntensity = Mathf.Lerp(0.38f, 0.62f, sample.Daylight);
-            RenderSettings.sun = Sun;
+            if (CircuitInteriorActive) ApplyCircuitBounce();
+            RenderSettings.reflectionIntensity = CircuitInteriorActive ? 0f : BankInteriorActive ? 0.32f : Mathf.Lerp(0.38f, 0.62f, sample.Daylight);
+            RenderSettings.sun = CircuitInteriorActive ? null : Sun;
 
             CacheCameraState();
             if (_camera != null)
@@ -453,6 +466,13 @@ namespace RealmOfAshes.Game
             float azimuth = dayFraction * Mathf.PI * 2f - Mathf.PI * 0.35f;
             float sunHeight = Mathf.Lerp(10f, 58f, Mathf.Max(0f, sample.SunAltitude));
             Vector3 sunPosition = new Vector3(Mathf.Cos(azimuth) * 46f, sunHeight, Mathf.Sin(azimuth) * 46f);
+            // Inside the bank the main-light slot represents diffuse ceiling bounce,
+            // not the outdoor sun. Authored cutaway walls have shadow casting disabled;
+            // only furniture and actors project silhouettes from this fixed source.
+            // Around 65 degrees above the floor: enough frontal illumination for
+            // the vault and shelf faces, while retaining the ceiling-bounce read.
+            if (BankInteriorActive) sunPosition = new Vector3(-2.4f, 12f, -5.1f);
+            if (CircuitInteriorActive) sunPosition = new Vector3(-4f, 8f, -7.5f);
             Vector3 moonPosition = new Vector3(-Mathf.Cos(azimuth) * 46f,
                                                Mathf.Lerp(24f, 46f, sample.MoonAmount),
                                                -Mathf.Sin(azimuth) * 46f);
@@ -462,8 +482,9 @@ namespace RealmOfAshes.Game
             ApplyDirectional(Moon, sample.MoonColor, sample.MoonIntensity, moonPosition, LightShadows.None);
             ApplyDirectional(ReliefRim, sample.RimColor, sample.RimIntensity,
                              new Vector3(28f, 24f, -36f), LightShadows.None);
-            ApplyGroundTint(sample.GroundTintMix);
+            if (!CircuitInteriorActive) ApplyGroundTint(sample.GroundTintMix);
             ApplyWetReflection(sample);
+            if (ArtificialInteriorActive) ApplyLightningFlash();
         }
 
         private static void ApplyDirectional(Light light, Color color, float intensity,
@@ -491,7 +512,7 @@ namespace RealmOfAshes.Game
             Color tint = Color.Lerp(day, night, mix);
             Color color = tint;
             float smoothness = _groundDrySmoothness;
-            if (!_groundRenderer.sharedMaterial.HasProperty(WetnessId))
+            if (!ArtificialInteriorActive && !_groundRenderer.sharedMaterial.HasProperty(WetnessId))
                 WetGround(tint, _groundDrySmoothness, _groundWetness, out color, out smoothness);
             WriteGroundTint(color, smoothness);
         }
@@ -504,7 +525,7 @@ namespace RealmOfAshes.Game
         {
             if (_lightning != null)
             {
-                bool on = _lightningFlash > 0.01f;
+                bool on = !ArtificialInteriorActive && _lightningFlash > 0.01f;
                 if (_lightning.enabled != on) _lightning.enabled = on;
                 if (on)
                 {
@@ -513,7 +534,8 @@ namespace RealmOfAshes.Game
                 }
             }
             if (_colorAdjustments == null) return;
-            float exposure = Mathf.Log(Mathf.Max(0.01f, _appliedExposure), 2f) + _lightningFlash * 0.4f;
+            float exposure = Mathf.Log(Mathf.Max(0.01f, _appliedExposure), 2f)
+                + (ArtificialInteriorActive ? 0f : _lightningFlash * 0.4f);
             if (Mathf.Abs(_colorAdjustments.postExposure.value - exposure) > 0.001f)
                 _colorAdjustments.postExposure.Override(exposure);
         }
@@ -525,7 +547,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         private void ApplyWetReflection(LightingSample sample)
         {
-            if (_groundWetness <= 0.001f)
+            if (ArtificialInteriorActive || _groundWetness <= 0.001f)
             {
                 if (_wetReflection != null) _wetReflection.enabled = false;
                 return;
@@ -611,6 +633,7 @@ namespace RealmOfAshes.Game
             if (material.HasProperty(MudId)) _groundTint.SetFloat(MudId, _groundMud);
             if (material.HasProperty(RainId)) _groundTint.SetFloat(RainId, _weatherRain);
             _groundRenderer.SetPropertyBlock(_groundTint, 0);
+            if (_yardBackdrop != null) _yardBackdrop.SetPropertyBlock(_groundTint, 0);
         }
 
         private void ApplyPostProcessing(LightingSample sample)
@@ -621,13 +644,14 @@ namespace RealmOfAshes.Game
             bool mobile = Application.isMobilePlatform;
 
             _appliedExposure = sample.Exposure;
+            float cloud = ArtificialInteriorActive ? 0f : _weatherCloud;
             _colorAdjustments.postExposure.Override(Mathf.Log(Mathf.Max(0.01f, sample.Exposure), 2f)
-                + _lightningFlash * 0.4f);
-            _colorAdjustments.contrast.Override(ProfileNumber(_effectiveProfile, "postContrast", 13f, -40f, 40f)
-                - 5f * _weatherCloud);
-            _colorAdjustments.saturation.Override(ProfileNumber(_effectiveProfile, "postSaturation", -8f, -50f, 30f)
-                - 24f * _weatherCloud);
-            _colorAdjustments.colorFilter.Override(ProfileColor(_effectiveProfile, "postTint", Color.white));
+                + (ArtificialInteriorActive ? 0f : _lightningFlash * 0.4f));
+            _colorAdjustments.contrast.Override((ArtificialInteriorActive ? 10f : ProfileNumber(_effectiveProfile, "postContrast", 13f, -40f, 40f))
+                - 5f * cloud);
+            _colorAdjustments.saturation.Override((ArtificialInteriorActive ? -2f : ProfileNumber(_effectiveProfile, "postSaturation", -8f, -50f, 30f))
+                - 24f * cloud);
+            _colorAdjustments.colorFilter.Override(ArtificialInteriorActive ? Color.white : ProfileColor(_effectiveProfile, "postTint", Color.white));
             _tonemapping.mode.Override(TonemappingMode.ACES);
 
             _vignette.intensity.Override(ProfileNumber(_effectiveProfile, "vignette", mobile ? 0.10f : 0.17f, 0f, 0.35f));
@@ -638,6 +662,16 @@ namespace RealmOfAshes.Game
             _bloom.intensity.Override(ProfileNumber(_effectiveProfile, "bloom", 0.18f, 0f, 0.65f));
             _bloom.threshold.Override(1.1f);
             _bloom.scatter.Override(0.52f);
+            if (StvorStreetActive)
+            {
+                _colorAdjustments.colorFilter.Override(Color.white);
+                _colorAdjustments.contrast.Override(11f-5f*cloud);
+                _colorAdjustments.saturation.Override(-7f-24f*cloud);
+                _vignette.intensity.Override(.07f);
+                _bloom.intensity.Override(.10f);
+                _bloom.threshold.Override(1.35f);
+                _bloom.highQualityFiltering.Override(false);
+            }
         }
 
         private void EnsurePostProcessing()
@@ -673,6 +707,8 @@ namespace RealmOfAshes.Game
         private void RestoreGround()
         {
             if (_groundRenderer != null) _groundRenderer.SetPropertyBlock(null, 0);
+            if (_yardBackdrop != null) _yardBackdrop.SetPropertyBlock(null, 0);
+            _yardBackdrop = null;
             _groundRenderer = null;
         }
 
@@ -766,6 +802,7 @@ namespace RealmOfAshes.Game
 
         private void RestoreSceneState()
         {
+            ReleaseCircuitBounce();
             if (!_sceneStateCaptured) return;
             RenderSettings.fog = _initialFog;
             RenderSettings.fogColor = _initialFogColor;

@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {audit,closest}=require('./lib/road-network-topology');
+const route=(id,a,b,extra={})=>({id,type:'road',halfWidth:2,a,b,...extra});
+const profile=(id,roads,mapMinX=0)=>({zoneId:id,locationId:id,width:320,depth:320,mapSpan:20,mapMinX,mapMinY:0,datum:0,gain:160,roads});
+const horizontal=route('a',{x:-40,z:0},{x:40,z:0}),vertical=route('b',{x:0,z:-40},{x:0,z:40});
+function local(roads,options){return audit({profiles:[profile('p',roads)]},{zones:[]},options);}
+assert.equal(local([horizontal,vertical]).components.length,1,'Middle crossings must join');
+const elevated=local([horizontal,{...vertical,altitude:5}],{heightAt:(p,v,r)=>r.altitude||0});
+assert.equal(elevated.planComponents.length,1);assert.equal(elevated.components.length,2,'Overpasses must remain separate');
+assert.equal(local([horizontal,route('branch',{x:1,z:3.5},{x:1,z:20})]).components.length,1,'Touching strips join even when their axes do not');
+assert.equal(local([horizontal,{...vertical,type:'railway'}]).routes,1,'Rail cannot masquerade as an automobile connector');
+assert.equal(local([horizontal,{...vertical,blocked:true}]).routes,1,'A blocked route does not establish access');
+const a=profile('a',[route('gate_east',{x:0,z:0},{x:160,z:0})]);
+const b=profile('b',[route('gate_west',{x:0,z:0},{x:-160,z:0})],20);
+const graph={zones:[{id:'a',edges:{east:{to:'b',open:true}}},{id:'b',edges:{west:{to:'a',open:true}}}]};
+assert.equal(audit({profiles:[a,b]},graph).components.length,1);
+graph.zones[1].edges.west.open=false;
+assert.equal(audit({profiles:[a,b]},graph).components.length,2,'A one-sided open gate cannot establish access');
+graph.zones[1].edges.west.open=true;graph.zones[1].edges.west.to='elsewhere';
+assert.equal(audit({profiles:[a,b]},graph).components.length,2,'Reverse transition must target its actual neighbour');
+graph.zones.forEach(z=>Object.values(z.edges).forEach(e=>e.open=false));
+assert.equal(audit({profiles:[a,b]},graph).components.length,2,'Closed gates must stay closed even when road edges touch');
+assert.equal(closest({x:0,z:0},{x:1,z:0},{x:2,z:0},{x:3,z:0}).distance,1);
+console.log('Road topology: intersections, strip contacts, elevation layers, paired gates and closed transitions PASS');

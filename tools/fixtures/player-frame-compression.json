@@ -1,0 +1,340 @@
+{
+  "frames": [
+    {
+      "expected": [
+        [
+          "Створ 🛠 \\\" 0",
+          9007199254740991,
+          0,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          0
+        ],
+        [
+          "Створ 🛠 \\\" 1",
+          9007199254740990,
+          -0.001,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          1
+        ],
+        [
+          "Створ 🛠 \\\" 2",
+          9007199254740989,
+          -0.002,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          2
+        ],
+        [
+          "Створ 🛠 \\\" 3",
+          9007199254740988,
+          -0.003,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          3
+        ],
+        [
+          "Створ 🛠 \\\" 4",
+          9007199254740987,
+          -0.004,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          4
+        ],
+        [
+          "Створ 🛠 \\\" 5",
+          9007199254740986,
+          -0.005,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          5
+        ],
+        [
+          "Створ 🛠 \\\" 6",
+          9007199254740985,
+          -0.006,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          6
+        ],
+        [
+          "Створ 🛠 \\\" 7",
+          9007199254740984,
+          -0.007,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          7
+        ],
+        [
+          "Створ 🛠 \\\" 8",
+          9007199254740983,
+          -0.008,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          0
+        ],
+        [
+          "Створ 🛠 \\\" 9",
+          9007199254740982,
+          -0.009000000000000001,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          1
+        ],
+        [
+          "Створ 🛠 \\\" 10",
+          9007199254740981,
+          -0.01,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          2
+        ],
+        [
+          "Створ 🛠 \\\" 11",
+          9007199254740980,
+          -0.011,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          3
+        ],
+        [
+          "Створ 🛠 \\\" 12",
+          9007199254740979,
+          -0.012,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          4
+        ],
+        [
+          "Створ 🛠 \\\" 13",
+          9007199254740978,
+          -0.013000000000000001,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          5
+        ],
+        [
+          "Створ 🛠 \\\" 14",
+          9007199254740977,
+          -0.014,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          6
+        ],
+        [
+          "Створ 🛠 \\\" 15",
+          9007199254740976,
+          -0.015,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          7
+        ],
+        [
+          "Створ 🛠 \\\" 16",
+          9007199254740975,
+          -0.016,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          0
+        ],
+        [
+          "Створ 🛠 \\\" 17",
+          9007199254740974,
+          -0.017,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          1
+        ],
+        [
+          "Створ 🛠 \\\" 18",
+          9007199254740973,
+          -0.018000000000000002,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          2
+        ],
+        [
+          "Створ 🛠 \\\" 19",
+          9007199254740972,
+          -0.019,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          3
+        ],
+        [
+          "Створ 🛠 \\\" 20",
+          9007199254740971,
+          -0.02,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          4
+        ],
+        [
+          "Створ 🛠 \\\" 21",
+          9007199254740970,
+          -0.021,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          5
+        ],
+        [
+          "Створ 🛠 \\\" 22",
+          9007199254740969,
+          -0.022,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          6
+        ],
+        [
+          "Створ 🛠 \\\" 23",
+          9007199254740968,
+          -0.023,
+          0,
+          -4.125,
+          3.375,
+          -3.1416,
+          7
+        ]
+      ],
+      "payload": {
+        "roomId": "room_Створ",
+        "t": 123456789,
+        "reliable": true,
+        "playersGzip": "H4sIAAAAAAAECp3Vy1GFQBCF4VQo1gPVp+fRM7FcyMUyDRdqCgZgDNxMDMHCXmHf40IC+IrH+YfbbT7e78/Hx/F5f5q+Xl/epm3b5knmNEQMY2gtVmQMJEmSlrJCa8prtpqWvKKgJdkTYRAYSYusIqf20AK19LfVh1vKLKVWDlZ3KzMrU6sEy9wqzCrUqsFqblVmVWq1YFW3GrMatSxYxS1jllGrByu71ZnF9zWCpW4NuVz/mBtCAh0/NrX43BA66N4BKMb3hhCCeQigIfDBIZRgXgLy5QXyYPkAEcowLwO0DL5AhDTM0wBNg08QoY3zNJNVzsPs8bnEN4gQh3kcoHHwQw6hDvM60K/fg37rP1YYajGvBYM9NV+hhjzM86A3xkeoIQ/zPJTmwVenIY/meSi9M746DXk0z0Ppj8L2/RsGl6eJVQcAAA==",
+        "playersBytes": 1877
+      }
+    },
+    {
+      "expected": [
+        [
+          "socket_00000000000000000000",
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "payload": {
+        "roomId": "small",
+        "players": [
+          [
+            "socket_00000000000000000000",
+            500,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "expected": [],
+      "payload": {
+        "roomId": "empty",
+        "players": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "roomId": "room_Створ",
+      "t": 123456789,
+      "reliable": true,
+      "playersGzip": "not!base64",
+      "playersBytes": 1877
+    },
+    {
+      "roomId": "room_Створ",
+      "t": 123456789,
+      "reliable": true,
+      "playersGzip": "H4sIAAAAAAAECp3Vy1GFQBCF4VQo1gPVp+fRM7FcyMUyDRdqCgZgDNxMDMHCXmHf40IC+IrH+YfbbT7e78/Hx/F5f5q+Xl/epm3b5knmNEQMY2gtVmQMJEmSlrJCa8prtpqWvKKgJdkTYRAYSYusIqf20AK19LfVh1vKLKVWDlZ3KzMrU6sEy9wqzCrUqsFqblVmVWq1YFW3GrMatSxYxS1jllGrByu71ZnF9zWCpW4NuVz/mBtCAh0/NrX43BA66N4BKMb3hhCCeQigIfDBIZRgXgLy5QXyYPkAEcowLwO0DL5AhDTM0wBNg08QoY3zNJNVzsPs8bnEN4gQh3kcoHHwQw6hDvM60K/fg37rP1YYajGvBYM9NV+hhjzM86A3xkeoIQ/zPJTmwVenIY/meSi9M746DXk0z0Ppj8L2/RsGl6eJVQcAAA==",
+      "playersBytes": -1
+    },
+    {
+      "roomId": "room_Створ",
+      "t": 123456789,
+      "reliable": true,
+      "playersGzip": "H4sIAAAAAAAECp3Vy1GFQBCF4VQo1gPVp+fRM7FcyMUyDRdqCgZgDNxMDMHCXmHf40IC+IrH+YfbbT7e78/Hx/F5f5q+Xl/epm3b5knmNEQMY2gtVmQMJEmSlrJCa8prtpqWvKKgJdkTYRAYSYusIqf20AK19LfVh1vKLKVWDlZ3KzMrU6sEy9wqzCrUqsFqblVmVWq1YFW3GrMatSxYxS1jllGrByu71ZnF9zWCpW4NuVz/mBtCAh0/NrX43BA66N4BKMb3hhCCeQigIfDBIZRgXgLy5QXyYPkAEcowLwO0DL5AhDTM0wBNg08QoY3zNJNVzsPs8bnEN4gQh3kcoHHwQw6hDvM60K/fg37rP1YYajGvBYM9NV+hhjzM86A3xkeoIQ/zPJTmwVenIY/meSi9M746DXk0z0Ppj8L2/RsGl6eJVQcAAA==",
+      "playersBytes": 262145
+    },
+    {
+      "roomId": "room_Створ",
+      "t": 123456789,
+      "reliable": true,
+      "playersGzip": "H4sIAAAAAAAECp3Vy1GFQBCF4VQo1gPVp+fRM7FcyMUyDRdqCgZgDNxMDMHCXmHf40IC+IrH+YfbbT7e78/Hx/F5f5q+Xl/epm3b5knmNEQMY2gtVmQMJEmSlrJCa8prtpqWvKKgJdkTYRAYSYusIqf20AK19LfVh1vKLKVWDlZ3KzMrU6sEy9wqzCrUqsFqblVmVWq1YFW3GrMatSxYxS1jllGrByu71ZnF9zWCpW4NuVz/mBtCAh0/NrX43BA66N4BKMb3hhCCeQigIfDBIZRgXgLy5QXyYPkAEcowLwO0DL5AhDTM0wBNg08QoY3zNJNVzsPs8bnEN4gQh3kcoHHwQw6hDvM60K/fg37rP1YYajGvBYM9NV+hhjzM86A3xkeoIQ/zPJTmwVenIY/meSi9M746DXk0z0Ppj8L2/RsGl6eJVQcAAA==",
+      "playersBytes": 1876
+    },
+    {
+      "roomId": "room_Створ",
+      "t": 123456789,
+      "reliable": true,
+      "playersGzip": "H4sIAAAAAAAECp3Vy1GFQBCF4VQo1gPVp+fRM7FcyMUyDRdqCgZgDNxMDMHCXmHf40IC+IrH+YfbbT7e78/Hx/F5f5q+Xl/epm3b5knmNEQMY2gtVmQMJEmSlrJCa8prtpqWvKKgJdkTYRAYSYusIqf20AK19LfVh1vKLKVWDlZ3KzMrU6sEy9wqzCrUqsFqblVmVWq1YFW3GrMatSxYxS1jllGrByu71ZnF9zWCpW4NuVz/mBtCAh0/NrX43BA66N4BKMb3hhCCeQigIfDBIZRgXgLy5QXyYPkAEcowLwO0DL5AhDTM0wBNg08QoY3zNJNVzsPs8bnEN4gQh3kcoHHwQw6hDvM60K/fg37rP1YYajGvBYM9NV+hhjzM86A3xkeoIQ/zPJTmwVenIY/meSi9M746DXk0z0Ppj8L2/Rv5l6eJVQcAAA==",
+      "playersBytes": 1877
+    },
+    {
+      "playersGzip": "H4sIAAAAAAAACsvLL1HIKs7PAwBmy4zGCAAAAA==",
+      "playersBytes": 8
+    },
+    {
+      "playersGzip": "H4sIAAAAAAAACu3BAQ0AAADCoNqPbw43oAAAAAAAAAAAAODfAKOkVQ0QJwAA",
+      "playersBytes": 10
+    },
+    {
+      "playersGzip": "H4sIAAAAAAAECp3Vy1GFQBCF4VQo1gPVp+fRM7FcyMUyDRdqCgZgDNxMDMHCXmHf40IC+IrH+YfbbT7e78/Hx/F5f5q+Xl/epm3b5knmNEQMY2gtVmQMJEmSlrJCa8prtpqWvKKgJdkTYRAYSYusIqf20AK19LfVh1vKLKVWDlZ3KzMrU6sEy9wqzCrUqsFqblVmVWq1YFW3GrMatSxYxS1jllGrByu71ZnF9zWCpW4NuVz/mBtCAh0/NrX43BA66N4BKMb3hhCCeQigIfDBIZRgXgLy5QXyYPkAEcowLwO0DL5AhDTM0wBNg08QoY3zNJNVzsPs8bnEN4gQh3kcoHHwQw6hDvM60K/fg37rP1YYajGvBYM9NV+hhjzM86A3xkeoIQ/zPJTmwVenIY/meSi9M746DXk0z0Ppj8L2/RsGl6eJVQcAAA==",
+      "playersBytes": "invalid"
+    }
+  ]
+}

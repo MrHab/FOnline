@@ -17,7 +17,7 @@ const { normalizeSite, siteContains } = require('../src/server/zone-sites');
 
 const ROOT = path.resolve(__dirname, '..');
 const STEP = 0.25;
-const PLAYER_RADIUS = 0.35;
+const PLAYER_RADIUS = 0.48;
 const MARGIN = 14;
 
 function main() {
@@ -122,6 +122,7 @@ function main() {
   const targets = [
     ...(layout.npcs || []).map(row => ({ kind: 'npc', id: row.id, point: world(row), radius: 1.6 })),
     ...(layout.containers || []).map(row => ({ kind: 'container', id: row.id, point: world(row), radius: 2.4 })),
+    ...(layout.objects || []).filter(row=>row.role==='resource'||row.serverMetadata?.resourceType||row.serverMetadata?.resource||row.quest||row.serverMetadata?.interactive||row.serverMetadata?.questObjective).map(row=>({kind:row.quest||row.serverMetadata?.interactive||row.serverMetadata?.questObjective?'quest':'resource',id:row.stableId||`${site.id}_${row.id}`,point:world(row),radius:2.4})),
     ...(layout.viewpoints || []).map(row => ({ kind: 'viewpoint', id: row.label, point: world(row), radius: 2.5 }))
   ];
   const problems = [];

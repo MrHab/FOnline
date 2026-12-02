@@ -1,0 +1,450 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "clanDepotBypass",
+  "zone": "z_12_07",
+  "width": 64,
+  "depth": 52,
+  "center": {
+    "x": 80,
+    "z": 122
+  },
+  "entrance": {
+    "x": 80,
+    "z": 100
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_clanDepotBypass_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -22,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_-18",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": -18,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_-13.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": -13.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_-9",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": -9,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_-4.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": -4.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": 0,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_4.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": 4.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_9",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": 9,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_13.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": 13.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_18",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": 18,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_-30_22.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -30,
+      "z": 22.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_-18",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": -18,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_-13.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": -13.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_-9",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": -9,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_-4.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": -4.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": 0,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_4.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": 4.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_9",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": 9,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_13.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": 13.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_18",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": 18,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_wall_30_22.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 30,
+      "z": 22.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-28",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -28,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-23.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23.5,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-19",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -19,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-14.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14.5,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-10",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-5.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -5.5,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_-1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -1,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_3.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 3.5,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_8",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 8,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_12.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 12.5,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_17",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 17,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_21.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21.5,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_rear_wall_26",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 24
+    },
+    {
+      "id": "facility_clanDepotBypass_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 25,
+      "z": -2
+    },
+    {
+      "id": "facility_clanDepotBypass_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 25,
+      "z": -7
+    },
+    {
+      "id": "facility_clanDepotBypass_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 27,
+      "z": 7
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-20",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -20,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-17.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -17.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-15",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -15,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-12.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -12.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-10",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -10,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-7.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -7.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_-2.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -2.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_0",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 0,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_2.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 2.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_7.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 7.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_10",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 10,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_12.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 12.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_15",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 15,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_17.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 17.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_service_walk_20",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 20,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanDepotBypass_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_DepotTurntable.prefab",
+      "x": -23,
+      "z": 5,
+      "role": "landmark"
+    },
+    {
+      "id": "facility_clanDepotBypass_turntable_feed",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -23,
+      "z": -8.1,
+      "y": -0.25,
+      "blocksMovement": false
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 25,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 22,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 22,
+          "y": 0.06,
+          "z": 21
+        },
+        {
+          "x": -23,
+          "y": 0.06,
+          "z": 21
+        },
+        {
+          "x": -23,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [],
+  "earthworks": []
+}

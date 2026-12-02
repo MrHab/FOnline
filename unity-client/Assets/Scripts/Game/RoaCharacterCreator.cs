@@ -12,6 +12,8 @@ namespace RealmOfAshes.Game
     /// </summary>
     public sealed class RoaCharacterCreator
     {
+        public const int MaxNameLength = 9;
+        public const int MinNameLength = 3;
         public sealed class StatDef
         {
             public readonly string Id;
@@ -80,7 +82,7 @@ namespace RealmOfAshes.Game
             new TraitDef("trainedEye", "Меткий глаз", "+6% к шансу попадания из огнестрельного оружия."),
             new TraitDef("bruiser", "Тяжёлый удар", "+18 HP и +2 урона в ближнем бою, но немного ниже скорость."),
             new TraitDef("scavengerStart", "Падальщик", "Существо, с которого падают трофеи, с шансом 25% оставляет на 1 больше."),
-            new TraitDef("traderStart", "Барыга", "+15% к цене продажи и +12 марок на старте."),
+            new TraitDef("porterStart", "Носильщик", "+8 кг к переносимому весу."),
             new TraitDef("craftsmanStart", "Ремесленник", "+18 п.п. к шансу дополнительного ресурса при сборе."),
             new TraitDef("educatedStart", "Образованный", "+5 свободных очков навыков после создания персонажа.")
         };
@@ -371,7 +373,8 @@ namespace RealmOfAshes.Game
         {
             return SpecialSum == SpecialTotal
                 && !string.IsNullOrWhiteSpace(name)
-                && name.Trim().Length >= 2
+                && name.Trim().Length >= MinNameLength
+                && name.Trim().Length <= MaxNameLength
                 && _taggedSkills.Count >= 1 && _taggedSkills.Count <= MaxTaggedSkills
                 && _traits.Count >= 1 && _traits.Count <= MaxTraits
                 && AppearanceIsValid(Appearance);
@@ -388,19 +391,19 @@ namespace RealmOfAshes.Game
             int luck = Stat("luck");
             bool bruiser = _traits.Contains("bruiser");
             bool trainedEye = _traits.Contains("trainedEye");
-            bool trader = _traits.Contains("traderStart");
+            bool porter = _traits.Contains("porterStart");
             bool craftsman = _traits.Contains("craftsmanStart");
             return new DerivedStats
             {
                 MaxHp = 55 + end * 9 + (bruiser ? 18 : 0),
                 MaxAp = Mathf.Max(5, 5 + Mathf.FloorToInt(agi / 2f)),
                 Speed = 4.35f + agi * 0.13f - (bruiser ? 0.18f : 0f),
-                Carry = 30 + str * 8,
+                Carry = (int)RoaItemData.CarryCapacity(str, false, porter),
                 Hit = JsRound((per - 5) * 2.5f + (trainedEye ? 6f : 0f)),
                 CriticalChance = Mathf.Clamp(luck, 1, 15),
                 VisionRadius = Mathf.Clamp(Mathf.FloorToInt(5.5f + per * 0.7f + 0.5f), 6, 16),
                 ResistAll = Mathf.Max(0, JsRound(end * 0.7f)),
-                Sell = JsRound((cha - 5) * 4f + (trader ? 15f : 0f)),
+                Sell = JsRound((cha - 5) * 4f),
                 // Прибавка к шансу второго ресурса при сборе: src/server/harvest-bonus.js.
                 GatherBonus = JsRound(Mathf.Max(0, intelligence - 5) * 2.5f + Mathf.Max(0, luck - 5)
                                       + (craftsman ? 18f : 0f)),
@@ -455,7 +458,10 @@ namespace RealmOfAshes.Game
         public string ReadinessHint(string name)
         {
             if (PointsLeft != 0) return "Распределите ещё " + PointsLeft + " очк. характеристик.";
-            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 2) return "Введите имя минимум из двух символов.";
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < MinNameLength)
+                return "Введите имя минимум из " + MinNameLength + " символов.";
+            if (name.Trim().Length > MaxNameLength)
+                return "Имя: не более " + MaxNameLength + " символов.";
             if (_taggedSkills.Count == 0) return "Выберите хотя бы один профильный навык.";
             if (_traits.Count == 0) return "Выберите хотя бы один стартовый перк.";
             return AppearanceIsValid(Appearance) ? string.Empty : "Завершите выбор внешности.";

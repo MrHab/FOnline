@@ -1165,6 +1165,9 @@ function assertServerPersistenceFaultRecovery() {
     ['persistActivePlayerState', 'persistActivePlayerStates'],
     {
       performance: { now: () => 1 },
+      serverEconomicMutationFrame: null,
+      players: new Map(), SERVER_DEFERRED_PLOT_PAYOUTS: new WeakMap(), SERVER_DEFERRED_PLOT_PAYERS: new WeakMap(),
+      SERVER_PENDING_PLAYER_PERSISTENCE: new Set(),
       activePlayerPersistenceMetrics: {
         writeAttempts: 0,
         writeFailures: 0,
@@ -1373,6 +1376,7 @@ function assertServerWorldTransferFaultRecovery() {
       Set,
       rooms,
       players,
+      movementArrivalSequence: require('../src/server/movement-arrival-sequence'),
       io: { sockets: { sockets: new Map([[player.id, socket]]) } },
       MAP_SIZE: 1000,
       roomWorldExtent: () => 1000,
@@ -1407,7 +1411,8 @@ function assertServerWorldTransferFaultRecovery() {
       emitWorldContainersSnapshot() {},
       emitServerArtifactState() {},
       emitServerPersonalBaseState() {},
-      emitServerKromkaClanState() {}
+      emitServerKromkaClanState() {},
+      emitAuthoritativePlayerState() {}
     }
   );
   const projectPlayer = p => ({

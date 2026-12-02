@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using GLTFast;
 using UnityEngine;
 
 namespace RealmOfAshes.Game
@@ -12,6 +14,26 @@ namespace RealmOfAshes.Game
     /// </summary>
     public static class RoaEnemyModels
     {
+        private static int _skinImports;
+        private static SkinWeights _previousSkinWeights;
+
+        /// <summary>
+        /// glTFast truncates weights during Load according to global quality.
+        /// Preserve authored influences during shared asynchronous imports;
+        /// renderers choose their own skin quality after loading.
+        /// </summary>
+        public static async Task<bool> LoadAuthoredSkin(GltfImport import, string url, ImportSettings settings)
+        {
+            if (_skinImports++ == 0) _previousSkinWeights = QualitySettings.skinWeights;
+            QualitySettings.skinWeights = SkinWeights.Unlimited;
+            try { return await import.Load(url, settings); }
+            finally
+            {
+                if (--_skinImports == 0 && QualitySettings.skinWeights == SkinWeights.Unlimited)
+                    QualitySettings.skinWeights = _previousSkinWeights;
+            }
+        }
+
         private const string Wasteland = "/assets/models/wasteland/";
 
         private static readonly Dictionary<string, string> Urls = new Dictionary<string, string>
@@ -29,17 +51,15 @@ namespace RealmOfAshes.Game
             { "enemyMutantAnt", Wasteland + "npc_mutant_ant.glb" },
             { "enemyGecko", Wasteland + "npc_gecko.glb" },
             { "enemyFireGecko", Wasteland + "npc_fire_gecko.glb" },
-            { "kromkaBurned", Wasteland + "npc_ghoul.glb" },
-            { "kromkaFold", Wasteland + "npc_ghoul.glb" },
-            { "kromkaGari", Wasteland + "npc_ash_wolf.glb" },
-            { "kromkaRykhlyak", Wasteland + "npc_rykhlyak.glb" },
-            { "kromkaDustling", Wasteland + "npc_mutant_ant.glb" },
-            { "kromkaListener", Wasteland + "npc_gecko.glb" },
-            { "kromkaMourner", Wasteland + "npc_fire_gecko.glb" },
-            { "kromkaLantern", Wasteland + "npc_lantern_stag.glb" },
+            { "kromkaBurned", Wasteland + "npc_kromka_burned.glb" },
+            { "kromkaFold", Wasteland + "npc_kromka_fold.glb" },
+            { "kromkaGari", Wasteland + "npc_kromka_gari.glb" },
+            { "kromkaRykhlyak", Wasteland + "npc_kromka_rykhlyak.glb" },
+            { "kromkaDustling", Wasteland + "npc_kromka_dustling.glb" },
+            { "kromkaListener", Wasteland + "npc_kromka_listener.glb" },
+            { "kromkaMourner", Wasteland + "npc_kromka_mourner.glb" },
+            { "kromkaLantern", Wasteland + "npc_lantern_cow.glb" },
             { "kromkaRat", Wasteland + "npc_rat.glb" },
-            { "brahmin", Wasteland + "brahmin.glb" },
-            { "friendlyBrahmin", Wasteland + "brahmin.glb" }
         };
 
         /// <summary>
@@ -67,7 +87,6 @@ namespace RealmOfAshes.Game
             { "mourner", "kromkaMourner" },
             { "lantern", "kromkaLantern" },
             { "rat", "kromkaRat" },
-            { "brahmin", "friendlyBrahmin" }
         };
 
         private static readonly Dictionary<string, string> CanonicalLegacy = new Dictionary<string, string>
@@ -84,6 +103,8 @@ namespace RealmOfAshes.Game
         /// <summary>Путь к модели, либо пусто если ключ неизвестен.</summary>
         public static string Url(string modelKey)
         {
+            string published = World.RoaLairModels.CreatureUrl(modelKey);
+            if (!string.IsNullOrEmpty(published)) return published;
             string url;
             return Urls.TryGetValue(modelKey ?? string.Empty, out url) ? url : string.Empty;
         }
@@ -97,7 +118,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         private static readonly HashSet<string> FacingHalfTurn = new HashSet<string>
         {
-            "enemyRadscorpion", "enemyMutantAnt", "kromkaDustling"
+            "enemyRadscorpion", "enemyMutantAnt"
         };
 
         /// <summary>
@@ -106,30 +127,23 @@ namespace RealmOfAshes.Game
         /// </summary>
         private static readonly HashSet<string> OwnVisual = new HashSet<string>
         {
-            "kromkaLantern", "kromkaGari", "kromkaDustling", "kromkaRykhlyak", "kromkaRat", "brahmin", "friendlyBrahmin"
+            "kromkaBurned", "kromkaFold", "kromkaListener", "kromkaMourner",
+            "kromkaLantern", "kromkaGari", "kromkaDustling", "kromkaRykhlyak", "kromkaRat"
         };
 
         public static bool OwnsVisual(string modelKey) =>
             OwnVisual.Contains(modelKey ?? string.Empty);
 
-        /// <summary>
-        /// Волк и брамин собраны для three.js: корень ассета несёт квадратный
-        /// корень одобренного масштаба, потому что three.js применял его к
-        /// скиненной сетке дважды (runtimeScaleCompensation в
-        /// approved-creature-manifest.json). Unity применяет масштаб корня один
-        /// раз, поэтому без возведения в квадрат волк выходил 3,2 м вместо 2,1 м.
-        /// </summary>
-        private static readonly HashSet<string> SquareRootScaledGlb = new HashSet<string>
-        {
-            "kromkaGari", "brahmin", "friendlyBrahmin"
-        };
-
-        /// <summary>Возвращает корню GLB одобренный масштаб там, где он хранится как корень.</summary>
+        /// <summary>Сохраняет авторские влияния скина без изменения масштаба GLB.</summary>
         public static void RestoreApprovedScale(string modelKey, Transform model)
         {
-            if (model == null || !SquareRootScaledGlb.Contains(modelKey ?? string.Empty)) return;
-            foreach (Transform root in model)
-                root.localScale = Vector3.Scale(root.localScale, root.localScale);
+            if (model == null) return;
+            // Authored skins use up to four influences. Auto inherited the
+            // Medium/mobile two-bone setting and changed joints/foot contact.
+            // Preserve the authored skin independently of lighting quality.
+            foreach (SkinnedMeshRenderer skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                skin.quality = SkinQuality.Bone4;
+
         }
 
         /// <summary>Доворот модели в градусах.</summary>
@@ -166,10 +180,10 @@ namespace RealmOfAshes.Game
 
             string key = Normalize(visual);
             string resolved;
-            if (ByVisual.TryGetValue(key, out resolved)) return resolved;
+            if (ByVisual.TryGetValue(key, out resolved)) return CanonicalLegacy.TryGetValue(resolved,out canonical)?canonical:resolved;
 
             key = Normalize(species);
-            if (ByVisual.TryGetValue(key, out resolved)) return resolved;
+            if (ByVisual.TryGetValue(key, out resolved)) return CanonicalLegacy.TryGetValue(resolved,out canonical)?canonical:resolved;
 
             return modelKey ?? string.Empty;
         }

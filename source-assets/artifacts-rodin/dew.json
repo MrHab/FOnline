@@ -1,0 +1,15 @@
+{
+  "id": "dew",
+  "provider": "Hyper3D Rodin",
+  "generationId": "e75d383f-9e80-46c3-ab93-e808f15c1cbd",
+  "reference_upload_ids": [
+    "05df33c8-8e50-48fd-9835-a2f8510f7bec"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A low branching cluster of three rounded acid-green mineral bulbs, each partly enclosed in cracked dark green stony rind, small wet condensate beads along the shell ridges. Translucent pale green interiors, asymmetric tripod-like mass. No faceted crystal towers. Match the reference silhouette and materials. One object only, no base, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/dew.png"
+}

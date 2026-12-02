@@ -15,7 +15,7 @@ namespace RealmOfAshes.Game
     /// server-authoritative: this class only reacts to already accepted actions
     /// and visual relays.
     /// </summary>
-    public sealed class RoaAudio : MonoBehaviour
+    public sealed partial class RoaAudio : MonoBehaviour
     {
         private const int SampleRate = 44100;
         private const int WorldVoiceCount = 14;

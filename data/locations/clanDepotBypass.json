@@ -42,1632 +42,6 @@
   },
   "objects": [
     {
-      "id": "clanDepotBypass-approach-0",
-      "model": "siege_approach",
-      "name": "clanDepotBypass-approach-0 EDITABLE",
-      "position": {
-        "x": -14.0,
-        "y": 0.04,
-        "z": -18.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "siege_approach",
-        "region-language"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-approach-1",
-      "model": "siege_approach",
-      "name": "clanDepotBypass-approach-1 EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.04,
-        "z": -18.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "siege_approach",
-        "region-language"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-approach-2",
-      "model": "siege_approach",
-      "name": "clanDepotBypass-approach-2 EDITABLE",
-      "position": {
-        "x": 14.0,
-        "y": 0.04,
-        "z": -18.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "siege_approach",
-        "region-language"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-breach-gate",
-      "model": "checkpoint_gate",
-      "name": "clanDepotBypass-breach-gate EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 10.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "checkpoint",
-        "gate",
-        "controlled-route"
-      ],
-      "footprint": {
-        "x": 16.0,
-        "z": 5.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": -6.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 4.0,
-            "z": 5.0
-          }
-        },
-        {
-          "center": {
-            "x": 6.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 4.0,
-            "z": 5.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-command-core",
-      "model": "ring_structure",
-      "name": "clanDepotBypass-command-core EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.02,
-        "z": 25.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "ring",
-        "readable-from-above"
-      ],
-      "footprint": {
-        "x": 16.94,
-        "z": 16.94
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 7.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": 6.467,
-            "z": 2.679
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": 4.95,
-            "z": 4.95
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": 2.679,
-            "z": 6.467
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": 7.0
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 1.571
-        },
-        {
-          "center": {
-            "x": -2.679,
-            "z": 6.467
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": -4.95,
-            "z": 4.95
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": -6.467,
-            "z": 2.679
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        },
-        {
-          "center": {
-            "x": -7.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": -6.467,
-            "z": -2.679
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": -4.95,
-            "z": -4.95
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": -2.679,
-            "z": -6.467
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -7.0
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": -1.571
-        },
-        {
-          "center": {
-            "x": 2.679,
-            "z": -6.467
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": 4.95,
-            "z": -4.95
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": 6.467,
-            "z": -2.679
-          },
-          "size": {
-            "x": 2.94,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-dressing-functional-01",
-      "model": "scrap_watch_tower",
-      "name": "clanDepotBypass-dressing-functional-01",
-      "position": {
-        "x": 12.137,
-        "y": 0.0,
-        "z": 4.659
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.204,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.9,
-        "y": 0.9,
-        "z": 0.9
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "clan_base",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 2.551,
-        "z": 2.914
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-functional-02",
-      "model": "scrap_wall_segment",
-      "name": "clanDepotBypass-dressing-functional-02",
-      "position": {
-        "x": 2.534,
-        "y": 0.0,
-        "z": 16.001
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.157,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.02,
-        "y": 1.02,
-        "z": 1.02
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "clan_base",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 7.429,
-        "z": 2.257
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-functional-03",
-      "model": "roadblock_barricade",
-      "name": "clanDepotBypass-dressing-functional-03",
-      "position": {
-        "x": -15.077,
-        "y": 0.0,
-        "z": 12.209
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.393,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.9,
-        "y": 0.9,
-        "z": 0.9
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "clan_base",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 1.89,
-        "z": 2.084
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-functional-04",
-      "model": "armory_rack",
-      "name": "clanDepotBypass-dressing-functional-04",
-      "position": {
-        "x": -12.137,
-        "y": 0.0,
-        "z": -4.659
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.346,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.02,
-        "y": 1.02,
-        "z": 1.02
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "clan_base",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 1.661,
-        "z": 2.424
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-functional-05",
-      "model": "storage_chest",
-      "name": "clanDepotBypass-dressing-functional-05",
-      "position": {
-        "x": -2.534,
-        "y": 0.0,
-        "z": -16.001
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.299,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.9,
-        "y": 0.9,
-        "z": 0.9
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "clan_base",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 2.411,
-        "z": 1.543
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-functional-06",
-      "model": "craft_station_repair",
-      "name": "clanDepotBypass-dressing-functional-06",
-      "position": {
-        "x": 15.077,
-        "y": 0.0,
-        "z": -12.209
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.251,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.02,
-        "y": 1.02,
-        "z": 1.02
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "clan_base",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 3.189,
-        "z": 3.374
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-01",
-      "model": "car_wreck",
-      "name": "clanDepotBypass-dressing-region-01",
-      "position": {
-        "x": -11.307,
-        "y": 0.0,
-        "z": -26.679
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.438,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 3.587,
-        "z": 5.301
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-02",
-      "model": "tire_stack",
-      "name": "clanDepotBypass-dressing-region-02",
-      "position": {
-        "x": -11.51,
-        "y": 0.0,
-        "z": -27.101
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.124,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.499,
-        "z": 2.623
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-03",
-      "model": "highway_sign",
-      "name": "clanDepotBypass-dressing-region-03",
-      "position": {
-        "x": -11.497,
-        "y": 0.0,
-        "z": -27.104
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.124,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.829,
-        "z": 1.899
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-04",
-      "model": "dry_bush",
-      "name": "clanDepotBypass-dressing-region-04",
-      "position": {
-        "x": -6.384,
-        "y": 0.0,
-        "z": -28.746
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.068,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.991,
-        "z": 2.076
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-05",
-      "model": "car_wreck",
-      "name": "clanDepotBypass-dressing-region-05",
-      "position": {
-        "x": -6.348,
-        "y": 0.0,
-        "z": -28.605
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.069,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 4.796,
-        "z": 5.292
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-06",
-      "model": "tire_stack",
-      "name": "clanDepotBypass-dressing-region-06",
-      "position": {
-        "x": -6.362,
-        "y": 0.0,
-        "z": -28.604
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.256,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.369,
-        "z": 2.574
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-07",
-      "model": "highway_sign",
-      "name": "clanDepotBypass-dressing-region-07",
-      "position": {
-        "x": -6.323,
-        "y": 0.0,
-        "z": -28.612
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.256,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.722,
-        "z": 1.892
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-08",
-      "model": "dry_bush",
-      "name": "clanDepotBypass-dressing-region-08",
-      "position": {
-        "x": -7.735,
-        "y": 0.0,
-        "z": -27.432
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.18,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.913,
-        "z": 2.065
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-09",
-      "model": "car_wreck",
-      "name": "clanDepotBypass-dressing-region-09",
-      "position": {
-        "x": -7.706,
-        "y": 0.0,
-        "z": -27.439
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.179,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.126,
-        "y": 1.126,
-        "z": 1.126
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 4.498,
-        "z": 5.372
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-10",
-      "model": "tire_stack",
-      "name": "clanDepotBypass-dressing-region-10",
-      "position": {
-        "x": -7.694,
-        "y": 0.0,
-        "z": -27.445
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.863,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.176,
-        "y": 1.176,
-        "z": 1.176
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.248,
-        "z": 2.57
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-11",
-      "model": "highway_sign",
-      "name": "clanDepotBypass-dressing-region-11",
-      "position": {
-        "x": -15.822,
-        "y": 0.0,
-        "z": -23.71
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.863,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.176,
-        "y": 1.176,
-        "z": 1.176
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.277,
-        "z": 1.839
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-12",
-      "model": "dry_bush",
-      "name": "clanDepotBypass-dressing-region-12",
-      "position": {
-        "x": -15.724,
-        "y": 0.0,
-        "z": -23.602
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.789,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.176,
-        "y": 1.176,
-        "z": 1.176
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.693,
-        "z": 1.834
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-13",
-      "model": "car_wreck",
-      "name": "clanDepotBypass-dressing-region-13",
-      "position": {
-        "x": -15.736,
-        "y": 0.0,
-        "z": -23.595
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.788,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.176,
-        "y": 1.176,
-        "z": 1.176
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.845,
-        "z": 5.229
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-14",
-      "model": "tire_stack",
-      "name": "clanDepotBypass-dressing-region-14",
-      "position": {
-        "x": -17.036,
-        "y": 0.0,
-        "z": -22.676
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.332,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.176,
-        "y": 1.176,
-        "z": 1.176
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.593,
-        "z": 2.307
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-dressing-region-15",
-      "model": "highway_sign",
-      "name": "clanDepotBypass-dressing-region-15",
-      "position": {
-        "x": -17.31,
-        "y": 0.0,
-        "z": -23.063
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.332,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.176,
-        "y": 1.176,
-        "z": 1.176
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "tract_isthmus",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.859,
-        "z": 1.336
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-landmark",
-      "model": "roundhouse",
-      "name": "Landmark roundhouse EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "landmark",
-      "tags": [
-        "roundhouse"
-      ],
-      "footprint": {
-        "x": 10.0,
-        "z": 12.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": -4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        },
-        {
-          "center": {
-            "x": 4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-1",
-      "model": "industrial_module",
-      "name": "Module 01",
-      "position": {
-        "x": 22.0,
-        "y": 1.4,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-10",
-      "model": "industrial_module",
-      "name": "Module 10",
-      "position": {
-        "x": 17.798,
-        "y": 1.4,
-        "z": -12.931
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.199,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-2",
-      "model": "industrial_module",
-      "name": "Module 02",
-      "position": {
-        "x": 17.798,
-        "y": 1.4,
-        "z": 12.931
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.942,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-3",
-      "model": "industrial_module",
-      "name": "Module 03",
-      "position": {
-        "x": 6.798,
-        "y": 1.4,
-        "z": 20.923
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.314,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.202,
-        "z": 6.918
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-4",
-      "model": "industrial_module",
-      "name": "Module 04",
-      "position": {
-        "x": -6.798,
-        "y": 1.4,
-        "z": 20.923
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.969,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.202,
-        "z": 6.918
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-5",
-      "model": "industrial_module",
-      "name": "Module 05",
-      "position": {
-        "x": -17.798,
-        "y": 1.4,
-        "z": 12.931
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.341,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-6",
-      "model": "industrial_module",
-      "name": "Module 06",
-      "position": {
-        "x": -22.0,
-        "y": 1.4,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.712,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 5.0,
-        "z": 7.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-7",
-      "model": "industrial_module",
-      "name": "Module 07",
-      "position": {
-        "x": -17.798,
-        "y": 1.4,
-        "z": -12.931
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.084,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-8",
-      "model": "industrial_module",
-      "name": "Module 08",
-      "position": {
-        "x": -6.798,
-        "y": 1.4,
-        "z": -20.923
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.456,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.202,
-        "z": 6.918
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "clanDepotBypass-module-9",
-      "model": "industrial_module",
-      "name": "Module 09",
-      "position": {
-        "x": 6.798,
-        "y": 1.4,
-        "z": -20.923
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.827,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "clan_base",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
       "id": "clanDepotBypass-module-socket-1",
       "model": "module_socket",
       "name": "clanDepotBypass-module-socket-1 EDITABLE",
@@ -1700,7 +74,13 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "roomSourcePosition": {
+        "x": 20.0,
+        "y": 0.02,
+        "z": 19.0
+      }
     },
     {
       "id": "clanDepotBypass-module-socket-2",
@@ -1735,7 +115,13 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "roomSourcePosition": {
+        "x": 10.0,
+        "y": 0.02,
+        "z": 30.258
+      }
     },
     {
       "id": "clanDepotBypass-module-socket-3",
@@ -1770,7 +156,13 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "roomSourcePosition": {
+        "x": -10.0,
+        "y": 0.02,
+        "z": 30.258
+      }
     },
     {
       "id": "clanDepotBypass-module-socket-4",
@@ -1805,7 +197,13 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "roomSourcePosition": {
+        "x": -20.0,
+        "y": 0.02,
+        "z": 19.0
+      }
     },
     {
       "id": "clanDepotBypass-module-socket-5",
@@ -1840,7 +238,13 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "roomSourcePosition": {
+        "x": -10.0,
+        "y": 0.02,
+        "z": 7.742
+      }
     },
     {
       "id": "clanDepotBypass-module-socket-6",
@@ -1875,112 +279,13 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-region-culvert-east",
-      "model": "concrete_culvert",
-      "name": "clanDepotBypass-region-culvert-east EDITABLE",
-      "position": {
-        "x": 6.0,
-        "y": 0.0,
-        "z": -20.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "dressing",
-      "tags": [
-        "tract",
-        "drainage"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-region-culvert-west",
-      "model": "concrete_culvert",
-      "name": "clanDepotBypass-region-culvert-west EDITABLE",
-      "position": {
-        "x": -6.0,
-        "y": 0.0,
-        "z": 22.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "dressing",
-      "tags": [
-        "tract",
-        "drainage"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "clanDepotBypass-region-raised-tract",
-      "model": "raised_road",
-      "name": "clanDepotBypass-region-raised-tract EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.24,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "raised_road",
-        "region-language"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "roomSourcePosition": {
+        "x": 10.0,
+        "y": 0.02,
+        "z": 7.742
+      }
     },
     {
       "id": "clanDepotBypass-relay-1",
@@ -2009,8 +314,8 @@
         "objective"
       ],
       "footprint": {
-        "x": 2.0,
-        "z": 2.6
+        "x": 1.0,
+        "z": 1.0
       },
       "vision": {
         "blocks": true
@@ -2021,21 +326,20 @@
         {
           "center": {
             "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.35
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -1.5
+            "z": 0.02
           },
           "size": {
-            "x": 2.0,
-            "z": 1.5
+            "x": 1.0,
+            "z": 1.0
           }
         }
-      ]
+      ],
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": -3.0
+      }
     },
     {
       "id": "clanDepotBypass-relay-2",
@@ -2064,8 +368,8 @@
         "objective"
       ],
       "footprint": {
-        "x": 2.0,
-        "z": 2.6
+        "x": 1.0,
+        "z": 1.0
       },
       "vision": {
         "blocks": true
@@ -2076,21 +380,20 @@
         {
           "center": {
             "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.35
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -1.5
+            "z": 0.02
           },
           "size": {
-            "x": 2.0,
-            "z": 1.5
+            "x": 1.0,
+            "z": 1.0
           }
         }
-      ]
+      ],
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.0
+      }
     },
     {
       "id": "clanDepotBypass-relay-3",
@@ -2119,8 +422,8 @@
         "objective"
       ],
       "footprint": {
-        "x": 2.0,
-        "z": 2.6
+        "x": 1.0,
+        "z": 1.0
       },
       "vision": {
         "blocks": true
@@ -2131,26 +434,26 @@
         {
           "center": {
             "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.35
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -1.5
+            "z": 0.02
           },
           "size": {
-            "x": 2.0,
-            "z": 1.5
+            "x": 1.0,
+            "z": 1.0
           }
         }
-      ]
+      ],
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "roomSourcePosition": {
+        "x": 18.0,
+        "y": 0.0,
+        "z": -3.0
+      }
     },
     {
       "id": "command",
       "model": "wastelandShack",
-      "name": "Командный узел: Депо Обводное",      "position": {
+      "name": "Командный узел: Депо Обводное",
+      "position": {
         "x": 0.0,
         "y": 0.0,
         "z": 8.0
@@ -2161,13 +464,13 @@
         "z": 0.0
       },
       "scale": {
-        "x": 2.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 2.2
+        "z": 1.0
       },
       "collision": "none",
       "vision": {
-        "blocks": true
+        "blocks": false
       },
       "tags": [
         "clan-base",
@@ -2179,27 +482,34 @@
         "z": 8.409
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Industrial_Small_01",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 8.0
+      }
     },
     {
       "id": "landmark",
       "model": "cargoStack",
-      "name": "Депо Обводное",      "position": {
+      "name": "Депо Обводное",
+      "position": {
         "x": 0.0,
         "y": 0.0,
-        "z": 0.0
+        "z": -27.0
       },
       "rotation": {
         "x": 0.0,
-        "y": 0.0,
+        "y": 1.571,
         "z": 0.0
       },
       "scale": {
-        "x": 2.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 2.2
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2210,16 +520,35 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 4.342,
-        "z": 2.431
+        "x": 0.75,
+        "z": 0.75
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_DepotTurntable.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 5.5,
+            "z": 0.001
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.75
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -27.0
+      }
     },
     {
       "id": "outer_relay_a",
       "model": "utilityPole",
-      "name": "Внешний передатчик А",      "position": {
+      "name": "Внешний передатчик А",
+      "position": {
         "x": -18.0,
         "y": 0.0,
         "z": -12.0
@@ -2230,11 +559,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.2
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2245,16 +574,35 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 2.492,
-        "z": 1.627
+        "x": 1.0,
+        "z": 1.0
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.02
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.0
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": -12.0
+      }
     },
     {
       "id": "outer_relay_b",
       "model": "utilityPole",
-      "name": "Внешний передатчик Б",      "position": {
+      "name": "Внешний передатчик Б",
+      "position": {
         "x": 0.0,
         "y": 0.0,
         "z": -18.0
@@ -2265,11 +613,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.2
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2280,16 +628,35 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 2.492,
-        "z": 1.627
+        "x": 1.0,
+        "z": 1.0
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.02
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.0
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -18.0
+      }
     },
     {
       "id": "outer_relay_c",
       "model": "utilityPole",
-      "name": "Внешний передатчик В",      "position": {
+      "name": "Внешний передатчик В",
+      "position": {
         "x": 18.0,
         "y": 0.0,
         "z": -12.0
@@ -2300,11 +667,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.2
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2315,19 +682,101 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 2.492,
-        "z": 1.627
+        "x": 1.0,
+        "z": 1.0
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.02
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.0
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": 18.0,
+        "y": 0.0,
+        "z": -12.0
+      }
     },
     {
       "id": "perimeter_e",
       "model": "concreteWall",
-      "name": "Восточный периметр",      "position": {
-        "x": 23.0,
+      "name": "Восточный периметр",
+      "position": {
+        "x": 34.0,
         "y": 0.0,
         "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "clan-base",
+        "perimeter"
+      ],
+      "role": "scenery",
+      "footprint": {
+        "x": 1.75,
+        "z": 10.5
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": -0.001
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.001
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "perimeter_n",
+      "model": "concreteWall",
+      "name": "Северный периметр",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 34.0
       },
       "rotation": {
         "x": 0.0,
@@ -2337,9 +786,9 @@
       "scale": {
         "x": 1.0,
         "y": 1.0,
-        "z": 8.0
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2349,19 +798,48 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 2.7,
-        "z": 14.057
+        "x": 10.5,
+        "z": 1.75
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "perimeter_n",
-      "model": "concreteWall",
-      "name": "Северный периметр",      "position": {
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ],
+      "roomSourcePosition": {
         "x": 0.0,
         "y": 0.0,
-        "z": 23.0
+        "z": 34.0
+      }
+    },
+    {
+      "id": "perimeter_s",
+      "model": "concreteWall",
+      "name": "Южный периметр",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -34.0
       },
       "rotation": {
         "x": 0.0,
@@ -2369,11 +847,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 8.0,
+        "x": 1.0,
         "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2383,18 +861,316 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 21.6,
-        "z": 1.757
+        "x": 10.5,
+        "z": 1.75
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "perimeter_s",
-      "model": "concreteWall",
-      "name": "Южный периметр",      "position": {
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ],
+      "roomSourcePosition": {
         "x": 0.0,
         "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "perimeter_w",
+      "model": "concreteWall",
+      "name": "Западный периметр",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "clan-base",
+        "perimeter"
+      ],
+      "role": "scenery",
+      "footprint": {
+        "x": 1.75,
+        "z": 10.5
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": -0.001
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.001
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-10.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-10.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -10.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -10.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-13",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -13.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-15.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-15.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -15.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -15.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-18",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-18",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-20.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-20.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -20.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -20.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-23",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
         "z": -23.0
       },
       "rotation": {
@@ -2403,31 +1179,306 @@
         "z": 0.0
       },
       "scale": {
-        "x": 8.0,
+        "x": 1.0,
         "y": 1.0,
         "z": 1.0
       },
       "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-25.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-25.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -25.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -25.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-28",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-28",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -28.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -28.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-5.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-5.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -5.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -5.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_arrival_walk_0_-8",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_arrival_walk_0_-8",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -8.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -8.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_buffer_stop_-27",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "name": "room_clanDepotBypass_buffer_stop_-27",
+      "position": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 28.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.25,
+        "z": 2.5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.015,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.5,
+            "z": 6.25
+          }
+        }
+      ],
       "vision": {
         "blocks": true
       },
-      "tags": [
-        "clan-base",
-        "perimeter"
-      ],
-      "role": "scenery",
-      "footprint": {
-        "x": 21.6,
-        "z": 1.757
-      },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 28.0
+      }
     },
     {
-      "id": "perimeter_w",
-      "model": "concreteWall",
-      "name": "Западный периметр",      "position": {
-        "x": -23.0,
+      "id": "room_clanDepotBypass_buffer_stop_27",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "name": "room_clanDepotBypass_buffer_stop_27",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 28.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.25,
+        "z": 2.5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.015,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.5,
+            "z": 6.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 28.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_car_-27",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMetroCar.prefab",
+      "name": "room_clanDepotBypass_car_-27",
+      "position": {
+        "x": -27.0,
         "y": 0.0,
         "z": 0.0
       },
@@ -2439,28 +1490,5896 @@
       "scale": {
         "x": 1.0,
         "y": 1.0,
-        "z": 8.0
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.25,
+        "z": 11.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.75,
+            "z": 11.0
+          }
+        },
+        {
+          "center": {
+            "x": -1.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.25,
+            "z": 10.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.25,
+            "z": 10.5
+          }
+        }
+      ],
       "vision": {
         "blocks": true
       },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_car_27",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMetroCar.prefab",
+      "name": "room_clanDepotBypass_car_27",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
       "tags": [
-        "clan-base",
-        "perimeter"
+        "room-kit"
       ],
-      "role": "scenery",
       "footprint": {
-        "x": 2.7,
-        "z": 14.057
+        "x": 3.25,
+        "z": 11.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.75,
+            "z": 11.0
+          }
+        },
+        {
+          "center": {
+            "x": -1.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.25,
+            "z": 10.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.25,
+            "z": 10.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-0.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-0.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -0.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -0.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-10.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-10.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -10.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -10.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-13",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -13.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-15.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-15.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -15.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -15.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-18",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-18",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-20.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-20.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -20.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -20.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-3",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -3.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -3.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-5.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-5.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -5.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -5.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_-8",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_-8",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -8.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": -8.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_12",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_12",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_14.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_14.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 14.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 14.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_17",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_17",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 17.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 17.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_19.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_19.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 19.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 19.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_2",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 2.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 2.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_22",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_22",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 22.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 22.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_24.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_24.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 24.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 24.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_4.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_4.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 4.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 4.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_7",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_7",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 7.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 7.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_service_walk_21_9.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_east_service_walk_21_9.5",
+      "position": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 9.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 9.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_east_turnout",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailCurve9.prefab",
+      "name": "room_clanDepotBypass_east_turnout",
+      "position": {
+        "x": 22.5,
+        "y": -0.25,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 4.712,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 10.659,
+        "z": 10.659
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 22.5,
+        "y": -0.25,
+        "z": -22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_maintenance_house",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Industrial_Small_01",
+      "name": "room_clanDepotBypass_maintenance_house",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -30.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 3.142,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 7.298,
+        "z": 4.23
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -30.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_bench_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Workbench_01",
+      "name": "room_clanDepotBypass_repair_bench_0",
+      "position": {
+        "x": -24.0,
+        "y": 0.0,
+        "z": -20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 2.25,
+        "z": 1.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -24.0,
+        "y": 0.0,
+        "z": -20.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_bench_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Workbench_01",
+      "name": "room_clanDepotBypass_repair_bench_1",
+      "position": {
+        "x": -21.0,
+        "y": 0.0,
+        "z": -20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 2.25,
+        "z": 1.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -21.0,
+        "y": 0.0,
+        "z": -20.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_bench_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Workbench_01",
+      "name": "room_clanDepotBypass_repair_bench_2",
+      "position": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": -20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 2.25,
+        "z": 1.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": -20.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_track_-27_0",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_repair_track_-27_0",
+      "position": {
+        "x": -27.0,
+        "y": -0.25,
+        "z": -12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 12.0
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": -0.25,
+        "z": -12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_track_-27_1",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_repair_track_-27_1",
+      "position": {
+        "x": -27.0,
+        "y": -0.25,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 12.0
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": -0.25,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_track_-27_2",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_repair_track_-27_2",
+      "position": {
+        "x": -27.0,
+        "y": -0.25,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 12.0
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": -0.25,
+        "z": 12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_track_27_0",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_repair_track_27_0",
+      "position": {
+        "x": 27.0,
+        "y": -0.25,
+        "z": -12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 12.0
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": -0.25,
+        "z": -12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_track_27_1",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_repair_track_27_1",
+      "position": {
+        "x": 27.0,
+        "y": -0.25,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 12.0
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": -0.25,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_repair_track_27_2",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_repair_track_27_2",
+      "position": {
+        "x": 27.0,
+        "y": -0.25,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 12.0
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": -0.25,
+        "z": 12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_roof_-27",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMetroCarRoof.prefab",
+      "name": "room_clanDepotBypass_roof_-27",
+      "position": {
+        "x": -27.0,
+        "y": 3.32,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "depot",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.15,
+        "z": 10.3
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 3.32,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_roof_27",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMetroCarRoof.prefab",
+      "name": "room_clanDepotBypass_roof_27",
+      "position": {
+        "x": 27.0,
+        "y": 3.32,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "depot",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.15,
+        "z": 10.3
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 3.32,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crates",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_clanDepotBypass_service_crates",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.0,
+        "z": 1.5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_-10_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_-10_-23",
+      "position": {
+        "x": -10.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -10.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_-15_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_-15_-23",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_-20_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_-20_-23",
+      "position": {
+        "x": -20.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -20.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_-25_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_-25_-23",
+      "position": {
+        "x": -25.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -25.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_-5_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_-5_-23",
+      "position": {
+        "x": -5.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -5.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_0_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_0_-23",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_10_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_10_-23",
+      "position": {
+        "x": 10.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 10.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_15_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_15_-23",
+      "position": {
+        "x": 15.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 15.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_20_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_20_-23",
+      "position": {
+        "x": 20.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 20.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_25_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_25_-23",
+      "position": {
+        "x": 25.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 25.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_service_crosswalk_5_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_service_crosswalk_5_-23",
+      "position": {
+        "x": 5.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 5.0,
+        "y": -0.24,
+        "z": -23.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_east_turnout",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundationCurve9.prefab",
+      "name": "room_clanDepotBypass_transport_bed_east_turnout",
+      "position": {
+        "x": 22.5,
+        "y": 0.0,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 4.712,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 11.924,
+        "z": 11.924
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 22.5,
+        "y": 0.0,
+        "z": -22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_repair_track_-27_0",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_repair_track_-27_0",
+      "position": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": -12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.65,
+        "z": 12.007
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": -12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_repair_track_-27_1",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_repair_track_-27_1",
+      "position": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.65,
+        "z": 12.007
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_repair_track_-27_2",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_repair_track_-27_2",
+      "position": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.65,
+        "z": 12.007
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_repair_track_27_0",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_repair_track_27_0",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": -12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.65,
+        "z": 12.007
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": -12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_repair_track_27_1",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_repair_track_27_1",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.65,
+        "z": 12.007
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_repair_track_27_2",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_repair_track_27_2",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.65,
+        "z": 12.007
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_turntable_link_-12",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_turntable_link_-12",
+      "position": {
+        "x": -12.0,
+        "y": 0.0,
+        "z": -27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 12.007,
+        "z": 5.65
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -12.0,
+        "y": 0.0,
+        "z": -27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_turntable_link_12",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "name": "room_clanDepotBypass_transport_bed_turntable_link_12",
+      "position": {
+        "x": 12.0,
+        "y": 0.0,
+        "z": -27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 12.007,
+        "z": 5.65
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 12.0,
+        "y": 0.0,
+        "z": -27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_transport_bed_west_turnout",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundationCurve9.prefab",
+      "name": "room_clanDepotBypass_transport_bed_west_turnout",
+      "position": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 11.924,
+        "z": 11.924
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": -22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_turntable_link_-12",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_turntable_link_-12",
+      "position": {
+        "x": -12.0,
+        "y": -0.25,
+        "z": -27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 12.0,
+        "z": 3.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -12.0,
+        "y": -0.25,
+        "z": -27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_turntable_link_12",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "name": "room_clanDepotBypass_turntable_link_12",
+      "position": {
+        "x": 12.0,
+        "y": -0.25,
+        "z": -27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 12.0,
+        "z": 3.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 12.0,
+        "y": -0.25,
+        "z": -27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_utilities_cable_channel",
+      "name": "room clanDepotBypass utilities cable channel",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "dressing",
+      "tags": [
+        "room-kit",
+        "utility",
+        "industrial"
+      ],
+      "footprint": {
+        "x": 36.11,
+        "z": 42.11
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_utility_power",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Generator_01",
+      "name": "room_clanDepotBypass_utility_power",
+      "position": {
+        "x": 14.0,
+        "y": 0.0,
+        "z": -20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.75,
+        "z": 1.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": -0.02
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1.0
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 14.0,
+        "y": 0.0,
+        "z": -20.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_-1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_-1_0",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -9.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -9.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_-1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_-1_1",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -13.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -13.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_-1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_-1_2",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_-1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_-1_3",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_-1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_-1_4",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_-1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_-1_5",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -31.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": -31.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_1_0",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 9.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 9.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_1_1",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 13.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 13.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_1_2",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_1_3",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_1_4",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_e_1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_e_1_5",
+      "position": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 31.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 34.0,
+        "y": 0.0,
+        "z": 31.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_-1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_-1_0",
+      "position": {
+        "x": -9.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -9.0,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_-1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_-1_1",
+      "position": {
+        "x": -13.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -13.5,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_-1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_-1_2",
+      "position": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_-1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_-1_3",
+      "position": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_-1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_-1_4",
+      "position": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_-1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_-1_5",
+      "position": {
+        "x": -31.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -31.5,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_1_0",
+      "position": {
+        "x": 9.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 9.0,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_1_1",
+      "position": {
+        "x": 13.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 13.5,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_1_2",
+      "position": {
+        "x": 18.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 18.0,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_1_3",
+      "position": {
+        "x": 22.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 22.5,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_1_4",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_n_1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_n_1_5",
+      "position": {
+        "x": 31.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 31.5,
+        "y": 0.0,
+        "z": 34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_-1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_-1_0",
+      "position": {
+        "x": -9.0,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -9.0,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_-1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_-1_1",
+      "position": {
+        "x": -13.5,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -13.5,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_-1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_-1_2",
+      "position": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_-1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_-1_3",
+      "position": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_-1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_-1_4",
+      "position": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -27.0,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_-1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_-1_5",
+      "position": {
+        "x": -31.5,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -31.5,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_1_0",
+      "position": {
+        "x": 9.0,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 9.0,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_1_1",
+      "position": {
+        "x": 13.5,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 13.5,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_1_2",
+      "position": {
+        "x": 18.0,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 18.0,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_1_3",
+      "position": {
+        "x": 22.5,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 22.5,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_1_4",
+      "position": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 27.0,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_s_1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_s_1_5",
+      "position": {
+        "x": 31.5,
+        "y": 0.0,
+        "z": -34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 31.5,
+        "y": 0.0,
+        "z": -34.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_-1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_-1_0",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -9.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -9.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_-1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_-1_1",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -13.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -13.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_-1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_-1_2",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_-1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_-1_3",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_-1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_-1_4",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_-1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_-1_5",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -31.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": -31.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_1_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_1_0",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 9.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 9.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_1_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_1_1",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 13.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 13.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_1_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_1_2",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_1_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_1_3",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 22.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_1_4",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 27.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 27.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_wall_w_1_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_clanDepotBypass_wall_w_1_5",
+      "position": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 31.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 31.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-0.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-0.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -0.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -0.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-10.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-10.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -10.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -10.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-13",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -13.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-15.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-15.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -15.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -15.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-18",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-18",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -18.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -18.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-20.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-20.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -20.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -20.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-3",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -3.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -3.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-5.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-5.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -5.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -5.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_-8",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_-8",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -8.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -8.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_12",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_12",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 12.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_14.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_14.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 14.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 14.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_17",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_17",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 17.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 17.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_19.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_19.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 19.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 19.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_2",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 2.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 2.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_22",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_22",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 22.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 22.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_24.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_24.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 24.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 24.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_4.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_4.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 4.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 4.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_7",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_7",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 7.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 7.0
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_service_walk_-15_9.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_clanDepotBypass_west_service_walk_-15_9.5",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 9.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": 9.5
+      }
+    },
+    {
+      "id": "room_clanDepotBypass_west_turnout",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailCurve9.prefab",
+      "name": "room_clanDepotBypass_west_turnout",
+      "position": {
+        "x": -22.5,
+        "y": -0.25,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 10.659,
+        "z": 10.659
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -22.5,
+        "y": -0.25,
+        "z": -22.5
+      }
     },
     {
       "id": "storage",
       "model": "storageLeanTo",
-      "name": "Клановый склад",      "position": {
+      "name": "Клановый склад",
+      "position": {
         "x": -10.0,
         "y": 0.0,
         "z": 7.0
@@ -2471,11 +7390,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.5,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.5
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2485,16 +7404,35 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 4.5,
-        "z": 2.7
+        "x": 1.0,
+        "z": 1.5
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": -10.0,
+        "y": 0.0,
+        "z": 7.0
+      }
     },
     {
       "id": "tower_a",
       "model": "watchPost",
-      "name": "Башня А",      "position": {
+      "name": "Башня А",
+      "position": {
         "x": -16.0,
         "y": 0.0,
         "z": 16.0
@@ -2505,11 +7443,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.2
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2520,16 +7458,105 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 1.728,
-        "z": 1.296
+        "x": 4.25,
+        "z": 4.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -1.75,
+            "z": -1.75
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.75
+          }
+        },
+        {
+          "center": {
+            "x": 1.75,
+            "z": -1.75
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.75
+          }
+        },
+        {
+          "center": {
+            "x": -1.0,
+            "z": -1.625
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.0,
+            "z": -1.625
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -1.375,
+            "z": 1.625
+          },
+          "size": {
+            "x": 1.5,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.375,
+            "z": 1.625
+          },
+          "size": {
+            "x": 1.5,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -1.75,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 1.75,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.25
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": -16.0,
+        "y": 0.0,
+        "z": 16.0
+      }
     },
     {
       "id": "tower_b",
       "model": "watchPost",
-      "name": "Башня Б",      "position": {
+      "name": "Башня Б",
+      "position": {
         "x": 16.0,
         "y": 0.0,
         "z": 16.0
@@ -2540,11 +7567,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.2
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2555,16 +7582,106 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 1.728,
-        "z": 1.296
+        "x": 4.25,
+        "z": 4.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -1.75,
+            "z": -1.75
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.75
+          }
+        },
+        {
+          "center": {
+            "x": 1.75,
+            "z": -1.75
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.75
+          }
+        },
+        {
+          "center": {
+            "x": -1.0,
+            "z": -1.625
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.0,
+            "z": -1.625
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -1.375,
+            "z": 1.625
+          },
+          "size": {
+            "x": 1.5,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.375,
+            "z": 1.625
+          },
+          "size": {
+            "x": 1.5,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -1.75,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 1.75,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.25
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": 16.0,
+        "y": 0.0,
+        "z": 16.0
+      }
     },
     {
       "id": "workshop",
       "model": "workshopBench",
-      "name": "Модульный двор",      "position": {
+      "interactive": { "kind": "craftingStation", "station": "weapon_bench", "clanModule": "field_workshop" },
+      "name": "Модульный двор",
+      "position": {
         "x": 10.0,
         "y": 0.0,
         "z": 7.0
@@ -2575,11 +7692,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.4,
+        "x": 1.0,
         "y": 1.0,
-        "z": 1.4
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -2589,11 +7706,29 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 4.2,
-        "z": 1.96
+        "x": 2.25,
+        "z": 1.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Prop_Workbench_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 1.25
+          }
+        }
+      ],
+      "roomSourcePosition": {
+        "x": 10.0,
+        "y": 0.0,
+        "z": 7.0
+      }
     }
   ],
   "visualProfile": {
@@ -2673,5 +7808,7 @@
       },
       "rotationY": 0.0
     }
-  ]
+  ],
+  "roomAppearanceTheme": "Обводное: ремонтные пути, вагоны и мастерские; специальное щебёночное железнодорожное основание и дренаж",
+  "roomSurfaceTheme": "Специальное основание существующих железнодорожных путей; неизменные авторские положения объектов"
 }

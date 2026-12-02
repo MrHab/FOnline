@@ -7,30 +7,139 @@
       "dialogueProfile": "oldKlim",
       "caps": 720,
       "restockHours": 24,
-      "quests": ["klimSupplies", "klimTerminal"],
-      "buyInterests": ["materials", "tools", "weapons", "armor", "aid", "ammo"],
+      "quests": [
+        "klimSupplies",
+        "klimTerminal"
+      ],
+      "buyInterests": [
+        "materials",
+        "tools",
+        "weapons",
+        "armor",
+        "aid",
+        "ammo"
+      ],
       "stock": [
-        { "id": "ammo9", "price": 2, "qty": 90 },
-        { "id": "ammo556", "price": 4, "qty": 75 },
-        { "id": "shotgunShell", "price": 5, "qty": 36 },
-        { "id": "stim", "price": 12, "qty": 8 },
-        { "id": "medkit", "price": 22, "qty": 5 },
-        { "id": "doctorBag", "price": 38, "qty": 2 },
-        { "id": "antibiotics", "price": 28, "qty": 4 },
-        { "id": "water", "price": 5, "qty": 10 },
-        { "id": "oil", "price": 9, "qty": 6 },
-        { "id": "repairKit", "price": 20, "qty": 4 },
-        { "id": "pickaxe", "price": 18, "qty": 2 },
-        { "id": "revolver", "price": 66, "qty": 1 },
-        { "id": "weldedHelmet", "price": 14, "qty": 2 },
-        { "id": "axe", "price": 16, "qty": 2 },
-        { "id": "handPump", "price": 24, "qty": 1 },
-        { "id": "rifle", "price": 80, "qty": 2 },
-        { "id": "shotgun", "price": 150, "qty": 1 },
-        { "id": "leather", "price": 28, "qty": 2 },
-        { "id": "ballisticVest", "price": 86, "qty": 1 },
-        { "id": "helmet", "price": 18, "qty": 2 },
-        { "id": "backpack", "price": 34, "qty": 1 }
+        {
+          "id": "ammo9",
+          "price": 2,
+          "qty": 90
+        },
+        {
+          "id": "ammo556",
+          "price": 4,
+          "qty": 75
+        },
+        {
+          "id": "shotgunShell",
+          "price": 5,
+          "qty": 36
+        },
+        {
+          "id": "stim",
+          "price": 12,
+          "qty": 8
+        },
+        {
+          "id": "medkit",
+          "price": 22,
+          "qty": 5
+        },
+        {
+          "id": "doctorBag",
+          "price": 38,
+          "qty": 2
+        },
+        {
+          "id": "antibiotics",
+          "price": 28,
+          "qty": 4
+        },
+        {
+          "id": "radioprotector",
+          "price": 32,
+          "qty": 3
+        },
+        {
+          "id": "sorbent",
+          "price": 24,
+          "qty": 4
+        },
+        {
+          "id": "strongAntirad",
+          "price": 85,
+          "qty": 1
+        },
+        {
+          "id": "culinaryHerbs",
+          "price": 3,
+          "qty": 20
+        },
+        {
+          "id": "oil",
+          "price": 9,
+          "qty": 6
+        },
+        {
+          "id": "repairKit",
+          "price": 20,
+          "qty": 4
+        },
+        {
+          "id": "pickaxe",
+          "price": 18,
+          "qty": 2
+        },
+        {
+          "id": "revolver",
+          "price": 66,
+          "qty": 1
+        },
+        {
+          "id": "weldedHelmet",
+          "price": 14,
+          "qty": 2
+        },
+        {
+          "id": "axe",
+          "price": 16,
+          "qty": 2
+        },
+        {
+          "id": "handPump",
+          "price": 24,
+          "qty": 1
+        },
+        {
+          "id": "rifle",
+          "price": 80,
+          "qty": 2
+        },
+        {
+          "id": "shotgun",
+          "price": 150,
+          "qty": 1
+        },
+        {
+          "id": "leather",
+          "price": 28,
+          "qty": 2
+        },
+        {
+          "id": "ballisticVest",
+          "price": 86,
+          "qty": 1
+        },
+        {
+          "id": "helmet",
+          "price": 18,
+          "qty": 2
+        },
+        {
+          "id": "backpack",
+          "price": 34,
+          "qty": 1
+        }
       ]
     },
     "caravan": {
@@ -38,19 +147,74 @@
       "dialogueProfile": "caravan",
       "caps": 520,
       "restockHours": 24,
-      "buyInterests": ["ammo", "aid", "tools", "materials", "weapons"],
+      "buyInterests": [
+        "ammo",
+        "aid",
+        "tools",
+        "materials",
+        "weapons"
+      ],
       "stock": [
-        { "id": "water", "price": 6, "qty": 12 },
-        { "id": "oil", "price": 10, "qty": 5 },
-        { "id": "stim", "price": 13, "qty": 6 },
-        { "id": "medkit", "price": 24, "qty": 3 },
-        { "id": "ammo9", "price": 3, "qty": 90 },
-        { "id": "ammo556", "price": 5, "qty": 60 },
-        { "id": "shotgunShell", "price": 6, "qty": 24 },
-        { "id": "repairKit", "price": 22, "qty": 2 },
-        { "id": "handPump", "price": 26, "qty": 1 },
-        { "id": "leather", "price": 30, "qty": 1 },
-        { "id": "backpack", "price": 36, "qty": 1 }
+        {
+          "id": "culinaryHerbs",
+          "price": 3,
+          "qty": 24
+        },
+        {
+          "id": "oil",
+          "price": 10,
+          "qty": 5
+        },
+        {
+          "id": "stim",
+          "price": 13,
+          "qty": 6
+        },
+        {
+          "id": "medkit",
+          "price": 24,
+          "qty": 3
+        },
+        {
+          "id": "antibiotics",
+          "price": 28,
+          "qty": 3
+        },
+        {
+          "id": "ammo9",
+          "price": 3,
+          "qty": 90
+        },
+        {
+          "id": "ammo556",
+          "price": 5,
+          "qty": 60
+        },
+        {
+          "id": "shotgunShell",
+          "price": 6,
+          "qty": 24
+        },
+        {
+          "id": "repairKit",
+          "price": 22,
+          "qty": 2
+        },
+        {
+          "id": "handPump",
+          "price": 26,
+          "qty": 1
+        },
+        {
+          "id": "leather",
+          "price": 30,
+          "qty": 1
+        },
+        {
+          "id": "backpack",
+          "price": 36,
+          "qty": 1
+        }
       ]
     },
     "guardKlimPatrol": {
@@ -58,13 +222,38 @@
       "dialogueProfile": "guardKlimPatrol",
       "caps": 90,
       "restockHours": 24,
-      "buyInterests": ["ammo", "weapons", "armor", "aid"],
+      "buyInterests": [
+        "ammo",
+        "weapons",
+        "armor",
+        "aid"
+      ],
       "stock": [
-        { "id": "ammo556", "price": 5, "qty": 28 },
-        { "id": "shotgunShell", "price": 6, "qty": 14 },
-        { "id": "ammo9", "price": 3, "qty": 24 },
-        { "id": "stim", "price": 13, "qty": 2 },
-        { "id": "water", "price": 6, "qty": 2 }
+        {
+          "id": "ammo556",
+          "price": 5,
+          "qty": 28
+        },
+        {
+          "id": "shotgunShell",
+          "price": 6,
+          "qty": 14
+        },
+        {
+          "id": "ammo9",
+          "price": 3,
+          "qty": 24
+        },
+        {
+          "id": "stim",
+          "price": 13,
+          "qty": 2
+        },
+        {
+          "id": "culinaryHerbs",
+          "price": 3,
+          "qty": 4
+        }
       ]
     },
     "guardCaravan": {
@@ -72,12 +261,33 @@
       "dialogueProfile": "guardCaravan",
       "caps": 70,
       "restockHours": 24,
-      "buyInterests": ["ammo", "aid", "tools", "materials"],
+      "buyInterests": [
+        "ammo",
+        "aid",
+        "tools",
+        "materials"
+      ],
       "stock": [
-        { "id": "ammo9", "price": 3, "qty": 30 },
-        { "id": "ammo556", "price": 5, "qty": 24 },
-        { "id": "water", "price": 6, "qty": 2 },
-        { "id": "stim", "price": 13, "qty": 2 }
+        {
+          "id": "ammo9",
+          "price": 3,
+          "qty": 30
+        },
+        {
+          "id": "ammo556",
+          "price": 5,
+          "qty": 24
+        },
+        {
+          "id": "culinaryHerbs",
+          "price": 3,
+          "qty": 4
+        },
+        {
+          "id": "stim",
+          "price": 13,
+          "qty": 2
+        }
       ]
     },
     "scrap": {
@@ -85,33 +295,136 @@
       "dialogueProfile": "scrap",
       "caps": 460,
       "restockHours": 24,
-      "quests": ["scrapParts"],
-      "buyInterests": ["materials", "tools", "weapons", "armor"],
+      "quests": [
+        "scrapParts"
+      ],
+      "buyInterests": [
+        "materials",
+        "tools",
+        "weapons",
+        "armor"
+      ],
       "stock": [
-        { "id": "moped", "price": 320, "qty": 2 },
-        { "id": "motorcycle", "price": 950, "qty": 1 },
-        { "id": "pickup", "price": 1380, "qty": 1 },
-        { "id": "armyTruck", "price": 1800, "qty": 1 },
-        { "id": "repairKit", "price": 18, "qty": 4 },
-        { "id": "pickaxe", "price": 16, "qty": 2 },
-        { "id": "sawedOffShotgun", "price": 92, "qty": 1 },
-        { "id": "assaultBoots", "price": 62, "qty": 1 },
-        { "id": "smg", "price": 148, "qty": 1 },
-        { "id": "axe", "price": 15, "qty": 2 },
-        { "id": "handPump", "price": 22, "qty": 2 },
-        { "id": "scrap", "price": 3, "qty": 18 },
-        { "id": "oil", "price": 8, "qty": 8 },
-        { "id": "ammo9", "price": 2, "qty": 90 },
-        { "id": "ammo556", "price": 4, "qty": 80 },
-        { "id": "shotgunShell", "price": 5, "qty": 28 },
-        { "id": "pistol", "price": 48, "qty": 1 },
-        { "id": "rifle", "price": 78, "qty": 1 },
-        { "id": "shotgun", "price": 138, "qty": 1 },
-        { "id": "metalArmor", "price": 54, "qty": 1 },
-        { "id": "ballisticVest", "price": 82, "qty": 1 },
-        { "id": "scoutBoots", "price": 20, "qty": 1 },
-        { "id": "backpack", "price": 32, "qty": 1 },
-        { "id": "water", "price": 6, "qty": 5 }
+        {
+          "id": "moped",
+          "price": 320,
+          "qty": 2
+        },
+        {
+          "id": "motorcycle",
+          "price": 950,
+          "qty": 1
+        },
+        {
+          "id": "pickup",
+          "price": 1380,
+          "qty": 1
+        },
+        {
+          "id": "armyTruck",
+          "price": 1800,
+          "qty": 1
+        },
+        {
+          "id": "repairKit",
+          "price": 18,
+          "qty": 4
+        },
+        {
+          "id": "pickaxe",
+          "price": 16,
+          "qty": 2
+        },
+        {
+          "id": "sawedOffShotgun",
+          "price": 92,
+          "qty": 1
+        },
+        {
+          "id": "assaultBoots",
+          "price": 62,
+          "qty": 1
+        },
+        {
+          "id": "smg",
+          "price": 148,
+          "qty": 1
+        },
+        {
+          "id": "axe",
+          "price": 15,
+          "qty": 2
+        },
+        {
+          "id": "handPump",
+          "price": 22,
+          "qty": 2
+        },
+        {
+          "id": "ore",
+          "price": 3,
+          "qty": 18
+        },
+        {
+          "id": "oil",
+          "price": 8,
+          "qty": 8
+        },
+        {
+          "id": "ammo9",
+          "price": 2,
+          "qty": 90
+        },
+        {
+          "id": "ammo556",
+          "price": 4,
+          "qty": 80
+        },
+        {
+          "id": "shotgunShell",
+          "price": 5,
+          "qty": 28
+        },
+        {
+          "id": "pistol",
+          "price": 48,
+          "qty": 1
+        },
+        {
+          "id": "rifle",
+          "price": 78,
+          "qty": 1
+        },
+        {
+          "id": "shotgun",
+          "price": 138,
+          "qty": 1
+        },
+        {
+          "id": "metalArmor",
+          "price": 54,
+          "qty": 1
+        },
+        {
+          "id": "ballisticVest",
+          "price": 82,
+          "qty": 1
+        },
+        {
+          "id": "scoutBoots",
+          "price": 20,
+          "qty": 1
+        },
+        {
+          "id": "backpack",
+          "price": 32,
+          "qty": 1
+        },
+        {
+          "id": "culinaryHerbs",
+          "price": 3,
+          "qty": 10
+        }
       ]
     },
     "relay": {
@@ -119,176 +432,150 @@
       "dialogueProfile": "relay",
       "caps": 640,
       "restockHours": 24,
-      "quests": ["relayCalibration"],
-      "buyInterests": ["tools", "ammo", "weapons", "armor"],
+      "quests": [
+        "relayCalibration"
+      ],
+      "buyInterests": [
+        "tools",
+        "ammo",
+        "weapons",
+        "armor"
+      ],
       "stock": [
-        { "id": "energyCell", "price": 4, "qty": 120 },
-        { "id": "laserPistol", "price": 128, "qty": 1 },
-        { "id": "plasmaRifle", "price": 232, "qty": 1 },
-        { "id": "flamethrower", "price": 198, "qty": 1 },
-        { "id": "oil", "price": 9, "qty": 14 },
-        { "id": "repairKit", "price": 18, "qty": 3 },
-        { "id": "hazmatSuit", "price": 88, "qty": 1 },
-        { "id": "energySuit", "price": 138, "qty": 1 },
-        { "id": "tacticalHelmet", "price": 32, "qty": 1 },
-        { "id": "assaultHelmet", "price": 50, "qty": 1 },
-        { "id": "doctorBag", "price": 36, "qty": 2 },
-        { "id": "antibiotics", "price": 26, "qty": 4 },
-        { "id": "medkit", "price": 21, "qty": 4 },
-        { "id": "rocketAmmo", "price": 22, "qty": 4 },
-        { "id": "water", "price": 6, "qty": 4 },
-        { "id": "preWarHelmet", "price": 128, "qty": 1 },
-        { "id": "pickaxe", "price": 20, "qty": 2 },
-        { "id": "axe", "price": 18, "qty": 2 },
-        { "id": "handPump", "price": 26, "qty": 1 }
+        {
+          "id": "energyCell",
+          "price": 4,
+          "qty": 120
+        },
+        {
+          "id": "laserPistol",
+          "price": 128,
+          "qty": 1
+        },
+        {
+          "id": "plasmaRifle",
+          "price": 232,
+          "qty": 1
+        },
+        {
+          "id": "flamethrower",
+          "price": 198,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "price": 9,
+          "qty": 14
+        },
+        {
+          "id": "repairKit",
+          "price": 18,
+          "qty": 3
+        },
+        {
+          "id": "hazmatSuit",
+          "price": 88,
+          "qty": 1
+        },
+        {
+          "id": "energySuit",
+          "price": 138,
+          "qty": 1
+        },
+        {
+          "id": "tacticalHelmet",
+          "price": 32,
+          "qty": 1
+        },
+        {
+          "id": "assaultHelmet",
+          "price": 50,
+          "qty": 1
+        },
+        {
+          "id": "doctorBag",
+          "price": 36,
+          "qty": 2
+        },
+        {
+          "id": "antibiotics",
+          "price": 26,
+          "qty": 4
+        },
+        {
+          "id": "medkit",
+          "price": 21,
+          "qty": 4
+        },
+        {
+          "id": "rocketAmmo",
+          "price": 22,
+          "qty": 4
+        },
+        {
+          "id": "culinaryHerbs",
+          "price": 3,
+          "qty": 8
+        },
+        {
+          "id": "preWarHelmet",
+          "price": 128,
+          "qty": 1
+        },
+        {
+          "id": "pickaxe",
+          "price": 20,
+          "qty": 2
+        },
+        {
+          "id": "axe",
+          "price": 18,
+          "qty": 2
+        },
+        {
+          "id": "handPump",
+          "price": 26,
+          "qty": 1
+        }
       ]
     },
-    "coreBaseUprava": {
-      "name": "Снабженец Управы",
+    "artifactOutfitter": {
+      "name": "Снабженец артефактного снаряжения",
       "dialogueProfile": "scrap",
       "caps": 900,
       "restockHours": 12,
       "quests": [],
-      "buyInterests": ["materials", "tools", "weapons", "armor", "aid", "ammo", "artifacts"],
+      "buyInterests": [
+        "materials",
+        "tools",
+        "artifacts"
+      ],
       "stock": [
-        { "id": "repairKit", "price": 18, "qty": 4 },
-        { "id": "pickaxe", "price": 16, "qty": 2 },
-        { "id": "sawedOffShotgun", "price": 92, "qty": 1 },
-        { "id": "assaultBoots", "price": 62, "qty": 1 },
-        { "id": "smg", "price": 148, "qty": 1 },
-        { "id": "axe", "price": 15, "qty": 2 },
-        { "id": "handPump", "price": 22, "qty": 2 },
-        { "id": "scrap", "price": 3, "qty": 18 },
-        { "id": "oil", "price": 8, "qty": 8 },
-        { "id": "ammo9", "price": 2, "qty": 90 },
-        { "id": "ammo556", "price": 4, "qty": 80 },
-        { "id": "shotgunShell", "price": 5, "qty": 28 },
-        { "id": "pistol", "price": 48, "qty": 1 },
-        { "id": "rifle", "price": 78, "qty": 1 },
-        { "id": "shotgun", "price": 138, "qty": 1 },
-        { "id": "metalArmor", "price": 54, "qty": 1 },
-        { "id": "ballisticVest", "price": 82, "qty": 1 },
-        { "id": "scoutBoots", "price": 20, "qty": 1 },
-        { "id": "backpack", "price": 32, "qty": 1 },
-        { "id": "water", "price": 6, "qty": 5 },
-        { "id": "stabilizerCatalyst", "price": 60, "qty": 6 },
-        { "id": "artifactBelt2", "price": 150, "qty": 2 },
-        { "id": "artifactBelt3", "price": 340, "qty": 1 },
-        { "id": "artifactDetectorMk1", "price": 95, "qty": 2 },
-        { "id": "artifactDetectorMk2", "price": 235, "qty": 1 },
-        { "id": "chemicals", "price": 7, "qty": 12 },
-        { "id": "electronics", "price": 11, "qty": 6 }
-      ]
-    },
-    "coreBaseArtels": {
-      "name": "Снабженец Артелей",
-      "dialogueProfile": "scrap",
-      "caps": 900,
-      "restockHours": 12,
-      "quests": [],
-      "buyInterests": ["materials", "tools", "weapons", "armor", "aid", "ammo", "artifacts"],
-      "stock": [
-        { "id": "repairKit", "price": 18, "qty": 4 },
-        { "id": "pickaxe", "price": 16, "qty": 2 },
-        { "id": "sawedOffShotgun", "price": 92, "qty": 1 },
-        { "id": "assaultBoots", "price": 62, "qty": 1 },
-        { "id": "smg", "price": 148, "qty": 1 },
-        { "id": "axe", "price": 15, "qty": 2 },
-        { "id": "handPump", "price": 22, "qty": 2 },
-        { "id": "scrap", "price": 3, "qty": 18 },
-        { "id": "oil", "price": 8, "qty": 8 },
-        { "id": "ammo9", "price": 2, "qty": 90 },
-        { "id": "ammo556", "price": 4, "qty": 80 },
-        { "id": "shotgunShell", "price": 5, "qty": 28 },
-        { "id": "pistol", "price": 48, "qty": 1 },
-        { "id": "rifle", "price": 78, "qty": 1 },
-        { "id": "shotgun", "price": 138, "qty": 1 },
-        { "id": "metalArmor", "price": 54, "qty": 1 },
-        { "id": "ballisticVest", "price": 82, "qty": 1 },
-        { "id": "scoutBoots", "price": 20, "qty": 1 },
-        { "id": "backpack", "price": 32, "qty": 1 },
-        { "id": "water", "price": 6, "qty": 5 },
-        { "id": "stabilizerCatalyst", "price": 60, "qty": 6 },
-        { "id": "artifactBelt2", "price": 150, "qty": 2 },
-        { "id": "artifactBelt3", "price": 340, "qty": 1 },
-        { "id": "artifactDetectorMk1", "price": 95, "qty": 2 },
-        { "id": "artifactDetectorMk2", "price": 235, "qty": 1 },
-        { "id": "chemicals", "price": 7, "qty": 12 },
-        { "id": "electronics", "price": 11, "qty": 6 }
-      ]
-    },
-    "coreBaseContour": {
-      "name": "Снабженец Контура",
-      "dialogueProfile": "scrap",
-      "caps": 900,
-      "restockHours": 12,
-      "quests": [],
-      "buyInterests": ["materials", "tools", "weapons", "armor", "aid", "ammo", "artifacts"],
-      "stock": [
-        { "id": "repairKit", "price": 18, "qty": 4 },
-        { "id": "pickaxe", "price": 16, "qty": 2 },
-        { "id": "sawedOffShotgun", "price": 92, "qty": 1 },
-        { "id": "assaultBoots", "price": 62, "qty": 1 },
-        { "id": "smg", "price": 148, "qty": 1 },
-        { "id": "axe", "price": 15, "qty": 2 },
-        { "id": "handPump", "price": 22, "qty": 2 },
-        { "id": "scrap", "price": 3, "qty": 18 },
-        { "id": "oil", "price": 8, "qty": 8 },
-        { "id": "ammo9", "price": 2, "qty": 90 },
-        { "id": "ammo556", "price": 4, "qty": 80 },
-        { "id": "shotgunShell", "price": 5, "qty": 28 },
-        { "id": "pistol", "price": 48, "qty": 1 },
-        { "id": "rifle", "price": 78, "qty": 1 },
-        { "id": "shotgun", "price": 138, "qty": 1 },
-        { "id": "metalArmor", "price": 54, "qty": 1 },
-        { "id": "ballisticVest", "price": 82, "qty": 1 },
-        { "id": "scoutBoots", "price": 20, "qty": 1 },
-        { "id": "backpack", "price": 32, "qty": 1 },
-        { "id": "water", "price": 6, "qty": 5 },
-        { "id": "stabilizerCatalyst", "price": 60, "qty": 6 },
-        { "id": "artifactBelt2", "price": 150, "qty": 2 },
-        { "id": "artifactBelt3", "price": 340, "qty": 1 },
-        { "id": "artifactDetectorMk1", "price": 95, "qty": 2 },
-        { "id": "artifactDetectorMk2", "price": 235, "qty": 1 },
-        { "id": "chemicals", "price": 7, "qty": 12 },
-        { "id": "electronics", "price": 11, "qty": 6 }
-      ]
-    },
-    "coreBaseLeague": {
-      "name": "Снабженец Лиги",
-      "dialogueProfile": "scrap",
-      "caps": 900,
-      "restockHours": 12,
-      "quests": [],
-      "buyInterests": ["materials", "tools", "weapons", "armor", "aid", "ammo", "artifacts"],
-      "stock": [
-        { "id": "repairKit", "price": 18, "qty": 4 },
-        { "id": "pickaxe", "price": 16, "qty": 2 },
-        { "id": "sawedOffShotgun", "price": 92, "qty": 1 },
-        { "id": "assaultBoots", "price": 62, "qty": 1 },
-        { "id": "smg", "price": 148, "qty": 1 },
-        { "id": "axe", "price": 15, "qty": 2 },
-        { "id": "handPump", "price": 22, "qty": 2 },
-        { "id": "scrap", "price": 3, "qty": 18 },
-        { "id": "oil", "price": 8, "qty": 8 },
-        { "id": "ammo9", "price": 2, "qty": 90 },
-        { "id": "ammo556", "price": 4, "qty": 80 },
-        { "id": "shotgunShell", "price": 5, "qty": 28 },
-        { "id": "pistol", "price": 48, "qty": 1 },
-        { "id": "rifle", "price": 78, "qty": 1 },
-        { "id": "shotgun", "price": 138, "qty": 1 },
-        { "id": "metalArmor", "price": 54, "qty": 1 },
-        { "id": "ballisticVest", "price": 82, "qty": 1 },
-        { "id": "scoutBoots", "price": 20, "qty": 1 },
-        { "id": "backpack", "price": 32, "qty": 1 },
-        { "id": "water", "price": 6, "qty": 5 },
-        { "id": "stabilizerCatalyst", "price": 60, "qty": 6 },
-        { "id": "artifactBelt2", "price": 150, "qty": 2 },
-        { "id": "artifactBelt3", "price": 340, "qty": 1 },
-        { "id": "artifactDetectorMk1", "price": 95, "qty": 2 },
-        { "id": "artifactDetectorMk2", "price": 235, "qty": 1 },
-        { "id": "chemicals", "price": 7, "qty": 12 },
-        { "id": "electronics", "price": 11, "qty": 6 }
+        {
+          "id": "stabilizerCatalyst",
+          "price": 60,
+          "qty": 6
+        },
+        {
+          "id": "artifactBelt2",
+          "price": 150,
+          "qty": 2
+        },
+        {
+          "id": "artifactBelt3",
+          "price": 340,
+          "qty": 1
+        },
+        {
+          "id": "artifactDetectorMk1",
+          "price": 95,
+          "qty": 2
+        },
+        {
+          "id": "artifactDetectorMk2",
+          "price": 235,
+          "qty": 1
+        }
       ]
     }
   }

@@ -17,8 +17,6 @@
     enemyMutantAnt: '-Z',
     enemyGecko: '+Z',
     enemyFireGecko: '+Z',
-    brahmin: '+Z',
-    friendlyBrahmin: '+Z'
   });
 
   const MODEL_KEY_BY_VISUAL = Object.freeze({
@@ -40,8 +38,6 @@
     enemygecko: 'enemyGecko',
     firegecko: 'enemyFireGecko',
     enemyfiregecko: 'enemyFireGecko',
-    brahmin: 'friendlyBrahmin',
-    friendlybrahmin: 'friendlyBrahmin'
   });
 
   function normalizedFacingKey(value = '') {

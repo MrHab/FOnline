@@ -1,0 +1,1509 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "clanFortZero",
+  "theme": "Форт 14: командный бастион и закрытые военные склады",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§5.9–5.14,18; clan ownership, siege objectives, storage and fixed module anchors retain their IDs.",
+  "remove": [
+    "room_clanFortZero_armoured_entry_-6.5",
+    "room_clanFortZero_armoured_entry_6.5",
+    "room_clanFortZero_arrival_walk_0_-10.5",
+    "room_clanFortZero_arrival_walk_0_-13",
+    "room_clanFortZero_arrival_walk_0_-15.5",
+    "room_clanFortZero_arrival_walk_0_-18",
+    "room_clanFortZero_arrival_walk_0_-20.5",
+    "room_clanFortZero_arrival_walk_0_-23",
+    "room_clanFortZero_arrival_walk_0_-25.5",
+    "room_clanFortZero_arrival_walk_0_-28",
+    "room_clanFortZero_arrival_walk_0_-5.5",
+    "room_clanFortZero_arrival_walk_0_-8",
+    "room_clanFortZero_bastion_-27_-7",
+    "room_clanFortZero_bastion_-27_12",
+    "room_clanFortZero_bastion_27_-7",
+    "room_clanFortZero_bastion_27_12",
+    "room_clanFortZero_east_service_walk_21_-0.5",
+    "room_clanFortZero_east_service_walk_21_-10.5",
+    "room_clanFortZero_east_service_walk_21_-13",
+    "room_clanFortZero_east_service_walk_21_-15.5",
+    "room_clanFortZero_east_service_walk_21_-18",
+    "room_clanFortZero_east_service_walk_21_-20.5",
+    "room_clanFortZero_east_service_walk_21_-3",
+    "room_clanFortZero_east_service_walk_21_-5.5",
+    "room_clanFortZero_east_service_walk_21_-8",
+    "room_clanFortZero_east_service_walk_21_12",
+    "room_clanFortZero_east_service_walk_21_14.5",
+    "room_clanFortZero_east_service_walk_21_17",
+    "room_clanFortZero_east_service_walk_21_19.5",
+    "room_clanFortZero_east_service_walk_21_2",
+    "room_clanFortZero_east_service_walk_21_22",
+    "room_clanFortZero_east_service_walk_21_24.5",
+    "room_clanFortZero_east_service_walk_21_4.5",
+    "room_clanFortZero_east_service_walk_21_7",
+    "room_clanFortZero_east_service_walk_21_9.5",
+    "room_clanFortZero_maintenance_house",
+    "room_clanFortZero_military_store",
+    "room_clanFortZero_munitions_store",
+    "room_clanFortZero_protected_store_route_-10_23",
+    "room_clanFortZero_protected_store_route_-15_23",
+    "room_clanFortZero_protected_store_route_-20_23",
+    "room_clanFortZero_protected_store_route_-25_23",
+    "room_clanFortZero_protected_store_route_-5_23",
+    "room_clanFortZero_protected_store_route_0_23",
+    "room_clanFortZero_protected_store_route_10_23",
+    "room_clanFortZero_protected_store_route_15_23",
+    "room_clanFortZero_protected_store_route_20_23",
+    "room_clanFortZero_protected_store_route_25_23",
+    "room_clanFortZero_protected_store_route_5_23",
+    "room_clanFortZero_rear_store_0",
+    "room_clanFortZero_rear_store_1",
+    "room_clanFortZero_rear_store_2",
+    "room_clanFortZero_service_crates",
+    "room_clanFortZero_service_crosswalk_-10_-23",
+    "room_clanFortZero_service_crosswalk_-15_-23",
+    "room_clanFortZero_service_crosswalk_-20_-23",
+    "room_clanFortZero_service_crosswalk_-25_-23",
+    "room_clanFortZero_service_crosswalk_-5_-23",
+    "room_clanFortZero_service_crosswalk_0_-23",
+    "room_clanFortZero_service_crosswalk_10_-23",
+    "room_clanFortZero_service_crosswalk_15_-23",
+    "room_clanFortZero_service_crosswalk_20_-23",
+    "room_clanFortZero_service_crosswalk_25_-23",
+    "room_clanFortZero_service_crosswalk_5_-23",
+    "room_clanFortZero_utilities_cable_channel",
+    "room_clanFortZero_utility_power",
+    "room_clanFortZero_wall_e_-1_0",
+    "room_clanFortZero_wall_e_-1_1",
+    "room_clanFortZero_wall_e_-1_2",
+    "room_clanFortZero_wall_e_-1_3",
+    "room_clanFortZero_wall_e_-1_4",
+    "room_clanFortZero_wall_e_-1_5",
+    "room_clanFortZero_wall_e_1_0",
+    "room_clanFortZero_wall_e_1_1",
+    "room_clanFortZero_wall_e_1_2",
+    "room_clanFortZero_wall_e_1_3",
+    "room_clanFortZero_wall_e_1_4",
+    "room_clanFortZero_wall_e_1_5",
+    "room_clanFortZero_wall_n_-1_0",
+    "room_clanFortZero_wall_n_-1_1",
+    "room_clanFortZero_wall_n_-1_2",
+    "room_clanFortZero_wall_n_-1_3",
+    "room_clanFortZero_wall_n_-1_4",
+    "room_clanFortZero_wall_n_-1_5",
+    "room_clanFortZero_wall_n_1_0",
+    "room_clanFortZero_wall_n_1_1",
+    "room_clanFortZero_wall_n_1_2",
+    "room_clanFortZero_wall_n_1_3",
+    "room_clanFortZero_wall_n_1_4",
+    "room_clanFortZero_wall_n_1_5",
+    "room_clanFortZero_wall_s_-1_0",
+    "room_clanFortZero_wall_s_-1_1",
+    "room_clanFortZero_wall_s_-1_2",
+    "room_clanFortZero_wall_s_-1_3",
+    "room_clanFortZero_wall_s_-1_4",
+    "room_clanFortZero_wall_s_-1_5",
+    "room_clanFortZero_wall_s_1_0",
+    "room_clanFortZero_wall_s_1_1",
+    "room_clanFortZero_wall_s_1_2",
+    "room_clanFortZero_wall_s_1_3",
+    "room_clanFortZero_wall_s_1_4",
+    "room_clanFortZero_wall_s_1_5",
+    "room_clanFortZero_wall_w_-1_0",
+    "room_clanFortZero_wall_w_-1_1",
+    "room_clanFortZero_wall_w_-1_2",
+    "room_clanFortZero_wall_w_-1_3",
+    "room_clanFortZero_wall_w_-1_4",
+    "room_clanFortZero_wall_w_-1_5",
+    "room_clanFortZero_wall_w_1_0",
+    "room_clanFortZero_wall_w_1_1",
+    "room_clanFortZero_wall_w_1_2",
+    "room_clanFortZero_wall_w_1_3",
+    "room_clanFortZero_wall_w_1_4",
+    "room_clanFortZero_wall_w_1_5",
+    "room_clanFortZero_west_service_walk_-15_-0.5",
+    "room_clanFortZero_west_service_walk_-15_-10.5",
+    "room_clanFortZero_west_service_walk_-15_-13",
+    "room_clanFortZero_west_service_walk_-15_-15.5",
+    "room_clanFortZero_west_service_walk_-15_-18",
+    "room_clanFortZero_west_service_walk_-15_-20.5",
+    "room_clanFortZero_west_service_walk_-15_-3",
+    "room_clanFortZero_west_service_walk_-15_-5.5",
+    "room_clanFortZero_west_service_walk_-15_-8",
+    "room_clanFortZero_west_service_walk_-15_12",
+    "room_clanFortZero_west_service_walk_-15_14.5",
+    "room_clanFortZero_west_service_walk_-15_17",
+    "room_clanFortZero_west_service_walk_-15_19.5",
+    "room_clanFortZero_west_service_walk_-15_2",
+    "room_clanFortZero_west_service_walk_-15_22",
+    "room_clanFortZero_west_service_walk_-15_24.5",
+    "room_clanFortZero_west_service_walk_-15_4.5",
+    "room_clanFortZero_west_service_walk_-15_7",
+    "room_clanFortZero_west_service_walk_-15_9.5"
+  ],
+  "replacements": [
+    {
+      "id": "command",
+      "prefab": "SM_Bld_Industrial_Small_01"
+    },
+    {
+      "id": "storage",
+      "prefab": "SM_Prop_Crate_Large_01"
+    },
+    {
+      "id": "workshop",
+      "prefab": "SM_Prop_Workbench_01"
+    },
+    {
+      "id": "landmark",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CommandBastion.prefab",
+      "y": 0
+    },
+    {
+      "id": "clanFortZero-module-socket-1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "clanFortZero-module-socket-2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "clanFortZero-module-socket-3",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "clanFortZero-module-socket-4",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "clanFortZero-module-socket-5",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "clanFortZero-module-socket-6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ModuleSocketMarker.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "clanFortZero-relay-1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "y": 0
+    },
+    {
+      "id": "clanFortZero-relay-2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "y": 0
+    },
+    {
+      "id": "clanFortZero-relay-3",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "y": 0
+    },
+    {
+      "id": "outer_relay_a",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab"
+    },
+    {
+      "id": "outer_relay_b",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab"
+    },
+    {
+      "id": "outer_relay_c",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab"
+    },
+    {
+      "id": "tower_a",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab"
+    },
+    {
+      "id": "tower_b",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab"
+    },
+    {
+      "id": "perimeter_e",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 34,
+      "z": 0,
+      "rotY": 90
+    },
+    {
+      "id": "perimeter_w",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": -34,
+      "z": 0,
+      "rotY": 90
+    },
+    {
+      "id": "perimeter_n",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "perimeter_s",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "landmark",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CommandBastion.prefab",
+      "x": 0,
+      "z": 8,
+      "y": 0
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_clanFortZero_wall_e_-1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -9,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_-1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -13.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_-1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -18,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_-1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -22.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_-1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -27,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_-1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -31.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 9,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 13.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 18,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 22.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 27,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_e_1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 31.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_-1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -9,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_-1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -13.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_-1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -18,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_-1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -22.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_-1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -27,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_-1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -31.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 9,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 13.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 18,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 22.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 27,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_w_1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 31.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_wall_n_-1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -9,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_-1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -13.5,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_-1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -18,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_-1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22.5,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_-1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -27,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_-1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -31.5,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 9,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 13.5,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 18,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22.5,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 27,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_n_1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 31.5,
+      "z": 34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_-1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -9,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_-1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -13.5,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_-1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -18,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_-1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22.5,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_-1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -27,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_-1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -31.5,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_1_0",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 9,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_1_1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 13.5,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_1_2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 18,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_1_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22.5,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 27,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_wall_s_1_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 31.5,
+      "z": -34,
+      "rotY": 0
+    },
+    {
+      "id": "room_clanFortZero_maintenance_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 26,
+      "z": -20
+    },
+    {
+      "id": "room_clanFortZero_utility_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 26,
+      "z": -12
+    },
+    {
+      "id": "room_clanFortZero_service_crates",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 30,
+      "z": -18
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-28",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -28,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-25.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -25.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-20.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -20.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-18",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -18,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-15.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -15.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -13,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-10.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -10.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-8",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -8,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_arrival_walk_0_-5.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -5.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_-25_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -25,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_-20_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -20,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_-15_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_-10_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -10,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_-5_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -5,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_0_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_5_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 5,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_10_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 10,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_15_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 15,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_20_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 20,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_service_crosswalk_25_-23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 25,
+      "z": -23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-20.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -20.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-18",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -18,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-15.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -15.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -13,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-10.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -10.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-8",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -8,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-5.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -5.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -3,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_-0.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": -0.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_2",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 2,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_4.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 4.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_7",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 7,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_9.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 9.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_12",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 12,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_14.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 14.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_17",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 17,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_19.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 19.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_22",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 22,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_east_service_walk_21_24.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 24.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-20.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -20.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-18",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -18,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-15.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -15.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -13,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-10.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -10.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-8",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -8,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-5.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -5.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -3,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_-0.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": -0.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_2",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 2,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_4.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 4.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_7",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 7,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_9.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 9.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_12",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 12,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_14.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 14.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_17",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 17,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_19.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 19.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_22",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 22,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_west_service_walk_-15_24.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 24.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_bastion_-27_-7",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab",
+      "x": -27,
+      "z": -7
+    },
+    {
+      "id": "room_clanFortZero_bastion_-27_12",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab",
+      "x": -27,
+      "z": 12
+    },
+    {
+      "id": "room_clanFortZero_bastion_27_-7",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab",
+      "x": 27,
+      "z": -7
+    },
+    {
+      "id": "room_clanFortZero_bastion_27_12",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_GuardLookout.prefab",
+      "x": 27,
+      "z": 12
+    },
+    {
+      "id": "room_clanFortZero_military_store",
+      "prefab": "SM_Prop_Shipping_Container_01",
+      "x": -26,
+      "z": -20
+    },
+    {
+      "id": "room_clanFortZero_munitions_store",
+      "prefab": "SM_Prop_Shipping_Container_02",
+      "x": 26,
+      "z": 0
+    },
+    {
+      "id": "room_clanFortZero_rear_store_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -7,
+      "z": 26
+    },
+    {
+      "id": "room_clanFortZero_rear_store_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -4,
+      "z": 26
+    },
+    {
+      "id": "room_clanFortZero_rear_store_2",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -1,
+      "z": 26
+    },
+    {
+      "id": "room_clanFortZero_armoured_entry_-6.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -6.5,
+      "z": -29,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_armoured_entry_6.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 6.5,
+      "z": -29,
+      "rotY": 90
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_-25_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -25,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_-20_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -20,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_-15_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -15,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_-10_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -10,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_-5_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -5,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_0_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_5_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 5,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_10_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 10,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_15_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 15,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_20_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 20,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_clanFortZero_protected_store_route_25_23",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 25,
+      "z": 23,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_channel",
+      "radius": 0.055,
+      "points": [
+        {
+          "x": 26,
+          "y": 0.055,
+          "z": -12
+        },
+        {
+          "x": 21,
+          "y": 0.055,
+          "z": -12
+        },
+        {
+          "x": 21,
+          "y": 0.055,
+          "z": 22
+        },
+        {
+          "x": -15,
+          "y": 0.055,
+          "z": 22
+        },
+        {
+          "x": -15,
+          "y": 0.055,
+          "z": 7
+        },
+        {
+          "x": -3.65,
+          "y": 0.055,
+          "z": 7
+        }
+      ]
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "process",
+      "x": -24,
+      "z": 0
+    },
+    {
+      "label": "command",
+      "x": 0,
+      "z": 8
+    },
+    {
+      "label": "arrival",
+      "x": 0,
+      "z": -22
+    }
+  ]
+}

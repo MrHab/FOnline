@@ -50,7 +50,7 @@ function arenaWithTier(tier = TIER, id = LOCATION, { raider: withRaider = true }
     objects: withRaider ? [...objects, raider] : objects };
 }
 
-function seed(state, tool, professionXp = {}, location = LOCATION) {
+function seed(state, tool, professionXp = {}, location = LOCATION, position = { x: 1, z: 11 }) {
   state.currentLocationId = location;
   state.serverLocationContext = { locationId: location };
   // Голые руки: ни одного инструмента сбора ни в сумке, ни в руках.
@@ -60,8 +60,8 @@ function seed(state, tool, professionXp = {}, location = LOCATION) {
   state.equipment = { ...(state.equipment || {}), weapon: tool, offhand: '' };
   state.player = {
     ...(state.player || {}),
-    x: 1,
-    z: 11,
+    x: position.x,
+    z: position.z,
     itemConditions: { ...(state.player?.itemConditions || {}), [tool]: 100 }
   };
   state.professionXp = professionXp;
@@ -85,10 +85,12 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const minerLevel = tiers.professionGatherLevel(config, TIER);
   assert.equal(minerLevel, tiers.tierRow(config, TIER - 1).level, 'gathering runs one tier ahead of the open tier');
   const miner = tiers.professionXpForLevel(config, minerLevel);
+  // Keep all four simultaneous test players within the same ore node's
+  // interaction radius after the server separates occupied spawn spots.
   seed(stateFor('target'), 'pickaxeT1', { gatherMetal: miner });
-  seed(stateFor('legacyMix'), 'pickaxe', { gatherMetal: miner });
-  seed(stateFor('harvest'), 'pickaxeT3', { gatherMetal: miner - 1 });
-  seed(stateFor('trade'), 'pickaxeT3', { gatherMetal: miner });
+  seed(stateFor('legacyMix'), 'pickaxe', { gatherMetal: miner }, LOCATION, { x: 3, z: 11 });
+  seed(stateFor('harvest'), 'pickaxeT3', { gatherMetal: miner - 1 }, LOCATION, { x: -1, z: 11 });
+  seed(stateFor('trade'), 'pickaxeT3', { gatherMetal: miner }, LOCATION, { x: 3, z: 8 });
   const t2Unlock = tiers.professionXpForLevel(config, tiers.tierRow(config, 2).level);
   seed(stateFor('modification'), 'fists', {}, LOCATION_T1);
   seed(stateFor('cadence'), 'fists', { gatherMetal: t2Unlock }, LOCATION_T1);

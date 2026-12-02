@@ -50,8 +50,6 @@ namespace RealmOfAshes.Game
         public const float LocalPlayerBodyRadius = 0.35f;
         public const float ActorContactMargin = 0.08f;
 
-        /// <summary>Порог перехода на бег для существ, м/с.</summary>
-        private const float RunSpeedThreshold = 2.4f;
         private const float MeleeFollowThroughSeconds = 0.22f;
         private const float RangedRecoverySeconds = 0.10f;
 
@@ -68,18 +66,30 @@ namespace RealmOfAshes.Game
         private static void ResetModelCache() => RoaModelImportLifetime.Clear(ModelCache);
 
         // Существа-гуманоиды с костью hand_r, которые держат оружие в руке.
-        // Звери (волк, геккон, скорпион, муравей, брамин) сюда не входят.
+        // Звери (волк, геккон, скорпион, муравей) сюда не входят.
         private static readonly HashSet<string> CreatureWeaponModels =
-            new HashSet<string> { "enemySuperMutant", "enemyGhoul" };
+            new HashSet<string> { "enemySuperMutant", "enemyGhoul", "kromkaBurned" };
 
         private sealed class Enemy
         {
             public GameObject Root;
             public RoaVisibilityGate Gate;
             public Animation Animation;
+            public Transform VisualRoot;
+            public Vector3 VisualBaseLocalPosition;
+            public float EmergenceStartedAt;
+            public Vector3 PreviousEmergenceOffset;
+            public bool HadEmergenceOffset;
             public RoaCharacterView CharacterView;
             public bool UnifiedHumanoid;
             public string Clip = string.Empty;
+            public string AttackClip = "attack";
+            public float NextCreatureStepAt;
+            public float NextCreatureBreathAt;
+            public float ThreatConeRange;
+            public float ThreatConeDegrees;
+            public bool CreatureWasAlive;
+            public bool CreatureDeathCuePlayed;
             public float YawOffset;
             public float NameplateLift = DefaultNameplateLift;
 
@@ -115,6 +125,10 @@ namespace RealmOfAshes.Game
             public RoaMovementFx.ActorStepState StepFx;
             public RoaEnemyThreatTelegraph ThreatView;
             public RoaKromkaMutantPresentation KromkaPresentation;
+            public RoaCorpseGrounding CorpseGrounding;
+            public Transform MachineHead;
+            public Quaternion MachineHeadRest;
+            public bool MachinePoweredDown;
             public Vector3 LookPoint;
             public float ThreatRemaining;
             public float ThreatWindow;
@@ -178,14 +192,15 @@ namespace RealmOfAshes.Game
             if (unifiedHumanoid) return new BodyProfile(0.38f, 1.82f, 0.91f);
             switch (modelKey ?? string.Empty)
             {
+                case "circuitLabGuard": return new BodyProfile(0.55f, 1.49f, 0.745f);
                 case "kromkaBurned": return new BodyProfile(0.42f, 1.74f, 0.87f);
                 case "kromkaFold": return new BodyProfile(0.68f, 1.62f, 0.81f);
                 case "kromkaGari": return new BodyProfile(0.44f, 0.96f, 0.48f);
                 case "kromkaRykhlyak": return new BodyProfile(0.68f, 1.12f, 0.56f);
                 case "kromkaDustling": return new BodyProfile(0.46f, 0.58f, 0.29f);
                 case "kromkaListener": return new BodyProfile(0.47f, 1.08f, 0.54f);
-                case "kromkaMourner": return new BodyProfile(0.52f, 1.28f, 0.64f);
-                case "kromkaLantern": return new BodyProfile(0.64f, 1.58f, 0.79f);
+                case "kromkaMourner": return new BodyProfile(0.30f, 0.83f, 0.415f);
+                case "kromkaLantern": return new BodyProfile(0.38f, 1.34f, 0.67f);
                 case "kromkaRat": return new BodyProfile(0.20f, 0.40f, 0.20f);
                 case "enemySuperMutant": return new BodyProfile(0.52f, 2.38f, 1.19f);
                 case "enemyRadscorpion": return new BodyProfile(0.58f, 0.72f, 0.36f);
@@ -193,8 +208,6 @@ namespace RealmOfAshes.Game
                 case "enemyAshWolf": return new BodyProfile(0.44f, 0.92f, 0.46f);
                 case "enemyGecko":
                 case "enemyFireGecko": return new BodyProfile(0.43f, 1.10f, 0.55f);
-                case "brahmin":
-                case "friendlyBrahmin": return new BodyProfile(0.62f, 1.55f, 0.78f);
                 default: return new BodyProfile(0.40f, 1.78f, 0.89f);
             }
         }
@@ -206,7 +219,8 @@ namespace RealmOfAshes.Game
         /// двух метрах табличка висела бы над пустым местом, а не над зверьком.
         /// </summary>
         public static float NameplateLiftFor(string modelKey) =>
-            (modelKey ?? string.Empty) == "kromkaRat" ? 0.95f : DefaultNameplateLift;
+            (modelKey ?? string.Empty) == "kromkaRat" ? 0.95f
+                : modelKey == "kromkaLantern" ? 1.65f : modelKey == "circuitLabGuard" ? 1.73f : DefaultNameplateLift;
 
         public static CapsuleCollider InstallPresentationBody(GameObject root, BodyProfile profile,
                                                                out Rigidbody rigidbody)
@@ -331,8 +345,11 @@ namespace RealmOfAshes.Game
                 case "combat":
                 case "factioncombat":
                 case "reload":
-                case "retreat":
                 case "stagger":
+                case "recover":
+                case "flank":
+                case "cover":
+                case "coverhold":
                     return true;
                 default:
                     return false;
@@ -347,10 +364,13 @@ namespace RealmOfAshes.Game
             {
                 case "pressure": return "ИЩЕТ МОМЕНТ";
                 case "reload": return "ПЕРЕЗАРЯЖАЕТСЯ";
-                case "retreat": return "ОТСТУПАЕТ";
                 case "chase": return "СБЛИЖАЕТСЯ";
                 case "investigate": return "ИЩЕТ";
                 case "stagger": return "ОГЛУШЁН";
+                case "recover": return "УЯЗВИМ";
+                case "flank": return "ОБХОДИТ";
+                case "cover": return "К УКРЫТИЮ";
+                case "coverhold": return "В УКРЫТИИ";
                 case "alarm": return "ТРЕВОГА";
                 case "attack": return "АТАКУЕТ";
                 case "flee": return "УДИРАЕТ";
@@ -410,14 +430,32 @@ namespace RealmOfAshes.Game
         {
             string state = (aiState ?? string.Empty).Trim().ToLowerInvariant();
             string phase = (activityPhase ?? string.Empty).Trim().ToLowerInvariant();
-            if (dead || moving || hostile || phase == "travel" || IsCombatAiState(state)
-                || state == "alarm" || state == "investigate") return string.Empty;
-
             string action = (visualAction ?? string.Empty).Trim().ToLowerInvariant();
+            if (!dead && action == "emerge" && !IsCombatAiState(state)) return "emerge";
+            // Artifact activation is a deliberate combat action. Keep its pose
+            // while stationary, but let server motion and death take priority.
+            if (!dead && !moving && action == "ability") return "ability";
+            // Only the explicit authoritative grenade action gets the off-hand
+            // wind-up. Never infer it from a normal attack or projectile.
+            if (!dead && !moving && (action == "grenade" || action == "throwgrenade"))
+                return "grenade";
+            // A site defender holds cover during tactical/combat AI states.
+            // Only a stationary actor may use this full-body crouch pose.
+            if (!dead && !moving && action == "cover") return "cover";
+            if (!dead && !moving && state == "alarm") return "detect";
+            if (!dead && !moving && state == "investigate") return "observe";
+            if (dead || moving || phase == "travel" || IsCombatAiState(state))
+                return string.Empty;
+
             string type = (activityType ?? string.Empty).Trim().ToLowerInvariant();
             string source = !string.IsNullOrEmpty(action) && action != "idle" ? action : type;
             switch (source)
             {
+                case "clerk":
+                case "inspect":
+                case "repair":
+                case "converse":
+                case "sentry": return source;
                 case "work":
                 case "craft": return "work";
                 case "shop":
@@ -429,7 +467,16 @@ namespace RealmOfAshes.Game
                 case "socialize":
                 case "dialogue": return "social";
                 case "eat": return "eat";
-                case "rest":
+                case "rest": return "rest";
+                case "emerge": return "emerge";
+                case "search":
+                case "artifactsearch": return "search";
+                case "gather": return "gather";
+                case "mine": return "work";
+                case "loot": return "loot";
+                case "heal": return "heal";
+                case "interact": return "work";
+                case "takecover": return "cover";
                 default: return string.Empty;
             }
         }
@@ -659,45 +706,30 @@ namespace RealmOfAshes.Game
         }
 
 
-        /// <summary>
-        /// Пересечение луча курсора с объединёнными границами рендереров модели —
-        /// буквальный hit-test web (курсор должен быть над моделью, а не рядом).
-        /// </summary>
+        private static readonly List<Renderer> CursorRenderers = new List<Renderer>();
+
+        /// <summary>Hit every visible model part, including offset and animated creature bodies.</summary>
         public static bool RayHitsModel(GameObject root, Ray ray, out float distance)
         {
             distance = float.PositiveInfinity;
-            if (root == null) return false;
-            Renderer[] renderers = root.GetComponentsInChildren<Renderer>();
-            bool any = false;
-            Bounds bounds = default;
-            foreach (Renderer renderer in renderers)
+            if (root == null || !root.activeInHierarchy || ray.direction.sqrMagnitude < .000001f) return false;
+            ray.direction = ray.direction.normalized;
+            CursorRenderers.Clear();
+            root.GetComponentsInChildren(false, CursorRenderers);
+            foreach (Renderer renderer in CursorRenderers)
             {
-                if (renderer == null || !renderer.enabled) continue;
-                if (!any) { bounds = renderer.bounds; any = true; }
-                else bounds.Encapsulate(renderer.bounds);
+                if (renderer == null || !renderer.enabled || renderer.forceRenderingOff
+                    || renderer.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) continue;
+                // Trails, particles and threat cones are not the actor's body.
+                bool mesh = renderer is SkinnedMeshRenderer skin && skin.sharedMesh != null
+                    || renderer is MeshRenderer && renderer.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null;
+                if (!mesh) continue;
+                // Test each part separately: the gap between an outstretched
+                // weapon and the body must not enlarge every other part.
+                if (renderer.bounds.IntersectRay(ray, out float hit) && hit >= 0f && hit < distance) distance = hit;
             }
-            if (!any) return false;
-
-            // AABB тела с курткой и оружием шире самой фигуры (≈1.4 м), поэтому
-            // проверяем капсулу: ось от ног до макушки, радиус 0.42 м.
-            Vector3 foot = root.transform.position;
-            Vector3 head = new Vector3(foot.x, bounds.max.y, foot.z);
-            const float radius = 0.42f;
-            Vector3 u = ray.direction.normalized;
-            Vector3 v = head - foot;
-            Vector3 w0 = ray.origin - foot;
-            float a = Vector3.Dot(u, u), b = Vector3.Dot(u, v), c = Vector3.Dot(v, v);
-            float d = Vector3.Dot(u, w0), e = Vector3.Dot(v, w0);
-            float denom = a * c - b * b;
-            float t = denom > 1e-6f ? (b * e - c * d) / denom : 0f;            // вдоль луча
-            float s = denom > 1e-6f ? (a * e - b * d) / denom : 0f;            // вдоль оси [0..1]
-            s = Mathf.Clamp01(s);
-            t = Mathf.Max(0f, Vector3.Dot(foot + v * s - ray.origin, u));
-            Vector3 closestRay = ray.origin + u * t;
-            Vector3 closestAxis = foot + v * s;
-            if ((closestRay - closestAxis).magnitude > radius) return false;
-            distance = t;
-            return true;
+            CursorRenderers.Clear();
+            return !float.IsPositiveInfinity(distance);
         }
 
         /// <summary>Сущность под курсором: луч экрана пересекает модель (ближайшая по лучу).</summary>
@@ -730,6 +762,36 @@ namespace RealmOfAshes.Game
             if (enemy.Root == null) return false;
 
             position = enemy.Root.transform.position;
+            return true;
+        }
+
+        /// <summary>Visible off-hand position for the cosmetic NPC grenade arc.</summary>
+        public bool TryGetGrenadeHandPosition(string id, out Vector3 position)
+        {
+            position = Vector3.zero;
+            if (string.IsNullOrEmpty(id) || !_enemies.TryGetValue(id, out Enemy enemy)
+                || enemy.Dead || enemy.CharacterView == null
+                || (enemy.Gate != null && !enemy.Gate.IsVisible)) return false;
+            RoaApocalypseCharacterSkin skin =
+                enemy.CharacterView.GetComponent<RoaApocalypseCharacterSkin>();
+            Transform hand = skin != null ? skin.VisibleHand(true) : null;
+            if (hand == null) return false;
+            position = hand.position;
+            return true;
+        }
+
+        public bool TryGetShotOrigin(string id, string handSlot, out Vector3 position, out bool exactMuzzle)
+        {
+            position = Vector3.zero;
+            exactMuzzle = false;
+            if (string.IsNullOrEmpty(id) || !_enemies.TryGetValue(id, out Enemy enemy)
+                || enemy.Root == null) return false;
+            exactMuzzle = enemy.CharacterView != null && enemy.CharacterView.TryGetMuzzle(handSlot, out position);
+            if (!exactMuzzle && enemy.WeaponHolder != null)
+                foreach (Transform socket in enemy.WeaponHolder.GetComponentsInChildren<Transform>())
+                    if (socket.name == "socket_muzzle" || socket.name == "PolygonApocalypse_Muzzle")
+                    { position = socket.position; exactMuzzle = true; break; }
+            if (!exactMuzzle) position = enemy.Root.transform.position + Vector3.up * 0.23f;
             return true;
         }
 
@@ -977,10 +1039,10 @@ namespace RealmOfAshes.Game
                 if (enemy.UnifiedHumanoid) _ = RefreshHumanoidEquipment(enemy);
                 else if (enemy.CarriesWeapon) _ = RefreshCreatureWeapon(enemy);
             }
-            enemy.KromkaPresentation?.PlayImpact(payload?["attackId"]?.ToString());
             // Выстрелы NPC озвучивает общий слой эффектов через событие shoot, а
             // ближний бой не озвучивал никто: мутант замахивался и бил беззвучно.
-            if (!ranged && enemy.Root != null)
+            enemy.AttackClip = CreatureAttackClip(enemy.Snapshot, payload?["attackId"]?.ToString());
+            if (!ranged && enemy.Root != null && !IsMourner(enemy))
             {
                 string meleeWeapon = payload?["weapon"]?.ToString();
                 RoaAudio.Active?.PlayMeleeSwing(enemy.Root.transform.position,
@@ -998,7 +1060,7 @@ namespace RealmOfAshes.Game
             {
                 enemy.Clip = string.Empty;
                 if (enemy.CharacterView != null) enemy.CharacterView.PlayAttack();
-                else PlayClip(enemy, "attack");
+                else PlayClip(enemy, enemy.AttackClip);
             }
         }
 
@@ -1021,6 +1083,10 @@ namespace RealmOfAshes.Game
             string id = payload?["enemyId"]?.ToString();
             if (string.IsNullOrEmpty(id) || !_enemies.TryGetValue(id, out Enemy enemy)) return;
             bool newlyDead = !enemy.Dead;
+            if (newlyDead && enemy.CorpseGrounding != null && enemy.Root != null
+                && payload?["sourceX"] != null && payload["sourceZ"] != null)
+                enemy.CorpseGrounding.SetImpactDirection(enemy.Root.transform.position - RoaCoords.ToUnity(
+                    Value(payload, "sourceX"), Value(payload, "sourceZ")));
             if (newlyDead && enemy.CharacterView != null
                 && payload?["sourceX"] != null && payload["sourceZ"] != null)
             {
@@ -1042,7 +1108,8 @@ namespace RealmOfAshes.Game
             if (payload["x"] != null && payload["z"] != null)
             {
                 enemy.TargetPosition = RoaCoords.ToUnity(Value(payload, "x"), Value(payload, "z"));
-                if (enemy.Root != null) enemy.Root.transform.position = enemy.TargetPosition;
+                if (enemy.Root != null) enemy.Root.transform.position = RoaNetworkActorMotion.GroundedPosition(
+                    enemy.TargetPosition, enemy.Root.transform.position.y);
             }
             else if (enemy.Root != null)
             {
@@ -1185,6 +1252,12 @@ namespace RealmOfAshes.Game
                 enemy.TargetYawDeg = RoaCoords.AngleToYawDeg(snapshotFacing.ToObject<float>());
             enemy.ActivityRevision = snapshotRevision;
             enemy.Hp = resolvedDead ? 0 : nextHp;
+            string previousAction = enemy.Snapshot?["visualAction"]?.ToString();
+            string nextAction = row["visualAction"]?.ToString();
+            string previousStart = enemy.Snapshot?["visualActionStartedAt"]?.ToString();
+            string nextStart = row["visualActionStartedAt"]?.ToString();
+            if (nextAction == "emerge" && (previousAction != nextAction || previousStart != nextStart))
+                enemy.EmergenceStartedAt = Time.time - (row["emergeMs"] != null ? 1.5f - Value(row, "emergeMs") / 1000f : 0f);
             enemy.Snapshot = (JObject)row.DeepClone();
             // Сервер присылает speechMs — сколько реплике осталось висеть, и делает
             // это заново в каждом снимке. Клиент же читал speechUntil, которого в
@@ -1212,7 +1285,8 @@ namespace RealmOfAshes.Game
                 enemy.ThreatActive = false;
                 enemy.ThreatRemaining = 0f;
                 if (acceptPosition && enemy.Root != null)
-                    enemy.Root.transform.position = enemy.TargetPosition;
+                    enemy.Root.transform.position = RoaNetworkActorMotion.GroundedPosition(
+                        enemy.TargetPosition, enemy.Root.transform.position.y);
             }
             else if (previousHp > 0 && nextHp > 0 && nextHp < previousHp)
             {
@@ -1238,7 +1312,7 @@ namespace RealmOfAshes.Game
                 enemy.Root.transform.position = position;
 
             float scale = Value(row, "scale");
-            if (enemy.Root != null && scale > 0.01f)
+            if (enemy.Root != null && enemy.MachineHead == null && scale > 0.01f)
                 enemy.Root.transform.localScale = Vector3.one * scale;
         }
 
@@ -1260,18 +1334,22 @@ namespace RealmOfAshes.Game
                 row["visual"]?.ToString(),
                 row["species"]?.ToString());
 
-            bool unifiedHumanoid = RoaEnemyModels.IsUnifiedHumanoid(
+            // The guard's legacy equipment model key may be normalised to a mutant
+            // by older servers. Its machine species and room identity are authoritative.
+            bool circuitGuard = row["species"]?.ToString() == "machine" && Socket?.Session?.LocationId == "coreLabCircuit";
+            if (circuitGuard) key = "circuitLabGuard";
+            bool unifiedHumanoid = !circuitGuard && RoaEnemyModels.IsUnifiedHumanoid(
                 row["modelKey"]?.ToString(),
                 row["visual"]?.ToString(),
                 row["species"]?.ToString());
 
-            string path = unifiedHumanoid ? string.Empty : RoaEnemyModels.Url(key);
+            string path = unifiedHumanoid || circuitGuard ? string.Empty : RoaEnemyModels.Url(key);
 
             // Путь в карте моделей относительный — glTFast требует абсолютный URI
             // и без префикса падает с "URI must be absolute".
             string url = string.IsNullOrEmpty(path) ? string.Empty : BaseUrl.TrimEnd('/') + path;
 
-            if (!unifiedHumanoid && string.IsNullOrEmpty(url))
+            if (!unifiedHumanoid && !circuitGuard && string.IsNullOrEmpty(url))
             {
                 // Неизвестная модель — молча пропускать нельзя: в комнате
                 // окажется невидимый противник, который стреляет.
@@ -1284,7 +1362,7 @@ namespace RealmOfAshes.Game
             var root = new GameObject("Enemy:" + (string.IsNullOrEmpty(name) ? id : name));
             root.transform.SetParent(transform, false);
             RoaKromkaMutantPresentation mutantPresentation = root.AddComponent<RoaKromkaMutantPresentation>();
-            mutantPresentation.Configure(row["creatureTypeId"]?.ToString(), key, id);
+            if (!circuitGuard) mutantPresentation.Configure(row["creatureTypeId"]?.ToString(), key, id);
             BodyProfile bodyProfile = PresentationBodyProfile(key, unifiedHumanoid);
 
             var enemy = new Enemy
@@ -1302,19 +1380,39 @@ namespace RealmOfAshes.Game
                 ContactFallbackAngleDeg = StableContactAngle(id),
                 ActivityPhase01 = StableActivityPhase01(id)
             };
+            if (row["visualAction"]?.ToString() == "emerge")
+                enemy.EmergenceStartedAt = Time.time - (row["emergeMs"] != null ? 1.5f - Value(row, "emergeMs") / 1000f : 0f);
             enemy.BodyCollider = InstallPresentationBody(root, bodyProfile,
                 out enemy.BodyRigidbody);
 
+            if (circuitGuard)
+            {
+                var prefab = Resources.Load<GameObject>("Kromka/Kromka_CircuitLabGuard");
+                if (prefab == null)
+                {
+                    Debug.LogError("[ROA] Missing authored Circuit guard prefab.");
+                    Destroy(root);
+                    return null;
+                }
+                Transform model = Instantiate(prefab, root.transform, false).transform;
+                enemy.VisualRoot = model;
+                enemy.VisualBaseLocalPosition = model.localPosition;
+                enemy.MachineHead = model.Find("OpticalHead");
+                if (enemy.MachineHead != null) enemy.MachineHeadRest = enemy.MachineHead.localRotation;
+                enemy.Gate.Invalidate();
+            }
             _enemies[id] = enemy;
             if (unifiedHumanoid)
             {
                 var viewRoot = new GameObject("View");
                 viewRoot.transform.SetParent(root.transform, false);
+                enemy.VisualRoot = viewRoot.transform;
+                enemy.VisualBaseLocalPosition = viewRoot.transform.localPosition;
                 enemy.CharacterView = viewRoot.AddComponent<RoaCharacterView>();
                 enemy.CharacterView.OnVisualChanged += enemy.Gate.Invalidate;
                 _ = LoadHumanoidGuarded(enemy, HumanoidAppearance(row));
             }
-            else
+            else if (!circuitGuard)
             {
                 _ = LoadModelGuarded(enemy, url, key, id);
             }
@@ -1354,6 +1452,8 @@ namespace RealmOfAshes.Game
             await Task.WhenAll(
                 enemy.CharacterView.EquipWeapon(BaseUrl, weapon),
                 enemy.CharacterView.EquipItems(BaseUrl, equipment));
+            enemy.CharacterView.ApplyWeaponModifications(enemy.Snapshot["weaponVisuals"] as JObject
+                ?? new JObject { ["weapon"] = new JObject { ["weaponMods"] = enemy.Snapshot["weaponMods"] as JObject ?? new JObject() } });
             if (enemy.Gate != null) enemy.Gate.Invalidate();
         }
 
@@ -1462,9 +1562,14 @@ namespace RealmOfAshes.Game
 
             if (enemy.Root == null) { Destroy(model); return; }
             RoaEnemyModels.RestoreApprovedScale(modelKey, model.transform);
+            enemy.VisualRoot = model.transform;
+            enemy.VisualBaseLocalPosition = model.transform.localPosition;
 
             // У части существ клипы свои, а часть моделей — статичный меш.
             enemy.Animation = model.GetComponentInChildren<Animation>();
+            enemy.CorpseGrounding = model.AddComponent<RoaCorpseGrounding>();
+            var deathProfile=RoaHybridRagdoll.ForModel(modelKey);
+            if(deathProfile!=null)enemy.CorpseGrounding.ConfigureHybrid(deathProfile.id);
             float pitch = 0f;
             GameObject packPrefab = RoaEnemyModels.OwnsVisual(modelKey)
                 ? null : RoaApocalypseModels.Creature(modelKey, id, out pitch);
@@ -1490,7 +1595,7 @@ namespace RealmOfAshes.Game
                 enemy?.Snapshot?["modelKey"]?.ToString(),
                 enemy?.Snapshot?["visual"]?.ToString(),
                 enemy?.Snapshot?["species"]?.ToString());
-            return key == "enemyGhoul" ? "male_medium" : "male_large";
+            return key == "enemyGhoul" || key == "kromkaBurned" ? "male_medium" : "male_large";
         }
 
         /// <summary>
@@ -1503,12 +1608,17 @@ namespace RealmOfAshes.Game
         private async Task RefreshCreatureWeapon(Enemy enemy)
         {
             if (enemy == null || enemy.Root == null || !enemy.CarriesWeapon) return;
+            // Snapshots can arrive while glTFast is still building the skin.
+            // Do not cache the temporary Enemy/Silhouette-only hierarchy as a
+            // skeleton: equipment would then retry forever with no hand bones.
+            if (enemy.VisualRoot == null || enemy.Animation == null) return;
 
             JObject equipment = EnemyEquipment(enemy.Snapshot);
 
             // Кости строятся один раз из загруженного скелета существа.
-            if (enemy.CreatureBones == null)
-                enemy.CreatureBones = CollectBones(enemy.Root.transform);
+            if (enemy.CreatureBones == null || !enemy.CreatureBones.ContainsKey("hand_r"))
+                enemy.CreatureBones = CollectBones(enemy.VisualRoot);
+            if (!enemy.CreatureBones.ContainsKey("hand_r")) return;
 
             // Броня: перепривязка утверждённых скинов к костям существа.
             if (enemy.CreatureBones.Count > 0)
@@ -1606,7 +1716,7 @@ namespace RealmOfAshes.Game
             var settings = new ImportSettings { AnimationMethod = AnimationMethod.Legacy };
             var import = new GltfImport();
 
-            if (!await import.Load(RoaModelUrl.Lite(url), settings))
+            if (!await RoaEnemyModels.LoadAuthoredSkin(import, RoaModelUrl.Lite(url), settings))
             {
                 import.Dispose();
 
@@ -1678,7 +1788,8 @@ namespace RealmOfAshes.Game
                     enemy.SmoothVelocity = Vector3.zero;
                     enemy.ActionUntil = 0f;
                     enemy.ReactionUntil = 0f;
-                    if (enemy.Root != null) enemy.Root.transform.position = enemy.TargetPosition;
+                    if (enemy.Root != null) enemy.Root.transform.position = RoaNetworkActorMotion.GroundedPosition(
+                        enemy.TargetPosition, enemy.Root.transform.position.y);
                 }
                 else if (!deferredDamageFrame && previousHp > 0
                     && enemy.Hp > 0 && enemy.Hp < previousHp)
@@ -1693,6 +1804,7 @@ namespace RealmOfAshes.Game
                     enemy.Snapshot["hp"] = enemy.Hp;
                     enemy.Snapshot["dead"] = enemy.Dead;
                     enemy.Snapshot["moving"] = enemy.Moving;
+                    enemy.Snapshot["crouching"] = (flags & EnemyFrameFlags.Crouching) != 0;
                     enemy.Snapshot["looted"] = (flags & EnemyFrameFlags.Searched) != 0;
                     enemy.Snapshot["hostileToPlayer"] =
                         (flags & EnemyFrameFlags.HostileToViewer) != 0;
@@ -1715,6 +1827,8 @@ namespace RealmOfAshes.Game
                     && Value(data, "attackMs") > 0f;
                 bool started = threat && !enemy.ThreatActive;
                 enemy.ThreatActive = threat;
+                enemy.ThreatConeRange = threat ? Value(data, "attackRange") : 0f;
+                enemy.ThreatConeDegrees = threat ? Value(data, "attackConeDegrees") : 0f;
                 enemy.ThreatRemaining = threat ? Value(data, "attackMs") / 1000f : 0f;
                 enemy.ThreatWindow = threat
                     ? Mathf.Max(enemy.ThreatRemaining, Value(data, "attackWindowMs") / 1000f) : 0f;
@@ -1734,15 +1848,17 @@ namespace RealmOfAshes.Game
 
                 if (started)
                 {
+                    enemy.AttackClip = CreatureAttackClip(enemy.Snapshot, data["attackId"]?.ToString());
                     // Небольшой запас поглощает джиттер между volatile frame и
                     // надёжным enemyMelee, не запуская второй замах после контакта.
+                    float contactPoint = RoaCreatureAnimationCatalog.Impact01(enemy.AttackClip);
+                    float followThrough = enemy.CharacterView == null
+                        ? RoaCreatureAnimationCatalog.FollowThrough(enemy.ThreatWindow, contactPoint) : 0f;
                     enemy.AttackWindupUntil = Time.time + enemy.ThreatRemaining + 0.36f;
-                    enemy.KromkaPresentation?.SetThreat(
-                        enemy.ThreatRemaining,
-                        enemy.Snapshot?["primaryAttackId"]?.ToString());
                     enemy.ActionUntil = Mathf.Max(enemy.ActionUntil,
                         Time.time + AttackRootLockSeconds(
-                            enemy.ThreatRemaining, enemy.ThreatRanged));
+                            enemy.ThreatRemaining, enemy.ThreatRanged),
+                        Time.time + enemy.ThreatRemaining + (enemy.ThreatRanged ? 0f : followThrough));
                     enemy.Clip = string.Empty;
                     if (!AttackPresentationBlocked(enemy.Dead, enemy.ReactionUntil, Time.time)
                         && AnimateAttackAtTelegraph(enemy.ThreatRanged))
@@ -1750,7 +1866,7 @@ namespace RealmOfAshes.Game
                         if (enemy.CharacterView != null)
                             enemy.CharacterView.PlayAttack(
                                 RoaMeleeGrip.SwingSecondsForImpact(enemy.ThreatRemaining));
-                        else PlayClip(enemy, "attack", enemy.ThreatRemaining);
+                        else PlayClip(enemy, enemy.AttackClip, enemy.ThreatWindow, enemy.ThreatRemaining);
                     }
                     if (enemy.ThreatTargetsLocalPlayer)
                         RoaAudio.Active?.PlayThreatWarning(enemy.ThreatRanged);
@@ -1772,7 +1888,8 @@ namespace RealmOfAshes.Game
                         Mathf.Min(MaxExtrapolationSeconds, 0.22f));
                 Transform t = enemy.Root.transform;
                 bool motionLocked = CombatMotionLocked(enemy.Dead, enemy.ThreatActive,
-                    enemy.ActionUntil, enemy.ReactionUntil, Time.time);
+                    enemy.ActionUntil, enemy.ReactionUntil, Time.time)
+                    || enemy.Snapshot?["aiState"]?.ToString() == "recover";
                 RoaNetworkActorMotion.Sample motion = RoaNetworkActorMotion.Step(
                     t.position, motionLocked ? t.position : enemy.TargetPosition,
                     motionLocked ? Vector3.zero : enemy.Velocity,
@@ -1781,6 +1898,9 @@ namespace RealmOfAshes.Game
                     Mathf.Min(MaxExtrapolationSeconds, 0.22f), SnapDistance,
                     ref enemy.SmoothVelocity);
                 Vector3 presentedPosition = motion.Position;
+                // Network motion interpolates XZ only. Re-sample relief at the
+                // visible position, including after a terrain change or late load.
+                presentedPosition = RoaNetworkActorMotion.GroundedPosition(presentedPosition, t.position.y);
                 bool contactConstrained = false;
                 Vector3 contactNormal = Vector3.zero;
                 if (!enemy.Dead && _localPlayer != null
@@ -1802,13 +1922,29 @@ namespace RealmOfAshes.Game
                         if (contactNormal.sqrMagnitude > 0.0001f) contactNormal.Normalize();
                     }
                 }
-                if (contactConstrained) enemy.SmoothVelocity = Vector3.zero;
+                if (contactConstrained)
+                {
+                    enemy.SmoothVelocity = Vector3.zero;
+                    presentedPosition = RoaNetworkActorMotion.GroundedPosition(presentedPosition, t.position.y);
+                }
+                Vector3 previousPresentedPosition = t.position;
                 t.position = presentedPosition;
                 enemy.PresentationVelocity = motionLocked || contactConstrained
                     ? Vector3.zero : motion.VisualVelocity;
                 enemy.PresentationMoving = motion.Moving && !motionLocked
                     && !contactConstrained && !enemy.Dead;
-                if (motion.Snapped) enemy.StepFx = default(RoaMovementFx.ActorStepState);
+                if (!enemy.UnifiedHumanoid && !motionLocked && !contactConstrained)
+                {
+                    enemy.PresentationVelocity = RoaCreatureLocomotion.VisibleVelocity(previousPresentedPosition,
+                        presentedPosition, motion.VisualVelocity, motion.Snapped, Time.deltaTime);
+                    enemy.PresentationMoving = !enemy.Dead && enemy.PresentationVelocity.sqrMagnitude
+                        >= RoaNetworkActorMotion.PresentationMoveSpeed * RoaNetworkActorMotion.PresentationMoveSpeed;
+                }
+                if (motion.Snapped)
+                {
+                    enemy.StepFx = default(RoaMovementFx.ActorStepState);
+                    enemy.HadEmergenceOffset = false;
+                }
 
                 // Поворот следует видимому пути, а не устаревшей скорости пакета.
                 if (enemy.PresentationMoving && enemy.PresentationVelocity.sqrMagnitude > 0.0001f)
@@ -1821,11 +1957,12 @@ namespace RealmOfAshes.Game
                     t.rotation = Quaternion.Slerp(t.rotation, wanted, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 }
 
+                UpdateEmergenceVisual(enemy);
                 if (enemy.CharacterView != null)
                 {
                     enemy.CharacterView.SetDead(enemy.Dead);
                     enemy.CharacterView.UpdateLocomotion(enemy.PresentationVelocity, enemy.TargetYawDeg,
-                        enemy.PresentationMoving, false, contactNormal,
+                        enemy.PresentationMoving, ReadBoolean(enemy.Snapshot?["crouching"]), contactNormal,
                         contactConstrained ? 1f : 0f);
                     bool hostile = ReadBoolean(enemy.Snapshot?["hostileToPlayer"], true);
                     enemy.CharacterView.SetActivityPresentation(ResolveNpcActivityVisual(
@@ -1843,11 +1980,26 @@ namespace RealmOfAshes.Game
                 if (enemy.Gate != null)
                 {
                     if (CinematicPresentationSuppressed) enemy.Gate.SetVisible(false);
-                    else enemy.Gate.SetVisible(Fog == null || Fog.IsVisible(t.position));
+                    else enemy.Gate.SetVisible(Fog == null || Fog.IsVisible(t.position,
+                        ReadBoolean(enemy.Snapshot?["crouching"])));
                 }
 
                 bool visible = enemy.Gate == null || enemy.Gate.IsVisible;
                 bool presentationVisible = visible && !RoaGameBootstrap.BlocksWorldHud;
+                if (presentationVisible && !enemy.Dead && IsMourner(enemy)
+                    && _localPlayer != null && (t.position - _localPlayer.transform.position).sqrMagnitude < 18f * 18f)
+                {
+                    if (enemy.PresentationMoving && Time.time >= enemy.NextCreatureStepAt)
+                    {
+                        RoaAudio.Active?.PlayMournerCue("step", t.position);
+                        enemy.NextCreatureStepAt = Time.time + (enemy.Clip == "run" ? .24f : .40f);
+                    }
+                    else if (!enemy.PresentationMoving && enemy.Clip == "idle" && Time.time >= enemy.NextCreatureBreathAt)
+                    {
+                        RoaAudio.Active?.PlayMournerCue("idle", t.position);
+                        enemy.NextCreatureBreathAt = Time.time + UnityEngine.Random.Range(7f, 13f);
+                    }
+                }
                 if (enemy.ThreatView != null)
                 {
                     RoaEnemyThreatTelegraph.Frame threatFrame = RoaEnemyThreatTelegraph.Evaluate(
@@ -1856,7 +2008,10 @@ namespace RealmOfAshes.Game
                     Vector3 aimPoint = enemy.LookPoint;
                     if ((aimPoint - t.position).sqrMagnitude < 0.1f)
                         aimPoint = t.position + t.forward * 5f;
-                    enemy.ThreatView.Present(threatFrame, t.position, aimPoint,
+                    if (enemy.ThreatConeRange > 0f && enemy.ThreatConeDegrees > 0f)
+                        enemy.ThreatView.PresentCone(threatFrame, t.position, aimPoint,
+                            enemy.ThreatConeRange, enemy.ThreatConeDegrees, presentationVisible && !enemy.Dead);
+                    else enemy.ThreatView.Present(threatFrame, t.position, aimPoint,
                         presentationVisible && !enemy.Dead);
                     enemy.ThreatRemaining = Mathf.Max(0f,
                         enemy.ThreatRemaining - Time.deltaTime);
@@ -1881,6 +2036,24 @@ namespace RealmOfAshes.Game
         {
             if (enemy.CharacterView != null) return;
             if (enemy.Animation == null) return;
+            RoaCreatureLocomotion.Gait gait = RoaCreatureLocomotion.For(enemy.Snapshot);
+            float speed = new Vector2(enemy.PresentationVelocity.x, enemy.PresentationVelocity.z).magnitude;
+            float scale = RoaCreatureLocomotion.NativeScale(enemy.Root.transform);
+
+            if (!enemy.Dead && (enemy.Snapshot?["aiState"]?.ToString() == "recover"
+                || enemy.Snapshot?["aiState"]?.ToString() == "stunned"))
+            {
+                // Existing rig reaction clip supplies the exhausted pose. Hold
+                // its end rather than replaying an attack during server recovery.
+                string recoveryClip = enemy.Animation.GetClip("recover") != null ? "recover"
+                    : enemy.Animation.GetClip("hurt") != null ? "hurt" : "idle";
+                PlayClip(enemy, recoveryClip);
+                AnimationState recovery = enemy.Animation[recoveryClip];
+                recovery.wrapMode = recoveryClip == "recover" ? WrapMode.Loop : WrapMode.ClampForever;
+                recovery.speed = recoveryClip == "recover" ? 1f : .65f;
+                RoaCreatureLocomotion.Apply(enemy.Animation, gait, 0f, scale);
+                return;
+            }
 
             bool reacting = Time.time < enemy.ReactionUntil
                 && enemy.Animation.GetClip("hurt") != null;
@@ -1891,19 +2064,83 @@ namespace RealmOfAshes.Game
                     enemy.Dead, reacting, attacking, enemy.PresentationMoving);
             string wanted = phase == RoaCharacterView.CombatPresentationPhase.Death ? "death"
                 : phase == RoaCharacterView.CombatPresentationPhase.Reaction ? "hurt"
-                : phase == RoaCharacterView.CombatPresentationPhase.Attack ? "attack"
+                : phase == RoaCharacterView.CombatPresentationPhase.Attack ? enemy.AttackClip
                 : phase == RoaCharacterView.CombatPresentationPhase.Idle ? "idle"
-                : enemy.PresentationVelocity.magnitude > RunSpeedThreshold ? "run" : "walk";
-
+                : RoaCreatureLocomotion.Select(gait, speed, scale, enemy.Clip);
             PlayClip(enemy, wanted);
+            // Freeze the outgoing gait as soon as the actor stops, including
+            // the brief blend to idle or a stationary combat pose.
+            RoaCreatureLocomotion.Apply(enemy.Animation, gait,
+                RoaCreatureLocomotion.IsGait(wanted) ? speed : 0f, scale);
         }
 
-        private static void PlayClip(Enemy enemy, string clip, float durationSeconds = 0f)
+        private static void UpdateEmergenceVisual(Enemy enemy)
+        {
+            if (enemy.VisualRoot == null) return;
+            if (enemy.MachineHead != null)
+            {
+                if (enemy.MachinePoweredDown != enemy.Dead)
+                {
+                    enemy.MachinePoweredDown = enemy.Dead;
+                    enemy.MachineHead.localRotation = enemy.MachineHeadRest
+                        * (enemy.Dead ? Quaternion.Euler(24f, 0f, 0f) : Quaternion.identity);
+                }
+                return;
+            }
+            bool emerging = !enemy.Dead && enemy.Snapshot?["visualAction"]?.ToString() == "emerge";
+            if (emerging && enemy.Snapshot?["emergeFromX"] != null)
+            {
+                float left = 1f - Mathf.Clamp01((Time.time - enemy.EmergenceStartedAt) / 1.5f);
+                Vector3 mouth = RoaCoords.ToUnity(Value(enemy.Snapshot, "emergeFromX"), Value(enemy.Snapshot, "emergeFromZ"));
+                enemy.VisualRoot.localPosition = enemy.VisualBaseLocalPosition
+                    + enemy.Root.transform.InverseTransformVector(mouth - enemy.Root.transform.position) * left;
+                Vector3 offset = (mouth - enemy.Root.transform.position) * left;
+                if (enemy.HadEmergenceOffset && Time.deltaTime > .0001f)
+                {
+                    Vector3 velocity = enemy.PresentationVelocity + (offset - enemy.PreviousEmergenceOffset) / Time.deltaTime;
+                    velocity.y = 0f;
+                    enemy.PresentationVelocity = velocity;
+                    enemy.PresentationMoving = velocity.sqrMagnitude > RoaNetworkActorMotion.PresentationMoveSpeed * RoaNetworkActorMotion.PresentationMoveSpeed;
+                }
+                enemy.PreviousEmergenceOffset = offset;
+                enemy.HadEmergenceOffset = true;
+                return;
+            }
+            enemy.HadEmergenceOffset = false;
+            float rise = emerging && !IsMourner(enemy) ? 1f - Mathf.Clamp01((Time.time - enemy.EmergenceStartedAt) / 1.2f) : 0f;
+            enemy.VisualRoot.localPosition = enemy.VisualBaseLocalPosition + Vector3.down * (rise * 0.65f)
+                + Vector3.up * RoaCreatureAnimationCatalog.GroundClearance(enemy.Snapshot, enemy.Clip);
+            if (enemy.CorpseGrounding != null)
+            {
+                enemy.CorpseGrounding.SetDead(enemy.Dead, enemy.Animation, enemy.Root.transform);
+                enemy.CorpseGrounding.PreparePose(enemy.VisualRoot.localPosition);
+            }
+            if (enemy.CharacterView == null)
+                enemy.KromkaPresentation?.SetEmergenceOffset(-rise * 0.65f);
+        }
+
+        private static void PlayClip(Enemy enemy, string clip, float durationSeconds = 0f, float remainingSeconds = -1f)
         {
             if (enemy.Animation == null || enemy.Clip == clip) return;
-            if (enemy.Animation.GetClip(clip) == null) return;
+            if (enemy.Animation.GetClip(clip) == null)
+            {
+                if (!RoaCreatureAnimationCatalog.IsAttack(clip) || enemy.Animation.GetClip("attack") == null) return;
+                clip = "attack";
+            }
 
+            string previousClip = enemy.Clip;
+            AnimationState previousState = RoaCreatureLocomotion.IsGait(previousClip) ? enemy.Animation[previousClip] : null;
+            float previousPhase = previousState != null ? previousState.normalizedTime : 0f;
             enemy.Clip = clip;
+            if (!enemy.Dead) { enemy.CreatureWasAlive = true; enemy.CreatureDeathCuePlayed = false; }
+            bool deathCue = clip == "death" && enemy.CreatureWasAlive && !enemy.CreatureDeathCuePlayed;
+            if (IsMourner(enemy) && enemy.Root != null && (RoaCreatureAnimationCatalog.IsAttack(clip) || deathCue
+                || (clip == "hurt" && Time.time < enemy.ReactionUntil)))
+            {
+                RoaAudio.Active?.PlayMournerCue(RoaCreatureAnimationCatalog.IsAttack(clip) && clip != "lure" ? "attack" : clip,
+                    enemy.Root.transform.position);
+                if (deathCue) enemy.CreatureDeathCuePlayed = true;
+            }
             AnimationState state = enemy.Animation[clip];
 
             // Одноразовые клипы всегда начинаются с нулевого кадра. Без этого
@@ -1911,9 +2148,11 @@ namespace RealmOfAshes.Game
             // а смерть сохраняла вес предыдущей ходьбы за ClampForever.
             state.wrapMode = clip == "death"
                 ? WrapMode.ClampForever
-                : (clip == "attack" || clip == "hurt" ? WrapMode.Once : WrapMode.Loop);
-            state.speed = clip == "attack" && durationSeconds > 0.01f
-                ? Mathf.Clamp(state.length / Mathf.Max(0.08f, durationSeconds), 0.42f, 2.6f)
+                : (RoaCreatureAnimationCatalog.IsAttack(clip) || clip == "hurt" ? WrapMode.Once : WrapMode.Loop);
+            bool combatClip = RoaCreatureAnimationCatalog.IsAttack(clip);
+            state.speed = combatClip && durationSeconds > 0.01f
+                ? RoaCreatureAnimationCatalog.WindupSpeed(state.length,
+                    RoaCreatureAnimationCatalog.Impact01(clip), durationSeconds)
                 : 1f;
             if (clip == "death")
             {
@@ -1921,8 +2160,21 @@ namespace RealmOfAshes.Game
                 enemy.Animation.Play(clip, PlayMode.StopAll);
                 return;
             }
-            if (clip == "attack" || clip == "hurt") state.time = 0f;
+            if (combatClip || clip == "hurt") state.time = remainingSeconds >= 0f
+                ? RoaCreatureAnimationCatalog.LateStartTime(state.length,
+                    RoaCreatureAnimationCatalog.Impact01(clip), durationSeconds, remainingSeconds) : 0f;
+            if (RoaCreatureLocomotion.IsGait(clip))
+                state.normalizedTime = previousState != null
+                    ? RoaCreatureLocomotion.TransferPhase(RoaCreatureLocomotion.For(enemy.Snapshot), previousClip, clip, previousPhase)
+                    : 0f;
             enemy.Animation.CrossFade(clip, clip == "hurt" ? 0.08f : 0.12f);
+        }
+
+        private static bool IsMourner(Enemy enemy) => CreatureAttackClip(enemy.Snapshot, "borrowed_voice") == "lure";
+
+        public static string CreatureAttackClip(JObject snapshot, string attackId)
+        {
+            return RoaCreatureAnimationCatalog.Resolve(snapshot, attackId).Clip;
         }
 
         private static float Value(JObject row, string key)
@@ -1948,8 +2200,9 @@ namespace RealmOfAshes.Game
             {
                 if (enemy == null || enemy.Dead || enemy.Root == null) continue;
                 if (enemy.Gate != null && !enemy.Gate.IsVisible) continue;
-                markers.Add(new RoaMinimap.Marker(ClassifyMinimapActor(enemy.Snapshot),
-                                                   enemy.Root.transform.position));
+                bool tracked = RoaGameBootstrap.Active?.HudCanvas?.IsTrackedQuestNpc(enemy.Snapshot?.Value<string>("kromkaNamedNpcId")) == true;
+                markers.Add(new RoaMinimap.Marker(tracked ? RoaMinimap.MarkerKind.Objective : ClassifyMinimapActor(enemy.Snapshot),
+                                                   enemy.Root.transform.position, tracked: tracked));
             }
         }
 

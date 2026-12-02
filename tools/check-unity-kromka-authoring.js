@@ -113,8 +113,20 @@ assert(!builder.includes('Text(row, "id") + ".unity"'),
   'world builder must not derive Build Settings scene paths from raw location ids');
 
 const gloomDetour = seed.locations.find(row => row.id === 'wasteland');
-assert(gloomDetour && gloomDetour.x === 78 && gloomDetour.z === 65,
+assert(gloomDetour && gloomDetour.x >= 70 && gloomDetour.x < 80 && gloomDetour.z >= 60 && gloomDetour.z < 70,
   'Gloom Detour must remain inside the visible south-western landmass');
+function assertFacilityMapAnchor(id) {
+  const layout=JSON.parse(read(`data/kromka/facility-layouts/${id}.json`));
+  const zone=zoneGraph.zones.find(row=>row.id===layout.zone);
+  const definition=JSON.parse(read(`data/zones/authored/${layout.zone}.json`));
+  const point=seed.locations.find(row=>row.id===id);
+  assert(zone&&point&&definition.facilities.some(row=>row.id===id),`${id}: missing saved facility host`);
+  const x=Number((zone.col*20+10+layout.center.x/definition.map.width*20).toFixed(6));
+  const z=Number((zone.row*20+10-layout.center.z/definition.map.depth*20).toFixed(6));
+  assert(point.x===x&&point.z===z,`${id}: global node must match its actual sector exterior`);
+}
+assertFacilityMapAnchor('wasteland');
+assertFacilityMapAnchor('cascadeRegenerator');
 
 includes(builder, [
   'BuildLocations(catalog, overwriteExisting)',
@@ -225,8 +237,7 @@ for (const [id, x, z] of [
   ['scrapTown', 70, 170],
   ['caravanCamp', 155, 52],
   ['relayStation', 310, 210],
-  ['secondHaven', 290, 70],
-  ['cascadeRegenerator', 205, 65]
+  ['secondHaven', 290, 70]
 ]) {
   const point = positions.get(id);
   assert(point && point.x === x && point.z === z,
@@ -276,6 +287,25 @@ for (const location of catalog.locations) {
   if (siteZone.has(location.id)) continue;
   const definition = JSON.parse(read(`data/locations/${location.id}.json`));
   if (definition.cityAuthored === true || definition.cityZone === true) continue;
+  const roomRecipe=`data/kromka/room-appearance-layouts/${location.id}.json`;
+  if(fs.existsSync(path.join(root,roomRecipe))) {
+    require('./check-room-appearance').verifyRoomAppearance(definition,JSON.parse(read(roomRecipe)));
+    continue;
+  }
+  if (location.id === 'stvorBank') {
+    const objects = new Map((definition.objects || []).filter(row => row?.unityAuthored)
+      .map(row => [row.id, row]));
+    const floor = objects.get('stvor_bank_floor');
+    const roof = objects.get('stvor_bank_roof');
+    const vault = objects.get('stvor_bank_vault');
+    assert(floor?.tags?.includes('keep-visible-surface') && roof?.tags?.includes('roof-cutaway'),
+      'stvorBank: authored floor stays visible and roof supports cutaway');
+    assert(vault?.interactive?.role === 'storage' && vault.interactive.storageFaction === 'uprava',
+      'stvorBank: authored vault provides Uprava storage');
+    assert(definition.transitions?.some(row => row.to === 'sluiceCity' && row.entryKey === 'entryFromBank'),
+      'stvorBank: authored exit returns to Stvor');
+    continue;
+  }
   const dressing = (definition.objects || []).filter(row => row && Array.isArray(row.tags)
     && (row.tags.includes('regional-dressing') || row.tags.includes('functional-dressing')));
   assert(dressing.length >= 19,

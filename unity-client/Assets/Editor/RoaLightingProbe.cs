@@ -65,11 +65,11 @@ namespace RealmOfAshes.EditorTools
                         && mobileWeb.Exposure < 1.10f,
                         "дневной профиль снова выбивает землю в пересвет");
                 Require(ApproximatelyColor(authoredNoon.SkyColor, Html("#596473")),
-                        "авторский цвет неба Старого Клима потерян");
+                        "авторский цвет неба Ключей потерян");
                 Require(Mathf.Abs(authoredNoon.SunIntensity - 1.05f * 1.06f) < 0.001f,
-                        "авторский множитель солнца Старого Клима потерян");
+                        "авторский множитель солнца Ключей потерян");
                 Require(Mathf.Abs(authoredNoon.FogDensity - 0.0019f) < 0.00001f,
-                        "авторская плотность тумана Старого Клима потеряна");
+                        "авторская плотность тумана Ключей потеряна");
 
                 RequireBaseProfile(new LocationDefinition { Kind = "settlement", Safe = true }, "settlement_warm");
                 RequireBaseProfile(new LocationDefinition { Kind = "production", Safe = false }, "settlement_warm");

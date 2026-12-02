@@ -87,8 +87,16 @@ namespace RealmOfAshes.EditorTools
             typeof(Kromka.EditorTools.KromkaWorldSceneProbe)
         };
 
+        public static bool IsRunning { get; private set; }
+
         public static async void Run()
         {
+            if (IsRunning)
+            {
+                Debug.LogError("[UNITY CLIENT AUDIT] FAIL: audit is already running.");
+                return;
+            }
+            IsRunning = true;
             ILogHandler previous = Debug.unityLogger.logHandler;
             var tracker = new ErrorTrackingLogHandler(previous);
             Debug.unityLogger.logHandler = tracker;
@@ -103,6 +111,8 @@ namespace RealmOfAshes.EditorTools
                     run.Invoke(null, null);
                 }
                 await RoaCharacterPreviewProbe.RunAsync();
+                // Scene-based layer checks run after the preview has finished.
+                RoaNetworkActorSurfaceProbe.Run();
                 if (tracker.Failed) failure = tracker.FirstError;
             }
             catch (TargetInvocationException error)
@@ -116,6 +126,7 @@ namespace RealmOfAshes.EditorTools
             finally
             {
                 Debug.unityLogger.logHandler = previous;
+                IsRunning = false;
             }
 
             if (!string.IsNullOrEmpty(failure))
@@ -125,7 +136,7 @@ namespace RealmOfAshes.EditorTools
                 return;
             }
 
-            Debug.Log("[UNITY CLIENT AUDIT] PASS: " + (Probes.Length + 1)
+            Debug.Log("[UNITY CLIENT AUDIT] PASS: " + (Probes.Length + 2)
                 + " deterministic editor probes completed.");
             EditorApplication.Exit(0);
         }

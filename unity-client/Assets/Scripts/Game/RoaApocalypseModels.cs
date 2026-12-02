@@ -112,6 +112,7 @@ namespace RealmOfAshes.Game
         private Dictionary<string, FootwearEntry> _footwear;
         private Dictionary<string, List<CreatureEntry>> _creatures;
         private Dictionary<string, GameObject> _environment;
+        private Dictionary<string, GameObject> _environmentExact;
 
         private static RoaApocalypseModels Instance =>
             _instance != null ? _instance : (_instance = Resources.Load<RoaApocalypseModels>(ResourcePath));
@@ -307,6 +308,9 @@ namespace RealmOfAshes.Game
                     if (entry != null && !string.IsNullOrEmpty(entry.itemId) && entry.prefab != null)
                         palette._items[entry.itemId] = entry.prefab;
             }
+            // Medicines use the corresponding authored pill/bottle prop at native size.
+            if(itemId=="radioprotector"||itemId=="sorbent")itemId="antibiotics";
+            else if(itemId=="strongAntirad")itemId="medicine";
             // Сначала свой префаб (у каждого тира материала он свой), потом облик-заместитель.
             if (palette._items.TryGetValue(RoaInventory.BaseId(itemId), out GameObject own)) return own;
             return palette._items.TryGetValue(RoaItemData.VisualId(itemId), out GameObject prefab) ? prefab : null;
@@ -356,6 +360,40 @@ namespace RealmOfAshes.Game
             return hash;
         }
 
+        // Authored recovered prefabs have distinct raw keys even where a broad
+        // model alias normalizes to the same spelling (storage_chest/storageChest).
+        public static bool TryEnvironmentExact(string key, out GameObject prefab)
+        {
+            prefab = null;
+            RoaApocalypseModels palette = Instance;
+            if (palette == null || string.IsNullOrEmpty(key)) return false;
+            if (palette._environmentExact == null)
+            {
+                var exact = new Dictionary<string, GameObject>(StringComparer.Ordinal);
+                foreach (EnvironmentEntry entry in palette.environment)
+                {
+                    if (entry == null || string.IsNullOrEmpty(entry.modelKey) || entry.prefab == null) continue;
+                    if (exact.ContainsKey(entry.modelKey))
+                        throw new InvalidOperationException("Duplicate exact environment prefab key " + entry.modelKey);
+                    exact.Add(entry.modelKey, entry.prefab);
+                }
+                palette._environmentExact = exact;
+            }
+            return palette._environmentExact.TryGetValue(key, out prefab);
+        }
+
+        public static GameObject EnvironmentForSource(string prefabKey, string modelKey)
+        {
+            // An explicitly authored prefab cannot silently select a different
+            // model/category alias. Absence remains a hard failure at its caller.
+            string key = string.IsNullOrEmpty(prefabKey) ? modelKey : prefabKey;
+            if (string.IsNullOrEmpty(key)) return null;
+            if (TryEnvironmentExact(key, out GameObject prefab)) return prefab;
+            // Older rooms specify only a model alias. Resolve it through the
+            // same palette that created their saved visuals; their meshes and
+            // child matrices are still checked by EnsureRecoveredMappedNativePose.
+            return string.IsNullOrEmpty(prefabKey) ? Environment(modelKey) : null;
+        }
         public static GameObject Environment(string modelKey)
         {
             RoaApocalypseModels palette = Instance;
@@ -437,6 +475,7 @@ namespace RealmOfAshes.Game
             _footwear = null;
             _creatures = null;
             _environment = null;
+            _environmentExact = null;
             _instance = null;
         }
 
@@ -450,3 +489,4 @@ namespace RealmOfAshes.Game
         }
     }
 }
+

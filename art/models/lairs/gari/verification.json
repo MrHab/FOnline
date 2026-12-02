@@ -1,0 +1,18 @@
+{
+  "species": "gari",
+  "status": "pass",
+  "deliveredSHA256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+  "sourceSHA256": "4a004715be2b7a10dcd4aaf4713e1bf1e441e74ccebfb89a9089db5cd6b56625",
+  "triangles": 59920,
+  "dimensionsGltfXYZ": [
+    1.5274,
+    0.6906,
+    1.8909
+  ],
+  "components": 1,
+  "largestComponentFraction": 1,
+  "sharedMaterialEdges": 0,
+  "embeddedImages": 3,
+  "nativeScalePreserved": true,
+  "clearance": "not accepted for full-size creatures; authored scale decision and Unity integration remain separate"
+}

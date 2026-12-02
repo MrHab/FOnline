@@ -22,10 +22,27 @@ namespace RealmOfAshes.EditorTools
     /// сверяет направление: значок игрока должен смотреть на тот столб, на который
     /// повёрнут сам игрок. Кадры и отчёт — в ROA_MINIMAP_PROBE_OUT.
     /// </summary>
+    [InitializeOnLoad]
     public static class RoaMinimapSnapshotProbe
     {
         private const int Tiles = 38;
         private const float Metres = Tiles * 2f;
+        private static double _nextRequestCheck;
+
+        static RoaMinimapSnapshotProbe() { EditorApplication.update += PollRequest; }
+
+        private static void PollRequest()
+        {
+            if (EditorApplication.timeSinceStartup < _nextRequestCheck) return;
+            _nextRequestCheck = EditorApplication.timeSinceStartup + 0.5d;
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling
+                || EditorApplication.isUpdating) return;
+            string request = Path.Combine(Directory.GetParent(Application.dataPath).FullName,
+                "Library", "MinimapSnapshot.request");
+            if (!File.Exists(request)) return;
+            File.Delete(request);
+            Run();
+        }
 
         private sealed class Post
         {
@@ -42,8 +59,15 @@ namespace RealmOfAshes.EditorTools
             if (string.IsNullOrEmpty(outDir)) outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "MinimapProbe"));
             Directory.CreateDirectory(outDir);
             var report = new StringBuilder();
+            var openScenes = new List<string>();
             try
             {
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    Scene scene = SceneManager.GetSceneAt(i);
+                    if (scene.isDirty) throw new InvalidOperationException("Save open scenes before checking the minimap snapshot.");
+                    if (!string.IsNullOrEmpty(scene.path)) openScenes.Add(scene.path);
+                }
                 Check(outDir, report);
                 report.AppendLine("RESULT OK");
                 File.WriteAllText(Path.Combine(outDir, "report.txt"), report.ToString());
@@ -56,6 +80,11 @@ namespace RealmOfAshes.EditorTools
                 File.WriteAllText(Path.Combine(outDir, "report.txt"), report.ToString());
                 Debug.LogError("[MinimapProbe] FAIL " + error + "\n" + report);
                 if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+            finally
+            {
+                for (int i = 0; i < openScenes.Count; i++)
+                    EditorSceneManager.OpenScene(openScenes[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
             }
         }
 
@@ -77,6 +106,13 @@ namespace RealmOfAshes.EditorTools
                 new Post { Name = "txMax (восток, +X Unity)", Tx = Tiles - 4, Tz = Tiles / 2, Colour = new Color(0.15f, 0.85f, 0.35f) }
             };
             foreach (Post post in posts) Pillar(post);
+            var vehicle = new GameObject("ProbeVehicle");
+            vehicle.AddComponent<RoaVehicleView>();
+            GameObject vehicleBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            vehicleBody.transform.SetParent(vehicle.transform, false);
+            vehicleBody.transform.position = new Vector3(0f, 2f, 0f);
+            vehicleBody.transform.localScale = new Vector3(6f, 4f, 6f);
+            vehicleBody.GetComponent<Renderer>().sharedMaterial = Material(Color.magenta);
 
             LocationDefinition location = JsonConvert.DeserializeObject<LocationDefinition>(
                 "{\"schema\":\"realm.location.v1\",\"id\":\"minimap_probe\",\"name\":\"Проба миникарты\"," +
@@ -88,9 +124,21 @@ namespace RealmOfAshes.EditorTools
             var minimap = host.AddComponent<RoaMinimap>();
             minimap.SetLocation(location);
             var snapshot = host.AddComponent<RoaMinimapSnapshot>();
-            Require(snapshot.Capture(location, new Color(0.18f, 0.20f, 0.16f)), "the snapshot camera rendered nothing");
+            bool previousFog = RenderSettings.fog;
+            try
+            {
+                RenderSettings.fog = true;
+                Require(snapshot.Capture(location, new Color(0.18f, 0.20f, 0.16f)), "the snapshot camera rendered nothing");
+                Require(RenderSettings.fog, "snapshot capture did not restore scene fog");
+            }
+            finally { RenderSettings.fog = previousFog; }
             Texture2D image = ReadBack(snapshot.Texture);
             File.WriteAllBytes(Path.Combine(outDir, "snapshot.png"), image.EncodeToPNG());
+            Color centrePixel = image.GetPixel(image.width / 2, image.height / 2);
+            Require(centrePixel.g > 0.08f && centrePixel.b < 0.8f,
+                "the motorcycle body was baked into the map");
+            Require(vehicleBody.GetComponent<Renderer>().enabled,
+                "capture did not restore the motorcycle renderer");
 
             // --- положение: каждый столб лежит там, куда миникарта кладёт его маркер ---
             foreach (Post post in posts)

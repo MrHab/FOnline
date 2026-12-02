@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.Game;
@@ -26,7 +27,7 @@ namespace RealmOfAshes.EditorTools
             try
             {
                 Physics.SyncTransforms();
-                var rail = UnityEngine.Object.FindFirstObjectByType<RoaDamRoadRailProjection>();
+                var rail = UnityEngine.Object.FindObjectsByType<RoaDamRoadRailProjection>(FindObjectsSortMode.None).FirstOrDefault(r=>r.Profile.route=="ore_freight_rail"||r.Profile.route.Contains("ore_freight_rail_authored_part_"));
                 if (rail == null || rail.GetComponentsInChildren<MeshFilter>().Length != 4)
                     throw new InvalidOperationException("Railway render geometry is missing.");
                 if (rail.GetComponentsInChildren<Collider>().Length != 0)
@@ -39,6 +40,7 @@ namespace RealmOfAshes.EditorTools
                 for (int i = 0; i < points.Length; i++)
                 {
                     var p = points[i];
+                    if(RoaSectorSurface.IsClosedFreightAt(p.x,p.z))continue;
                     if (RoaDamRoadWaterProjection.InWater(new Vector3(p.x, 0f, p.z)))
                         throw new InvalidOperationException($"Railway enters water at {p.x}, {p.z}.");
                     if (p.x > -122f && p.x < -87f && Mathf.Abs(p.z + 106f) > 0.001f)
@@ -91,11 +93,23 @@ namespace RealmOfAshes.EditorTools
                             top = Mathf.Max(top, hit.point.y);
                     if (!float.IsFinite(top)) throw new InvalidOperationException("No imported deck under railway.");
                     float railTop = RoaDamRoadRailProjection.SurfaceAt(x, z) + RoaDamRoadRailProjection.RailHeadRise;
-                    if (railTop < top + 0.235f || railTop > top + 0.255f)
-                        throw new InvalidOperationException($"Rail head at {railTop} is buried or floating above native deck {top}.");
-                    if (Mathf.Abs(top + RoaDamRoadRailProjection.BridgeBedRiseAt(z)
-                        - RoaZoneReliefProjection.GroundHeightAt(x, z)) > 0.01f)
-                        throw new InvalidOperationException("Actor feet and the ballast crown disagree.");
+                    var p=RoaSectorSurface.Find(RoaZoneReliefProjection.DamRoadZone);
+                    var freight=p?.railInfrastructure?.FirstOrDefault(r=>!r.foreign&&r.sourceRoadId=="ore_freight_rail_authored");
+                    if(freight==null)
+                    {
+                        if(railTop<top+.235f||railTop>top+.255f)throw new InvalidOperationException($"Rail head at {railTop} is buried or floating above native deck {top}.");
+                        if(Mathf.Abs(top+RoaDamRoadRailProjection.BridgeBedRiseAt(z)-RoaZoneReliefProjection.GroundHeightAt(x,z))>.01f)throw new InvalidOperationException("Actor feet and the ballast crown disagree.");
+                    }
+                    else
+                    {
+                        float declared=RoaSectorRailInfrastructure.FormationHeight(freight,x,z);
+                        if(Mathf.Abs(RoaZoneReliefProjection.GroundHeightAt(x,z)-declared)>.01f)throw new InvalidOperationException("Actor feet disagree with the continuous engineered freight formation.");
+                        float physical=float.NegativeInfinity;
+                        foreach(var surface in location.GetComponentsInChildren<MeshCollider>().Where(c=>c.name=="FreightFormationCollider"))
+                            if(surface.Raycast(new Ray(new Vector3(x,3,z),Vector3.down),out RaycastHit hit,6))physical=Mathf.Max(physical,hit.point.y);
+                        if(!float.IsFinite(physical)||Mathf.Abs(physical-declared)>.01f)throw new InvalidOperationException("Freight bed collision does not support the visible track.");
+                        if(physical<top-.01f||physical-.25f>top+.01f)throw new InvalidOperationException("Freight foundation has a gap above or intersects below the native bridge deck.");
+                    }
                 }
             }
             finally { foreach (GameObject proxy in proxies) UnityEngine.Object.DestroyImmediate(proxy); }

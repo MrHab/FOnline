@@ -15,6 +15,34 @@
           "serviceAvailable": true
         }
       ]
+    },
+    "stvor_work": {
+      "id": "stvor_work",
+      "label": "Рабочее место Створа",
+      "packages": [
+        {
+          "id": "stvor_work",
+          "type": "work",
+          "priority": 100,
+          "serviceAvailable": false,
+          "interruptPolicy": "interruptible",
+          "resumePolicy": "reevaluate"
+        }
+      ]
+    },
+    "stvor_social": {
+      "id": "stvor_social",
+      "label": "Разговор жителей Створа",
+      "packages": [
+        {
+          "id": "stvor_social",
+          "type": "social",
+          "priority": 100,
+          "serviceAvailable": false,
+          "interruptPolicy": "interruptible",
+          "resumePolicy": "reevaluate"
+        }
+      ]
     }
   }
 }

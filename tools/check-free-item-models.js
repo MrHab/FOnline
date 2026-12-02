@@ -82,11 +82,14 @@ async function main() {
   const vehicleIds = new Set([...read('unity-client/Assets/Scripts/Game/RoaVehicleCatalog.cs')
     .matchAll(/\{ "([A-Za-z0-9]+)", "[^"]+" \}/g)].map(m => m[1]));
   const apocalypseIds = new Set(apocalypseWeapons.map(row => row.itemId));
+  // These medicines use authored native pill or bottle prefabs. Their
+  // palette bindings are also covered by check-ground-item-models.
+  const nativeMedicines = new Set(['radioprotector', 'sorbent', 'strongAntirad']);
   for (const item of items) {
     if (item.id === 'fists') continue;
     // Авторский visualId: предмет показывается моделью другого предмета.
     const visual = item.visualId || item.id;
-    assert(existingIds.has(visual) || vehicleIds.has(visual) || apocalypseIds.has(visual)
+    assert(existingIds.has(visual) || vehicleIds.has(visual) || apocalypseIds.has(visual) || nativeMedicines.has(visual)
       || manifest.files.some(r => r.id === visual && !r.presentationOnly), `${item.id}: missing ground lookup`);
   }
   assert(ground.indexOf('RoaItemModelCatalog.Contains(itemId)') < ground.indexOf('if (LibraryItems.Contains(itemId))'), 'New medkit overrides old library');

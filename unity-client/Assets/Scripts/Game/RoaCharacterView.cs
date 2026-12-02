@@ -110,6 +110,10 @@ namespace RealmOfAshes.Game
         private static int _modelCacheSession;
 
         private Animation _animation;
+        public Animation AnimationComponent => _animation;
+        private RoaNativeAnimationClock _nativeAnimationClock;
+        public bool NativeSamplingLimited => _nativeAnimationClock != null && _nativeAnimationClock.Manual;
+        public int NativePoseSampleFrame { get; private set; } = -1;
         private readonly HashSet<string> _clips = new HashSet<string>();
         private string _currentClip = string.Empty;
         private bool _backward;
@@ -121,6 +125,7 @@ namespace RealmOfAshes.Game
 
         private bool _locomoting;
         private bool _groundingActive = true;
+        private bool _offscreenPresentation;
         private RoaActorPresentationTier _presentationTier = RoaActorPresentationTier.Near;
         private bool _crouching;
         private Transform _modelRoot;
@@ -147,10 +152,28 @@ namespace RealmOfAshes.Game
             "pelvis", "thigh_l", "upperarm_r", "upperarm_l", "head",
             "spine_01", "spine_02", "spine_03", "neck_01", "neck"
         };
-        private readonly List<SkinnedMeshRenderer> _deathGroundRenderers = new List<SkinnedMeshRenderer>();
+        private RoaCorpseGrounding _corpseGrounding;
         private RoaWeaponView _weapon;
         private RoaOffhandWeaponView _offhandWeapon;
         private RoaEquipmentView _equipment;
+        private static readonly string[] NativeEquipmentSlots={"armor","helmet","boots","backpack","detector","artifactBelt"};
+        private readonly Dictionary<string,string> _nativeEquipment=new Dictionary<string,string>();
+        private sealed class NativeEquipmentRequest
+        {
+            public Transform Root;
+            public RoaApocalypseCharacterSkin Skin;
+            public int BodyRequest, Serial;
+            public readonly string[] Items = new string[NativeEquipmentSlots.Length];
+            public string Offhand;
+            public readonly TaskCompletionSource<bool> Completion = new TaskCompletionSource<bool>();
+            public Task Worker;
+        }
+        private NativeEquipmentRequest _nativeEquipmentPending, _nativeEquipmentApplied;
+        private int _nativeEquipmentSerial;
+        private Transform _nativeOffhandRoot;
+        private int _nativeOffhandBodyRequest = -1;
+        private string _nativeOffhandId;
+        private Task _nativeOffhandTask;
         private RoaApocalypseCharacterSkin _apocalypseSkin;
         // Транспорт под седоком. Пока _riding, клип — покой, а поверх него поза
         // седока (RoaRiderPose) с весом _riderWeight; при спешивании вес плавно
@@ -166,6 +189,9 @@ namespace RealmOfAshes.Game
         private float _rideYawRate;
         private float _rideLastYaw;
         private bool _rideHasYaw;
+        private Vector3 _rideBaseLocalPosition;
+        private Quaternion _rideSlopeRotation = Quaternion.identity;
+        private float _rideGroundLift;
         private Vector3 _modelRootRest;
         private int _loadRequest;
         private string _bodyKey = "male_medium";
@@ -212,9 +238,28 @@ namespace RealmOfAshes.Game
         // Действие на месте (добыча, еда, ящик): клип до этого времени, пока стоим.
         private string _actionClip = string.Empty;
         private float _actionUntil;
+        private bool _gatherAction;
         private string _activityPresentation = string.Empty;
         private float _activityPhaseOffset;
         private float _activityPresentationWeight;
+        private float _activityChangedAt;
+        private bool _continuousActivityAction;
+        private float _occupationalAttackUntil;
+        private readonly RoaNpcOccupationalPose.Motion _occupationalMotion=new RoaNpcOccupationalPose.Motion();
+#if UNITY_EDITOR
+        /// <summary>Editor probes may sample the same occupational motion at deterministic times.</summary>
+        public static Func<float> OccupationalClockForDiagnostics;
+#endif
+        private static float OccupationalClock
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if(OccupationalClockForDiagnostics!=null)return OccupationalClockForDiagnostics();
+#endif
+                return Time.time;
+            }
+        }
         private Vector2 _lastImpactLocalSource = Vector2.up;
         private float _lastImpactAt = -100f;
         private bool _hasLastImpactDirection;
@@ -231,20 +276,20 @@ namespace RealmOfAshes.Game
         // поворачивать поверх него: это превращает расслабленную позу в доску.
         private const float DeathClipEndPaddingSeconds = 0.001f;
         private const float DeathSettleDurationSeconds = 1.27f;
-        private const float DeathContactHeightMeters = 0.025f;
-        private const float DeathMeshGroundClearanceMeters = 0.015f;
-        private const float DeathMaximumGroundCorrectionMeters = 0.45f;
 
         // Сглаженные темпы. 04b:1657.
         private float _playbackRate = 1f;
         private float _strideSyncRate = 1f;
 
         public bool Ready { get; private set; }
+        private int _pendingEquipmentVisuals;
+        public bool PendingEquipmentVisuals => _pendingEquipmentVisuals > 0;
         public bool UsesProjectPrefab { get; private set; }
         public bool UsesUnderwearBody { get; private set; }
 
         /// <summary>Изменилась иерархия визуала: туману войны надо обновить рендереры.</summary>
         public event Action OnVisualChanged;
+        public int VisualRevision { get; private set; }
 
         /// <summary>
         /// Персонаж переступает на месте. Это же значение уходит на сервер полем
@@ -284,6 +329,7 @@ namespace RealmOfAshes.Game
         {
             get
             {
+                _nativeAnimationClock?.Advance(Time.timeAsDouble);
                 AnimationState state = _animation != null && !string.IsNullOrEmpty(_currentClip) ? _animation[_currentClip] : null;
                 if (state == null || state.length <= 0f) return 0f;
                 float phase = state.time / state.length;
@@ -309,14 +355,23 @@ namespace RealmOfAshes.Game
         {
             get
             {
+                if(_apocalypseSkin!=null && _apocalypseSkin.NativeAnimation)return _apocalypseSkin.AnyNativeHairVisible;
                 foreach (GameObject hair in _hairObjects)
                     if (hair != null && hair.activeSelf) return true;
                 return false;
             }
         }
+        public bool HairRequested => (_appearance?["hairId"]?.ToString()??"short_crop")!="shaved";
 
         private void OnDestroy()
         {
+            ++_loadRequest;
+            Ready = false;
+            // Cancel in-flight attachments before the owning rig disappears.
+            // Otherwise a completed import can create an unparented weapon.
+            _weapon?.Unequip();
+            _offhandWeapon?.Unequip();
+            _equipment?.Clear();
             _groundShadow.Dispose();
             // Маркеры используют созданные в рантайме материалы. sharedMaterial
             // не освобождает их при удалении персонажа, поэтому удаляем явно.
@@ -331,10 +386,26 @@ namespace RealmOfAshes.Game
         public bool GroundShadowReady { get { return _groundShadow.Ready; } }
         public bool GroundShadowVisible { get { return _groundShadow.Visible; } }
         public RoaActorPresentationTier PresentationTier { get { return _presentationTier; } }
+        /// <summary>Remote crowd LOD: only visible-skin retargeting, never gameplay or root movement.</summary>
+        public float RemotePoseInterval { get; set; }
+        public static bool TraceModelLoads;
         public bool ProceduralPresentationActive { get { return _presentationTier == RoaActorPresentationTier.Near; } }
         public bool HitReactionActive { get { return _hitReaction.Active; } }
         public Vector2 HitReactionDirection { get { return _hitReaction.LocalSourceDirection; } }
         public bool Dead { get { return _dead; } }
+        public bool PhysicalDeathOwnsPose => _corpseGrounding != null && _corpseGrounding.HybridOwnsPose;
+
+        public void UpdateCorpseAttachments(bool physical)
+        {
+            _weapon?.FollowCorpseHand(physical && _apocalypseSkin != null ? _apocalypseSkin.VisibleHand(false) : null);
+            _offhandWeapon?.FollowCorpseHand(physical && _apocalypseSkin != null ? _apocalypseSkin.VisibleHand(true) : null);
+            if (physical) { _weapon?.ApplyReduced(); _offhandWeapon?.ApplyReduced(); }
+        }
+        public IEnumerable<Transform> DeathDropVisuals()
+        {
+            if (_weapon?.DeathDropVisual != null) yield return _weapon.DeathDropVisual;
+            if (_offhandWeapon?.DeathDropVisual != null) yield return _offhandWeapon.DeathDropVisual;
+        }
         public float DeathYawOffsetDeg { get { return _deathYawOffsetDeg; } }
         public float DeathSettleWeight { get { return _deathSettleWeight; } }
         public static float DeathSettleSeconds { get { return DeathSettleDurationSeconds; } }
@@ -421,6 +492,12 @@ namespace RealmOfAshes.Game
                 return;
             }
             if (_riding && _vehicle != null && !_vehicle.Leaving && _vehicle.ItemId == itemId) return;
+            if (!_riding)
+            {
+                _rideBaseLocalPosition = transform.localPosition;
+                _rideSlopeRotation = Quaternion.identity;
+                _rideGroundLift = 0f;
+            }
             if (_vehicle != null) Destroy(_vehicle.gameObject);
             _vehicle = RoaVehicleView.Create(transform, baseUrl, itemId);
             _vehicle.VisualChanged += NotifyVisualChanged;
@@ -439,6 +516,12 @@ namespace RealmOfAshes.Game
         public void AttachVehicle(RoaVehicleView vehicle)
         {
             if (vehicle == null) return;
+            if (!_riding)
+            {
+                _rideBaseLocalPosition = transform.localPosition;
+                _rideSlopeRotation = Quaternion.identity;
+                _rideGroundLift = 0f;
+            }
             if (_vehicle != null && _vehicle != vehicle)
             {
                 if (Application.isPlaying) Destroy(_vehicle.gameObject);
@@ -512,12 +595,67 @@ namespace RealmOfAshes.Game
         /// </summary>
         public void SetActivityPresentation(string activity, float phaseOffset01)
         {
-            _activityPresentation = (activity ?? string.Empty).Trim().ToLowerInvariant();
+            string next = (activity ?? string.Empty).Trim().ToLowerInvariant();
+            if (!string.Equals(next, _activityPresentation, StringComparison.Ordinal))
+            {
+                _activityChangedAt = Time.time;
+                bool endedContinuous = _continuousActivityAction;
+                if (endedContinuous) _actionUntil = 0f;
+                _continuousActivityAction=false;
+                if (endedContinuous && Ready && !_locomoting && !_hitReaction.Active
+                    && Time.time >= _attackUntil && Time.time >= _hurtUntil)
+                    Play("idle");
+            }
+            _activityPresentation = next;
             _activityPhaseOffset = Mathf.Repeat(phaseOffset01, 1f);
+            _occupationalMotion.Set(next,_activityPhaseOffset,OccupationalClock);
+            if(RoaNpcOccupationalPose.Contains(next))return;
+            if (!_dead && !_locomoting && !_hitReaction.Active
+                && Time.time >= _attackUntil && Time.time >= _hurtUntil && (!ActionActive||_continuousActivityAction))
+            {
+                string clip = ActivityClip(next);
+                if(!string.IsNullOrEmpty(clip))
+                {
+                    // A continuous NPC state renews ownership, not the time of its animation.
+                    // In particular kneel_work lasts 5.2 seconds and must not restart at two seconds.
+                    float duration=Mathf.Max(2f,_animation[clip].length+.15f);
+                    if(_continuousActivityAction&&ActionActive&&_actionClip==clip)_actionUntil=Time.time+duration;
+                    else if(!ActionActive&&PlayAction(clip,duration))_continuousActivityAction=true;
+                }
+            }
+        }
+        public bool HasOccupationalPresentation=>RoaNpcOccupationalPose.Contains(_activityPresentation)||(string.IsNullOrEmpty(_activityPresentation)&&_occupationalMotion.Fading(OccupationalClock));
+        public RoaNpcOccupationalPose.Frame OccupationalFrame=>_occupationalMotion.At(OccupationalClock);
+        public float OccupationalPhase=>Mathf.Repeat(OccupationalClock/RoaNpcOccupationalPose.Period(_activityPresentation)+_activityPhaseOffset,1f);
+
+        private string ActivityClip(string activity)
+        {
+            string clip;
+            switch (activity)
+            {
+                case "work":
+                case "search": clip = "kneel_work"; break;
+                case "gather": clip = "harvest"; break;
+                case "loot": clip = "chest_open"; break;
+                case "eat": clip = "consume"; break;
+                // A bandage belongs at the torso. The eating clip puts a hand
+                // at the mouth, so healing uses its separate procedural pose.
+                case "heal": return string.Empty;
+                case "cover": clip = "crouch_idle"; break;
+                case "guard": clip = "pistol_idle"; break;
+                default: return string.Empty;
+            }
+            return _clips.Contains(clip) ? clip : string.Empty;
         }
 
         public string ActivityPresentation { get { return _activityPresentation; } }
         public float ActivityPresentationWeight { get { return _activityPresentationWeight; } }
+        public float ActivityPresentationElapsed { get { return Mathf.Max(0f, Time.time - _activityChangedAt); } }
+        public bool ActivityPresentationCanGesture { get { return !_dead && !_locomoting
+            && !_hitReaction.Active && Time.time >= _attackUntil && Time.time >= _hurtUntil
+            && (!HasOccupationalPresentation || !OccupationalCombatActive); } }
+        private bool OccupationalCombatActive => Time.time < _occupationalAttackUntil
+            || (_weapon != null && (_weapon.DebugAttackPhase >= 0f || _weapon.RecoilWeight > 0f));
 
         /// <summary>Id оружия в руках. Пусто или «fists» — руки свободны.</summary>
         public string WeaponId { get { return _weapon != null ? _weapon.WeaponId : string.Empty; } }
@@ -540,16 +678,30 @@ namespace RealmOfAshes.Game
         /// Меняет только стоимость визуальной позы. Сетевое положение, коллайдеры
         /// и выбор клипа продолжают обновляться на любом уровне качества.
         /// </summary>
+        public bool CrowdMeshDetail { get; private set; }
+        public bool SupportsCrowdMesh => _apocalypseSkin!=null&&_apocalypseSkin.SupportsCrowdMesh;
+        public void SetCrowdMeshDetail(bool active)
+        {
+            CrowdMeshDetail=active&&!_dead&&!_offscreenPresentation;
+            _apocalypseSkin?.SetMeshDetail(_presentationTier!=RoaActorPresentationTier.Near,CrowdMeshDetail);
+            if(_dead||_offscreenPresentation)_apocalypseSkin?.RefreshMeshDetail();
+        }
+
         public void SetPresentationLod(RoaActorPresentationTier tier)
         {
             bool changed = _presentationTier != tier;
             _presentationTier = tier;
+            RemotePoseInterval = RoaActorPresentationLod.PoseInterval(tier,
+                Application.isMobilePlatform || QualitySettings.GetQualityLevel() <= 1);
+            _apocalypseSkin?.SetMeshDetail(tier != RoaActorPresentationTier.Near,CrowdMeshDetail&&!_dead&&!_offscreenPresentation);
+            if (!changed) return;
             if (_animation != null)
                 // The legacy rig's renderers are hidden behind the visible
                 // PolygonApocalypse body. Culling by those renderers freezes
                 // NPCs in their bind pose as soon as presentation LOD changes.
-                _animation.cullingType = _apocalypseSkin != null
+                _animation.cullingType = _offscreenPresentation || (_apocalypseSkin != null && !_apocalypseSkin.NativeAnimation
                     && tier != RoaActorPresentationTier.Hidden
+                    )
                     ? AnimationCullingType.AlwaysAnimate
                     : AnimationCullingType.BasedOnRenderers;
 
@@ -558,6 +710,16 @@ namespace RealmOfAshes.Game
                 ResetProceduralPresentation();
             if (tier == RoaActorPresentationTier.Hidden && changed && _dead)
                 SnapHiddenDeathToEnd();
+        }
+
+        // RenderTexture previews use disabled cameras. They are not included in
+        // normal camera visibility, so their skeleton and skin need explicit updates.
+        public void SetOffscreenPresentation(bool active)
+        {
+            _offscreenPresentation=active;
+            if(_animation!=null)_animation.cullingType=active?AnimationCullingType.AlwaysAnimate:AnimationCullingType.BasedOnRenderers;
+            foreach(SkinnedMeshRenderer renderer in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                renderer.updateWhenOffscreen=active;
         }
 
         private void ResetProceduralPresentation()
@@ -590,6 +752,12 @@ namespace RealmOfAshes.Game
         /// и высота не имеет смысла.
         /// </summary>
         public float AimPlaneY { get { return _weapon != null ? _weapon.GripHeight : 0f; } }
+
+        public bool TryGetAimPlaneY(out float height)
+        {
+            height = 0f;
+            return _weapon != null && _weapon.TryGetGripHeight(out height);
+        }
 
         public bool TryGetMuzzle(out Vector3 worldPosition)
         {
@@ -664,6 +832,7 @@ namespace RealmOfAshes.Game
         /// </summary>
         public void PlayAttack(float meleeSwingSeconds)
         {
+            _nativeAnimationClock?.Advance(Time.timeAsDouble);
             CombatPresentationPhase phase = ResolveCombatPresentationPhase(
                 _dead, _hitReaction.Active || Time.time < _hurtUntil,
                 false, _locomoting);
@@ -672,6 +841,9 @@ namespace RealmOfAshes.Game
 
             if (_weapon != null && _weapon.Ready)
             {
+                if (_continuousActivityAction) _actionUntil = 0f;
+                _continuousActivityAction = false;
+                _occupationalAttackUntil = Time.time + Mathf.Max(.6f, meleeSwingSeconds);
                 _weapon.PlayAttack(meleeSwingSeconds);
                 _attackUntil = 0f;
                 return;
@@ -679,6 +851,7 @@ namespace RealmOfAshes.Game
 
             if (!Ready || !_clips.Contains("attack")) return;
 
+            _continuousActivityAction = false;
             _actionUntil = 0f;
             // Джеб и кросс чередуются: серия ударов не выглядит одним повтором.
             _attackClip = _alternateAttack && _clips.Contains("punch_cross") ? "punch_cross" : "attack";
@@ -694,7 +867,7 @@ namespace RealmOfAshes.Game
                 upper.wrapMode = WrapMode.ClampForever;
                 upper.time = 0f;
                 upper.speed = 1f;
-                _animation.CrossFade(upper.name, 0.08f);
+                CrossFadeAnimation(upper.name, 0.08f);
                 return;
             }
             FadeUpperAttack(0.08f);
@@ -705,7 +878,7 @@ namespace RealmOfAshes.Game
             _animation[_currentClip].wrapMode = WrapMode.Once;
             _animation[_currentClip].time = 0f;
             _animation[_currentClip].speed = 1f;
-            _animation.CrossFade(_attackClip, 0.08f);
+            CrossFadeAnimation(_attackClip, 0.08f);
         }
 
         /// <summary>
@@ -735,7 +908,11 @@ namespace RealmOfAshes.Game
             foreach (string clip in new[] { "attack", "punch_cross" })
             {
                 AnimationState state = _animation[clip + UpperSuffix];
-                if (state != null && state.enabled) _animation.Blend(state.name, 0f, seconds);
+                if (state != null && state.enabled)
+                {
+                    if(_nativeAnimationClock!=null)_nativeAnimationClock.Blend(state.name,0f,seconds,Time.timeAsDouble);
+                    else _animation.Blend(state.name, 0f, seconds);
+                }
             }
         }
 
@@ -749,18 +926,48 @@ namespace RealmOfAshes.Game
         /// </summary>
         public bool PlayAction(string clip, float seconds, float speed = 1f)
         {
+            return PlayActionInternal(clip, seconds, speed, false);
+        }
+
+        /// <summary>Renew gathering without restarting its animation at each server cycle.</summary>
+        public bool PlayGatherAction(string clip, float seconds, float speed = 1f)
+        {
+            return PlayActionInternal(clip, seconds, speed, true);
+        }
+
+        public void StopGatherAction()
+        {
+            if (!_gatherAction) return;
+            _gatherAction = false;
+            _actionUntil = 0f;
+        }
+
+        private bool PlayActionInternal(string clip, float seconds, float speed, bool gathering)
+        {
             if (_dead || !Ready || _animation == null || _locomoting || _riding
                 || string.IsNullOrEmpty(clip) || !_clips.Contains(clip)) return false;
+            if (gathering && ((ActionActive && !_gatherAction)
+                || Time.time < _attackUntil || Time.time < _hurtUntil || _hitReaction.Active)) return false;
             AnimationState state = _animation[clip];
+            // Network replies and retries only extend ownership of the same loop.
+            // Never reset its time or crossfade it back to its starting pose.
+            if (gathering && _gatherAction && ActionActive && _actionClip == clip)
+            {
+                _continuousActivityAction = false;
+                _actionUntil = Time.time + Mathf.Max(0.2f, seconds);
+                return true;
+            }
+            _continuousActivityAction = false;
+            _gatherAction = gathering;
             _actionClip = clip;
             _actionUntil = Time.time + Mathf.Max(0.2f, seconds);
             _attackUntil = 0f;
-            state.wrapMode = seconds * speed > state.length + 0.05f ? WrapMode.Loop : WrapMode.ClampForever;
+            state.wrapMode = gathering || seconds * speed > state.length + 0.05f ? WrapMode.Loop : WrapMode.ClampForever;
             state.time = 0f;
             state.speed = Mathf.Max(0.1f, speed);
             _currentClip = clip;
             // На колено и с колена — дольше: иначе поза прыгает.
-            _animation.CrossFade(clip, clip == "kneel_work" ? 0.3f : 0.18f);
+            CrossFadeAnimation(clip, clip == "kneel_work" ? 0.3f : 0.18f);
             return true;
         }
 
@@ -776,6 +983,7 @@ namespace RealmOfAshes.Game
 
         private void PlayHitInternal(Vector3 sourceWorld, bool hasSource, int damage, bool critical)
         {
+            _nativeAnimationClock?.Advance(Time.timeAsDouble);
             if (_dead || !Ready) return;
             RememberImpact(sourceWorld, hasSource);
             _attackUntil = 0f;
@@ -802,7 +1010,7 @@ namespace RealmOfAshes.Game
             _animation[_currentClip].wrapMode = WrapMode.Once;
             _animation[_currentClip].time = 0f;
             _animation[_currentClip].speed = heavy ? 0.8f : 1f;
-            _animation.CrossFade(_reactionClip, 0.06f);
+            CrossFadeAnimation(_reactionClip, 0.06f);
         }
 
         /// <summary>
@@ -864,10 +1072,11 @@ namespace RealmOfAshes.Game
         /// <summary>Поставить или снять авторитетное состояние смерти.</summary>
         public void SetDead(bool dead)
         {
+            if(dead)_nativeAnimationClock?.SetManual(false,_currentClip,Time.timeAsDouble);
             if (_dead == dead && (!dead || _currentClip == "death")) return;
             bool wasDead = _dead;
             _dead = dead;
-            _deathGroundRenderers.Clear();
+            if(dead)SetCrowdMeshDetail(false);
             if (dead)
             {
                 // Упавший седок падает с земли: транспорт уходит сразу, без плавного спешивания.
@@ -923,6 +1132,16 @@ namespace RealmOfAshes.Game
                 transform.localPosition = Vector3.zero;
                 UpdateInjuryIndicator();
             }
+            if (_corpseGrounding == null && dead)
+                _corpseGrounding = gameObject.AddComponent<RoaCorpseGrounding>();
+            if (dead && _corpseGrounding != null)
+            {
+                Vector3 away = _hasLastImpactDirection
+                    ? transform.TransformDirection(new Vector3(-_lastImpactLocalSource.x,0,-_lastImpactLocalSource.y))
+                    : -transform.forward;
+                _corpseGrounding.ConfigureHybrid("human", away);
+            }
+            _corpseGrounding?.SetDead(dead, _animation, transform.parent);
             if (!Ready || _animation == null) return;
 
             if (dead && _clips.Contains("death"))
@@ -955,8 +1174,26 @@ namespace RealmOfAshes.Game
             }
             else if (!dead)
             {
+                // Idle does not necessarily key every root property written by
+                // death. Clear that last sampled fall before returning control
+                // to animation; crossfading from a disabled ragdoll can retain
+                // the fallen root even while the idle state has full weight.
+                if (wasDead && _clips.Contains("death"))
+                {
+                    _animation.Play("death", PlayMode.StopAll);
+                    _animation["death"].time = 0f;
+                    _animation.Sample();
+                }
                 _currentClip = string.Empty;
                 Play("idle");
+                if (wasDead && _clips.Contains("idle"))
+                {
+                    _animation.Play("idle", PlayMode.StopAll);
+                    _animation["idle"].time = 0f;
+                    _animation["idle"].speed = 1f;
+                    _animation.Sample();
+                    _apocalypseSkin?.SyncPose();
+                }
             }
         }
 
@@ -1008,51 +1245,21 @@ namespace RealmOfAshes.Game
             _deathSettleWeight = DeathSettleWeightAt(elapsed);
             transform.localRotation = Quaternion.identity;
             transform.localPosition = Vector3.zero;
+            _corpseGrounding?.PreparePose(Vector3.zero);
         }
 
-        /// <summary>Слегка выровнять авторские контакты ладоней/стоп по реальной земле.</summary>
+        /// <summary>Immediate contact for previews and an already-dead snapshot.</summary>
         public void GroundDeathForDiagnostics(float groundY)
         {
-            if (!_dead || _bones.Count == 0) return;
+            if (!_dead) return;
             _deathGroundContactBones = 0;
-            float minY = float.PositiveInfinity;
             foreach (string name in DeathContactBones)
             {
                 if (_bones.TryGetValue(name, out Transform bone) && bone != null)
-                {
-                    minY = Mathf.Min(minY, bone.position.y);
                     _deathGroundContactBones++;
-                }
             }
-            bool hasMeshBounds = TryGetDeathMeshMinimumY(out float meshMinY);
-            if (!hasMeshBounds && float.IsInfinity(minY)) return;
-            float surfaceMinY = hasMeshBounds ? meshMinY : minY;
-            float targetClearance = hasMeshBounds
-                ? DeathMeshGroundClearanceMeters : DeathContactHeightMeters;
-            float settled = Mathf.Clamp(groundY + targetClearance - surfaceMinY,
-                -DeathMaximumGroundCorrectionMeters, DeathMaximumGroundCorrectionMeters);
-            // Пока тело падает, рамка меша — грубая коробка скина и тянет его вверх
-            // («подскок» в начале смерти). В падении кости лишь не уходят под пол,
-            // к лёжа поправка переходит целиком.
-            float falling = float.IsInfinity(minY) ? 0f : Mathf.Max(0f, groundY - minY);
-            float correction = Mathf.Lerp(falling, settled, _deathPoseFrozen ? 1f : _deathSettleWeight * _deathSettleWeight);
-            Vector3 local = transform.localPosition;
-            local.y += correction;
-            transform.localPosition = local;
-        }
-
-        private bool TryGetDeathMeshMinimumY(out float minimumY)
-        {
-            minimumY = float.PositiveInfinity;
-            if (_deathGroundRenderers.Count == 0)
-                GetComponentsInChildren(true, _deathGroundRenderers);
-            for (int i = 0; i < _deathGroundRenderers.Count; i++)
-            {
-                SkinnedMeshRenderer renderer = _deathGroundRenderers[i];
-                if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
-                minimumY = Mathf.Min(minimumY, renderer.bounds.min.y);
-            }
-            return !float.IsInfinity(minimumY);
+            _apocalypseSkin?.SyncPose();
+            _corpseGrounding?.SettleImmediate(groundY);
         }
 
         /// <summary>
@@ -1066,52 +1273,189 @@ namespace RealmOfAshes.Game
         public async Task EquipWeapon(string baseUrl, string weaponId)
         {
             if (!Ready || _modelRoot == null) return;
+            _pendingEquipmentVisuals++;
+            try
+            {
+                if (_weapon == null) _weapon = new RoaWeaponView();
+                _weapon.SetStowed(_riding);
+                await _weapon.Load(baseUrl, weaponId, _modelRoot, _bones);
+                if (!Ready || _modelRoot == null) return;
+                UpdateDualWieldState();
+                NotifyVisualChanged();
+            }
+            finally { _pendingEquipmentVisuals--; }
+        }
 
-            if (_weapon == null) _weapon = new RoaWeaponView();
-            _weapon.SetStowed(_riding);
-            await _weapon.Load(baseUrl, weaponId, _modelRoot, _bones);
-            UpdateDualWieldState();
-            NotifyVisualChanged();
+        public void ApplyWeaponModifications(JObject equippedVisuals)
+        {
+            _weapon?.ApplyModifications(equippedVisuals?["weapon"]?["weaponMods"] as JObject);
+            _offhandWeapon?.ApplyModifications(equippedVisuals?["offhand"]?["weaponMods"] as JObject);
         }
 
         /// <summary>Надеть шесть видимых слотов на тот же скелет, что анимирует тело.</summary>
-        public async Task EquipItems(string baseUrl, JObject equipment)
+        public Task EquipItems(string baseUrl, JObject equipment)
         {
-            if (!Ready || _modelRoot == null) return;
+            if (!Ready || _modelRoot == null) return Task.CompletedTask;
+            if (_apocalypseSkin == null || !_apocalypseSkin.NativeAnimation)
+                return EquipLegacyItems(baseUrl, equipment);
 
-            if (_equipment == null)
+            string offhand = BaseItemId(equipment?["offhand"]?.ToString());
+            offhand = RoaOffhandWeaponView.CanRender(offhand) ? offhand : string.Empty;
+            if (_nativeEquipmentPending != null && !_nativeEquipmentPending.Completion.Task.IsCompleted)
             {
-                _equipment = new RoaEquipmentView();
-                _equipment.VisualChanged += EquipmentVisualChanged;
+                if (NativeEquipmentMatches(_nativeEquipmentPending, equipment, offhand))
+                    return _nativeEquipmentPending.Completion.Task;
+                // A different desired state must supersede the pending request,
+                // even if the previously applied state happens to match it.
             }
-            if (_offhandWeapon == null) _offhandWeapon = new RoaOffhandWeaponView();
-            _offhandWeapon.SetStowed(_riding);
-            string offhandId = BaseItemId(equipment?["offhand"]?.ToString());
-            await Task.WhenAll(
-                _equipment.Apply(baseUrl, equipment, _bodyKey, _modelRoot, _bones),
-                _offhandWeapon.Load(baseUrl, offhandId, _modelRoot, _bones));
-            // Итог пересчитывает любой завершившийся вызов, а не только последний:
-            // повторный снимок посреди загрузки возвращается сразу, и модели
-            // довозит более ранний вызов. Всё ниже читает текущее состояние.
-            if (!Ready || _modelRoot == null) return;
-            UpdateDualWieldState();
-            ApplyAppearanceVisuals();
-            NotifyVisualChanged();
+            else if (NativeEquipmentMatches(_nativeEquipmentApplied, equipment, offhand)
+                && NativeEquipmentMounted(_nativeEquipmentApplied)) return Task.CompletedTask;
+
+            var request = new NativeEquipmentRequest { Root = _modelRoot, Skin = _apocalypseSkin,
+                BodyRequest = _loadRequest, Serial = ++_nativeEquipmentSerial, Offhand = offhand };
+            for (int i = 0; i < NativeEquipmentSlots.Length; i++)
+                request.Items[i] = RoaInventory.BaseId(equipment?[NativeEquipmentSlots[i]]?.ToString() ?? string.Empty) ?? string.Empty;
+            // Publish the returned task before starting synchronous native work.
+            // A visual callback may reenter EquipItems before this worker yields.
+            _nativeEquipmentPending = request;
+            request.Worker = ApplyNativeEquipment(baseUrl, request);
+            return request.Completion.Task;
         }
 
-        public int LoadedEquipmentSlotCount { get { return _equipment?.LoadedSlotCount ?? 0; } }
+        private bool NativeEquipmentMatches(NativeEquipmentRequest request, JObject equipment, string offhand)
+        {
+            if (request == null || request.Root != _modelRoot || request.BodyRequest != _loadRequest
+                || request.Skin != _apocalypseSkin || request.Offhand != offhand) return false;
+            for (int i = 0; i < NativeEquipmentSlots.Length; i++)
+                if (request.Items[i] != (RoaInventory.BaseId(equipment?[NativeEquipmentSlots[i]]?.ToString() ?? string.Empty) ?? string.Empty))
+                    return false;
+            return true;
+        }
+
+        private bool NativeEquipmentMounted(NativeEquipmentRequest request)
+        {
+            for (int i = 0; i < NativeEquipmentSlots.Length; i++)
+            {
+                // A failed newer request may have changed desired IDs without
+                // becoming the applied request. Include empty slots and tiers;
+                // HasLoadedEquipment intentionally compares visual families.
+                if (!_nativeEquipment.TryGetValue(NativeEquipmentSlots[i], out string current) || current != request.Items[i]) return false;
+                if (!string.IsNullOrEmpty(request.Items[i]) && !HasLoadedEquipment(NativeEquipmentSlots[i], request.Items[i])) return false;
+            }
+            if (_nativeOffhandRoot != request.Root || _nativeOffhandBodyRequest != request.BodyRequest
+                || _nativeOffhandId != request.Offhand || _nativeOffhandTask == null
+                || _nativeOffhandTask.Status != TaskStatus.RanToCompletion) return false;
+            return string.IsNullOrEmpty(request.Offhand)
+                ? _offhandWeapon == null || (!_offhandWeapon.Ready && string.IsNullOrEmpty(_offhandWeapon.WeaponId))
+                : _offhandWeapon != null && _offhandWeapon.Ready && _offhandWeapon.WeaponId == request.Offhand;
+        }
+
+        private bool NativeEquipmentIsCurrent(NativeEquipmentRequest request) => this != null && Ready
+            && _modelRoot == request.Root && _loadRequest == request.BodyRequest
+            && _apocalypseSkin == request.Skin && request.Skin != null && request.Skin.NativeAnimation
+            && _nativeEquipmentSerial == request.Serial;
+
+        private Task LoadNativeOffhand(string baseUrl, NativeEquipmentRequest request)
+        {
+            if (_offhandWeapon == null) _offhandWeapon = new RoaOffhandWeaponView();
+            bool newBody = _nativeOffhandRoot != request.Root || _nativeOffhandBodyRequest != request.BodyRequest;
+            bool pending = _nativeOffhandTask != null && !_nativeOffhandTask.IsCompleted;
+            // Load's empty fast path otherwise cannot cancel a nonempty import
+            // whose visible WeaponId is still empty. A new body also needs its
+            // own binding, even when the item id and root transform repeat.
+            if (newBody || (pending && _nativeOffhandId != request.Offhand)) _offhandWeapon.Unequip();
+            _offhandWeapon.SetStowed(_riding);
+            if (!newBody && pending && _nativeOffhandId == request.Offhand) return _nativeOffhandTask;
+            _nativeOffhandRoot = request.Root; _nativeOffhandBodyRequest = request.BodyRequest;
+            _nativeOffhandId = request.Offhand;
+            _nativeOffhandTask = _offhandWeapon.Load(baseUrl, request.Offhand, request.Root, _bones);
+            return _nativeOffhandTask;
+        }
+
+        private async Task ApplyNativeEquipment(string baseUrl, NativeEquipmentRequest request)
+        {
+            _pendingEquipmentVisuals++;
+            Exception failure = null;
+            try
+            {
+                for (int i = 0; i < NativeEquipmentSlots.Length; i++) _nativeEquipment[NativeEquipmentSlots[i]] = request.Items[i];
+                await LoadNativeOffhand(baseUrl, request);
+                if (NativeEquipmentIsCurrent(request))
+                {
+                    UpdateDualWieldState();
+                    ApplyAppearanceVisuals();
+                    if (NativeEquipmentIsCurrent(request)) NotifyVisualChanged();
+                    if (NativeEquipmentIsCurrent(request)) request.Skin.SyncPose();
+                    // Desired IDs alone are not a successful application. A
+                    // missing donor remains eligible for an identical retry.
+                    if (NativeEquipmentIsCurrent(request) && NativeEquipmentMounted(request)) _nativeEquipmentApplied = request;
+                }
+            }
+            catch (Exception error) { failure = error; }
+            finally
+            {
+                _pendingEquipmentVisuals--;
+                if (ReferenceEquals(_nativeEquipmentPending, request)) _nativeEquipmentPending = null;
+            }
+            // This retained worker never faults an unobserved background task:
+            // all failures belong to the one stable task returned to callers.
+            if (failure != null) request.Completion.TrySetException(failure);
+            else request.Completion.TrySetResult(true);
+        }
+
+        private async Task EquipLegacyItems(string baseUrl, JObject equipment)
+        {
+            if (!Ready || _modelRoot == null) return;
+            _pendingEquipmentVisuals++;
+            try
+            {
+                if (_equipment == null)
+                {
+                    _equipment = new RoaEquipmentView();
+                    _equipment.VisualChanged += EquipmentVisualChanged;
+                }
+                if (_offhandWeapon == null) _offhandWeapon = new RoaOffhandWeaponView();
+                _offhandWeapon.SetStowed(_riding);
+                string offhandId = BaseItemId(equipment?["offhand"]?.ToString());
+                await Task.WhenAll(
+                    _equipment.Apply(baseUrl, equipment, _bodyKey, _modelRoot, _bones),
+                    _offhandWeapon.Load(baseUrl, offhandId, _modelRoot, _bones));
+                // Repeated snapshots can finish before the earlier loader.
+                // Every completion refreshes the current visible state; the
+                // counter also covers all older concurrent requests.
+                if (!Ready || _modelRoot == null) return;
+                UpdateDualWieldState();
+                ApplyAppearanceVisuals();
+                NotifyVisualChanged();
+            }
+            finally { _pendingEquipmentVisuals--; }
+        }
+
+        public int LoadedEquipmentSlotCount
+        {
+            get
+            {
+                if(_apocalypseSkin==null || !_apocalypseSkin.NativeAnimation)return _equipment?.LoadedSlotCount??0;
+                int count=0;foreach(string slot in NativeEquipmentSlots)
+                    if(_nativeEquipment.TryGetValue(slot,out string item) && HasLoadedEquipment(slot,item))count++;
+                return count;
+            }
+        }
 
         /// <summary>Настоящий id надетой вещи слота (с тиром), для цвета тира на модели.</summary>
-        public string EquippedItemId(string slot) => _equipment?.EquippedItemId(slot) ?? string.Empty;
+        public string EquippedItemId(string slot) => _apocalypseSkin!=null && _apocalypseSkin.NativeAnimation
+            ? (_nativeEquipment.TryGetValue(slot,out string item)?item:string.Empty) : _equipment?.EquippedItemId(slot)??string.Empty;
 
         public bool HasLoadedEquipment(string slot, string itemId)
         {
-            return _equipment != null && _equipment.HasLoadedItem(slot, itemId);
+            return _apocalypseSkin!=null && _apocalypseSkin.NativeAnimation
+                ? _apocalypseSkin.HasNativeEquipment(slot,BaseItemId(itemId)) : _equipment != null && _equipment.HasLoadedItem(slot, itemId);
         }
 
         public void CollectEquipmentRenderers(List<SkinnedMeshRenderer> output)
         {
-            _equipment?.CollectRenderers(output);
+            if(_apocalypseSkin!=null && _apocalypseSkin.NativeAnimation)_apocalypseSkin.CollectNativeEquipmentRenderers(output);
+            else _equipment?.CollectRenderers(output);
         }
 
         private void UpdateDualWieldState()
@@ -1220,9 +1564,6 @@ namespace RealmOfAshes.Game
             _hitReaction.Bind(_modelRoot != null ? _modelRoot : transform);
             _rider.Bind(_bones);
 
-            PrepareAppearance();
-            ApplyAppearanceVisuals();
-
             GameObject apocalypseBody = useUnderwearBody ? null : RoaApocalypseModels.Character(key);
             if (_modelRoot != null && apocalypseBody != null)
             {
@@ -1230,11 +1571,31 @@ namespace RealmOfAshes.Game
                 if (_apocalypseSkin == null)
                     _apocalypseSkin = gameObject.AddComponent<RoaApocalypseCharacterSkin>();
                 if (_apocalypseSkin.Bind(apocalypseBody))
+                {
                     // The hidden GLB rig still drives the visible pack skin.
                     // Renderer-based culling would stop its clips entirely.
                     _animation.cullingType = AnimationCullingType.AlwaysAnimate;
+                    if (_apocalypseSkin.InstallNativeAnimation(_animation, _bones,
+                        out Animation native, out Transform nativeRoot))
+                    {
+                        _animation = native;
+                        _nativeAnimationClock = new RoaNativeAnimationClock(native,_apocalypseSkin.GetEntityId().GetHashCode());
+                        _modelRoot = nativeRoot;
+                        _modelRootRest = nativeRoot.localPosition;
+                        _boneOffsets.Clear();
+                        _pose.Bind(nativeRoot);
+                        _hitReaction.Bind(nativeRoot);
+                        _rider.Bind(_bones);
+                        _groundShadow.Bind(nativeRoot);
+                        _groundShadow.SetActive(_groundingActive);
+                    }
+                }
             }
 
+            // Resolve the visible rig before appearance materials. The removed
+            // source body's hair must not allocate per-actor material instances.
+            PrepareAppearance();
+            ApplyAppearanceVisuals();
             _animation.wrapMode = WrapMode.Loop;
             Play("idle");
             // The creator exposes this rig directly. Apply its first idle pose
@@ -1250,7 +1611,7 @@ namespace RealmOfAshes.Game
             Ready = true;
             if (_dead) SetDead(true);
 
-            Debug.Log("[ROA] Модель " + key + ", клипы: " + string.Join(", ", _clips)
+            if (TraceModelLoads) Debug.Log("[ROA] Модель " + key + ", клипы: " + string.Join(", ", _clips)
                 + ", поза: " + (_pose.Ready ? "включена" : "выключена"));
             NotifyVisualChanged();
         }
@@ -1317,7 +1678,8 @@ namespace RealmOfAshes.Game
         private void ApplyAppearanceVisuals()
         {
             string hairId = _appearance?["hairId"]?.ToString() ?? "short_crop";
-            bool covered = _equipment != null && _equipment.CoversHair(_modelRoot);
+            bool covered = _apocalypseSkin!=null && _apocalypseSkin.NativeAnimation
+                ? _apocalypseSkin.NativeCoversHair : _equipment != null && _equipment.CoversHair(_modelRoot);
             bool showHair = !covered && hairId != "shaved";
             foreach (GameObject hairObject in _hairObjects)
                 if (hairObject != null && hairObject.activeSelf != showHair) hairObject.SetActive(showHair);
@@ -1342,7 +1704,9 @@ namespace RealmOfAshes.Game
 
         private void NotifyVisualChanged()
         {
+            unchecked { VisualRevision++; }
             if (_apocalypseSkin != null) _apocalypseSkin.HideLegacyVisuals();
+            _corpseGrounding?.InvalidateVisual();
             RoaVisibilityGate gate = GetComponentInParent<RoaVisibilityGate>();
             if (gate != null) gate.Invalidate();
             if (OnVisualChanged != null) OnVisualChanged();
@@ -1384,7 +1748,7 @@ namespace RealmOfAshes.Game
         private static async Task<GltfImport> LoadSharedImport(string url)
         {
             var settings = new ImportSettings { AnimationMethod = AnimationMethod.Legacy };
-            var import = new GltfImport();
+            var import = RoaModelImport.Create();
             if (await import.Load(RoaModelUrl.Lite(url), settings)) return import;
             import.Dispose();
             return null;
@@ -1454,11 +1818,11 @@ namespace RealmOfAshes.Game
         /// <param name="facingYawDeg">Куда смотрит персонаж (прицел), градусы.</param>
         public void UpdateLocomotion(Vector3 velocity, float facingYawDeg, bool moving, bool crouching,
                                      Vector3 collisionNormal = default(Vector3),
-                                     float collisionPressure = 0f)
+                                     float collisionPressure = 0f,float presentationDelta=0f)
         {
             if (_dead || !Ready || _animation == null) return;
 
-            float dt = Mathf.Clamp(Time.deltaTime, 0.001f, 0.08f);
+            float dt = presentationDelta>0?Mathf.Clamp(presentationDelta,.001f,.1f):Mathf.Clamp(Time.deltaTime,.001f,.08f);
             float speed = new Vector2(velocity.x, velocity.z).magnitude;
             bool actuallyMoving = moving && speed >= 0.05f;
 
@@ -1591,7 +1955,24 @@ namespace RealmOfAshes.Game
 
         private void LateUpdate()
         {
-            if (!Ready || _presentationTier == RoaActorPresentationTier.Hidden) return;
+            using (RoaFrameWorkTrace.Measure(RoaFrameWorkTrace.Stage.Presentation))
+            using (PresentationMarker.Auto()) UpdatePresentation();
+        }
+
+        private static readonly Unity.Profiling.ProfilerMarker PresentationMarker = new Unity.Profiling.ProfilerMarker("ROA.CharacterPresentation");
+
+        private void UpdatePresentation()
+        {
+            if (!Ready) return;
+            if(_nativeAnimationClock!=null)
+            {
+                double now=Time.timeAsDouble;
+                _nativeAnimationClock.SetManual(!_offscreenPresentation && !_dead && !_riding
+                    && _presentationTier!=RoaActorPresentationTier.Near,_currentClip,now);
+                NativePoseSampleFrame=_nativeAnimationClock.Sample(now,RemotePoseInterval,
+                    _presentationTier==RoaActorPresentationTier.Hidden)?Time.frameCount:-1;
+            }
+            if (_presentationTier == RoaActorPresentationTier.Hidden) return;
 
             if (_injuryIndicator != null && _injuryIndicator.gameObject.activeSelf)
             {
@@ -1601,13 +1982,13 @@ namespace RealmOfAshes.Game
             }
             if (_dead)
             {
+                if (PhysicalDeathOwnsPose) { UpdateGroundShadow(); return; }
                 float deathElapsed = _deathFallStarted
                     ? Time.unscaledTime - _deathStartedAt : DeathSettleSeconds;
                 FreezeDeathPose(deathElapsed);
                 ApplyDeathSettleForDiagnostics(deathElapsed);
-                float deathGroundY = transform.parent != null
-                    ? transform.parent.position.y : transform.position.y;
-                GroundDeathForDiagnostics(deathGroundY);
+                // RoaCorpseGrounding runs after the visible retargeted skin
+                // (order 1000), so it sees this frame's actual deformed surface.
                 // Оружие остаётся у кисти и после перехода в позу смерти, но без
                 // дорогого IK и проб столкновения ствола.
                 if (_weapon != null) _weapon.ApplyReduced();
@@ -1670,12 +2051,24 @@ namespace RealmOfAshes.Game
             // Хват и оружие поверх позы: кисть считается от таза и позвоночника,
             // которые направленная поза уже развернула.
             // Во время действия руки ведёт клип: оружие просто держится в кисти.
+            // То же правило нужно для действий без отдельного клипа: иначе IK
+            // прицеливания сразу возвращает руки в стойку и скрывает жест.
+            bool activityHands = _activityPresentationWeight > 0.01f && !_locomoting
+                && !Turning && !_hitReaction.Active
+                && Time.time >= _attackUntil && Time.time >= _hurtUntil
+                && (_activityPresentation == "rest" || _activityPresentation == "heal"
+                    || _activityPresentation == "grenade" || _activityPresentation == "ability"
+                    || _activityPresentation == "eat" || _activityPresentation == "search"
+                    || _activityPresentation == "gather" || _activityPresentation == "loot"
+                    || _activityPresentation == "work" || _activityPresentation == "social"
+                    || (HasOccupationalPresentation&&OccupationalFrame.HandsWeight>.001f));
             if (_weapon != null)
             {
-                if (ActionActive) _weapon.ApplyHeld();
+                if (ActionActive || activityHands) _weapon.ApplyHeld();
                 else _weapon.Apply(_aimPoint, _hasAim);
             }
-            if (_offhandWeapon != null) _offhandWeapon.Apply(_aimPoint, _hasAim, _weapon);
+            if (_offhandWeapon != null && !activityHands)
+                _offhandWeapon.Apply(_aimPoint, _hasAim, _weapon);
 
             // Травма — самый верхний визуальный слой. Перелом руки намеренно
             // ослабляет идеальный IK-хват, а перелом ноги остаётся видим поверх
@@ -1706,7 +2099,10 @@ namespace RealmOfAshes.Game
                     _riderWeight = 0f;
                     _rideYawRate = 0f;
                     _rideHasYaw = false;
+                    _rideSlopeRotation = Quaternion.identity;
+                    _rideGroundLift = 0f;
                     transform.localRotation = Quaternion.identity;
+                    transform.localPosition = _rideBaseLocalPosition;
                     if (_modelRoot != null) _modelRoot.localPosition = _modelRootRest;
                     SetHeldWeaponsStowed(false);
                 }
@@ -1722,9 +2118,16 @@ namespace RealmOfAshes.Game
             float speed = _riding ? _rideSpeed : 0f;
             float lean = _vehicle.Step(speed, _rideYawRate, dt);
 
-            // Крен — всего узла персонажа: седок и транспорт ложатся в вираж вместе,
-            // вокруг линии касания колёс.
-            transform.localRotation = Quaternion.Euler(0f, 0f, lean * _riderWeight);
+            // Седок и транспорт делят одну опорную плоскость: на подъёме переднее
+            // колесо не может уйти под землю, на поперечном склоне опираются оба борта.
+            Quaternion leanRotation = Quaternion.Euler(0f, 0f, lean * _riderWeight);
+            Vector3 basePosition = transform.parent != null
+                ? transform.parent.TransformPoint(_rideBaseLocalPosition)
+                : transform.position - Vector3.up * _rideGroundLift;
+            Quaternion yawRotation = transform.parent != null
+                ? transform.parent.rotation : Quaternion.Euler(0f, yaw, 0f);
+            _vehicle.ApplyRiderGroundPose(transform, _rideBaseLocalPosition, basePosition,
+                yawRotation, leanRotation, dt, ref _rideSlopeRotation, ref _rideGroundLift);
             // Корень скелета каждый кадр с места покоя: посадка в седло — сдвиг от него.
             if (_modelRoot != null) _modelRoot.localPosition = _modelRootRest;
 
@@ -1737,7 +2140,11 @@ namespace RealmOfAshes.Game
 
         private void UpdateGroundShadow()
         {
-            if (!_groundingActive || !_groundShadow.Ready) return;
+            if (!_groundShadow.Ready) return;
+            // The settled visible skin casts its own shadow. The standing rig's
+            // blob would otherwise remain behind the physical corpse.
+            _groundShadow.SetActive(_groundingActive && !PhysicalDeathOwnsPose);
+            if (!_groundingActive || PhysicalDeathOwnsPose) return;
             Vector3 actorPosition = _dead && transform.parent != null
                 ? transform.parent.position : transform.position;
             if (_dead && TryGetDeathShadowCenter(out Vector3 corpseCenter))
@@ -1796,9 +2203,11 @@ namespace RealmOfAshes.Game
 
         private void ApplyActivityPresentation(float dt)
         {
-            bool actionBlocked = _dead || _locomoting || Turning || _hitReaction.Active
+            bool actionBlocked = _dead || (_locomoting && _activityPresentation != "emerge")
+                || Turning || _hitReaction.Active
                 || Time.time < _attackUntil || Time.time < _hurtUntil
-                || string.IsNullOrEmpty(_activityPresentation);
+                || (HasOccupationalPresentation && OccupationalCombatActive)
+                || (string.IsNullOrEmpty(_activityPresentation)&&!HasOccupationalPresentation);
             float targetWeight = actionBlocked ? 0f : 1f;
             float blendSpeed = targetWeight > _activityPresentationWeight ? 3.6f : 8f;
             _activityPresentationWeight = Mathf.MoveTowards(_activityPresentationWeight,
@@ -1812,6 +2221,11 @@ namespace RealmOfAshes.Game
             float t = Time.time + _activityPhaseOffset * 7.13f;
             float slow = Mathf.Sin(t * 0.82f);
             float pulse = Mathf.Sin(t * 2.35f);
+            if(HasOccupationalPresentation)
+            {
+                if(_hitReaction.Active||Time.time<_attackUntil||Time.time<_hurtUntil||OccupationalCombatActive)return;
+                var pose=OccupationalFrame;AddBoneOffset("spine_02",pose.Spine.x*weight,pose.Spine.y*weight,pose.Spine.z*weight);AddBoneOffset("head",pose.Head.x*weight,pose.Head.y*weight,pose.Head.z*weight);AddBoneOffset("upperarm_r",pose.RightArm.x*weight,pose.RightArm.y*weight,pose.RightArm.z*weight);AddBoneOffset("upperarm_l",pose.LeftArm.x*weight,pose.LeftArm.y*weight,pose.LeftArm.z*weight);return;
+            }
             switch (_activityPresentation)
             {
                 case "work":
@@ -1839,6 +2253,21 @@ namespace RealmOfAshes.Game
                     AddBoneOffset("head", -0.015f * weight,
                         Mathf.Sin(t * 0.55f) * 0.10f * weight, 0f);
                     break;
+                case "observe":
+                    AddBoneOffset("spine_03", -0.025f * weight,
+                        Mathf.Sin(t * 0.68f) * 0.045f * weight, 0f);
+                    AddBoneOffset("head", -0.055f * weight,
+                        Mathf.Sin(t * 1.15f) * 0.20f * weight, 0f);
+                    break;
+                case "detect":
+                    float alert = Mathf.Clamp01((Time.time - _activityChangedAt) / 0.28f);
+                    AddBoneOffset("spine_03", -0.08f * alert * weight,
+                        0.07f * alert * weight, 0f);
+                    AddBoneOffset("head", -0.11f * alert * weight,
+                        0.12f * alert * weight, 0f);
+                    AddBoneOffset("upperarm_l", -0.16f * alert * weight, 0f,
+                        -0.13f * alert * weight);
+                    break;
                 case "social":
                     AddBoneOffset("spine_03", -0.025f * weight,
                         slow * 0.025f * weight, slow * 0.018f * weight);
@@ -1858,10 +2287,76 @@ namespace RealmOfAshes.Game
                         (0.24f + pulse * 0.045f) * weight);
                     break;
                 case "rest":
-                    AddBoneOffset("spine_03", 0.025f * weight,
+                    AddBoneOffset("spine_03", (0.075f + slow * 0.018f) * weight,
                         slow * 0.018f * weight, slow * 0.022f * weight);
-                    AddBoneOffset("head", 0.025f * weight,
+                    AddBoneOffset("head", (0.055f + slow * 0.02f) * weight,
                         slow * 0.025f * weight, -slow * 0.025f * weight);
+                    AddBoneOffset("upperarm_r", 0.12f * weight, 0f, 0.16f * weight);
+                    AddBoneOffset("upperarm_l", 0.12f * weight, 0f, -0.16f * weight);
+                    break;
+                case "emerge":
+                    float rise = 1f - Mathf.Clamp01((Time.time - _activityChangedAt) / 1.2f);
+                    AddBoneOffset("spine_02", 0.17f * rise * weight, 0f, 0f);
+                    AddBoneOffset("head", -0.11f * rise * weight, slow * 0.02f * weight, 0f);
+                    AddBoneOffset("upperarm_r", -0.18f * rise * weight, 0f, 0.11f * rise * weight);
+                    AddBoneOffset("upperarm_l", -0.18f * rise * weight, 0f, -0.11f * rise * weight);
+                    break;
+                case "search":
+                    AddBoneOffset("spine_02", 0.06f * weight, slow * 0.025f * weight, 0f);
+                    AddBoneOffset("head", -0.08f * weight, slow * 0.13f * weight, 0f);
+                    break;
+                case "gather":
+                    AddBoneOffset("spine_02", 0.11f * weight, 0f, 0f);
+                    AddBoneOffset("head", -0.08f * weight, slow * 0.045f * weight, 0f);
+                    AddBoneOffset("upperarm_r", -0.13f * weight, 0f,
+                        (0.20f + pulse * 0.08f) * weight);
+                    AddBoneOffset("upperarm_l", -0.09f * weight, 0f,
+                        (-0.18f - pulse * 0.04f) * weight);
+                    break;
+                case "ability":
+                    // A readable off-hand artifact gesture until a dedicated
+                    // authored activation clip exists. Combat hits still win.
+                    AddBoneOffset("spine_03", -0.035f * weight,
+                        0.10f * weight, 0f);
+                    AddBoneOffset("head", -0.04f * weight,
+                        0.08f * weight, 0f);
+                    AddBoneOffset("upperarm_l", -0.35f * weight, 0f,
+                        (-0.48f - pulse * 0.035f) * weight);
+                    AddBoneOffset("upperarm_r", -0.05f * weight, 0f,
+                        0.08f * weight);
+                    break;
+                case "grenade":
+                    // The explicit server action winds up and releases with the
+                    // off-hand while the weapon stays in the gun hand.
+                    float throwPhase = Mathf.Clamp01((Time.time - _activityChangedAt) / 1.1f);
+                    float windup = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(throwPhase / 0.53f));
+                    float release = Mathf.SmoothStep(0f, 1f,
+                        Mathf.Clamp01((throwPhase - 0.53f) / 0.31f));
+                    AddBoneOffset("spine_03", -0.06f * windup * weight,
+                        -0.12f * (windup - release) * weight, 0f);
+                    AddBoneOffset("upperarm_l", (-0.55f * windup + 0.85f * release) * weight,
+                        0f, (-0.48f * windup + 0.22f * release) * weight);
+                    AddBoneOffset("head", -0.04f * windup * weight, 0f, 0f);
+                    break;
+                case "loot":
+                    AddBoneOffset("spine_02", 0.18f * weight, 0f, 0f);
+                    AddBoneOffset("head", -0.1f * weight, slow * 0.035f * weight, 0f);
+                    AddBoneOffset("upperarm_r", -0.16f * weight, 0f, (0.2f + pulse * 0.1f) * weight);
+                    AddBoneOffset("upperarm_l", -0.12f * weight, 0f, (-0.16f - pulse * 0.08f) * weight);
+                    break;
+                case "heal":
+                    AddBoneOffset("spine_02", 0.09f * weight, 0f, 0f);
+                    AddBoneOffset("head", -0.1f * weight, 0f, 0f);
+                    // Leave the gun hand near its grip while the free hand
+                    // applies a bandage; the full two-hand pose is for fists.
+                    bool carrying = !string.IsNullOrEmpty(WeaponId) && WeaponId != "fists";
+                    AddBoneOffset("upperarm_r", (carrying ? -0.05f : -0.4f + pulse * 0.04f) * weight,
+                        0f, (carrying ? 0.08f : 0.42f + pulse * 0.05f) * weight);
+                    AddBoneOffset("upperarm_l", -0.35f * weight, 0f, -0.38f * weight);
+                    break;
+                case "cover":
+                    AddBoneOffset("spine_02", 0.16f * weight, 0f, 0f);
+                    AddBoneOffset("head", -0.04f * weight, slow * 0.08f * weight, 0f);
                     break;
             }
         }
@@ -1877,8 +2372,8 @@ namespace RealmOfAshes.Game
                     Written = bone.localRotation
                 };
             }
-            bone.localRotation = bone.localRotation * Quaternion.Euler(
-                x * Mathf.Rad2Deg, y * Mathf.Rad2Deg, z * Mathf.Rad2Deg);
+            RoaBoneSpace.AddLocal(bone, Quaternion.Euler(
+                x * Mathf.Rad2Deg, y * Mathf.Rad2Deg, z * Mathf.Rad2Deg));
         }
 
         // Открывает окно процедурных смещений кадра. Кость, которую аниматор в
@@ -2037,10 +2532,10 @@ namespace RealmOfAshes.Game
 
         private string StrafeClip(int sign, float speed)
         {
-            string side = sign > 0 ? "right" : "left";
-            // Приставной шаг быстрее обычного бокового: у клипа свои ноги и темп.
-            if (speed > StrafeRunSpeed && _clips.Contains("strafe_run_" + side)) return "strafe_run_" + side;
-            return "strafe_" + side;
+            string run = sign > 0 ? "strafe_run_right" : "strafe_run_left";
+            // These clip names are immutable: do not allocate them at crowd cadence.
+            if (speed > StrafeRunSpeed && _clips.Contains(run)) return run;
+            return sign > 0 ? "strafe_right" : "strafe_left";
         }
 
         private static bool IsStrafeClip(string clip)
@@ -2185,6 +2680,8 @@ namespace RealmOfAshes.Game
             if (!_clips.Contains(clip)) clip = _clips.Contains("idle") ? "idle" : null;
             if (clip == null || clip == _currentClip) return;
 
+            _nativeAnimationClock?.Advance(Time.timeAsDouble);
+
             string previous = _currentClip;
             float phase = 0f;
             bool preservePhase = IsCyclicLocomotion(previous) && IsCyclicLocomotion(clip);
@@ -2202,7 +2699,13 @@ namespace RealmOfAshes.Game
                 : previous == "turn" || clip == "turn" ? 0.10f
                 : preservePhase ? 0.18f
                 : 0.14f;
-            _animation.CrossFade(clip, fade);
+            CrossFadeAnimation(clip, fade);
+        }
+
+        private void CrossFadeAnimation(string clip,float seconds)
+        {
+            if(_nativeAnimationClock!=null)_nativeAnimationClock.CrossFade(clip,seconds,Time.timeAsDouble);
+            else _animation.CrossFade(clip,seconds);
         }
 
         /// <summary>

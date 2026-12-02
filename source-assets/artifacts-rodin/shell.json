@@ -1,0 +1,15 @@
+{
+  "id": "shell",
+  "provider": "Hyper3D Rodin",
+  "generationId": "40fd4a92-95c1-4f35-b04e-9a2457b8b0dd",
+  "reference_upload_ids": [
+    "64777583-52a5-45e6-8c26-178761ab3bee"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A fist-sized ochre shell made of six thick overlapping asymmetric mineral plates arching over a dark hollow underside. Layered chipped edges, striated sandstone and bronze surfaces, recessed cool gray seams. Strong domed carapace silhouette, not a helmet. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/shell.png"
+}

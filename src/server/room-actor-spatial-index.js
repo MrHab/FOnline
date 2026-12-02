@@ -88,6 +88,9 @@ function buildRoomActorSpatialIndex(actors, options = {}) {
     records,
     size: records.length,
     cellCount: cells.size,
+    // Each deduplicated point record belongs to exactly one cell. Queries can
+    // preserve source order without building a second deduplication Map.
+    uniquePointCells: true,
     isLiving
   };
 }
@@ -138,6 +141,49 @@ function queryRoomActorSpatialIndex(index, x, z, radius, options = {}) {
   const maxCellX = spatialCellCoordinate(centerX + reach, cellSize);
   const minCellZ = spatialCellCoordinate(centerZ - reach, cellSize);
   const maxCellZ = spatialCellCoordinate(centerZ + reach, cellSize);
+  if (index.uniquePointCells === true) {
+    const complex = options.exclude !== undefined || options.excludeActors != null || options.excludeIds != null;
+    const exclusions = complex ? normalizedExclusions(options) : null;
+    const rawExcludedActor = complex ? null : options.excludeActor;
+    const excludedActor = rawExcludedActor && typeof rawExcludedActor === 'object' ? rawExcludedActor : null;
+    const excludedId = complex ? '' : String(options.excludeId || '');
+    const candidates = [];
+    const cellCount = (maxCellX - minCellX + 1) * (maxCellZ - minCellZ + 1);
+    if (Array.isArray(index.records) && cellCount >= index.records.length) {
+      // In lightly populated rooms a wide query would visit more mostly empty
+      // buckets than there are actors. Read the same build-time cell snapshot
+      // directly, already in source order; keep live filtering and exclusions.
+      // Nearby queries in crowded rooms still take the grid path below.
+      for (const record of index.records) {
+        if (!(record.cellX >= minCellX && record.cellX <= maxCellX
+          && record.cellZ >= minCellZ && record.cellZ <= maxCellZ)) continue;
+        const actor = record.actor;
+        if (exclusions
+          ? exclusions.excludedActors.has(actor) || (record.id && exclusions.excludedIds.has(record.id))
+          : actor === excludedActor || (record.id && record.id === excludedId)) continue;
+        if (index.isLiving(actor)) candidates.push(actor);
+      }
+      return candidates;
+    }
+    for (let cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
+      for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
+        const records = index.cells.get(spatialCellKey(cellX, cellZ));
+        if (!records) continue;
+        for (const record of records) {
+          const actor = record.actor;
+          if (exclusions
+            ? exclusions.excludedActors.has(actor) || (record.id && exclusions.excludedIds.has(record.id))
+            : actor === excludedActor || (record.id && record.id === excludedId)) continue;
+          if (index.isLiving(actor)) candidates.push(record);
+        }
+      }
+    }
+    // Cell arrays are already in source order. Several cells need only one
+    // record array, sorted in place and converted to live actor references.
+    if (minCellX !== maxCellX || minCellZ !== maxCellZ) candidates.sort((a, b) => a.order - b.order);
+    for (let i = 0; i < candidates.length; i++) candidates[i] = candidates[i].actor;
+    return candidates;
+  }
   const { excludedActors, excludedIds } = normalizedExclusions(options);
   const byOrder = new Map();
 

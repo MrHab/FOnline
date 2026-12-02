@@ -2,21 +2,12 @@
   "schema": "realm.economyRecipes.v1",
   "version": 1,
   "recipes": {
-    "ammoParts": {
-      "station": "ammo_bench",
-      "workHours": 1.5,
-      "outputQty": 4,
-      "inputs": {
-        "scrap": 3,
-        "ore": 1.5
-      }
-    },
     "electronics": {
       "station": "energy_bench",
       "workHours": 2,
       "outputQty": 2,
       "inputs": {
-        "scrap": 3,
+        "metalBar": 1,
         "chemicals": 1
       }
     },
@@ -25,8 +16,7 @@
       "workHours": 3,
       "outputQty": 2,
       "inputs": {
-        "ore": 6,
-        "scrap": 5
+        "metalBar": 3
       }
     },
     "medicine": {
@@ -34,8 +24,8 @@
       "workHours": 2,
       "outputQty": 3,
       "inputs": {
-        "water": 4,
-        "chemicals": 1
+        "chemicals": 2,
+        "culinaryHerbs": 2
       }
     },
     "ammo9": {
@@ -43,8 +33,7 @@
       "workHours": 1,
       "outputQty": 24,
       "inputs": {
-        "ammoParts": 5,
-        "scrap": 1
+        "metalBar": 1
       }
     },
     "ammo556": {
@@ -52,8 +41,7 @@
       "workHours": 1.5,
       "outputQty": 16,
       "inputs": {
-        "ammoParts": 6,
-        "scrap": 1
+        "metalBar": 1
       }
     },
     "shotgunShell": {
@@ -61,8 +49,7 @@
       "workHours": 1.5,
       "outputQty": 10,
       "inputs": {
-        "ammoParts": 5,
-        "scrap": 1
+        "metalBar": 1
       }
     },
     "rocketAmmo": {
@@ -70,7 +57,6 @@
       "workHours": 4,
       "outputQty": 2,
       "inputs": {
-        "ammoParts": 5,
         "electronics": 2,
         "oil": 1
       }
@@ -109,7 +95,7 @@
       "inputs": {
         "medicine": 4,
         "chemicals": 1,
-        "scrap": 1
+        "metalBar": 1
       }
     },
     "doctorBag": {
@@ -119,7 +105,7 @@
       "inputs": {
         "medicine": 5,
         "electronics": 1,
-        "scrap": 2
+        "metalBar": 1
       }
     },
     "antibiotics": {
@@ -132,11 +118,11 @@
       }
     },
     "repairKit": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 3,
       "outputQty": 2,
       "inputs": {
-        "scrap": 6,
+        "metalBar": 2,
         "electronics": 2
       }
     },
@@ -145,7 +131,7 @@
       "workHours": 5,
       "outputQty": 1,
       "inputs": {
-        "scrap": 8,
+        "metalBarT2": 3,
         "electronics": 2,
         "wood": 2
       }
@@ -155,7 +141,7 @@
       "workHours": 3,
       "outputQty": 1,
       "inputs": {
-        "scrap": 5,
+        "metalBarT2": 2,
         "wood": 2
       }
     },
@@ -164,7 +150,7 @@
       "workHours": 3,
       "outputQty": 1,
       "inputs": {
-        "scrap": 4,
+        "metalBar": 2,
         "wood": 3
       }
     },
@@ -173,7 +159,7 @@
       "workHours": 2,
       "outputQty": 1,
       "inputs": {
-        "scrap": 3
+        "metalBar": 1
       }
     },
     "pistol": {
@@ -182,8 +168,7 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 1,
-        "scrap": 4,
-        "ammoParts": 2
+        "metalBar": 2
       }
     },
     "rifle": {
@@ -192,7 +177,7 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 2,
-        "scrap": 5,
+        "metalBarT2": 2,
         "wood": 2
       }
     },
@@ -202,7 +187,7 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 2,
-        "scrap": 7,
+        "metalBarT3": 2,
         "wood": 2
       }
     },
@@ -212,8 +197,7 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 4,
-        "scrap": 8,
-        "ammoParts": 4
+        "metalBarT3": 3
       }
     },
     "machineGun": {
@@ -222,8 +206,7 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 6,
-        "scrap": 12,
-        "ammoParts": 6
+        "metalBarT3": 4
       }
     },
     "laserPistol": {
@@ -252,7 +235,7 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 4,
-        "scrap": 10,
+        "metalBarT4": 3,
         "oil": 4
       }
     },
@@ -262,44 +245,43 @@
       "outputQty": 1,
       "inputs": {
         "weaponParts": 7,
-        "scrap": 14,
+        "metalBarT5": 4,
         "electronics": 5
       }
     },
     "leather": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 4,
       "outputQty": 1,
       "inputs": {
-        "scrap": 5,
+        "metalBar": 2,
         "chemicals": 1
       }
     },
     "metalArmor": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 8,
       "outputQty": 1,
       "inputs": {
-        "scrap": 12,
+        "metalBarT2": 4,
         "ore": 4
       }
     },
     "ballisticVest": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 10,
       "outputQty": 1,
       "inputs": {
-        "scrap": 10,
-        "ammoParts": 5,
+        "metalBarT3": 3,
         "chemicals": 2
       }
     },
     "combatArmor": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 18,
       "outputQty": 1,
       "inputs": {
-        "scrap": 18,
+        "metalBarT4": 5,
         "electronics": 6,
         "chemicals": 4
       }
@@ -310,15 +292,15 @@
       "outputQty": 1,
       "inputs": {
         "chemicals": 10,
-        "scrap": 6
+        "metalBar": 2
       }
     },
     "heavyArmor": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 24,
       "outputQty": 1,
       "inputs": {
-        "scrap": 26,
+        "metalBarT5": 8,
         "ore": 10,
         "electronics": 6
       }
@@ -330,32 +312,32 @@
       "inputs": {
         "electronics": 16,
         "chemicals": 8,
-        "scrap": 10
+        "metalBarT2": 3
       }
     },
     "helmet": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 3,
       "outputQty": 1,
       "inputs": {
-        "scrap": 4
+        "metalBarT2": 2
       }
     },
     "tacticalHelmet": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 6,
       "outputQty": 1,
       "inputs": {
-        "scrap": 6,
+        "metalBarT3": 2,
         "electronics": 2
       }
     },
     "assaultHelmet": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 8,
       "outputQty": 1,
       "inputs": {
-        "scrap": 8,
+        "metalBarT4": 3,
         "electronics": 3
       }
     },
@@ -364,7 +346,7 @@
       "workHours": 2,
       "outputQty": 1,
       "inputs": {
-        "scrap": 3,
+        "metalBar": 1,
         "chemicals": 1
       }
     },
@@ -373,16 +355,16 @@
       "workHours": 4,
       "outputQty": 1,
       "inputs": {
-        "scrap": 4,
+        "metalBarT2": 2,
         "chemicals": 2
       }
     },
     "reinforcedBoots": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 5,
       "outputQty": 1,
       "inputs": {
-        "scrap": 6,
+        "metalBarT3": 2,
         "ore": 2
       }
     },
@@ -391,7 +373,7 @@
       "workHours": 4,
       "outputQty": 1,
       "inputs": {
-        "scrap": 5,
+        "metalBarT2": 2,
         "chemicals": 1
       }
     },
@@ -401,7 +383,7 @@
       "outputQty": 1,
       "inputs": {
         "ore": 4,
-        "scrap": 4,
+        "metalBarT2": 2,
         "wood": 2
       }
     },
@@ -410,7 +392,7 @@
       "workHours": 3,
       "outputQty": 1,
       "inputs": {
-        "scrap": 5,
+        "metalBarT2": 2,
         "wood": 3
       }
     },
@@ -419,7 +401,7 @@
       "workHours": 6,
       "outputQty": 1,
       "inputs": {
-        "scrap": 8,
+        "metalBarT3": 3,
         "weaponParts": 3,
         "wood": 2
       }
@@ -429,7 +411,7 @@
       "workHours": 2,
       "outputQty": 1,
       "inputs": {
-        "scrap": 4
+        "metalBar": 2
       }
     },
     "preWarHelmet": {
@@ -437,7 +419,7 @@
       "workHours": 5,
       "outputQty": 1,
       "inputs": {
-        "scrap": 6,
+        "metalBarT5": 2,
         "electronics": 3
       }
     },
@@ -446,7 +428,7 @@
       "workHours": 4,
       "outputQty": 1,
       "inputs": {
-        "scrap": 5,
+        "metalBarT4": 2,
         "wood": 1
       }
     },
@@ -465,7 +447,7 @@
       "outputQty": 2,
       "inputs": {
         "electronics": 2,
-        "scrap": 1
+        "metalBar": 1
       }
     },
     "alloyPlate": {
@@ -474,7 +456,7 @@
       "outputQty": 2,
       "inputs": {
         "ore": 3,
-        "scrap": 2
+        "metalBar": 1
       }
     },
     "spectrumSample": {
@@ -500,7 +482,7 @@
       "workHours": 3,
       "outputQty": 1,
       "inputs": {
-        "scrap": 4,
+        "metalBar": 2,
         "alloyPlate": 1
       }
     },
@@ -530,7 +512,7 @@
       "outputQty": 1,
       "inputs": {
         "electronics": 2,
-        "scrap": 2
+        "metalBar": 1
       }
     },
     "artifactDetectorMk2": {
@@ -554,44 +536,44 @@
       }
     },
     "motorcycle": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 36,
       "outputQty": 1,
       "inputs": {
-        "scrap": 30,
+        "metalBarT2": 9,
         "ore": 12,
         "electronics": 8,
         "oil": 6
       }
     },
     "moped": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 16,
       "outputQty": 1,
       "inputs": {
-        "scrap": 14,
+        "metalBar": 4,
         "ore": 4,
         "electronics": 2,
         "oil": 3
       }
     },
     "pickup": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 52,
       "outputQty": 1,
       "inputs": {
-        "scrap": 48,
+        "metalBarT2": 14,
         "ore": 18,
         "electronics": 10,
         "oil": 9
       }
     },
     "armyTruck": {
-      "station": "repair_bench",
+      "station": "tool_bench",
       "workHours": 70,
       "outputQty": 1,
       "inputs": {
-        "scrap": 70,
+        "metalBarT2": 20,
         "ore": 26,
         "electronics": 12,
         "oil": 12

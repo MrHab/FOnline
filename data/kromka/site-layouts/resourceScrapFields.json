@@ -1,0 +1,541 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceScrapFields",
+  "site": {
+    "id": "resourceScrapFields",
+    "zone": "z_02_09",
+    "name": "Сортировочные поля",
+    "kind": "resource",
+    "safe": true,
+    "center": {
+      "x": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 84,
+      "z": 68
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -40
+  },
+  "objects": [
+    {
+      "id": "dispatch",
+      "prefab": "SM_Bld_Junk_Shelter_06",
+      "x": -30,
+      "z": -23,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Пост сортировочной смены"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": -17,
+      "z": -22,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": -15.2,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "pipe_fraction_0",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -30,
+      "z": -2,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_1",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -22,
+      "z": -2,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_2",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -30,
+      "z": 3,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_3",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -22,
+      "z": 3,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_4",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -30,
+      "z": 8,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_5",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -22,
+      "z": 8,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_6",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -30,
+      "z": 13,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_7",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -22,
+      "z": 13,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_8",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -30,
+      "z": 18,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "pipe_fraction_9",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -22,
+      "z": 18,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Отделение трубного металлолома"
+    },
+    {
+      "id": "sheet_fraction_0",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": -3,
+      "z": -2,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_1",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": 2,
+      "z": -2,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_2",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": -3,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_3",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": 2,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_4",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": -3,
+      "z": 8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_5",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": 2,
+      "z": 8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_6",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": -3,
+      "z": 13,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_7",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": 2,
+      "z": 13,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_8",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": -3,
+      "z": 18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "sheet_fraction_9",
+      "prefab": "SM_Prop_MetalSheet_01",
+      "x": 2,
+      "z": 18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Листовой лом"
+    },
+    {
+      "id": "vehicle_fraction_0",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 20,
+      "z": -2,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_1",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 28,
+      "z": -2,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_2",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 20,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_3",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 28,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_4",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 20,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_5",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 28,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_6",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 20,
+      "z": 16,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "vehicle_fraction_7",
+      "prefab": "SM_Prop_Car_Wrecked_Stack_01",
+      "x": 28,
+      "z": 16,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Транспортные узлы под разбор"
+    },
+    {
+      "id": "small_scrap_0",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": -3,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Рассортированный мелкий лом"
+    },
+    {
+      "id": "small_scrap_1",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 1,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Рассортированный мелкий лом"
+    },
+    {
+      "id": "small_scrap_2",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 5,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Рассортированный мелкий лом"
+    },
+    {
+      "id": "small_scrap_3",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 9,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Рассортированный мелкий лом"
+    },
+    {
+      "id": "small_scrap_4",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 13,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Рассортированный мелкий лом"
+    },
+    {
+      "id": "small_scrap_5",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 17,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Рассортированный мелкий лом"
+    },
+    {
+      "id": "shipping",
+      "prefab": "SM_Prop_Shipping_Container_01",
+      "x": 32,
+      "z": -22,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Вывоз отсортированных фракций"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -17,
+      "z": -19,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ящик сортировщиков"
+    },
+    {
+      "id": "container_visual_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 22,
+      "z": 21,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Схрон в отвале"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "scrapfields_cargo_crate",
+      "name": "Ящик сортировщиков",
+      "tier": "basic",
+      "tx": 9,
+      "tz": 10,
+      "x": -17,
+      "y": 0.1,
+      "z": -19,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 3
+        },
+        {
+          "id": "ore",
+          "qty": 1
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    },
+    {
+      "id": "scrapfields_heap_stash",
+      "name": "Схрон в отвале",
+      "tier": "wasteland",
+      "tx": 29,
+      "tz": 23,
+      "x": 22,
+      "y": 0.1,
+      "z": 21,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 2
+        },
+        {
+          "id": "wood",
+          "qty": 3
+        }
+      ],
+      "visual": "container_visual_1",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 97.26664381996535
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -26,
+      "distance": 26
+    }
+  ],
+  "notes": "Сортировочные поля: отдельно трубы, листовой металл, транспортные узлы и мелкий лом; прямые коридоры между фракциями, стол разбора и погрузка. Безопасный островок сохранён."
+}

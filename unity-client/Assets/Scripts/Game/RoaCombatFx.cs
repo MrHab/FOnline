@@ -12,7 +12,7 @@ namespace RealmOfAshes.Game
     /// Pooled visual-only combat effects. Damage stays authoritative; this
     /// component consumes the same volatile shot relay as the web client.
     /// </summary>
-    public sealed class RoaCombatFx : MonoBehaviour
+    public sealed partial class RoaCombatFx : MonoBehaviour
     {
         public struct WeaponFxProfile
         {
@@ -75,6 +75,14 @@ namespace RealmOfAshes.Game
             public const float Life = 0.46f;
         }
 
+        private sealed class EchoMarker
+        {
+            public GameObject Root;
+            public Material Material;
+            public float Until;
+            public float Started;
+        }
+
         private const int InitialTracerPool = 24;
         private const int InitialFlashPool = 16;
         private const int InitialImpactPool = 20;
@@ -84,6 +92,7 @@ namespace RealmOfAshes.Game
         private readonly List<FlashFx> _flashes = new List<FlashFx>();
         private readonly List<ImpactFx> _impacts = new List<ImpactFx>();
         private readonly List<ExplosionFx> _explosions = new List<ExplosionFx>();
+        private readonly List<EchoMarker> _echoMarkers = new List<EchoMarker>();
         private readonly List<SpeechBubble> _speech = new List<SpeechBubble>();
 
         public RoaAudio Audio;
@@ -97,6 +106,8 @@ namespace RealmOfAshes.Game
         /// себя всегда видим.
         /// </summary>
         public RoaFogOfWar Fog;
+        public RoaRemotePlayers RemotePlayers;
+        public RoaLocationLoader Loader;
 
         private RoaSocketClient _socket;
         private RoaEnemies _enemies;
@@ -128,7 +139,7 @@ namespace RealmOfAshes.Game
             float depth = Mathf.Lerp(-0.14f, 0.36f, depthNoise) * scale;
             float sign = (hash & 1u) == 0u ? -1f : 1f;
             Vector3 point = target + side * (lateral * sign) + forward * depth;
-            point.y = Mathf.Max(0.08f, target.y + 0.08f);
+            point.y = target.y + 0.08f;
             return point;
         }
 
@@ -152,6 +163,7 @@ namespace RealmOfAshes.Game
             Unsubscribe();
             _socket = socket;
             _enemies = enemies;
+            WarmArtifactResources();
             if (Polish == null) EnsurePools();
             Subscribe();
         }
@@ -171,12 +183,14 @@ namespace RealmOfAshes.Game
         {
             Unsubscribe();
             DestroyPools();
+            DestroyArtifactResources();
         }
 
         private void Subscribe()
         {
             if (_subscribed || _socket == null) return;
             _socket.OnShot += HandleShot;
+            _socket.OnArtifactAbilityUsed += HandleArtifactAbilityUsed;
             _subscribed = true;
         }
 
@@ -184,9 +198,65 @@ namespace RealmOfAshes.Game
         {
             if (!_subscribed || _socket == null) return;
             _socket.OnShot -= HandleShot;
+            _socket.OnArtifactAbilityUsed -= HandleArtifactAbilityUsed;
             _subscribed = false;
         }
 
+        private void HandleArtifactAbilityUsed(JObject payload)
+        {
+            PlayArtifactAbility(payload);
+        }
+
+        public void ShowArtifactEcho(JArray revealed, float durationSeconds)
+        {
+            if (revealed == null) return;
+            Shader shader = Resources.Load<Shader>("RealmOfAshes/ArtifactVfx");
+            if (shader == null) return;
+            foreach (JToken target in revealed)
+            {
+                if (_echoMarkers.Count >= 24) break;
+                float x = target["x"]?.Value<float>() ?? 0f, z = target["z"]?.Value<float>() ?? 0f;
+                float ground = RoaZoneReliefProjection.GroundHeightAt(x, z, 0f);
+                var root = new GameObject("ArtifactEchoSilhouette");
+                root.transform.SetParent(transform, false);
+                root.transform.position = new Vector3(x, ground, z);
+                var material = new Material(shader) { renderQueue = 4000 };
+                material.SetColor("_Tint", new Color(1.1f, .32f, 2.3f, .6f));
+                material.SetFloat("_Mode", 4); material.SetFloat("_Opacity", .65f);
+                material.SetFloat("_ZTest", (float)CompareFunction.Always);
+                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                material.SetFloat("_DstBlend", (float)BlendMode.One);
+                EchoPart(root.transform, material, PrimitiveType.Capsule, new Vector3(0, 1.12f, 0), new Vector3(.42f, .37f, .25f));
+                EchoPart(root.transform, material, PrimitiveType.Sphere, new Vector3(0, 1.74f, 0), Vector3.one * .28f);
+                EchoPart(root.transform, material, PrimitiveType.Capsule, new Vector3(-.13f, .45f, 0), new Vector3(.16f, .36f, .18f));
+                EchoPart(root.transform, material, PrimitiveType.Capsule, new Vector3(.13f, .45f, 0), new Vector3(.16f, .36f, .18f));
+                EchoPart(root.transform, material, PrimitiveType.Capsule, new Vector3(-.31f, 1.05f, 0), new Vector3(.13f, .32f, .14f));
+                EchoPart(root.transform, material, PrimitiveType.Capsule, new Vector3(.31f, 1.05f, 0), new Vector3(.13f, .32f, .14f));
+                _echoMarkers.Add(new EchoMarker { Root = root, Material = material, Started = Time.unscaledTime,
+                    Until = Time.unscaledTime + Mathf.Max(.1f, durationSeconds) });
+            }
+        }
+
+        private static void SampleArtifactEcho(EchoMarker marker, float now)
+        {
+            float age = Mathf.Max(0, now - marker.Started);
+            if (marker.Root != null) marker.Root.SetActive(now < marker.Until);
+            if (marker.Material != null)
+            {
+                marker.Material.SetFloat("_FxTime", age);
+                marker.Material.SetFloat("_Opacity", .65f * Mathf.Min(1, age / .18f)
+                    * Mathf.Clamp01((marker.Until - now) / .5f));
+            }
+        }
+
+        private static void EchoPart(Transform parent, Material material, PrimitiveType type, Vector3 position, Vector3 scale)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            part.transform.SetParent(parent, false); part.transform.localPosition = position; part.transform.localScale = scale;
+            ReleaseArtifactObject(part.GetComponent<Collider>());
+            Renderer renderer = part.GetComponent<Renderer>(); renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
+        }
         private void HandleShot(JObject payload)
         {
             if (payload == null || payload["fxSuppressed"]?.ToObject<bool>() == true) return;
@@ -196,8 +266,37 @@ namespace RealmOfAshes.Game
                 && !string.Equals(locationId, _socket.Session.LocationId, StringComparison.Ordinal)) return;
             Vector3 start;
             Vector3 end;
-            if (!TryShotEndpoints(payload, out start, out end)) return;
-            PlayShot(start, end, payload["weapon"]?.ToString(), PayloadHasMuzzleStart(payload));
+            if (!TryResolveShotEndpoints(payload, out start, out end, out bool atMuzzle)) return;
+            PlayShot(start, end, payload["weapon"]?.ToString(), atMuzzle);
+        }
+
+        /// <summary>Use the currently rendered weapon, not the relay's old actor height.</summary>
+        public bool TryResolveShotEndpoints(JObject payload, out Vector3 start, out Vector3 end, out bool atMuzzle)
+        {
+            atMuzzle = PayloadHasMuzzleStart(payload);
+            var surface = Loader != null ? Loader.SurfaceOverlay : null;
+            if (!TryShotEndpoints(payload, out start, out end, surface)) return false;
+            string id = payload["shooterId"]?.ToString();
+            string hand = payload["handSlot"]?.ToString() ?? "weapon";
+            bool enemy = payload["enemyShooter"]?.ToObject<bool>() == true;
+            Vector3 origin;
+            bool exact;
+            if (enemy && _enemies != null && _enemies.TryGetShotOrigin(id, hand, out origin, out exact)
+                || !enemy && RemotePlayers != null && RemotePlayers.TryGetShotOrigin(id, hand, out origin, out exact))
+            {
+                start = origin;
+                atMuzzle = exact;
+                end.y = Number(payload["endY"], ShotHeightAt(end.x, end.z, start.y - 1.12f, surface));
+            }
+            return true;
+        }
+
+        public static float ShotHeightAt(float x, float z, float referenceFeet,
+            RoaSurfaceOverlaySampler surface = null)
+        {
+            float ground = surface != null ? surface.HeightAt(x, z, referenceFeet)
+                : RoaZoneReliefProjection.GroundHeightAt(x, z, referenceFeet);
+            return ground + 1.12f;
         }
 
         public void PlayShot(Vector3 start, Vector3 end, string weaponId, bool startAtMuzzle = false)
@@ -209,8 +308,6 @@ namespace RealmOfAshes.Game
             else direction.Normalize();
 
             if (!startAtMuzzle) start += direction * 0.34f;
-            start.y = Mathf.Max(start.y, 1.05f);
-            end.y = Mathf.Max(end.y, 1.02f);
             Audio?.PlayShot(start, end, weaponId);
 
             // Выстрел из тумана слышно, но не видно: вспышка у дула выдала бы
@@ -287,7 +384,7 @@ namespace RealmOfAshes.Game
             EnsurePools();
             ImpactFx impact = AcquireImpact();
             impact.Root.transform.position = new Vector3(
-                target.x, Mathf.Max(0.88f, target.y + 1.02f), target.z);
+                target.x, target.y + 1.02f, target.z);
             impact.Root.transform.localScale = Vector3.one * (killed ? 0.28f : critical ? 0.23f : 0.19f);
             Color color = killed ? new Color(1f, 0.28f, 0.12f)
                 : critical ? new Color(1f, 0.78f, 0.18f) : new Color(1f, 0.48f, 0.30f);
@@ -387,6 +484,13 @@ namespace RealmOfAshes.Game
             }
             for (int i = _explosions.Count - 1; i >= 0; i--) DestroyExplosion(_explosions[i]);
             _explosions.Clear();
+            for (int i = _echoMarkers.Count - 1; i >= 0; i--)
+            {
+                if (_echoMarkers[i].Root != null) ReleaseArtifactObject(_echoMarkers[i].Root);
+                if (_echoMarkers[i].Material != null) ReleaseArtifactObject(_echoMarkers[i].Material);
+            }
+            _echoMarkers.Clear();
+            ClearArtifactVisuals();
             _activeTracerCount = 0;
             _activeFlashCount = 0;
             _activeImpactCount = 0;
@@ -395,6 +499,15 @@ namespace RealmOfAshes.Game
         private void Update()
         {
             float now = Time.unscaledTime;
+            UpdateArtifactVisuals(now);
+            for (int i = _echoMarkers.Count - 1; i >= 0; i--)
+            {
+                SampleArtifactEcho(_echoMarkers[i], now);
+                if (_echoMarkers[i].Until > now) continue;
+                if (_echoMarkers[i].Root != null) ReleaseArtifactObject(_echoMarkers[i].Root);
+                if (_echoMarkers[i].Material != null) ReleaseArtifactObject(_echoMarkers[i].Material);
+                _echoMarkers.RemoveAt(i);
+            }
             for (int i = 0; i < _tracers.Count; i++)
             {
                 TracerFx fx = _tracers[i];
@@ -503,7 +616,8 @@ namespace RealmOfAshes.Game
                 && z != null && z.Type != JTokenType.Null;
         }
 
-        public static bool TryShotEndpoints(JObject payload, out Vector3 start, out Vector3 end)
+        public static bool TryShotEndpoints(JObject payload, out Vector3 start, out Vector3 end,
+            RoaSurfaceOverlaySampler surface = null)
         {
             start = Vector3.zero;
             end = Vector3.zero;
@@ -511,7 +625,11 @@ namespace RealmOfAshes.Game
 
             float sx = Number(payload["startX"], Number(payload["originX"], Number(payload["x"], 0f)));
             float sz = Number(payload["startZ"], Number(payload["originZ"], Number(payload["z"], 0f)));
-            float sy = Number(payload["startY"], 1.12f);
+            // NPC relays still carry a legacy centre Y. Until the actor is loaded,
+            // project that centre onto the current surface instead of trusting it.
+            float sy = payload["enemyShooter"]?.ToObject<bool>() == true
+                ? ShotHeightAt(sx, sz, float.NaN, surface)
+                : Number(payload["startY"], ShotHeightAt(sx, sz, float.NaN, surface));
             start = RoaCoords.ToUnity(sx, sy, sz);
 
             JToken endXToken = payload["endX"];
@@ -519,7 +637,8 @@ namespace RealmOfAshes.Game
             if (endXToken != null && endXToken.Type != JTokenType.Null
                 && endZToken != null && endZToken.Type != JTokenType.Null)
             {
-                end = RoaCoords.ToUnity(Number(endXToken, sx), 1.12f, Number(endZToken, sz));
+                float ex = Number(endXToken, sx), ez = Number(endZToken, sz);
+                end = RoaCoords.ToUnity(ex, Number(payload["endY"], ShotHeightAt(ex, ez, sy - 1.12f, surface)), ez);
                 return (end - start).sqrMagnitude > 0.0001f;
             }
 
@@ -529,7 +648,7 @@ namespace RealmOfAshes.Game
             Vector3 direction = RoaCoords.VelocityToUnity(dirX, dirZ);
             if (direction.sqrMagnitude < 0.0001f) return false;
             end = start + direction.normalized * distance;
-            end.y = 1.12f;
+            end.y = Number(payload["endY"], ShotHeightAt(end.x, end.z, sy - 1.12f, surface));
             return true;
         }
 

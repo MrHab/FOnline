@@ -64,10 +64,10 @@ const unityDynamicEmits = [
   'hackTerminal', 'pickLock',
   'npcTradeExchange'
 ];
-const serverHandlers = sortedUnique(collectMatches(
-  serverSource,
-  /\bsocket\.on\(\s*(['"])([^'"]+)\1/g
-));
+const serverHandlers = sortedUnique([
+  ...collectMatches(serverSource, /\bsocket\.on\(\s*(['"])([^'"]+)\1/g),
+  ...collectMatches(serverSource, /\bserverOnWorldEconomicAction\(\s*socket\s*,\s*(['"])([^'"]+)\1/g)
+]);
 
 assert.strictEqual(
   countMatches(serverSource, /\.emit\(/g),

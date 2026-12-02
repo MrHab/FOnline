@@ -1,0 +1,133 @@
+{
+  "species": "dustling",
+  "label": "Пыльник",
+  "file": "npc_kromka_dustling.glb",
+  "sha256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+  "bytes": 3004596,
+  "topology": {
+    "vertices": 6418,
+    "triangles": 12832,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "joints": 35,
+  "maxInfluences": 4,
+  "animations": [
+    "abrasive_cloud",
+    "attack",
+    "death",
+    "filter_burrow",
+    "hurt",
+    "idle",
+    "run",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 49,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.000424,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "walk": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.00052,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "run": {
+      "sampledFrames": 21,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.00052,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "attack": {
+      "sampledFrames": 29,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.000424,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": 0.000424,
+      "maximumBeforeMetres": 0.000424,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.000576
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.853717,
+      "maximumBeforeMetres": 0.000672,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.854717
+    },
+    "abrasive_cloud": {
+      "sampledFrames": 30,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.0
+    },
+    "filter_burrow": {
+      "sampledFrames": 23,
+      "minimumBeforeMetres": 0.001,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.0
+    }
+  },
+  "source": "Rodin Sketch from three project concept views; project anatomical rig, skin and six actions",
+  "rawSourceSHA256": "e183404a2aa585e7ce93cc529185b1d2fdc6ed14a45494b60fff5c7209398ef0",
+  "nativeTopology": {
+    "vertices": 11668,
+    "triangles": 23332,
+    "connectedComponents": 1,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.3657139822709083e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored; alternating insect tripod gait and anatomical two-bone IK",
+    "legCount": 6,
+    "jointsPerLeg": 4,
+    "deathStandingAxisDotUp": 0.090672,
+    "attackTell": "front and rear shell lift, head and mandibles anticipate the server attack"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending",
+  "sourceDirectory": "art/models/dustling-reference",
+  "combatAnimations": {
+    "abrasive_cloud": {
+      "clip": "abrasive_cloud",
+      "impact01": 0.65,
+      "seconds": 1.2,
+      "motion": "shell vents rise, body braces and mandibles open"
+    },
+    "filter_burrow": {
+      "clip": "filter_burrow",
+      "impact01": 0.65,
+      "seconds": 0.9,
+      "motion": "low head, probing antennae and alternating mandible bites"
+    }
+  },
+  "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+  "combatBlend": "dustling-combat.blend"
+}

@@ -1,0 +1,24 @@
+{
+  "tool": "Hyper3D MCP OAuth",
+  "jobId": "942d98ed-64b7-4b93-b73f-a77419ff9918",
+  "displayUrl": "https://hyper3d.ai/workspace/rodin/942d98ed-64b7-4b93-b73f-a77419ff9918",
+  "parameters": {
+    "geometry_file_format": "glb",
+    "mesh_mode": "Raw",
+    "quality_override": 48000,
+    "tier": "Gen-2.5-High",
+    "texture_delight": true,
+    "prompt": "Single SKLADEN creature matching all 3 views precisely. Extremely broad low hunched body/head of overlapping organic leathery folds; paired forehead lobes, tiny recessed eyes, central narrow vertical wedge muzzle, closed slit mouth. Exactly FOUR separate weight-bearing limbs: two very long thick forearms, massive knuckled hands with short charcoal claws; two short crouched hind legs and small feet. Clean gaps at armpits/elbows/wrists/knees for rigging. Forearms much longer/thicker than hind legs. Desaturated mauve-gray/plum hide, fine skin grain, dark creases, actual rounded fold geometry, subtle faceted Polygon-compatible planes. Engineered tissue organism, NOT gorilla, stone golem or armored bug; no stone texture. Preserve reference heavy silhouette. Neutral grounded stance. Matte PBR, delight textures. No tail, extra limbs, extra animals, horns, clothing, gear, weapons, pedestal, scenery or text. Full body with all feet visible."
+  },
+  "concept": "art/concepts/creatures-v1/03-fold-burned.png",
+  "sourceViews": [
+    "reference-front.png",
+    "reference-side.png",
+    "reference-three-quarter.png"
+  ],
+  "status": "completed surface and rigged standalone candidate; owner artistic acceptance and Unity integration pending",
+  "rawPbrSHA256": "1d161deeaebe323ddc7de719e42ccc86a2a14d518620c31b577ac2d0daca5e91",
+  "packedSourceSHA256": "735a20f6f30b5588e842c143a0245d6d35bacbdc67113219796c7d3636476b59",
+  "candidateSHA256": "a529ace3064123b968bc156ba051c382c91674f19284836994825a64a7c4d016",
+  "processing": "Native scale preserved; mesh reduced from 48000 to 31198 triangles; original albedo and normal retained, matte roughness; project 21-bone anatomical rig, normalized skin and six authored clips with IK and frame-wise ground correction."
+}

@@ -80,6 +80,10 @@ assert.equal(validateCharacterDraft({ ...valid, special: { ...quick.special, str
   'over-budget SPECIAL draft must be rejected');
 assert.equal(validateCharacterDraft({ ...valid, taggedSkills: ['lightWeapons', 'lightWeapons'] }, catalog).ok, false,
   'duplicate tagged skills must be rejected');
+assert.equal(validateCharacterDraft({ ...valid, traits: ['porterStart'] }, catalog).ok, true,
+  'new characters can choose the porter trait');
+assert.equal(validateCharacterDraft({ ...valid, traits: ['traderStart'] }, catalog).ok, false,
+  'new characters cannot choose the legacy trader trait');
 assert.deepEqual(publicCharacterProgressionCatalog(catalog), JSON.parse(JSON.stringify(catalog)));
 
 const server = read('server.js');

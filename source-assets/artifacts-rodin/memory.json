@@ -1,0 +1,20 @@
+{
+  "id": "memory",
+  "provider": "Hyper3D Rodin",
+  "generationId": "1a9f2b9b-b7a9-495e-892b-0c00c4d3131d",
+  "prompt": "Match the SAME crystal artifact in both images: image 1 three-quarter, image 2 front. Thin elongated irregular smoky-quartz plate, 20 cm long, height/width 1.5, thickness 10–15% of height. Jagged fractured crystal perimeter, two unequal broken pointed tips at the top. CLOSED continuous face with translucent smoky lilac/neutral-grey quartz, cracks, reflections, inclusions and pearlescent depth. Three THIN OFFSET ELLIPTICAL overlapping glass lamellae, subtly raised and organically uneven. A SOLID dark oval inclusion enclosed BENEATH glass, below centre. Detailed glass/crystal texture, delicate violet internal highlights, weathered brown-grey rim. Preserve reference silhouette, layers and detailed coloration. NO central opening or hole, NO bowl or deep recess, NO donut, NO perfect round rings, NO concentric machined steps, NO saturated purple plastic, NO pedestal. One solid flattened crystal artifact.",
+  "reference_upload_ids": [
+    "c112a65f-6e33-48a9-8901-bf886576ff0e",
+    "9c8766c2-69b7-4b81-8c57-8d24bea3ceb0"
+  ],
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 18000,
+  "texture_delight": false,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/memory.png",
+  "references": [
+    "source-assets/artifacts-rodin/inputs/memory.png",
+    "source-assets/artifacts-rodin/inputs/memory-revision/front.png"
+  ]
+}

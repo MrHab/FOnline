@@ -13,6 +13,7 @@ const { SIDES, zoneById, zoneLocationId, zoneOfLocation, zoneRecipe } = require(
 const { loadZoneCatalog } = require('./zone-chunks');
 const { COMPASS_NORTH, TILES, buildZone } = require('./zone-builder');
 const { buildCity, cityStationObjects, withoutBuiltPlotFences } = require('./city-builder');
+const { effectiveStations } = require('./municipal-workshops');
 const { designateFiberNodes } = require('./kromka-tiers');
 
 const METRES = TILES * 2;
@@ -163,12 +164,15 @@ function createZoneRuntime({ graph, zonesDir, normalize, validate = () => {}, lo
       // Кроме построенного игроками: станок на выигранном участке — состояние
       // торгов, а не содержимое сцены, и его город обязан собрать по-прежнему.
       if (!catalog) catalog = loadZoneCatalog(zonesDir);
-      const stations = cityStationObjects({ cityId: locationId, plots: authored.cityPlan?.plots },
-        builtStations, catalog.kit);
-      if (!stations.length) return { ...authored, id: locationId, cityZone: true, generated: false };
+      const pads = new Map((authored.objects || []).map(row => [row.id, row]));
+      const plots = (authored.cityPlan?.plots || []).map(plot => ({ ...plot,
+        groundY: Number(pads.get(`${plot.id}_ground`)?.position?.y) || 0 }));
+      const stations = cityStationObjects({ cityId: locationId, plots },
+        effectiveStations(authored, builtStations), catalog.kit);
+      if (!stations.length) return { ...authored, objects: withoutBuiltPlotFences(authored.objects, []), id: locationId, cityZone: true, generated: false };
       // Ревизия меняется вместе с застройкой: по ней клиент и кэш ответа
       // /api/locations/<id> понимают, что город уже другой.
-      const built = crypto.createHash('sha1').update(JSON.stringify(stations.map(row => `${row.id}:${row.prefab || row.name || ''}`))).digest('hex').slice(0, 8);
+      const built = crypto.createHash('sha1').update(JSON.stringify(stations)).digest('hex').slice(0, 8);
       return { ...authored, objects: [...withoutBuiltPlotFences(authored.objects, stations), ...stations], revision: `${authored.revision || ''}-b${built}`,
         id: locationId, cityZone: true, generated: false };
     }

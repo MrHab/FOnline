@@ -1,0 +1,31 @@
+{
+  "schema": "roa.worldExteriorLandscape.v1",
+  "seed": 5127,
+  "reference": "Eroded Vredefort impact structure; broken concentric resistant ridges, inter-ridge valleys and transverse drainage",
+  "sources": [
+    "https://eros.usgs.gov/media-gallery/image-of-the-week/vredefort-impact-structure-south-africa",
+    "https://whc.unesco.org/en/list/1162/"
+  ],
+  "frame": { "centreX": 188, "centreY": 158, "rotationDegrees": -8, "mapPointsPerUnit": 10 },
+  "extent": { "minX": -300, "minY": -280, "maxX": 680, "maxY": 580 },
+  "rings": [
+    { "radiusX": 178, "radiusY": 139, "height": 0.70, "width": 0.045 },
+    { "radiusX": 198, "radiusY": 157, "height": 0.92, "width": 0.049 },
+    { "radiusX": 221, "radiusY": 177, "height": 0.65, "width": 0.052 }
+  ],
+  "seamBlendPoints": 14,
+  "roads": [
+    { "id": "western-tract-continuation", "halfWidth": 0.25, "points": [[20,155],[0,155],[-20,152],[-65,167],[-120,178],[-210,160],[-300,148]] },
+    { "id": "eastern-tract-continuation", "halfWidth": 0.25, "points": [[360,90.882353125],[380,85],[410,80],[450,98],[520,117],[600,122],[680,125]] }
+  ],
+  "rivers": [
+    { "id": "northern-drainage", "points": [[258.2349085,20,-0.7815263125,2.3712325],[258.2349085,5,-0.76,2.4],[250,-15,-0.72,2.6],[238,-44,-0.66,2.5],[239,-80,-0.58,2.4],[250,-118,-0.48,2.2],[263,-160,-0.37,2.0]] },
+    { "id": "southern-outflow", "points": [[230.646249,280,0.32,3.65038],[230.646249,296,0.319,3.8],[241,321,0.28,4.0],[233,350,0.20,3.7],[213,380,0.08,3.4],[207,420,-0.03,3.2],[220,470,-0.12,3.0],[232,580,-0.22,2.8]] },
+    { "id": "southern-basin-join", "points": [[220,284.740089,0.32,3.413317],[226,284.740089,0.32,4.74],[232,292,0.32,3.8]] }
+  ],
+  "waterJunctions": [
+    { "id": "southern-confluence-pool", "level": 0.32, "points": [[220,280],[234.296629,280],[234.45,290],[230,296],[220,288.153406]] }
+  ],
+  "ecology": { "desktopBudget": 240, "mobileBudget": 120, "groupSpacingPoints": 5, "groundCover": "dry grassland, quartzite outcrops, sparse shrubs, riparian tree groups" },
+  "constraints": { "excludeAllPreparedCells": true, "preserveLocalGeometry": true, "preserveGlobalRelief": true, "newPlayableLocations": false }
+}

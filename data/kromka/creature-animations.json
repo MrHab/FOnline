@@ -1,0 +1,30 @@
+{
+  "schema": "kromka.creature-animations.v1",
+  "defaultImpact01": 0.65,
+  "species": {
+    "burned": { "ragged_lunge": { "clip": "ragged_lunge", "impact01": 0.65, "seconds": 1.0, "motion": "stooped forward lunge and asymmetric reaching arm" } },
+    "fold": {
+      "fold_slam": { "clip": "fold_slam", "impact01": 0.65, "seconds": 1.6, "motion": "both forelimbs raised then heavy downward slam" },
+      "tissue_grab": { "clip": "tissue_grab", "impact01": 0.65, "seconds": 1.3, "motion": "one forelimb reaches, closes and pulls back" }
+    },
+    "gari": { "flank_bite": { "clip": "flank_bite", "impact01": 0.65, "seconds": 0.85, "motion": "crouch, neck thrust and jaw snap" } },
+    "rykhlyak": {
+      "bone_charge": { "clip": "bone_charge", "impact01": 0.65, "seconds": 1.4, "motion": "hoof scrape, lowered armored head and forward shoulder thrust" },
+      "shallow_burrow": { "clip": "shallow_burrow", "impact01": 0.65, "seconds": 1.8, "motion": "alternating forehoof digging and low braced body" }
+    },
+    "listener": { "echo_pounce": { "clip": "echo_pounce", "impact01": 0.65, "seconds": 1.1, "motion": "pinnae spread, crouch and two forelimbs strike forward" } },
+    "mourner": {
+      "borrowed_voice": { "clip": "lure", "impact01": 0.65, "seconds": 2.0, "motion": "paired throat sacs inflate and jaw opens for the cry" },
+      "spillway_bite": { "clip": "spillway_bite", "impact01": 0.65, "seconds": 0.95, "motion": "low neck thrust, front paw plant and jaw snap" }
+    },
+    "lantern": { "panic_kick": { "clip": "panic_kick", "impact01": 0.65, "seconds": 1.1, "motion": "weight on forelegs and forceful paired rear kick" } },
+    "dustling": {
+      "abrasive_cloud": { "clip": "abrasive_cloud", "impact01": 0.65, "seconds": 1.2, "motion": "shell vents rise, body braces and mandibles open" },
+      "filter_burrow": { "clip": "filter_burrow", "impact01": 0.65, "seconds": 0.9, "motion": "low head, probing antennae and alternating mandible bites" }
+    }
+  },
+  "supportClips": { "rykhlyak": ["recover"] },
+  "groundClearanceMetres": { "rat": { "run": 0.012 } },
+  "nonCombatSpecies": ["rat"],
+  "rule": "Presentation only: attack IDs, damage, cooldowns and world movement remain server-authoritative. Contact occurs at impact01 when the server windup ends."
+}

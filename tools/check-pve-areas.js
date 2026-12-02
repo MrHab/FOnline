@@ -216,7 +216,8 @@ const pointFor = locationId => {
   const node = mapNodes.find(row => row.locationId === locationId || row.id === locationId);
   return node ? { x: node.x, y: node.y } : null;
 };
-const itemNames = new Map(JSON.parse(read('data/kromka/items.json')).items.map(row => [row.id, row.name]));
+const { itemCatalog } = require('../src/server/kromka-tiers').readTieredCatalogs(path.join(root, 'data'));
+const itemNames = new Map(itemCatalog.items.map(row => [row.id, row.name]));
 // Превью собирается из того, что назвали источники, а не из таблиц добычи:
 // случайные таблицы в мире выключены, и карточка, читавшая их, обещала химикаты
 // и электронику там, где с существа падает один трофей. Что именно сервер
@@ -227,12 +228,12 @@ const itemNames = new Map(JSON.parse(read('data/kromka/items.json')).items.map(r
     packs: [{ creatureTypeId: 'dustling' }, { creatureTypeId: 'rykhlyak' }, { typeName: 'Налётчик' }]
   };
   const sources = {
-    packYield: pack => (pack.typeName ? ['silver', 'scrap', 'weaponParts', 'scrap'] : ['trophy']),
-    areaYield: () => ['ore', 'scrap', 'bad id!', '']
+    packYield: pack => (pack.typeName ? ['silver', 'ore', 'weaponParts', 'ore'] : ['trophy']),
+    areaYield: () => ['wood', 'ore', 'bad id!', '']
   };
-  assert.deepEqual(pve.pveAreaRewardIds(area, sources, 8), ['trophy', 'silver', 'scrap', 'weaponParts', 'ore', 'badid'],
+  assert.deepEqual(pve.pveAreaRewardIds(area, sources, 8), ['trophy', 'silver', 'ore', 'weaponParts', 'wood', 'badid'],
     'Inhabitants come first, the lair nodes after them, every id once.');
-  assert.deepEqual(pve.pveAreaRewardIds(area, sources), ['trophy', 'silver', 'scrap', 'weaponParts'], 'The card holds four rewards.');
+  assert.deepEqual(pve.pveAreaRewardIds(area, sources), ['trophy', 'silver', 'ore', 'weaponParts'], 'The card holds four rewards.');
   assert.deepEqual(pve.pveAreaRewardIds(area, {}), [], 'Without a source the card promises nothing.');
   assert.deepEqual(pve.pveAreaRewardIds(area, { packYield: () => null, areaYield: () => undefined }), [],
     'A source that names nothing leaves the card empty instead of throwing.');
@@ -242,11 +243,14 @@ const itemNames = new Map(JSON.parse(read('data/kromka/items.json')).items.map(r
 // Источники этой проверки — авторские данные: трофей существа из бестиария,
 // марки и останки снаряжения у человека.
 const creatureById = new Map(mutants.types.map(row => [row.id, row]));
+const { worldModel, npcRemnants } = require('../src/server/world-economy').loadWorldEconomy(path.join(root, 'data/kromka/economy.json'));
+const humanRewards = worldModel.npcGearDrops ? ['silver']
+  : ['silver', ...Object.keys(npcRemnants.firearm), ...Object.keys(npcRemnants.melee), ...Object.keys(npcRemnants.armor)];
 const areaRewardIds = area => pve.pveAreaRewardIds(area, {
   packYield: pack => {
     const creature = creatureById.get(pack.creatureTypeId);
     if (creature && creature.classification !== 'human') return Number(creature.loot?.trophyQty) > 0 ? ['trophy'] : [];
-    return ['silver', 'weaponParts', 'scrap'];
+    return humanRewards;
   }
 });
 const publicAreas = pve.publicPveAreaCatalog(catalog, pointFor, {
@@ -278,7 +282,7 @@ for (const row of publicAreas) {
 // Угодья зверей отдают трофеи, депо людей — марки и останки: карточки обязаны
 // различаться так же, как различается добыча.
 assert.deepEqual(publicAreas.find(row => row.id === 'antHive').rewardPreview.map(row => row.id), ['trophy']);
-assert.deepEqual(publicAreas.find(row => row.id === 'oldDepot').rewardPreview.map(row => row.id), ['silver', 'weaponParts', 'scrap']);
+assert.deepEqual(publicAreas.find(row => row.id === 'oldDepot').rewardPreview.map(row => row.id), ['silver', 'weaponParts', 'ore']);
 // Две области не должны выглядеть близнецами: силуэт и поворот различают их.
 const silhouettes = new Set(publicAreas.map(row => `${row.shape}:${row.shapeRotation}`));
 assert.equal(silhouettes.size, publicAreas.length, 'Every area gets its own silhouette on the map.');

@@ -1,0 +1,115 @@
+{
+  "schema": "kromka.creature-model-acceptance.v1",
+  "glbAssets": "PASS: eight skinned assets, six nonempty actions, finite deformations, normalized weights",
+  "unityAssetProbe": "PASS: runtime glTFast importer, eight skins, six clips sampled, no primitive overlays",
+  "compile": "PASS",
+  "unityParity": "PASS",
+  "colliderCatalog": "PASS: eight generated entries",
+  "legacyAssets": "PASS: ten previous approved GLBs unchanged",
+  "liveClient": {
+    "status": "PASS",
+    "actors": [
+      {
+        "name": "Enemy:Слухач",
+        "loaded": true,
+        "visible": true
+      },
+      {
+        "name": "Enemy:Рыхляк",
+        "loaded": true,
+        "visible": false
+      },
+      {
+        "name": "Enemy:Фонарник",
+        "loaded": true,
+        "visible": true
+      },
+      {
+        "name": "Enemy:Выжженный",
+        "loaded": true,
+        "visible": true
+      },
+      {
+        "name": "Enemy:Гарь",
+        "loaded": true,
+        "visible": false
+      },
+      {
+        "name": "Enemy:Пыльник",
+        "loaded": true,
+        "visible": true
+      },
+      {
+        "name": "Enemy:Складень",
+        "loaded": true,
+        "visible": true
+      },
+      {
+        "name": "Enemy:Плакальщик",
+        "loaded": true,
+        "visible": true
+      }
+    ],
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "width": 896,
+        "height": 414
+      }
+    ],
+    "health": "HTTP 200",
+    "socketIO": "joined disposable arena"
+  },
+  "limitations": [
+    "First visual version; further art polish remains possible",
+    "Asset probe samples clips; no 100-player performance benchmark",
+    "Mobile landscape was rendered in Unity on desktop; no physical mobile device test",
+    "Normal fog/visibility remained enabled in live arena; all eight assets are additionally shown in the isolated Unity gallery",
+    "Burned uses Polygon; Listener, Dustling, Rykhlyak, Gari and Mourner use reference-derived reconstructions. Separate evidence supersedes original rows; two procedural species remain."
+  ],
+  "burnedReplacement": {
+    "source": "../burned-polygon/acceptance.json",
+    "modelSHA256": "b2ee993c105ab62ae1030c17acd577cca64457c3cfddccb35f7dc0c93a2cede3",
+    "glb": "PASS",
+    "unity": "PASS",
+    "liveClient": "PASS"
+  },
+  "listenerReplacement": {
+    "source": "../listener-reference/acceptance.json",
+    "modelSHA256": "413d5f48dacc6e5ea7cf6302acef2577ab790d2830851e80dd841bce5b3c80fe",
+    "glb": "PASS",
+    "unity": "PASS",
+    "liveClient": "PASS"
+  },
+  "dustlingReplacement": {
+    "source": "../dustling-reference/acceptance.json",
+    "modelSHA256": "82293afe21726a179c23a9eb63f7e44ef7670073dbcd9b909a5bd925765ac98f",
+    "glb": "PASS",
+    "unity": "PASS",
+    "liveClient": "PASS"
+  },
+  "rykhlyakReplacement": {
+    "source": "../rykhlyak-reference/acceptance.json",
+    "modelSHA256": "30d684fdf9cfaf9b738f1e3e15073317aed572b9d8c3b519a914f9f668fc2b79",
+    "glb": "PASS",
+    "unity": "PASS",
+    "liveClient": "PASS"
+  },
+  "gariReplacement": {
+    "source": "../gari-rodin/acceptance.json",
+    "modelSHA256": "a096c6dfe9dede7cd8becd16a60d0d9c8dfddb4f890f6f2ffd558c16a7e00cf8",
+    "glb": "PASS",
+    "unity": "PASS",
+    "liveClient": "PASS"
+  },
+  "mournerReplacement": {
+    "source": "../mourner-waterworks/acceptance.json",
+    "modelSHA256": "a1d707eaac767e63b062f1dcb00541a01da87866f9a379d715fb68c81eff2541",
+    "glb": "PASS",
+    "unity": "PASS",
+    "liveClient": "PASS"
+  }
+}

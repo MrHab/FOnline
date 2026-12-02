@@ -1,0 +1,86 @@
+{
+  "species": "burned",
+  "label": "Выжженный",
+  "file": "npc_burned_polygon.glb",
+  "sha256": "b2ee993c105ab62ae1030c17acd577cca64457c3cfddccb35f7dc0c93a2cede3",
+  "bytes": 1642920,
+  "topology": {
+    "vertices": 1135,
+    "triangles": 2220,
+    "connectedComponents": 6,
+    "materialSlots": 1
+  },
+  "joints": 68,
+  "maxInfluences": 4,
+  "animations": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "run",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 48,
+      "minimumBeforeMetres": -0.00384,
+      "maximumBeforeMetres": -0.001985,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.00484
+    },
+    "walk": {
+      "sampledFrames": 26,
+      "minimumBeforeMetres": -0.031538,
+      "maximumBeforeMetres": -0.00051,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.032538
+    },
+    "run": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.037213,
+      "maximumBeforeMetres": 0.186284,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.185284
+    },
+    "attack": {
+      "sampledFrames": 22,
+      "minimumBeforeMetres": -0.026426,
+      "maximumBeforeMetres": 0.012983,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.027426
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.003473,
+      "maximumBeforeMetres": 0.009957,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.008957
+    },
+    "death": {
+      "sampledFrames": 47,
+      "minimumBeforeMetres": -0.220528,
+      "maximumBeforeMetres": -0.003473,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.221528
+    }
+  },
+  "source": "Synty Polygon Apocalypse Characters.fbx / SM_Chr_Zombie_Male_02; native geometry, weights, rig and size; original burned surface adaptation; npc_ghoul actions retargeted",
+  "nativeTopology": {
+    "vertices": 1135,
+    "triangles": 2220,
+    "connectedComponents": 6,
+    "materialSlots": 1
+  },
+  "unburnedTexturePreservation": {
+    "samples": 882,
+    "medianChannelError": 0.003921568393707275
+  },
+  "maximumSurfaceEditMetres": 0.007211103771535902,
+  "status": "pilot candidate; requires visual and Unity review"
+}

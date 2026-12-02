@@ -1,0 +1,16 @@
+{
+  "id": "rat",
+  "species": "rat",
+  "sha256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+  "status": "PASS",
+  "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "attacks": [],
+  "importedMaxInfluences": 4
+}

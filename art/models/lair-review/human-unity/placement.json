@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "checked": 46,
+  "positionsAndIdentitiesUnchanged": true,
+  "changes": [
+    {
+      "id": "lair_z_14_06_1",
+      "locationId": "z_14_06",
+      "beforeYaw": 270,
+      "yawDegrees": 90,
+      "x": 21,
+      "z": -141,
+      "reason": "New camp exit kept inside dry, passable terrain"
+    },
+    {
+      "id": "lair_z_08_07_1",
+      "locationId": "z_08_07",
+      "beforeYaw": 270,
+      "yawDegrees": 90,
+      "x": 101,
+      "z": 59,
+      "reason": "New camp exit kept inside dry, passable terrain"
+    },
+    {
+      "id": "lair_z_05_09_0",
+      "locationId": "z_05_09",
+      "beforeYaw": 270,
+      "yawDegrees": 0,
+      "x": 133,
+      "z": 143,
+      "reason": "New camp exit kept inside dry, passable terrain"
+    },
+    {
+      "id": "lair_z_11_12_0",
+      "locationId": "z_11_12",
+      "beforeYaw": 0,
+      "yawDegrees": 90,
+      "x": -55,
+      "z": 19,
+      "reason": "New camp exit kept inside dry, passable terrain"
+    }
+  ]
+}

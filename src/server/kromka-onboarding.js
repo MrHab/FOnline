@@ -51,6 +51,10 @@ function initialKromkaOnboarding(catalog = {}, options = {}) {
     outcomeTags: [],
     evidence: sanitizeEvidence(),
     issuedSupplies: {},
+    supplyGrantVersion: 0,
+    practiceSpent: {},
+    practiceIssueBaseline: {},
+    practiceLegacyAllowance: {},
     startedAt: Math.max(0, Number(options.now || Date.now())),
     updatedAt: Math.max(0, Number(options.now || Date.now()))
   };
@@ -93,6 +97,10 @@ function sanitizeKromkaOnboarding(input = {}, catalog = {}, options = {}) {
     evidence: sanitizeEvidence(input?.evidence),
     issuedSupplies: Object.fromEntries(Object.entries(input?.issuedSupplies || {})
       .slice(0, 40).map(([id, qty]) => [safeId(id), Math.max(0, Math.min(999, Math.floor(Number(qty) || 0)))])),
+    supplyGrantVersion: input?.supplyGrantVersion === 1 ? 1 : 0,
+    ...Object.fromEntries(['practiceSpent', 'practiceIssueBaseline', 'practiceLegacyAllowance'].map(key => [key,
+      Object.fromEntries(Object.entries(input?.[key] || {}).filter(([id]) => ['ammo9', 'medkit'].includes(id))
+        .map(([id, qty]) => [id, Math.max(0, Math.min(999, Math.floor(Number(qty) || 0)))]))])),
     startedAt: Math.max(0, Number(input?.startedAt || base.startedAt)),
     updatedAt: Math.max(0, Number(input?.updatedAt || base.updatedAt))
   };

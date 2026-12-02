@@ -2921,7 +2921,7 @@
           "qty": 6
         },
         {
-          "id": "ammoParts",
+          "id": "wood",
           "qty": 8
         }
       ]
@@ -2938,16 +2938,16 @@
       "visual": "cargo_crate",
       "loot": [
         {
-          "id": "scrap",
+          "id": "ore",
           "qty": 6
         },
         {
-          "id": "ammoParts",
+          "id": "wood",
           "qty": 6
         },
         {
-          "id": "water",
-          "qty": 2
+          "id": "culinaryHerbs",
+          "qty": 4
         },
         {
           "id": "silver",
@@ -2970,8 +2970,8 @@
           "qty": 5
         },
         {
-          "id": "water",
-          "qty": 3
+          "id": "culinaryHerbs",
+          "qty": 6
         }
       ]
     }

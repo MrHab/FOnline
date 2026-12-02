@@ -1,0 +1,188 @@
+{
+  "schema": "kromka.lair-candidate.v1",
+  "species": "rykhlyak",
+  "file": "rykhlyak-lair.glb",
+  "sha256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+  "sourceSHA256": "be14a08088517aa16adaa86db1ac96d3bc15545c281ae52fccfe0f9b2dd8303a",
+  "bytes": 20338532,
+  "nativeDimensionsBlenderXYZ": [
+    1.6814582347869873,
+    1.8940789699554443,
+    0.3871350884437561
+  ],
+  "dimensionsBlenderXYZ": [
+    2.2938966751098633,
+    2.3779163360595703,
+    0.4702373743057251
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -1.1332179307937622,
+      -1.2432700395584106,
+      -0.083102285861969
+    ],
+    "max": [
+      1.160678744316101,
+      1.1346464157104492,
+      0.3871350884437561
+    ]
+  },
+  "triangles": 66922,
+  "vertices": 32987,
+  "materials": 2,
+  "nativeTriangles": 60000,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "collapseRepair": false,
+  "coreDimensionsBlenderXYZ": [
+    1.6814582347869873,
+    1.8940789699554443,
+    0.39389219880104065
+  ],
+  "sculpt": {
+    "rescaled": false,
+    "edits": [
+      "Relaxed inner wallow ridges while retaining rear stump and outer bank",
+      "Ten pairs of authored cloven-hoof surface depressions"
+    ]
+  },
+  "ground": {
+    "construction": "volumeUnion",
+    "method": "exact volume union with shared world-aligned baked soil at native rim",
+    "boundaryEdges": 0,
+    "materialSeamEdges": 2517,
+    "radiiXY": [
+      1.1265770173072815,
+      1.1837993562221527
+    ],
+    "bottom": -0.055,
+    "outerGrade": -0.004,
+    "soil": "dirt",
+    "scale": 1,
+    "sourceStructureResized": false
+  },
+  "unionCleanup": {
+    "method": "remove detached positive-volume boolean fragments; retain valid negative-volume inner cavity shells",
+    "removed": [
+      {
+        "vertices": 7,
+        "minZ": -0.0028448051307350397,
+        "maxZ": -0.0027831904590129852
+      },
+      {
+        "vertices": 4,
+        "minZ": 0.17275848984718323,
+        "maxZ": 0.17548967897891998
+      }
+    ],
+    "retainedCavities": [],
+    "keptVertices": 32987
+  },
+  "nativeEntrance": null,
+  "materialDetail": [
+    {
+      "method": "spatially masked native albedo with baked fine surface and roughness",
+      "heightRegion": [
+        0.05032756149768829,
+        0.18195349156856536
+      ],
+      "palette": [
+        [
+          0.24,
+          0.2,
+          0.16,
+          1
+        ],
+        [
+          0.77,
+          0.69,
+          0.53,
+          1
+        ]
+      ],
+      "albedo": "rykhlyak_habitat_albedo",
+      "normal": "rykhlyak_habitat_normal",
+      "roughness": "rykhlyak_habitat_roughness",
+      "size": 2048,
+      "sourceAtlasPreserved": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "dirt_albedo.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "dirt_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "rykhlyak_continuous_ground_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "rykhlyak_habitat_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "rykhlyak_habitat_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "rykhlyak_habitat_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "standalone native sculpture; habitat clearance and Unity publication remain to be reviewed"
+}

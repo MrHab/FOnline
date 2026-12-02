@@ -1,0 +1,4279 @@
+{
+  "schema": "kromka.lairPlacementAudit.v1",
+  "status": "PASS",
+  "checked": 239,
+  "active": 238,
+  "disabled": [
+    "lair_z_10_13_0"
+  ],
+  "rows": [
+    {
+      "id": "lair_z_10_00_0",
+      "locationId": "z_10_00",
+      "title": "Пыльный горизонт №1",
+      "speciesId": "gari_pack",
+      "x": 3,
+      "z": 49,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 3.4217257882812717,
+        "road": 37.996913462633174,
+        "tree": 35.45795961416844,
+        "rock": 70.62565327131495,
+        "structure": 109.55363982999377,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_01_0",
+      "locationId": "z_05_01",
+      "title": "Чёрная чаша №2",
+      "speciesId": "lantern_herd",
+      "x": -117,
+      "z": 99,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 40.06427499453125,
+        "road": 135.03544997563355,
+        "tree": 118.29742389418293,
+        "rock": 7.7722840915653615,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_01_0",
+      "locationId": "z_06_01",
+      "title": "Химический туман №3",
+      "speciesId": "lantern_herd",
+      "x": 17,
+      "z": 139,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 33.708246377343755,
+        "road": 125.48371007286968,
+        "tree": 49.49747468305833,
+        "rock": 8.485281374238571,
+        "structure": 198.21705274773916,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_01_0",
+      "locationId": "z_07_01",
+      "title": "Дальние отстойники №4",
+      "speciesId": "lantern_herd",
+      "x": 119,
+      "z": -101,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -39.410615,
+        "road": 110.5881443030694,
+        "tree": 33.70413921167547,
+        "rock": 9.959944778963381,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_01_0",
+      "locationId": "z_08_01",
+      "title": "Трубная гряда №5",
+      "speciesId": "gari_pack",
+      "x": 45,
+      "z": -135,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -25.736763604687496,
+        "road": 66.64856481902993,
+        "tree": 44.52927351754125,
+        "rock": 39.169678323928075,
+        "structure": 80.74647298798877,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_01_0",
+      "locationId": "z_09_01",
+      "title": "Мёртвый бассейн №6",
+      "speciesId": "gari_pack",
+      "x": -107,
+      "z": -109,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -18.579962872656242,
+        "road": 105.25640270165918,
+        "tree": 44.06068655842758,
+        "rock": 15.680003188775189,
+        "structure": 102.42070103255494,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_01_0",
+      "locationId": "z_10_01",
+      "title": "Слив за дамбой №7",
+      "speciesId": "dustling_brood",
+      "x": 119,
+      "z": 111,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 76.71138824734373,
+        "road": 36.90472674705496,
+        "tree": 116.97241255954329,
+        "rock": 14.346055206920116,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_01_0",
+      "locationId": "z_11_01",
+      "title": "Фортовая дамба №8",
+      "speciesId": "lantern_herd",
+      "x": -31,
+      "z": 69,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 32.035542816399996,
+        "road": 63.20748840999153,
+        "tree": 33.72107501251999,
+        "rock": 40.19950248448356,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_01_0",
+      "locationId": "z_12_01",
+      "title": "Аварийные огни №9",
+      "speciesId": "lantern_herd",
+      "x": 57,
+      "z": -143,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -35.676158908984384,
+        "road": 102.78359396143416,
+        "tree": 40.743128254958535,
+        "rock": 36.36749235237426,
+        "structure": 277.308492477241,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_01_0",
+      "locationId": "z_13_01",
+      "title": "Насосная башня №10",
+      "speciesId": "lantern_herd",
+      "x": 103,
+      "z": 65,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 30.54695579687501,
+        "road": 38.63334032666827,
+        "tree": 8.297288713790781,
+        "rock": 27.227225345231187,
+        "structure": 182.0604295282201,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_01_0",
+      "locationId": "z_14_01",
+      "title": "Рыхлая пойма №11",
+      "speciesId": "lantern_herd",
+      "x": -111,
+      "z": 71,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -20.70503753398438,
+        "road": 33.81932138321924,
+        "tree": 46.8199102946599,
+        "rock": 23.003986611020274,
+        "structure": 114.48143954370946,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_02_0",
+      "locationId": "z_03_02",
+      "title": "Кислая низина №12",
+      "speciesId": "lantern_herd",
+      "x": -79,
+      "z": 139,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 9.36078765156249,
+        "road": 159.51234520862909,
+        "tree": 50.21951811795887,
+        "rock": 25.01999200639361,
+        "structure": 57.008771254956905,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_02_0",
+      "locationId": "z_04_02",
+      "title": "Шламовое поле №13",
+      "speciesId": "lantern_herd",
+      "x": 141,
+      "z": 29,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -26.741927336484387,
+        "road": 77.16606252304894,
+        "tree": 28.360610007543908,
+        "rock": 43.62712229794672,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_02_0",
+      "locationId": "z_05_02",
+      "title": "Многоярусная дамба №14",
+      "speciesId": "lantern_herd",
+      "x": 143,
+      "z": 93,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -2.219230262109379,
+        "road": 64.19057968857217,
+        "tree": 29.99446782325034,
+        "rock": 14.866068747318506,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_02_0",
+      "locationId": "z_06_02",
+      "title": "Пароотвод №15",
+      "speciesId": "raider_band",
+      "x": 105,
+      "z": -85,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -16.3278168578125,
+        "road": 83.72948860965343,
+        "tree": 35.148856311407904,
+        "rock": 13.038404810405298,
+        "structure": 160.26228502052504,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_02_0",
+      "locationId": "z_08_02",
+      "title": "Трубный коридор №17",
+      "speciesId": "lantern_herd",
+      "x": 79,
+      "z": -109,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 2.792816953125005,
+        "road": 71.69654177169241,
+        "tree": 123.04938845845598,
+        "rock": 13.43968005571562,
+        "structure": 230.41267326256167,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_02_0",
+      "locationId": "z_09_02",
+      "title": "Смоляные ямы №18",
+      "speciesId": "lantern_herd",
+      "x": 15,
+      "z": 65,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 2.7224908281250215,
+        "road": 13.271909332365109,
+        "tree": 33.5726376681964,
+        "rock": 27.73231508547384,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_02_0",
+      "locationId": "z_10_02",
+      "title": "Нижний отстойник №19",
+      "speciesId": "raider_band",
+      "x": -59,
+      "z": 59,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -1.2154926445312348,
+        "road": 44.06756639957755,
+        "tree": 26.951014823193574,
+        "rock": 10.04987562112089,
+        "structure": 146.84004903295286,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_02_1",
+      "locationId": "z_10_02",
+      "title": "Нижний отстойник №19",
+      "speciesId": "lantern_herd",
+      "x": 31,
+      "z": -117,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 15.279580798437493,
+        "road": 26.89035981653804,
+        "tree": 93.53214313806778,
+        "rock": 34.66987164671943,
+        "structure": 222.9125389025929,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_02_0",
+      "locationId": "z_11_02",
+      "title": "Бетонные чаши №20",
+      "speciesId": "lantern_herd",
+      "x": -133,
+      "z": 3,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -1.0124368750000095,
+        "road": 88.28435988649146,
+        "tree": 47.044534220247094,
+        "rock": 35.25114608065956,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_02_0",
+      "locationId": "z_12_02",
+      "title": "Балансовый спуск №21",
+      "speciesId": "listener_pack",
+      "x": -19,
+      "z": -133,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -23.439476242187503,
+        "road": 50.46976260393669,
+        "tree": 42.28034176777666,
+        "rock": 37.12142238654117,
+        "structure": 159.6558799418299,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_02_0",
+      "locationId": "z_13_02",
+      "title": "Командный вал №22",
+      "speciesId": "lantern_herd",
+      "x": -131,
+      "z": 91,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -15.0874808453125,
+        "road": 50.30580079512685,
+        "tree": 17.50012857095627,
+        "rock": 30.602191098024335,
+        "structure": 47.853944456021594,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_02_0",
+      "locationId": "z_14_02",
+      "title": "Белые обрывы №23",
+      "speciesId": "lantern_herd",
+      "x": -139,
+      "z": -131,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -49.9619318528125,
+        "road": 78.47061195273258,
+        "tree": 106.47716187051567,
+        "rock": 23.58520086834115,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_02_0",
+      "locationId": "z_15_02",
+      "title": "Меловая пыль №24",
+      "speciesId": "dustling_brood",
+      "x": 49,
+      "z": 93,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 6.6244414738280994,
+        "road": 110.14102272262978,
+        "tree": 13.598753619357915,
+        "rock": 34.31571360178891,
+        "structure": 98.68130522039117,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_03_0",
+      "locationId": "z_02_03",
+      "title": "Гиблая топь №25",
+      "speciesId": "dustling_brood",
+      "x": -77,
+      "z": 133,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 8.432047233203132,
+        "road": 170.716627377397,
+        "tree": 48.73172477965457,
+        "rock": 13.892443989449806,
+        "structure": 141.40014144264495,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_03_0",
+      "locationId": "z_03_03",
+      "title": "Глухая падь №26",
+      "speciesId": "lantern_herd",
+      "x": -73,
+      "z": -103,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -4.607657852382813,
+        "road": 27.982190510849293,
+        "tree": 55,
+        "rock": 45.942165817471,
+        "structure": 103.31505214633539,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_03_0",
+      "locationId": "z_04_03",
+      "title": "Ржавая градирня №27",
+      "speciesId": "raider_band",
+      "x": 61,
+      "z": 71,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 3.9653894718749987,
+        "road": 64.07945276459488,
+        "tree": 54.97905146508077,
+        "rock": 13.453624047073712,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_03_0",
+      "locationId": "z_05_03",
+      "title": "Шипящие трубы №28",
+      "speciesId": "dustling_brood",
+      "x": 143,
+      "z": 79,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -10.748584030468756,
+        "road": 69.01037395772086,
+        "tree": 58.938281277960606,
+        "rock": 48.327272838429444,
+        "structure": 303.59512512555267,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_03_0",
+      "locationId": "z_06_03",
+      "title": "Солевая корка №29",
+      "speciesId": "raider_band",
+      "x": -119,
+      "z": 139,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 6.4108514554687535,
+        "road": 61.40902429992851,
+        "tree": 111.1569431029839,
+        "rock": 15.093442284647992,
+        "structure": 140.47063750122302,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_03_0",
+      "locationId": "z_07_03",
+      "title": "Отравленный ручей №30",
+      "speciesId": "gari_pack",
+      "x": -49,
+      "z": 99,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -17.031533375000002,
+        "road": 56.568340789381004,
+        "tree": 15.190839344815682,
+        "rock": 13.453624047073712,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_03_0",
+      "locationId": "z_08_03",
+      "title": "Регенераторная трасса №31",
+      "speciesId": "lantern_herd",
+      "x": 69,
+      "z": 139,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.08729199375,
+        "road": 134.63629670071404,
+        "tree": 23.494180130406757,
+        "rock": 56.99350313851571,
+        "structure": 104.89041900955492,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_03_0",
+      "locationId": "z_09_03",
+      "title": "Сливной канал №32",
+      "speciesId": "raider_band",
+      "x": 133,
+      "z": 119,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -48.91665574062496,
+        "road": 84.78115489611719,
+        "tree": 12.965562078058943,
+        "rock": 29.154759474226502,
+        "structure": 105.00476179678711,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_03_0",
+      "locationId": "z_10_03",
+      "title": "Регенераторный двор №33",
+      "speciesId": "lantern_herd",
+      "x": 141,
+      "z": 123,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 31.046709630468833,
+        "road": 47.836785997700964,
+        "tree": 32.479071723188156,
+        "rock": 21.213203435596427,
+        "structure": 139.00359707575916,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_03_1",
+      "locationId": "z_10_03",
+      "title": "Регенераторный двор №33",
+      "speciesId": "listener_pack",
+      "x": -31,
+      "z": 95,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -8.162259380149328,
+        "road": 28.261604592646457,
+        "tree": 49.46768844407429,
+        "rock": 43.343377810226094,
+        "structure": 19.1049731745428,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_03_0",
+      "locationId": "z_11_03",
+      "title": "Тихие насосы №34",
+      "speciesId": "listener_pack",
+      "x": -19,
+      "z": 143,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -6.787656861718746,
+        "road": 63.32758673571948,
+        "tree": 37.41331447492991,
+        "rock": 8.94427190999916,
+        "structure": 86.45229898620394,
+        "water": 304.5685472927236,
+        "waterHeight": 11.561820309007453
+      }
+    },
+    {
+      "id": "lair_z_11_03_1",
+      "locationId": "z_11_03",
+      "title": "Тихие насосы №34",
+      "speciesId": "gari_pack",
+      "x": -29,
+      "z": 83,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -1.9194992664062447,
+        "road": 44.24688249531905,
+        "tree": 43.3634800264001,
+        "rock": 24.73759284974995,
+        "structure": 86.68333173107735,
+        "water": 255.37815098398687,
+        "waterHeight": 16.4021000999318
+      }
+    },
+    {
+      "id": "lair_z_12_03_0",
+      "locationId": "z_12_03",
+      "title": "Резервная дамба №35",
+      "speciesId": "raider_band",
+      "x": -35,
+      "z": 91,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 0.7687061429023743,
+        "road": 54.8003028221428,
+        "tree": 45.62122751526969,
+        "rock": 21.206840877415008,
+        "structure": 119.09659944767525,
+        "water": 147.08500943332055,
+        "waterHeight": 6.199404000435587
+      }
+    },
+    {
+      "id": "lair_z_13_03_0",
+      "locationId": "z_13_03",
+      "title": "Старый пульт №36",
+      "speciesId": "dustling_brood",
+      "x": 87,
+      "z": 43,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 1.0693269250000057,
+        "road": 51.675195552362936,
+        "tree": 65.59285708063037,
+        "rock": 13.809087587527278,
+        "structure": 187.6006396577581,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_03_0",
+      "locationId": "z_15_03",
+      "title": "Провальное поле №38",
+      "speciesId": "raider_band",
+      "x": -145,
+      "z": 57,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -21.838779971874995,
+        "road": 46.947255331592565,
+        "tree": 40.03244808901898,
+        "rock": 29.382472666540504,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_03_0",
+      "locationId": "z_16_03",
+      "title": "Слепой ключ №39",
+      "speciesId": "dustling_brood",
+      "x": -89,
+      "z": 139,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 0.7853330859375021,
+        "road": 129.60705315320405,
+        "tree": 59.54060463246909,
+        "rock": 55.00909015790027,
+        "structure": 240.35390573069535,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_04_0",
+      "locationId": "z_02_04",
+      "title": "Грязевые бугры №40",
+      "speciesId": "raider_band",
+      "x": 131,
+      "z": -43,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -28.361058797382807,
+        "road": 36.33903811316847,
+        "tree": 101.4212231241568,
+        "rock": 25,
+        "structure": 237.4068238277914,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_04_0",
+      "locationId": "z_03_04",
+      "title": "Чёрный берег №41",
+      "speciesId": "listener_pack",
+      "x": 21,
+      "z": 71,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -0.6186698159375004,
+        "road": 36.342989142346795,
+        "tree": 62.25901782071415,
+        "rock": 13.453624047073712,
+        "structure": 218.8743932030424,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_04_0",
+      "locationId": "z_04_04",
+      "title": "Пенные ванны №42",
+      "speciesId": "lantern_herd",
+      "x": 41,
+      "z": 139,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -1.5779925499999994,
+        "road": 38.57819166779401,
+        "tree": 26.583688607866286,
+        "rock": 15.277597978739982,
+        "structure": 71.34423592694787,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_04_0",
+      "locationId": "z_05_04",
+      "title": "Трубный завал №43",
+      "speciesId": "lantern_herd",
+      "x": 123,
+      "z": 139,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -14.96210867187499,
+        "road": 93.07266554826226,
+        "tree": 51.38721436310788,
+        "rock": 12.985360988436163,
+        "structure": 170.29973576021777,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_04_0",
+      "locationId": "z_06_04",
+      "title": "Затопленные цеха №44",
+      "speciesId": "listener_pack",
+      "x": -89,
+      "z": 123,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -0.7203829476562476,
+        "road": 77.02892944400799,
+        "tree": 24.745767314835874,
+        "rock": 43.155811891331616,
+        "structure": 247.4550464225775,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_04_0",
+      "locationId": "z_07_04",
+      "title": "Стоковая балка №45",
+      "speciesId": "lantern_herd",
+      "x": 67,
+      "z": -41,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 7.535896755468745,
+        "road": 30.5,
+        "tree": 63.975796986047776,
+        "rock": 19.084446546861134,
+        "structure": 154.1460346554526,
+        "water": 163.59095329510126,
+        "waterHeight": 23.951586755468746
+      }
+    },
+    {
+      "id": "lair_z_08_04_0",
+      "locationId": "z_08_04",
+      "title": "Верхний сток №46",
+      "speciesId": "listener_pack",
+      "x": 35,
+      "z": -35,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 3.0279492109375017,
+        "road": 29.30743686130652,
+        "tree": 22.240272030710415,
+        "rock": 17.029386365926403,
+        "structure": 207.52349264601347,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_04_0",
+      "locationId": "z_09_04",
+      "title": "Коллекторный вал №47",
+      "speciesId": "lantern_herd",
+      "x": -59,
+      "z": -9,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 5.561883203125001,
+        "road": 24.370057685088803,
+        "tree": 96.45417824024005,
+        "rock": 13.453624047073712,
+        "structure": 134.20134127496638,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_04_0",
+      "locationId": "z_10_04",
+      "title": "Магистральный канал №48",
+      "speciesId": "mourner_flock",
+      "x": -35,
+      "z": 5,
+      "yawDegrees": 180,
+      "habitat": "waterside_burrow",
+      "metrics": {
+        "height": 0.5324348343749996,
+        "road": 11.854185270726145,
+        "tree": 14.92498911222383,
+        "rock": 91.60785992479029,
+        "structure": null,
+        "water": 28.31960451701259,
+        "waterHeight": 2.679012343008434
+      }
+    },
+    {
+      "id": "lair_z_10_04_1",
+      "locationId": "z_10_04",
+      "title": "Магистральный канал №48",
+      "speciesId": "rykhlyak_herd",
+      "x": 55,
+      "z": -79,
+      "habitat": "soft_ground",
+      "metrics": {
+        "height": 9.785478,
+        "road": 8.454379049780734,
+        "tree": 39.66106403010388,
+        "rock": 35.440090293338706,
+        "structure": null,
+        "water": 27.459060435491963,
+        "waterHeight": 6.591087812491252
+      }
+    },
+    {
+      "id": "lair_z_11_04_0",
+      "locationId": "z_11_04",
+      "title": "Шлюзовая лестница №49",
+      "speciesId": "listener_pack",
+      "x": -27,
+      "z": -103,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 10.6131573125,
+        "road": 28.651184268829397,
+        "tree": 11.80502011857667,
+        "rock": 26.076809620810597,
+        "structure": null,
+        "water": 135.09256086106296,
+        "waterHeight": 55.83529127941706
+      }
+    },
+    {
+      "id": "lair_z_11_04_1",
+      "locationId": "z_11_04",
+      "title": "Шлюзовая лестница №49",
+      "speciesId": "rykhlyak_herd",
+      "x": -69,
+      "z": -43,
+      "habitat": "soft_ground",
+      "metrics": {
+        "height": 0.01378921953125101,
+        "road": 19.591417180345765,
+        "tree": 47.92702786528703,
+        "rock": 9,
+        "structure": null,
+        "water": 61.85466837676846,
+        "waterHeight": 45.23592318644832
+      }
+    },
+    {
+      "id": "lair_z_12_04_0",
+      "locationId": "z_12_04",
+      "title": "Задвижки №50",
+      "speciesId": "raider_band",
+      "x": -41,
+      "z": -67,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 3.595428650156231,
+        "road": 18.280844147449216,
+        "tree": 29.97913441045288,
+        "rock": 28.64056563687247,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_04_0",
+      "locationId": "z_13_04",
+      "title": "Шлюзовая протока №51",
+      "speciesId": "lantern_herd",
+      "x": -95,
+      "z": 97,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -11.333456813881252,
+        "road": 38.30355531398556,
+        "tree": 98.5190306489056,
+        "rock": 26.86560626526043,
+        "structure": 60.8769250208977,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_04_0",
+      "locationId": "z_14_04",
+      "title": "Утопленные дворы №52",
+      "speciesId": "lantern_herd",
+      "x": 91,
+      "z": -125,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 22.889766103124998,
+        "road": 91.46066488050202,
+        "tree": 105.68889061769926,
+        "rock": 30.48704806963115,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_04_0",
+      "locationId": "z_15_04",
+      "title": "Голубая промоина №53",
+      "speciesId": "raider_band",
+      "x": -145,
+      "z": 77,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -15.616278143750012,
+        "road": 83.57612768970202,
+        "tree": 117.45368491452281,
+        "rock": 13.892443989449806,
+        "structure": 137.00364958642527,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_04_0",
+      "locationId": "z_16_04",
+      "title": "Слушающий овраг №54",
+      "speciesId": "lantern_herd",
+      "x": 125,
+      "z": -17,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -43.19939498901367,
+        "road": 42.0817011331591,
+        "tree": 25.2887089429255,
+        "rock": 34.80833233580719,
+        "structure": 94.02127418834526,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_17_04_0",
+      "locationId": "z_17_04",
+      "title": "Тканевые фильтры №55",
+      "speciesId": "dustling_brood",
+      "x": -145,
+      "z": 13,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -45.18983636406249,
+        "road": 92.61675461083013,
+        "tree": 115.10864433221337,
+        "rock": 25.096033551141108,
+        "structure": 127.03542812932147,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_01_05_0",
+      "locationId": "z_01_05",
+      "title": "Край насыпи №56",
+      "speciesId": "lantern_herd",
+      "x": -35,
+      "z": 143,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 32.0323821625,
+        "road": 145.45945390545344,
+        "tree": 86.31338250816034,
+        "rock": 18.439088914585774,
+        "structure": 115.12167476196652,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_05_0",
+      "locationId": "z_02_05",
+      "title": "Солончаковая кромка №57",
+      "speciesId": "gari_pack",
+      "x": 69,
+      "z": -19,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -2.4371087621874987,
+        "road": 12.5,
+        "tree": 33.19101685697502,
+        "rock": 13.892443989449806,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_05_0",
+      "locationId": "z_03_05",
+      "title": "Гнилая низина №58",
+      "speciesId": "raider_band",
+      "x": -41,
+      "z": 49,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 0.7289262790624984,
+        "road": 57.83751260666202,
+        "tree": 51.0098029794274,
+        "rock": 14.292095717563605,
+        "structure": 81.05553651663779,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_05_0",
+      "locationId": "z_04_05",
+      "title": "Водопропуски №59",
+      "speciesId": "dustling_brood",
+      "x": -65,
+      "z": 81,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -0.8610211070312532,
+        "road": 15.639301760609467,
+        "tree": 48.691765217539604,
+        "rock": 27.4742424827328,
+        "structure": 223.27113561766106,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_05_0",
+      "locationId": "z_05_05",
+      "title": "Мазутное болото №60",
+      "speciesId": "gari_pack",
+      "x": 61,
+      "z": -3,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -0.4827423867187477,
+        "road": 14.484857302176572,
+        "tree": 9.313914322131161,
+        "rock": 9.899494936611665,
+        "structure": 124.84390253432485,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_05_1",
+      "locationId": "z_05_05",
+      "title": "Мазутное болото №60",
+      "speciesId": "lantern_herd",
+      "x": -95,
+      "z": -73,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 0.7724401906250016,
+        "road": 29.38007324864284,
+        "tree": 36.097204877940335,
+        "rock": 26.72839688421286,
+        "structure": 79.05694150420949,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_05_0",
+      "locationId": "z_06_05",
+      "title": "Покинутые насосы №61",
+      "speciesId": "lantern_herd",
+      "x": 19,
+      "z": 59,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -1.3736817500000038,
+        "road": 19.06367968155303,
+        "tree": 69.11584478250988,
+        "rock": 10.19803902718557,
+        "structure": 55.15432893255071,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_05_1",
+      "locationId": "z_06_05",
+      "title": "Покинутые насосы №61",
+      "speciesId": "listener_pack",
+      "x": -61,
+      "z": -127,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 2.9271354289062517,
+        "road": 67.16550454234729,
+        "tree": 22.62709216846036,
+        "rock": 34.97569584725942,
+        "structure": 228.70505022845472,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_05_0",
+      "locationId": "z_07_05",
+      "title": "Нижние чаши №62",
+      "speciesId": "lantern_herd",
+      "x": -141,
+      "z": 99,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.5231637750000004,
+        "road": 91.92831043027633,
+        "tree": 143.40793318362833,
+        "rock": 10.19803902718557,
+        "structure": 281.0444804652815,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_05_1",
+      "locationId": "z_07_05",
+      "title": "Нижние чаши №62",
+      "speciesId": "lantern_herd",
+      "x": -59,
+      "z": -83,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 2.6137368937499987,
+        "road": 59.2200562879392,
+        "tree": 39.03846820765385,
+        "rock": 21.023796041628636,
+        "structure": 273.0750812505601,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_05_0",
+      "locationId": "z_08_05",
+      "title": "Отводной трубопровод №63",
+      "speciesId": "fold_cluster",
+      "x": 41,
+      "z": -1,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": -0.3462654804687526,
+        "road": 7.564863219144112,
+        "tree": 54.35987674746881,
+        "rock": 28.600699292150182,
+        "structure": 59.09314681077663,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_05_1",
+      "locationId": "z_08_05",
+      "title": "Отводной трубопровод №63",
+      "speciesId": "gari_pack",
+      "x": 117,
+      "z": -75,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 2.306931820312486,
+        "road": 61.49320575449029,
+        "tree": 44.953590512883395,
+        "rock": 25.059928172283335,
+        "structure": 98.2344135219425,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_05_0",
+      "locationId": "z_09_05",
+      "title": "Бетонная гать №64",
+      "speciesId": "gari_pack",
+      "x": -125,
+      "z": 77,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -2.3326094265625024,
+        "road": 46.5,
+        "tree": 44.72854234155188,
+        "rock": 22.235010681355654,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_05_0",
+      "locationId": "z_10_05",
+      "title": "Каскадный спуск №65",
+      "speciesId": "lantern_herd",
+      "x": 141,
+      "z": 117,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 31.36502421953131,
+        "road": 78.7359329618193,
+        "tree": 41.07596986073488,
+        "rock": 21.023796041628636,
+        "structure": 101.00495037373169,
+        "water": 214.55535416297585,
+        "waterHeight": 38.46940771203077
+      }
+    },
+    {
+      "id": "lair_z_10_05_1",
+      "locationId": "z_10_05",
+      "title": "Каскадный спуск №65",
+      "speciesId": "rykhlyak_herd",
+      "x": 5,
+      "z": -127,
+      "habitat": "soft_ground",
+      "metrics": {
+        "height": 0.5373125754545254,
+        "road": 48.25880590627067,
+        "tree": 51.81229197786949,
+        "rock": 8.712204083927332,
+        "structure": 196.65706191235546,
+        "water": 10.295630140987,
+        "waterHeight": 0.0812027694645775
+      }
+    },
+    {
+      "id": "lair_z_11_05_0",
+      "locationId": "z_11_05",
+      "title": "Главный коллектор №66",
+      "speciesId": "gari_pack",
+      "x": 101,
+      "z": 19,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 4.712483456562501,
+        "road": 59.50039862396472,
+        "tree": 20.98226155589526,
+        "rock": 10.04987562112089,
+        "structure": 59.54829972383762,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_05_1",
+      "locationId": "z_11_05",
+      "title": "Главный коллектор №66",
+      "speciesId": "listener_pack",
+      "x": 61,
+      "z": -101,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 8.74202190273438,
+        "road": 60.663425823667275,
+        "tree": 37.057763019372885,
+        "rock": 10.19803902718557,
+        "structure": 182.9371476764629,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_05_0",
+      "locationId": "z_12_05",
+      "title": "Известковый карьер №67",
+      "speciesId": "lantern_herd",
+      "x": -33,
+      "z": -41,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -0.013015670921866836,
+        "road": 22.544598270212962,
+        "tree": 15.601487108606026,
+        "rock": 21.95449840010015,
+        "structure": 112.96902230257638,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_05_0",
+      "locationId": "z_13_05",
+      "title": "Мягкий камень №68",
+      "speciesId": "listener_pack",
+      "x": 107,
+      "z": -127,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 17.371999565624996,
+        "road": 81.44627111864104,
+        "tree": 40.294685753831125,
+        "rock": 25.071180666255025,
+        "structure": 156.01281998605114,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_05_0",
+      "locationId": "z_14_05",
+      "title": "Меловая долина №69",
+      "speciesId": "gari_pack",
+      "x": -117,
+      "z": -89,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -1.1777315414062457,
+        "road": 70.97629044910553,
+        "tree": 44.15001359003188,
+        "rock": 19.148840695979477,
+        "structure": 226.52593670482858,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_05_0",
+      "locationId": "z_15_05",
+      "title": "Подземные родники №70",
+      "speciesId": "raider_band",
+      "x": -59,
+      "z": -129,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -8.174160763750006,
+        "road": 76.83225388907438,
+        "tree": 40.48128703487576,
+        "rock": 13.453624047073712,
+        "structure": 204.0833163195855,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_05_0",
+      "locationId": "z_16_05",
+      "title": "Осыпь №71",
+      "speciesId": "listener_pack",
+      "x": -113,
+      "z": -141,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -4.278508506249988,
+        "road": 44.49745196499778,
+        "tree": 73.49621622913656,
+        "rock": 49.64319187965254,
+        "structure": 209.80467106334882,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_17_05_0",
+      "locationId": "z_17_05",
+      "title": "Меловые тоннели №72",
+      "speciesId": "lantern_herd",
+      "x": 29,
+      "z": -69,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -9.76003511562499,
+        "road": 15.841210428976598,
+        "tree": 12.083066663724074,
+        "rock": 59.27623891577468,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_01_06_0",
+      "locationId": "z_01_06",
+      "title": "Старая бетонка №73",
+      "speciesId": "lantern_herd",
+      "x": -75,
+      "z": -51,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 17.119758640624987,
+        "road": 90.53762679690405,
+        "tree": 53.455294405699426,
+        "rock": 10.712688738127317,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_06_0",
+      "locationId": "z_02_06",
+      "title": "Кладбище машин №74",
+      "speciesId": "lantern_herd",
+      "x": 117,
+      "z": -41,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.413201142187498,
+        "road": 19.457687523506653,
+        "tree": 106.92988356862641,
+        "rock": 15.417554929365425,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_06_0",
+      "locationId": "z_03_06",
+      "title": "Дорожный вал №75",
+      "speciesId": "lantern_herd",
+      "x": 101,
+      "z": -81,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 0.2254411751562504,
+        "road": 61.099692038945435,
+        "tree": 84.21995013059555,
+        "rock": 25.179356624028344,
+        "structure": 249.6116984438029,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_06_0",
+      "locationId": "z_04_06",
+      "title": "Верстовые столбы №76",
+      "speciesId": "dustling_brood",
+      "x": 39,
+      "z": 67,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -0.7359657363281258,
+        "road": 38.37724780637269,
+        "tree": 13.577982177039416,
+        "rock": 26,
+        "structure": 107.35455276791944,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_06_0",
+      "locationId": "z_05_06",
+      "title": "Придорожная крепость №77",
+      "speciesId": "raider_band",
+      "x": -19,
+      "z": 71,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -0.43080508500000203,
+        "road": 22.363061846317187,
+        "tree": 53.225107796978676,
+        "rock": 13.453624047073712,
+        "structure": 119.20570456148481,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_06_0",
+      "locationId": "z_06_06",
+      "title": "Привал №78",
+      "speciesId": "raider_band",
+      "x": 85,
+      "z": -115,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 3.0642260984375014,
+        "road": 83.48449779586574,
+        "tree": 60.327235971822894,
+        "rock": 10.587034523415891,
+        "structure": 70.38465741907109,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_06_1",
+      "locationId": "z_06_06",
+      "title": "Привал №78",
+      "speciesId": "gari_pack",
+      "x": 25,
+      "z": -113,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 2.3962707179687532,
+        "road": 23.512959502785296,
+        "tree": 37.37836941333851,
+        "rock": 22.94003487355675,
+        "structure": 29.427877939124325,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_06_0",
+      "locationId": "z_07_06",
+      "title": "Шоссейный уступ №79",
+      "speciesId": "raider_band",
+      "x": 89,
+      "z": -125,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 3.2073548015625017,
+        "road": 82.5,
+        "tree": 32.311417486702744,
+        "rock": 9.848857801796104,
+        "structure": 39.82461550347975,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_06_1",
+      "locationId": "z_07_06",
+      "title": "Шоссейный уступ №79",
+      "speciesId": "burned_drifters",
+      "x": 67,
+      "z": -69,
+      "habitat": "abandoned_camp",
+      "metrics": {
+        "height": 1.0541009460937496,
+        "road": 50.9,
+        "tree": 46.238512086787566,
+        "rock": 30.215891514234695,
+        "structure": 32.28002478313795,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_06_0",
+      "locationId": "z_08_06",
+      "title": "Отводной канал №80",
+      "speciesId": "listener_pack",
+      "x": -59,
+      "z": 99,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -3.922700524218748,
+        "road": 101.83040753201269,
+        "tree": 38.32533626727885,
+        "rock": 10.19803902718557,
+        "structure": 233.58510226467783,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_06_1",
+      "locationId": "z_08_06",
+      "title": "Отводной канал №80",
+      "speciesId": "lantern_herd",
+      "x": -109,
+      "z": 65,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.097360653125001,
+        "road": 106.26415989292552,
+        "tree": 80.62232197102736,
+        "rock": 14.613753795654285,
+        "structure": 265.0018867857359,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_06_0",
+      "locationId": "z_09_06",
+      "title": "Опалённый путепровод №81",
+      "speciesId": "lantern_herd",
+      "x": 119,
+      "z": 109,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -10.679083768750003,
+        "road": 38.94280219933626,
+        "tree": 93.96822069189136,
+        "rock": 27.313000567495326,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_06_1",
+      "locationId": "z_09_06",
+      "title": "Опалённый путепровод №81",
+      "speciesId": "listener_pack",
+      "x": -111,
+      "z": -87,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 3.7372265906249984,
+        "road": 46.742973396555165,
+        "tree": 41.43669871020133,
+        "rock": 35.4682957019364,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_06_0",
+      "locationId": "z_10_06",
+      "title": "Дальний откос №82",
+      "speciesId": "lantern_herd",
+      "x": -71,
+      "z": 109,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 5.08556856598875,
+        "road": 105.15117061978016,
+        "tree": 15.459786544451383,
+        "rock": 7.915806970865327,
+        "structure": 110.52262211873187,
+        "water": 7.615773105863909,
+        "waterHeight": 0.14488617521299307
+      }
+    },
+    {
+      "id": "lair_z_10_06_1",
+      "locationId": "z_10_06",
+      "title": "Дальний откос №82",
+      "speciesId": "rykhlyak_herd",
+      "x": 43,
+      "z": -11,
+      "habitat": "soft_ground",
+      "metrics": {
+        "height": 10.36642558777033,
+        "road": 8.656210049544303,
+        "tree": 17.029386365926403,
+        "rock": 44.82090806755257,
+        "structure": 60.01666435249463,
+        "water": 19.235384061671347,
+        "waterHeight": 1.0509547607076506
+      }
+    },
+    {
+      "id": "lair_z_11_06_0",
+      "locationId": "z_11_06",
+      "title": "Складские ряды №83",
+      "speciesId": "listener_pack",
+      "x": 61,
+      "z": -101,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 4.6404963342890655,
+        "road": 59.25907487645378,
+        "tree": 83.02409288875127,
+        "rock": 10.19803902718557,
+        "structure": 123.97580409095961,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_06_1",
+      "locationId": "z_11_06",
+      "title": "Складские ряды №83",
+      "speciesId": "fold_cluster",
+      "x": -19,
+      "z": -113,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": 1.054215155195313,
+        "road": 29.338114063363943,
+        "tree": 66.49998270676468,
+        "rock": 10.242289783051442,
+        "structure": 64.63745044476924,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_06_0",
+      "locationId": "z_12_06",
+      "title": "Тупиковая ветка №84",
+      "speciesId": "fold_cluster",
+      "x": -49,
+      "z": 83,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": -0.98481960671874,
+        "road": 67.38527329095129,
+        "tree": 8.417131340308286,
+        "rock": 24.09992738578272,
+        "structure": 64.07027391856538,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_06_1",
+      "locationId": "z_12_06",
+      "title": "Тупиковая ветка №84",
+      "speciesId": "gari_pack",
+      "x": -111,
+      "z": 63,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -4.9448745208125,
+        "road": 87.57452516530054,
+        "tree": 18.461887769131312,
+        "rock": 59.147061634539384,
+        "structure": 103.40696301506975,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_06_0",
+      "locationId": "z_13_06",
+      "title": "Керамическая гряда №85",
+      "speciesId": "lantern_herd",
+      "x": -101,
+      "z": 73,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -11.439295489062498,
+        "road": 20.71185651165075,
+        "tree": 11.681476790200804,
+        "rock": 47.00935438824916,
+        "structure": 157.851195750935,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_06_1",
+      "locationId": "z_13_06",
+      "title": "Керамическая гряда №85",
+      "speciesId": "listener_pack",
+      "x": -135,
+      "z": 125,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -13.109985401562497,
+        "road": 59.46050439699395,
+        "tree": 32.49849996538302,
+        "rock": 9.532177086059619,
+        "structure": 209.35376758014172,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_06_0",
+      "locationId": "z_14_06",
+      "title": "Обходная вода №86",
+      "speciesId": "fold_cluster",
+      "x": 15,
+      "z": 97,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": 1.5744468546875012,
+        "road": 51.43896655368499,
+        "tree": 34.9145385190754,
+        "rock": 71.3327862907373,
+        "structure": 63.01785461280001,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_06_1",
+      "locationId": "z_14_06",
+      "title": "Обходная вода №86",
+      "speciesId": "raider_band",
+      "x": 21,
+      "z": -141,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -7.635426355468741,
+        "road": 62.86259252122706,
+        "tree": 30.540872613597667,
+        "rock": 10.19803902718557,
+        "structure": 141.35416513141735,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_06_0",
+      "locationId": "z_15_06",
+      "title": "Стеклянная кромка №87",
+      "speciesId": "listener_pack",
+      "x": -57,
+      "z": -7,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -2.115926725390622,
+        "road": 28.5,
+        "tree": 9.833986983924676,
+        "rock": 17.08800749063506,
+        "structure": 172.24401295836088,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_06_1",
+      "locationId": "z_15_06",
+      "title": "Стеклянная кромка №87",
+      "speciesId": "raider_band",
+      "x": -115,
+      "z": -23,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -2.6612309093749964,
+        "road": 44.5,
+        "tree": 39.08472463763817,
+        "rock": 18.432688355202018,
+        "structure": 232.36178687555318,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_06_0",
+      "locationId": "z_16_06",
+      "title": "Спёкшийся наст №88",
+      "speciesId": "gari_pack",
+      "x": -143,
+      "z": 135,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 18.7257338734375,
+        "road": 143.3943909447263,
+        "tree": 33.34631164011996,
+        "rock": 14.142135623730951,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_17_06_0",
+      "locationId": "z_17_06",
+      "title": "Блёсткое поле №89",
+      "speciesId": "gari_pack",
+      "x": 97,
+      "z": -31,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 7.091618014218765,
+        "road": 104.52047465293722,
+        "tree": 30.2446441539655,
+        "rock": 12.041594578792296,
+        "structure": 205.7619984350852,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_01_07_0",
+      "locationId": "z_01_07",
+      "title": "Разбитая полоса №90",
+      "speciesId": "lantern_herd",
+      "x": 23,
+      "z": -51,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -4.380659007968749,
+        "road": 25,
+        "tree": 26.51259700595172,
+        "rock": 18.320878799882934,
+        "structure": 147.03060905811415,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_07_0",
+      "locationId": "z_02_07",
+      "title": "Мостовые быки №91",
+      "speciesId": "raider_band",
+      "x": 59,
+      "z": -31,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -0.9650203262500074,
+        "road": 45,
+        "tree": 28.92504105442203,
+        "rock": 13.453624047073712,
+        "structure": 184.20097719610501,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_07_0",
+      "locationId": "z_03_07",
+      "title": "Грузовая стоянка №92",
+      "speciesId": "lantern_herd",
+      "x": 143,
+      "z": 121,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -7.350612317968747,
+        "road": 41.884682042344295,
+        "tree": 70.34912934784623,
+        "rock": 10.44030650891055,
+        "structure": 125.51493934986384,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_07_0",
+      "locationId": "z_04_07",
+      "title": "Полимерные ангары №93",
+      "speciesId": "lantern_herd",
+      "x": 1,
+      "z": 75,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -0.2398395789062504,
+        "road": 25.0776218644196,
+        "tree": 42.57306660319409,
+        "rock": 14.274988616457811,
+        "structure": 103.58571330062847,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_07_0",
+      "locationId": "z_05_07",
+      "title": "Насыпной тракт №94",
+      "speciesId": "raider_band",
+      "x": -127,
+      "z": 3,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -1.5548053085937505,
+        "road": 43.22069295375155,
+        "tree": 18.708554193202637,
+        "rock": 21.281146585651815,
+        "structure": 236.6305136705746,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_07_0",
+      "locationId": "z_06_07",
+      "title": "Перекрёстная равнина №95",
+      "speciesId": "dustling_brood",
+      "x": 75,
+      "z": -9,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -1.6890030450000002,
+        "road": 28.57922660519061,
+        "tree": 22.25511177235468,
+        "rock": 47.91249106443955,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_07_0",
+      "locationId": "z_07_07",
+      "title": "Артельный подъём №96",
+      "speciesId": "listener_pack",
+      "x": -59,
+      "z": -115,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -0.9723815539062497,
+        "road": 54.00553869280665,
+        "tree": 37.35508131432724,
+        "rock": 17.5860768791678,
+        "structure": 118.06777714516352,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_07_1",
+      "locationId": "z_07_07",
+      "title": "Артельный подъём №96",
+      "speciesId": "listener_pack",
+      "x": -129,
+      "z": -49,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -2.9991574771249994,
+        "road": 28.98182790557462,
+        "tree": 51.34857544275206,
+        "rock": 47.42246724918475,
+        "structure": 43.86342439892262,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_07_0",
+      "locationId": "z_08_07",
+      "title": "Выжженная кромка №97",
+      "speciesId": "gari_pack",
+      "x": -123,
+      "z": 87,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -5.320410478398438,
+        "road": 90.25718275817725,
+        "tree": 44.799573658685645,
+        "rock": 18.87781767048299,
+        "structure": 156.28499608087785,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_07_1",
+      "locationId": "z_08_07",
+      "title": "Выжженная кромка №97",
+      "speciesId": "raider_band",
+      "x": 101,
+      "z": 59,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -3.8041298740703127,
+        "road": 46.62405379325308,
+        "tree": 26.802425263397343,
+        "rock": 10.19803902718557,
+        "structure": 78.92401408950258,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_07_0",
+      "locationId": "z_09_07",
+      "title": "Преддверие Сердцевины №98",
+      "speciesId": "lantern_herd",
+      "x": -59,
+      "z": 143,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 2.796635866165161,
+        "road": 81.80233275920916,
+        "tree": 81.12089003456508,
+        "rock": 8.94427190999916,
+        "structure": 131.36970731489052,
+        "water": 246.272207120495,
+        "waterHeight": 38.80214799898166
+      }
+    },
+    {
+      "id": "lair_z_09_07_1",
+      "locationId": "z_09_07",
+      "title": "Преддверие Сердцевины №98",
+      "speciesId": "listener_pack",
+      "x": 3,
+      "z": 145,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 2.4932242393493653,
+        "road": 28.754459230414245,
+        "tree": 88.64536084872123,
+        "rock": 15.005732238048227,
+        "structure": 115.10864433221337,
+        "water": 197.08373854785685,
+        "waterHeight": 38.498736372165865
+      }
+    },
+    {
+      "id": "lair_z_11_07_0",
+      "locationId": "z_11_07",
+      "title": "Контурная застава №100",
+      "speciesId": "raider_band",
+      "x": 23,
+      "z": 123,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -7.486031306416015,
+        "road": 84.71397267118388,
+        "tree": 29.483088372828245,
+        "rock": 16.55294535724685,
+        "structure": 144.7938189288479,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_07_1",
+      "locationId": "z_11_07",
+      "title": "Контурная застава №100",
+      "speciesId": "gari_pack",
+      "x": -21,
+      "z": 81,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -5.765649809023437,
+        "road": 24.576578178492582,
+        "tree": 36.07386034235871,
+        "rock": 41.005923962276476,
+        "structure": 84.00744014669178,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_07_0",
+      "locationId": "z_12_07",
+      "title": "Деповской разъезд №101",
+      "speciesId": "raider_band",
+      "x": -93,
+      "z": -137,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 5.185409818749995,
+        "road": 84.75902670519152,
+        "tree": 27.82311269430507,
+        "rock": 10.522518709890704,
+        "structure": 206.344372348751,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_07_1",
+      "locationId": "z_12_07",
+      "title": "Деповской разъезд №101",
+      "speciesId": "raider_band",
+      "x": -57,
+      "z": -89,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 4.030516900781252,
+        "road": 56.12320867717073,
+        "tree": 21.400934559032695,
+        "rock": 18.973665961010276,
+        "structure": 158.97798589741913,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_07_0",
+      "locationId": "z_13_07",
+      "title": "Косые опоры №102",
+      "speciesId": "gari_pack",
+      "x": -37,
+      "z": 21,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -4.503899857031251,
+        "road": 15.143023355447365,
+        "tree": 28.275632618917655,
+        "rock": 50.08079971406208,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_07_1",
+      "locationId": "z_13_07",
+      "title": "Косые опоры №102",
+      "speciesId": "gari_pack",
+      "x": -59,
+      "z": -79,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 0.3175148187500172,
+        "road": 60.65327949072457,
+        "tree": 43.016500322550655,
+        "rock": 38.30343065575197,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_07_0",
+      "locationId": "z_14_07",
+      "title": "Пустые фасады №103",
+      "speciesId": "raider_band",
+      "x": -143,
+      "z": -77,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -5.673501856250001,
+        "road": 63.433848537780776,
+        "tree": 29.15319536517395,
+        "rock": 11.40175425099138,
+        "structure": 169.59363195591985,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_07_1",
+      "locationId": "z_14_07",
+      "title": "Пустые фасады №103",
+      "speciesId": "lantern_herd",
+      "x": -59,
+      "z": -61,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -4.905580007031244,
+        "road": 41.08404286724477,
+        "tree": 22.689717935664167,
+        "rock": 10.04987562112089,
+        "structure": 91.92388155425118,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_07_0",
+      "locationId": "z_15_07",
+      "title": "Складчатая воронка №104",
+      "speciesId": "raider_band",
+      "x": -33,
+      "z": -69,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 27.111092784960924,
+        "road": 24.042140880636236,
+        "tree": 191.32202199433289,
+        "rock": 10.19803902718557,
+        "structure": 203.93136100168604,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_07_1",
+      "locationId": "z_15_07",
+      "title": "Складчатая воронка №104",
+      "speciesId": "lantern_herd",
+      "x": 99,
+      "z": -67,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 18.289923462109375,
+        "road": 29.755232387947608,
+        "tree": 155.0129026887762,
+        "rock": 57.892320734273554,
+        "structure": 176.02840679844832,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_07_0",
+      "locationId": "z_16_07",
+      "title": "Сухая гроза №105",
+      "speciesId": "lantern_herd",
+      "x": -23,
+      "z": 49,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 2.650266844531247,
+        "road": 15.855210744306095,
+        "tree": 31.88022114101469,
+        "rock": 33.8513293682833,
+        "structure": 74.0607858451421,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_17_07_0",
+      "locationId": "z_17_07",
+      "title": "Солнечные панели №106",
+      "speciesId": "dustling_brood",
+      "x": -115,
+      "z": 125,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -21.46075535624999,
+        "road": 59.234692864955335,
+        "tree": 42.12766905490976,
+        "rock": 52.388367029332,
+        "structure": 167.16475824766417,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_01_08_0",
+      "locationId": "z_01_08",
+      "title": "Пустой пикет №107",
+      "speciesId": "lantern_herd",
+      "x": -131,
+      "z": -125,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 57.073247124999924,
+        "road": 170.84831902136727,
+        "tree": 25.25586268572112,
+        "rock": 13.92838827718412,
+        "structure": 237.7666923688009,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_08_0",
+      "locationId": "z_02_08",
+      "title": "Пыльные терриконы №108",
+      "speciesId": "lantern_herd",
+      "x": 23,
+      "z": 19,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -4.951604220898435,
+        "road": 21.282468860820874,
+        "tree": 28.73251294265783,
+        "rock": 46.57076013981306,
+        "structure": 134.23859355639868,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_08_0",
+      "locationId": "z_04_08",
+      "title": "Канатная дорога №110",
+      "speciesId": "lantern_herd",
+      "x": -105,
+      "z": -61,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -6.073854525000041,
+        "road": 52.02580058406118,
+        "tree": 28.937760797960852,
+        "rock": 41.43206970451753,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_08_0",
+      "locationId": "z_05_08",
+      "title": "Отвальный гребень №111",
+      "speciesId": "lantern_herd",
+      "x": 97,
+      "z": -87,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 16.503210163124916,
+        "road": 8.084197288567584,
+        "tree": 93.4836253041141,
+        "rock": 54.66866469925893,
+        "structure": 25.298221281347036,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_08_0",
+      "locationId": "z_06_08",
+      "title": "Нижний съезд №112",
+      "speciesId": "lantern_herd",
+      "x": 145,
+      "z": -131,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 13.970928490625,
+        "road": 61.794248576369554,
+        "tree": 13.170956685070376,
+        "rock": 133.59047009423986,
+        "structure": 165.6804152578089,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_08_0",
+      "locationId": "z_07_08",
+      "title": "Арсенальный спуск №113",
+      "speciesId": "listener_pack",
+      "x": -117,
+      "z": -115,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 7.54652900234375,
+        "road": 44.76990463202956,
+        "tree": 121.76146681113858,
+        "rock": 47.81171613736533,
+        "structure": 187.98404187589966,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_08_0",
+      "locationId": "z_08_08",
+      "title": "Канальная развилка №114",
+      "speciesId": "raider_band",
+      "x": -83,
+      "z": 97,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -4.657591716767188,
+        "road": 29.632848891533307,
+        "tree": 56.672025726984565,
+        "rock": 11.40175425099138,
+        "structure": 146.64924138910504,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_08_1",
+      "locationId": "z_08_08",
+      "title": "Канальная развилка №114",
+      "speciesId": "listener_pack",
+      "x": 99,
+      "z": -101,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 6.630355715000002,
+        "road": 68.4780670215742,
+        "tree": 24.620292443429676,
+        "rock": 10.19803902718557,
+        "structure": 78.8542960148653,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_08_0",
+      "locationId": "z_09_08",
+      "title": "Горелая дамба №115",
+      "speciesId": "mourner_flock",
+      "x": 121,
+      "z": 5,
+      "yawDegrees": 0,
+      "habitat": "waterside_burrow",
+      "metrics": {
+        "height": -3.9268084374999987,
+        "road": 10.530417225708002,
+        "tree": 12.19601984255519,
+        "rock": 58.049052533180934,
+        "structure": 222.89459392277777,
+        "water": 25.179356624028344,
+        "waterHeight": 1.0853711879646157
+      }
+    },
+    {
+      "id": "lair_z_09_08_1",
+      "locationId": "z_09_08",
+      "title": "Горелая дамба №115",
+      "speciesId": "rykhlyak_herd",
+      "x": -53,
+      "z": 35,
+      "habitat": "soft_ground",
+      "metrics": {
+        "height": 11.256329329687501,
+        "road": 38.06497091965165,
+        "tree": 39.97983491711791,
+        "rock": 36.341034657807974,
+        "structure": 75.43208866258445,
+        "water": 87.0976463516667,
+        "waterHeight": 14.12479755189557
+      }
+    },
+    {
+      "id": "lair_z_10_08_0",
+      "locationId": "z_10_08",
+      "title": "Лесополоса №116",
+      "speciesId": "fold_cluster",
+      "x": -77,
+      "z": -143,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": -26.495783659374997,
+        "road": 124.99535802419584,
+        "tree": 150.147706609192,
+        "rock": 52.818193835079214,
+        "structure": 63.198101237299845,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_08_1",
+      "locationId": "z_10_08",
+      "title": "Лесополоса №116",
+      "speciesId": "fold_cluster",
+      "x": -113,
+      "z": -95,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": -29.377122734375018,
+        "road": 121.45121890314188,
+        "tree": 106.72325800873959,
+        "rock": 36.84852371534034,
+        "structure": 50.774009099144415,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_08_0",
+      "locationId": "z_11_08",
+      "title": "Мостовой переезд №117",
+      "speciesId": "raider_band",
+      "x": -123,
+      "z": -141,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -2.9356402578124996,
+        "road": 63.45593680632547,
+        "tree": 16.82672279441247,
+        "rock": 21.023796041628636,
+        "structure": 183.02458851203573,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_08_1",
+      "locationId": "z_11_08",
+      "title": "Мостовой переезд №117",
+      "speciesId": "listener_pack",
+      "x": -137,
+      "z": -81,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -4.211955941992185,
+        "road": 97.18951800465283,
+        "tree": 44.97679623983905,
+        "rock": 49.81967482832461,
+        "structure": 206.82843131445927,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_08_0",
+      "locationId": "z_12_08",
+      "title": "Оплавленная насыпь №118",
+      "speciesId": "raider_band",
+      "x": -75,
+      "z": 51,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -1.021567007812501,
+        "road": 21.147152486802355,
+        "tree": 79.96249183210837,
+        "rock": 16.778492184937242,
+        "structure": 83.00602387778854,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_08_0",
+      "locationId": "z_13_08",
+      "title": "Зеркальный луг №119",
+      "speciesId": "raider_band",
+      "x": 47,
+      "z": 17,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 2.870274428906262,
+        "road": 18.211241236531226,
+        "tree": 45.47744605845847,
+        "rock": 52.791708629291406,
+        "structure": 68.41052550594829,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_08_0",
+      "locationId": "z_14_08",
+      "title": "Тихие пластины №120",
+      "speciesId": "listener_pack",
+      "x": 83,
+      "z": -141,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 35.92247388828126,
+        "road": 119.28685734389205,
+        "tree": 35.210183186118186,
+        "rock": 49.63790890035558,
+        "structure": 70.25667228100119,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_08_0",
+      "locationId": "z_15_08",
+      "title": "Звонкий грунт №121",
+      "speciesId": "gari_pack",
+      "x": -61,
+      "z": -3,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 3.232592931249993,
+        "road": 35.40837415458733,
+        "tree": 33.4811140794329,
+        "rock": 41.59326868617084,
+        "structure": 114.40279716860073,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_08_0",
+      "locationId": "z_16_08",
+      "title": "Неверные тени №122",
+      "speciesId": "lantern_herd",
+      "x": -23,
+      "z": -35,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 3.3133913531250165,
+        "road": 14.205899298934227,
+        "tree": 78.00069550971965,
+        "rock": 13.038404810405298,
+        "structure": 179.69418465826877,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_17_08_0",
+      "locationId": "z_17_08",
+      "title": "Сломанный горизонт №123",
+      "speciesId": "lantern_herd",
+      "x": 71,
+      "z": 27,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 12.02076105468748,
+        "road": 78.75340678368453,
+        "tree": 47.410129719291,
+        "rock": 23.769728648009426,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_01_09_0",
+      "locationId": "z_01_09",
+      "title": "Западный разрез №124",
+      "speciesId": "lantern_herd",
+      "x": 21,
+      "z": 145,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 16.133369414062486,
+        "road": 29.44620964873742,
+        "tree": 67.42703463745087,
+        "rock": 26.741077016455414,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_09_0",
+      "locationId": "z_02_09",
+      "title": "Шлаковое поле №125",
+      "speciesId": "lantern_herd",
+      "x": 107,
+      "z": 61,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 4.348563527734372,
+        "road": 71.06064368577442,
+        "tree": 27.651893244405528,
+        "rock": 49.900790574899716,
+        "structure": 90.91754506144565,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_09_0",
+      "locationId": "z_03_09",
+      "title": "Градирни №126",
+      "speciesId": "lantern_herd",
+      "x": 99,
+      "z": -21,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 0.46432240009307857,
+        "road": 11.50167831449879,
+        "tree": 32.651496137236954,
+        "rock": 42.09803439591926,
+        "structure": 59.413803110051795,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_09_0",
+      "locationId": "z_04_09",
+      "title": "Ржавые пути №127",
+      "speciesId": "lantern_herd",
+      "x": -93,
+      "z": 93,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 8.921525015624994,
+        "road": 73.6867791363185,
+        "tree": 27.777217283234116,
+        "rock": 20.298928543152215,
+        "structure": 184.26068490049633,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_09_0",
+      "locationId": "z_05_09",
+      "title": "Сортировочная горка №128",
+      "speciesId": "raider_band",
+      "x": 133,
+      "z": 143,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 70.32551546406252,
+        "road": 67.07186157925993,
+        "tree": 56.26641804842388,
+        "rock": 109.31963455848177,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_09_0",
+      "locationId": "z_06_09",
+      "title": "Горелый карьер №129",
+      "speciesId": "gari_pack",
+      "x": -1,
+      "z": 59,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -2.9096177312500053,
+        "road": 22.369700934303847,
+        "tree": 11.865664751711128,
+        "rock": 37.98416775447371,
+        "structure": 74.2024258363566,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_09_0",
+      "locationId": "z_07_09",
+      "title": "Панельный посёлок №130",
+      "speciesId": "lantern_herd",
+      "x": -79,
+      "z": -141,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 15.003463606249989,
+        "road": 108.5,
+        "tree": 43.94243507135216,
+        "rock": 23.194827009486403,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_09_1",
+      "locationId": "z_07_09",
+      "title": "Панельный посёлок №130",
+      "speciesId": "lantern_herd",
+      "x": -121,
+      "z": -97,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 19.272181030000006,
+        "road": 78.46049953065221,
+        "tree": 33.07905833000691,
+        "rock": 27.85677655436824,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_09_0",
+      "locationId": "z_08_09",
+      "title": "Дальние огороды №131",
+      "speciesId": "gari_pack",
+      "x": -43,
+      "z": -101,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 5.855030136718753,
+        "road": 55.4,
+        "tree": 34.84850785901743,
+        "rock": 21.023796041628636,
+        "structure": 111,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_09_1",
+      "locationId": "z_08_09",
+      "title": "Дальние огороды №131",
+      "speciesId": "listener_pack",
+      "x": -103,
+      "z": -127,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 2.7037222375,
+        "road": 29.4,
+        "tree": 61.50351046891551,
+        "rock": 46.32493928760187,
+        "structure": 139.29106216839614,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_09_0",
+      "locationId": "z_09_09",
+      "title": "Управская дорога №132",
+      "speciesId": "gari_pack",
+      "x": -139,
+      "z": -139,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 21.14387105,
+        "road": 71.50124208784274,
+        "tree": 45,
+        "rock": 10.04987562112089,
+        "structure": 244.75293665245368,
+        "water": 326.02147168553176,
+        "waterHeight": 47.70096564965738
+      }
+    },
+    {
+      "id": "lair_z_09_09_1",
+      "locationId": "z_09_09",
+      "title": "Управская дорога №132",
+      "speciesId": "raider_band",
+      "x": -81,
+      "z": -115,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 19.44907855859374,
+        "road": 19.166179723919935,
+        "tree": 22.20360331117452,
+        "rock": 10.77032961426901,
+        "structure": 183.5755975068582,
+        "water": 263.47295876427245,
+        "waterHeight": 46.006173158251116
+      }
+    },
+    {
+      "id": "lair_z_10_09_0",
+      "locationId": "z_10_09",
+      "title": "Фильтровая балка №133",
+      "speciesId": "mourner_flock",
+      "x": -63,
+      "z": -107,
+      "yawDegrees": 90,
+      "habitat": "waterside_burrow",
+      "metrics": {
+        "height": -11.196939838797885,
+        "road": 23.1238824765006,
+        "tree": 17.962499826026445,
+        "rock": 103.61338378800296,
+        "structure": 236.39373934180236,
+        "water": 13.038404810405298,
+        "waterHeight": 0.24385498787458282
+      }
+    },
+    {
+      "id": "lair_z_10_09_1",
+      "locationId": "z_10_09",
+      "title": "Фильтровая балка №133",
+      "speciesId": "listener_pack",
+      "x": -69,
+      "z": 17,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -10.315819807812554,
+        "road": 63.287536813594116,
+        "tree": 9.140552499712479,
+        "rock": 44.63797150409055,
+        "structure": 134.35028842544403,
+        "water": 19.026297590440446,
+        "waterHeight": 1.70658710322021
+      }
+    },
+    {
+      "id": "lair_z_11_09_0",
+      "locationId": "z_11_09",
+      "title": "Водонапорная №134",
+      "speciesId": "listener_pack",
+      "x": 81,
+      "z": -23,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 4.511780030859405,
+        "road": 37.26711133994563,
+        "tree": 27.410860986112787,
+        "rock": 11.180339887498949,
+        "structure": 175.231275747225,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_09_1",
+      "locationId": "z_11_09",
+      "title": "Водонапорная №134",
+      "speciesId": "lantern_herd",
+      "x": 9,
+      "z": -61,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.0911966124999903,
+        "road": 25.784271247461902,
+        "tree": 31.433658711642202,
+        "rock": 54.03702434442519,
+        "structure": 241.59884105682295,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_09_0",
+      "locationId": "z_12_09",
+      "title": "Искривлённый путь №135",
+      "speciesId": "gari_pack",
+      "x": -123,
+      "z": 79,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -2.273573369531249,
+        "road": 38.57321709614325,
+        "tree": 43.914564782085684,
+        "rock": 18.615891061133762,
+        "structure": 180.00347218873307,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_09_1",
+      "locationId": "z_12_09",
+      "title": "Искривлённый путь №135",
+      "speciesId": "gari_pack",
+      "x": 141,
+      "z": -143,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -3.2356152406250107,
+        "road": 41.37769058995618,
+        "tree": 25.406554272470718,
+        "rock": 10.816653826391969,
+        "structure": 135.5949851580065,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_09_0",
+      "locationId": "z_13_09",
+      "title": "Контурный подъезд №136",
+      "speciesId": "lantern_herd",
+      "x": 73,
+      "z": 17,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 3.5742907750000086,
+        "road": 15.450650509097567,
+        "tree": 26.673816749764182,
+        "rock": 27.603849369245587,
+        "structure": 135.77186748365804,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_09_0",
+      "locationId": "z_14_09",
+      "title": "Контурная долина №137",
+      "speciesId": "lantern_herd",
+      "x": -53,
+      "z": 69,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -6.667660920312489,
+        "road": 18.790365969183018,
+        "tree": 37.013511046643494,
+        "rock": 25.76598727004265,
+        "structure": 287.43347056318964,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_09_0",
+      "locationId": "z_15_09",
+      "title": "Лабораторный двор №138",
+      "speciesId": "lantern_herd",
+      "x": 37,
+      "z": -145,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -5.310887023437505,
+        "road": 37.382178060782685,
+        "tree": 53.222932087587964,
+        "rock": 7.810249675906656,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_09_0",
+      "locationId": "z_16_09",
+      "title": "Опытные корпуса №139",
+      "speciesId": "lantern_herd",
+      "x": 71,
+      "z": 137,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -9.249197691406234,
+        "road": 121.351514348809,
+        "tree": 19.677154265797682,
+        "rock": 75.53783820046745,
+        "structure": 64.20280367709807,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_17_09_0",
+      "locationId": "z_17_09",
+      "title": "Ретрансляторная гора №140",
+      "speciesId": "lantern_herd",
+      "x": 131,
+      "z": -37,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 41.89661734375001,
+        "road": 143.6642911247477,
+        "tree": 51.478150704935004,
+        "rock": 8.06225774829855,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_10_0",
+      "locationId": "z_02_10",
+      "title": "Чёрный откос №141",
+      "speciesId": "lantern_herd",
+      "x": 35,
+      "z": -37,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -0.30546329218749335,
+        "road": 28.982258520499226,
+        "tree": 9.741991582833565,
+        "rock": 55.96840626639283,
+        "structure": 118.53269591129697,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_10_0",
+      "locationId": "z_03_10",
+      "title": "Раздольная долина №142",
+      "speciesId": "dustling_brood",
+      "x": -91,
+      "z": -117,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -14.686296271874996,
+        "road": 113.56490150278103,
+        "tree": 21.096267442369996,
+        "rock": 14.0356688476182,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_10_0",
+      "locationId": "z_04_10",
+      "title": "Рудный тракт №143",
+      "speciesId": "dustling_brood",
+      "x": 101,
+      "z": 39,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 9.396330352343753,
+        "road": 17.25822304700728,
+        "tree": 47.75919806696925,
+        "rock": 83.34168344832014,
+        "structure": 102.61578825892242,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_10_0",
+      "locationId": "z_05_10",
+      "title": "Вагонеточный спуск №144",
+      "speciesId": "lantern_herd",
+      "x": -101,
+      "z": 59,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -17.44790855000002,
+        "road": 17.45176494017614,
+        "tree": 25.622591594138164,
+        "rock": 22.695173495701678,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_10_0",
+      "locationId": "z_06_10",
+      "title": "Сторожевой холм №145",
+      "speciesId": "lantern_herd",
+      "x": 35,
+      "z": -125,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 0.6112791906249981,
+        "road": 67.97876808371673,
+        "tree": 98.68932110416002,
+        "rock": 12.649110640673518,
+        "structure": 147.00245746245199,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_10_1",
+      "locationId": "z_06_10",
+      "title": "Сторожевой холм №145",
+      "speciesId": "gari_pack",
+      "x": 71,
+      "z": -31,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 14.265845336718755,
+        "road": 20.02904457900572,
+        "tree": 43.327484348851826,
+        "rock": 12.397048035722047,
+        "structure": 53.00090659601966,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_10_0",
+      "locationId": "z_07_10",
+      "title": "Железная насыпь №146",
+      "speciesId": "lantern_herd",
+      "x": -53,
+      "z": 117,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 2.2067469816406238,
+        "road": 18.375953024759696,
+        "tree": 15.92015389372854,
+        "rock": 45.657771518110685,
+        "structure": 99.80981915623332,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_10_1",
+      "locationId": "z_07_10",
+      "title": "Железная насыпь №146",
+      "speciesId": "raider_band",
+      "x": -97,
+      "z": -127,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -5.856580917578128,
+        "road": 18.797117876318666,
+        "tree": 28.942192384130134,
+        "rock": 24.346847845255052,
+        "structure": 166.64333169977127,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_10_0",
+      "locationId": "z_08_10",
+      "title": "Полевой стан №147",
+      "speciesId": "raider_band",
+      "x": -139,
+      "z": 73,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 9.675799657031252,
+        "road": 83.4,
+        "tree": 50.487468742253256,
+        "rock": 54.885259405417784,
+        "structure": 80.80841540334768,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_10_0",
+      "locationId": "z_09_10",
+      "title": "Ключевская долина №148",
+      "speciesId": "lantern_herd",
+      "x": 49,
+      "z": 61,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -0.8503698976107934,
+        "road": 41.16742543163362,
+        "tree": 34.35125034114479,
+        "rock": 13.453624047073712,
+        "structure": 132.69890730522238,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_10_10_0",
+      "locationId": "z_10_10",
+      "title": "Дамбовый проезд №149",
+      "speciesId": "mourner_flock",
+      "x": -25,
+      "z": -41,
+      "yawDegrees": 270,
+      "habitat": "waterside_burrow",
+      "metrics": {
+        "height": 2.0876002446874837,
+        "road": 62.9,
+        "tree": 12.234283795956342,
+        "rock": 48.34059577622104,
+        "structure": 55.20158874525261,
+        "water": 22.671568097509265,
+        "waterHeight": 2.9017042446874837
+      }
+    },
+    {
+      "id": "lair_z_10_10_1",
+      "locationId": "z_10_10",
+      "title": "Дамбовый проезд №149",
+      "speciesId": "raider_band",
+      "x": 45,
+      "z": -31,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 6.470681153124971,
+        "road": 84.26113499730363,
+        "tree": 32.59513153831413,
+        "rock": 20.96775619850631,
+        "structure": 10.816653826391969,
+        "water": 65.19202405202648,
+        "waterHeight": 7.564783153124971
+      }
+    },
+    {
+      "id": "lair_z_11_10_0",
+      "locationId": "z_11_10",
+      "title": "Сухие грядки №150",
+      "speciesId": "listener_pack",
+      "x": -19,
+      "z": 77,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -2.796079873186417,
+        "road": 36.13450011735662,
+        "tree": 38.3275357934736,
+        "rock": 21.023796041628636,
+        "structure": 49.040799340956916,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_10_1",
+      "locationId": "z_11_10",
+      "title": "Сухие грядки №150",
+      "speciesId": "listener_pack",
+      "x": -71,
+      "z": 43,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -6.536351665090617,
+        "road": 28.78787977337236,
+        "tree": 32.202484376209235,
+        "rock": 15.132745950421555,
+        "structure": 18.02775637731995,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_10_0",
+      "locationId": "z_12_10",
+      "title": "Стекольный разъезд №151",
+      "speciesId": "listener_pack",
+      "x": 131,
+      "z": 129,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 7.831891834531261,
+        "road": 93.7257995816698,
+        "tree": 19.2374036709739,
+        "rock": 10.295630140987,
+        "structure": 231.65923249462776,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_10_1",
+      "locationId": "z_12_10",
+      "title": "Стекольный разъезд №151",
+      "speciesId": "fold_cluster",
+      "x": -129,
+      "z": -123,
+      "habitat": "abandoned_medical_module",
+      "metrics": {
+        "height": -4.90587671222656,
+        "road": 83.73383916422249,
+        "tree": 89.72580676706116,
+        "rock": 18.409177059282158,
+        "structure": 64.76109943476871,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_10_0",
+      "locationId": "z_13_10",
+      "title": "Периметровый вал №152",
+      "speciesId": "raider_band",
+      "x": 105,
+      "z": 99,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 7.172905151562505,
+        "road": 47.40089431571853,
+        "tree": 28.834189775334416,
+        "rock": 30.703910174438697,
+        "structure": 77.00688865289911,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_10_0",
+      "locationId": "z_14_10",
+      "title": "Стеклянные грядки №153",
+      "speciesId": "lantern_herd",
+      "x": -75,
+      "z": 59,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.5245133374999944,
+        "road": 13.27392040927567,
+        "tree": 7.573381015108116,
+        "rock": 63.669682738333165,
+        "structure": 43.382023926967726,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_10_0",
+      "locationId": "z_16_10",
+      "title": "Разломы №155",
+      "speciesId": "lantern_herd",
+      "x": -31,
+      "z": -19,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -2.095140997187478,
+        "road": 24.079716082592554,
+        "tree": 16.35351032653234,
+        "rock": 13.453624047073712,
+        "structure": 124.84390253432485,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_11_0",
+      "locationId": "z_02_11",
+      "title": "Литейный двор №156",
+      "speciesId": "lantern_herd",
+      "x": -85,
+      "z": -125,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 49.77724894218751,
+        "road": 9.249197475905476,
+        "tree": 30.159676722405365,
+        "rock": 52.21206086719812,
+        "structure": 77.01854387094059,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_11_0",
+      "locationId": "z_03_11",
+      "title": "Сорбентные склады №157",
+      "speciesId": "raider_band",
+      "x": -67,
+      "z": 115,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 0.00440834999999852,
+        "road": 32.39371746987975,
+        "tree": 63.743212972049044,
+        "rock": 12.649110640673518,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_11_0",
+      "locationId": "z_04_11",
+      "title": "Паровая лощина №158",
+      "speciesId": "gari_pack",
+      "x": -1,
+      "z": 57,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -4.680693269531247,
+        "road": 15.505880026875154,
+        "tree": 33.05417522794965,
+        "rock": 19.697715603592208,
+        "structure": 83.19855767980597,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_11_0",
+      "locationId": "z_05_11",
+      "title": "Оползень №159",
+      "speciesId": "raider_band",
+      "x": 71,
+      "z": 95,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 5.407919651562494,
+        "road": 83.44389605446064,
+        "tree": 106.79644422919706,
+        "rock": 9.47355265990537,
+        "structure": 85.7029754442633,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_11_0",
+      "locationId": "z_06_11",
+      "title": "Старая штольня №160",
+      "speciesId": "lantern_herd",
+      "x": 77,
+      "z": 103,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -3.738327221874999,
+        "road": 103.16034973452814,
+        "tree": 37.70060211720762,
+        "rock": 33.47697716341785,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_11_0",
+      "locationId": "z_07_11",
+      "title": "Мокрый откос №161",
+      "speciesId": "gari_pack",
+      "x": 49,
+      "z": -59,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 0.24962318656250249,
+        "road": 45.83722877093868,
+        "tree": 44.56411673084075,
+        "rock": 13.453624047073712,
+        "structure": 61.85466837676846,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_08_11_0",
+      "locationId": "z_08_11",
+      "title": "Сбросной канал №162",
+      "speciesId": "gari_pack",
+      "x": 1,
+      "z": -39,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -1.6739487687499992,
+        "road": 9.140526866107114,
+        "tree": 42.48748050896876,
+        "rock": 31.304951684997057,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_09_11_0",
+      "locationId": "z_09_11",
+      "title": "Речной брод №163",
+      "speciesId": "lantern_herd",
+      "x": -101,
+      "z": -91,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 11.092148971557618,
+        "road": 15.805196618632223,
+        "tree": 25.24726717884532,
+        "rock": 32.84806234772454,
+        "structure": 269.89812893015767,
+        "water": 85.14693182963201,
+        "waterHeight": 4.312136667616959
+      }
+    },
+    {
+      "id": "lair_z_10_11_0",
+      "locationId": "z_10_11",
+      "title": "Заборная протока №164",
+      "speciesId": "gari_pack",
+      "x": 115,
+      "z": 95,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -0.3434913516630581,
+        "road": 34.52637617097306,
+        "tree": 25.622255950637914,
+        "rock": 44.944410108488455,
+        "structure": 113.99122773266372,
+        "water": 218.56349191939628,
+        "waterHeight": 33.0980860434918
+      }
+    },
+    {
+      "id": "lair_z_11_11_0",
+      "locationId": "z_11_11",
+      "title": "Холодный плёс №165",
+      "speciesId": "listener_pack",
+      "x": 137,
+      "z": -81,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 10.295629257031246,
+        "road": 86.6543997091887,
+        "tree": 64.6297145282261,
+        "rock": 10,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_11_11_1",
+      "locationId": "z_11_11",
+      "title": "Холодный плёс №165",
+      "speciesId": "lantern_herd",
+      "x": 81,
+      "z": -107,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 10.977819906250007,
+        "road": 32.275664241683536,
+        "tree": 35.90264614203249,
+        "rock": 19.877768989501813,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_11_0",
+      "locationId": "z_12_11",
+      "title": "Вывернутая земля №166",
+      "speciesId": "lantern_herd",
+      "x": -35,
+      "z": -67,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 1.6995155140624911,
+        "road": 47.50298429046442,
+        "tree": 71.82298309037296,
+        "rock": 7.280109889280519,
+        "structure": 169.1685549976709,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_12_11_1",
+      "locationId": "z_12_11",
+      "title": "Вывернутая земля №166",
+      "speciesId": "listener_pack",
+      "x": -91,
+      "z": -91,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 2.432462862499981,
+        "road": 94.29649759981169,
+        "tree": 114.24876760823287,
+        "rock": 24.73294159617897,
+        "structure": 193.18902660347976,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_13_11_0",
+      "locationId": "z_13_11",
+      "title": "Пепельный блеск №167",
+      "speciesId": "dustling_brood",
+      "x": 71,
+      "z": -5,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -11.114045654687494,
+        "road": 34.70348228990261,
+        "tree": 56.555106754386024,
+        "rock": 14.7648230602334,
+        "structure": 207.5427666771357,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_14_11_0",
+      "locationId": "z_14_11",
+      "title": "Чёрные зеркала №168",
+      "speciesId": "dustling_brood",
+      "x": 71,
+      "z": 19,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": 5.161702305468742,
+        "road": 44.7766473854798,
+        "tree": 33.538044069384846,
+        "rock": 13.453624047073712,
+        "structure": 184.74306482247175,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_11_0",
+      "locationId": "z_15_11",
+      "title": "Поле искажений №169",
+      "speciesId": "gari_pack",
+      "x": 111,
+      "z": 105,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 6.1033683249999875,
+        "road": 97.87865814333915,
+        "tree": 40.155020856674945,
+        "rock": 34.125582778906505,
+        "structure": 251.01792764661252,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_16_11_0",
+      "locationId": "z_16_11",
+      "title": "Подступы к «Вектору» №170",
+      "speciesId": "raider_band",
+      "x": -113,
+      "z": 75,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -18.3601278734375,
+        "road": 84.95380439566738,
+        "tree": 11.83557772142957,
+        "rock": 62.51755353498727,
+        "structure": 77.83315488916018,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_02_12_0",
+      "locationId": "z_02_12",
+      "title": "Шахтный посёлок №171",
+      "speciesId": "lantern_herd",
+      "x": -37,
+      "z": 11,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 4.080341491406234,
+        "road": 27.682965321432853,
+        "tree": 64.20280367709807,
+        "rock": 19.849433241279208,
+        "structure": 125.89678312014172,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_03_12_0",
+      "locationId": "z_03_12",
+      "title": "Глубокий разрез №172",
+      "speciesId": "raider_band",
+      "x": -43,
+      "z": 57,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -2.9083588909765217,
+        "road": 32.333127975584446,
+        "tree": 51.08278183497841,
+        "rock": 56.91987087125199,
+        "structure": 163.61540269791226,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_12_0",
+      "locationId": "z_04_12",
+      "title": "Каменные зубья №173",
+      "speciesId": "lantern_herd",
+      "x": -1,
+      "z": 101,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -59.71000213623047,
+        "road": 35.37989610208605,
+        "tree": 41.07607819643934,
+        "rock": 21.594455306860606,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_12_0",
+      "locationId": "z_05_12",
+      "title": "Карьерная выемка №174",
+      "speciesId": "raider_band",
+      "x": -119,
+      "z": -13,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": -41.15814971923828,
+        "road": 25.194350492118925,
+        "tree": 52.234320135328645,
+        "rock": 38.07886552931954,
+        "structure": 13.038404810405298,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_12_0",
+      "locationId": "z_06_12",
+      "title": "Цеховой затон №175",
+      "speciesId": "lantern_herd",
+      "x": -19,
+      "z": -49,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 6.276695749999995,
+        "road": 30.825918929697494,
+        "tree": 44.89713799341779,
+        "rock": 13.453624047073712,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_07_12_0",
+      "locationId": "z_07_12",
+      "title": "Патронная дамба №176",
+      "speciesId": "dustling_brood",
+      "x": 37,
+      "z": 105,
+      "habitat": "dry_colony",
+      "metrics": {
+        "height": -18.94841122656253,
+        "road": 43.78947168264073,
+        "tree": 34.68972902748016,
+        "rock": 21.305107368891626,
+        "structure": 209.38744207807687,
+        "water": 249.01807163336562,
+        "waterHeight": 46.37900122656252
+      }
+    },
+    {
+      "id": "lair_z_08_12_0",
+      "locationId": "z_08_12",
+      "title": "Верхний бьеф №177",
+      "speciesId": "gari_pack",
+      "x": 53,
+      "z": -101,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 32.179199066406255,
+        "road": 26.580892808382597,
+        "tree": 12.354679275481006,
+        "rock": 60.121624229556545,
+        "structure": null,
+        "water": 180.3607496103296,
+        "waterHeight": 1.7758090664062536
+      }
+    },
+    {
+      "id": "lair_z_09_12_0",
+      "locationId": "z_09_12",
+      "title": "Туманный водосбор №178",
+      "speciesId": "lantern_herd",
+      "x": 143,
+      "z": 9,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": -7.3896013599609365,
+        "road": 64.34148435178459,
+        "tree": 90.22412205169968,
+        "rock": 7.668911265623039,
+        "structure": null,
+        "water": 22.671568097509265,
+        "waterHeight": 1.565876379893627
+      }
+    },
+    {
+      "id": "lair_z_10_12_0",
+      "locationId": "z_10_12",
+      "title": "Водоприёмник №179",
+      "speciesId": "gari_pack",
+      "x": 143,
+      "z": 53,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": -3.258027301171838,
+        "road": 40.867235607305524,
+        "tree": 36.10524754104312,
+        "rock": 14.866068747318506,
+        "structure": 112.07140580897519,
+        "water": 312.7075310893551,
+        "waterHeight": 13.301119445247986
+      }
+    },
+    {
+      "id": "lair_z_11_12_0",
+      "locationId": "z_11_12",
+      "title": "Линия опор №180",
+      "speciesId": "raider_band",
+      "x": -55,
+      "z": 19,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 5.048887252807617,
+        "road": 23.303273183989372,
+        "tree": 9.244160318817498,
+        "rock": 41.596674145897765,
+        "structure": null,
+        "water": 76.27581530209952,
+        "waterHeight": 5.443477252807617
+      }
+    },
+    {
+      "id": "lair_z_12_12_0",
+      "locationId": "z_12_12",
+      "title": "Затопленные крыши №181",
+      "speciesId": "gari_pack",
+      "x": 43,
+      "z": 75,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 5.880991365149897,
+        "road": 10.81170392087877,
+        "tree": 32.80186732489478,
+        "rock": 13.318077939402514,
+        "structure": null,
+        "water": 27.16615541441225,
+        "waterHeight": 0.9139813651498967
+      }
+    },
+    {
+      "id": "lair_z_13_12_0",
+      "locationId": "z_13_12",
+      "title": "Застывшая волна №182",
+      "speciesId": "listener_pack",
+      "x": -23,
+      "z": 67,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": -2.5079307132812367,
+        "road": 29.04602179156537,
+        "tree": 61,
+        "rock": 28.115840730805115,
+        "structure": 58.60034129593445,
+        "water": 85.47514258543241,
+        "waterHeight": 19.451459286718762
+      }
+    },
+    {
+      "id": "lair_z_14_12_0",
+      "locationId": "z_14_12",
+      "title": "Хрустальный овраг №183",
+      "speciesId": "lantern_herd",
+      "x": 5,
+      "z": -35,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 6.631627293749993,
+        "road": 39.69004621945797,
+        "tree": 46.832563457491844,
+        "rock": 25.495097567963924,
+        "structure": null,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_15_12_0",
+      "locationId": "z_15_12",
+      "title": "Край Стеколья №184",
+      "speciesId": "raider_band",
+      "x": -27,
+      "z": -81,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 12.073510730078102,
+        "road": 80.37339742040265,
+        "tree": 54.206697925625384,
+        "rock": 11.378804858156236,
+        "structure": 51.039200620699376,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_04_13_0",
+      "locationId": "z_04_13",
+      "title": "Перевальная падь №185",
+      "speciesId": "lantern_herd",
+      "x": 13,
+      "z": -59,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 31.91391525268555,
+        "road": 60.65061361538778,
+        "tree": 96.84916210272549,
+        "rock": 31.622776601683796,
+        "structure": 65.29931086925804,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_05_13_0",
+      "locationId": "z_05_13",
+      "title": "Каменный порог №186",
+      "speciesId": "lantern_herd",
+      "x": -23,
+      "z": -17,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 1.9816085312500107,
+        "road": 35.46636145517,
+        "tree": 68.95712435999634,
+        "rock": 47.12748667179271,
+        "structure": 176.79932126566547,
+        "water": null,
+        "waterHeight": null
+      }
+    },
+    {
+      "id": "lair_z_06_13_0",
+      "locationId": "z_06_13",
+      "title": "Ржавый затвор №187",
+      "speciesId": "raider_band",
+      "x": -97,
+      "z": -111,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 31.094312640234385,
+        "road": 83.49347476958772,
+        "tree": 33.06427225873873,
+        "rock": 39.40916771513959,
+        "structure": null,
+        "water": 129.00387591076478,
+        "waterHeight": 72.43012264023439
+      }
+    },
+    {
+      "id": "lair_z_07_13_0",
+      "locationId": "z_07_13",
+      "title": "Пенная чаша №188",
+      "speciesId": "raider_band",
+      "x": -105,
+      "z": 43,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 7.898157873993691,
+        "road": 27.198484809834998,
+        "tree": 21.355809514040907,
+        "rock": 19.1049731745428,
+        "structure": null,
+        "water": 45.18849411078001,
+        "waterHeight": 0.8243678739936904
+      }
+    },
+    {
+      "id": "lair_z_09_13_0",
+      "locationId": "z_09_13",
+      "title": "Створная долина №190",
+      "speciesId": "gari_pack",
+      "x": -143,
+      "z": 95,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 76.39797821044922,
+        "road": 60.408124712568714,
+        "tree": 30.613436592450704,
+        "rock": 14.142135623730951,
+        "structure": 92.57429448826493,
+        "water": 111.36426715962351,
+        "waterHeight": 34.012188210449224
+      }
+    },
+    {
+      "id": "lair_z_11_13_0",
+      "locationId": "z_11_13",
+      "title": "Турбинный откос №192",
+      "speciesId": "listener_pack",
+      "x": -129,
+      "z": 143,
+      "habitat": "rock_shelter",
+      "metrics": {
+        "height": 54.679013125000054,
+        "road": 34.007533469134835,
+        "tree": 129.67402592655168,
+        "rock": 26.7089516829096,
+        "structure": null,
+        "water": 47.01063709417264,
+        "waterHeight": 50.57269312500006
+      }
+    },
+    {
+      "id": "lair_z_12_13_0",
+      "locationId": "z_12_13",
+      "title": "Тёмная заводь №193",
+      "speciesId": "lantern_herd",
+      "x": -85,
+      "z": 11,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 5.174793243408203,
+        "road": 13.311388300841898,
+        "tree": 65.19202405202648,
+        "rock": 52.21069813745073,
+        "structure": null,
+        "water": 13.92838827718412,
+        "waterHeight": 1.1741832434082031
+      }
+    },
+    {
+      "id": "lair_z_13_13_0",
+      "locationId": "z_13_13",
+      "title": "Высоковольтная гать №194",
+      "speciesId": "raider_band",
+      "x": 19,
+      "z": -67,
+      "habitat": "roadside_camp",
+      "metrics": {
+        "height": 3.81145510673523,
+        "road": 66.08340308790761,
+        "tree": 75.21303078589507,
+        "rock": 11.180339887498949,
+        "structure": 140.29255147726127,
+        "water": 179.42686532400882,
+        "waterHeight": 114.75804510673524
+      }
+    },
+    {
+      "id": "lair_z_08_14_0",
+      "locationId": "z_08_14",
+      "title": "Оплавленный лес №195",
+      "speciesId": "gari_pack",
+      "x": -81,
+      "z": 21,
+      "habitat": "dry_roots",
+      "metrics": {
+        "height": 4.425124168395996,
+        "road": 64.25327707311455,
+        "tree": 9.150661178297451,
+        "rock": 46.54411348387678,
+        "structure": 226.3846284534354,
+        "water": 53.160135440008055,
+        "waterHeight": 116.61853416839598
+      }
+    },
+    {
+      "id": "lair_z_09_14_0",
+      "locationId": "z_09_14",
+      "title": "Сезонный вход №196",
+      "speciesId": "lantern_herd",
+      "x": -29,
+      "z": -63,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 33.82664463085937,
+        "road": 30.84074323413119,
+        "tree": 23.21866705907124,
+        "rock": 21.8776895489446,
+        "structure": null,
+        "water": 63.953107821277925,
+        "waterHeight": 70.58201090677227
+      }
+    },
+    {
+      "id": "lair_z_10_14_0",
+      "locationId": "z_10_14",
+      "title": "Кратерное поле №197",
+      "speciesId": "lantern_herd",
+      "x": 87,
+      "z": 7,
+      "habitat": "open_grazing",
+      "metrics": {
+        "height": 6.998321914672852,
+        "road": 8.267127330352253,
+        "tree": 27.683570940180385,
+        "rock": 42.9228761850834,
+        "structure": 200.47942537826668,
+        "water": 22.671568097509265,
+        "waterHeight": 2.9896019146728516
+      }
+    },
+    {
+      "id": "lair_geckoCanyon_0",
+      "locationId": "geckoCanyon",
+      "speciesId": "listener_pack",
+      "x": 1,
+      "z": 7,
+      "maximumGroundDelta": 0.7706069393530992
+    },
+    {
+      "id": "lair_radscorpionNest_0",
+      "locationId": "radscorpionNest",
+      "speciesId": "rykhlyak_herd",
+      "x": -5,
+      "z": 9,
+      "maximumGroundDelta": 0.6259090125854765
+    }
+  ]
+}

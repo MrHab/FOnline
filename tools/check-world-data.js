@@ -10,10 +10,13 @@ const { ROAD_SITE_LAYOUT_VERSION } = require('../src/server/wasteland-district-s
 const { worldSiteLocationId } = require('../src/server/wasteland-site-instances');
 const { isRetiredEnvironmentModel } = require('../src/server/retired-environment-models');
 const { usesAuthoredWorldSites } = require('../src/server/authored-world-sites');
+const { readTieredCatalogs } = require('../src/server/kromka-tiers');
 
 const root = path.resolve(__dirname, '..');
 const dataDir = path.join(root, 'data');
 const locationsDir = path.join(dataDir, 'locations');
+const authoredZonesDir = path.join(dataDir, 'zones', 'authored');
+const zoneGraphFile = path.join(dataDir, 'kromka', 'zone-graph.json');
 const globalMapFile = path.join(dataDir, 'global-map.json');
 const tradersFile = path.join(dataDir, 'traders.json');
 const questsFile = path.join(dataDir, 'quests.json');
@@ -27,6 +30,9 @@ const warnings = [];
 let explicitStaticVisionCount = 0;
 let wastelandSim = null;
 const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+// Match the authoritative item catalog, including tier variants and culinary
+// ingredients produced from authored catalogs. The base items file is partial.
+const serverItems = new Map(readTieredCatalogs(dataDir).itemCatalog.items.map(row => [row.id, row]));
 const authoredDataFiles = new Set([
   'encounters.json',
   'global-map.json',
@@ -135,7 +141,7 @@ function objectIsNpc(row = {}) {
     || kind === 'enemy'
     || kind === 'monster'
     || tags.some(tag => ['npc', 'enemy', 'monster', 'living', 'friendly', 'guard', 'merchant', 'trader'].includes(tag))
-    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler|friendlybrahmin)/i.test(String(row.model || ''));
+    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler)/i.test(String(row.model || ''));
 }
 
 const EXPLICIT_VISION_COLLISIONS = new Set(['solid', 'block', 'blocked', 'wall', 'resource', 'cover']);
@@ -228,7 +234,6 @@ function naturalCreatureKind(row = {}) {
     objectTags(row).join(' ')
   ].map(value => String(value || '')).join(' ').toLowerCase();
   const compact = text.replace(/[^a-z0-9]+/g, '');
-  if (compact.includes('brahmin') || text.includes('брамин')) return 'brahmin';
   if (compact.includes('radscorpion') || text.includes('scorpion') || text.includes('скорпион')) return 'radscorpion';
   if (compact.includes('mutantant') || text.includes('мурав')) return 'mutantAnt';
   if (compact.includes('firegecko') || (text.includes('огненн') && text.includes('геккон'))) return 'fireGecko';
@@ -267,20 +272,7 @@ function checkNaturalCreatureActor(row, label, rel) {
 }
 
 function readServerItemIds() {
-  const catalogFile = path.join(dataDir, 'kromka', 'items.json');
-  if (fs.existsSync(catalogFile)) {
-    const catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
-    return new Set((Array.isArray(catalog?.items) ? catalog.items : [])
-      .map(row => String(row?.id || '').trim())
-      .filter(Boolean));
-  }
-  const match = serverSource.match(/const\s+SERVER_ITEM_IDS\s*=\s*new\s+Set\s*\(\s*\[([\s\S]*?)\]\s*\)/);
-  if (!match) return new Set();
-  const ids = [];
-  const re = /'([^']+)'/g;
-  let next;
-  while ((next = re.exec(match[1]))) ids.push(next[1]);
-  return new Set(ids);
+  return new Set(serverItems.keys());
 }
 
 // Ключи статических моделей — серверный реестр SERVER_MODEL_FILE_BY_KEY (ключ → GLB).
@@ -411,10 +403,6 @@ const ENCOUNTER_MODEL_BY_VISUAL = {
   fire_gecko: 'enemyFireGecko',
   enemyfiregecko: 'enemyFireGecko',
   enemy_fire_gecko: 'enemyFireGecko',
-  brahmin: 'friendlyBrahmin',
-  animal: 'friendlyBrahmin',
-  friendlybrahmin: 'friendlyBrahmin',
-  friendly_brahmin: 'friendlyBrahmin',
   caravanmerchant: 'caravanMerchant',
   caravan_merchant: 'caravanMerchant',
   caravanguard: 'caravanGuard',
@@ -427,7 +415,7 @@ const ENCOUNTER_MODEL_BY_VISUAL = {
 const MERCHANT_MODEL_KEYS = new Set(['traderNpc', 'caravanMerchant']);
 const GUARD_MODEL_KEYS = new Set(['caravanGuard', 'klimPatrolGuard']);
 const CIVILIAN_MODEL_KEYS = new Set(['wastelandSettler']);
-const FRIENDLY_ANIMAL_MODEL_KEYS = new Set(['friendlyBrahmin']);
+const FRIENDLY_ANIMAL_MODEL_KEYS = new Set();
 const HOSTILE_MODEL_KEYS = new Set([
   'enemyRaider',
   'enemyGhoul',
@@ -439,7 +427,6 @@ const HOSTILE_MODEL_KEYS = new Set([
   'enemyFireGecko'
 ]);
 const NATURAL_CREATURE_MODEL_KEYS = new Set([
-  'friendlyBrahmin',
   'enemyGhoul',
   'enemyAshWolf',
   'enemyRadscorpion',
@@ -487,7 +474,6 @@ function inferredEncounterModelKey(actor = {}) {
   if (role === 'merchant' || tradeProfile === 'caravan') return 'caravanMerchant';
   if (role === 'guard') return faction === 'klim_patrol' || text.includes('клим') ? 'klimPatrolGuard' : 'caravanGuard';
   if (role === 'civilian') return 'wastelandSettler';
-  if ((role === 'animal' && actor.hostileToPlayer !== true) || text.includes('брамин') || text.includes('brahmin')) return 'friendlyBrahmin';
   if (text.includes('огнен') && text.includes('геккон')) return 'enemyFireGecko';
   if (text.includes('firegecko') || text.includes('fire_gecko')) return 'enemyFireGecko';
   if (text.includes('геккон') || text.includes('gecko')) return 'enemyGecko';
@@ -530,7 +516,17 @@ function checkActorRoleModelCompatibility(row = {}, modelKey = '', label = 'acto
   if ((role === 'merchant' || role === 'trader') && key && !MERCHANT_MODEL_KEYS.has(key)) {
     errors.push(`${rel}: ${label} is a trader but resolves to non-trader model "${key}"`);
   }
-  if (role === 'guard' && key && !GUARD_MODEL_KEYS.has(key)) {
+  // Native humanoids share a body model with settlers; authored appearance and
+  // actual weapon equipment define the guard presentation in the Unity client.
+  // A bare civilian model without those fields must still fail this contract.
+  const entity = objectEntity(row);
+  const appearance = entity.appearance || row.appearance;
+  const weapon = serverItems.get(String((entity.equipment || row.equipment)?.weapon || ''));
+  const equippedNativeGuard = key === 'wastelandSettler'
+    && appearance?.schema === 'realm.character-appearance.v1'
+    && ['male', 'female'].includes(appearance.sex)
+    && weapon?.slot === 'weapon' && weapon.id !== 'fists';
+  if (role === 'guard' && key && !GUARD_MODEL_KEYS.has(key) && !equippedNativeGuard) {
     errors.push(`${rel}: ${label} is a guard but resolves to non-guard model "${key}"`);
   }
   if (role === 'civilian' && key && !CIVILIAN_MODEL_KEYS.has(key)) {
@@ -808,6 +804,31 @@ if (fs.existsSync(lootTablesFile)) {
   errors.push('data/loot-tables.json is missing');
 }
 
+const zoneGraph = readJson(zoneGraphFile);
+const zoneIds = new Set((Array.isArray(zoneGraph?.zones) ? zoneGraph.zones : [])
+  .map(zone => safeId(zone?.id)).filter(Boolean));
+const authoredZones = [];
+if (fs.existsSync(authoredZonesDir)) {
+  for (const name of fs.readdirSync(authoredZonesDir).filter(name => name.endsWith('.json')).sort()) {
+    const file = path.join(authoredZonesDir, name);
+    const zone = readJson(file);
+    if (!zone) continue;
+    authoredZones.push({ file, zone });
+    const fileId = path.basename(name, '.json');
+    if (safeId(zone.id) !== fileId) errors.push(`${path.relative(root, file)}: zone id does not match file name`);
+    else zoneIds.add(fileId);
+  }
+}
+function transitionTargetExists(transition) {
+  if (transition?.type === 'globalMap' || !transition?.to) return true;
+  const id = safeId(transition.to);
+  return locations.has(id) || zoneIds.has(id);
+}
+if (!transitionTargetExists({ type: 'location', to: 'z_09_07' })
+  || transitionTargetExists({ type: 'location', to: '__missing_world_data_zone__' })) {
+  errors.push('tools/check-world-data.js: authored zone transition target validation failed');
+}
+
 if (fs.existsSync(locationsDir)) {
   for (const file of fs.readdirSync(locationsDir).filter(name => name.endsWith('.json')).sort()) {
     const abs = path.join(locationsDir, file);
@@ -985,13 +1006,13 @@ for (const [id, row] of locations) {
       errors.push(`${rel}: transitions[${index}] is not an object`);
       return;
     }
-    if (tr.type !== 'globalMap' && tr.to && !locations.has(safeId(tr.to))) {
+    if (!transitionTargetExists(tr)) {
       errors.push(`${rel}: transition "${tr.id || index}" points to missing location "${tr.to}"`);
     }
     if (!pointLooksValid(tr)) warnings.push(`${rel}: transition "${tr.id || index}" has no tx/tz`);
   });
 
-  if (loc.exit && loc.exit.to && !locations.has(safeId(loc.exit.to))) {
+  if (loc.exit && loc.exit.to && !transitionTargetExists(loc.exit)) {
     errors.push(`${rel}: exit points to missing location "${loc.exit.to}"`);
   }
 
@@ -1012,15 +1033,44 @@ for (const [id, row] of locations) {
 
 if (!locations.size) errors.push('No location files found in data/locations');
 
+// Перенесённое место хранит тайники в своём авторском секторе, а его прежняя
+// location остаётся адресом входа с пустым containers. Считаем логический
+// owner/id один раз, используя режим реального сектора, без второго тайника.
+const canonicalContainers = new Map();
+function collectCanonicalContainers(ownerId, loc, containers, rel) {
+  for (const container of containers) {
+    const key = `${ownerId}/${String(container?.id || '')}`;
+    if (canonicalContainers.has(key)) {
+      errors.push(`${rel}: duplicate canonical container "${key}"`);
+      continue;
+    }
+    canonicalContainers.set(key, { ownerId, loc, container });
+  }
+}
+for (const [id, row] of locations) {
+  collectCanonicalContainers(id, row.loc,
+    Array.isArray(row.loc.containers) ? row.loc.containers : [], row.rel);
+}
+for (const { file, zone } of authoredZones) {
+  for (const container of (Array.isArray(zone.containers) ? zone.containers : [])) {
+    const ownerId = safeId(container?.site || zone.id);
+    if (container?.site && !locations.has(ownerId)) errors.push(`${path.relative(root, file)}: container references missing site "${ownerId}"`);
+    if (!pointLooksValid(container)) warnings.push(`${path.relative(root, file)}: container "${container?.id}" has no tx/tz`);
+    const tier = safeId(container?.tier || 'basic');
+    if (tier && containerLootTiers.size && !containerLootTiers.has(tier)) {
+      errors.push(`${path.relative(root, file)}: container "${container?.id}" references unknown loot tier "${tier}"`);
+    }
+    collectCanonicalContainers(ownerId, zone, [container], path.relative(root, file));
+  }
+}
+
 // Таблица, которую некому назвать, — мёртвые данные: полку контейнера называет
 // сам контейнер, полку противника — его тип (человек-налётчик и виды бестиария),
 // `basic` остаётся резервной. Так в файле жили семь таблиц гулей и гекконов.
 {
   const usedContainerTiers = new Set(['basic']);
-  for (const [, row] of locations) {
-    for (const container of Array.isArray(row.loc.containers) ? row.loc.containers : []) {
-      usedContainerTiers.add(safeId(container?.tier || 'basic'));
-    }
+  for (const { container } of canonicalContainers.values()) {
+    usedContainerTiers.add(safeId(container?.tier || 'basic'));
   }
   for (const tier of containerLootTiers) {
     if (!usedContainerTiers.has(tier)) errors.push(`data/loot-tables.json: container tier "${tier}" is used by no container`);
@@ -1038,11 +1088,11 @@ if (!locations.size) errors.push('No location files found in data/locations');
 // поверхности за его пределами: 48 локаций из 58 не содержали ни одного.
 {
   const isCore = id => /^core/i.test(id);
-  const outsideCore = [...locations.entries()].filter(([id]) => !isCore(id));
-  const withContainers = outsideCore.filter(([, row]) => (Array.isArray(row.loc.containers) ? row.loc.containers : []).length > 0);
-  const outsideCount = outsideCore.reduce((sum, [, row]) => sum + (Array.isArray(row.loc.containers) ? row.loc.containers.length : 0), 0);
-  if (withContainers.length < 15) {
-    errors.push(`world loot coverage: only ${withContainers.length} locations outside the Core hold containers — searching has no surface there`);
+  const outsideCore = [...canonicalContainers.values()].filter(row => !isCore(row.ownerId));
+  const withContainers = new Set(outsideCore.map(row => row.ownerId));
+  const outsideCount = outsideCore.length;
+  if (withContainers.size < 15) {
+    errors.push(`world loot coverage: only ${withContainers.size} locations outside the Core hold containers — searching has no surface there`);
   }
   if (outsideCount < 30) {
     errors.push(`world loot coverage: only ${outsideCount} containers outside the Core complex`);

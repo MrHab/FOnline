@@ -27,13 +27,13 @@ const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const unitySource = fs.readFileSync(path.join(root, 'unity-client/Assets/Scripts/Game/RoaPipboyCanvas.KromkaClans.cs'), 'utf8');
 
 const knownItems = new Set([
-  'oil', 'weaponParts', 'blue', 'water', 'ore', 'chemicals', 'electronics',
+  'oil', 'weaponParts', 'blue', 'culinaryHerbs', 'ore', 'chemicals', 'electronics',
   'silver', 'wood', 'medicine', 'ammoParts'
 ]);
 const implementedBenefitKeys = new Set([
   'clanStationFuelCostPct', 'weeklyGrant', 'weeklySine', 'filterCostPct',
   'processedOreOutputPct', 'reagentOutputPct', 'specialOrders', 'clanStoragePct',
-  'medicalRawOutputPct', 'productionWaterCostPct',
+  'medicalRawOutputPct', 'productionHerbCostPct',
   'earlyShiftForecastMinutes', 'eventDetectionPct', 'militaryContracts', 'protectedRally'
 ]);
 
@@ -94,10 +94,10 @@ assert.equal(repeatedCraft(profile('ore_exchange'), 'weaponpartscraft', { ore: 6
   'Рудный перевал must add 25% processed output.');
 assert.equal(repeatedCraft(profile('reverse_cycle'), 'reagentcraft', { oil: 2 }, { id: 'chemicals', qty: 3 }, 4).bonus.chemicals, 3,
   'Цех обратного цикла must add 25% reagent output.');
-assert.equal(repeatedCraft(profile('chalk_sluice'), 'medicinecraft', { chemicals: 2, water: 1 }, { id: 'medicine', qty: 3 }, 4).bonus.medicine, 3,
+assert.equal(repeatedCraft(profile('chalk_sluice'), 'medicinecraft', { chemicals: 2, culinaryHerbs: 2 }, { id: 'medicine', qty: 3 }, 4).bonus.medicine, 3,
   'Меловой шлюз must add 25% medical raw output.');
-assert.equal(repeatedCraft(profile('chalk_sluice'), 'medicinecraft', { chemicals: 2, water: 1 }, { id: 'medicine', qty: 3 }, 10).saved.water, 1,
-  'Меловой шлюз must save exactly 10% production water.');
+assert.equal(repeatedCraft(profile('chalk_sluice'), 'medicinecraft', { chemicals: 2, culinaryHerbs: 2 }, { id: 'medicine', qty: 3 }, 10).saved.culinaryHerbs, 2,
+  'Меловой шлюз must save exactly 10% production herbs.');
 
 for (const baseId of ['reverse_cycle', 'fort14']) {
   const baseProfile = profile(baseId);

@@ -44,6 +44,7 @@ namespace RealmOfAshes.Game
             public Text Skill;
             public Button[] TierButtons;
             public Text Cost;
+            public Text Effects;
             public Text Focus;
             public Text Missing;
             public Button Craft;
@@ -65,6 +66,7 @@ namespace RealmOfAshes.Game
         private GameObject _feeRow;
         private InputField _feeInput;
         private Button _feeButton;
+        private Button _managePlotButton;
 
         private GameObject _focusCard;
         private GameObject _focusToggleRow;
@@ -197,6 +199,10 @@ namespace RealmOfAshes.Game
 
             _bidHint = Body("BidHint", card, InkDim);
 
+            _managePlotButton = TextButton("ManagePlot", card, "УЧАСТОК И УЛУЧШЕНИЯ", 13, out _);
+            _managePlotButton.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+            _managePlotButton.onClick.AddListener(() => Interaction.OpenCraftingPlotBoard());
+
             RectTransform feeRow = FieldRow("FeeRow", card, "Плата, %:", 3, 70f, "Назначить плату",
                 out _feeInput, out _feeButton);
             _feeRow = feeRow.gameObject;
@@ -266,7 +272,9 @@ namespace RealmOfAshes.Game
             RefreshPlot(plot);
             RefreshFocus(plot, account);
             _note.text = plot != null
-                ? "Состав рюкзака и результат повторно проверяет сервер. Комиссия уходит арендатору участка; свободный участок берёт плату поселения."
+                ? (plot["municipal"]?.Value<bool>() == true
+                    ? "Состав рюкзака и результат повторно проверяет сервер. Комиссия общественной мастерской уходит поселению, в том числе на арендованном участке."
+                    : "Состав рюкзака и результат повторно проверяет сервер. Комиссия уходит арендатору участка; свободный участок берёт плату поселения.")
                 : "Состав рюкзака и результат повторно проверяет сервер. Комиссия поступает владельцу мастерской.";
 
             string station = Interaction.CraftingStation;
@@ -294,12 +302,15 @@ namespace RealmOfAshes.Game
 
             bool leased = plot["leased"]?.ToObject<bool>() == true;
             bool mine = plot["mine"]?.ToObject<bool>() == true;
+            bool municipal = plot["municipal"]?.Value<bool>() == true;
             double feePct = plot["feePct"]?.ToObject<double>() ?? 0d;
             double returnRate = plot["returnRate"]?.ToObject<double>() ?? 0d;
             JObject auction = plot["auction"] as JObject;
 
             _plotHead.text = "<b>Участок поселения</b> · возврат материалов " + Mathf.RoundToInt((float)(returnRate * 100d)) + "%";
-            _plotLease.text = leased
+            _plotLease.text = municipal
+                ? "Общественная мастерская T5 · плата поселения " + Percent(feePct) + ". Арендатор может заменить её своей постройкой."
+                : leased
                 ? "Арендатор: " + (mine ? "вы" : plot["lesseeName"]?.ToString()) + " · до "
                     + PlotTime(plot["leaseEndsAt"]) + " · плата " + Percent(feePct) + " стоимости изделия"
                     + (mine ? " (сами работаете бесплатно)" : string.Empty)
@@ -321,8 +332,8 @@ namespace RealmOfAshes.Game
                 ? "Ставку делают у таблички участка."
                 : "Торги за участок откроются за сутки до конца срока.";
 
-            _feeRow.SetActive(mine);
-            if (mine && !_feeDefaulted)
+            _feeRow.SetActive(mine && !municipal);
+            if (mine && !municipal && !_feeDefaulted)
             {
                 _feeDefaulted = true;
                 _feeInput.text = Mathf.RoundToInt((float)(feePct * 100d)).ToString();
@@ -396,6 +407,7 @@ namespace RealmOfAshes.Game
                 if (variants.Count > 1) card.TierButtons = TierRow(rect, card);
                 card.Skill = Body("Skill", rect, InkDim);
                 card.Cost = Body("Cost", rect, InkDim);
+                card.Effects = Body("FoodEffects", rect, Ink);
                 card.Focus = Body("Focus", rect, InkDim);
 
                 card.Craft = TextButton("Craft", rect, "Создать", 13, out card.CraftLabel);
@@ -473,6 +485,9 @@ namespace RealmOfAshes.Game
 
             card.Cost.text = "Материалы: " + RoaInteraction.CraftCost(recipe) + " · комиссия: " + RoaPlural.Marks(recipe.Fee)
                 + (recipe.WorkSeconds > 0 ? " · работа: " + recipe.WorkSeconds + " с" : string.Empty);
+            bool meal = RoaFoodData.IsMeal(recipe.OutputId);
+            card.Effects.gameObject.SetActive(meal);
+            if (meal) card.Effects.text = RoaFoodData.Stats(recipe.OutputId);
 
             bool focus = plot != null && RoaCraftingPlots.WantsFocus(recipe, account);
             card.Focus.gameObject.SetActive(focus);
@@ -485,7 +500,8 @@ namespace RealmOfAshes.Game
 
             card.CraftLabel.text = pending ? "Станок занят…" : "Создать";
             SetEnabled(card.Craft, available && !pending);
-            card.Missing.text = skilled ? "Не хватает материалов или марок." : "Тир закрыт: подними навык профессии.";
+            card.Missing.text = !RoaCraftingPlots.TierAllows(recipe) ? "Нужен станок T" + recipe.StationTierRequirement + "."
+                : skilled ? "Не хватает материалов или марок." : "Тир закрыт: подними навык профессии.";
             card.Missing.gameObject.SetActive(!available);
         }
 

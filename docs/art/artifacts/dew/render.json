@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactDew",
+  "modelSha256": "378f4d7899d7d692f51fa433f9f93e3e2236787abc21bd8d305995671fde4d43",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.0949999988079071,
+      -0.09282524883747101,
+      0.0
+    ],
+    "max": [
+      0.0949999988079071,
+      0.0928252562880516,
+      0.18764005601406097
+    ]
+  },
+  "orthographicScaleMeters": 0.27549999952316284,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

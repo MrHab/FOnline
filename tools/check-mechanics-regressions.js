@@ -10,6 +10,7 @@ const jobs = require('../src/server/base-jobs');
 const effects = require('../src/server/artifact-effects');
 const spawns = require('../src/server/artifact-spawns');
 const siege = require('../src/server/siege-resolution');
+const { tutorialPracticeTransferBlocked } = require('../src/server/starting-loadout');
 const source = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
 function functionSource(name) {
   const start = source.indexOf(`function ${name}(`);
@@ -90,6 +91,7 @@ assert(!siege.applyObjective({ status: 'active', eliminated: { gone: {} } }, { c
 const transfers = vm.createContext({
   KROMKA_ARTIFACT_INDEXES: effects.artifactIndexes(catalog), KROMKA_ARTIFACT_CATALOG: catalog,
   sanitizeArtifactRecords: effects.sanitizeArtifactRecords, sanitizeArtifactLoadout: effects.sanitizeArtifactLoadout,
+  tutorialPracticeTransferBlocked,
   serverBaseItemId: id => id, serverEnsureCombatState: p => p.serverCombat ||= { weapons: {} }, savesDb: {}
 });
 for (const name of ['serverValidateWeaponRuntimeRemoval', 'serverCaptureWeaponRuntimeRecords', 'serverFinalizeWeaponRuntimeRemoval',

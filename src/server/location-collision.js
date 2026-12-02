@@ -1,4 +1,5 @@
 'use strict';
+const {isRetiredUrbanScenery}=require('./authored-object-state');
 
 // Movement and line-of-sight blockers of authored location objects.
 //
@@ -50,7 +51,7 @@ function locationObjectIsNpc(row = {}) {
     || entityKind === 'enemy'
     || entityKind === 'monster'
     || locationObjectTags(row).some(tag => ['npc', 'enemy', 'monster', 'living', 'friendly', 'guard', 'merchant', 'trader'].includes(tag))
-    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler|friendlybrahmin)/i.test(String(row.model || ''));
+    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler)/i.test(String(row.model || ''));
 }
 
 function locationObjectPosition(row = {}) {
@@ -87,6 +88,7 @@ function locationObjectOcclusionRole(row = {}) {
 function locationObjectAllowsPlayerOverlap(row = {}) {
   const explicit = String(row.playerCollision ?? row.movementCollision ?? '').trim().toLowerCase();
   if (row.playerCollision === false || ['none', 'off', 'disabled', 'pass', 'pass-through', 'passthrough'].includes(explicit)) return true;
+  if (explicit === 'solid') return false;
   const entity = row.entity && typeof row.entity === 'object' ? row.entity : {};
   const interactive = row.interactive && typeof row.interactive === 'object' ? row.interactive : {};
   const kinds = [interactive.kind, entity.kind, row.kind]
@@ -97,6 +99,9 @@ function locationObjectAllowsPlayerOverlap(row = {}) {
     ...locationObjectTags(entity),
     ...locationObjectTags(interactive)
   ];
+  if (tags.includes('pass-through') || tags.includes('no-player-collision')) return true;
+  // An authored furnishing can be interactive and still have a physical body.
+  if (row.unityAuthored === true && Array.isArray(row.collisionParts) && row.collisionParts.length > 0) return false;
   return kinds.some(kind => PASS_THROUGH_KINDS.has(kind)) || tags.some(tag => PASS_THROUGH_TAGS.has(tag));
 }
 
@@ -184,6 +189,7 @@ function createLocationCollision({ tile = 2, isNpc = locationObjectIsNpc } = {})
 
   function locationObjectBlockers(row = {}) {
     if (!row || typeof row !== 'object') return [];
+    if (isRetiredUrbanScenery(row)) return [];
     if (!locationObjectBlocksMovement(row)) return [];
     const pos = locationObjectPosition(row);
     if (!Number.isFinite(pos.x) || !Number.isFinite(pos.z)) return [];
@@ -225,6 +231,18 @@ function createLocationCollision({ tile = 2, isNpc = locationObjectIsNpc } = {})
 // `round`); 0 when they do not touch.
 function circleBlockerPenalty(x, z, radius, blocker) {
   if (!blocker) return 0;
+  if(blocker.polygon?.length>=3) {
+    let inside=false,distance=Infinity;
+    const polygon=blocker.polygon;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++) {
+      const a=polygon[j],b=polygon[i],dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz;
+      const t=den>0?clamp(((x-a.x)*dx+(z-a.z)*dz)/den,0,1):0;
+      distance=Math.min(distance,Math.hypot(x-a.x-dx*t,z-a.z-dz*t));
+      if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;
+    }
+    const reach=Math.max(.01,Number(radius||0));
+    return inside?reach+distance:Math.max(0,reach-distance);
+  }
   const dx = Number(x || 0) - Number(blocker.x || 0);
   const dz = Number(z || 0) - Number(blocker.z || 0);
   if (blocker.round) {

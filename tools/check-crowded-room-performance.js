@@ -11,7 +11,14 @@ const {
   queryStaticCollisionSpatialIndex,
   staticCollisionBlockerBounds
 } = require('../src/server/static-collision-spatial-index');
-const { segmentIntersectsRotatedBlocker } = require('../src/server/enemy-ai');
+const enemyAi = require('../src/server/enemy-ai');
+const { segmentIntersectsRotatedBlocker } = enemyAi;
+const npcInventory = require('../src/server/npc-inventory');
+const npcDoctrine = require('../src/server/npc-combat-doctrine');
+const npcItemProvenance = require('../src/server/npc-item-provenance');
+const { NpcCombatPositions } = require('../src/server/npc-combat-positioning');
+const lairPresentation = require('../src/server/lair-presentation');
+const lootBags = require('../src/server/loot-bags');
 const { circleBlockerPenalty } = require('../src/server/location-collision');
 const { isArtifactStunned } = require('../src/server/artifact-runtime');
 
@@ -292,10 +299,6 @@ function assertRemainingEnemyAiScansUseCrowdIndexes() {
     && !meleeGoal.includes('for (const other of room.enemies.values())'),
   'melee surround-slot selection returned to a per-attacker full room scan');
 
-  const corpseTarget = extractFunction(serverSource, 'serverNpcCorpseLootTarget');
-  assert(corpseTarget.includes('roomEnemySpatialCandidates(room, enemy.x, enemy.z, radius'),
-    'NPC corpse search returned to a full room scan');
-
   const factionFoes = extractFunction(serverSource, 'npcHasLiveFactionFoes');
   assert(factionFoes.includes('room.enemyLiveFactionGroups instanceof Set')
     && cacheBuilder.includes('room.enemyAttackersByTargetId = attackersByTargetId;'),
@@ -305,6 +308,134 @@ function assertRemainingEnemyAiScansUseCrowdIndexes() {
   assert(update.includes('rebuildRoomEnemyAiLookupCaches(room);')
     && update.includes('const hasLiveFoes = npcHasLiveFactionFoes(room, enemy);'),
   'active AI tick bypasses the cached crowd lookups');
+}
+
+function assertNpcAiLeavesPlayerLootUntouched() {
+  let now = 100_000;
+  const emissions = [];
+  const rifle = { id: 'rifle', ammoType: 'ammo556', magSize: 30,
+    range: 24, dmg: [10, 10], fireRate: 1, damageType: 'ballistic' };
+  const actors = ['guard', 'raider', 'marauder'].map((role, index) => ({
+    id: `living-${role}`, role, faction: 'raiders', name: role,
+    x: index * 0.4, z: 0, hp: 100, maxHp: 100, speed: 2,
+    homeX: index * 0.4, homeZ: 0, wanderTimer: 20, vx: 1, vz: 0,
+    equipment: { weapon: 'rifle' }, hostileToPlayer: true,
+    inventory: [{ id: 'silver', qty: 17 }, { id: 'rifle', qty: 1 }, { id: 'ammo556', qty: 30 }]
+  }));
+  const record = { id: 'weapon-original', baseId: 'rifle', condition: 43,
+    loaded: 7, weaponMods: { muzzle: 'suppressor' } };
+  const corpse = { id: 'hostile-body', faction: 'caravans', dead: true,
+    hp: 0, x: 0.8, z: 0, diedAt: now, looted: false,
+    loot: [{ id: 'silver', qty: 23 }, { id: 'rifle', qty: 1 }],
+    inventory: [{ id: 'silver', qty: 23 }, { id: 'rifle', qty: 1 }],
+    blackMarketLoot: { itemId: 'rifle', condition: 43, record: structuredClone(record) } };
+  const bag = lootBags.buildLootBag({ id: 'npc-bag', kind: 'sack', x: 0.8, z: 0.2,
+    rows: [{ id: 'silver', qty: 29 }, { id: 'rifle', qty: 1 }, { id: 'ammo556', qty: 60 }],
+    records: { rifle: [structuredClone(record)] }, now,
+    source: { type: 'npc', id: 'dead-merchant', faction: 'caravans', rewardMarketSettled: true } });
+  const room = { id: 'npc-no-loot-room', locationId: 'test-zone',
+    enemies: new Map([...actors.map(actor => [actor.id, actor]), [corpse.id, corpse]]),
+    lootBags: new Map([[bag.id, bag]]), containers: new Map([[bag.id, bag]]), rng: () => 0.1 };
+  const initialBody = JSON.stringify(corpse);
+  const initialBag = JSON.stringify(bag);
+  const initialInventories = actors.map(actor => JSON.stringify(actor.inventory));
+  const initialPositions = actors.map(actor => ({ x: actor.x, z: actor.z }));
+  const context = vm.createContext({
+    console, Map, Set, Math, Number, String, Object, Array, structuredClone,
+    Date: { now: () => now }, ...enemyAi, ...npcInventory, npcDoctrine, isArtifactStunned, lairPresentation, NpcCombatPositions,
+    npcItemProvenance, crypto: require('node:crypto'), WASTELAND_SIM: {},
+    serverRecordItemFlow: () => true,
+    serverEconomicMutationFrame: {}, players: new Map(),
+    SERVER_ITEM_IDS: new Set(['silver', 'rifle', 'ammo556', 'fists']),
+    SERVER_WEAPONS: { rifle, fists: { id: 'fists', dmg: [1, 1] } }, SERVER_ENEMY_TYPES: [{}],
+    ENEMY_RETURN_HOME_DISTANCE: 20, ENEMY_IDLE_HOME_RADIUS: 8,
+    ENEMY_VISION_RANGE: 20, ENEMY_MEMORY_MS: 6000, ENEMY_CHASE_MEMORY_MS: 10_000,
+    PLAYER_COLLISION_RADIUS: 0.48, enemyBodyRadius: () => 0.42,
+    ENEMY_SENSE_INTERVAL_MS: 100, CORPSE_EMPTY_CLEANUP_MS: 500, CORPSE_FULL_CLEANUP_MS: 90_000,
+    KROMKA_ONBOARDING_CATALOG: {}, dangerEcologyState: null,
+    clamp: (value, min, max) => Math.max(min, Math.min(max, value)),
+    serverBaseItemId: id => String(id || ''), serverItemStackLimit: () => 1_000_000_000,
+    serverWeaponDef: id => id === 'rifle' ? rifle : { id: 'fists' },
+    roomLocation: () => ({ id: 'test-zone', noRespawn: true }), normalizeLocationId: id => id,
+    serverActorHostileToPlayer: (_actor, player) => player.hostile === true,
+    serverCombatFactionGroup: faction => faction,
+    serverNpcIsNaturalCreature: () => false,
+    // This fixture has open terrain, no service/quest/ecology packages or NPC
+    // faction opponents. The production tick, sensing, movement calculation,
+    // weapon choice, magazine readiness and ammunition use run unchanged.
+    caravanCinematicHeld: () => false, ensureRoomWorld: () => false,
+    locationIsFactionCapital: () => false, updateCityCritterSlots: () => false,
+    updateEncounterFactionCombat: () => new Set(), rebuildRoomEnemyAiLookupCaches: () => {},
+    rebuildRoomEnemySpatialIndex: () => {}, roomEnemySpatialMovementPadding: () => 0,
+    serverNpcArtifactCombatAbility: () => false, serverNpcIsQuietService: () => false,
+    serverNpcIsKromkaOnboardingProtected: () => false,
+    updateOnsitePartyActorLifecycle: () => false, updateEcologyActorLifecycle: () => false,
+    serverUpdateStalkerArtifactSearch: () => false, updateNpcDailySchedule: () => false,
+    updateWastelandSiteWorkerLabor: () => false, updateTerritoryGarrisonActor: () => false,
+    updateEnemySearch: () => false, completeDepartedOnsiteParties: () => false,
+    isRoomWalkableWorld: () => true, isEnemyBodyBlockedAt: () => false,
+    roomPlayerCollisionMoveAllowed: () => true, serverEnemyStepEntersSafeSite: () => false,
+    roomHasHighLineOfSight: () => true, serverNpcLineOfFireClear: () => true,
+    roomNpcSquadPlan: () => null,
+    serverIsShotgunWeapon: () => false, serverPlayerHasProtectedClanRally: () => false,
+    serverEnemyAttackProfile: () => ({ damageType: 'ballistic' }),
+    serverMitigateDamage: damage => ({ damage, absorbed: 0, protection: 0, threshold: 0 }),
+    serverApplyDerivedVitals: () => {}, serverTrySecondChance: () => false,
+    serverCurrentHp: player => player.hp, serverApplyInjuriesFromHit: () => [],
+    serverVehicleHitDismount: () => {}, serverApplyArtifactImpact: () => {},
+    sanitizeInjuries: injuries => injuries, serverNpcEquipmentSnapshot: equipment => equipment,
+    emitServerNpcShot: (_room, actor, player) => emissions.push({ event: 'shot', actorId: actor.id, playerId: player.id }),
+    io: { to: recipient => ({ emit: (event, payload) => emissions.push({ recipient, event, payload }) }) }
+  });
+  for (const name of ['enemyTypeDef', 'enemyNumberStat', 'enemyVisionRange', 'enemyMemoryMs',
+    'enemyChaseMemoryMs', 'enemySenseIntervalMs', 'ensureEnemyHome', 'enemyHomeRadius',
+    'stableEnemyUnit', 'enemyEcologyTerritoryContains', 'enemyEcologyTerritoryStepAllowed',
+    'isEnemyStepOpen', 'setEnemyLookAt', 'clearEnemyLook', 'clearEnemyTacticalGoal',
+    'enemyCanSeePlayer', 'chooseVisibleEnemyTarget', 'roomPlayerById',
+    'serverNpcWeaponDef', 'serverNpcPrepareCombatWeapon', 'serverNpcCombatWeaponReady',
+    'serverNpcAttackRange', 'serverNpcRangedComfortMin', 'serverNpcAttackCooldownSeconds',
+    'serverNpcDamageRoll', 'serverNpcShotgunDamageMultiplier', 'serverNpcConsumeCombatAmmo',
+    'sanitizeServerInventorySnapshot', 'serverInventoryQty',
+    'serverCorpseLootIsHeld', 'serverCorpseCleanupAgeMs', 'serverShouldRemoveCorpse',
+    'updateServerCreatureCommit', 'serverUpdateMournerScream',
+    'updateNpcSquadManeuver', 'updateNpcSquadCoverHold', 'roomNpcCombatPositions',
+    'claimEnemyCombatPoint', 'serverStageNpcItemTransition', 'updateServerEnemies']) {
+    vm.runInContext(extractFunction(serverSource, name), context);
+  }
+  const assertSourcesUntouched = () => {
+    assert.strictEqual(JSON.stringify(corpse), initialBody, 'NPC AI changed the dead body or its physical weapon');
+    assert.strictEqual(JSON.stringify(bag), initialBag, 'NPC AI changed bag loot, cash, records, source flags or lifetime');
+    assert.strictEqual(room.enemies.get(corpse.id), corpse, 'NPC AI removed the fresh body');
+    assert.strictEqual(room.lootBags.get(bag.id), bag, 'NPC AI removed the fresh loot bag');
+  };
+  for (let tick = 0; tick < 12; tick++) {
+    now += 250;
+    context.updateServerEnemies(room, 0.25, { players: [], allowSpawn: false });
+    assertSourcesUntouched();
+  }
+  actors.forEach((actor, index) => {
+    assert.strictEqual(JSON.stringify(actor.inventory), initialInventories[index], 'Idle NPC acquired items or cash');
+    assert(Math.hypot(actor.x - initialPositions[index].x, actor.z - initialPositions[index].z) > 0.1,
+      'Removing looting disabled ordinary NPC movement');
+    assert.strictEqual(actor.aiState, 'idle');
+  });
+  const attacker = actors[0];
+  const target = { id: 'visible-player', hp: 1000, maxHp: 1000,
+    x: attacker.x + 1, z: attacker.z, hostile: true };
+  attacker.attackTimer = 0;
+  attacker.nextSenseAt = 0;
+  now += 250;
+  context.updateServerEnemies(room, 0.25, { players: [target], allowSpawn: false });
+  assertSourcesUntouched();
+  assert.strictEqual(attacker.targetId, target.id, 'NPC stopped detecting a player beside loot');
+  assert.strictEqual(attacker.aiState, 'attack', 'NPC prioritised nearby loot over combat');
+  assert(target.hp < 1000, 'NPC did not damage the player beside loot');
+  assert.strictEqual(npcInventory.rowQty(attacker.inventory, 'ammo556'), 29, 'Real attack did not consume NPC ammunition');
+  assert.strictEqual(npcInventory.rowQty(attacker.inventory, 'silver'), 17, 'Combat NPC took corpse/bag cash');
+  assert(emissions.some(row => row.event === 'enemyAttack'), 'Real AI tick emitted no attack');
+  assert.deepStrictEqual(lootBags.persistedLootBag(lootBags.restoreLootBag(
+    lootBags.persistedLootBag(bag), { now })), lootBags.persistedLootBag(bag),
+  'Untouched NPC bag lost its records, flags or original expiry on restore');
 }
 
 function assertEnemyPlayerTargetLookupsAreIndexed() {
@@ -374,8 +505,11 @@ function assertStructuralEnemyChangesStayReliable() {
   'one of the centralized enemy structure mutations no longer persists the dirty flag');
   assert.strictEqual((serverSource.match(/room\.enemies\.set\(/g) || []).length, 1,
     'an enemy insertion bypasses the centralized structural-dirty helper');
-  assert.strictEqual((serverSource.match(/room\.enemies\.delete\(/g) || []).length, 1,
-    'an enemy removal bypasses the centralized structural-dirty helper');
+  const spawn = extractFunction(serverSource, 'spawnServerEnemy');
+  const rollback = spawn.match(/catch \(error\) \{\s*room\.enemies\.delete\(enemy\.id\);\s*markRoomEnemyStructureDirty\(room\);\s*throw error;\s*\}/);
+  assert(rollback, 'rolling back an unrecorded NPC spawn must mark the room dirty');
+  assert(!/room\.enemies\.delete\(/.test(serverSource.replace(deleteEnemy, '').replace(rollback[0], '')),
+    'an enemy removal bypasses the centralized helper or spawn rollback');
   assert.strictEqual((serverSource.match(/room\.enemies\.clear\(/g) || []).length, 1,
     'an enemy clear bypasses the centralized structural-dirty helper');
 
@@ -385,11 +519,11 @@ function assertStructuralEnemyChangesStayReliable() {
     && emit.includes('room.enemyStructureDirty = false;'),
   'persistent structural dirtiness no longer upgrades the next enemy packet to a reliable snapshot');
 
-  const activeTickStart = serverSource.indexOf('// 2) Потом серверный AI мобов.');
-  const activeTickEnd = serverSource.indexOf('// 3) Финальный актуальный snapshot по комнатам', activeTickStart);
+  const activeTickStart = serverSource.indexOf('createActiveRoomAiTicker({');
+  const activeTickEnd = serverSource.indexOf('const runtimeTicker', activeTickStart);
   assert(activeTickStart >= 0 && activeTickEnd > activeTickStart, 'missing active enemy AI tick');
   const activeTick = serverSource.slice(activeTickStart, activeTickEnd);
-  assert(activeTick.includes('const enemyStructureChanged = updateServerEnemies(room, enemyDt);')
+  assert(activeTick.includes('const enemyStructureChanged = updateServerEnemies(room, dt);')
     && activeTick.includes('emitEnemySnapshot(room, enemyStructureChanged);'),
   'spawn/removal changes are not upgraded to a reliable full enemy snapshot');
 }
@@ -413,10 +547,10 @@ function assertEnemyFrameCompatibilityFallback() {
     && joinBaseline.includes('emitEnemySnapshot(room, true);')
     && joinBaseline.includes('emitFullEnemySnapshotToSockets(room, [socketId], Date.now());'),
   'joining clients no longer get a targeted baseline with structural broadcast fallback');
-  const joinHandler = serverSource.slice(
-    serverSource.indexOf("socket.on('join'"),
-    serverSource.indexOf("socket.on('equipmentAction'", serverSource.indexOf("socket.on('join'"))
-  );
+  const joinStart = serverSource.indexOf("serverOnWorldEconomicAction(socket, 'join'");
+  const joinEnd = serverSource.indexOf("socket.on('equipmentAction'", joinStart);
+  assert(joinStart >= 0 && joinEnd > joinStart, 'missing bounded join handler');
+  const joinHandler = serverSource.slice(joinStart, joinEnd);
   assert(joinHandler.includes('emitEnemyBaselineForSocket(room, socket.id);'),
     'join still broadcasts a heavyweight enemy baseline to every existing player');
 }
@@ -454,6 +588,7 @@ function assertCrowdedEnemyFanoutCoalescesEquivalentViews() {
     'publicEnemyFrame',
     'serverActorHostileToPlayer',
     'roomNeedsHotEnemySnapshots',
+    'serverUpdateExplorationVisibility',
     'LEGACY_ENEMY_SNAPSHOT_INTERVAL_MS',
     'Date',
     [
@@ -479,6 +614,7 @@ function assertCrowdedEnemyFanoutCoalescesEquivalentViews() {
     },
     (_enemy, viewer) => viewer.hostile === true,
     () => true,
+    () => {},
     360,
     { now: () => 1000 }
   );
@@ -546,7 +682,7 @@ function assertWorldStateRefreshIsCoalesced() {
     publicWorldState: () => ({ build: ++builds })
   });
   vm.runInContext(`${refresh}\n${current}\nthis.api = { refreshRoomWorldState, currentRoomWorldState };`, context);
-  const room = {};
+  const room = { sockets: new Set(['viewer']) };
   context.api.refreshRoomWorldState(room);
   now = 1050;
   context.api.refreshRoomWorldState(room);
@@ -794,11 +930,14 @@ function assertJoinRoomSnapshotsAreTargeted() {
   let now = 1000;
   const emissions = [];
   const metrics = { targetedRoomSnapshots: 0, avoidedRoomSnapshotDeliveries: 0 };
+  const sockets = new Set(['joining', 'other-a', 'other-b']);
+  const players = new Map([...sockets].map(id => [id, { id }]));
   const context = vm.createContext({
     Date: { now: () => now },
     realtimeNetworkMetrics: metrics,
     publicGroundItem: item => ({ ...item }),
-    publicWorldContainer: item => ({ ...item }),
+    players,
+    serverViewerWorldContainers: (room, viewer) => [...room.containers.values(), { id: `bank-${viewer.id}` }],
     io: {
       to(target) {
         return {
@@ -814,7 +953,7 @@ function assertJoinRoomSnapshotsAreTargeted() {
   const room = {
     id: 'crowded-room',
     locationId: 'settlement',
-    sockets: new Set(['joining', 'other-a', 'other-b']),
+    sockets,
     groundItems: new Map([['ground', { id: 'ground' }]]),
     containers: new Map([['box', { id: 'box' }]])
   };
@@ -832,8 +971,12 @@ function assertJoinRoomSnapshotsAreTargeted() {
   now = 1001;
   context.api.emitGroundItemsSnapshot(room, false);
   context.api.emitWorldContainersSnapshot(room, false);
-  assert.deepStrictEqual(emissions.slice(2).map(row => row.target), ['crowded-room', 'crowded-room'],
+  assert.deepStrictEqual(emissions.slice(2).map(row => row.target), ['crowded-room', ...sockets],
     'targeted join delivery suppressed the next legitimate room-wide snapshot');
+  for (const row of emissions.filter(entry => entry.event === 'worldContainersSnapshot')) {
+    assert.deepStrictEqual(row.payload.containers.map(item => item.id), ['box', `bank-${row.target}`],
+      'each container snapshot must use its recipient’s bank projection');
+  }
 
   for (const marker of [
     'emitGroundItemsSnapshot(room, true, socket.id);',
@@ -860,6 +1003,9 @@ function assertPartyPersistenceIsBatched() {
     let clock = 0;
     const context = vm.createContext({
       performance: { now: () => ++clock },
+      serverEconomicMutationFrame: null,
+      players: new Map(), SERVER_DEFERRED_PLOT_PAYOUTS: new WeakMap(), SERVER_DEFERRED_PLOT_PAYERS: new WeakMap(),
+      SERVER_PENDING_PLAYER_PERSISTENCE: new Set(),
       activePlayerPersistenceMetrics: {
         writeAttempts: 0,
         writeFailures: 0,
@@ -912,18 +1058,24 @@ function assertPartyPersistenceIsBatched() {
 }
 
 function assertPlayerSnapshotIsLazyAndVolatile() {
-  const start = serverSource.indexOf('// 3) Финальный актуальный snapshot по комнатам');
-  const end = serverSource.indexOf('}, 1000 / TICK_RATE);', start);
+  const start = serverSource.indexOf('const runtimeTicker = ');
+  const end = serverSource.indexOf('\nfunction serverPublishPlayerSnapshots(', start);
   assert(start >= 0 && end > start, 'missing final player snapshot loop');
   const source = serverSource.slice(start, end);
   const collectReferences = source.indexOf('byRoom.get(p.roomId).push(p);');
-  const cadenceGate = source.indexOf('room.lastPlayerSnapshotAt || 0) < 1000');
-  const serializeDueRoom = source.indexOf('const list = roomPlayers.map(publicPlayer);');
-  const volatileEmit = source.indexOf("io.to(roomId).volatile.emit('snapshot'");
-  assert(collectReferences >= 0 && cadenceGate > collectReferences && serializeDueRoom > cadenceGate,
+  const cadenceGate = source.indexOf('if (!playerSnapshotPhases.due(room, snapshotNow)) continue;');
+  const publishDueRoom = source.indexOf('serverPublishPlayerSnapshots(roomId, room, currentPlayers, snapshotNow);');
+  assert(collectReferences >= 0 && cadenceGate > collectReferences && publishDueRoom > cadenceGate,
     'publicPlayer is serialized before the room snapshot cadence gate');
-  assert(volatileEmit > serializeDueRoom, 'full room snapshot is not emitted through the volatile transport');
   assert(!source.includes('push(publicPlayer(p))'), 'main tick eagerly rebuilds full player snapshots');
+  const publish = extractFunction(serverSource, 'serverPublishPlayerSnapshots');
+  const skipEmpty = publish.indexOf('if (!modern.length && !legacy.length) return;');
+  const serialize = publish.indexOf('const list = roomPlayers.map(publicPlayer);');
+  assert(skipEmpty >= 0 && serialize > skipEmpty, 'empty rooms should never serialize a full player projection');
+  assert(publish.includes("io.to(legacy).volatile.emit('snapshot'")
+    && publish.includes("io.to(modern).volatile.emit('playerVitals'")
+    && publish.includes("if (frame.changed.length) io.to(modern).emit('snapshot'"),
+  'player vitals and legacy snapshots must remain volatile, with reliable modern identity changes');
 }
 
 function assertCollisionCacheInvalidation() {
@@ -996,11 +1148,23 @@ function assertCollisionCacheInvalidation() {
   assert.strictEqual(finalBlockers[0].x, 6.5, 'invalidated blocker cache changed exact transform output');
 }
 
+if (process.argv.includes('--static-broad-phase')) {
+  assertStaticCollisionSpatialBroadPhase();
+  console.log('Static broad phase PASS: deterministic candidates, exact segment/circle/penalty results and bounded invalid-input fallback.');
+  process.exit(0);
+}
+if (process.argv.includes('--npc-no-loot')) {
+  assertNpcAiLeavesPlayerLootUntouched();
+  console.log('NPC no-loot AI check passed: bodies and bags retain cash, weapon records, source flags and TTL; movement, detection and combat remain active.');
+  process.exit(0);
+}
+
 assertStaticCollisionSpatialBroadPhase();
 assertStaticCollisionSpatialIntegration();
 assertSpatialIntegration();
 assertAdaptiveSpatialMovementPadding();
 assertRemainingEnemyAiScansUseCrowdIndexes();
+assertNpcAiLeavesPlayerLootUntouched();
 assertEnemyPlayerTargetLookupsAreIndexed();
 assertCrowdEventScansAreCoalesced();
 assertStructuralEnemyChangesStayReliable();

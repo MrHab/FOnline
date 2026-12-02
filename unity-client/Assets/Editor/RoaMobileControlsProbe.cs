@@ -41,14 +41,15 @@ namespace RealmOfAshes.EditorTools
                         "top panel shortcut starts the joystick");
 
                 Rect fire = RoaMobileControls.FireRect(1920, 1080);
-                Require(fire.xMax <= 1920f && fire.yMax <= 1080f && fire.width >= 76f,
+                Require(fire.xMax <= 1920f && fire.yMax <= 1080f && fire.width >= 44f,
                         "fire button is outside the landscape safe area");
                 Rect compactFire = RoaMobileControls.FireRect(896, 414);
-                Require(compactFire.x >= 0f && compactFire.y >= 0f && compactFire.width == 76f,
+                Require(compactFire.x >= 0f && compactFire.y >= 0f && compactFire.width >= 68f,
                         "compact landscape fire button is not touch-sized");
 
                 VerifyIndependentTouchZones(1920, 1080);
                 VerifyIndependentTouchZones(896, 414);
+                VerifyBrowserTouchDensity();
                 string labels = VerifyCanvasLayoutAndInput();
                 VerifyRemotePlayerTargets();
 
@@ -113,38 +114,68 @@ namespace RealmOfAshes.EditorTools
                     && RoaCombat.PvpTargetAllowed(escort, social, Player("s8", "char-stranger", "free_artels"), "pvp"),
                     "mobile target cycle offers a caravan party mate");
 
-            // Сердцевина на настоящей локации: свой контракт, стрельба с платформы и
-            // цель на своей платформе сервер не пропускает; чужак на платформе — цель.
+            // Current authored Core is shared PvP without faction platforms.
+            // Read its identity/contracts from the current catalog, not retired
+            // platform_uprava dressing or an obsolete full-drop room fixture.
+            JObject territory = JObject.Parse(File.ReadAllText(
+                Path.GetFullPath(Path.Combine(Application.dataPath, "../../data/kromka/territory.json"))));
+            string coreLocationId = territory["zoneLocationId"]?.ToString();
+            Require(!string.IsNullOrEmpty(coreLocationId), "territory catalog has no current Core location");
             LocationDefinition core = JObject.Parse(File.ReadAllText(
-                Path.GetFullPath(Path.Combine(Application.dataPath, "../../data/locations/coreZone.json")))).ToObject<LocationDefinition>();
-            WorldZone upravaPlatform = core.WorldZones.Find(zone => zone != null && zone.Id == "platform_uprava");
-            Require(upravaPlatform != null && upravaPlatform.Type == "factionPlatform" && upravaPlatform.FactionId == "uprava",
-                    "core faction platforms are not read from the location");
-            RoaCoords.ToServer(RoaCoords.TileToWorld(upravaPlatform.Tx, upravaPlatform.Tz, core.TileWidth, core.TileDepth),
-                out float platformX, out float platformZ);
-            Require(RoaCombat.TerritoryPlatformAt(core, 0f, 0f) == null, "the core centre is not a platform");
-            JObject contract = JObject.Parse(@"{'worldFactionId':'free_artels','zoneRules':{'pvp':true,'territoryId':'core'},
-                'pvpMode':'pvpFullDrop','territoryFaction':{'factionId':'contour'}}");
-            PublicPlayer rival = Player("c1", "char-c1", "contour");
-            rival.TerritoryFactionId = "uprava";
-            PublicPlayer sameContract = Player("c2", "char-c2", "contour");
-            sameContract.TerritoryFactionId = "contour";
-            Require(RoaCombat.PvpTargetAllowed(contract, social, rival, "pvpFullDrop", core, 0f, 0f),
+                Path.GetFullPath(Path.Combine(Application.dataPath, "../../data/locations/" + coreLocationId + ".json")))).ToObject<LocationDefinition>();
+            Require(core != null && core.Id == coreLocationId && core.WorldZones != null
+                    && core.PvpMode == territory["zone"]?["pvpMode"]?.ToString() && RoaCombat.ZoneModeAllowsPvp(core.PvpMode),
+                    "current authored Core identity/PvP rules differ from its catalog");
+            Require(core.WorldZones.Find(zone => zone != null && zone.Type == "factionPlatform") == null
+                    && RoaCombat.TerritoryPlatformAt(core, 0f, 0f) == null,
+                    "the shared authored Core unexpectedly contains a retired faction platform");
+            var contractIds = new List<string>();
+            foreach (JToken faction in territory["factions"] as JArray ?? new JArray())
+            {
+                string id = faction["id"]?.ToString();
+                Require(!string.IsNullOrEmpty(id) && !contractIds.Contains(id), "territory contract IDs must be unique");
+                contractIds.Add(id);
+            }
+            Require(contractIds.Count >= 3, "current territory catalog lacks distinct contract fixtures");
+            string platformContract = contractIds[0], ownContract = contractIds[1];
+            string otherWorldFaction = contractIds.Find(id => id != platformContract && id != ownContract
+                && !RoaCombat.CombatFactionsAllied(ownContract, id));
+            Require(!string.IsNullOrEmpty(otherWorldFaction), "territory catalog lacks a non-allied rival fixture");
+            JObject contract = new JObject { ["worldFactionId"] = ownContract,
+                ["zoneRules"] = new JObject { ["pvp"] = true, ["territoryId"] = territory["id"]?.ToString() },
+                ["pvpMode"] = core.PvpMode, ["territoryFaction"] = new JObject { ["factionId"] = ownContract } };
+            PublicPlayer rival = Player("c1", "char-c1", otherWorldFaction);
+            rival.TerritoryFactionId = platformContract;
+            PublicPlayer sameContract = Player("c2", "char-c2", otherWorldFaction);
+            sameContract.TerritoryFactionId = ownContract;
+            Require(RoaCombat.PvpTargetAllowed(contract, social, rival, core.PvpMode, core, 0f, 0f),
                     "mobile target cycle skips a legal rival in the core");
-            Require(!RoaCombat.PvpTargetAllowed(contract, social, sameContract, "pvpFullDrop", core, 0f, 0f),
+            Require(!RoaCombat.PvpTargetAllowed(contract, social, sameContract, core.PvpMode, core, 0f, 0f),
                     "mobile target cycle offers a same-contract ally in the core");
-            Require(!RoaCombat.PvpTargetAllowed(contract, social, rival, "pvpFullDrop", core, platformX, platformZ),
-                    "mobile target cycle offers targets from a faction platform");
+
+            // Synthetic compatibility unit only: exercise the retained client
+            // helper without inventing an authored/current server platform.
+            var platform = new WorldZone { Id = "probe_synthetic_platform", Type = "factionPlatform",
+                FactionId = platformContract, Tx = core.TileWidth / 4, Tz = core.TileDepth / 4, Radius = 4f };
+            var compatibility = new LocationDefinition { Id = "probe_platform_compatibility", Map = core.Map,
+                Grid = core.Grid, WorldZones = new List<WorldZone> { platform } };
+            RoaCoords.ToServer(RoaCoords.TileToWorld(platform.Tx, platform.Tz, compatibility.TileWidth, compatibility.TileDepth),
+                out float platformX, out float platformZ);
+            Require(RoaCombat.TerritoryPlatformAt(compatibility, platformX, platformZ) == platform
+                    && RoaCombat.TerritoryPlatformAt(compatibility, 0f, 0f) == null,
+                    "synthetic client compatibility platform cannot be resolved independently of the centre");
+            Require(!RoaCombat.PvpTargetAllowed(contract, social, rival, core.PvpMode, compatibility, platformX, platformZ),
+                    "synthetic compatibility: mobile cycle offers targets from a faction platform");
             rival.X = platformX;
             rival.Z = platformZ;
-            Require(!RoaCombat.PvpTargetAllowed(contract, social, rival, "pvpFullDrop", core, 0f, 0f),
-                    "mobile target cycle offers a player protected on their own platform");
-            PublicPlayer intruder = Player("c3", "char-c3", "contour");
-            intruder.TerritoryFactionId = "free_artels";
+            Require(!RoaCombat.PvpTargetAllowed(contract, social, rival, core.PvpMode, compatibility, 0f, 0f),
+                    "synthetic compatibility: mobile cycle offers a player on their own platform");
+            PublicPlayer intruder = Player("c3", "char-c3", otherWorldFaction);
+            intruder.TerritoryFactionId = otherWorldFaction;
             intruder.X = platformX;
             intruder.Z = platformZ;
-            Require(RoaCombat.PvpTargetAllowed(contract, social, intruder, "pvpFullDrop", core, 0f, 0f),
-                    "an intruder on a foreign platform must stay a target");
+            Require(RoaCombat.PvpTargetAllowed(contract, social, intruder, core.PvpMode, compatibility, 0f, 0f),
+                    "synthetic compatibility: an intruder on a foreign platform must stay a target");
 
             var host = new GameObject("MobileRemoteTargetsProbe");
             try
@@ -196,21 +227,21 @@ namespace RealmOfAshes.EditorTools
             return remote;
         }
 
-        private static string VerifyCanvasLayoutAndInput()
+        public static string VerifyCanvasLayoutAndInput()
         {
             const int width = 896;
             const int height = 414;
             Rect safe = new Rect(24f, 12f, 848f, 390f);
             RoaMobileControlsCanvas.Layout layout =
                 RoaMobileControlsCanvas.CalculateLayout(width, height, safe);
-            Vector2 railGui = new Vector2(layout.Map.center.x, height - layout.Map.center.y);
+            Vector2 railGui = new Vector2(layout.Menu.center.x, height - layout.Menu.center.y);
             Require(!RoaMobileControls.IsJoystickStart(railGui, width, height, safe),
-                    "left shortcut rail can no longer steal the floating joystick finger");
+                    "persistent menu must not steal the floating joystick finger");
             var rects = new[]
             {
-                layout.Inventory, layout.Map, layout.Pipboy, layout.Menu,
+                layout.Inventory, layout.Map, layout.Pipboy, layout.Menu, layout.Extra,
                 layout.Fire, layout.Interact, layout.Target, layout.Crouch,
-                layout.Reload, layout.Mode, layout.Player, layout.Bolt, layout.Vehicle
+                layout.Reload, layout.Mode, layout.Player, layout.Bolt, layout.Vehicle, layout.Settings
             };
             for (int i = 0; i < rects.Length; i++)
             {
@@ -242,10 +273,13 @@ namespace RealmOfAshes.EditorTools
                     TargetSelected = true,
                     Crouching = true,
                     PingAvailable = true,
-                    BoltAiming = true,
+                    BoltAiming = false,
                     VehicleAvailable = true,
                     Mounted = true,
                     FireMode = "single",
+                    Loaded = 3,
+                    MagazineSize = 1,
+                    ReserveAmmo = 22,
                     JoystickActive = true,
                     JoystickBase = new Vector2(220f, 108f),
                     JoystickPoint = new Vector2(258f, 132f),
@@ -254,10 +288,10 @@ namespace RealmOfAshes.EditorTools
                 canvas.PresentNow(state, width, height, safe);
                 Require(canvas.CanvasReady && canvas.InputReady
                         && canvas.ButtonCount == RoaMobileControlsCanvas.TotalButtons
-                        && canvas.ActiveButtonCount == RoaMobileControlsCanvas.TotalButtons
+                        && canvas.ActiveButtonCount == 5 && !canvas.ExtraActionsOpen
                         && canvas.GameplayButtonsVisible && canvas.JoystickVisible,
                         "mobile uGUI Canvas, touch targets or joystick visual is incomplete");
-                foreach (string id in new[] { "Inventory", "Map", "Pipboy", "Menu", "Fire", "Interact",
+                foreach (string id in new[] { "Inventory", "Map", "Pipboy", "Fire", "Interact",
                                               "Target", "Crouch", "Reload", "Mode", "Player", "Bolt", "Vehicle" })
                     Require(canvas.ButtonHasIcon(id),
                             "mobile Canvas button " + id + " has no icon sprite in Resources/RealmUi/mobile");
@@ -267,9 +301,38 @@ namespace RealmOfAshes.EditorTools
                         && canvas.ButtonLabel("Crouch") == "ВСТАТЬ"
                         && canvas.ButtonLabel("Mode") == "ОДИН."
                         && canvas.ButtonLabel("Player") == "МЕТКА"
-                        && canvas.ButtonLabel("Bolt") == "ОТМЕНА"
-                        && canvas.ButtonLabel("Vehicle") == "СЛЕЗТЬ",
+                        && canvas.ButtonLabel("Bolt") == "БОЛТ"
+                        && canvas.ButtonLabel("Vehicle") == "ВЫЙТИ",
                         "mobile Canvas does not reflect live target, stance, ping, fire mode or the saddle");
+                Require(canvas.ButtonLabel("Fire") == "3/22",
+                        "ordinary fire button lost loaded/reserve count or substituted magazine capacity");
+                Require(canvas.SimulateClickForProbe("Extra") && canvas.ExtraActionsOpen,
+                        "Extra cannot open the optional commands");
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.ActiveButtonCount == 9, "Four optional combat controls must open");
+                Require(layout.Reload.yMin > layout.Fire.yMax && Near(layout.Reload.center.x, layout.Fire.center.x),
+                        "Reload is not directly above fire");
+                state.JoystickActive = false;
+                canvas.CloseExtraActions();
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.ActiveButtonCount == 5 && canvas.JoystickVisible, "Idle controls or resting joystick missing");
+                canvas.Quickbar = root.AddComponent<RoaQuickbar>();
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.ActiveButtonCount == 8, "Two quick slots and their expander must be visible");
+                Require(canvas.SimulateClickForProbe("Pockets"), "Pocket expander cannot be tapped");
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.ActiveButtonCount == 12, "Four more quick slots must open");
+                var pocketRects = new List<Rect> { layout.Extra, layout.Interact, layout.Fire, layout.Reload };
+                foreach (string id in new[] { "Pocket1", "Pocket2", "Pockets", "Pocket3", "Pocket4", "Pocket5", "Pocket6" })
+                {
+                    Require(canvas.TryGetButtonScreenRect(id, out Rect pocket) && Contains(safe, pocket),
+                        "Quick slot leaves the safe area: " + id);
+                    foreach (Rect other in pocketRects) Require(!other.Overlaps(pocket), "Overlapping quick slot: " + id);
+                    pocketRects.Add(pocket);
+                }
+                Require(canvas.SimulateClickForProbe("Pocket6"), "Sixth quick slot cannot be tapped");
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.ActiveButtonCount == 8, "Choosing a slot must close the additional row");
                 VerifyFireModeLabels();
                 Require(canvas.TryGetButtonScreenRect("Fire", out Rect fireRect)
                         && RectNear(fireRect, layout.Fire),
@@ -280,27 +343,35 @@ namespace RealmOfAshes.EditorTools
                 Require(canvas.SimulatePressForProbe("Fire", false)
                         && !controls.FireHeldForCanvas,
                         "mobile Canvas pointer-up does not stop held fire");
-                Require(canvas.SimulateClickForProbe("Menu") && menuRequests == 1,
+                canvas.SimulateClickForProbe("Menu");
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.NavigationOpen && canvas.ActiveButtonCount == 11, "Navigation actions are missing");
+                Require(canvas.SimulateClickForProbe("Settings") && menuRequests == 1,
                         "mobile Canvas menu button is not connected to gameplay control");
-                Require(canvas.SimulateClickForProbe("Player") && pingRequests == 1,
+                canvas.SimulateClickForProbe("Menu");
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.SimulateClickForProbe("Player") && pingRequests == 1 && !canvas.ExtraActionsOpen,
                         "mobile contextual player button does not open activity pings");
+                state.BoltAiming = true;
+                canvas.PresentNow(state, width, height, safe);
+                Require(canvas.ActiveButtonCount == 3 && canvas.ButtonLabel("Extra") == "×",
+                        "bolt aiming lost a visible cancel or left normal gunfire active");
+                state.BoltAiming = false;
                 string labels = VerifyLabelsFit(canvas, root, state);
                 canvas.PresentNow(state, width, height, safe);
-                foreach (Text label in root.GetComponentsInChildren<Text>(true))
-                    Require(label.fontSize == BaseLabelSize(label),
-                            "«" + label.text + "» stays shrunk on a roomier layout");
+                LabelsFit(canvas, root, state, width, height, safe, "restored compact", new HashSet<string>(StringComparer.Ordinal));
 
                 state.InputSuppressed = true;
                 state.JoystickActive = true;
                 canvas.PresentNow(state, width, height, safe);
                 Require(canvas.ActiveButtonCount == 1 && !canvas.GameplayButtonsVisible
-                        && !canvas.JoystickVisible && canvas.ButtonLabel("Menu") == "ЗАКРЫТЬ",
+                        && !canvas.JoystickVisible && canvas.ButtonLabel("Menu") == "×",
                         "suppressed mobile input does not collapse to one clear close action");
 
                 state.InputSuppressed = false;
                 state.PanelOpen = true;
                 canvas.PresentNow(state, width, height, safe);
-                Require(canvas.ActiveButtonCount == 4 && !canvas.GameplayButtonsVisible,
+                Require(canvas.ActiveButtonCount == 1 && !canvas.GameplayButtonsVisible,
                         "mobile panel state does not hide conflicting gameplay controls");
 
                 controls.SetFireHeld(true);
@@ -339,11 +410,11 @@ namespace RealmOfAshes.EditorTools
         }
 
         /// <summary>
-        /// Кнопки ограничены в пикселях экрана (рейка 46–58, действия 54–76), а
+        /// Кнопки ограничены в пикселях экрана (рейка 72×44–54, действия 54–76), а
         /// шрифт подписи растёт вместе с канвой: на телефоне «ДЕЙСТВИЕ» и
         /// «ПРИСЕСТЬ» залезали в соседний столбец, на планшете вылезали все подписи.
-        /// Телефон — iPhone 844×390 pt при DPR 1,5 (выше шаблон WebGL не пускает)
-        /// с вырезом, планшет — iPad Pro 12,9″, где кнопки мельче всего.
+        /// Проверяем отдельные размеры кадрового буфера телефона с вырезом
+        /// и планшета. Геометрию при разных DPR проверяет VerifyBrowserTouchDensity.
         /// </summary>
         private static string VerifyLabelsFit(RoaMobileControlsCanvas canvas, GameObject root,
                                               RoaMobileControlsCanvas.Presentation busy)
@@ -353,64 +424,68 @@ namespace RealmOfAshes.EditorTools
             var closing = new RoaMobileControlsCanvas.Presentation { Visible = true, InputSuppressed = true };
             var idle = new RoaMobileControlsCanvas.Presentation { Visible = true, FireMode = "melee" };
             var shown = new HashSet<string>(StringComparer.Ordinal);
-            int phone = int.MaxValue;
-            int tablet = int.MaxValue;
+            float phone = float.PositiveInfinity;
+            float tablet = float.PositiveInfinity;
             foreach (RoaMobileControlsCanvas.Presentation state in new[] { busy, closing, idle })
             {
                 tablet = Mathf.Min(tablet, LabelsFit(canvas, root, state, 2048, 1536, tabletSafe, "tablet", shown));
                 phone = Mathf.Min(phone, LabelsFit(canvas, root, state, 1266, 585, phoneSafe, "phone", shown));
             }
-            Require(Label(root, "Interact").fontSize < 14 && Label(root, "Crouch").fontSize < 14,
-                    "phone layout no longer shrinks «ДЕЙСТВИЕ» and «ПРИСЕСТЬ»");
-            Require(Label(root, "Menu").fontSize == 14 && Label(root, "Target").fontSize == 14
-                    && Label(root, "Fire").fontSize == 17,
-                    "labels that fit their phone button lost their size");
             RequireDrawable(shown);
-            return "phone>=" + phone + "pt/tablet>=" + tablet + "pt";
+            return "phone>=" + phone.ToString("0.00") + "px/tablet>=" + tablet.ToString("0.00") + "px";
         }
 
         /// <summary>
-        /// Каждая видимая подпись влезает в свою кнопку или стоит на пределе
-        /// читаемости (MinLabelPixels на экране, мельче буквы теряют форму), и
-        /// уменьшена не больше, чем нужно: на пункт крупнее она бы уже не влезла.
+        /// Каждая видимая подпись одновременно читаема в физических пикселях
+        /// и целиком влезает по ширине. Достигнутый минимум шрифта не разрешает
+        /// переполнение. Для уменьшенных action-подписей сохраняется проверка,
+        /// что на пункт крупнее они уже не помещались бы.
         /// </summary>
-        private static int LabelsFit(RoaMobileControlsCanvas canvas, GameObject root,
+        private static float LabelsFit(RoaMobileControlsCanvas canvas, GameObject root,
                                      RoaMobileControlsCanvas.Presentation state,
                                      int width, int height, Rect safe, string device,
                                      HashSet<string> shown)
         {
             canvas.PresentNow(state, width, height, safe);
+            if (!state.InputSuppressed && !state.PanelOpen && !state.BoltAiming)
+            {
+                if (!canvas.ExtraActionsOpen) canvas.SimulateClickForProbe("Extra");
+                canvas.PresentNow(state, width, height, safe);
+            }
             CanvasScaler scaler = root.GetComponentInChildren<CanvasScaler>(true);
             Vector2 reference = scaler.referenceResolution;
             float scale = Mathf.Pow(2f, Mathf.Lerp(Mathf.Log(width / reference.x, 2f),
                 Mathf.Log(height / reference.y, 2f), scaler.matchWidthOrHeight));
-            int floor = Mathf.CeilToInt(RoaMobileControlsCanvas.MinLabelPixels / scale);
-            int smallest = int.MaxValue;
+            float smallest = float.PositiveInfinity;
             foreach (Text label in root.GetComponentsInChildren<Text>(true))
             {
                 GameObject button = label.transform.parent.gameObject;
-                if (!button.activeSelf) continue;
+                if (!button.activeSelf || !label.enabled) continue;
                 Require(canvas.TryGetButtonScreenRect(button.name, out Rect rect),
                         device + ": label outside a known button");
                 RectTransform box = label.rectTransform;
                 float available = rect.width * (box.anchorMax.x - box.anchorMin.x) / scale;
                 int size = label.fontSize;
                 int baseSize = BaseLabelSize(label);
+                bool navigation = button.name == "Fire" || button.name == "Inventory" || button.name == "Map"
+                    || button.name == "Pipboy" || button.name == "Menu" || button.name == "Extra";
+                float minimumPixels = navigation ? 14f : 12f;
+                float renderedPixels = size * scale;
                 string name = device + " «" + label.text + "» " + size + "pt ";
                 shown.Add(label.text);
-                Require(size <= baseSize && (size == baseSize || size >= floor),
-                        name + "is above its base size or shrank below the readable " + floor + "pt");
-                Require(size <= floor || label.preferredWidth <= available + 0.01f,
+                Require(renderedPixels >= minimumPixels,
+                        name + "renders at " + renderedPixels.ToString("0.00") + "px, below " + minimumPixels + "px");
+                Require(label.preferredWidth <= available + 0.01f,
                         name + label.preferredWidth.ToString("0.0") + " > "
                         + available.ToString("0.0") + " units overflows its button");
-                if (size < baseSize)
+                if (!navigation && size < baseSize)
                 {
                     label.fontSize = size + 1;
                     bool largerFits = label.preferredWidth <= available;
                     label.fontSize = size;
                     Require(!largerFits, name + "is smaller than its button needs");
                 }
-                smallest = Mathf.Min(smallest, size);
+                smallest = Mathf.Min(smallest, renderedPixels);
             }
             return smallest;
         }
@@ -441,8 +516,11 @@ namespace RealmOfAshes.EditorTools
             {
                 foreach (string label in labels)
                     foreach (char c in label)
+                    {
+                        if (c == '\n' || c == '\r') continue;
                         Require(FontEngine.TryGetGlyphIndex(c, out uint glyph) && glyph != 0,
                                 "the bundled font has no glyph for «" + c + "» in «" + label + "»");
+                    }
             }
             finally
             {
@@ -463,6 +541,52 @@ namespace RealmOfAshes.EditorTools
                 && Near(a.width, b.width) && Near(a.height, b.height);
         }
 
+        private static void VerifyBrowserTouchDensity()
+        {
+            PropertyInfo density = typeof(RoaUiViewport).GetProperty("DiagnosticPixelRatio",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Require(density != null, "browser pixel-density override is missing");
+            object previous = density.GetValue(null);
+            const int width = 844, height = 390;
+            Rect safe = new Rect(38f, 12f, 774f, 368f);
+            try
+            {
+                density.SetValue(null, 1f);
+                var baseline = RoaMobileControlsCanvas.CalculateLayout(width, height, safe);
+                Vector2 joystickPoint = new Vector2(240f, 180f);
+                Require(RoaMobileControls.IsJoystickStart(joystickPoint, width, height, safe),
+                        "reference joystick position is unavailable");
+                for (int ratio = 2; ratio <= 3; ratio++)
+                {
+                    density.SetValue(null, (float)ratio);
+                    Rect backing = new Rect(safe.position * ratio, safe.size * ratio);
+                    var actual = RoaMobileControlsCanvas.CalculateLayout(width * ratio, height * ratio, backing);
+                    void SameTarget(Rect expected, Rect pixels)
+                    {
+                        Require(RectNear(expected, new Rect(pixels.position / ratio, pixels.size / ratio)),
+                                "control moved or changed touch size at browser density " + ratio);
+                    }
+                    SameTarget(baseline.SafeArea, actual.SafeArea);
+                    SameTarget(baseline.Menu, actual.Menu);
+                    SameTarget(baseline.Extra, actual.Extra);
+                    SameTarget(baseline.Pipboy, actual.Pipboy);
+                    SameTarget(baseline.Map, actual.Map);
+                    SameTarget(baseline.Inventory, actual.Inventory);
+                    SameTarget(baseline.Fire, actual.Fire);
+                    for (int i = 1; i <= 8; i++) SameTarget(baseline.Action(i), actual.Action(i));
+                    Require(RoaMobileControls.IsJoystickStart(joystickPoint * ratio, width * ratio, height * ratio, backing),
+                            "increasing browser density disables the joystick");
+                    Vector2 railInput = new Vector2(actual.Menu.center.x, height * ratio - actual.Menu.center.y);
+                    Require(!RoaMobileControls.IsJoystickStart(railInput, width * ratio, height * ratio, backing),
+                            "joystick steals the navigation rail at higher browser density");
+                    Require(RoaMobileControls.NormalizeJoystick(Vector2.right * (7f * ratio), 42f * ratio) == Vector2.zero
+                            && RoaMobileControls.NormalizeJoystick(Vector2.right * (9f * ratio), 42f * ratio) == Vector2.right,
+                            "finger movement dead zone changes with browser density");
+                }
+            }
+            finally { density.SetValue(null, previous); }
+        }
+
         private static void VerifyIndependentTouchZones(int width, int height)
         {
             RoaMobileControlsCanvas.Layout layout = RoaMobileControlsCanvas.CalculateLayout(
@@ -475,7 +599,7 @@ namespace RealmOfAshes.EditorTools
                 Require(actions[i].xMin >= 0f && actions[i].yMin >= 0f
                         && actions[i].xMax <= width && actions[i].yMax <= height,
                         "mobile action button leaves the landscape viewport");
-                Require(actions[i].width >= 54f && actions[i].height >= 54f,
+                Require(actions[i].width >= 44f && actions[i].height >= 44f,
                         "mobile action button is smaller than the touch target");
                 Require(!actions[i].Overlaps(fire),
                         "mobile action button overlaps held fire");

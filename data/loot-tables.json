@@ -3,7 +3,7 @@
   "version": 1,
   "containers": {
     "survival": [
-      { "id": "water", "min": 1, "max": 2 },
+      {"id": "culinaryHerbs", "min": 2, "max": 4},
       { "id": "wood", "min": 1, "max": 3 },
       { "id": "silver", "min": 2, "max": 5, "chance": 0.55 },
       { "id": "stim", "min": 1, "max": 1, "chance": 0.28 },
@@ -14,13 +14,6 @@
       { "id": "repairKit", "min": 1, "max": 1, "chance": 0.42 },
       { "oneOf": ["pickaxe", "axe"], "min": 1, "max": 1, "chance": 0.3 },
       { "id": "scoutBoots", "min": 1, "max": 1, "chance": 0.08 }
-    ],
-    "medical": [
-      { "id": "stim", "min": 1, "max": 2 },
-      { "id": "medkit", "min": 1, "max": 1, "chance": 0.58 },
-      { "id": "antibiotics", "min": 1, "max": 1, "chance": 0.36 },
-      { "id": "doctorBag", "min": 1, "max": 1, "chance": 0.18 },
-      { "id": "water", "min": 1, "max": 1, "chance": 0.25 }
     ],
     "ammo": [
       { "id": "silver", "min": 4, "max": 10 },
@@ -33,7 +26,7 @@
     "wasteland": [
       { "id": "silver", "min": 3, "max": 9 },
       { "oneOf": ["ammo9", "ammo556"], "min": 2, "max": 8, "chance": 0.58 },
-      { "oneOf": ["stim", "water"], "min": 1, "max": 1, "chance": 0.42 },
+      {"oneOf": ["stim", "culinaryHerbs"], "min": 1, "max": 1, "chance": 0.42, "quantityMultipliers": {"culinaryHerbs": 2}},
       { "oneOf": ["ore", "wood"], "min": 1, "max": 3, "chance": 0.3 },
       { "id": "antibiotics", "min": 1, "max": 1, "chance": 0.1 }
     ],
@@ -48,21 +41,21 @@
     "basic": [
       { "id": "silver", "min": 3, "max": 8 },
       { "oneOf": ["ammo9", "ammo556"], "min": 2, "max": 6, "chance": 0.55 },
-      { "oneOf": ["stim", "water"], "min": 1, "max": 1, "chance": 0.35 },
+      {"oneOf": ["stim", "culinaryHerbs"], "min": 1, "max": 1, "chance": 0.35, "quantityMultipliers": {"culinaryHerbs": 2}},
       { "oneOf": ["ore", "wood"], "min": 1, "max": 3, "chance": 0.22 }
     ]
   },
   "enemies": {
     "raider": [
       { "oneOf": ["ammo9", "ammo556"], "min": 2, "max": 7, "chance": 0.52 },
-      { "oneOf": ["stim", "water"], "min": 1, "max": 1, "chance": 0.24 },
+      {"oneOf": ["stim", "culinaryHerbs"], "min": 1, "max": 1, "chance": 0.24, "quantityMultipliers": {"culinaryHerbs": 2}},
       { "oneOf": ["pistol", "knife"], "min": 1, "max": 1, "chance": 0.15 },
       { "id": "assaultRifle", "min": 1, "max": 1, "chance": 0.045 },
       { "oneOf": ["leather", "helmet"], "min": 1, "max": 1, "chance": 0.07 }
     ],
     "burned": [
       { "id": "trophy", "min": 1, "max": 1 },
-      { "oneOf": ["water", "food"], "min": 1, "max": 2 },
+      {"oneOf": ["culinaryHerbs", "food"], "min": 1, "max": 2, "quantityMultipliers": {"culinaryHerbs": 2}},
       { "id": "silver", "min": 2, "max": 6, "chance": 0.32 },
       { "id": "ammo9", "min": 3, "max": 8, "chance": 0.25 },
       { "oneOf": ["medicine", "chemicals"], "min": 1, "max": 2, "chance": 0.22 },
@@ -83,14 +76,14 @@
     "rykhlyak": [
       { "id": "food", "min": 2, "max": 5 },
       { "id": "ore", "min": 1, "max": 3 },
-      { "id": "scrap", "min": 1, "max": 2, "chance": 0.28 },
+      {"id": "ore", "min": 1, "max": 2, "chance": 0.28},
       { "id": "alloyPlate", "min": 1, "max": 1, "chance": 0.12 },
       { "id": "bioReagent", "min": 1, "max": 1, "chance": 0.1 }
     ],
     "dustling": [
       { "id": "chemicals", "min": 1, "max": 3 },
-      { "id": "scrap", "min": 1, "max": 2, "chance": 0.28 },
-      { "id": "ammoParts", "min": 2, "max": 5, "chance": 0.22 },
+      {"id": "ore", "min": 1, "max": 2, "chance": 0.28},
+      { "id": "wood", "min": 2, "max": 5, "chance": 0.22 },
       { "id": "electronics", "min": 1, "max": 1, "chance": 0.1 }
     ],
     "listener": [
@@ -102,7 +95,7 @@
     "mourner": [
       { "id": "electronics", "min": 1, "max": 2 },
       { "id": "food", "min": 1, "max": 1 },
-      { "id": "ammoParts", "min": 2, "max": 4, "chance": 0.22 },
+      { "id": "wood", "min": 2, "max": 4, "chance": 0.22 },
       { "id": "circuitModule", "min": 1, "max": 1, "chance": 0.09 }
     ],
     "lantern": [
@@ -112,11 +105,11 @@
     ],
     "rat": [
       { "id": "food", "min": 1, "max": 1, "chance": 0.5 },
-      { "id": "scrap", "min": 1, "max": 1, "chance": 0.15 }
+      {"id": "ore", "min": 1, "max": 1, "chance": 0.15}
     ],
     "basic": [
       { "oneOf": ["ammo9", "ammo556"], "min": 1, "max": 5, "chance": 0.3 },
-      { "oneOf": ["stim", "water"], "min": 1, "max": 1, "chance": 0.2 },
+      {"oneOf": ["stim", "culinaryHerbs"], "min": 1, "max": 1, "chance": 0.2, "quantityMultipliers": {"culinaryHerbs": 2}},
       { "oneOf": ["ore", "wood"], "min": 1, "max": 2, "chance": 0.16 }
     ]
   }

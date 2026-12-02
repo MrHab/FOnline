@@ -268,8 +268,13 @@ namespace RealmOfAshes.EditorTools
                 if (buttonVisual.GetComponent<Image>().color != actionImage.color)
                     throw new Exception("The Synty button lost the screen's live selection colour.");
                 if (russian.font != RoaUiFont.Default ||
-                    number.font != Resources.Load<Font>("ApocalypseHud/SairaCondensed-Regular"))
-                    throw new Exception("The Synty font fallback does not preserve Cyrillic text.");
+                    number.font != RoaUiFont.Default)
+                    throw new Exception("The UI must use one face for Cyrillic, Latin and numbers.");
+                russian.text = "STVOR / Створ 125";
+                number.text = "Repair / Ремонт 200";
+                skin.ApplyTo(canvas);
+                if (russian.font != number.font || russian.font != RoaUiFont.Default)
+                    throw new Exception("Changing label alphabets switched the UI face.");
 
                 panelRect.sizeDelta = new Vector2(300f, 140f);
                 if (panel.transform.childCount != 5)

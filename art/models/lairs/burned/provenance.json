@@ -1,0 +1,27 @@
+{
+  "schema": "kromka.lair-model-provenance.v1",
+  "species": "burned",
+  "service": "Rodin Gen-2.5 High",
+  "generation_id": "da1306bf-f3b8-4c83-bb9e-41604517cdb0",
+  "status": "completed",
+  "display_url": "https://hyper3d.ai/workspace/rodin/da1306bf-f3b8-4c83-bb9e-41604517cdb0",
+  "reference": "art/concepts/lairs/burned-v1.png",
+  "reconstructionInput": "art/concepts/lairs/burned-model-input-v2.png",
+  "prompt": "ONE burned refuge exactly as reference: ruined brick/plaster shelter, SOOT BLACK charred beams, partially collapsed rusty CORRUGATED IRON roof, thin irregular ash/soil footing. Most important: the FRONT WALL IS MISSING, leaving a wide REAL OPEN entrance and shaded interior with bed, rolled bedding, suitcase and kettle. No front door or solid panel across the opening. Preserve broken low wall stubs, roof holes and detailed scorch marks. Not an intact house; no clay roof tiles. One object, no copies, extra buildings, people, background, labels or raised plinth. Faithful textured PBR game asset with real interior depth and no baked directional lights.",
+  "quality": 100000,
+  "meshMode": "Raw",
+  "sourceUnmodified": true,
+  "attempts": [
+    {
+      "generation_id": "25b62a99-bccc-4439-a71f-59ada9c86ff4",
+      "display_url": "https://hyper3d.ai/workspace/rodin/25b62a99-bccc-4439-a71f-59ada9c86ff4",
+      "decision": "Rejected: closed facade, weak scorch marks and duplicate reference-sheet views",
+      "sourceArchivedLocally": true
+    }
+  ],
+  "integration": "standalone art candidate; not installed in Unity",
+  "sourceSHA256": "24ddaae120eee2ac4f69e297611fa25a9369d0b315b2ad6e42e61f915b2f8e5f",
+  "deliveredSHA256": "9ea81106342f68ad311516748310812e5860c7debf2e90d80a44211ec2b689be",
+  "authoring": "Blender 4.5.12: preserve the single-view reconstruction and native size, weld coincident UV-seam vertices, bake spatial soot and desaturated rusty iron into a portable albedo; preserve native normal/roughness maps.",
+  "nativeScalePreserved": true
+}

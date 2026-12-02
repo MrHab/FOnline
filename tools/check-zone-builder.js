@@ -139,7 +139,14 @@ for (const mode of MODES) {
     }
     if (mode === 'pvpFullDrop' || mode === 'pvpBlack') assert(def.anomalyFields.length >= 1, `${def.id}: a dangerous zone has anomalies`);
     for (const row of def.containers) {
-      assert(row.loot.length >= 2 && row.loot.every(item => item.qty >= 1));
+      // Two/three weighted draws can become one stack when their IDs coincide.
+      const materials = row.loot.filter(item => item.id !== 'silver');
+      const scale = { pve: 1, pvp: 1.3, pvpFullDrop: 2.2, pvpBlack: 2.6 }[mode] * (row.locked ? 1.5 : 1);
+      const minimumPerDraw = Math.max(1, Math.round(2 * scale));
+      assert(materials.length >= 1 && row.loot.every(item => Number.isSafeInteger(item.qty) && item.qty >= 1));
+      assert.equal(new Set(row.loot.map(item => item.id)).size, row.loot.length, 'generated reward stacks have unique IDs');
+      assert(materials.reduce((sum, item) => sum + item.qty, 0) >= (row.locked ? 3 : 2) * minimumPerDraw,
+        'normalizing repeated IDs cannot lose a weighted draw');
       assert(row.loot.every(item => item.id !== 'silver') || (row.locked && (mode === 'pvpFullDrop' || mode === 'pvpBlack')), 'marks only behind a lock in a dangerous zone');
     }
     // A-Life не появляется у ворот: прибывший не оказывается в стае.
@@ -179,7 +186,9 @@ const tinyCatalog = {
     tiny('t_resource', 'resource')
   ]
 };
-const GOLDEN = { pve: 'b5-8834984e', pvpBlack: 'b5-0c7a9306' };
+// Canonical ore/wood and the permanent personal discovery contract participate
+// in the revision. Stack normalization preserves the version5 seeded draws.
+const GOLDEN = { pve: 'b5-6c382ea8', pvpBlack: 'b5-82f9c313' };
 for (const [mode, expected] of Object.entries(GOLDEN)) {
   const revision = buildZone(recipe(mode, 20260920), tinyCatalog).revision;
   assert.equal(revision, expected, `constructor rules changed for ${mode}: bump BUILDER_VERSION and update GOLDEN (got ${revision})`);

@@ -33,6 +33,7 @@ namespace RealmOfAshes.Editor
             JObject catalog = JObject.Parse(File.ReadAllText(path));
             if (!RoaItemData.ApplyCatalog(catalog, out string error))
                 throw new InvalidOperationException(error);
+            RequireRejectedCatalogKeepsItems(catalog);
             int count = 0;
             foreach (JToken row in catalog["items"] as JArray ?? new JArray())
             {
@@ -85,6 +86,27 @@ namespace RealmOfAshes.Editor
                     "нет модели защиты ног: " + id);
             Debug.Log("[ROA APOCALYPSE] Inventory art PASS: " + count
                 + " catalog items, unique armor/helmet visuals and pack prefabs.");
+        }
+
+        private static void RequireRejectedCatalogKeepsItems(JObject catalog)
+        {
+            var damaged = (JObject)catalog.DeepClone();
+            JToken row = damaged["items"][0];
+            string itemId = row.Value<string>("id");
+            string previousName = RoaItemData.Name(itemId);
+            int revision = RoaItemData.CatalogRevision;
+            row["name"] = previousName + " (ошибка)";
+            damaged["version"] = "invalid";
+            Require(!RoaItemData.ApplyCatalog(damaged, out string versionError) && !string.IsNullOrEmpty(versionError),
+                "повреждённая версия каталога принята");
+            Require(RoaItemData.CatalogRevision == revision && RoaItemData.Name(itemId) == previousName,
+                "повреждённая версия заменила ранее принятый каталог");
+            damaged["version"] = catalog["version"]?.DeepClone();
+            row["weight"] = "invalid";
+            Require(!RoaItemData.ApplyCatalog(damaged, out string weightError) && !string.IsNullOrEmpty(weightError),
+                "нечисловой вес предмета принят");
+            Require(RoaItemData.CatalogRevision == revision && RoaItemData.Name(itemId) == previousName,
+                "повреждённый вес заменил ранее принятый каталог");
         }
 
         private static void Require(bool condition, string message)

@@ -61,7 +61,7 @@ namespace RealmOfAshes.Game
 
         private static readonly HashSet<string> MedicalItems = new HashSet<string>(new[]
         {
-            "medkit", "stim", "doctorBag", "antibiotics", "food", "water"
+            "medkit", "stim", "doctorBag", "antibiotics", "food", "radioprotector", "sorbent", "strongAntirad"
         });
 
         private static readonly HashSet<string> AmmoItems = new HashSet<string>(new[]
@@ -112,6 +112,7 @@ namespace RealmOfAshes.Game
         private readonly Dictionary<string, JObject> _weaponModifications = new Dictionary<string, JObject>();
 
         private int _revision;
+        private int _carryCatalogRevision;
         private float _carryWeight;
         private float _carryCapacity;
         private bool _open;
@@ -121,6 +122,15 @@ namespace RealmOfAshes.Game
         private string _modifyWeaponRuntimeId = string.Empty;
         private string _modifySlot = "barrel";
         private string _dropPickerItem = string.Empty;
+        private JObject _artifactAimRecord;
+        private Action<JObject> _artifactAimCompleted;
+        private int _artifactAimReadyFrame;
+        private int _artifactAimConsumedFrame = -1;
+        private double _artifactClockServerMs;
+        private double _artifactClockReceivedAt;
+        private readonly List<UnityEngine.EventSystems.RaycastResult> _artifactUiHits = new List<UnityEngine.EventSystems.RaycastResult>();
+        public bool IsArtifactAiming { get { return _artifactAimRecord != null; } }
+        public int ArtifactAimConsumedFrame { get { return _artifactAimConsumedFrame; } }
         private string _filter = string.Empty;
 
         public bool IsOpen { get { return _open; } }
@@ -140,8 +150,22 @@ namespace RealmOfAshes.Game
         /// <summary>Слоты экипировки: slot → runtime id предмета.</summary>
         public System.Collections.Generic.IReadOnlyDictionary<string, string> EquipmentSlots { get { return _equipment; } }
 
-        public float CarryWeight { get { return _carryWeight; } }
-        public float CarryCapacity { get { return _carryCapacity; } }
+        public float CarryWeight
+        {
+            get
+            {
+                RefreshCarryIfCatalogChanged();
+                return _carryWeight;
+            }
+        }
+        public float CarryCapacity
+        {
+            get
+            {
+                RefreshCarryIfCatalogChanged();
+                return _carryCapacity;
+            }
+        }
 
         private void OnEnable()
         {
@@ -152,6 +176,7 @@ namespace RealmOfAshes.Game
 
         private void OnDisable()
         {
+            CancelArtifactAim();
             if (Socket == null) return;
             Socket.OnJoined -= HandleJoined;
             Socket.OnAuthoritativeSelf -= HandleSelf;
@@ -159,6 +184,22 @@ namespace RealmOfAshes.Game
 
         private void Update()
         {
+            if (_artifactAimRecord != null)
+            {
+                if (!CanSendArtifactAbility(_artifactAimRecord["id"]?.ToString())) { CancelArtifactAim(false); return; }
+                if (Input.GetKeyDown(KeyCode.Escape)) { CancelArtifactAim(); return; }
+                if (Time.frameCount <= _artifactAimReadyFrame) return;
+                bool pressed = Input.GetMouseButtonDown(0);
+                Vector2 screen = Input.mousePosition;
+                if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
+                {
+                    pressed = true;
+                    screen = Input.GetTouch(0).position;
+                }
+                if (!pressed) return;
+                TryArtifactAimAtScreen(screen);
+                return;
+            }
             if (!string.IsNullOrEmpty(_dropPickerItem))
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) CloseDropPicker();
@@ -167,17 +208,95 @@ namespace RealmOfAshes.Game
             if (!CanvasDriven && InputEnabled && Input.GetKeyDown(ToggleKey)) Toggle();
         }
 
+        public bool TryArtifactAimAtScreen(Vector2 screen)
+        {
+                if (_artifactAimRecord == null) return false;
+                if (!CanSendArtifactAbility(_artifactAimRecord["id"]?.ToString())) { CancelArtifactAim(false); return false; }
+                if (RoaGameBootstrap.BlocksWorldHud) return false;
+                if (RoaCombat.PointerOverInteractiveUi(screen, _artifactUiHits)) return false;
+                if (GetComponent<RoaPipboyCanvas>()?.IsOpen == true) return false;
+                _artifactAimConsumedFrame = Time.frameCount;
+                Camera camera = Camera.main;
+                if (camera == null) { _status = "Нет камеры для выбора точки."; return false; }
+                if (!TryArtifactGroundPoint(camera.ScreenPointToRay(screen), camera.farClipPlane, out Vector3 target))
+                { _status = "Укажите точку на земле."; return false; }
+                JObject record = _artifactAimRecord;
+                Action<JObject> completed = _artifactAimCompleted;
+                _artifactAimRecord = null;
+                _artifactAimCompleted = null;
+                return SubmitArtifactAbility(record, completed, target);
+        }
+
+        public static bool TryArtifactGroundPoint(Ray ray, float maxDistance, out Vector3 target)
+        {
+            // Match the actual walk surface, including slopes and authored floors.
+            // A plane at the character's height selects a different X/Z on hills.
+            target = Vector3.zero;
+            if (ray.direction.y >= -0.001f) return false;
+            float previous = 0f;
+            float end = Mathf.Min(maxDistance, 1000f);
+            for (float distance = Mathf.Min(2f, end); distance > 0f && distance <= end; distance = Mathf.Min(distance + 2f, end))
+            {
+                Vector3 point = ray.GetPoint(distance);
+                float surface = RealmOfAshes.World.RoaZoneReliefProjection.GroundHeightAt(point.x, point.z);
+                if (point.y <= surface)
+                {
+                    float low = previous, high = distance;
+                    for (int i = 0; i < 16; i++)
+                    {
+                        float middle = (low + high) * 0.5f;
+                        point = ray.GetPoint(middle);
+                        if (point.y > RealmOfAshes.World.RoaZoneReliefProjection.GroundHeightAt(point.x, point.z)) low = middle;
+                        else high = middle;
+                    }
+                    target = ray.GetPoint(high);
+                    return true;
+                }
+                if (distance == end) break;
+                previous = distance;
+            }
+            return false;
+        }
+
         public void Toggle()
         {
             _open = !_open;
             if (!_open) CloseDropPicker();
         }
 
+        public JObject ArtifactRecord(string recordId)
+        {
+            if (string.IsNullOrEmpty(recordId)) return null;
+            if (_self?["artifactRecords"] is JArray records)
+                foreach (JObject record in records)
+                    if (record["id"]?.ToString() == recordId) return (JObject)record.DeepClone();
+            return null;
+        }
+
+        public string QuickItemId(string itemRuntimeId)
+        {
+            return ArtifactRecord(itemRuntimeId)?["itemId"]?.ToString() ?? itemRuntimeId;
+        }
+
+        public string QuickItemName(string itemRuntimeId)
+        {
+            JObject record = ArtifactRecord(itemRuntimeId);
+            if (record == null) return RoaItemData.Name(itemRuntimeId);
+            string name = record["displayName"]?.ToString() ?? RoaItemData.Name(QuickItemId(itemRuntimeId));
+            string tier = record["tierShort"]?.ToString() ?? string.Empty;
+            return string.IsNullOrEmpty(tier) ? name : name + " " + tier;
+        }
+
         public bool IsQuickAssignable(string itemRuntimeId)
         {
+            JObject artifact = ArtifactRecord(itemRuntimeId);
+            if (artifact != null) return artifact["stabilized"]?.Value<bool>() == true
+                && artifact["hot"]?.Value<bool>() != true && ArtifactEquipped(itemRuntimeId)
+                && artifact["activeAbility"] is JObject;
             if (!OwnsItem(itemRuntimeId)) return false;
             string baseId = BaseId(itemRuntimeId);
-            return SlotFor(baseId) != null || MedicalItems.Contains(baseId) || AmmoItems.Contains(baseId);
+            return SlotFor(baseId) != null || MedicalItems.Contains(baseId) || AmmoItems.Contains(baseId)
+                || RoaFoodData.IsMeal(baseId);
         }
 
         public bool OwnsItem(string itemRuntimeId)
@@ -205,6 +324,7 @@ namespace RealmOfAshes.Game
 
         public int QuickItemQuantity(string itemRuntimeId)
         {
+            if (ArtifactRecord(itemRuntimeId) != null) return 1;
             int total = 0;
             foreach (Row row in _items)
                 if (row.Id == itemRuntimeId) total += Mathf.Max(0, row.Qty);
@@ -214,8 +334,15 @@ namespace RealmOfAshes.Game
 
         public bool ActivateQuickItem(string itemRuntimeId, RoaCombat combat)
         {
+            JObject artifact = ArtifactRecord(itemRuntimeId);
+            if (artifact != null) return BeginArtifactAbility(artifact);
             if (!OwnsItem(itemRuntimeId)) return false;
             string baseId = BaseId(itemRuntimeId);
+            if (RoaFoodData.IsMeal(baseId))
+            {
+                SubmitItemAction("eat", itemRuntimeId);
+                return true;
+            }
             if (MedicalItems.Contains(baseId))
             {
                 HealSelf(baseId);
@@ -235,6 +362,7 @@ namespace RealmOfAshes.Game
 
         private void HandleJoined(JoinAck ack)
         {
+            CancelArtifactAim(false);
             ApplySelf(ack.Self);
         }
 
@@ -251,6 +379,13 @@ namespace RealmOfAshes.Game
         {
             if (self == null) return;
             _self = (JObject)self.DeepClone();
+            if (self["artifactRuntime"]?["serverTime"] is JToken serverTime)
+            {
+                _artifactClockServerMs = serverTime.Value<double>();
+                _artifactClockReceivedAt = Time.realtimeSinceStartupAsDouble;
+            }
+            if (_artifactAimRecord != null && !string.IsNullOrEmpty(ArtifactAbilityProblem(_artifactAimRecord["id"]?.ToString())))
+                CancelArtifactAim(false);
 
             JToken revision = self["equipmentRevision"];
             if (revision != null) _revision = revision.ToObject<int>();
@@ -307,6 +442,11 @@ namespace RealmOfAshes.Game
             RecalculateCarry();
         }
 
+        private void RefreshCarryIfCatalogChanged()
+        {
+            if (_self != null && _carryCatalogRevision != RoaItemData.CatalogRevision) RecalculateCarry();
+        }
+
         private void RecalculateCarry()
         {
             float weight = 0f;
@@ -325,10 +465,17 @@ namespace RealmOfAshes.Game
             string backpack;
             bool backpackEquipped = _equipment.TryGetValue("backpack", out backpack)
                 && BaseId(backpack) == "backpack";
+            bool porter = false;
+            if (_self?["traits"] is JArray traits)
+            {
+                foreach (JToken trait in traits)
+                    porter |= trait.Value<string>() is "porterStart" or "traderStart";
+            }
             float artifactCarry = _self?["artifactEffects"]?["carryKg"]?.ToObject<float>() ?? 0f;
             // Груз везёт только транспорт, за рулём которого игрок сидит (serverCarryCapacity).
             float vehicleCarry = string.IsNullOrEmpty(_mountedVehicleId) ? 0f : RoaVehicleCatalog.CarryKg(_mountedVehicleId);
-            _carryCapacity = RoaItemData.CarryCapacity(strength, backpackEquipped) + artifactCarry + vehicleCarry;
+            _carryCapacity = Mathf.Max(1f, RoaItemData.CarryCapacity(strength, backpackEquipped, porter) + artifactCarry + vehicleCarry);
+            _carryCatalogRevision = RoaItemData.CatalogRevision;
         }
 
         /// <summary>
@@ -496,11 +643,12 @@ namespace RealmOfAshes.Game
 
             _actionPending = true;
             _status = "лечение…";
-            Socket.EmitWithAck("healPlayer", new Dictionary<string, object>
+            var payload = new Dictionary<string, object>
             {
                 ["targetId"] = targetId,
                 ["itemId"] = itemId
-            }, ack =>
+            };
+            Action<JObject> onAck = ack =>
             {
                 _actionPending = false;
                 if (ack == null) { _status = "нет ответа сервера"; return; }
@@ -520,7 +668,10 @@ namespace RealmOfAshes.Game
                     : !string.IsNullOrEmpty(cured)
                     ? "вылечено: " + cured
                     : (healed > 0 ? "восстановлено HP: " + healed : "лечение выполнено");
-            });
+            };
+            if (itemId == "radioprotector" || itemId == "sorbent" || itemId == "strongAntirad")
+                Socket.EmitWithAck("useRadiationMedicine", payload, onAck);
+            else Socket.EmitWithAck("healPlayer", payload, onAck);
         }
 
         private void SubmitItemAction(string action, string itemRuntimeId)
@@ -549,7 +700,12 @@ namespace RealmOfAshes.Game
                     return;
                 }
 
-                if (action == "repair")
+                if (action == "eat")
+                {
+                    RoaGameBootstrap.Active?.LocalView?.PlayAction("consume", 1.2f);
+                    _status = "Съедено: " + RoaItemData.Name(itemId);
+                }
+                else if (action == "repair")
                     _status = RoaItemData.Name(itemId) + ": состояние " + Mathf.RoundToInt(ack["condition"]?.ToObject<float>() ?? 100f) + "%";
                 else if (action == "unload")
                     _status = RoaItemData.Name(itemId) + ": возвращено патронов " + (ack["loaded"]?.ToObject<int>() ?? 0);
@@ -557,6 +713,10 @@ namespace RealmOfAshes.Game
                     _status = ack["success"]?.ToObject<bool>() == true
                         ? RoaItemData.Name(itemId) + ": материалы получены"
                         : RoaItemData.Name(itemId) + ": разбор не удался";
+                else if (action == "claimWeaponModRefund")
+                    _status = ack["returned"] is JObject returned && returned.Count > 0
+                        ? "Материалы старых модулей возвращены."
+                        : "Освободите место и вес для материалов старых модулей.";
                 else _status = "действие выполнено";
             });
         }
@@ -587,13 +747,8 @@ namespace RealmOfAshes.Game
                     return;
                 }
 
-                RoaGroundItems groundItems = GroundItems != null
-                    ? GroundItems
-                    : GetComponent<RoaGroundItems>();
-                if (GroundItems == null) GroundItems = groundItems;
-                groundItems?.ApplyDropAck(ack);
-                int dropped = ack["item"]?["qty"]?.ToObject<int>() ?? Mathf.Max(1, qty);
-                _status = RoaItemData.Name(itemId) + ": выброшено " + dropped + ", ОД -" + (ack["apCost"]?.ToObject<float>() ?? 0f).ToString("0.#");
+                int dropped = ack["qty"]?.ToObject<int>() ?? Mathf.Max(1, qty);
+                _status = RoaItemData.Name(itemId) + ": в сумке " + dropped + ", ОД -" + (ack["apCost"]?.ToObject<float>() ?? 0f).ToString("0.#");
                 completed?.Invoke(ack);
             });
             return true;
@@ -727,6 +882,97 @@ namespace RealmOfAshes.Game
             return true;
         }
 
+        public bool BeginArtifactAbility(JObject record, Action<JObject> completed = null)
+        {
+            string recordId = record?["id"]?.ToString();
+            if (!CanSendArtifactAbility(recordId)) return false;
+            record = ArtifactRecord(recordId);
+            string typeId = record?["typeId"]?.ToString() ?? string.Empty;
+            if (!ArtifactUsesDirection(typeId)) return SubmitArtifactAbility(record, completed);
+            _artifactAimRecord = (JObject)record.DeepClone();
+            _artifactAimCompleted = completed;
+            _artifactAimReadyFrame = Time.frameCount + 1;
+            _status = "Укажите направление умения кликом или касанием. Цель не обязательна.";
+            return true;
+        }
+
+        public static bool ArtifactUsesDirection(string typeId) =>
+            typeId == "spring" || typeId == "vein" || typeId == "warmer" || typeId == "thunderer";
+
+        public bool SubmitArtifactAbility(JObject record, Action<JObject> completed = null, Vector3? selectedPoint = null, string selectedTargetId = null)
+        {
+            string recordId = record?["id"]?.ToString();
+            if (!CanSendArtifactAbility(recordId)) return false;
+            record = ArtifactRecord(recordId);
+            CancelArtifactAim(false);
+            string typeId = record["typeId"]?.ToString() ?? string.Empty;
+            Transform local = RoaGameBootstrap.Active?.PlayerView?.transform;
+            Vector3 point = selectedPoint ?? (local != null ? local.position : Vector3.zero);
+            _actionPending = true;
+            Socket.EmitWithAck("useArtifactAbility", new Dictionary<string, object>
+            {
+                ["recordId"] = record["id"]?.ToString() ?? string.Empty,
+                ["x"] = point.x,
+                ["z"] = point.z,
+                ["targetId"] = selectedTargetId ?? string.Empty
+            }, ack =>
+            {
+                _actionPending = false;
+                if (ack != null) Socket.ApplyGameplayAck(ack);
+                if (ack?["ok"]?.Value<bool>() == true && typeId == "memory")
+                    RoaGameBootstrap.Active?.CombatFx?.ShowArtifactEcho(ack["revealed"] as JArray,
+                        ack["durationSeconds"]?.Value<float>() ?? 3f);
+                _status = ack?["ok"]?.Value<bool>() == true
+                    ? (record["activeAbility"]?["name"]?.ToString() ?? "Умение") + " применено"
+                    : ack?["error"]?.ToString() ?? "Нет ответа сервера.";
+                completed?.Invoke(ack);
+            });
+            return true;
+        }
+
+        public float ArtifactCooldownSeconds(string recordId)
+        {
+            JObject runtime = _self?["artifactRuntime"] as JObject;
+            if (runtime == null || string.IsNullOrEmpty(recordId)) return 0f;
+            double now = _artifactClockServerMs > 0
+                ? _artifactClockServerMs + (Time.realtimeSinceStartupAsDouble - _artifactClockReceivedAt) * 1000d
+                : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            double until = Math.Max(runtime["activeCooldowns"]?[recordId]?.Value<double>() ?? 0d,
+                runtime["activeGlobalUntil"]?.Value<double>() ?? 0d);
+            return (float)Math.Max(0d, (until - now) / 1000d);
+        }
+
+        public string ArtifactAbilityProblem(string recordId)
+        {
+            JObject record = ArtifactRecord(recordId);
+            if (record == null) return "Экземпляр артефакта недоступен.";
+            if (!IsQuickAssignable(recordId)) return "Нужен стабилизированный артефакт на поясе.";
+            if (_self?["dead"]?.Value<bool>() == true || _self?["downed"]?.Value<bool>() == true
+                || _self?["onGlobalMap"]?.Value<bool>() == true) return "Умение недоступно в текущем состоянии.";
+            float remaining = ArtifactCooldownSeconds(recordId);
+            if (remaining > 0f) return "Восстановление умения: " + Mathf.CeilToInt(remaining) + " с.";
+            if (_actionPending) return "Ожидается ответ сервера.";
+            return string.Empty;
+        }
+
+        private bool CanSendArtifactAbility(string recordId)
+        {
+            string problem = ArtifactAbilityProblem(recordId);
+            if (string.IsNullOrEmpty(problem) && !InputEnabled) problem = "Управление сейчас недоступно.";
+            if (string.IsNullOrEmpty(problem) && (Socket == null || Socket.Phase != RoaSocketClient.ConnectionPhase.Joined)) problem = "Нет подключения к игре.";
+            if (string.IsNullOrEmpty(problem)) return true;
+            _status = problem;
+            return false;
+        }
+
+        public void CancelArtifactAim(bool showStatus = true)
+        {
+            bool wasAiming = IsArtifactAiming;
+            _artifactAimRecord = null;
+            _artifactAimCompleted = null;
+            if (wasAiming && showStatus) _status = "Умение отменено.";
+        }
+
         private void CloseDropPicker()
         {
             _dropPickerItem = string.Empty;
@@ -781,6 +1027,7 @@ namespace RealmOfAshes.Game
 
         public void CloseWorkbench() { _modifyWeaponRuntimeId = string.Empty; }
         public JObject InstalledModsFor(string runtimeId) { return InstalledMods(runtimeId); }
+        public bool HasWeaponModRefund => _self?["weaponModificationRefunds"] is JObject refunds && refunds.Count > 0;
         public void SubmitModification(string runtimeId, string slot, string modificationId) { SubmitWeaponModification(runtimeId, slot, modificationId); }
         public bool CanAffordCost(Dictionary<string, int> cost) { return CanAfford(cost); }
         public int CountOf(string itemId) { return InventoryQty(itemId); }
@@ -806,8 +1053,6 @@ namespace RealmOfAshes.Game
         private JObject InstalledMods(string runtimeId)
         {
             if (_weaponModifications.TryGetValue(runtimeId ?? string.Empty, out JObject mods)) return mods;
-            string baseId = BaseId(runtimeId);
-            if (_weaponModifications.TryGetValue(baseId ?? string.Empty, out mods)) return mods;
             return null;
         }
 

@@ -28,7 +28,15 @@ namespace RealmOfAshes.Game
         private static readonly Color SliderFill = new Color(0.851f, 0.722f, 0.427f, 1f);    // #d9b86d
 
         private Canvas _canvas;
+        private CanvasScaler _panelScaler;
+        private bool _compactCanvasRaster;
+        private CanvasScaler.ScaleMode _panelScaleMode;
+        private float _panelScaleFactor;
         private GameObject _root;
+        private RectTransform _panel, _valueRect, _rangeRect;
+        private readonly Button[] _quantityButtons = new Button[7];
+        private Vector2 _layoutPixels;
+        private bool? _compactLayout;
         private Text _title, _sub, _value;
         private Slider _slider;
         private bool _syncing;
@@ -45,6 +53,7 @@ namespace RealmOfAshes.Game
             }
             EnsureBuilt();
             if (!_root.activeSelf) _root.SetActive(true);
+            FitPanelToViewport();
             if (Input.GetKeyDown(KeyCode.Escape)) { Interaction.QuantityCancel(); return; }
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Interaction.QuantityConfirm(); return; }
 
@@ -74,13 +83,18 @@ namespace RealmOfAshes.Game
             var root = (RectTransform)_root.transform;
             root.SetParent(canvasGo.transform, false);
             Stretch(root, 0f);
-            var veil = _root.AddComponent<Image>();
+            // The backdrop is behind the panel, not its ancestor. Otherwise a
+            // tap on a label/value can bubble up to the cancel button.
+            RectTransform backdrop = Child("Backdrop", root);
+            Stretch(backdrop, 0f);
+            var veil = backdrop.gameObject.AddComponent<Image>();
             veil.color = Veil; // box-shadow 0 0 0 9999px rgba(0,0,0,.38)
-            var veilButton = _root.AddComponent<Button>();
+            var veilButton = backdrop.gameObject.AddComponent<Button>();
             veilButton.transition = Selectable.Transition.None;
             veilButton.onClick.AddListener(() => Interaction.QuantityCancel());
 
             RectTransform panel = Child("Panel", root);
+            _panel = panel;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
             panel.sizeDelta = new Vector2(330f, 262f);
             var bg = panel.gameObject.AddComponent<Image>();
@@ -101,8 +115,9 @@ namespace RealmOfAshes.Game
             y -= 38f;
 
             // .qty-row: 38px | 1fr | 38px
-            UiButton(panel, "−", 12f, y - 38f, 50f, y, () => Interaction.QuantityValue -= 1);
+            _quantityButtons[0] = UiButton(panel, "−", 12f, y - 38f, 50f, y, () => Interaction.QuantityValue -= 1);
             RectTransform valueRect = Child("Value", panel);
+            _valueRect = valueRect;
             Place(valueRect, 58f, y - 38f, -58f, y);
             var valueBg = valueRect.gameObject.AddComponent<Image>();
             valueBg.color = ValueBg;
@@ -111,57 +126,154 @@ namespace RealmOfAshes.Game
             valueBorder.effectDistance = new Vector2(1f, -1f);
             _value = Label("Text", valueRect, 18, TextAnchor.MiddleCenter, ValueInk, FontStyle.Bold);
             Stretch(_value.rectTransform, 2f);
-            UiButton(panel, "+", -50f, y - 38f, -12f, y, () => Interaction.QuantityValue += 1, true);
+            _quantityButtons[1] = UiButton(panel, "+", -50f, y - 38f, -12f, y, () => Interaction.QuantityValue += 1, true);
             y -= 46f;
 
             // #qty-range
-            GameObject sliderPrefab = Resources.Load<GameObject>(
-                "ApocalypseHud/Slider_Apocalypse_Horizontal");
-            RectTransform sliderRect = sliderPrefab != null
-                ? (RectTransform)Instantiate(sliderPrefab, panel, false).transform
-                : Child("Range", panel);
+            RectTransform sliderRect = Child("Range", panel);
+            _rangeRect = sliderRect;
             sliderRect.name = "Range";
             Place(sliderRect, 12f, y - 18f, -12f, y);
-            _slider = sliderRect.GetComponent<Slider>();
-            if (_slider == null) _slider = sliderRect.gameObject.AddComponent<Slider>();
+            _slider = sliderRect.gameObject.AddComponent<Slider>();
+            var sliderHit = sliderRect.gameObject.AddComponent<Image>();
+            sliderHit.color = Color.clear;
             _slider.wholeNumbers = true;
-            if (sliderPrefab == null)
-            {
-                RectTransform track = Child("Track", sliderRect);
-                Place(track, 0f, -11f, 0f, -7f);
-                var trackImage = track.gameObject.AddComponent<Image>();
-                trackImage.color = SliderTrack;
-                RectTransform fillArea = Child("FillArea", sliderRect);
-                Place(fillArea, 0f, -11f, 0f, -7f);
-                RectTransform fill = Child("Fill", fillArea);
-                Stretch(fill, 0f);
-                var fillImage = fill.gameObject.AddComponent<Image>();
-                fillImage.color = SliderFill;
-                RectTransform handleArea = Child("HandleArea", sliderRect);
-                Place(handleArea, 6f, -18f, -6f, 0f);
-                RectTransform handle = Child("Handle", handleArea);
-                handle.sizeDelta = new Vector2(14f, 18f);
-                var handleImage = handle.gameObject.AddComponent<Image>();
-                handleImage.color = SliderFill;
-                _slider.fillRect = fill;
-                _slider.handleRect = handle;
-                _slider.targetGraphic = handleImage;
-                _slider.direction = Slider.Direction.LeftToRight;
-            }
+            RectTransform track = Child("Track", sliderRect);
+            Place(track, 0f, -11f, 0f, -7f);
+            var trackImage = track.gameObject.AddComponent<Image>();
+            trackImage.color = SliderTrack;
+            RectTransform fillArea = Child("FillArea", sliderRect);
+            Place(fillArea, 0f, -11f, 0f, -7f);
+            RectTransform fill = Child("Fill", fillArea);
+            Stretch(fill, 0f);
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.color = SliderFill;
+            RectTransform handleArea = Child("HandleArea", sliderRect);
+            Place(handleArea, 6f, -18f, -6f, 0f);
+            RectTransform handle = Child("Handle", handleArea);
+            handle.sizeDelta = new Vector2(14f, 18f);
+            var handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.color = SliderFill;
+            _slider.fillRect = fill;
+            _slider.handleRect = handle;
+            _slider.targetGraphic = handleImage;
+            _slider.direction = Slider.Direction.LeftToRight;
             _slider.onValueChanged.AddListener(v => { if (!_syncing) Interaction.QuantityValue = Mathf.RoundToInt(v); });
             y -= 28f;
 
             // .qty-max-row: 1 | 1/2 | Все
             float third = (330f - 24f - 12f) / 3f;
-            UiButton(panel, "1", 12f, y - 34f, 12f + third, y, () => Interaction.QuantityValue = 1, false, true);
-            UiButton(panel, "1/2", 18f + third, y - 34f, 18f + third * 2f, y, () => Interaction.QuantityValue = Mathf.CeilToInt(Interaction.QuantityMax / 2f), false, true);
-            UiButton(panel, "Все", 24f + third * 2f, y - 34f, 24f + third * 3f, y, () => Interaction.QuantityValue = Interaction.QuantityMax, false, true);
+            _quantityButtons[2] = UiButton(panel, "1", 12f, y - 34f, 12f + third, y, () => Interaction.QuantityValue = 1, false, true);
+            _quantityButtons[3] = UiButton(panel, "1/2", 18f + third, y - 34f, 18f + third * 2f, y, () => Interaction.QuantityValue = Mathf.CeilToInt(Interaction.QuantityMax / 2f), false, true);
+            _quantityButtons[4] = UiButton(panel, "Все", 24f + third * 2f, y - 34f, 24f + third * 3f, y, () => Interaction.QuantityValue = Interaction.QuantityMax, false, true);
             y -= 44f;
 
             // .qty-actions: ОК | Отмена
             float half = (330f - 24f - 8f) / 2f;
-            UiButton(panel, "ОК", 12f, y - 32f, 12f + half, y, () => Interaction.QuantityConfirm(), false, true);
-            UiButton(panel, "Отмена", 20f + half, y - 32f, 20f + half * 2f, y, () => Interaction.QuantityCancel(), false, true);
+            _quantityButtons[5] = UiButton(panel, "ОК", 12f, y - 32f, 12f + half, y, () => Interaction.QuantityConfirm(), false, true);
+            _quantityButtons[6] = UiButton(panel, "Отмена", 20f + half, y - 32f, 20f + half * 2f, y, () => Interaction.QuantityCancel(), false, true);
+        }
+
+        private void FitPanelToViewport()
+        {
+            if (_canvas == null || _panel == null) return;
+            Vector2 pixels = RoaUiViewport.Read(_canvas, out float pixelsPerCssPixel);
+            if (pixels.x <= 0f || pixels.y <= 0f) return;
+            bool compact = pixels.x < 900f || pixels.y < 600f;
+            ApplyPanelRasterScale(compact, pixelsPerCssPixel);
+            float width = compact ? Mathf.Min(360f, Mathf.Max(240f, pixels.x - 24f)) : 330f;
+            float height = compact ? 286f : 262f;
+            // A UI unit is one CSS pixel, including native DPR2/3 framebuffers.
+            float scale = compact ? pixelsPerCssPixel / Mathf.Max(.01f, _canvas.scaleFactor) : 1f;
+            if (compact) scale *= Mathf.Min(1f, (pixels.x - 24f) / width, (pixels.y - 24f) / height);
+            _panel.localScale = Vector3.one * Mathf.Max(.01f, scale);
+            if (_compactLayout == compact && _layoutPixels == pixels) return;
+            _compactLayout = compact;
+            _layoutPixels = pixels;
+            _panel.sizeDelta = new Vector2(width, height);
+            _title.fontSize = compact ? 16 : 13;
+            _sub.fontSize = compact ? 12 : 11;
+            _value.fontSize = compact ? 20 : 18;
+            Place(_title.rectTransform, 20f, compact ? -42f : -38f, -20f, -20f);
+            Place(_sub.rectTransform, 18f, compact ? -74f : -72f, -18f, compact ? -44f : -42f);
+            float rowTop = compact ? -82f : -80f, rowHeight = compact ? 44f : 38f;
+            PlaceButton(_quantityButtons[0], 12f, rowTop, rowHeight, rowHeight);
+            PlaceButton(_quantityButtons[1], width - 12f - rowHeight, rowTop, rowHeight, rowHeight);
+            Place(_valueRect, 20f + rowHeight, rowTop - rowHeight, -20f - rowHeight, rowTop);
+            Place(_rangeRect, 12f, compact ? -174f : -138f, -12f, compact ? -130f : -120f);
+            float centre = compact ? -22f : -9f;
+            Place((RectTransform)_rangeRect.Find("Track"), 0f, centre - 2f, 0f, centre + 2f);
+            Place((RectTransform)_rangeRect.Find("FillArea"), 0f, centre - 2f, 0f, centre + 2f);
+            float halfThumb = compact ? 12f : 7f;
+            // Slider resets the handle's cross-axis anchors while updating its
+            // value. A zero-height container keeps the visual thumb at its
+            // authored height even after that driven stretch is reapplied.
+            // The Range image remains a full 44px touch/drag target.
+            Place((RectTransform)_rangeRect.Find("HandleArea"), halfThumb, centre, -halfThumb, centre);
+            _slider.handleRect.anchorMin = new Vector2(_slider.handleRect.anchorMin.x, .5f);
+            _slider.handleRect.anchorMax = new Vector2(_slider.handleRect.anchorMax.x, .5f);
+            _slider.handleRect.pivot = new Vector2(.5f, .5f);
+            _slider.handleRect.anchoredPosition = Vector2.zero;
+            _slider.handleRect.sizeDelta = new Vector2(compact ? 24f : 14f, compact ? 22f : 18f);
+            float third = (width - 36f) / 3f;
+            for (int i = 0; i < 3; i++)
+                PlaceButton(_quantityButtons[i + 2], 12f + i * (third + 6f), compact ? -178f : -148f, third, compact ? 44f : 34f);
+            float half = (width - 32f) / 2f;
+            for (int i = 0; i < 2; i++)
+                PlaceButton(_quantityButtons[i + 5], 12f + i * (half + 8f), compact ? -230f : -192f, half, compact ? 44f : 32f);
+            foreach (Button button in _quantityButtons) button.GetComponentInChildren<Text>().fontSize = compact ? 14 : 12;
+        }
+
+        private void ApplyPanelRasterScale(bool compact, float pixelsPerCssPixel)
+        {
+            if (_panelScaler == null) _panelScaler = _canvas.GetComponent<CanvasScaler>();
+            bool changed = false;
+            if (compact)
+            {
+                if (!_compactCanvasRaster)
+                {
+                    _panelScaleMode = _panelScaler.uiScaleMode;
+                    _panelScaleFactor = _panelScaler.scaleFactor;
+                    _compactCanvasRaster = true;
+                    changed = true;
+                }
+                if (_panelScaler.uiScaleMode != CanvasScaler.ScaleMode.ConstantPixelSize)
+                {
+                    _panelScaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+                    changed = true;
+                }
+                if (!Mathf.Approximately(_panelScaler.scaleFactor, pixelsPerCssPixel))
+                {
+                    _panelScaler.scaleFactor = pixelsPerCssPixel;
+                    changed = true;
+                }
+                // Dynamic uGUI Text rasterizes at Canvas.scaleFactor. Scaling
+                // only Panel afterwards enlarges undersampled glyphs.
+                if (!Mathf.Approximately(_canvas.scaleFactor, pixelsPerCssPixel))
+                {
+                    _canvas.scaleFactor = pixelsPerCssPixel;
+                    changed = true;
+                }
+            }
+            else if (_compactCanvasRaster)
+            {
+                _panelScaler.uiScaleMode = _panelScaleMode;
+                _panelScaler.scaleFactor = _panelScaleFactor;
+                _compactCanvasRaster = false;
+                changed = true;
+            }
+            // Synchronize the scaler before using its logical viewport after a
+            // policy/DPR transition. Steady frames do not rebuild the canvas.
+            if (changed) Canvas.ForceUpdateCanvases();
+        }
+
+        private static void PlaceButton(Button button, float left, float top, float width, float height)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(left, top);
+            rect.sizeDelta = new Vector2(width, height);
         }
 
         private static Button UiButton(RectTransform parent, string caption, float left, float bottom, float right, float top,

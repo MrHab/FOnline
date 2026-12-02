@@ -1,0 +1,15 @@
+{
+  "id": "drop",
+  "provider": "Hyper3D Rodin",
+  "generationId": "e04f1f77-1fa1-4a85-94db-42ee4ae4ca89",
+  "reference_upload_ids": [
+    "d0111961-19fe-4df3-9868-f886473bdd63"
+  ],
+  "prompt": "Single hand-sized anomaly artifact about 20 cm. A single translucent turquoise tear-shaped lens, rounded wide upper body flowing into a narrow curved point, suspended silver filaments and tiny enclosed bubbles inside. A thin rough dark mineral seam wraps just one side. Organic watery glass, not a faceted jewel. Exactly match the reference silhouette and material. One object only, no base or pedestal, realistic PBR textures.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/drop.png"
+}

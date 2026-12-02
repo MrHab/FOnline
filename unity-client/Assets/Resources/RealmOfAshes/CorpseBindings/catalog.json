@@ -1,0 +1,420 @@
+{
+  "entries": [
+    {
+      "key": "burned|model|20257|1|78e59972",
+      "path": "RealmOfAshes/CorpseBindings/burned",
+      "sourceSHA256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "geometrySHA256": "ebd4847e19766f6a91c7c479ce456a1358905bb061f1df15a5dd1ebe318890b2",
+      "profileSHA256": "7cbf41b70bce0b4de42d364d6448e926b22cd0630bd91b9b5bad61ef3924cf53",
+      "authoring": false
+    },
+    {
+      "key": "dustling|Dustling_Reference_Base|38493|1|91ad32e6",
+      "path": "RealmOfAshes/CorpseBindings/dustling",
+      "sourceSHA256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "geometrySHA256": "c42a910033af5c95f5dd82703a7e7c2308aba46dc61d11005a0934905cc19c5b",
+      "profileSHA256": "01fc3021b8cabbd8c4b05620981daa829cf9116e34e19f733be26fff9c93eda0",
+      "authoring": false
+    },
+    {
+      "key": "fold|model|18313|1|1beffe00",
+      "path": "RealmOfAshes/CorpseBindings/fold",
+      "sourceSHA256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "geometrySHA256": "fdc5d5213d087590c07ea420df81946ecac8b50ac81118606b6110f591f6b0e3",
+      "profileSHA256": "f0553c3a3b95b466fc06c3a3a7626d0fca38b746ec3fa3f8737a0de8bbb945ef",
+      "authoring": false
+    },
+    {
+      "key": "human|SM_Chr_Scout_Female_01|5391|1|c3922ff3",
+      "path": "RealmOfAshes/CorpseBindings/human-female",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "ba996baf9d8e26bf969f68e14d1e123a017c0dc655e9eb8868f8fbfa19e5a1ac",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|SM_Chr_Wanderer_Male_01|5678|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/human-male",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "0ef2c4b6251d9d80a338a4191ccf3b92fb08711d184f40f4184be85431e39197",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_female_medium|6923|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-48f492e7aa497fe3",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "23b462b8216a3d28b1bf01b8fa3e608d4a6fe5f5af3f2dbab15446ad3ab6dd31",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_full_female_medium|6923|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-a7e7ea58a1e488b0",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "854fbd7ec2e5d1fc9f3f10eddb66252f0162de38d7f1bad243c7dd4e78213097",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_full_male_medium|4356|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-67b42df24c3254d1",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "73406a78d6e5ba2321ac57091ceb010cf9c34f60e5a5cd28a56c387939785461",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_male_medium|4356|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-34eaeb3774add7d1",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "4549d7a49efd4e10ca436bfa3bcbcfade2dff7418d85174e15be98626150b556",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_base_female_medium|5391|1|c3922ff3",
+      "path": "RealmOfAshes/CorpseBindings/wear-cb8a6484ff36cc4c",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "d0af4659a707876d355e135eb860c3f8d65182a1c87e799f57d8181ba2d95ddf",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": true
+    },
+    {
+      "key": "human|apocalypse_base_male_medium|5678|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-b36fe94ab908580f",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "b8dd45d6dcf3b5dc6fb2ff8ce5762b2dfae22cd613fc0e96b0be42ff617aa6c0",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": true
+    },
+    {
+      "key": "human|apocalypse_base_no_feet_female_medium|5391|1|c3922ff3",
+      "path": "RealmOfAshes/CorpseBindings/wear-6ff1b0542d4ad2fd",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "09c16893878b45cf6fcbd5bef6aab276c42548548bdf0f99209d04758980df5b",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_base_no_feet_male_medium|5678|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-982688ffcb202a71",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "d6f0447fbad6826ded80eb02ddee82fdd662d83390d0716080a532c746baccd6",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_body_no_feet_female_medium|5391|1|c3922ff3",
+      "path": "RealmOfAshes/CorpseBindings/wear-50d32601c6f37a61",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "e80f99243c42f79484192bb09c39d1196b58b2223955719d7b480a008438cc94",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_body_no_feet_male_medium|5678|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-69a6dd18fec96dec",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "21cc27a95899c0d64027bd4f62b9026f04859fcc4aa4ed32790c26928384cb28",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_combatArmor_female_medium|5957|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-70aae98ca6765dae",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "b0ea022552cdc7434faad885c1b9a2116831ab6025ec45f9a00def4738b1e79e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_combatArmor_full_female_medium|5957|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-7ab9f7a1632c23c8",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "ab7b3fb2143c3a1d66a6ba315d12d47e1b0f835db327d0bca0fd0c3b55ff6d37",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_combatArmor_full_male_medium|5897|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-10f4da36c5ebc2e1",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "224aa1216d315edfad7e97339a766b49653097aabbf194cf0cf4cf69bd847c6f",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_combatArmor_male_medium|5897|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-cf61b0d6b16092b6",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "fd387d1a3316e8a58c71042a9aaab0c585e386d3a5b725a787d770b79e85704b",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_energySuit_female_medium|5717|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-53f4b72b0823637f",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "e66f08bd8099fad76bc3117c59d55ba5446860898f58e2932a9f1b62cfacc614",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_energySuit_full_female_medium|5717|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-34407498b9bf101b",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "85cd20de9ab5fb6d5f68d23c288b4aefa8a5803cecd24818cbdc1be80bde7fd4",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_energySuit_full_male_medium|6193|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-592820e162f12890",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "049e70f65c24a013045f03b83e2fd1f84f379cccef0e296d4efe7fe0787c86ba",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_energySuit_male_medium|6193|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-b4cd258ad959cab1",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "61baec24e91d1279abcd7b0404dbdcd54bc9bd8e1380c82c6f1a43f3a1364608",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_assaultBoots_female_medium|6065|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-4dd3622caee22eca",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "fb9fb4e4c719da013c307efb6a00934fef25a9b70fbdd03bc1cc9603e6bc1680",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_assaultBoots_male_medium|4347|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-a9653864509c17b9",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "ece0bf7d968abf1bcc2fc1abf44519dc6513192ba43f5a3ee095e926e136242f",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_boots_female_medium|5512|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-64434bc206881760",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "f3783d3b9986f7e2a414b5e5c3552cc287394aa544b0b527034d968220852939",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_boots_male_medium|4557|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-e700139f8ee99e89",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "f2bac77b5345465017c5ac835d5231e7dac853c66c103f0ee8da845f087b577b",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_reinforcedBoots_female_medium|6923|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-52597cf2166c5fcc",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "41ea526bb572c2bcaeb7520f6cc60b5c20168e122ed4bbfd5a30298152ca7807",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_reinforcedBoots_male_medium|6377|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-270385b15f14ba72",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "5981cc82fd0892e7c1c3624575a69fdc3c60c208edfce87b551fe5f9e1c327c2",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_scoutBoots_female_medium|5957|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-fb0620a9e790a7ba",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "87c6dea99c1afb0797bea86b0d892b3896b884ea957b7c7bd79195c7592fcb51",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_footwear_scoutBoots_male_medium|5897|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-d0e3f73e58c817f3",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "b5e5bfcba7d54165b9fef7a0c0c960cf00bbbececdcbb959baf7ab92540ce1e8",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_female_medium|4347|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-87f567e27607e890",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "5e020557c33c104eb92de61ada8772cdc3937224ba0be223c23df54f439a5945",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_full_female_medium|4347|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-f457846ab72d0ab2",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "c407d0b3e3971aa7d09b3babd3a0b6d43d2051f6860f3a059dd9902776546e4c",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_full_male_medium|4347|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-a2ea72985e85f1c1",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "17b9f2f28cac1e4162da02a450338a692d54d2dbfa57fd49cf6204a7c004997d",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_male_medium|4347|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-76be241024ce65d8",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "c2195874b6c0dd53b9e36f4fe34601671cd43e614330789cbec077758656bd1e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_female_medium|6377|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-ffa19e8e6dbbd6e0",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "cb98b3cda29b7029126572311f12b3213bb24368475ae6a6719472d46ab100b3",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_full_female_medium|6377|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-bc04fe4602d37cf5",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "0f569b518825367752512e2917aff32a32fd0607edd32c166046328f25808694",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_full_male_medium|6377|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-2b10f9fd461f38e4",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "0f569b518825367752512e2917aff32a32fd0607edd32c166046328f25808694",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_male_medium|6377|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-ad97028ea1b2f168",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "cb98b3cda29b7029126572311f12b3213bb24368475ae6a6719472d46ab100b3",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_leather_female_medium|5512|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-c26aeed4c4945c54",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "ad85b14d701233dc98ec8ba3c3d7e2ba04692da5f81f6abd63024ec4c91d64b9",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_leather_full_female_medium|5512|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-91c6e0eb0676eae9",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "6129e4f8dfba41853adc3c98ee3cf0ce3dadfb676130d5035986f6afd92cce0f",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_leather_full_male_medium|4557|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-740c8860eef485d7",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "6a7764fd032398a358a67e70bc9b745dd233c7f3f2ab2158dd1f6b24db00eef2",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_leather_male_medium|4557|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-eaeb851037b8676f",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "3ac66e1ea5da8aaa46811830b90d18511ee5a26bb6aafb637015c9d767bcdba9",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_metalArmor_female_medium|6065|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-442efd68f5c13b83",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "6776a7e0ffef7d5eb898ae78158a8a33bb5725c8e6d35981472f486ba7e8408a",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_metalArmor_full_female_medium|6065|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-53c1b7d951393423",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "0d71395e70714117b390eddc5b052641050b2ee408734b110c08135437feb7dd",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_metalArmor_full_male_medium|6279|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-63ffc09c9bbda168",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "9e9428272d53a323262eccffa694af19579911b5dd3f9fc2dea9f60d60dcc817",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "human|apocalypse_metalArmor_male_medium|6279|1|9418ed0d",
+      "path": "RealmOfAshes/CorpseBindings/wear-39269188f0afbe1b",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "geometrySHA256": "a35c619fe55007a60001e471f7eacdbc43779a91959baefbd206adbd37c0f760",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "authoring": false
+    },
+    {
+      "key": "lantern|model|21853|1|12c90f1e",
+      "sourceSHA256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "geometrySHA256": "c366584bfcc73b9c8a80cd1aa3e3380cffd62a2fdefdd73e4c3861f0ccb78881",
+      "profileSHA256": "1d285572324165feb8b18ecf03cc0253496f995b444e5dacb2968e74514f65bf",
+      "path": "RealmOfAshes/CorpseBindings/lantern",
+      "authoring": false
+    },
+    {
+      "key": "listener|Listener_Reference_Base|41947|1|3c894bfd",
+      "path": "RealmOfAshes/CorpseBindings/listener",
+      "sourceSHA256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "geometrySHA256": "079ce936ab1751bfe1bb497c6c688a77ca650f70a7d506c51ef0b66b5c0ae175",
+      "profileSHA256": "44addf841d1ec3d160c438da0ca934745747e55f3b6600b3dabaa70b6dab60d1",
+      "authoring": false
+    },
+    {
+      "key": "mourner|model|53976|1|b210b1a7",
+      "path": "RealmOfAshes/CorpseBindings/mourner",
+      "sourceSHA256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "geometrySHA256": "5c0c0116b7051a88bd0d5fd3b333830c2ae1b704cd874107997323e1df18d031",
+      "profileSHA256": "a77feb23d43ac75a1554e8c7155cfc9046bf40aa537e73bf7970de95c7b24dc0",
+      "authoring": false
+    },
+    {
+      "key": "rat|rat_quaternius_body_mesh|11999|5|992b0fe4",
+      "sourceSHA256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+      "geometrySHA256": "512f399b88d4014c916781c2a9e8a9c1c10aad079e360b18190fb4806da55ef3",
+      "profileSHA256": "6698c4cb118344673105b2fbb3141539513087b5dc13b382f2d60e29bf8d5ebf",
+      "path": "RealmOfAshes/CorpseBindings/rat",
+      "authoring": false
+    },
+    {
+      "key": "rykhlyak|Rykhlyak_Reference_Base|38495|1|d2f95fdf",
+      "path": "RealmOfAshes/CorpseBindings/rykhlyak",
+      "sourceSHA256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "geometrySHA256": "f09cc742b0bbf8912f749de3980a8a93ff9b5121cdd48d8b6d075e1c10d625ee",
+      "profileSHA256": "0ce213d2e5e31e3ad04bbc6f4326b69ae5f19c7c51fc5f1e37ef64afb76e468e",
+      "authoring": false
+    }
+  ]
+}

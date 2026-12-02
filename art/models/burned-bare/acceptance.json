@@ -1,0 +1,18 @@
+{
+  "status": "standalone static body candidate; owner artistic acceptance pending",
+  "candidateSHA256": "96b79116c17fa387726055cf39fe8bfe229607f3aa404cbbb7e8e5d75ee2a39a",
+  "checks": {
+    "command": "node tools/check-burned-bare.js",
+    "scope": "actual exported GLB: hashes, dimensions, scale, finite normals/positions/UVs, valid indices, textured albedo and selective emission decoded from embedded images",
+    "status": "passed"
+  },
+  "visuals": {
+    "renderer": "Blender Cycles",
+    "status": "reviewed three-quarter; front, side, back and face renders produced for review"
+  },
+  "unity": {
+    "reason": "static body candidate not published to game",
+    "status": "not run"
+  },
+  "rigAndAnimations": "not included in this static body asset"
+}

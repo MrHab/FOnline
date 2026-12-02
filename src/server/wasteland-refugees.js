@@ -61,7 +61,7 @@ function normalizeRefugeeFlow(flow = {}) {
     y: Number.isFinite(Number(flow.y)) ? Number(flow.y) : 0,
     speedKmh: clamp(flow.speedKmh || 7, 2, 18),
     supplies: {
-      water: Math.max(0, Math.floor(Number(flow.supplies?.water || 0))),
+      culinaryHerbs: Math.max(0, Math.floor(Number(flow.supplies?.culinaryHerbs || 0))),
       food: Math.max(0, Math.floor(Number(flow.supplies?.food || 0))),
       medicine: Math.max(0, Math.floor(Number(flow.supplies?.medicine || 0)))
     },

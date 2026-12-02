@@ -6,6 +6,7 @@ data/users.json
 data/saves.json
 data/wasteland-sim.json
 data/danger-ecology.json
+data/open-world-alife-state.json
 data/*.json.tmp
 data/*.corrupt-*
 wasteland-sim.json
@@ -118,6 +119,7 @@ unity-client/Tools/*/obj/
 
 # Unity WebGL-сборка кладётся сюда при деплое, в репозиторий не входит.
 public/unity/
+public/assets/world-map/
 
 # Облегчённые копии GLB (npm run build:models-lite), генерируются при деплое.
 public/assets/models-lite/
@@ -132,3 +134,5 @@ public/radio/
 unity-client/ProjectSettings/AI.Assistant/
 unity-client/Assets/AssistantCustomInstructions.txt
 unity-client/Assets/AssistantCustomInstructions.txt.meta
+unity-client/Assets/Resources/RealmOfAshes/RuntimeSectors/
+unity-client/Assets/Resources/RealmOfAshes/RuntimeSectors.meta

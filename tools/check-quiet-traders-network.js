@@ -1,104 +1,133 @@
 #!/usr/bin/env node
 'use strict';
 
-// Сетевая проверка тихих торговцев на настоящем сервере: стационарные
-// торговцы и служебные NPC столицы не двигаются и не идут проверять
-// выстрелы рядом с собой, торговля с ними не закрывается, а торговец Ключей
-// снова торгует.
-
+// Проверяем реальные услуги двух стационарных NPC после шума в их комнате.
+// Аукционер ведёт книгу столицы, а скупщик в Ключах даёт доступ к Чёрному рынку.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const h = require('./check-combat-runtime');
-const accounts = {};
+const { cityDefinition, delay } = require('./lib/zone-walk');
 
-// Раздолье — город-сектор: торговец стоит там, куда его поставил конструктор.
-const scrapTown = require('./lib/zone-walk').cityDefinition('scrapTown');
-const merchantRow = (scrapTown.objects || []).find(row => String(row.entity?.role || row.role || '').toLowerCase() === 'merchant');
-assert(merchantRow, 'в Раздолье нет торговца');
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const quiet = row => row && !row.dead && row.hostileToPlayer === false
-  && (['merchant', 'trader'].includes(String(row.role || '').toLowerCase()) || !!String(row.service || '').trim());
+const accounts = [];
+const stations = [
+  { locationId: 'scrapTown', service: 'auction' },
+  { locationId: 'settlement', service: 'blackMarket' }
+];
+
+async function seedShooters() {
+  await h.startServer();
+  const suffix = Date.now().toString(36);
+  for (const { service } of stations) {
+    const account = await h.registerAccount(service.toLowerCase(), suffix);
+    accounts.push(account);
+    await h.connectAndJoin(account);
+    h.closeSocket(account);
+  }
+  await delay(300);
+  await h.stopServer();
+  const users = JSON.parse(fs.readFileSync(path.join(h.DATA_DIR, 'users.json')));
+  const filename = path.join(h.DATA_DIR, 'saves.json');
+  const saves = JSON.parse(fs.readFileSync(filename));
+  for (const [i, { locationId, service }] of stations.entries()) {
+    const row = cityDefinition(locationId).objects.find(row => row.entity?.service === service);
+    assert(row?.entity?.stationary, `${locationId}: нет стационарного NPC сервиса ${service}`);
+    h.seedCharacterState(accounts[i], {
+      locationId, spawnX: row.position.x, spawnZ: row.position.z - 2,
+      special: { str: 5, per: 5, end: 5, cha: 5, int: 5, agi: 10, luck: 5 },
+      weapon: 'laserPistol', ammoType: 'energyCell', loaded: 3, reserveAmmo: 0
+    }, users, saves);
+  }
+  fs.writeFileSync(filename, JSON.stringify(saves));
+}
+
+async function checkService(account, station, actor) {
+  if (station.service === 'auction') {
+    const book = await h.socketAck(account.socket, 'auctionAction', { action: 'state' });
+    assert(book.ok, book.error);
+    assert.equal(book.auction.marketId, station.locationId);
+    assert.equal(actor.tradeOpen, false);
+    const direct = await h.socketAck(account.socket, 'syncNpcTradeState', { enemyId: actor.id });
+    assert.equal(direct.ok, false);
+    assert.match(direct.error, /не торгует/);
+  } else {
+    const view = await h.socketAck(account.socket, 'syncNpcTradeState', { enemyId: actor.id });
+    assert(view.ok, view.error);
+    assert.equal(view.enemy.id, actor.id);
+    assert.equal(actor.tradeOpen, true);
+    assert.equal(view.market.sharedRewardMarket, true);
+    assert.equal(view.readOnly, true);
+  }
+}
+
+async function exerciseStation(account, station) {
+  const snapshot = async () => {
+    const world = await h.socketAck(account.socket, 'requestWorldState', { reason: 'quietTraders' });
+    assert(world.ok, world.error);
+    return world.state.enemies;
+  };
+  const actors = await snapshot();
+  const actor = actors.find(row => !row.dead && row.service === station.service);
+  assert(actor, `${station.locationId}: рабочий NPC ${station.service} отсутствует`);
+  const distance = Math.hypot(actor.x - account.join.x, actor.z - account.join.z);
+  assert(distance <= 5.2, `${actor.name}: стреляющий персонаж вне зоны обслуживания (${distance} м)`);
+  await checkService(account, station, actor);
+
+  // Берём стационарных городских акторов. Движущиеся караваны с их боевым
+  // состоянием и ограниченными сессиями торговли живут по другим правилам.
+  const quietServices = new Set(['auction', 'repair', 'medic', 'registrar', 'blackMarket']);
+  const observed = actors.filter(row => !row.dead && row.hostileToPlayer === false &&
+    (quietServices.has(row.service) || (row.role === 'merchant' && row.traderQuests?.length > 0)));
+  assert(observed.some(row => row.id === actor.id));
+  if (station.service === 'auction') assert(observed.length >= 3, 'неполный снимок служебных NPC Раздолья');
+  const assertQuiet = current => {
+    for (const before of observed) {
+      const now = current.find(row => row.id === before.id);
+      assert(now && !now.dead, `${before.name} пропал после шума`);
+      const moved = Math.hypot(now.x - before.x, now.z - before.z);
+      assert(moved < 0.05, `${before.name} сдвинулся на ${moved.toFixed(2)} м`);
+      assert.notEqual(now.aiState, 'investigate', `${before.name} пошёл проверять шум`);
+      assert.equal(now.serviceAvailable, true, `${before.name} прервал свою услугу`);
+    }
+  };
+  for (let shot = 0; shot < 3; shot++) {
+    const token = 'quiet_' + station.service + '_' + shot;
+    const fired = await h.socketAck(account.socket, 'combatAttack', {
+      weapon: 'laserPistol', mode: 'single', attackToken: token,
+      combat: { token, weapon: 'laserPistol', mode: 'single', shots: 1 },
+      equipment: { weapon: 'laserPistol' },
+      x: account.join.x, z: account.join.z,
+      angle: Math.atan2(account.join.x - actor.x, account.join.z - actor.z)
+    });
+    assert(fired.ok, fired.error);
+    assert.equal(fired.reused, false);
+    assert.equal(fired.shots, 1);
+    await delay(900);
+    assertQuiet(await snapshot());
+  }
+  await delay(2500);
+  const after = await snapshot();
+  assertQuiet(after);
+  await checkService(account, station, after.find(row => row.id === actor.id));
+  console.log('Quiet service OK', JSON.stringify({ locationId: station.locationId, service: station.service,
+    actorId: actor.id, actorPosition: [actor.x, actor.z], shooterPosition: [account.join.x, account.join.z],
+    distance, shots: 3, stationaryActors: observed.map(row => row.name), checkedSnapshotsAfterGunfire: 4 }));
+}
 
 (async () => {
-  await h.bootstrapCharacters(accounts);
-  const users = JSON.parse(fs.readFileSync(path.join(h.DATA_DIR, 'users.json')));
-  const savesPath = path.join(h.DATA_DIR, 'saves.json');
-  const saves = JSON.parse(fs.readFileSync(savesPath));
-  const stateFor = role => saves.characters[users.users[accounts[role].login].id][accounts[role].characterId].state;
-  const place = (role, locationId, x, z) => {
-    const state = stateFor(role);
-    state.currentLocationId = locationId;
-    state.serverLocationContext = { locationId };
-    state.player = { ...(state.player || {}), x, z };
-  };
-  // Стрелок с лазерным пистолетом стоит у прилавка торговца Раздолья.
-  place('untargeted', 'scrapTown', Number(merchantRow.position.x) + 2, Number(merchantRow.position.z) + 2);
-  // Второй — в Ключах.
-  place('target', 'settlement', 0, 0);
-  fs.writeFileSync(savesPath, JSON.stringify(saves));
-
-  await h.startServer();
   try {
-    for (const role of ['untargeted', 'target']) await h.connectAndJoin(accounts[role]);
-    const shooter = accounts.untargeted;
-    const before = (shooter.join.worldState?.enemies || []).filter(quiet);
-    assert(before.length >= 3, 'в Раздолье есть торговцы и служебные NPC: ' + before.length);
-
-    // --- выстрелы рядом с прилавком -------------------------------------------------
-    for (let shot = 0; shot < 3; shot += 1) {
-      const token = `quiet_trader_${Date.now().toString(36)}_${shot}`;
-      const fired = await h.socketAck(shooter.socket, 'combatAttack', {
-        weapon: 'laserPistol',
-        mode: 'single',
-        attackToken: token,
-        combat: { token, weapon: 'laserPistol', mode: 'single', shots: 1 },
-        equipment: { weapon: 'laserPistol' },
-        x: Number(shooter.join.x || 0),
-        z: Number(shooter.join.z || 0),
-        angle: 0,
-        skillRanks: {},
-        talentRanks: {}
-      });
-      assert(fired.ok, 'выстрел принят: ' + JSON.stringify(fired).slice(0, 300));
-      await delay(900);
+    await seedShooters();
+    await h.startServer();
+    assert.equal((await h.request('/health')).statusCode, 200);
+    for (const [i, station] of stations.entries()) {
+      await h.connectAndJoin(accounts[i]);
+      await exerciseStation(accounts[i], station);
+      h.closeSocket(accounts[i]);
     }
-    await delay(2500);
-    const world = await h.socketAck(shooter.socket, 'requestWorldState', { reason: 'quietTraders' });
-    assert(world.ok, JSON.stringify(world).slice(0, 200));
-    const after = new Map((world.state?.enemies || []).map(row => [row.id, row]));
-    for (const row of before) {
-      const now = after.get(row.id);
-      assert(now, `${row.name} на месте`);
-      const moved = Math.hypot(Number(now.x) - Number(row.x), Number(now.z) - Number(row.z));
-      assert(moved < 0.05, `${row.name} (${row.role || row.service}) не сдвинулся после выстрелов: ${moved.toFixed(2)} м`);
-      assert.notEqual(now.aiState, 'investigate', `${row.name} не пошёл проверять выстрел`);
-      assert.notEqual(now.serviceAvailable, false, `${row.name} не закрыл торговлю`);
-    }
-    const merchant = before.find(row => row.role === 'merchant' && row.tradeOpen === true);
-    assert(merchant, 'торговец Раздолья торгует');
-    const trade = await h.socketAck(shooter.socket, 'syncNpcTradeState', { enemyId: merchant.id });
-    assert(trade.ok, 'торговля после выстрелов открыта: ' + JSON.stringify(trade).slice(0, 200));
-    console.log(`PASS ${before.length} capital traders and service NPCs ignore gunfire and keep trading`);
-
-    // --- Ключи ----------------------------------------------------------------------------
-    const keys = (accounts.target.join.worldState?.enemies || [])
-      .filter(row => row.hostileToPlayer === false && ['merchant', 'trader'].includes(String(row.role || '').toLowerCase()));
-    const keysTrader = keys.find(row => row.tradeOpen === true);
-    assert(keysTrader, 'торговец Ключей торгует: ' + JSON.stringify(keys.map(row => ({ name: row.name, tradeOpen: row.tradeOpen }))));
-    // tradeOpen сервер считает той же проверкой, что и доступ к обмену; обмен
-    // отказал бы только из-за расстояния до торговца.
-    const keysTrade = await h.socketAck(accounts.target.socket, 'syncNpcTradeState', { enemyId: keysTrader.id });
-    assert(keysTrade.ok || /далеко/.test(keysTrade.error || ''), 'Ключи не закрыты для торговли: ' + JSON.stringify(keysTrade).slice(0, 200));
-    console.log('PASS the Keys trader trades again (' + keysTrader.name + ')');
+    console.log('Quiet traders network OK: capital services and the stationary Keys broker remain available under nearby gunfire.');
   } finally {
-    for (const account of Object.values(accounts)) h.closeSocket(account);
+    accounts.forEach(h.closeSocket);
     await h.stopServer();
     h.cleanupSync();
   }
-  console.log('Quiet traders network OK: capital traders stand still and keep trading under gunfire, and the Keys trader is back.');
-})().catch(error => {
-  console.error(error);
-  console.error(h.serverLogs?.().slice(-3000));
-  process.exit(1);
-});
+})().catch(error => { console.error(error); process.exitCode = 1; });

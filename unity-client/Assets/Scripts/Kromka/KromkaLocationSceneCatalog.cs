@@ -12,6 +12,8 @@ namespace Kromka
         /// <summary>3D-карта мира: рельеф, реки, дороги и города, по которым лежит сетка зон.</summary>
         public const string WorldMapSceneName = "KromkaGlobalMap";
         public const string WorldMapScenePath = "Assets/Scenes/Kromka/KromkaGlobalMap.unity";
+        public const string WorldMapDetailsSceneName = "KromkaGlobalMapDetails";
+        public const string WorldMapDetailsScenePath = "Assets/Scenes/Kromka/KromkaGlobalMapDetails.unity";
 
         private static readonly HashSet<string> LocationIds = new HashSet<string>(
             new[]
@@ -24,14 +26,13 @@ namespace Kromka
                 "resourceSiliconRidge", "resourceTireDepot", "antHive", "geckoCanyon",
                 "radscorpionNest", "mutantCrater", "randomAshGrove", "randomDryBasin",
                 "randomRuinedRoad", "randomEncounter", "wasteland", "tutorialCaravanYard",
-                "sluiceCity", "secondHaven", "balanceBunker", "cascadeRegenerator",
+                "sluiceCity", "stvorBank", "secondHaven", "balanceBunker", "cascadeRegenerator",
                 "vectorLab", "personalBase", "clanHydroNode2", "clanFilterT6",
                 "clanOreExchange", "clanFactoryCycle", "clanDepotBypass",
                 "clanChalkSluice", "clanRelayEast", "clanFortZero",
-                "coreZone", "coreBaseUprava", "coreBaseArtels", "coreBaseContour",
-                "coreBaseLeague", "coreLabSprout", "coreLabCircuit", "coreLabAlloy",
+                "coreZone", "coreLabSprout", "coreLabCircuit", "coreLabAlloy",
                 "coreLabSpectrum", "coreLabCenterService", "coreLabCenterResearch",
-                "coreLabCenterReactor", "coreMarket"
+                "coreLabCenterReactor", "clanSiege"
             },
             StringComparer.Ordinal);
 
@@ -54,12 +55,14 @@ namespace Kromka
         public static bool Contains(string locationId)
         {
             return !string.IsNullOrWhiteSpace(locationId)
-                && (LocationIds.Contains(locationId) || IsZoneId(locationId));
+                && (LocationIds.Contains(locationId) || IsZoneId(locationId)
+                    || KromkaIntegratedSceneAliases.TryGet(locationId, out _));
         }
 
         public static string SceneName(string locationId)
         {
             if (!Contains(locationId)) return null;
+            if (KromkaIntegratedSceneAliases.TryGet(locationId, out string host)) return host;
             // LoadSceneAsync ignores case: "wasteland" collided with the Wasteland bootstrap.
             return locationId == "wasteland" ? "KromkaGloomDetour" : locationId;
         }

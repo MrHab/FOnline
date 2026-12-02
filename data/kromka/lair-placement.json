@@ -1,0 +1,24 @@
+{
+  "schema": "kromka.lairPlacement.v1",
+  "minimumSeparation": 60,
+  "arrivalClearance": 40,
+  "maximumGroundDelta": 0.8,
+  "maximumFootprintSlope": 0.3,
+  "preferredSpeciesByLocation": {
+    "z_10_04": "mourner_flock",
+    "z_09_08": "mourner_flock",
+    "z_10_09": "mourner_flock",
+    "z_10_10": "mourner_flock"
+  },
+  "species": {
+    "raider_band": { "habitat": "roadside_camp", "roadMinimum": 18, "roadMaximum": 85 },
+    "burned_drifters": { "habitat": "abandoned_camp", "structureMaximum": 60 },
+    "gari_pack": { "habitat": "dry_roots", "treeMaximum": 45 },
+    "dustling_brood": { "habitat": "dry_colony", "waterMinimum": 25 },
+    "listener_pack": { "habitat": "rock_shelter", "rockMaximum": 50, "roadMinimum": 28 },
+    "rykhlyak_herd": { "habitat": "soft_ground", "waterMaximum": 90 },
+    "mourner_flock": { "habitat": "waterside_burrow", "waterMaximum": 38, "waterHeightMaximum": 3 },
+    "fold_cluster": { "habitat": "abandoned_medical_module", "structureMaximum": 65 },
+    "lantern_herd": { "habitat": "open_grazing", "structureMinimum": 16 }
+  }
+}

@@ -17,13 +17,8 @@ namespace RealmOfAshes.Game
 
         private string _creatureTypeId = string.Empty;
         private bool _ownVisual;
-        private string _primaryAttackId = string.Empty;
         private Transform _silhouette;
-        private Transform _tell;
-        private Vector3 _tellScale = Vector3.one;
         private float _phase;
-        private float _threatUntil;
-        private float _impactUntil;
 
         public bool Active => !string.IsNullOrEmpty(_creatureTypeId);
 
@@ -32,8 +27,7 @@ namespace RealmOfAshes.Game
             _creatureTypeId = NormalizeCreatureType(creatureTypeId, modelKey);
             if (string.IsNullOrEmpty(_creatureTypeId)) return;
             // Своя анимированная модель уже несёт облик вида: статичные примитивы
-            // не привязаны к костям и повисли бы в воздухе. Остаются подсказка
-            // атаки и свет симбионта.
+            // не привязаны к костям и повисли бы в воздухе. Остаётся свет симбионта.
             _ownVisual = RoaEnemyModels.OwnsVisual(modelKey);
 
             _phase = StablePhase(stableId);
@@ -43,18 +37,9 @@ namespace RealmOfAshes.Game
             BuildSilhouette();
         }
 
-        public void SetThreat(float seconds, string attackId)
+        public void SetEmergenceOffset(float metres)
         {
-            if (!Active) return;
-            _primaryAttackId = attackId ?? string.Empty;
-            _threatUntil = Mathf.Max(_threatUntil, Time.time + Mathf.Max(0.12f, seconds));
-        }
-
-        public void PlayImpact(string attackId)
-        {
-            if (!Active) return;
-            _primaryAttackId = attackId ?? _primaryAttackId;
-            _impactUntil = Time.time + 0.22f;
+            if (_silhouette != null) _silhouette.localPosition = new Vector3(0f, metres, 0f);
         }
 
         private void Update()
@@ -62,21 +47,13 @@ namespace RealmOfAshes.Game
             if (_silhouette == null) return;
             float breath = 1f + Mathf.Sin(Time.time * 2.1f + _phase) * 0.025f;
             _silhouette.localScale = Vector3.one * breath;
-
-            if (_tell != null)
-            {
-                bool threat = Time.time < _threatUntil;
-                bool impact = Time.time < _impactUntil;
-                float pulse = threat ? 1f + Mathf.Sin(Time.time * 18f + _phase) * 0.24f : 1f;
-                if (impact) pulse *= 1.32f;
-                _tell.localScale = _tellScale * pulse;
-                Renderer renderer = _tell.GetComponent<Renderer>();
-                if (renderer != null) renderer.enabled = !string.IsNullOrEmpty(_primaryAttackId) || threat || impact;
-            }
         }
 
         private void BuildSilhouette()
         {
+            // Authored skins carry these features on deforming bones. Keep
+            // only the Lantern's real-time light on top of its own mesh.
+            if (_ownVisual && _creatureTypeId != "lantern") return;
             switch (_creatureTypeId)
             {
                 case "burned": BuildBurned(); break;
@@ -95,8 +72,6 @@ namespace RealmOfAshes.Game
             Color ember = new Color(1f, 0.25f, 0.05f, 1f);
             Add(PrimitiveType.Cube, "EmberFissureA", new Vector3(-0.18f, 1.08f, -0.24f), new Vector3(0.035f, 0.58f, 0.03f), new Vector3(0f, 0f, -14f), ember, true);
             Add(PrimitiveType.Cube, "EmberFissureB", new Vector3(0.14f, 0.88f, -0.25f), new Vector3(0.03f, 0.42f, 0.03f), new Vector3(0f, 0f, 22f), ember, true);
-            _tell = Add(PrimitiveType.Sphere, "LungeTell", new Vector3(0.22f, 1.48f, -0.18f), Vector3.one * 0.13f, Vector3.zero, ember, true);
-            RememberTellScale();
         }
 
         private void BuildFold()
@@ -106,8 +81,6 @@ namespace RealmOfAshes.Game
             Add(PrimitiveType.Sphere, "TissueRight", new Vector3(0.46f, 0.72f, 0.06f), new Vector3(0.72f, 0.64f, 0.78f), Vector3.zero, tissue);
             Add(PrimitiveType.Capsule, "LongArmLeft", new Vector3(-0.58f, 0.48f, 0.28f), new Vector3(0.22f, 0.72f, 0.22f), new Vector3(38f, 0f, 16f), tissue);
             Add(PrimitiveType.Capsule, "LongArmRight", new Vector3(0.58f, 0.46f, 0.28f), new Vector3(0.22f, 0.7f, 0.22f), new Vector3(38f, 0f, -16f), tissue);
-            _tell = Add(PrimitiveType.Sphere, "SlamTell", new Vector3(0f, 1.18f, 0.08f), new Vector3(0.9f, 0.16f, 0.9f), Vector3.zero, new Color(0.75f, 0.25f, 0.35f), true);
-            RememberTellScale();
         }
 
         private void BuildGari()
@@ -119,16 +92,12 @@ namespace RealmOfAshes.Game
                 float height = i == 2 ? 0.48f : 0.34f;
                 Add(PrimitiveType.Cube, "KeratinPlate" + i, new Vector3(0f, 0.74f, z), new Vector3(0.08f, height, 0.22f), new Vector3(0f, 0f, 42f), keratin);
             }
-            _tell = Add(PrimitiveType.Cube, "SprintTell", new Vector3(0f, 0.72f, -0.02f), new Vector3(0.16f, 0.12f, 0.95f), Vector3.zero, new Color(0.85f, 0.24f, 0.08f), true);
-            RememberTellScale();
         }
 
         private void BuildRykhlyak()
         {
             Color bone = new Color(0.78f, 0.7f, 0.54f, 1f);
             if (!_ownVisual) BuildRykhlyakGrowths(bone);
-            _tell = Add(PrimitiveType.Sphere, "ChargeTell", new Vector3(0f, 0.89f, 0.18f), new Vector3(1.26f, 0.12f, 1f), Vector3.zero, new Color(1f, 0.72f, 0.18f), true);
-            RememberTellScale();
         }
 
         private void BuildRykhlyakGrowths(Color bone)
@@ -145,8 +114,6 @@ namespace RealmOfAshes.Game
                 Add(PrimitiveType.Sphere, "ColonySegment" + i, new Vector3(0f, 0.38f, -0.42f + i * 0.28f), new Vector3(0.72f - i * 0.06f, 0.3f, 0.46f), Vector3.zero, shell);
             for (int i = -1; i <= (_ownVisual ? -2 : 1); i++)
                 Add(PrimitiveType.Cube, "RaisedVent" + i, new Vector3(i * 0.22f, 0.63f, 0f), new Vector3(0.1f, 0.34f, 0.18f), new Vector3(0f, 0f, i * 16f), new Color(0.58f, 0.43f, 0.18f));
-            _tell = Add(PrimitiveType.Sphere, "DustTell", new Vector3(0f, 0.45f, 0f), Vector3.one * 0.88f, Vector3.zero, new Color(0.9f, 0.58f, 0.12f), true);
-            RememberTellScale();
         }
 
         private void BuildListener()
@@ -154,18 +121,12 @@ namespace RealmOfAshes.Game
             Color membrane = new Color(0.25f, 0.5f, 0.6f, 1f);
             Add(PrimitiveType.Cylinder, "EarLeft", new Vector3(-0.48f, 0.92f, 0.18f), new Vector3(0.5f, 0.055f, 0.5f), new Vector3(0f, 0f, 90f), membrane);
             Add(PrimitiveType.Cylinder, "EarRight", new Vector3(0.48f, 0.92f, 0.18f), new Vector3(0.5f, 0.055f, 0.5f), new Vector3(0f, 0f, 90f), membrane);
-            _tell = Add(PrimitiveType.Sphere, "EchoTell", new Vector3(0f, 0.92f, 0.18f), new Vector3(1.18f, 0.08f, 1.18f), Vector3.zero, new Color(0.2f, 0.85f, 1f), true);
-            RememberTellScale();
         }
 
         private void BuildMourner()
         {
-            Color wing = new Color(0.08f, 0.065f, 0.12f, 1f);
-            Add(PrimitiveType.Cube, "WingLeft", new Vector3(-0.48f, 0.98f, 0f), new Vector3(0.88f, 0.08f, 0.42f), new Vector3(0f, -18f, -22f), wing);
-            Add(PrimitiveType.Cube, "WingRight", new Vector3(0.48f, 0.98f, 0f), new Vector3(0.88f, 0.08f, 0.42f), new Vector3(0f, 18f, 22f), wing);
-            Add(PrimitiveType.Sphere, "VoiceSac", new Vector3(0f, 0.86f, 0.36f), new Vector3(0.28f, 0.22f, 0.22f), Vector3.zero, new Color(0.32f, 0.18f, 0.48f), true);
-            _tell = Add(PrimitiveType.Sphere, "DiveTell", new Vector3(0f, 0.98f, 0f), new Vector3(1.72f, 0.08f, 0.82f), Vector3.zero, new Color(0.65f, 0.28f, 0.95f), true);
-            RememberTellScale();
+            // Four limbs, long tail and paired vocal sacs belong to the authored
+            // skinned waterworks model; no unrigged fallback bird geometry.
         }
 
         private void BuildLantern()
@@ -175,16 +136,14 @@ namespace RealmOfAshes.Game
                 Add(PrimitiveType.Sphere, "LanternBulb" + i, new Vector3(i * 0.34f, 1.22f - Mathf.Abs(i) * 0.08f, -0.04f), Vector3.one * (i == 0 ? 0.24f : 0.19f), Vector3.zero, glow, true);
             GameObject lightObject = new GameObject("SymbiontLight");
             lightObject.transform.SetParent(_silhouette, false);
-            // У оленя свет идёт от рогов над головой.
-            lightObject.transform.localPosition = new Vector3(0f, _ownVisual ? 1.9f : 1.18f, _ownVisual ? 0.45f : 0f);
+            // The cow has forehead sacs rather than high deer antlers.
+            lightObject.transform.localPosition = new Vector3(0f, _ownVisual ? 1.08f : 1.18f, _ownVisual ? 0.65f : 0f);
             Light light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = glow;
             light.range = 3.2f;
             light.intensity = 1.1f;
             light.shadows = LightShadows.None;
-            _tell = Add(PrimitiveType.Sphere, "PanicTell", new Vector3(0f, 1.18f, 0f), new Vector3(1f, 0.08f, 1f), Vector3.zero, Color.white, true);
-            RememberTellScale();
         }
 
         private Transform Add(PrimitiveType primitive, string objectName, Vector3 position,
@@ -201,14 +160,6 @@ namespace RealmOfAshes.Game
             Renderer renderer = part.GetComponent<Renderer>();
             if (renderer != null) renderer.sharedMaterial = MaterialFor(color, emissive);
             return part.transform;
-        }
-
-        private void RememberTellScale()
-        {
-            if (_tell == null) return;
-            _tellScale = _tell.localScale;
-            Renderer renderer = _tell.GetComponent<Renderer>();
-            if (renderer != null) renderer.enabled = false;
         }
 
         private static Material MaterialFor(Color color, bool emissive)

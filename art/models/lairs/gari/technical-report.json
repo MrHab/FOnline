@@ -1,0 +1,177 @@
+{
+  "schema": "kromka.lair-candidate.v1",
+  "species": "gari",
+  "file": "gari-lair.glb",
+  "sha256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+  "sourceSHA256": "4a004715be2b7a10dcd4aaf4713e1bf1e441e74ccebfb89a9089db5cd6b56625",
+  "bytes": 16197676,
+  "nativeDimensionsBlenderXYZ": [
+    1.5273683071136475,
+    1.890928030014038,
+    0.6905912756919861
+  ],
+  "dimensionsBlenderXYZ": [
+    1.5273683071136475,
+    1.890928030014038,
+    0.6905912756919861
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -0.7636841535568237,
+      -0.945464015007019,
+      -0.012000000104308128
+    ],
+    "max": [
+      0.7636841535568237,
+      0.945464015007019,
+      0.678591251373291
+    ]
+  },
+  "triangles": 59920,
+  "vertices": 29652,
+  "materials": 1,
+  "nativeTriangles": 60000,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "collapseRepair": false,
+  "coreDimensionsBlenderXYZ": [
+    1.5273683071136475,
+    1.890928030014038,
+    0.6905912756919861
+  ],
+  "sculpt": {
+    "rescaled": false,
+    "edits": []
+  },
+  "ground": {
+    "construction": "nativeFooting",
+    "method": "retain the native connected root and earth sculpture; seat the complete asset 12 mm below grade",
+    "boundaryEdges": 0,
+    "materialSeamEdges": 0,
+    "radiiXY": [
+      1.0233367657661439,
+      1.1818300187587738
+    ],
+    "bottom": -0.012000000104308128,
+    "outerGrade": 0,
+    "soil": "dirt",
+    "scale": 1,
+    "sourceStructureResized": false
+  },
+  "unionCleanup": {
+    "method": "remove detached positive-volume boolean fragments; retain valid negative-volume inner cavity shells",
+    "removed": [
+      {
+        "vertices": 29,
+        "minZ": 0.023778194561600685,
+        "maxZ": 0.03842851147055626
+      },
+      {
+        "vertices": 15,
+        "minZ": 0.09156199544668198,
+        "maxZ": 0.11756611615419388
+      }
+    ],
+    "retainedCavities": [],
+    "keptVertices": 29652
+  },
+  "nativeEntrance": null,
+  "materialDetail": [
+    {
+      "method": "spatially masked native albedo with baked fine surface and roughness",
+      "heightRegion": [
+        0.0897768658399582,
+        0.3245778995752334
+      ],
+      "palette": [
+        [
+          0.82,
+          0.78,
+          0.69,
+          1
+        ],
+        [
+          0.31,
+          0.35,
+          0.38,
+          1
+        ]
+      ],
+      "albedo": "gari_habitat_albedo",
+      "normal": "gari_habitat_normal",
+      "roughness": "gari_habitat_roughness",
+      "size": 2048,
+      "sourceAtlasPreserved": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "dirt_albedo.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "gari_continuous_ground_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "gari_habitat_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "gari_habitat_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "gari_habitat_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "standalone native sculpture; habitat clearance and Unity publication remain to be reviewed"
+}

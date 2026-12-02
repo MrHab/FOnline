@@ -96,7 +96,8 @@ namespace RealmOfAshes.EditorTools
                 SetPrivate(interaction, "_active", new JObject
                 {
                     ["kromkaQuestIds"] = new JArray("side_quiet_squeak"),
-                    ["kromkaNamedNpcId"] = "rada_menshova"
+                    ["kromkaNamedNpcId"] = "rada_menshova",
+                    ["boardSiteId"] = "settlement"
                 });
 
                 List<RoaInteraction.KromkaQuestOption> kromkaQuests = interaction.NpcKromkaQuests();
@@ -121,28 +122,23 @@ namespace RealmOfAshes.EditorTools
                         row.Id != "accepted-shared" && row.Id != "accepted-off-feed"),
                     "worldTaskRecords leaked into the authored story journal");
 
-                List<RoaInteraction.WorldTaskCard> activeContracts = interaction.PipboyWorldTasks(true);
-                Require(activeContracts.Count == 3,
-                    "contract facade did not collapse public/personal duplicates or lost a unique contract");
-                Require(activeContracts.Count(row => row.Id == "accepted-shared") == 1
-                        && activeContracts.Single(row => row.Id == "accepted-shared").Title
+                Require(interaction.TrackedWorldTask?["id"]?.ToString() == "accepted-off-feed",
+                    "tracked contract disappeared after removing the PIP-ASH contracts page");
+                List<RoaInteraction.JobBoardTask> boardContracts = interaction.JobBoardTasks();
+                Require(boardContracts.Count(row => row.Id == "accepted-shared") == 1
+                        && boardContracts.Single(row => row.Id == "accepted-shared").Title
                             == "Принятый персональный контракт",
-                    "personal contract did not win over its public duplicate with the same id");
-                Require(activeContracts.All(row => row.Id != "public-semantic-copy"),
-                    "contractKey duplicate survived beside the accepted personal contract");
-                Require(activeContracts.Any(row => row.Id == "accepted-off-feed"
+                    "job board lost the accepted personal contract or duplicated it by id");
+                Require(boardContracts.Any(row => row.Id == "accepted-off-feed"
                         && row.Accepted && row.Tracked),
-                    "accepted off-feed contract disappeared from the personal contract list");
-                Require(activeContracts.Any(row => row.Id == "public-unique" && !row.Accepted),
-                    "unique public contract disappeared while semantic duplicates were collapsed");
-
-                List<RoaInteraction.WorldTaskCard> completedContracts = interaction.PipboyWorldTasks(false);
-                Require(completedContracts.Count == 1
-                        && completedContracts[0].Id == "completed-pending"
-                        && completedContracts[0].CanClaim,
-                    "completed personal record with a pending reward was lost or duplicated");
+                    "job board lost the tracked personal contract");
+                Require(boardContracts.Any(row => row.Id == "completed-pending" && row.RewardEligible),
+                    "job board lost the completed contract with a pending reward");
 
                 RoaPipboyCanvas canvas = host.AddComponent<RoaPipboyCanvas>();
+                canvas.Pipboy = host.AddComponent<RoaPipboy>();
+                SetPrivate(canvas.Pipboy, "_self", self);
+                VerifyJournalPin(canvas, self);
                 MethodInfo ensureBuilt = typeof(RoaPipboyCanvas).GetMethod("EnsureBuilt", PrivateInstance);
                 Require(ensureBuilt != null, "PIP-ASH Canvas build entry point is missing");
                 ensureBuilt.Invoke(canvas, null);
@@ -151,11 +147,20 @@ namespace RealmOfAshes.EditorTools
                 Require(pages != null, "PIP-ASH Canvas pages root was not built");
                 Require(pages.Find("Page:Quests") != null,
                     "PIP-ASH Canvas has no global authored journal page");
-                Require(pages.Find("Page:Contracts") != null,
-                    "PIP-ASH Canvas has no separate global contracts page");
+                foreach (string removed in new[] { "Contracts", "World", "Factions" })
+                    Require(pages.Find("Page:" + removed) == null,
+                        "removed PIP-ASH page is still built: " + removed);
+                Require(pages.Find("Page:Friends") != null && pages.Find("Page:Clan") != null,
+                    "remaining social pages were removed with the redundant tabs");
+                Transform tabs = host.transform.Find("PipboyCanvas/PipboyWindow/Frame/Screen/Tabs");
+                Require(tabs != null && tabs.childCount == 9,
+                    "PIP-ASH navigation has an unexpected number of tabs");
+                foreach (string removed in new[] { "Contracts", "World", "Factions" })
+                    Require(tabs.Find("Tab:" + removed) == null,
+                        "removed PIP-ASH tab is still in navigation: " + removed);
 
-                Debug.Log("[PIP-ASH ЖУРНАЛ/КОНТРАКТЫ] готово: сюжет отделён, "
-                    + "персональные и публичные контракты объединены без дублей");
+                Debug.Log("[PIP-ASH ЖУРНАЛ] готово: лишние вкладки удалены, "
+                    + "журнал, доска контрактов и отслеживание работают");
             }
             finally
             {
@@ -195,9 +200,41 @@ namespace RealmOfAshes.EditorTools
                 ["reward"] = new JObject { ["xp"] = 20, ["caps"] = 10 },
                 ["details"] = new JObject
                 {
-                    ["demand"] = new JObject { ["water"] = 1 }
+                    ["demand"] = new JObject { ["culinaryHerbs"] = 2 }
                 }
             };
+        }
+
+        private static void VerifyJournalPin(RoaPipboyCanvas canvas, JObject self)
+        {
+            var setPin = typeof(RoaPipboyCanvas).GetMethod("SetQuestPin", PrivateInstance);
+            var getObjective = typeof(RoaPipboyCanvas).GetMethod("PinnedKromkaObjective", PrivateInstance);
+            string Read() => (string)getObjective.Invoke(canvas, null);
+            void Pin(string id, bool story = false) => setPin.Invoke(canvas, new object[] { id, story });
+            Require(Read() == null, "An active quest appeared before the player pinned it");
+            Pin("side_quiet_squeak");
+            Require(Read() == "Вернуть измерительный блок", "The pin did not select the journal's current action");
+            var updated = (JObject)self["kromkaQuestJournal"].DeepClone();
+            var row = (JObject)updated["mechanic"][0];
+            row["currentObjectiveLabel"] = "Соберите детали";
+            row["objectiveProgressCurrent"] = 1;
+            row["objectiveProgressTarget"] = 3;
+            self["kromkaQuestJournal"] = updated;
+            Require(Read() == "Соберите детали (1/3)", "The pin did not follow new server progress");
+            Pin("story_active", true);
+            Require(canvas.TrackedStoryQuestId == "story_active" && Read() == null,
+                "A story pin left the previous Kromka objective visible");
+            ((JObject)self["npcQuests"])["story_active"] = "done";
+            Require(canvas.TrackedStoryQuestId == null, "Completed story remained pinned");
+            Pin("side_quiet_squeak");
+            var completed = (JObject)updated.DeepClone();
+            completed["mechanic"][0]["status"] = "completed";
+            self["kromkaQuestJournal"] = completed;
+            Require(Read() == null && canvas.TrackedQuestId == null, "Completed journal quest remained pinned");
+            self["kromkaQuestJournal"] = updated;
+            Pin("side_quiet_squeak");
+            Pin(null);
+            Require(Read() == null, "Unpinning fell back to another active quest");
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

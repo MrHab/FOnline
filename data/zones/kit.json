@@ -1222,6 +1222,71 @@
       ],
       "solid": true,
       "vision": false
+    },
+    "plot_workshop_kitchen": {
+      "size": [
+        10.755,
+        9.677
+      ],
+      "height": 3.093,
+      "center": [
+        0.253,
+        -0.886
+      ],
+      "solid": true,
+      "parts": [
+        {
+          "size": [
+            10.262,
+            5.13
+          ],
+          "height": 3.093,
+          "center": [
+            0.006,
+            -3.16
+          ]
+        },
+        {
+          "size": [
+            1.299,
+            2.105
+          ],
+          "height": 0.853,
+          "center": [
+            4,
+            2.9
+          ]
+        },
+        {
+          "size": [
+            0.669,
+            0.554
+          ],
+          "height": 1.205,
+          "center": [
+            2.704,
+            2.9
+          ]
+        },
+        {
+          "size": [
+            0.669,
+            0.554
+          ],
+          "height": 1.205,
+          "center": [
+            5.296,
+            2.9
+          ]
+        }
+      ],
+      "name": "Кухня",
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "vision": false
     }
   }
 }

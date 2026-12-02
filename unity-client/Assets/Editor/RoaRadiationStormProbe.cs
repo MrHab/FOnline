@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System;
+using System.Reflection;
 using Newtonsoft.Json.Linq;
 using RealmOfAshes.Game;
+using RealmOfAshes.Net;
 using UnityEditor;
 using UnityEngine;
 
@@ -36,6 +38,7 @@ namespace RealmOfAshes.EditorTools
         [MenuItem("Realm of Ashes/Probe/Radiation storm")]
         public static void Run()
         {
+            CheckPassedNotice();
             JObject storm = JObject.Parse(Fixture);
             RoaRadiationStormPath path = RoaRadiationStormPath.Parse(storm);
             Require(path != null && path.Id == "shift_7" && path.Waves.Length == 3, "The server storm snapshot parses");
@@ -112,6 +115,65 @@ namespace RealmOfAshes.EditorTools
             Require(label.StartsWith("БУРЯ С ") && label.Contains("сила 1") && label.Contains("до вас 4 мин"), "The world map names the storm and when it reaches the player: " + label);
 
             Debug.Log("[RADIATION STORM] OK: client storm path matches the server at 6 points, sector frame north is +Z like the gates, scene axes follow the storm, shift line/map overlay/world-map label describe the storm at the player.");
+        }
+
+        private static void CheckPassedNotice()
+        {
+            var host = new GameObject("StormNoticeProbe");
+            try
+            {
+                var weather = host.AddComponent<RoaKromkaShiftAndDetector>();
+                const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+                var type = typeof(RoaKromkaShiftAndDetector);
+                type.GetMethod("BuildUi", privateInstance).Invoke(weather, null);
+                var apply = type.GetMethod("ApplyShift", privateInstance);
+                var refresh = type.GetMethod("RefreshShiftVisibility", privateInstance);
+                var expires = type.GetField("_passedNoticeUntil", privateInstance);
+                var snapshot = new JObject {
+                    ["shiftId"] = "storm1", ["phase"] = "active",
+                    ["storm"] = new JObject { ["here"] = new JObject { ["passed"] = true } }
+                };
+                void Apply() => apply.Invoke(weather, new object[] { snapshot, "coreLabCircuit" });
+                void At(double time) => refresh.Invoke(weather, new object[] { time });
+                bool Visible() => weather.WarningText.Length != 0;
+                double before = Time.realtimeSinceStartupAsDouble;
+                Apply();
+                double deadline = (double)expires.GetValue(weather);
+                Require(deadline >= before + 10 && deadline <= Time.realtimeSinceStartupAsDouble + 10, "Local storm completion lasts ten real seconds");
+                At(deadline - .01);
+                Require(Visible(), "Passed storm visible just before expiry");
+                Apply();
+                Require((double)expires.GetValue(weather) == deadline, "Repeated snapshots retain the same deadline");
+                snapshot["phase"] = "afterglow";
+                Apply();
+                Require((double)expires.GetValue(weather) == deadline, "Global afterglow does not extend local completion");
+
+                var socket = host.AddComponent<RoaSocketClient>();
+                typeof(RoaSocketClient).GetProperty("Session").SetValue(socket, new JoinAck { RoomId = "coreLabCircuit" });
+                var events = host.AddComponent<RoaWorldEventsPresentation>();
+                typeof(RoaWorldEventsPresentation).GetField("_socket", privateInstance).SetValue(events, socket);
+                var hall = new JObject { ["roomId"] = "coreLabCircuit", ["telegraph"] = true };
+                typeof(RoaWorldEventsPresentation).GetField("_labHall", privateInstance).SetValue(events, hall);
+                type.GetField("_worldEvents", privateInstance).SetValue(weather, events);
+                At(deadline - 2);
+                Require(!Visible(), "Lab discharge takes priority over weather");
+                hall["telegraph"] = false;
+                At(deadline - 1);
+                Require(Visible(), "Weather resumes in the remaining second");
+                At(deadline);
+                Require(!Visible(), "Weather disappears at the deadline");
+                snapshot["shiftId"] = "storm2";
+                snapshot["phase"] = "warning";
+                snapshot["storm"]["here"]["passed"] = false;
+                Apply();
+                Require(Visible(), "The next warning appears normally");
+                snapshot["phase"] = "afterglow";
+                snapshot["serverNow"] = 35000L;
+                snapshot["phaseStartedAt"] = 20000L;
+                Apply();
+                Require(!Visible(), "Joining late after a global storm does not replay its completed notice");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
         }
 
         private static void Require(bool condition, string message)

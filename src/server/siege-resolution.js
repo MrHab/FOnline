@@ -1,9 +1,16 @@
 'use strict';
 
 const { selectQualifiedAttacker } = require('./siege-qualification');
+const { clanModuleEffects } = require('./kromka-clans');
 
 function createSiegeEvent(spec = {}, config = {}, now = Date.now()) {
   const startAt = Number(spec.startAt || 0);
+  // Snapshot accepted defender modules for this event. Later upgrades cannot
+  // refill a damaged gate or change an already announced siege after restart.
+  const defenderBase = spec.defenderBase?.id === spec.baseId && spec.defenderBase?.ownerClanId === spec.defenderClanId
+    ? spec.defenderBase : {};
+  const moduleDefenseMultiplier = clanModuleEffects(defenderBase, { policy: spec.buildingPolicy }).defenseMultiplier;
+  const gateMaxHp = Math.ceil(Number(config.gateHp || 1000) * moduleDefenseMultiplier);
   return {
     id: String(spec.id || ''), baseId: String(spec.baseId || ''), locationId: String(spec.locationId || ''),
     roomId: String(spec.roomId || ''), windowUtc: String(spec.windowUtc || ''),
@@ -11,7 +18,7 @@ function createSiegeEvent(spec = {}, config = {}, now = Date.now()) {
     defenderClanId: String(spec.defenderClanId || ''), challengers: [], rosters: {}, rosterLocked: false,
     status: 'scheduled', phase: 'waiting', phaseStartedAt: 0, phaseEndsAt: startAt,
     relayOwners: { relay_a: '', relay_b: '', relay_c: '' }, relayScores: {}, qualifiedAttackerClanId: '',
-    gateHp: Number(config.gateHp || 1000), coreOwnerClanId: '', coreHoldStartedAt: 0,
+    gateHp: gateMaxHp, gateMaxHp, moduleDefenseMultiplier, coreOwnerClanId: '', coreHoldStartedAt: 0,
     respawnWaves: {}, lastObjectiveActionAt: {}, resolvedAt: 0, winnerClanId: '', result: '',
     rewardClaims: {}, evacuatedPersonalStorage: false, returnedAt: 0, history: []
   };
@@ -143,6 +150,8 @@ function applyResolutionOnce(event = {}, clanStore = {}, config = {}, now = Date
     // Экономические накопители принадлежат владельцу, а не самой территории:
     // новый клан не наследует округлительные кредиты и кулдауны заказов старого.
     base.lastWeeklyBenefitAt = 0;
+    base.modules = {};
+    base.moduleTiers = {};
     base.benefitCredits = {};
     base.benefitOrderCooldowns = {};
   }

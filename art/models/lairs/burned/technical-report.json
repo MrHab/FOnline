@@ -1,0 +1,103 @@
+{
+  "schema": "kromka.human-lair-candidate.v1",
+  "species": "burned",
+  "file": "burned-lair.glb",
+  "sha256": "9ea81106342f68ad311516748310812e5860c7debf2e90d80a44211ec2b689be",
+  "sourceSHA256": "24ddaae120eee2ac4f69e297611fa25a9369d0b315b2ad6e42e61f915b2f8e5f",
+  "bytes": 17629780,
+  "nativeDimensionsBlenderXYZ": [
+    1.700201153755188,
+    1.8914508819580078,
+    0.739788830280304
+  ],
+  "rawSourceDimensionsBlenderXYZ": [
+    1.700201153755188,
+    1.8914508819580078,
+    0.739788830280304
+  ],
+  "cleanup": {
+    "method": "Retain largest connected habitat and its spatially associated props; remove detached reference-view miniature copies",
+    "weldDistance": 1e-06,
+    "sourceComponents": 2,
+    "removedComponents": [],
+    "boundaryEdgesAfterWeld": 0
+  },
+  "dimensionsBlenderXYZ": [
+    1.700201153755188,
+    1.8914508819580078,
+    0.7397887706756592
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -0.850100576877594,
+      -0.9457254409790039,
+      -0.01199999451637268
+    ],
+    "max": [
+      0.850100576877594,
+      0.9457254409790039,
+      0.7277888059616089
+    ]
+  },
+  "triangles": 100000,
+  "vertices": 49694,
+  "materials": 1,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "meshRepair": false,
+  "geometry": {
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0
+  },
+  "materialEdits": [
+    {
+      "material": "model",
+      "albedo": "BurnedShelter_ScorchedAlbedo",
+      "method": "Baked spatial soot patches and desaturated rusty iron; retain unburned plaster and source normal/roughness maps",
+      "resolution": [
+        2048,
+        2048
+      ]
+    }
+  ],
+  "groundOffset": -0.012,
+  "rescaled": false,
+  "textures": [
+    {
+      "name": "BurnedShelter_ScorchedAlbedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "Standalone art candidate; native reconstruction size, no Unity replacement or collision acceptance."
+}

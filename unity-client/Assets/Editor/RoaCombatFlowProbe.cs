@@ -57,7 +57,13 @@ namespace RealmOfAshes.EditorTools
                 JObject rangedCombat = new JObject { ["weapon"] = "polygonAssaultRifle02" };
                 Require(RoaCombatPreview.EffectiveRange(null, rangedCombat, "single") > 10f,
                     "PolygonApocalypse rifle lost its ranged combat profile");
-                Debug.Log("[COMBAT TARGET PROBE] PASS: nearby melee selection and pack rifle range");
+                Require(RoaCombat.ArtifactAimBlocksAttack(true, -1, 10),
+                    "artifact target selection must suppress the weapon while aiming");
+                Require(RoaCombat.ArtifactAimBlocksAttack(false, 10, 10),
+                    "the selection click must not fire after the aim mode closes");
+                Require(!RoaCombat.ArtifactAimBlocksAttack(false, 10, 11),
+                    "the next frame must restore normal combat input");
+                Debug.Log("[COMBAT TARGET PROBE] PASS: nearby melee selection, pack rifle range and artifact aim input guard");
             }
             finally
             {

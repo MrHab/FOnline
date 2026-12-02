@@ -12,6 +12,7 @@
 const RANK_SHARES = Object.freeze([0.5, 0.3, 0.2]);
 const NODE_FAMILIES = Object.freeze(['ore', 'wood', 'fiber', 'oil']);
 const ALL_FAMILIES = Object.freeze(['ore', 'wood', 'fiber', 'oil', 'hide']);
+const NODE_TARGET_CACHE = new WeakMap(), NO_GROUND = Object.freeze({});
 
 function safeId(value = '') {
   return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 96);
@@ -96,8 +97,25 @@ function familyShare(ground, family) {
  * не имеют, поэтому их доля делится между семействами-узлами. Жила удваивает
  * узлы своего семейства. Без угодий — поровну, как было.
  */
-function nodeTargets(config, ground, total, hotspotFamily = '') {
+function nodeTargets(config, ground, total, hotspotFamily = '', readonly = false) {
   const count = Math.max(1, Math.floor(Number(total) || 1));
+  // Only immutable authored inputs may share an immutable result. Existing
+  // callers retain a fresh mutable object, and live mutable fixtures bypass
+  // the cache. Bound count variants; hotspot keys come from a fixed family set.
+  let cachedCounts, cachedHotspots;
+  const cacheable = readonly && Number.isFinite(count) && config && typeof config === 'object' && Object.isFrozen(config)
+    && (!ground || (typeof ground === 'object' && Object.isFrozen(ground)
+      && Array.isArray(ground.families) && Object.isFrozen(ground.families)))
+    && (hotspotFamily === '' || NODE_FAMILIES.includes(hotspotFamily));
+  if (cacheable) {
+    let grounds = NODE_TARGET_CACHE.get(config);
+    if (!grounds) NODE_TARGET_CACHE.set(config, grounds = new WeakMap());
+    cachedCounts = grounds.get(ground || NO_GROUND);
+    if (!cachedCounts) grounds.set(ground || NO_GROUND, cachedCounts = new Map());
+    cachedHotspots = cachedCounts.get(count);
+    const cached = cachedHotspots?.get(hotspotFamily);
+    if (cached) return cached;
+  }
   const weights = {};
   for (const family of NODE_FAMILIES) weights[family] = ground ? familyShare(ground, family) : 1;
   const sum = Object.values(weights).reduce((a, b) => a + b, 0);
@@ -112,6 +130,14 @@ function nodeTargets(config, ground, total, hotspotFamily = '') {
     given += 1;
   }
   if (hotspotFamily && targets[hotspotFamily] > 0) targets[hotspotFamily] *= config.hotspotFactor;
+  if (readonly) Object.freeze(targets);
+  if (cacheable) {
+    if (!cachedHotspots) {
+      if (cachedCounts.size >= 16) cachedCounts.delete(cachedCounts.keys().next().value);
+      cachedCounts.set(count, cachedHotspots = new Map());
+    }
+    cachedHotspots.set(hotspotFamily, targets);
+  }
   return targets;
 }
 

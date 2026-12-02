@@ -21,7 +21,8 @@ const T = tiers.TIER_COUNT;
 const authoredRanges = new Map(require(path.join(ROOT, 'data/kromka/items.json')).items
   .filter(item => Array.isArray(item.tierRange))
   .map(item => [item.id, item.tierRange]));
-const expectedTiers = group => {
+const expectedTiers = (group, rows) => {
+  if (rows[0]?.culinarySpecies) return config.enemies.species[rows[0].culinarySpecies].tiers;
   const [min, max] = authoredRanges.get(group) || [1, T];
   return Array.from({ length: max - min + 1 }, (_, i) => min + i);
 };
@@ -36,7 +37,7 @@ for (const item of itemCatalog.items) {
 let equipmentGroups = 0;
 for (const [group, rows] of groups) {
   const byTier = rows.map(row => row.tier).sort();
-  assert.deepEqual(byTier, expectedTiers(group), `${group}: must exist in its tiers, got ${byTier}`);
+  assert.deepEqual(byTier, expectedTiers(group, rows), `${group}: must exist in its tiers, got ${byTier}`);
   const sorted = [...rows].sort((a, b) => a.tier - b.tier);
   for (let i = 1; i < sorted.length; i += 1) {
     assert(sorted[i].basePrice > sorted[i - 1].basePrice, `${group}: T${i + 1} must cost more than T${i}`);
@@ -44,8 +45,9 @@ for (const [group, rows] of groups) {
     assert.equal(sorted[i].category, sorted[0].category, `${group}: tiers share the category`);
   }
   for (const row of rows) {
-    if (row.variantOf) assert.equal(row.variantOf, group, `${row.id}: variant of the wrong group`);
-    else assert.equal(row.id, group, `${row.id}: only the authored tier keeps the group id`);
+    const baseId = row.culinarySpecies ? sorted[0].id : group;
+    if (row.variantOf) assert.equal(row.variantOf, baseId, `${row.id}: variant of the wrong first existing item`);
+    else assert.equal(row.id, baseId, `${row.id}: only the first authored tier is the base variant`);
   }
   if (!sorted[0].materialKind) equipmentGroups += 1;
 }
@@ -134,7 +136,7 @@ for (const recipe of recipeCatalog.recipes) {
   if (!recipe.tier) continue;
   for (const inputId of Object.keys(recipe.inputs)) {
     const input = items[inputId];
-    if (!input?.materialKind) continue;
+    if (!input?.materialKind || input.culinaryRole === 'herbs') continue; // Herbs season dishes of every tier.
     // Переработка берёт ещё и полуфабрикат прошлого тира; изделие — только свой тир.
     const previousAllowed = recipe.recipeGroup.endsWith('refine') && input.materialKind === 'refined';
     assert(input.tier === recipe.tier || (previousAllowed && input.tier === recipe.tier - 1),
@@ -188,6 +190,24 @@ assert(!tiers.speciesLivesInTier(config, 'fold', 1), 'folds do not nest in T1 zo
 assert.equal(tiers.enemyTierScale(config, 'fold', 1).hp, 1, 'a species never weakens below its base tier');
 assert(tiers.speciesLivesInTier(config, 'fold', 5));
 assert(tiers.speciesLivesInTier(config, 'raider', 1) && tiers.speciesLivesInTier(config, 'raider', 5));
+const expectedSpeciesTiers = {
+  rat: [1], raider: [1, 2, 3, 4, 5], lantern: [1, 2, 3, 4, 5], gari: [1, 2, 3, 4, 5],
+  dustling: [1, 2, 3], listener: [2, 3, 4, 5], rykhlyak: [3, 4, 5], mourner: [3, 4, 5], burned: [4, 5], fold: [4, 5]
+};
+for (const [species, allowed] of Object.entries(expectedSpeciesTiers)) {
+  assert.deepEqual(config.enemies.species[species].tiers, allowed, `${species}: authored range preserved`);
+  for (let requested = 1; requested <= T; requested += 1) {
+    const expected = allowed.filter(tier => tier <= requested).at(-1) || allowed[0];
+    assert.equal(tiers.enemyTier(config, species, requested), expected);
+    assert.equal(tiers.enemyTierScale(config, species, requested).tier, expected);
+    assert.equal(tiers.speciesLivesInTier(config, species, requested), allowed.includes(requested));
+  }
+}
+assert.deepEqual(tiers.enemyTierScale(config, 'rat', 5), { tier: 1, hp: 1, attack: 1, xp: 1 }, 'a T5 location cannot create a T5 rat');
+assert.equal(tiers.enemyTierScale(config, 'dustling', 5).hp, tiers.enemyTierScale(config, 'dustling', 3).hp, 'unsupported tiers do not strengthen the species past its maximum');
+assert.equal(tiers.enemyTier(config, 'listener', 1), 2, 'below the range selects the minimum existing tier');
+const sparseConfig = { ...config, enemies: { ...config.enemies, species: { ...config.enemies.species, gari: { baseTier: 1, tiers: [1, 3, 5] } } } };
+assert.equal(tiers.enemyTier(sparseConfig, 'gari', 4), 3, 'holes in the range select the highest permitted tier below the request');
 for (let tier = 1; tier <= T; tier += 1) {
   const living = Object.keys(config.enemies.species).filter(id => tiers.speciesLivesInTier(config, id, tier));
   assert(living.length >= 3, `T${tier} zones need several species, got ${living}`);

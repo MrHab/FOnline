@@ -68,6 +68,11 @@ namespace Kromka.EditorTools
         {
             string sourcePath = (string)part["asset"];
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
+            if ((string)part["fit"] == "native")
+            {
+                BuildNativePart(parent, row, part, source);
+                return;
+            }
             var holder = new GameObject("Part_" + index.ToString("D2")); holder.transform.SetParent(parent, false);
             var orientation = new GameObject("Visual"); orientation.transform.SetParent(holder.transform, false);
             // Keep only the visible top LOD, not overlapping lower-detail copies, colliders or source scripts.
@@ -101,6 +106,65 @@ namespace Kromka.EditorTools
             Vector3 anchor = Vector3.Scale(Vector(row["size"]), Vector(part["bottom"], Vector3.zero));
             holder.transform.localPosition = new Vector3(center.x + anchor.x - bounds.center.x,
                 min.y + anchor.y - bounds.min.y, center.z + anchor.z - bounds.center.z);
+        }
+
+        // Current mapped props keep the imported hierarchy and its authored size.
+        // Envelope dimensions describe the old gameplay root; they never resize art.
+        internal static GameObject BuildNativePart(Transform parent, JObject row, JObject part, GameObject source)
+        {
+            Require(source, "Missing native recovery source");
+            Require(parent.Find("PolygonApocalypse_Visual") == null, "Duplicate native recovery visual");
+            Require(Vector3.Distance(parent.lossyScale, Vector3.one) < .000001f,
+                "Native recovery requires an unscaled authored root");
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(source, parent.gameObject.scene);
+            visual.name = "PolygonApocalypse_Visual";
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localRotation = Quaternion.Euler(Vector(part["rotation"], Vector3.zero)) * source.transform.localRotation;
+            visual.transform.localScale = source.transform.localScale;
+            foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
+            {
+                collider.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
+            }
+            foreach (Animator animator in visual.GetComponentsInChildren<Animator>(true))
+            {
+                animator.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
+            }
+            Bounds bounds = NativeBounds(parent, visual.GetComponentsInChildren<MeshRenderer>(true));
+            Vector3 center = Vector(row["center"]), min = Vector(row["min"]);
+            Vector3 anchor = Vector3.Scale(Vector(row["size"]), Vector(part["bottom"], Vector3.zero));
+            visual.transform.localPosition = new Vector3(center.x + anchor.x - bounds.center.x,
+                min.y + anchor.y - bounds.min.y, center.z + anchor.z - bounds.center.z);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(visual);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(visual.transform);
+            Require(Vector3.Distance(visual.transform.localScale, source.transform.localScale) < .000001f,
+                "Native recovery changed source size");
+            return visual;
+        }
+
+        private static Bounds NativeBounds(Transform parent, IEnumerable<MeshRenderer> renderers)
+        {
+            bool any = false;
+            Bounds bounds = default;
+            foreach (MeshRenderer renderer in renderers)
+            {
+                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                Mesh mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
+                Require(mesh, "Native recovery has a missing mesh: " + renderer.name);
+                Matrix4x4 matrix = parent.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+                Vector3 min = mesh.bounds.min, max = mesh.bounds.max;
+                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++)
+                {
+                    Vector3 p = matrix.MultiplyPoint3x4(new Vector3(x == 0 ? min.x : max.x,
+                        y == 0 ? min.y : max.y, z == 0 ? min.z : max.z));
+                    if (!any) { bounds = new Bounds(p, Vector3.zero); any = true; }
+                    else bounds.Encapsulate(p);
+                }
+            }
+            Require(any, "Native recovery has no visible geometry");
+            return bounds;
         }
 
         private static Material NativeMaterial(Material source, string modelPath)

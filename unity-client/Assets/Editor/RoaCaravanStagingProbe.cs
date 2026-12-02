@@ -100,7 +100,10 @@ namespace RealmOfAshes.EditorTools
                 stage.BeginLoad("http://127.0.0.1:3000", null, null);
                 Task completed = await Task.WhenAny(stage.Loading, Task.Delay(90000));
                 Require(completed == stage.Loading && stage.Ready,"cast load: " + stage.LoadError);
-                Require(stage.LoadedPeople == 9 && stage.LoadedBrahmins == 2,"all actors must be visible before fade-in");
+                Require(RoaCaravanAmbushStage.Cast.Length == 9 && stage.LoadedPeople == 9,"all people must be loaded before fade-in");
+                var views = host.GetComponentsInChildren<RoaCharacterView>(true);
+                Require(views.Length == 9 && views.All(view => view.Ready && view.WeaponReady
+                    && view.LoadedEquipmentSlotCount >= 3),"each authored person needs a ready body, weapon and equipment");
                 host.SetActive(true);
                 // Runtime destroys glTF equipment staging roots at end-of-frame.
                 // Edit-mode previews have no such frame; don't capture these
@@ -132,8 +135,8 @@ namespace RealmOfAshes.EditorTools
                 Capture(preview,output,"05-aftermath-mobile",844,390,new Vector3(1,0.9f,10),22,67,0);
                 RoaCaravanDepartureCinematicProbe.Run();
                 File.WriteAllText(Result,new JObject { ["status"]="pass",["people"]=stage.LoadedPeople,
-                    ["brahmins"]=stage.LoadedBrahmins,["bodies"]=stage.FallenCount,["captures"]=output }.ToString());
-                Debug.Log("[ПОСТАНОВКА ЗАСАДЫ] PASS: 9 people, 2 brahmins, 6 bodies; desktop/mobile, skip and replay.");
+                    ["castRoles"]=RoaCaravanAmbushStage.Cast.Length,["bodies"]=stage.FallenCount,["captures"]=output }.ToString());
+                Debug.Log("[ПОСТАНОВКА ЗАСАДЫ] PASS: 9 equipped people, 6 bodies; desktop/mobile, skip and replay.");
             }
             catch (Exception error)
             {

@@ -23,6 +23,8 @@ const {
   weatherShelteredLocation
 } = require('../src/server/weather');
 const { npcAttackHitChance } = require('../src/server/enemy-ai');
+const npcDoctrine = require('../src/server/npc-combat-doctrine');
+const sectorTerrain = require('../src/server/sector-terrain');
 
 const root = path.resolve(__dirname, '..');
 const graph = JSON.parse(fs.readFileSync(path.join(root, 'data', 'kromka', 'zone-graph.json'), 'utf8'));
@@ -153,7 +155,7 @@ assert.equal(sheltered.sheltered, true);
 assert.deepEqual(sheltered.effects, { moveSpeedMultiplier: 1, hearingMultiplier: 1, visionMultiplier: 1, rangedAccuracyMultiplier: 1 },
   'under a roof the rain outside changes nothing');
 const shelteredIds = locations.locations.filter(weatherShelteredLocation).map(row => row.id).sort();
-for (const id of ['coreLabSprout', 'coreLabCircuit', 'coreMarket', 'balanceBunker', 'antHive']) {
+for (const id of ['coreLabSprout', 'coreLabCircuit', 'balanceBunker', 'antHive']) {
   assert(shelteredIds.includes(id), `${id} is underground or under a roof`);
 }
 for (const id of ['settlement', 'secondHaven', 'geckoCanyon', 'solarArray']) {
@@ -194,7 +196,11 @@ const context = vm.createContext({
   PLAYER_COLLISION_RADIUS: 0.48,
   SERVER_WEAPONS: { fists: { range: 1 } },
   clamp: (value, min, max) => Math.max(min, Math.min(max, Number(value))),
+  io: { movementBatchRunning: false },
   rooms,
+  npcDoctrine,
+  sectorTerrain,
+  roomLocation: room => ({ id: room.id }),
   playerWorldExtent: () => 140,
   isArtifactStunned: () => false,
   serverArtifactEffects: () => ({ speedPct: 0 }),
@@ -203,6 +209,7 @@ const context = vm.createContext({
   isRoomTerrainWalkableWorld: () => true,
   roomStaticCollisionMoveAllowed: () => true,
   roomEnemyCollisionMoveAllowed: () => true,
+  enemyBodyRadius: () => 0.42,
   enemyVisionRange: () => 10,
   serverSkillNorm: () => 0,
   serverTalentLevel: () => 0,

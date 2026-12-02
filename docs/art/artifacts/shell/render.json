@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactShell",
+  "modelSha256": "888569d279ad58d7e1cc23a120940ea6ba39eac76ad451748d5cee40d3816b29",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.10971466451883316,
+      -0.10999999940395355,
+      0.0
+    ],
+    "max": [
+      0.10971465706825256,
+      0.10999999940395355,
+      0.18355530500411987
+    ]
+  },
+  "orthographicScaleMeters": 0.3190000057220459,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "radscorpionNest",
+  "theme": "Гнездовье Рыхляков: сухая чаша разрушенных отстойников",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_radscorpionNest_broken_settler_wall_0",
+    "room_radscorpionNest_broken_settler_wall_1",
+    "room_radscorpionNest_broken_settler_wall_2",
+    "room_radscorpionNest_broken_settler_wall_3",
+    "room_radscorpionNest_broken_settler_wall_4",
+    "room_radscorpionNest_broken_settler_wall_5",
+    "room_radscorpionNest_dry_culvert",
+    "room_radscorpionNest_old_filter_-25",
+    "room_radscorpionNest_old_filter_23",
+    "room_radscorpionNest_settler_floor_0",
+    "room_radscorpionNest_settler_floor_1",
+    "room_radscorpionNest_settler_floor_2",
+    "room_radscorpionNest_settler_floor_3",
+    "room_radscorpionNest_settler_floor_4",
+    "radscorpionNest-main-nest"
+  ],
+  "replacements": [
+    {
+      "id": "radscorpionNest-elder-den",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_SettlerBurrow.prefab",
+      "blocksMovement": false
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_radscorpionNest_old_filter_-25",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ChalkFilterRack.prefab",
+      "x": -25,
+      "z": -9
+    },
+    {
+      "id": "room_radscorpionNest_old_filter_23",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ChalkFilterRack.prefab",
+      "x": 23,
+      "z": -9
+    },
+    {
+      "id": "room_radscorpionNest_dry_culvert",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_WaterCulvert.prefab",
+      "x": -21,
+      "z": 22
+    },
+    {
+      "id": "room_radscorpionNest_basin_ruin_west",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_SettlerBrokenWestWall.prefab",
+      "x": -23,
+      "z": 9,
+      "tags": [
+        "ruin",
+        "settling-basin"
+      ]
+    },
+    {
+      "id": "room_radscorpionNest_basin_ruin_south",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_SettlerBrokenCrossWall.prefab",
+      "x": -16,
+      "z": -3,
+      "tags": [
+        "ruin",
+        "settling-basin"
+      ]
+    },
+    {
+      "id": "room_radscorpionNest_basin_ruin_north",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_SettlerBrokenCrossWall.prefab",
+      "x": -18,
+      "z": 18,
+      "tags": [
+        "ruin",
+        "settling-basin"
+      ]
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "settling_ruins",
+      "x": -18,
+      "z": 12
+    }
+  ],
+  "placements": []
+}

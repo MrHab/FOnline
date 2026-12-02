@@ -101,7 +101,9 @@ try {
   fs.writeFileSync(stateFile, JSON.stringify(persisted));
   const reloaded = createWastelandSimulation({ stateFile, getGlobalMap: () => map });
   assert(!reloaded.state().sites[retired.id]);
-  assert.deepStrictEqual(reloaded.state().retiredWorldSites.sites[retired.id], original.sites[retired.id]);
+  const { monetaryEpochs, ...archivedSource } = reloaded.state().retiredWorldSites.sites[retired.id];
+  assert.deepStrictEqual(archivedSource, original.sites[retired.id]);
+  assert.equal(typeof monetaryEpochs.treasury, 'string', 'Archived physical cash has no generation');
   reloaded.save(true);
   const second = createWastelandSimulation({ stateFile, getGlobalMap: () => map });
   assert.deepStrictEqual(second.state().retiredWorldSites, reloaded.state().retiredWorldSites);

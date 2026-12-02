@@ -1,0 +1,823 @@
+{
+  "schema": "roa.worldRoadNetworkPlan.v1",
+  "version": 1,
+  "policy": "Preserve existing soil, bridges, location IDs and functional dead ends. Join actual road strips; retire only orphan clipping and duplicate overview paint.",
+  "retiredOverviewRenderers": [
+    "RoadCores_SURFACE_MEP"
+  ],
+  "retire": [
+    {
+      "zoneId": "z_08_08",
+      "roadId": "tract_main_3",
+      "sourceRoadSHA256": "8fed853ac95e5ea464b664f877bebecb13d7d4ba03962c42efb87f1f304974ff",
+      "replacedBy": [
+        "gate_west",
+        "gate_south"
+      ],
+      "reason": "Orphan corner clipping of the main tract; the functional collector is already continuous."
+    },
+    {
+      "zoneId": "z_09_11",
+      "roadId": "tesma_service_road_3",
+      "sourceRoadSHA256": "ccc10794c59f25870fd455d5e247f1f6ed221f85647718b3097b1b03a68abea6",
+      "replacedBy": [
+        "gate_north",
+        "gate_west"
+      ],
+      "reason": "Orphan corner clipping of the Tesma road; preserve the eastern ford and actual collector."
+    }
+  ],
+  "connect": [
+    {
+      "zoneId": "z_15_02",
+      "transport": "vehicle",
+      "purpose": "Dry service connection from the Zero administrative road to the operating west exit.",
+      "anchors": [
+        {
+          "roadId": "zero_admin_access_1",
+          "sourceRoadSHA256": "0711ce2ab2e3e487ef63a41ff53f4b64d080dc87d6e2bbb5a41b01bb50443430"
+        },
+        {
+          "roadId": "gate_west",
+          "sourceRoadSHA256": "e2a3116da83488092c4912af570623f74f0e43fdc3a09315badb9fd24f5f82c7"
+        }
+      ],
+      "route": {
+        "id": "network_zero_admin_west_link",
+        "type": "track",
+        "halfWidth": 2.5,
+        "a": {
+          "x": -130,
+          "z": -48.307693
+        },
+        "b": {
+          "x": -130,
+          "z": 32.217143
+        },
+        "points": [
+          {
+            "x": -130,
+            "z": -48.307693
+          },
+          {
+            "x": -130,
+            "z": 32.217143
+          }
+        ],
+        "blocked": false
+      },
+      "nativeGroundSHA256": "142dc8147bf39301ff3d06ea517a9c9f17094426d3bc36b4838ab90ed1050eaa",
+      "survey": {
+        "maxGrade": 0.1443000800000144,
+        "maxCrossfall": 0.0962360640164995,
+        "centerAndWidthSamples": 324,
+        "vehicleHullSweep": {
+          "passed": true,
+          "fleet": [
+            "moped",
+            "motorcycle",
+            "pickup",
+            "armyTruck"
+          ],
+          "hits": []
+        }
+      }
+    },
+    {
+      "zoneId": "z_04_12",
+      "transport": "pedestrian",
+      "purpose": "Access to the existing ore resource trail; preserve its authored width.",
+      "anchors": [
+        {
+          "roadId": "resource_south_trail",
+          "sourceRoadSHA256": "e51db57d714d9078e422dd3c3cef80ca28830e19511d6ff8fb5d7809abbfce12"
+        },
+        {
+          "roadId": "gate_south",
+          "sourceRoadSHA256": "b427c34dab1088d131cc23c3dcfa2e7c2453f6157cffeefa9e983f724104d65d"
+        }
+      ],
+      "route": {
+        "id": "network_ore_trail_link",
+        "type": "track",
+        "halfWidth": 1.2,
+        "a": {
+          "x": 16,
+          "z": -69
+        },
+        "b": {
+          "x": -0.045154,
+          "z": -61.259429
+        },
+        "points": [
+          {
+            "x": 16,
+            "z": -69
+          },
+          {
+            "x": -0.045154,
+            "z": -61.259429
+          }
+        ],
+        "blocked": false
+      },
+      "nativeGroundSHA256": "c22f78aa31645da06d8442468b15869df6e36e56cef7fe403929d0711e8c1379",
+      "survey": {
+        "maxGrade": 0.3454388626329767,
+        "maxCrossfall": 0.1582681932550667,
+        "centerAndWidthSamples": 73,
+        "vehicleHullSweep": null
+      }
+    }
+  ],
+  "sourceCatalogHash": "84b954a82379cb8bb88c7a85bd729653ee8e8940bdc22ac995265a22b4bacc6a",
+  "legacyAdapter": {
+    "zoneId": "z_10_10",
+    "transport": "pedestrian",
+    "sourceProfileSHA256": "57808ed824013ab9b2c3de2a06ed953e3e3d1b130c6537882bc818de746747aa",
+    "sourceDefinitionSHA256": "47067b6b9bbfb623e34417a00a5300e75a176cdbb37cd7d8470007dade1f0827",
+    "fieldSHA256": "b82597b1ec7f40c47fdb3a9124c31fc33c60a6f26c054b6f93f791952f06aa2d",
+    "roads": [
+      {
+        "id": "gate_north",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -3,
+          "z": -7
+        },
+        "b": {
+          "x": -112,
+          "z": 160
+        },
+        "points": [
+          {
+            "x": -3,
+            "z": -7
+          },
+          {
+            "x": -42,
+            "z": -98
+          },
+          {
+            "x": -44,
+            "z": -100
+          },
+          {
+            "x": -80,
+            "z": -102
+          },
+          {
+            "x": -84,
+            "z": -104
+          },
+          {
+            "x": -120,
+            "z": -104
+          },
+          {
+            "x": -122,
+            "z": -102
+          },
+          {
+            "x": -112,
+            "z": 141
+          },
+          {
+            "x": -112,
+            "z": 151
+          },
+          {
+            "x": -112,
+            "z": 160
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "gate_west",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -3,
+          "z": -7
+        },
+        "b": {
+          "x": -160,
+          "z": -112
+        },
+        "points": [
+          {
+            "x": -3,
+            "z": -7
+          },
+          {
+            "x": -42,
+            "z": -98
+          },
+          {
+            "x": -44,
+            "z": -100
+          },
+          {
+            "x": -66,
+            "z": -100
+          },
+          {
+            "x": -78,
+            "z": -106
+          },
+          {
+            "x": -132,
+            "z": -106
+          },
+          {
+            "x": -141,
+            "z": -112
+          },
+          {
+            "x": -151,
+            "z": -112
+          },
+          {
+            "x": -160,
+            "z": -112
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "gate_south",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -3,
+          "z": -7
+        },
+        "b": {
+          "x": -17.279999999999998,
+          "z": -160
+        },
+        "points": [
+          {
+            "x": -3,
+            "z": -7
+          },
+          {
+            "x": -16,
+            "z": -94
+          },
+          {
+            "x": -17.279999999999998,
+            "z": -141
+          },
+          {
+            "x": -17.279999999999998,
+            "z": -151
+          },
+          {
+            "x": -17.279999999999998,
+            "z": -160
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "gate_east",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -3,
+          "z": -7
+        },
+        "b": {
+          "x": 160,
+          "z": 57.600000000000016
+        },
+        "points": [
+          {
+            "x": -3,
+            "z": -7
+          },
+          {
+            "x": 118,
+            "z": 58
+          },
+          {
+            "x": 141,
+            "z": 57.600000000000016
+          },
+          {
+            "x": 151,
+            "z": 57.600000000000016
+          },
+          {
+            "x": 160,
+            "z": 57.600000000000016
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_poi_s22__site_roadOutpost_west_7",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -59,
+          "z": 57
+        },
+        "b": {
+          "x": -139,
+          "z": 89
+        },
+        "points": [
+          {
+            "x": -59,
+            "z": 57
+          },
+          {
+            "x": -64,
+            "z": 53
+          },
+          {
+            "x": -69,
+            "z": 53
+          },
+          {
+            "x": -139,
+            "z": 89
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_poi_s24__hub",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": 24,
+          "z": -34
+        },
+        "b": {
+          "x": -3,
+          "z": -7
+        },
+        "points": [
+          {
+            "x": 24,
+            "z": -34
+          },
+          {
+            "x": 18,
+            "z": -30
+          },
+          {
+            "x": 16,
+            "z": -26
+          },
+          {
+            "x": 4,
+            "z": -16
+          },
+          {
+            "x": -3,
+            "z": -7
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_poi_s74__hub",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": 141,
+          "z": -21
+        },
+        "b": {
+          "x": -3,
+          "z": -7
+        },
+        "points": [
+          {
+            "x": 141,
+            "z": -21
+          },
+          {
+            "x": 138,
+            "z": -20
+          },
+          {
+            "x": 26,
+            "z": -16
+          },
+          {
+            "x": -3,
+            "z": -7
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_site_roadOutpost_west_7__hub",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -139,
+          "z": 89
+        },
+        "b": {
+          "x": -3,
+          "z": -7
+        },
+        "points": [
+          {
+            "x": -139,
+            "z": 89
+          },
+          {
+            "x": -122,
+            "z": -50
+          },
+          {
+            "x": -122,
+            "z": -102
+          },
+          {
+            "x": -120,
+            "z": -104
+          },
+          {
+            "x": -82,
+            "z": -104
+          },
+          {
+            "x": -48,
+            "z": -100
+          },
+          {
+            "x": -44,
+            "z": -100
+          },
+          {
+            "x": -42,
+            "z": -98
+          },
+          {
+            "x": -3,
+            "z": -7
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_landmark_s44__hub",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": 21,
+          "z": -21
+        },
+        "b": {
+          "x": -3,
+          "z": -7
+        },
+        "points": [
+          {
+            "x": 21,
+            "z": -21
+          },
+          {
+            "x": 0,
+            "z": -8
+          },
+          {
+            "x": -2,
+            "z": -8
+          },
+          {
+            "x": 0,
+            "z": -6
+          },
+          {
+            "x": -3,
+            "z": -7
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_poi_s27__place_roadOutpost",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -59,
+          "z": -141
+        },
+        "b": {
+          "x": -31,
+          "z": -105
+        },
+        "points": [
+          {
+            "x": -59,
+            "z": -141
+          },
+          {
+            "x": -52,
+            "z": -136
+          },
+          {
+            "x": -40,
+            "z": -122
+          },
+          {
+            "x": -36,
+            "z": -116
+          },
+          {
+            "x": -31,
+            "z": -105
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_aux_poi_s57__place_roadOutpost_turn",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": 61,
+          "z": -141
+        },
+        "b": {
+          "x": -3,
+          "z": -105
+        },
+        "points": [
+          {
+            "x": 61,
+            "z": -141
+          },
+          {
+            "x": 58,
+            "z": -132
+          },
+          {
+            "x": 52,
+            "z": -134
+          },
+          {
+            "x": 52,
+            "z": -132
+          },
+          {
+            "x": 44,
+            "z": -136
+          },
+          {
+            "x": 24,
+            "z": -88
+          },
+          {
+            "x": 16,
+            "z": -80
+          },
+          {
+            "x": 4,
+            "z": -92
+          },
+          {
+            "x": 2,
+            "z": -90
+          },
+          {
+            "x": -2,
+            "z": -100
+          },
+          {
+            "x": -3,
+            "z": -105
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_place_roadOutpost__place_roadOutpost_turn",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -31,
+          "z": -105
+        },
+        "b": {
+          "x": -3,
+          "z": -105
+        },
+        "points": [
+          {
+            "x": -31,
+            "z": -105
+          },
+          {
+            "x": -3,
+            "z": -105
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_place_roadOutpost_turn__hub",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -3,
+          "z": -105
+        },
+        "b": {
+          "x": -3,
+          "z": -7
+        },
+        "points": [
+          {
+            "x": -3,
+            "z": -105
+          },
+          {
+            "x": -3,
+            "z": -7
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_0__site_roadOutpost_west_1",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -125,
+          "z": -105
+        },
+        "b": {
+          "x": -137,
+          "z": -101
+        },
+        "points": [
+          {
+            "x": -125,
+            "z": -105
+          },
+          {
+            "x": -137,
+            "z": -101
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_1__site_roadOutpost_west_2",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -137,
+          "z": -101
+        },
+        "b": {
+          "x": -139,
+          "z": -89
+        },
+        "points": [
+          {
+            "x": -137,
+            "z": -101
+          },
+          {
+            "x": -139,
+            "z": -89
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_2__site_roadOutpost_west_3",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -139,
+          "z": -89
+        },
+        "b": {
+          "x": -145,
+          "z": -73
+        },
+        "points": [
+          {
+            "x": -139,
+            "z": -89
+          },
+          {
+            "x": -145,
+            "z": -73
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_3__site_roadOutpost_west_4",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -145,
+          "z": -73
+        },
+        "b": {
+          "x": -143,
+          "z": -7
+        },
+        "points": [
+          {
+            "x": -145,
+            "z": -73
+          },
+          {
+            "x": -143,
+            "z": -7
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_4__site_roadOutpost_west_5",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -143,
+          "z": -7
+        },
+        "b": {
+          "x": -139,
+          "z": 19
+        },
+        "points": [
+          {
+            "x": -143,
+            "z": -7
+          },
+          {
+            "x": -139,
+            "z": 19
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_5__site_roadOutpost_west_6",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -139,
+          "z": 19
+        },
+        "b": {
+          "x": -143,
+          "z": 57
+        },
+        "points": [
+          {
+            "x": -139,
+            "z": 19
+          },
+          {
+            "x": -143,
+            "z": 57
+          }
+        ],
+        "blocked": false
+      },
+      {
+        "id": "golden_retained_site_roadOutpost_west_6__site_roadOutpost_west_7",
+        "type": "track",
+        "halfWidth": 0.48,
+        "a": {
+          "x": -143,
+          "z": 57
+        },
+        "b": {
+          "x": -139,
+          "z": 89
+        },
+        "points": [
+          {
+            "x": -143,
+            "z": 57
+          },
+          {
+            "x": -139,
+            "z": 89
+          }
+        ],
+        "blocked": false
+      }
+    ]
+  }
+}

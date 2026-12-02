@@ -32,7 +32,7 @@ namespace RealmOfAshes.Game
         private void UpdateAudio(bool inWorld)
         {
             float presence = inWorld ? Presence : 0f;
-            if (presence <= 0.001f && _thunder.Count == 0 && (_windSource == null || !_windSource.isPlaying)) return;
+            if (presence <= 0.001f && _radiationRate <= 0f && _thunder.Count == 0 && (_windSource == null || !_windSource.isPlaying)) return;
             EnsureAudio();
             float target = presence * (Sheltered ? 0.34f : 0.5f);
             _windSource.volume = Mathf.MoveTowards(_windSource.volume, target, Time.deltaTime * 0.35f);
@@ -51,10 +51,10 @@ namespace RealmOfAshes.Game
                 _thunderSource.PlayOneShot(clip, row.Volume * (Sheltered ? 0.7f : 1f));
             }
 
-            // Дозиметр трещит только под бурей и вне укрытия: там, где идёт урон.
-            if (inWorld && HasHere && Here.Inside && !Sheltered)
+            // Один дозиметр для всех источников; частота следует серверной скорости накопления.
+            if (inWorld && _radiationRate > 0.001f)
             {
-                _geigerDebt += Time.deltaTime * Mathf.Lerp(6f, 26f, Here.Intensity);
+                _geigerDebt += Time.deltaTime * Mathf.Clamp(3f + _radiationRate * 4f, 3f, 26f);
                 while (_geigerDebt >= 1f)
                 {
                     _geigerDebt -= Random.Range(0.4f, 1.6f);

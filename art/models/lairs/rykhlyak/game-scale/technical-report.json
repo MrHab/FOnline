@@ -1,0 +1,41 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "rykhlyak",
+  "factor": 4,
+  "sourceGLBSHA256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+  "sourceBlendSHA256": "6f88d8cce3ef65fa20c5a63d13ad0de05a1295391298f330bd7ca64218e1fa18",
+  "file": "rykhlyak-lair.glb",
+  "sha256": "5d34156c4a9501e9b6e5750681d7ab2cf3927221574b3ac3394c13bcca5b88c0",
+  "dimensionsBlenderXYZ": [
+    9.175586700439453,
+    9.511665344238281,
+    1.8809494972229004
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -4.532871723175049,
+      -4.973080158233643,
+      -0.332409143447876
+    ],
+    "max": [
+      4.642714977264404,
+      4.538585662841797,
+      1.5485403537750244
+    ]
+  },
+  "creature": "public/assets/models/wasteland/npc_kromka_rykhlyak.glb",
+  "creatureSHA256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    0.9931104183197021,
+    1.8967880010604858,
+    1.2081092596054077
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity."
+}

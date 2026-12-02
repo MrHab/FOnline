@@ -39,10 +39,10 @@ namespace RealmOfAshes.EditorTools
             GameObject host = null;
             try
             {
-                RoaHudCanvas.FormatInteractionPrompt("E — поговорить: Старый Клим", false,
+                RoaHudCanvas.FormatInteractionPrompt("E — поговорить: Дозорный Управы", false,
                     out string desktopKey, out string desktopAction);
                 Require(desktopKey == "E", "desktop key was not preserved");
-                Require(desktopAction == "Поговорить: Старый Клим", "desktop action was not formatted");
+                Require(desktopAction == "Поговорить: Дозорный Управы", "desktop action was not formatted");
                 RoaHudCanvas.FormatInteractionPrompt("E — открыть", true,
                     out string mobileKey, out string mobileAction);
                 Require(mobileKey == "ДЕЙСТВИЕ", "mobile prompt still shows a keyboard key");

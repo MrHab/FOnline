@@ -22,16 +22,16 @@ Shader "Realm of Ashes/Kromka Global Water"
     {
         Tags
         {
-            "RenderType"="Transparent"
-            "Queue"="Transparent-20"
+            "RenderType"="Opaque"
+            "Queue"="Geometry+10"
             "RenderPipeline"="UniversalPipeline"
         }
         Pass
         {
             Name "ForwardWater"
             Tags { "LightMode"="UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
+            Blend One Zero
+            ZWrite On
             Cull Off
 
             HLSLPROGRAM
@@ -132,8 +132,10 @@ Shader "Realm of Ashes/Kromka Global Water"
                 half shoreMeters = max(0.0,
                     input.flowUv.z - abs(input.flowUv.x));
                 half localShore = 1.0 - smoothstep(0.0, 2.4, shoreMeters);
-                half shore = lerp(pow(1.0 - bankDistance, 2.4),
-                    localShore, _LocalRiverFlow);
+                // Global source strips and clipped sector copies have different UV layouts.
+                // Only local river meshes provide a physical bank distance; strategic water
+                // uses continuous world ripples instead of treating an atlas UV as a shoreline.
+                half shore = localShore * _LocalRiverFlow;
                 half mineral = saturate(abs(rippleA.x - rippleB.y) * 0.65
                     + fresnel * 0.22 + shore * lerp(0.72, 1.5, _ShoreBothSides)) * _MineralVeil;
                 half toxicPulse = (sin(_Time.y * 0.42
@@ -146,13 +148,15 @@ Shader "Realm of Ashes/Kromka Global Water"
                     _LocalRiverFlow * localShore * localShore
                     * brokenFoam * 0.23);
                 water += mainLight.color * specular * (0.10 + _Smoothness * 0.34);
-                water = MixFog(water, input.fogFactor);
+                // Use the same fog value on coarse source triangles and fine sector copies of this plane.
+                water = MixFog(water, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 half shorePresence = lerp(smoothstep(0.0, 0.46, bankDistance),
                     smoothstep(0.0, 2.4, shoreMeters), _LocalRiverFlow);
                 half alpha = saturate(_Opacity + fresnel * 0.08
                     + toxicPulse * 0.035) * lerp(lerp(0.48, 0.72, _ShoreBothSides),
                     1.0, shorePresence);
-                return half4(water, alpha);
+                // The overview carries its own river bed; overlapping transparent triangles must not tint it twice.
+                return half4(water, 1);
             }
             ENDHLSL
         }

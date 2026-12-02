@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const h = require('./check-combat-runtime');
 const accounts = {};
+const productionJob = require('../data/kromka/base-building.json').jobs.find(job => job.id === 'filters');
 
-const qty = (self, id) => (self.inventory || []).filter(r => r.id === id).reduce((s,r) => s + r.qty, 0);
+const qty = require('./lib/authoritative-quantity');
 
 (async () => {
   await h.bootstrapCharacters(accounts);
@@ -51,8 +52,8 @@ const qty = (self, id) => (self.inventory || []).filter(r => r.id === id).reduce
   builder.serverLocationContext = { locationId: donor.currentLocationId };
   builder.player.x = donor.player.x;
   builder.player.z = donor.player.z;
-  builder.inventory.scrap = 10;
-  builder.inventory.chemicals = 10;
+  const productionInputs = Object.entries(productionJob.input);
+  for (const [itemId, amount] of productionInputs) builder.inventory[itemId] = amount * 2;
   const baseModule = require(path.join(root, 'src/server/personal-bases'));
   saves.personalBases ||= {};
   const base = baseModule.createPersonalBase(baseUserId);
@@ -101,7 +102,7 @@ const qty = (self, id) => (self.inventory || []).filter(r => r.id === id).reduce
   assert.equal(qty(drop.self, 'artifactSpring'), 0);
   assert.deepEqual(drop.self.artifactSlots, []);
   assert.equal(drop.self.artifactEffects.speedPct, 0);
-  const pickup = await request(accounts.target, 'pickupGroundItem', { id: drop.item.id });
+  const pickup = await request(accounts.target, 'lootWorldContainer', { containerId: drop.bag.id, mode: 'all' });
   assert.equal(qty(pickup.self, 'artifactSpring'), 1);
   assert.equal(pickup.self.artifactRecords[0].id, 'audit_spring');
   assert.equal(pickup.self.artifactRecords[0].ownerCharacterId, accounts.target.characterId);
@@ -179,10 +180,11 @@ const qty = (self, id) => (self.inventory || []).filter(r => r.id === id).reduce
 
   await h.connectAndJoin(accounts.persistence);
   await request(accounts.persistence, 'personalBaseAction', { action: 'enter' });
-  const job = await request(accounts.persistence, 'personalBaseAction', { action: 'startJob', typeId: 'filters' });
+  const job = await request(accounts.persistence, 'personalBaseAction', { action: 'startJob', typeId: productionJob.id });
   assert.equal(job.state.jobs.filter(row => !row.claimed).length, 1);
-  assert.equal(qty(job.self, 'scrap'), 8);
-  assert.equal(qty(job.self, 'chemicals'), 8);
+  for (const [itemId, amount] of productionInputs) {
+    assert.equal(qty(job.self, itemId), amount, `Starting production consumes the authored quantity of ${itemId}`);
+  }
   assert.equal(job.state.jobQueueLimit, 6, 'The trader adds two production orders');
   assert.equal(job.self.residentTradePricePct, 0.08, 'The trader improves ordinary trade for the owner');
   const hpWithDoctor = Number(job.self.maxHp);

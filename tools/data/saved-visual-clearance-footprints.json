@@ -1,0 +1,618 @@
+{
+  "schema": "roa.savedRoadClearanceFootprintBundle.v1",
+  "requestSHA256": "dbeb5428c1eca7f5c64e2663d8840aebce03ad0b052c5c2b0bad3487167737f2",
+  "exportSHA256": "f56b28ef8424412aa587c9798d5ff62ef5b497e31790b2181f6b990f3a21958b",
+  "unityVersion": "6000.5.8f1",
+  "probeSources": {
+    "unity-client/Assets/Editor/RoaSavedClearanceFootprintProbe.cs": "98153cf11ba143cff895e773573af1ca5a32fd4d03e484400a1e053a4604be11",
+    "unity-client/Assets/Editor/RoaDryRoadNativePhysicalCapture.cs": "e73f404583c221d51d77cc75ffcc90790a83780dd958269a739fc8a085ac3ee3"
+  },
+  "sourceAssets": {
+    "Assets/Synty/PolygonApocalypse/Materials/Alts/PolygonApocalypse_01_A.mat": {
+      "assetDatabaseHash": "7d32b0bad9eb3d4b57a67a8a2d3936f0",
+      "sha256": "5ff5eb916e825be0978eaca9a38c0ebbbfd98439fcbaa791b77c177ac8957bb3",
+      "metaSHA256": "42172756dc81cad7314a68d5acc6a866a2ca16321a5d6943be74f2176224c508"
+    },
+    "Assets/Synty/PolygonApocalypse/Models/SM_Bld_WaterTank_01.fbx": {
+      "assetDatabaseHash": "ba90bbe4d0ef7d26f00809d9e4fcf897",
+      "sha256": "6a9f6d068f34b698a8d0050f9493d09a77cb7130cf5c8947f81bfe859852a2c3",
+      "metaSHA256": "a15cc9852d510428976b142c50653e4825fc0371d9d1a308b526aa8e3c081dc8"
+    },
+    "Assets/Synty/PolygonApocalypse/Models/SM_Env_Rock_02.fbx": {
+      "assetDatabaseHash": "92857ce4ae36f61cb189c7516ea87c7a",
+      "sha256": "bcc5cefef9f42349f70c46a09e272f88e37c4752645808cb51b45e6c0c56435a",
+      "metaSHA256": "cee416077c71930ff5b90976c7d07fef33834a18e2e36687c4708ccc32dd25ab"
+    },
+    "Assets/Synty/PolygonApocalypse/Models/SM_Env_Tree_Dead_01.fbx": {
+      "assetDatabaseHash": "ba45985205a5f999982d404f34bf17cf",
+      "sha256": "5967ff9a5eaff47ef989c8edcdab2c5f78a4d00cbed297548f3f4b17988944fc",
+      "metaSHA256": "874090d06c4886ef5d2bb8e07b1d31b1ab21e81f97685783af5fd85c185def67"
+    },
+    "Assets/Synty/PolygonApocalypse/Models/SM_Env_Tree_Dead_03.fbx": {
+      "assetDatabaseHash": "4df243699a9146f034b6494f5185f7a1",
+      "sha256": "a9598d916ba8ae335ed0d8104b32c3587199f243ebd27304fe8a395ed34e5f03",
+      "metaSHA256": "c4caa101e5c079969aa23b2860d434a6fb5aa61f12aeab0c673795e8d31355eb"
+    }
+  },
+  "profiles": [
+    {
+      "zoneId": "z_15_02",
+      "locationId": "z_15_02",
+      "scenePath": "Assets/Scenes/Kromka/Locations/z_15_02.unity",
+      "sceneSHA256": "62c18c4ee2794ad3a85acdedc0d51a38b3cd52155749d134f880b428478d75c1",
+      "groundSHA256": "63c4b5aada9d01891376e76ff1d4cb35c6b55699359431695eb1a206c10bef8e",
+      "routeSHA256": "d70dd8a6c1d8602bc213f6ad6131b5cd42612efdf85d506ef28bed84a8ef8e67",
+      "observations": [
+        {
+          "id": "s03_sc0_1",
+          "gap": 3.509593596812438,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_15_02-mask.asset",
+              "textureSHA256": "ff75d72e254c31a369057eedd4e14acbeb103e6d411e255cb7131d896004e844",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 5,
+              "peakRed": 56,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "support": {
+            "samples": 9,
+            "maximumAir": 0.06698161842370709,
+            "maximumEmbed": 0.0616023623283386
+          },
+          "savedPosition": [
+            -134.86,
+            -12.171426,
+            3.99
+          ]
+        }
+      ]
+    },
+    {
+      "zoneId": "z_10_07",
+      "locationId": "settlement",
+      "scenePath": "Assets/Scenes/Kromka/Locations/settlement.unity",
+      "sceneSHA256": "85f7a02c41281b789e2ac0c2da636db3ddd1948cf819946c9e94470eb5f073e2",
+      "groundSHA256": "6e3fdfd811891589cbeca06592797026530bc1638d6ff40a0b893d8f02bca2c9",
+      "routeSHA256": "7ddf2168d70ab966294e14c0b7219ad0b2efe56e3a41c9d20735a361910ea317",
+      "observations": [
+        {
+          "id": "story-keys-filter-inspection",
+          "gap": null,
+          "paint": [
+            {
+              "quality": "desktop",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\PreparedGround\\settlement\\desktop-SurfaceMask.asset",
+              "textureSHA256": "99bb0bdbb6d280500d78805a97833b6a1fbc2d1b8cd849f18e0276079a0215a5",
+              "peakRed": 5
+            },
+            {
+              "quality": "mobile",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\PreparedGround\\settlement\\mobile-SurfaceMask.asset",
+              "textureSHA256": "c41709345e1543ac0c44ab8517135b07d5949f7d92a498e053aa8142c2a2e837",
+              "peakRed": 25
+            }
+          ],
+          "exact": [
+            {
+              "quality": "desktop",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            },
+            {
+              "quality": "mobile",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "savedPosition": [
+            -23,
+            -4.264872,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "zoneId": "z_10_09",
+      "locationId": "z_10_09",
+      "scenePath": "Assets/Scenes/Kromka/Locations/z_10_09.unity",
+      "sceneSHA256": "1d5bb50dd251023657f0e7bd86fa280737a6d2c3b0e6f6782414e9520f87eb6e",
+      "groundSHA256": "a92a49c49a3f016b4fdad7c282be0c2b3fa33a91356d27c8bd0738f553f76160",
+      "routeSHA256": "c587c61653024e57a3e43714c58c00c6b30f3573b554d7f365785d75606caa7d",
+      "observations": [
+        {
+          "id": "s03_sc2_0",
+          "gap": null,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+              "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 1,
+              "peakRed": 1,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "support": {
+            "samples": 6,
+            "maximumAir": -0.00010110403823837544,
+            "maximumEmbed": 0.00010110403823837544
+          },
+          "savedPosition": [
+            -104,
+            -8.946189,
+            -80
+          ]
+        },
+        {
+          "id": "s23_sc0_1",
+          "gap": 4.590527747706501,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+              "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "savedPosition": [
+            36.89506,
+            8.703155,
+            -12.60713
+          ]
+        },
+        {
+          "id": "s23_sc0_5",
+          "gap": 2.460806254284465,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+              "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+              "peakRed": 234
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 1,
+              "colliderPeakRed": 33
+            }
+          ],
+          "support": {
+            "samples": 9,
+            "maximumAir": 0.1855879003217309,
+            "maximumEmbed": 0.24280265571395887
+          },
+          "savedPosition": [
+            27.98811,
+            6.3106174,
+            -0.40736
+          ]
+        },
+        {
+          "id": "s26_sc2_0",
+          "gap": null,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+              "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 1,
+              "peakRed": 13,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "support": {
+            "samples": 6,
+            "maximumAir": -0.00009940725898793801,
+            "maximumEmbed": 0.00009940725898793801
+          },
+          "savedPosition": [
+            -93.0934,
+            -9.23253,
+            -103.26115
+          ]
+        },
+        {
+          "id": "s26_w1",
+          "gap": null,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+              "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+              "peakRed": 14
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "savedPosition": [
+            -72.59111,
+            -9.7016535,
+            -89.10583
+          ]
+        }
+      ]
+    },
+    {
+      "zoneId": "z_09_13",
+      "locationId": "z_09_13",
+      "scenePath": "Assets/Scenes/Kromka/Locations/z_09_13.unity",
+      "sceneSHA256": "0fa7fe60507a146c10523c559b68efa55ba177728a117b4d909e544c2de6148c",
+      "groundSHA256": "b54d98db712f56d407d4c1a3b98c2139a0e7d9159cb46c415fa2321d5e964bff",
+      "routeSHA256": "afda17b77c1fd97d6b23fa3f881b600679b431ccbd8eece7d262a2e9bdedd990",
+      "observations": [
+        {
+          "id": "s00_sc0_2",
+          "gap": 3.2706668705267696,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\DamFinish\\z_09_13-mask.asset",
+              "textureSHA256": "80ddc46b44adef8664c3ce67122d79c511dbcd4cbbc704ffaa52b5201f1a31a9",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "savedPosition": [
+            -77.46512,
+            3.9999988,
+            -36.99918
+          ]
+        },
+        {
+          "id": "s11_sc0_1",
+          "gap": 5.166284703962276,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\DamFinish\\z_09_13-mask.asset",
+              "textureSHA256": "80ddc46b44adef8664c3ce67122d79c511dbcd4cbbc704ffaa52b5201f1a31a9",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "savedPosition": [
+            -95.04022,
+            4.6259975,
+            -41.40744
+          ]
+        },
+        {
+          "id": "s33_w1",
+          "gap": null,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\DamFinish\\z_09_13-mask.asset",
+              "textureSHA256": "80ddc46b44adef8664c3ce67122d79c511dbcd4cbbc704ffaa52b5201f1a31a9",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 15,
+              "peakRed": 255,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "support": {
+            "samples": 6,
+            "maximumAir": -0.00009980790710395482,
+            "maximumEmbed": 0.00009980790710395482
+          },
+          "savedPosition": [
+            -51.63162,
+            3.987419,
+            22.4697
+          ]
+        },
+        {
+          "id": "s65_sc2_0",
+          "gap": null,
+          "paint": [
+            {
+              "quality": "shared",
+              "texture": "unity-client\\Assets\\Art\\Kromka\\DamFinish\\z_09_13-mask.asset",
+              "textureSHA256": "80ddc46b44adef8664c3ce67122d79c511dbcd4cbbc704ffaa52b5201f1a31a9",
+              "peakRed": 255
+            }
+          ],
+          "exact": [
+            {
+              "quality": "shared",
+              "pixels": 0,
+              "peakRed": 0,
+              "groundCorePixels": 0,
+              "colliderPixels": 0,
+              "colliderPeakRed": 0
+            }
+          ],
+          "savedPosition": [
+            22,
+            4.416604,
+            73
+          ]
+        }
+      ]
+    }
+  ],
+  "appearanceSources": {
+    "unity-client/Assets/Synty/PolygonApocalypse/Materials/Alts/PolygonApocalypse_01_A.mat": "5ff5eb916e825be0978eaca9a38c0ebbbfd98439fcbaa791b77c177ac8957bb3",
+    "unity-client/Assets/Synty/PolygonGeneric/Shaders/Generic_Basic.shadergraph": "43330cdd0b0074ab148f5785dbb3512d176864816c1ad08d2485521a1eab0182",
+    "unity-client/Assets/Synty/PolygonApocalypse/Textures/Alt/PolygonApocalypse_01_A.png": "973de03bf0c555c6c4285130162d4335300675f8b6f71ce2907dc2b2de759b53",
+    "unity-client/Assets/Synty/PolygonApocalypse/Textures/Alt/PolygonApocalypse_01_A.png.meta": "21d38ef240b9546aa939640baf0a05742ebecbb56fd3c9032e445de00f124e88"
+  },
+  "reviews": [
+    {
+      "zoneId": "z_15_02",
+      "id": "s03_sc0_1",
+      "kind": "feather",
+      "observationSHA256": "48ab512ff4171f67bf33f0b330472e9440940364313d8582a8bcff1673a0a28a",
+      "observed": {
+        "scenePath": "Assets/Scenes/Kromka/Locations/z_15_02.unity",
+        "sceneSHA256": "62c18c4ee2794ad3a85acdedc0d51a38b3cd52155749d134f880b428478d75c1",
+        "position": [
+          -134.86,
+          -12.171426,
+          3.99
+        ],
+        "gap": 3.509593596812438,
+        "paint": [
+          {
+            "quality": "shared",
+            "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_15_02-mask.asset",
+            "textureSHA256": "ff75d72e254c31a369057eedd4e14acbeb103e6d411e255cb7131d896004e844",
+            "peakRed": 255
+          }
+        ],
+        "exact": [
+          {
+            "quality": "shared",
+            "pixels": 5,
+            "peakRed": 56,
+            "groundCorePixels": 0,
+            "colliderPixels": 0,
+            "colliderPeakRed": 0
+          }
+        ],
+        "support": {
+          "samples": 9,
+          "maximumAir": 0.06698161842370709,
+          "maximumEmbed": 0.0616023623283386
+        }
+      }
+    },
+    {
+      "zoneId": "z_10_09",
+      "id": "s03_sc2_0",
+      "kind": "feather",
+      "observationSHA256": "50d27ea24ecbff57d98632ee7d09afee9e880523b84c4f9cb982f6fe69e65e1a",
+      "observed": {
+        "scenePath": "Assets/Scenes/Kromka/Locations/z_10_09.unity",
+        "sceneSHA256": "1d5bb50dd251023657f0e7bd86fa280737a6d2c3b0e6f6782414e9520f87eb6e",
+        "position": [
+          -104,
+          -8.946189,
+          -80
+        ],
+        "gap": null,
+        "paint": [
+          {
+            "quality": "shared",
+            "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+            "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+            "peakRed": 255
+          }
+        ],
+        "exact": [
+          {
+            "quality": "shared",
+            "pixels": 1,
+            "peakRed": 1,
+            "groundCorePixels": 0,
+            "colliderPixels": 0,
+            "colliderPeakRed": 0
+          }
+        ],
+        "support": {
+          "samples": 6,
+          "maximumAir": -0.00010110403823837544,
+          "maximumEmbed": 0.00010110403823837544
+        }
+      }
+    },
+    {
+      "zoneId": "z_10_09",
+      "id": "s23_sc0_5",
+      "kind": "feather",
+      "observationSHA256": "9fa9dfbb322f02a8a12628e07fee9969e5850ba67465a08e49feebf8c992d20e",
+      "observed": {
+        "scenePath": "Assets/Scenes/Kromka/Locations/z_10_09.unity",
+        "sceneSHA256": "1d5bb50dd251023657f0e7bd86fa280737a6d2c3b0e6f6782414e9520f87eb6e",
+        "position": [
+          27.98811,
+          6.3106174,
+          -0.40736
+        ],
+        "gap": 2.460806254284465,
+        "paint": [
+          {
+            "quality": "shared",
+            "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+            "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+            "peakRed": 234
+          }
+        ],
+        "exact": [
+          {
+            "quality": "shared",
+            "pixels": 0,
+            "peakRed": 0,
+            "groundCorePixels": 0,
+            "colliderPixels": 1,
+            "colliderPeakRed": 33
+          }
+        ],
+        "support": {
+          "samples": 9,
+          "maximumAir": 0.1855879003217309,
+          "maximumEmbed": 0.24280265571395887
+        }
+      }
+    },
+    {
+      "zoneId": "z_10_09",
+      "id": "s26_sc2_0",
+      "kind": "feather",
+      "observationSHA256": "3d3956a5f7be5d45e0765786c5436ab662f299bbf6f2e4276d8598173be7e70b",
+      "observed": {
+        "scenePath": "Assets/Scenes/Kromka/Locations/z_10_09.unity",
+        "sceneSHA256": "1d5bb50dd251023657f0e7bd86fa280737a6d2c3b0e6f6782414e9520f87eb6e",
+        "position": [
+          -93.0934,
+          -9.23253,
+          -103.26115
+        ],
+        "gap": null,
+        "paint": [
+          {
+            "quality": "shared",
+            "texture": "unity-client\\Assets\\Art\\Kromka\\RoadCleanup\\z_10_09-mask.asset",
+            "textureSHA256": "4ff2d20c73a4af2cd1c73d129aa89cc8a9c3d7ee97bbaeb8f300f25f7b7a3227",
+            "peakRed": 255
+          }
+        ],
+        "exact": [
+          {
+            "quality": "shared",
+            "pixels": 1,
+            "peakRed": 13,
+            "groundCorePixels": 0,
+            "colliderPixels": 0,
+            "colliderPeakRed": 0
+          }
+        ],
+        "support": {
+          "samples": 6,
+          "maximumAir": -0.00009940725898793801,
+          "maximumEmbed": 0.00009940725898793801
+        }
+      }
+    },
+    {
+      "zoneId": "z_09_13",
+      "id": "s33_w1",
+      "kind": "raised-resource",
+      "observationSHA256": "e8a4a6d56c33d520d5cb37364b26761f077ec3309e3eb2a96b017912d1bf8b12",
+      "observed": {
+        "scenePath": "Assets/Scenes/Kromka/Locations/z_09_13.unity",
+        "sceneSHA256": "0fa7fe60507a146c10523c559b68efa55ba177728a117b4d909e544c2de6148c",
+        "position": [
+          -51.63162,
+          3.987419,
+          22.4697
+        ],
+        "gap": null,
+        "paint": [
+          {
+            "quality": "shared",
+            "texture": "unity-client\\Assets\\Art\\Kromka\\DamFinish\\z_09_13-mask.asset",
+            "textureSHA256": "80ddc46b44adef8664c3ce67122d79c511dbcd4cbbc704ffaa52b5201f1a31a9",
+            "peakRed": 255
+          }
+        ],
+        "exact": [
+          {
+            "quality": "shared",
+            "pixels": 15,
+            "peakRed": 255,
+            "groundCorePixels": 0,
+            "colliderPixels": 0,
+            "colliderPeakRed": 0
+          }
+        ],
+        "support": {
+          "samples": 6,
+          "maximumAir": -0.00009980790710395482,
+          "maximumEmbed": 0.00009980790710395482
+        }
+      }
+    }
+  ]
+}

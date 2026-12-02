@@ -1,0 +1,186 @@
+{
+  "schema": "kromka.creature-locomotion.v1",
+  "units": "native metres/second at clip speed 1",
+  "species": {
+    "burned": {
+      "model": "/assets/models/wasteland/npc_burned_bare.glb",
+      "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "feet": [
+        "foot_l",
+        "foot_r"
+      ],
+      "walk": {
+        "speed": 0.266429,
+        "seconds": 1.5,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.734318,
+        "seconds": 0.916667,
+        "phase": -0.013333
+      }
+    },
+    "fold": {
+      "model": "/assets/models/wasteland/npc_fold_reference.glb",
+      "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "feet": [
+        "KnucklesL",
+        "KnucklesR",
+        "RearFootL",
+        "RearFootR"
+      ],
+      "walk": {
+        "speed": 0.16499,
+        "seconds": 2,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.463681,
+        "seconds": 1.333333,
+        "phase": 0.24
+      }
+    },
+    "gari": {
+      "model": "/assets/models/wasteland/npc_kromka_gari.glb",
+      "sha256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+      "feet": [
+        "FrontFootL",
+        "FrontFootR",
+        "RearFootL",
+        "RearFootR"
+      ],
+      "walk": {
+        "speed": 0.154288,
+        "seconds": 1.666667,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.551659,
+        "seconds": 1,
+        "phase": 0.193333
+      }
+    },
+    "rykhlyak": {
+      "model": "/assets/models/wasteland/npc_kromka_rykhlyak.glb",
+      "sha256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "feet": [
+        "FrontFootL",
+        "FrontFootR",
+        "RearFootL",
+        "RearFootR"
+      ],
+      "walk": {
+        "speed": 0.111429,
+        "seconds": 1.666667,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.344808,
+        "seconds": 1,
+        "phase": 0.188333
+      }
+    },
+    "listener": {
+      "model": "/assets/models/wasteland/npc_kromka_listener.glb",
+      "sha256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "feet": [
+        "FrontFootL",
+        "FrontFootR",
+        "RearFootL",
+        "RearFootR"
+      ],
+      "walk": {
+        "speed": 0.856212,
+        "seconds": 1.083333,
+        "phase": 0
+      },
+      "run": {
+        "speed": 2.793639,
+        "seconds": 0.567708,
+        "phase": 0.356667
+      }
+    },
+    "mourner": {
+      "model": "/assets/models/wasteland/npc_kromka_mourner.glb",
+      "sha256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "feet": [
+        "FrontFootL",
+        "FrontFootR",
+        "RearFootL",
+        "RearFootR"
+      ],
+      "walk": {
+        "speed": 0.11143,
+        "seconds": 1.666667,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.413748,
+        "seconds": 1,
+        "phase": 0.178333
+      }
+    },
+    "lantern": {
+      "model": "/assets/models/wasteland/npc_lantern_cow.glb",
+      "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "feet": [
+        "FrontFootL",
+        "FrontFootR",
+        "RearFootL",
+        "RearFootR"
+      ],
+      "walk": {
+        "speed": 0.267949,
+        "seconds": 1.5,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.750032,
+        "seconds": 0.916667,
+        "phase": 0.003333
+      }
+    },
+    "dustling": {
+      "model": "/assets/models/wasteland/npc_kromka_dustling.glb",
+      "sha256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "feet": [
+        "FrontTarsusL",
+        "MiddleTarsusL",
+        "RearTarsusL",
+        "FrontTarsusR",
+        "MiddleTarsusR",
+        "RearTarsusR"
+      ],
+      "walk": {
+        "speed": 0.190901,
+        "seconds": 1.333333,
+        "phase": 0
+      },
+      "run": {
+        "speed": 0.479935,
+        "seconds": 0.833333,
+        "phase": -0.001667
+      }
+    },
+    "rat": {
+      "model": "/assets/models/wasteland/npc_rat.glb",
+      "sha256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+      "feet": [
+        "FrontFootR",
+        "BackFootR",
+        "FrontFootL",
+        "BackFootL"
+      ],
+      "walk": {
+        "speed": 0.20301,
+        "seconds": 1.333333,
+        "phase": 0
+      },
+      "run": {
+        "speed": 1.381591,
+        "seconds": 0.5,
+        "phase": 0.276667
+      }
+    }
+  }
+}

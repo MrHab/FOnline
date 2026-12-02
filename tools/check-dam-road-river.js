@@ -100,6 +100,13 @@ async function step(account, x, z, angle = 0, speed = 5) {
 
 (async () => {
   await h.bootstrapCharacters(accounts);
+  // Measure the authored crossing with its gates and colliders. A wandering
+  // ecology group can legitimately stand in that lane on any given server tick.
+  const economy = require('../data/kromka/economy.json');
+  const crossingEconomy = { ...economy, worldModel: { ...economy.worldModel, dangerEcology: false } };
+  const crossingEconomyFile = path.join(h.DATA_DIR, 'dam-road-economy.json');
+  fs.writeFileSync(crossingEconomyFile, JSON.stringify(crossingEconomy));
+  process.env.KROMKA_ECONOMY_FILE = crossingEconomyFile;
   place('target', { x: -55, z: 80 });
   place('trade', { x: spillwayWest - 3, z: -116 }, true);
   place('progression', { x: bridgeWest, z: -107.5 });
@@ -209,7 +216,14 @@ async function step(account, x, z, angle = 0, speed = 5) {
       });
       assert(equip.ok, crossing.item + ' could not be equipped');
       const mount = await h.socketAck(vehicleAccount.socket, 'vehicleAction', { action: 'mount' });
-      assert(mount.ok && mount.mounted, crossing.item + ' could not be mounted');
+      assert(mount.ok && mount.mounted, crossing.item + ' could not be mounted: ' + JSON.stringify({
+        role: crossing.role, direction: crossing.direction,
+        seed: { x: crossing.startX, z: crossing.z, angle: crossing.angle },
+        joined: { x: vehicleAccount.join.self.x, z: vehicleAccount.join.self.z, angle: vehicleAccount.join.self.angle },
+        ack: { ok: mount.ok, mounted: mount.mounted, error: mount.error,
+          self: mount.self && { x: mount.self.x, z: mount.self.z, angle: mount.self.angle,
+            hp: mount.self.hp, dead: mount.self.dead, downed: mount.self.downed, vehicle: mount.self.vehicle } }
+      }));
       assert.equal(mount.vehicle.hull.length, crossing.hull.length, 'test vehicle lost its actual hull');
       position = { x: Number(vehicleAccount.join.self.x), z: Number(vehicleAccount.join.self.z) };
       for (let i = 0; i < 600 && (crossing.endX - position.x) * crossing.direction > 0.5; i++) {
@@ -217,8 +231,13 @@ async function step(account, x, z, angle = 0, speed = 5) {
         assert(Math.abs(position.z - crossing.z) < 0.6, crossing.item + ' was pushed out of the rail crossing');
         await zoneWalk.delay(55);
       }
-      assert((crossing.endX - position.x) * crossing.direction <= 0.5,
-        `${crossing.item} stopped at x=${position.x}, direction=${crossing.direction}`);
+      if ((crossing.endX - position.x) * crossing.direction > 0.5) {
+        const stopped = await h.socketAck(vehicleAccount.socket, 'requestWorldState', { reason: 'damRoadBlocked' });
+        const nearby = (stopped.state?.enemies || []).filter(actor => !actor.dead
+          && Math.hypot(actor.x - position.x, actor.z - position.z) < 10)
+          .map(({ name, x, z, aiState }) => ({ name, x, z, aiState }));
+        assert.fail(`${crossing.item} stopped at ${JSON.stringify(position)}, direction=${crossing.direction}, nearby=${JSON.stringify(nearby)}`);
+      }
       h.closeSocket(vehicleAccount);
       console.log(`PASS ${crossing.item}: full hull crosses bridge and checkpoint direction ${crossing.direction}`);
     }

@@ -1,0 +1,39 @@
+{
+  "schema": "kromka.gari-reference-provenance.v1",
+  "reference": "art/concepts/creatures-v1/01-gari-rykhlyak.png",
+  "referenceSHA256": "410e4227e493cfb42a3ec50b6f85d9a7a9f7378240248f3bc2691d7b86867a10",
+  "surface": {
+    "provider": "Official Tencent Hunyuan3D-2 public Hugging Face demo",
+    "endpoint": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "model": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+    "seed": 171016,
+    "steps": 30,
+    "octreeResolution": 256,
+    "input": "Gari three-quarter concept crop only",
+    "source": "source/gari-reference-clean.blend",
+    "sha256": "a24aa51e97196e911a0250d4e0da2b9b541979cf86b3bc0098ed5e6dfc0707a3",
+    "rawSource": "source/gari-hunyuan-raw.glb",
+    "rawSHA256": "d6d22c12714deea330dfc26009236ef523895ddd470847d8163f7592c39bccb1",
+    "transform": "24 degree Z rotation and translation to ground, no rescaling",
+    "license": "source/HUNYUAN3D-LICENSE.txt",
+    "licenseSource": "https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE",
+    "licenseLimitations": "Territorial restrictions including EU, UK, South Korea; see section 5.c. Not a CC0 asset."
+  },
+  "projectWork": [
+    "remove disconnected generation debris",
+    "native-size retopology",
+    "raycast almond eye surfaces joined into the animal mesh",
+    "local concept colour projection and authored keratin, hide, claws, eyes",
+    "single UV with reserved eye texels, 1024 albedo, matte roughness, neutral normal",
+    "25-bone canine rig, normalized four-influence skin",
+    "six authored clips with IK and evaluated ground contact"
+  ],
+  "motion": {
+    "source": "project authored; no external motion donor",
+    "helpers": [
+      "build_reference_listener.solve_leg",
+      "build_reference_dustling.local_world_rotation"
+    ]
+  },
+  "generator": "tools/blender/build_hunyuan_gari.py"
+}

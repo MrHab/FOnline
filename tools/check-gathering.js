@@ -76,6 +76,40 @@ assert.equal(below.toolId, '', 'a tool below the node tier opens it but is not u
 assert.equal(below.cycleMs, config.gathering.cycleMs[2], 'a tool one tier below gathers at the base pace');
 console.log('PASS T1 needs no tool, a T(N) node needs a T(N−1) tool, only the node-tier tool speeds it');
 
+// Полевой набор — виртуальная поддержка экспедиции, а не изнашиваемый предмет.
+// Сессия сохраняет источник ускорения; сервер заново подтверждает поддержку
+// текущей подходящей экспедицией, не привязывая сбор к прежнему taskId.
+const fieldKitSession = gathering.beginGatherSession({ config, resource: { id: 'kit_ore', tier: 1 },
+  player, roomId: 'arena', tool: { id: '', tier: 5, fieldKit: true }, now: 1000 });
+assert.equal(fieldKitSession.fieldKit, true);
+assert.equal(fieldKitSession.toolId, '', 'virtual support wears no physical tool');
+assert.equal(fieldKitSession.cycleMs, 1200, 'active expedition support speeds T1 to 1200ms');
+const fieldKitAt = (now, fieldKitAvailable) => gathering.checkGatherCycle(config, fieldKitSession,
+  { resourceId: 'kit_ore', roomId: 'arena', player, now, fieldKitAvailable });
+assert.equal(fieldKitAt(2200, true).ok, true, 'current suitable expedition support allows the cycle');
+gathering.advanceGatherSession(fieldKitSession, 2200);
+assert.equal(fieldKitAt(2200, true).reason, 'early', 'a repeated request cannot count the same cycle');
+const fieldKitBeforeLoss = { ...fieldKitSession };
+const fieldKitLost = fieldKitAt(3400, false);
+assert.equal(fieldKitLost.ok, false);
+assert.equal(fieldKitLost.stop, true);
+assert.equal(fieldKitLost.reason, 'field_kit_missing', 'withdrawn expedition support stops before reward');
+assert.deepEqual(fieldKitSession, fieldKitBeforeLoss, 'refusal does not advance the session');
+assert.equal(fieldKitAt(3400, undefined).reason, 'field_kit_missing', 'support requires explicit current server confirmation');
+assert.equal(fieldKitAt(3400, true).ok, true, 'another currently authoritative suitable expedition still grants support');
+const afterFieldKit = gathering.beginGatherSession({ config, resource: { id: 'kit_ore', tier: 1 },
+  player, roomId: 'arena', tool: { id: '', tier: 0 }, now: 3400 });
+assert.equal(afterFieldKit.fieldKit, false);
+assert.equal(afterFieldKit.cycleMs, 2000, 'ordinary restart recalculates the bare-handed 2000ms cycle');
+const bareAfterKitAt = now => gathering.checkGatherCycle(config, afterFieldKit,
+  { resourceId: 'kit_ore', roomId: 'arena', player, now });
+assert.equal(bareAfterKitAt(4600).reason, 'early', 'old accelerated deadline does not complete the restarted cycle');
+assert.equal(bareAfterKitAt(5400).ok, true);
+assert.equal(session.fieldKit, false, 'physical-tool sessions do not acquire virtual support');
+assert.equal(at(1000 + 2 * session.cycleMs, { toolAvailable: false, fieldKitAvailable: true }).reason,
+  'tool_missing', 'virtual availability does not waive the original physical-tool identity check');
+console.log('PASS virtual expedition support is revalidated, loss stops gathering, restart uses 2000ms and physical-tool identity stays bound');
+
 // Опыт профессии по лестнице тиров: работа тира N учит до уровня, открывающего N+1.
 const t2Xp = tiers.professionXpForLevel(config, tiers.tierRow(config, 2).level);
 assert.equal(tiers.professionXpCapForTier(config, 1), t2Xp, 'T1 work teaches up to the T2 level');
@@ -123,6 +157,7 @@ assert.equal(carcass.type, 'hide');
 assert.equal(carcass.tier, 4);
 assert.equal(carcass.hp, 3);
 assert.equal(carcass.carcass, true);
+assert.equal(config.gathering.carcassMs, 60000, 'skinning expires one minute after death');
 assert.equal(carcass.expiresAt, 100 + config.gathering.carcassMs);
 console.log('PASS a slain beast leaves a hide carcass node of the zone tier');
 

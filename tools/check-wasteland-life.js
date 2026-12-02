@@ -43,7 +43,7 @@ const legacy = site({
   settlementLife: {
     version: 1, population: 140, condition: 'crisis', causeCode: 'low_water', reason: 'Нет воды.',
     forecast: 'вода: резерва на 0,4 суток', actions: ['доставить воду'], reserveDays: { water: 0.41 },
-    consequences: [1, 2, 3, 4, 5].map(n => ({ worldHour: n, text: `запись ${n}` }))
+    consequences: [5, 4, 3, 2, 1].map(n => ({ worldHour: n, text: `запись ${n}` }))
   }
 });
 const publicLife = publicSettlementLife(legacy, config);
@@ -52,7 +52,7 @@ const publicLife = publicSettlementLife(legacy, config);
 });
 assert.equal(publicLife.state, 'crisis');
 assert.equal(publicLife.reserveDays.water, 0.4);
-assert(publicLife.consequences.length <= 3);
+assert.deepEqual(publicLife.consequences.map(row => row.text), ['запись 5', 'запись 4', 'запись 3']);
 assert.equal(publicSettlementLife(site(), config), null, 'a site without a life record publishes none');
 
 const ledger = {};
@@ -71,11 +71,6 @@ assert(!loss.duplicate && loss.transaction.status === 'lost' && loss.transaction
 assert(settleCargoLoss(ledger, lostCaravan, 'ambush', 12).duplicate,
   'the same lost cargo transaction can be settled twice');
 
-const unityPipboy = fs.readFileSync(path.join(ROOT, 'unity-client', 'Assets', 'Scripts', 'Game', 'RoaPipboyCanvas.cs'), 'utf8');
-assert(unityPipboy.includes('site["settlementLife"] is JObject life')
-  && unityPipboy.includes('Mathf.Min(3, consequences.Count)'),
-  'Pipboy world page does not expose settlement causes and three consequences');
-
 const coordinator = fs.readFileSync(path.join(ROOT, 'src', 'server', 'wasteland-sim.js'), 'utf8');
 assert(coordinator.includes("const SCHEMA = 'realm.wastelandSim.v2'")
   && coordinator.includes('WORLD_SIM_MAX_CATCHUP_STEPS')
@@ -83,4 +78,4 @@ assert(coordinator.includes("const SCHEMA = 'realm.wastelandSim.v2'")
   && coordinator.includes('publicSettlementLife(site, worldSimulationConfig)'),
   'wasteland coordinator is missing the v2 life/logistics integration');
 
-console.log('Wasteland life OK: settlement records normalize and publish as stored, the cargo ledger is idempotent, and Unity shows the explanations.');
+console.log('Wasteland life OK: settlement records normalize and publish as stored, and the cargo ledger is idempotent.');

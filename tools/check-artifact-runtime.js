@@ -15,6 +15,48 @@ function playerWith(...ids) {
     artifactRecords: types.map(row => ({ id: row.id, typeId: row.id, itemId: row.itemId, stabilized: true })),
     artifactSlots: ids, artifactRuntime: runtime.sanitizeArtifactRuntime({}, 1000) };
 }
+for (const kind of ['husher', 'dew']) {
+  const concealed = playerWith();
+  const cloud = { until: 9000, damageRate: 4 };
+  Object.assign(concealed.artifactRuntime, { invisibleKind: kind, invisibleUntil: 5000, activeCloud: cloud, activeShield: 20 });
+  assert(runtime.breakArtifactInvisibility(concealed, 1000));
+  assert.equal(concealed.artifactRuntime.invisibleUntil, 0);
+  assert.equal(concealed.artifactRuntime.invisibleKind, '');
+  assert.equal(concealed.artifactRuntime.activeCloud, cloud);
+  assert.equal(concealed.artifactRuntime.activeShield, 20);
+  assert(!runtime.breakArtifactInvisibility(concealed, 1001), 'Repeated cancellation is idempotent');
+}
+assert(!runtime.breakArtifactInvisibility({}, 1000));
+
+const cloudOwner = playerWith();
+Object.assign(cloudOwner.artifactRuntime, { invisibleKind: 'dew', invisibleUntil: 10000,
+  activeCloud: { roomId: 'room', x: 0, z: 0, radius: 3, until: 10000 } });
+assert(runtime.breakArtifactInvisibility(cloudOwner, 1000));
+assert(!runtime.updateArtifactCloudInvisibility(cloudOwner, 1999));
+assert.equal(cloudOwner.artifactRuntime.invisibleUntil, 0);
+runtime.breakArtifactInvisibility(cloudOwner, 1800); // Further actions keep the owner visible.
+assert(!runtime.updateArtifactCloudInvisibility(cloudOwner, 2799));
+assert(runtime.updateArtifactCloudInvisibility(cloudOwner, 2800));
+assert.equal(cloudOwner.artifactRuntime.invisibleUntil, 10000, 'Recloak cannot extend cloud lifetime');
+cloudOwner.x = 3.01;
+assert(runtime.updateArtifactCloudInvisibility(cloudOwner, 3000));
+assert.equal(cloudOwner.artifactRuntime.invisibleUntil, 0);
+cloudOwner.x = 3;
+assert(runtime.updateArtifactCloudInvisibility(cloudOwner, 3100), 'Reentry at the boundary recloaks');
+cloudOwner.roomId = 'other';
+assert(runtime.updateArtifactCloudInvisibility(cloudOwner, 3200));
+assert.equal(cloudOwner.artifactRuntime.invisibleUntil, 0, 'Cloud cannot conceal in a different room');
+cloudOwner.roomId = 'room';
+assert(runtime.updateArtifactCloudInvisibility(cloudOwner, 3300));
+assert(runtime.updateArtifactCloudInvisibility(cloudOwner, 10000));
+assert.equal(cloudOwner.artifactRuntime.invisibleUntil, 0, 'Expiry reveals the owner');
+assert(!runtime.updateArtifactCloudInvisibility(cloudOwner, 10001));
+const loneHusher = playerWith();
+Object.assign(loneHusher.artifactRuntime, { invisibleKind: 'husher', invisibleUntil: 10000 });
+runtime.breakArtifactInvisibility(loneHusher, 1000);
+assert(!runtime.updateArtifactCloudInvisibility(loneHusher, 3000));
+assert.equal(loneHusher.artifactRuntime.invisibleUntil, 0, 'Husher without a cloud never recloaks automatically');
+
 const effects = p => calculateArtifactEffects(p, catalog);
 for (const type of catalog.types) {
   const p = playerWith(type.id);
@@ -32,13 +74,16 @@ for (let now = 1000; now <= 61000; now += 1000) {
   runtime.tickArtifactRuntime(p, effects(p), false, now);
   runtime.tickArtifactRuntime(normal, effects(normal), false, now);
 }
-close(p.artifactRuntime.hydration, 98.7); close(normal.artifactRuntime.hydration, 99);
+assert.equal(p.artifactRuntime.hydration, undefined); assert.equal(normal.artifactRuntime.hydration, undefined);
+assert.equal(effects(p).waterUsePct, undefined);
 p.onGlobalMap = true;
 runtime.tickArtifactRuntime(p, effects(p), false, 62000);
-close(p.artifactRuntime.hydration, 98.7);
+assert.equal(p.artifactRuntime.hydration, undefined);
 p.artifactRuntime.hydration = 0;
-close(runtime.artifactApMultiplier(p, 1000), 0.75);
-assert.equal(runtime.consumeArtifactProvision(p, 'water').hydrated, 40);
+close(runtime.artifactApMultiplier(p, 1000), 1);
+assert.equal(runtime.consumeArtifactProvision(p, 'water').ok, false);
+assert.equal(runtime.sanitizeArtifactRuntime(p.artifactRuntime, 1000).hydration, undefined);
+assert.equal(runtime.publicArtifactRuntime(p, 1000).hydration, undefined);
 close(runtime.artifactApMultiplier(p, 1000), 1);
 const dew = playerWith('dew');
 assert(!runtime.consumeArtifactProvision(dew, 'food', effects(dew)).ok);
@@ -82,11 +127,11 @@ close(anchor.x, 0);
 const husher = playerWith('husher');
 runtime.artifactFootstep(husher, effects(husher), 1000);
 husher.x = 2;
-close(runtime.artifactFootstep(husher, effects(husher), 1500), 14 * 0.65);
+close(runtime.artifactFootstep(husher, effects(husher), 1500), 14       );
 assert.equal(runtime.artifactFootstep(husher, effects(husher), 2000), 0, 'Standing does not generate steps');
 husher.x = 30;
 assert.equal(runtime.artifactFootstep(husher, effects(husher), 2500), 0, 'Teleport does not generate steps');
-close(1 + effects(husher).hearingRangePct, 0.7);
+close(effects(husher).resistances.anomalous, 0.15);
 
 const memory = playerWith('memory');
 const room = { id: 'room', locationId: 'test', kromkaArtifactState: { shiftId: 'one', artifacts: [
@@ -129,7 +174,8 @@ assert(!context.serverApplyMovementProposal(stunned, { x: 2, z: 0 }, 1000).accep
 assert(!context.serverPrepareFixedActionAp(stunned, {}, 1, 1000).ok);
 assert(!context.serverValidateAndSpendAttack(stunned, {}, {}, {}, 1000).ok);
 assert.equal(stunned.x, 0);
-const regenContext = vm.createContext({ serverArtifactEffects: effects,
+const regenContext = vm.createContext({ serverArtifactEffects: effects, culinary: require('../src/server/culinary'),
+  KROMKA_CULINARY_CATALOG: require('../src/server/kromka-tiers').readTieredCatalogs(require('node:path').join(__dirname, '../data')).culinaryConfig,
   clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)), io: { to: () => ({ emit() {} }) } });
 const regenStart = source.indexOf('function updateServerArtifactRegeneration(');
 vm.runInContext(source.slice(regenStart, source.indexOf('\n}', regenStart) + 2), regenContext);
@@ -156,4 +202,4 @@ assert.equal(medicalContext.serverFirstAidAmount(playerWith(), 'medkit', playerW
 assert.equal(medicalContext.serverFirstAidAmount(playerWith('node'), 'medkit', playerWith()), 35,
   'Node does not penalize healing other people');
 assert.equal(medicalContext.serverFirstAidAmount(playerWith(), 'stim', playerWith('node')), 18);
-console.log('Artifact runtime OK: 13 owned/stable types, water/food/stim, wet stun, force/collision, footsteps, detector traces/echoes, server action guards.');
+console.log('Artifact runtime OK: 13 owned/stable types, retired hydration has no AP penalty or public meter, food/stim, wet stun, force/collision, footsteps, detector traces/echoes, server action guards.');

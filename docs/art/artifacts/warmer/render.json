@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactWarmer",
+  "modelSha256": "0e42d3407834d949112e85e42fbbf09c4e88fce3076b6f5c9aa5d7b370ff04df",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.0864543467760086,
+      -0.08266747742891312,
+      0.0
+    ],
+    "max": [
+      0.08645433932542801,
+      0.08266747742891312,
+      0.20000000298023224
+    ]
+  },
+  "orthographicScaleMeters": 0.28999999165534973,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

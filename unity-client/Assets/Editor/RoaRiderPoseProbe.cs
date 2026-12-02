@@ -43,6 +43,76 @@ namespace RealmOfAshes.EditorTools
         private static bool _batchOptionsCaptured;
         private static bool _previousEnterPlayModeOptionsEnabled;
         private static EnterPlayModeOptions _previousEnterPlayModeOptions;
+        private static bool _interactivePending;
+
+        [MenuItem("Realm of Ashes/Диагностика колёс транспорта")]
+        public static void DumpWheelRigs()
+        {
+            var report = new JObject();
+            foreach (string itemId in new[] { "motorcycle", "motorcyclePack", "moped", "pickup", "armyTruck" })
+            {
+                GameObject prefab = itemId == "motorcycle"
+                    ? AssetDatabase.LoadAssetAtPath<GameObject>(VehicleAsset)
+                    : RoaApocalypseModels.Vehicle(itemId == "motorcyclePack" ? "motorcycle" : itemId);
+                if (prefab == null) continue;
+                var parts = new JArray();
+                foreach (Transform node in prefab.GetComponentsInChildren<Transform>(true))
+                {
+                    string name = node.name.ToLowerInvariant();
+                    if (itemId != "motorcyclePack" && !name.Contains("wheel") && !name.Contains("tire")
+                        && !name.Contains("tyre") && !name.Contains("seat") && !name.Contains("handle")) continue;
+                    Renderer renderer = node.GetComponent<Renderer>();
+                    parts.Add(new JObject
+                    {
+                        ["name"] = node.name,
+                        ["parent"] = node.parent != null ? node.parent.name : "",
+                        ["position"] = node.position.ToString("F3"),
+                        ["localPosition"] = node.localPosition.ToString("F3"),
+                        ["rendererCenter"] = renderer != null ? renderer.bounds.center.ToString("F3") : "",
+                        ["rendererExtents"] = renderer != null ? renderer.bounds.extents.ToString("F3") : ""
+                    });
+                }
+                report[itemId] = parts;
+            }
+            string path = Path.GetFullPath("Temp/vehicle-rig-audit.json");
+            File.WriteAllText(path, report.ToString(Formatting.Indented));
+            Debug.Log("[ROA RIDER] Wheel rig audit: " + path);
+        }
+
+        [MenuItem("Realm of Ashes/Проверить транспорт и посадку")]
+        public static void RunInteractive()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Run();
+                return;
+            }
+            _interactivePending = true;
+            EditorApplication.playModeStateChanged += OnInteractivePlayModeStateChanged;
+            EditorApplication.EnterPlaymode();
+        }
+
+        private static void OnInteractivePlayModeStateChanged(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredPlayMode) return;
+            EditorApplication.playModeStateChanged -= OnInteractivePlayModeStateChanged;
+            if (!_interactivePending) return;
+            _interactivePending = false;
+            RunInteractiveAsync();
+        }
+
+        private static async void RunInteractiveAsync()
+        {
+            try { await RunAsync(); }
+            catch (Exception error)
+            {
+                string directory = Path.GetFullPath("Temp/RiderPoseReview");
+                Directory.CreateDirectory(directory);
+                File.WriteAllText(Path.Combine(directory, "failure.txt"), error.ToString());
+                Debug.LogError("[ROA RIDER] FAIL: " + error);
+            }
+            finally { EditorApplication.ExitPlaymode(); }
+        }
 
         [MenuItem("Realm of Ashes/Проверить позу седока")]
         public static async void Run()
@@ -85,6 +155,8 @@ namespace RealmOfAshes.EditorTools
 
         private static async void RunBatchAsync()
         {
+            float previousCaptureStep=Time.captureDeltaTime;
+            Time.captureDeltaTime=1f/30f;
             try
             {
                 await RunAsync();
@@ -96,6 +168,7 @@ namespace RealmOfAshes.EditorTools
                 Debug.LogError("[ROA RIDER] BATCH FAIL: " + error);
                 FinishBatch(1);
             }
+            finally { Time.captureDeltaTime=previousCaptureStep; }
         }
 
         private static void FinishBatch(int exitCode)
@@ -111,6 +184,20 @@ namespace RealmOfAshes.EditorTools
 
         public static async Task RunAsync()
         {
+            // The visual chassis follows wheel contacts on both uphill and
+            // crosswise slopes before the rider pose is solved.
+            var twoWheels = new[] { new Vector3(0f, 0.32f, -1f), new Vector3(0f, 0.32f, 1f) };
+            Quaternion uphill = RoaVehicleView.FitGroundPlane(twoWheels, new[] { 0f, 0.8f });
+            Check((uphill * Vector3.forward).y > 0.25f, "two-wheel chassis does not pitch uphill");
+            Quaternion steep = RoaVehicleView.FitGroundPlane(twoWheels, new[] { 0f, 1.8f });
+            Check((steep * Vector3.forward).y > 0.6f, "wheel chassis cannot follow a passable steep slope");
+            var fourWheels = new[]
+            {
+                new Vector3(-0.8f, 0.4f, -1f), new Vector3(0.8f, 0.4f, -1f),
+                new Vector3(-0.8f, 0.4f, 1f), new Vector3(0.8f, 0.4f, 1f)
+            };
+            Quaternion crossSlope = RoaVehicleView.FitGroundPlane(fourWheels, new[] { 0f, 0.64f, 0f, 0.64f });
+            Check((crossSlope * Vector3.right).y > 0.25f, "four-wheel chassis does not follow cross slope");
             var vehicleAsset = AssetDatabase.LoadAssetAtPath<GameObject>(VehicleAsset);
             Check(vehicleAsset != null, "motorcycle GLB is not imported: " + VehicleAsset);
             string captureDirectory = Environment.GetEnvironmentVariable("ROA_RIDER_CAPTURE_DIR");
@@ -160,19 +247,20 @@ namespace RealmOfAshes.EditorTools
                 RoaCharacterView character = viewObject.AddComponent<RoaCharacterView>();
                 body = itemId + ":" + body;
                 await character.Load(BaseUrl, new JObject { ["sex"] = parts[0] });
+                character.SetOffscreenPresentation(true);
                 Check(character.Ready, body + ": character did not load");
 
                 RoaVehicleView vehicle;
-                if (!string.IsNullOrEmpty(RoaVehicleCatalog.ModelPath(itemId)))
+                GameObject prefab = RoaApocalypseModels.Vehicle(itemId);
+                if (prefab != null)
                 {
-                    GameObject model = UnityEngine.Object.Instantiate(vehicleAsset);
-                    vehicle = RoaVehicleView.CreateFromModel(character.transform, itemId, model);
+                    vehicle = RoaVehicleView.CreateFromPack(character.transform, itemId, prefab);
                 }
                 else
                 {
-                    GameObject prefab = RoaApocalypseModels.Vehicle(itemId);
-                    Check(prefab != null, body + ": the palette has no pack model for " + itemId);
-                    vehicle = RoaVehicleView.CreateFromPack(character.transform, itemId, prefab);
+                    Check(vehicleAsset != null, body + ": the palette has no pack model or GLB for " + itemId);
+                    vehicle = RoaVehicleView.CreateFromModel(character.transform, itemId,
+                        UnityEngine.Object.Instantiate(vehicleAsset));
                 }
                 Check(vehicle.Ready, body + ": vehicle nodes are missing");
                 character.AttachVehicle(vehicle);
@@ -184,8 +272,15 @@ namespace RealmOfAshes.EditorTools
                 Check(weightField != null && lateUpdate != null, "rider diagnostics are unavailable");
                 weightField.SetValue(character, 1f);
 
-                Animation animation = character.GetComponentInChildren<Animation>(true);
+                Animation animation = character.AnimationComponent;
                 Check(animation != null && animation["idle"] != null, body + ": idle clip is unavailable");
+                List<Transform> wheelMeshes = VisibleWheels(vehicle);
+                int expectedWheels = itemId == "armyTruck" ? 6 : itemId == "pickup" ? 4 : 2;
+                Check(wheelMeshes.Count == expectedWheels, body + ": visible wheel meshes " + wheelMeshes.Count
+                    + ", expected " + expectedWheels);
+                var wheelRotations = new Quaternion[wheelMeshes.Count];
+                var wheelSpin = new float[wheelMeshes.Count];
+                for (int i = 0; i < wheelMeshes.Count; i++) wheelRotations[i] = wheelMeshes[i].localRotation;
 
                 // Ровный ход: 8 м/с прямо, без поворота. Кадры идут настоящие, иначе
                 // Time.deltaTime не растёт и колёсам не на что крутиться.
@@ -195,9 +290,17 @@ namespace RealmOfAshes.EditorTools
                     float before = vehicle.WheelAngleDeg;
                     Pose(character, animation, lateUpdate, new Vector3(0f, 0f, 8f), 1);
                     spun += Mathf.Abs(Mathf.DeltaAngle(before, vehicle.WheelAngleDeg));
+                    for (int i = 0; i < wheelMeshes.Count; i++)
+                    {
+                        wheelSpin[i] += Quaternion.Angle(wheelRotations[i], wheelMeshes[i].localRotation);
+                        wheelRotations[i] = wheelMeshes[i].localRotation;
+                    }
                     await Task.Yield();
                 }
                 Check(spun > 1f, body + ": wheels do not spin while riding");
+                float slowestVisibleWheel = float.PositiveInfinity;
+                foreach (float angle in wheelSpin) slowestVisibleWheel = Mathf.Min(slowestVisibleWheel, angle);
+                Check(slowestVisibleWheel > 1f, body + ": a visible wheel mesh does not rotate");
 
                 // Задний ход: мотоцикл смотрит на курсор, а игрок жмёт S — колёса
                 // крутятся назад, а не вперёд по модулю скорости.
@@ -233,13 +336,30 @@ namespace RealmOfAshes.EditorTools
                     + ", shoulder→grip " + Vector3.Distance(Bone(character, "upperarm_l").position, anchors.GripLeft).ToString("0.000")
                     + ", hip→peg " + Vector3.Distance(Bone(character, "thigh_l").position, anchors.PegLeft).ToString("0.000"));
                 Check(seatError < 0.01f, body + ": pelvis misses the saddle by " + seatError.ToString("0.000"));
-                Check(reach < MaxLimbError, body + ": a limb misses its grip or peg by " + reach.ToString("0.000"));
+                Check(reach < MaxLimbError, body + ": a limb misses its grip or peg by " + reach.ToString("0.000")
+                    + " (grips " + gripLeft.ToString("0.000") + "/" + gripRight.ToString("0.000")
+                    + ", pegs " + pegLeft.ToString("0.000") + "/" + pegRight.ToString("0.000") + ")");
                 Check(gripLeft < 0.16f && gripRight < 0.16f, body + ": hands are off the grips: "
                     + gripLeft.ToString("0.00") + " / " + gripRight.ToString("0.00"));
                 Check(pegLeft < 0.2f && pegRight < 0.2f, body + ": feet are off the pegs: "
                     + pegLeft.ToString("0.00") + " / " + pegRight.ToString("0.00"));
                 Check(handL.position.x < handR.position.x, body + ": the rider crossed the arms");
                 Check(head.position.y > anchors.Seat.y + 0.55f, body + ": the rider slumps below the bars");
+                RoaApocalypseCharacterSkin skin = character.GetComponent<RoaApocalypseCharacterSkin>();
+                Check(skin != null && skin.ActivePrefab != null, body + ": visible rider skin is unavailable");
+                skin.SyncPose();
+                Transform visibleLeftHand = VisibleBone(skin, "Hand_L");
+                Transform visibleRightHand = VisibleBone(skin, "Hand_R");
+                Transform visibleLeftFoot = VisibleBone(skin, "Ankle_L");
+                Transform visibleRightFoot = VisibleBone(skin, "Ankle_R");
+                Check(visibleLeftHand != null && visibleRightHand != null && visibleLeftFoot != null && visibleRightFoot != null,
+                    body + ": visible rider limbs are missing");
+                float visibleGripError = Mathf.Max(Vector3.Distance(visibleLeftHand.position, anchors.GripLeft),
+                    Vector3.Distance(visibleRightHand.position, anchors.GripRight));
+                float visiblePegError = Mathf.Max(Vector3.Distance(visibleLeftFoot.position, anchors.PegLeft),
+                    Vector3.Distance(visibleRightFoot.position, anchors.PegRight));
+                Check(visibleGripError < 0.18f, body + ": visible hands miss the handlebar by " + visibleGripError.ToString("0.000"));
+                Check(visiblePegError < 0.18f, body + ": visible feet miss the pegs by " + visiblePegError.ToString("0.000"));
                 float seatedPelvisY = pelvis.position.y;
                 int skinned = 0;
                 foreach (SkinnedMeshRenderer renderer in character.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -254,6 +374,10 @@ namespace RealmOfAshes.EditorTools
                 float lowest = BakedLowestY(character);
                 Check(lowest > 0.06f, body + ": the rider's feet still touch the ground (lowest skinned point "
                     + lowest.ToString("0.000") + " m)");
+                if (itemId == "motorcycle")
+                    Check(lowest > 0.28f && lowest < 0.37f,
+                        body + ": boot sole misses the raised foot peg (lowest point "
+                        + lowest.ToString("0.000") + " m)");
                 if (capture)
                 {
                     // Дальше позу держит обычный LateUpdate каждого кадра, снимки — с включённой камерой.
@@ -262,6 +386,13 @@ namespace RealmOfAshes.EditorTools
                     float far = vehicle.Cab ? 2.2f : 1f;
                     await Shoot(camera, anchors, new Vector3(-3.4f, 1.0f, 0.1f) * far, 30f, Path.Combine(captureDirectory, shot + "-side.png"));
                     await Shoot(camera, anchors, new Vector3(7.5f, 9.5f, -7.5f), 24f * far, Path.Combine(captureDirectory, shot + "-game.png"));
+                    if (parts[0] == "male")
+                    {
+                        await Shoot(camera, anchors, new Vector3(7.5f, 9.5f, -7.5f), 24f * far,
+                            Path.Combine(captureDirectory, shot + "-desktop-landscape.png"), 1280, 720);
+                        await Shoot(camera, anchors, new Vector3(7.5f, 9.5f, -7.5f), 24f * far,
+                            Path.Combine(captureDirectory, shot + "-mobile-landscape.png"), 960, 540);
+                    }
                     await Shoot(camera, anchors, new Vector3(2.4f, 1.7f, 3.0f) * far, 30f, Path.Combine(captureDirectory, shot + "-front.png"));
                     if (vehicle.Cab)
                     {
@@ -277,6 +408,60 @@ namespace RealmOfAshes.EditorTools
                         await Shoot(camera, anchors, new Vector3(-1.2f, 1.1f, 1.9f), 34f, Path.Combine(captureDirectory, shot + "-xray-front.png"));
                         foreach (Renderer renderer in hidden) renderer.enabled = true;
                     }
+                }
+
+                // Real presentation path on a reproducible inclined ground:
+                // wheels must clear the plane while the rider keeps the grips.
+                float slopeMinClearance = 0f, slopeMaxClearance = 0f;
+                GameObject slopePlane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                slopePlane.name = "VehicleSlopeProbeGround";
+                slopePlane.layer = Layer;
+                slopePlane.transform.localScale = new Vector3(2f, 1f, 2f);
+                slopePlane.transform.rotation = Quaternion.FromToRotation(Vector3.up,
+                    new Vector3(-0.1f, 1f, -0.22f).normalized);
+                Material slopeMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")
+                    ?? Shader.Find("Standard"));
+                slopeMaterial.color = new Color(0.44f, 0.34f, 0.23f);
+                slopePlane.GetComponent<Renderer>().sharedMaterial = slopeMaterial;
+                try
+                {
+                    RoaVehicleView.EditorGroundHeight = (x, z, reference) => 0.1f * x + 0.22f * z;
+                    float settleUntil = Time.realtimeSinceStartup + 0.7f;
+                    do
+                    {
+                        Pose(character, animation, lateUpdate, new Vector3(0f, 0f, 5f), 1);
+                        await Task.Yield();
+                    }
+                    while (Time.realtimeSinceStartup < settleUntil);
+                    Vector2 clearance = vehicle.EditorWheelClearanceRange();
+                    slopeMinClearance = clearance.x;
+                    slopeMaxClearance = clearance.y;
+                    Debug.Log("[ROA RIDER] " + body + " slope wheel clearance "
+                        + clearance.x.ToString("0.000") + ".." + clearance.y.ToString("0.000") + " m");
+                    Check(clearance.x >= -0.015f, body + ": wheel enters sloped ground by "
+                        + (-clearance.x).ToString("0.000") + " m");
+                    Check(clearance.y < 0.08f, body + ": wheel floats above sloped ground by "
+                        + clearance.y.ToString("0.000") + " m");
+                    Check(Quaternion.Angle(character.transform.localRotation, Quaternion.identity) > 5f,
+                        body + ": chassis stays horizontal on sloped ground");
+                    if (capture && parts[0] == "male" && vehicle.TryGetAnchors(out RoaVehicleView.Anchors sloped))
+                    {
+                        await Shoot(camera, sloped, new Vector3(-5.4f, 1.8f, 0.1f) * (vehicle.Cab ? 1.6f : 1f),
+                            38f, Path.Combine(captureDirectory, shot + "-slope-desktop-landscape.png"), 1280, 720);
+                        await Shoot(camera, sloped, new Vector3(-5.4f, 1.8f, 0.1f) * (vehicle.Cab ? 1.6f : 1f),
+                            38f, Path.Combine(captureDirectory, shot + "-slope-mobile-landscape.png"), 960, 540);
+                    }
+                }
+                finally
+                {
+                    RoaVehicleView.EditorGroundHeight = null;
+                    UnityEngine.Object.Destroy(slopePlane);
+                    UnityEngine.Object.Destroy(slopeMaterial);
+                }
+                for (int frame = 0; frame < 20; frame++)
+                {
+                    Pose(character, animation, lateUpdate, new Vector3(0f, 0f, 5f), 1);
+                    await Task.Yield();
                 }
 
                 // Вираж: поворот направо 90°/с на 9 м/с — крен вправо (отрицательный угол).
@@ -330,7 +515,12 @@ namespace RealmOfAshes.EditorTools
                     ["handToGripMetres"] = new JArray(Math.Round(gripLeft, 3), Math.Round(gripRight, 3)),
                     ["footToPegMetres"] = new JArray(Math.Round(pegLeft, 3), Math.Round(pegRight, 3)),
                     ["leanDegrees"] = Math.Round(lean, 2),
-                    ["wheelSpinDegrees"] = Math.Round(spun, 2)
+                    ["wheelSpinDegrees"] = Math.Round(spun, 2),
+                    ["slowestVisibleWheelDegrees"] = Math.Round(slowestVisibleWheel, 2),
+                    ["visibleGripErrorMetres"] = Math.Round(visibleGripError, 4),
+                    ["visiblePegErrorMetres"] = Math.Round(visiblePegError, 4),
+                    ["slopeWheelClearanceMetres"] = new JArray(Math.Round(slopeMinClearance, 4),
+                        Math.Round(slopeMaxClearance, 4))
                 };
             }
             finally
@@ -356,8 +546,11 @@ namespace RealmOfAshes.EditorTools
             }
         }
 
+
         private static Transform Bone(RoaCharacterView character, string name)
         {
+            var skin=character.GetComponent<RoaApocalypseCharacterSkin>();
+            if(skin!=null && skin.NativeAnimation)return skin.PhysicalBone(name);
             foreach (Transform node in character.GetComponentsInChildren<Transform>(true))
             {
                 if (node.name != name) continue;
@@ -365,6 +558,27 @@ namespace RealmOfAshes.EditorTools
                 return node;
             }
             return null;
+        }
+
+        private static Transform VisibleBone(RoaApocalypseCharacterSkin skin, string name)
+        {
+            foreach (Transform node in skin.GetComponentsInChildren<Transform>(true))
+                if (node.name == name) return node;
+            return null;
+        }
+
+        private static List<Transform> VisibleWheels(RoaVehicleView vehicle)
+        {
+            var nodes = new List<Transform>();
+            foreach (Transform node in vehicle.GetComponentsInChildren<Transform>(true))
+            {
+                string name = node.name;
+                if (name.IndexOf("Wheel", StringComparison.OrdinalIgnoreCase) < 0 || name.Contains("Cover")
+                    || name.Contains("Armour") || name.Contains("Spike") || name.Contains("Steering")) continue;
+                Renderer renderer = node.GetComponent<Renderer>();
+                if (renderer != null && renderer.enabled && node.gameObject.activeInHierarchy) nodes.Add(node);
+            }
+            return nodes;
         }
 
         private static Camera BuildRig(GameObject rig)
@@ -408,14 +622,13 @@ namespace RealmOfAshes.EditorTools
         /// скиннинга. Рендер по запросу посреди кадра показал бы скиннинг прошлого
         /// кадра — стоящего, а не сидящего седока.
         /// </summary>
-        private static async Task Shoot(Camera camera, RoaVehicleView.Anchors anchors, Vector3 offset, float fov, string path)
+        private static async Task Shoot(Camera camera, RoaVehicleView.Anchors anchors, Vector3 offset, float fov,
+                                        string path, int width = 960, int height = 720)
         {
             Vector3 focus = anchors.Seat + anchors.Up * 0.05f;
             camera.fieldOfView = fov;
             camera.transform.position = focus + offset;
             camera.transform.LookAt(focus);
-            const int width = 960;
-            const int height = 720;
             RenderTexture target = RenderTexture.GetTemporary(width, height, 24);
             RenderTexture previous = RenderTexture.active;
             var pixels = new Texture2D(width, height, TextureFormat.RGBA32, false);

@@ -404,7 +404,7 @@ namespace RealmOfAshes.EditorTools
         private static List<string> ExpectedControls()
         {
             var expected = new List<string> { "CreateCharacter", "CreatorBack", "Input" };
-            foreach (string key in new[] { "sex", "body", "face", "hair", "hairColor" })
+            foreach (string key in new[] { "sex", "hair", "hairColor" })
             {
                 expected.Add("Prev-" + key);
                 expected.Add("Next-" + key);

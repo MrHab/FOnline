@@ -396,7 +396,7 @@
     {
       "id": "klimAmmoWorks",
       "x": 143,
-      "y": 258,
+      "y": 256.25,
       "kind": "outpost",
       "locationCount": 1,
       "locationId": "klimAmmoWorks",
@@ -415,7 +415,7 @@
     },
     {
       "id": "resourceKlimQuarry",
-      "x": 112,
+      "x": 103,
       "y": 250,
       "kind": "resource",
       "locationCount": 1,
@@ -455,8 +455,8 @@
     },
     {
       "id": "clanHydroNode2",
-      "x": 230,
-      "y": 210,
+      "x": 222.4375,
+      "y": 217.875,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanHydroNode2",
@@ -495,8 +495,8 @@
     },
     {
       "id": "roadOutpost",
-      "x": 201,
-      "y": 217,
+      "x": 204.875,
+      "y": 216.625,
       "kind": "outpost",
       "locationCount": 1,
       "locationId": "roadOutpost",
@@ -515,8 +515,8 @@
     },
     {
       "id": "resourceDryWaterPump",
-      "x": 211,
-      "y": 231,
+      "x": 205.875,
+      "y": 227.375,
       "kind": "resource",
       "locationCount": 1,
       "locationId": "resourceDryWaterPump",
@@ -556,7 +556,7 @@
     {
       "id": "clanFilterT6",
       "x": 213,
-      "y": 182,
+      "y": 182.1875,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanFilterT6",
@@ -595,8 +595,8 @@
     },
     {
       "id": "scrapOutpost",
-      "x": 133,
-      "y": 205,
+      "x": 133.5,
+      "y": 207,
       "kind": "outpost",
       "locationCount": 1,
       "locationId": "scrapOutpost",
@@ -616,7 +616,7 @@
     {
       "id": "scrapFoundry",
       "x": 52,
-      "y": 236,
+      "y": 237,
       "kind": "outpost",
       "locationCount": 1,
       "locationId": "scrapFoundry",
@@ -635,7 +635,7 @@
     },
     {
       "id": "resourceIronMine",
-      "x": 58,
+      "x": 56.875,
       "y": 252,
       "kind": "resource",
       "locationCount": 1,
@@ -675,8 +675,8 @@
     },
     {
       "id": "antHive",
-      "x": 42,
-      "y": 174,
+      "x": 43.125,
+      "y": 173.3125,
       "kind": "lair",
       "locationCount": 1,
       "locationId": "antHive",
@@ -695,8 +695,8 @@
     },
     {
       "id": "clanOreExchange",
-      "x": 170,
-      "y": 170,
+      "x": 173.5,
+      "y": 170.75,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanOreExchange",
@@ -715,8 +715,8 @@
     },
     {
       "id": "clanFactoryCycle",
-      "x": 150,
-      "y": 210,
+      "x": 151.875,
+      "y": 208.875,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanFactoryCycle",
@@ -756,7 +756,7 @@
     {
       "id": "oldDepot",
       "x": 147,
-      "y": 166,
+      "y": 165.125,
       "kind": "complex",
       "locationCount": 1,
       "locationId": "oldDepot",
@@ -775,7 +775,7 @@
     },
     {
       "id": "resourceTireDepot",
-      "x": 82,
+      "x": 82.875,
       "y": 151,
       "kind": "resource",
       "locationCount": 1,
@@ -796,7 +796,7 @@
     {
       "id": "clanDepotBypass",
       "x": 255,
-      "y": 143,
+      "y": 142.375,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanDepotBypass",
@@ -816,7 +816,7 @@
     {
       "id": "resourceSiliconRidge",
       "x": 274,
-      "y": 139,
+      "y": 137.5,
       "kind": "resource",
       "locationCount": 1,
       "locationId": "resourceSiliconRidge",
@@ -835,8 +835,8 @@
     },
     {
       "id": "geckoCanyon",
-      "x": 332,
-      "y": 83,
+      "x": 333.5625,
+      "y": 85.1875,
       "kind": "lair",
       "locationCount": 1,
       "locationId": "geckoCanyon",
@@ -875,8 +875,8 @@
     },
     {
       "id": "clanChalkSluice",
-      "x": 290,
-      "y": 130,
+      "x": 291.9375,
+      "y": 129,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanChalkSluice",
@@ -916,7 +916,7 @@
     {
       "id": "relayOutpost",
       "x": 270,
-      "y": 200,
+      "y": 202.375,
       "kind": "outpost",
       "locationCount": 1,
       "locationId": "relayOutpost",
@@ -976,7 +976,7 @@
     {
       "id": "mutantCrater",
       "x": 315,
-      "y": 143,
+      "y": 142.1875,
       "kind": "lair",
       "locationCount": 1,
       "locationId": "mutantCrater",
@@ -995,8 +995,8 @@
     },
     {
       "id": "vectorLab",
-      "x": 290,
-      "y": 150,
+      "x": 291.8125,
+      "y": 148.875,
       "kind": "complex",
       "locationCount": 1,
       "locationId": "vectorLab",
@@ -1015,8 +1015,8 @@
     },
     {
       "id": "clanRelayEast",
-      "x": 250,
-      "y": 190,
+      "x": 253.5625,
+      "y": 190.875,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanRelayEast",
@@ -1035,8 +1035,8 @@
     },
     {
       "id": "resourceChemSpring",
-      "x": 158,
-      "y": 82,
+      "x": 157.375,
+      "y": 82.5,
       "kind": "resource",
       "locationCount": 1,
       "locationId": "resourceChemSpring",
@@ -1075,8 +1075,8 @@
     },
     {
       "id": "radscorpionNest",
-      "x": 286,
-      "y": 34,
+      "x": 286.125,
+      "y": 33.125,
       "kind": "lair",
       "locationCount": 1,
       "locationId": "radscorpionNest",
@@ -1096,7 +1096,7 @@
     {
       "id": "balanceBunker",
       "x": 247,
-      "y": 49,
+      "y": 47.875,
       "kind": "complex",
       "locationCount": 1,
       "locationId": "balanceBunker",
@@ -1116,7 +1116,7 @@
     {
       "id": "cascadeRegenerator",
       "x": 205,
-      "y": 65,
+      "y": 63.5,
       "kind": "complex",
       "locationCount": 1,
       "locationId": "cascadeRegenerator",
@@ -1135,8 +1135,8 @@
     },
     {
       "id": "clanFortZero",
-      "x": 218,
-      "y": 44,
+      "x": 216.375,
+      "y": 42.75,
       "kind": "clan_base",
       "locationCount": 1,
       "locationId": "clanFortZero",
@@ -1155,8 +1155,8 @@
     },
     {
       "id": "wasteland",
-      "x": 78,
-      "y": 65,
+      "x": 77,
+      "y": 63.75,
       "kind": "outpost",
       "locationCount": 1,
       "locationId": "wasteland",
@@ -1175,8 +1175,8 @@
     },
     {
       "id": "coreZone",
-      "x": 190,
-      "y": 150,
+      "x": 191.875,
+      "y": 149.125,
       "kind": "complex",
       "locationCount": 1,
       "locationId": "coreZone",
@@ -1190,86 +1190,6 @@
       "note": "Сердцевина. central-installation, metro-platforms.",
       "macroRegion": "middle_vein",
       "visualProfile": "territory-core-v1",
-      "worldRevision": "kromka-1",
-      "roadAccess": true
-    },
-    {
-      "id": "coreBaseUprava",
-      "x": 190,
-      "y": 182,
-      "kind": "settlement",
-      "locationCount": 1,
-      "locationId": "coreBaseUprava",
-      "capital": false,
-      "capitalFaction": "",
-      "hidden": true,
-      "danger": 1,
-      "model": "wastelandShack",
-      "modelScale": 1,
-      "rotationY": 0,
-      "note": "Узел Управы. metro-gate, faction-yard.",
-      "macroRegion": "middle_vein",
-      "visualProfile": "territory-base-uprava-v1",
-      "worldRevision": "kromka-1",
-      "roadAccess": true
-    },
-    {
-      "id": "coreBaseArtels",
-      "x": 158,
-      "y": 150,
-      "kind": "settlement",
-      "locationCount": 1,
-      "locationId": "coreBaseArtels",
-      "capital": false,
-      "capitalFaction": "",
-      "hidden": true,
-      "danger": 1,
-      "model": "wastelandShack",
-      "modelScale": 1,
-      "rotationY": 0,
-      "note": "Артельный узел. metro-gate, faction-yard.",
-      "macroRegion": "middle_vein",
-      "visualProfile": "territory-base-free_artels-v1",
-      "worldRevision": "kromka-1",
-      "roadAccess": true
-    },
-    {
-      "id": "coreBaseContour",
-      "x": 222,
-      "y": 150,
-      "kind": "settlement",
-      "locationCount": 1,
-      "locationId": "coreBaseContour",
-      "capital": false,
-      "capitalFaction": "",
-      "hidden": true,
-      "danger": 1,
-      "model": "wastelandShack",
-      "modelScale": 1,
-      "rotationY": 0,
-      "note": "Узел Контура. metro-gate, faction-yard.",
-      "macroRegion": "middle_vein",
-      "visualProfile": "territory-base-contour-v1",
-      "worldRevision": "kromka-1",
-      "roadAccess": false
-    },
-    {
-      "id": "coreBaseLeague",
-      "x": 210,
-      "y": 127,
-      "kind": "settlement",
-      "locationCount": 1,
-      "locationId": "coreBaseLeague",
-      "capital": false,
-      "capitalFaction": "",
-      "hidden": true,
-      "danger": 1,
-      "model": "wastelandShack",
-      "modelScale": 1,
-      "rotationY": 0,
-      "note": "Узел Лиги. metro-gate, faction-yard.",
-      "macroRegion": "tract_isthmus",
-      "visualProfile": "territory-base-tract_league-v1",
       "worldRevision": "kromka-1",
       "roadAccess": true
     }
@@ -1587,8 +1507,49 @@
         [
           218,
           44
+        ],
+        [
+          216.375,
+          44
         ]
-      ]
+      ],
+      "facilityAccess": {
+        "locationId": "clanFortZero",
+        "sourcePoints": [
+          [
+            304,
+            54
+          ],
+          [
+            291,
+            48
+          ],
+          [
+            274,
+            46
+          ],
+          [
+            260,
+            48
+          ],
+          [
+            247,
+            49
+          ],
+          [
+            245,
+            37
+          ],
+          [
+            232,
+            32
+          ],
+          [
+            218,
+            44
+          ]
+        ]
+      }
     }
   ],
   "migration": [
@@ -1618,5 +1579,5 @@
       "spawnId": "keys-arrival"
     }
   ],
-  "contentHash": "77b830e78f48be8024023454a6b47a95f7ab982ae87bf7da7de90d1924d7b0c7"
+  "contentHash": "be694e6212ea0c80d3cb16cf36f5e0e447a571631fc654db9df5ba9c6c60313c"
 }

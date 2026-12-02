@@ -43,6 +43,7 @@ namespace RealmOfAshes.Net
         [JsonProperty("factionId")] public string FactionId;
         [JsonProperty("locationId")] public string LocationId;
         [JsonProperty("appearance")] public JObject Appearance;
+        [JsonProperty("equipment")] public JObject Equipment;
         /// <summary>Сервер (listStoredUserCharacters) отдаёт updatedAt, не savedAt.</summary>
         [JsonProperty("updatedAt")] public long UpdatedAt;
         [JsonProperty("createdAt")] public long CreatedAt;
@@ -71,6 +72,11 @@ namespace RealmOfAshes.Net
         [JsonProperty("controlType")] public string ControlType = "keyboard_mouse";
         [JsonProperty("characterId")] public string CharacterId;
         [JsonProperty("enemyFrameVersion")] public int EnemyFrameVersion = 1;
+        [JsonProperty("playerFrameVersion")] public int PlayerFrameVersion = 1;
+        [JsonProperty("movementSequenceVersion")] public int MovementSequenceVersion = 1;
+        [JsonProperty("playerFrameBinaryVersion")] public int PlayerFrameBinaryVersion = 1;
+        [JsonProperty("playerFrameCompressionVersion")] public int PlayerFrameCompressionVersion = RoaPlayerFrameCompression.CapabilityVersion;
+        [JsonProperty("playerSnapshotVersion")] public int PlayerSnapshotVersion = 1;
 
         // Ниже — только для первого входа новым персонажем. Для существующего
         // персонажа поля остаются null и не сериализуются: сервер проверяет их
@@ -162,6 +168,7 @@ namespace RealmOfAshes.Net
     {
         [JsonProperty("movementNoiseMultiplier")] public float MovementNoiseMultiplier = 1f;
         [JsonProperty("id")] public string Id;
+        [JsonProperty("movementWireId")] public long MovementWireId;
         [JsonProperty("characterId")] public string CharacterId;
         [JsonProperty("name")] public string Name;
         [JsonProperty("deviceType")] public string DeviceType;
@@ -180,6 +187,7 @@ namespace RealmOfAshes.Net
         [JsonProperty("angle")] public float Angle;
         [JsonProperty("crouching")] public bool Crouching;
         [JsonProperty("moving")] public bool Moving;
+        [JsonProperty("invisible")] public bool Invisible;
         [JsonProperty("turning")] public bool Turning;
         /// <summary>Что игрок сейчас собирает (ore, wood, fiber, oil, hide); пусто — не собирает.</summary>
         [JsonProperty("gathering")] public string Gathering;
@@ -195,6 +203,7 @@ namespace RealmOfAshes.Net
         [JsonProperty("level")] public int Level;
         [JsonProperty("weapon")] public string Weapon;
         [JsonProperty("equipment")] public JObject Equipment;
+        [JsonProperty("weaponVisuals")] public JObject WeaponVisuals;
         [JsonProperty("injuries")] public JObject Injuries;
         [JsonProperty("locationId")] public string LocationId;
         [JsonProperty("roomId")] public string RoomId;
@@ -216,6 +225,7 @@ namespace RealmOfAshes.Net
         [JsonProperty("vx")] public float Vx;
         [JsonProperty("vz")] public float Vz;
         [JsonProperty("moving")] public bool Moving;
+        [JsonProperty("invisible")] public bool Invisible;
         [JsonProperty("crouching")] public bool Crouching;
         [JsonProperty("turning")] public bool Turning;
     }
@@ -226,10 +236,10 @@ namespace RealmOfAshes.Net
         [JsonProperty("roomId")] public string RoomId;
         [JsonProperty("locationId")] public string LocationId;
         [JsonProperty("t")] public long T;
-        [JsonProperty("player")] public PlayerMovement Player;
+        [JsonProperty("player")] public PlayerMovement? Player;
     }
 
-    public sealed class PlayerMovement
+    public struct PlayerMovement
     {
         [JsonProperty("id")] public string Id;
         [JsonProperty("seq")] public long Seq;
@@ -239,8 +249,26 @@ namespace RealmOfAshes.Net
         [JsonProperty("vz")] public float Vz;
         [JsonProperty("angle")] public float Angle;
         [JsonProperty("moving")] public bool Moving;
+        [JsonProperty("invisible")] public bool Invisible;
         [JsonProperty("crouching")] public bool Crouching;
         [JsonProperty("turning")] public bool Turning;
+    }
+
+    public sealed class PlayerFrameEvent
+    {
+        [JsonProperty("roomId")] public string RoomId;
+        [JsonProperty("t")] public long T;
+        [JsonProperty("players")] public JArray Players;
+    }
+
+    public sealed class PlayerVitals
+    {
+        public string Id;
+        public int Hp, MaxHp, MaxAp;
+        public float Ap;
+        public bool Dead, Downed, Invisible;
+        public long DownedUntil;
+        public string Gathering;
     }
 
     public sealed class SessionRejected
@@ -280,6 +308,7 @@ namespace RealmOfAshes.Net
         public const int HasSpeech = 32;
         public const int AttackTelegraph = 64;
         public const int RangedAttackTelegraph = 128;
+        public const int Crouching = 256;
     }
 
     #endregion

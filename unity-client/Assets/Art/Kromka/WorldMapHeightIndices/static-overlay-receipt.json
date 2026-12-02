@@ -1,0 +1,19 @@
+{
+  "schema": "roa.worldMapStaticOverlay.v1",
+  "producerFingerprint": "3be5eb06ab55e456e02a0093ffd91780012e47feca5f5c843ab44366a2a349dc",
+  "inputsFingerprint": "2121059dbcad2dde5213b0a05be5f9887ee1e8fc7466bd748c2767ce7127957f",
+  "outputs": [
+    {
+      "path": "Assets/Resources/RealmOfAshes/WorldMapStaticOverlay-desktop.asset",
+      "sha256": "163bc7ed4c7cc7763f5b2bdad64a286ced458e37d02e5f5da2c5ea14fe2e1976",
+      "metaSHA256": "dd3667ec9cc40a7bbb9edc2c7b7becdd01ef58dd6c4fb172825ae2302c60d3e0",
+      "dependencyHash": "3560285725b44464bf4e4c5ecd995c0f"
+    },
+    {
+      "path": "Assets/Resources/RealmOfAshes/WorldMapStaticOverlay-mobile.asset",
+      "sha256": "72a374c3b440c5f5a81866abb72cf5d88f8e04914c17cf20ebbb34ba08c6f421",
+      "metaSHA256": "10df16c5c91fa64fc17ba24ea00cbadd2e34ad97789e90e69add42c00edbe97d",
+      "dependencyHash": "07b095d1683e779c33aedf9b4f729467"
+    }
+  ]
+}

@@ -5,15 +5,17 @@ using Newtonsoft.Json.Linq;
 using RealmOfAshes.Net;
 using RealmOfAshes.World;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace RealmOfAshes.Game
 {
     /// <summary>
     /// Стрельба по врагам.
     ///
-    /// Урон считает ТОЛЬКО сервер. Клиент выбирает цель, шлёт визуальное реле
-    /// <c>shoot</c> для остальных игроков и авторитетный запрос <c>enemyHit</c>,
-    /// а затем показывает то, что вернул ответ: попадание, промах, урон, смерть.
+    /// Урон считает ТОЛЬКО сервер. Клиент выбирает цель и отправляет авторитетный
+    /// запрос. Визуальное реле <c>shoot</c> и эффекты выстрела запускаются только
+    /// после принятия атаки сервером.
     /// Никакого локального расчёта урона нет и быть не должно —
     /// docs/wiki/SERVER_AUTHORITATIVE_RULES.md.
     ///
@@ -126,13 +128,43 @@ namespace RealmOfAshes.Game
         private const float BlockedAttackFeedbackSeconds = 1f;
         private float _nextBlockedAttackFeedbackAt = -100f;
         private bool _desktopBlockedAttackHeld;
+        private bool _desktopUiPressHeld;
+        private readonly List<RaycastResult> _uiRaycastResults = new List<RaycastResult>();
         private bool _gatherClickHeld;
         private int _shotSeq;
         private string _fireMode = "single";
         private string _modeWeapon = string.Empty;
         private JObject _hoverTarget;
+        public string ArtifactAimTargetId { get { return _hoverTarget?["id"]?.ToString() ?? string.Empty; } }
+
+        /// <summary>Presentation focus only; never reveals a target hidden by gameplay LOS.</summary>
+        public bool TryGetCutawayFocus(out Vector3 feet)
+        {
+            feet = _hoverPosition;
+            return InputEnabled && !RoaGameBootstrap.BlocksWorldHud && _hoverTarget != null
+                && _hoverTarget["dead"]?.Value<bool>() != true
+                && Fog != null && Fog.Ready
+                && Fog.IsVisible(feet, _hoverTarget["crouching"]?.Value<bool>() == true);
+        }
+
+        public bool ResolveArtifactTargetAtScreenPoint(Vector2 screen, out string targetId)
+        {
+            targetId = string.Empty;
+            Camera camera = Camera.main;
+            if (camera == null || Enemies == null) return false;
+            Ray ray = camera.ScreenPointToRay(screen);
+            bool enemyFound = Enemies.TryFindTargetUnderCursor(ray,
+                out string enemyId, out _, out float enemyDistance);
+            PublicPlayer remote = null;
+            float remoteDistance = float.PositiveInfinity;
+            bool remoteFound = RemotePlayers != null && RemotePlayers.TryFindTargetUnderCursor(ray,
+                out remote, out _, out remoteDistance);
+            if (remoteFound && (!enemyFound || remoteDistance < enemyDistance))
+                targetId = remote.Id ?? string.Empty;
+            else if (enemyFound) targetId = enemyId ?? string.Empty;
+            return !string.IsNullOrEmpty(targetId);
+        }
         private Vector3 _hoverPosition;
-        private float _nextHoverAt;
         private string _mobileAimTargetId = string.Empty;
         private Vector3 _mobileAimPosition;
         private RoaTargetingFeedback _targetingFeedback;
@@ -149,6 +181,8 @@ namespace RealmOfAshes.Game
         /// <summary>Всплывающий текст над целью: (текст, мир, до какого времени).</summary>
         private readonly List<FloatingText> _floating = new List<FloatingText>();
         private readonly List<HitConfirmation> _hitConfirmations = new List<HitConfirmation>();
+        private readonly Dictionary<string, RoaNpcGrenadeFlightVisual> _npcGrenadeFlights =
+            new Dictionary<string, RoaNpcGrenadeFlightVisual>();
         private const float RemotePlayerHitRadius = 0.58f;
         private const int HitConfirmationLimit = 12;
 
@@ -182,6 +216,8 @@ namespace RealmOfAshes.Game
             if (Socket == null) return;
             Socket.OnEnemyAttack += HandleEnemyAttack;
             Socket.OnEnemyAttackMiss += HandleEnemyAttackMiss;
+            Socket.OnEnemyGrenadeTelegraph += HandleEnemyGrenadeTelegraph;
+            Socket.OnEnemyGrenadeDetonate += HandleEnemyGrenadeDetonate;
             Socket.OnPlayerDamaged += HandlePlayerDamaged;
             Socket.OnPlayerStatusEffect += HandlePlayerStatusEffect;
             Socket.OnEnemyKilled += HandleEnemyKilled;
@@ -195,9 +231,14 @@ namespace RealmOfAshes.Game
             _meleePresentationToken = string.Empty;
             _meleeVisualStartedAt = -100f;
             _combatPresentationUntil = -100f;
+            foreach (RoaNpcGrenadeFlightVisual flight in _npcGrenadeFlights.Values)
+                if (flight != null) Destroy(flight.gameObject);
+            _npcGrenadeFlights.Clear();
             if (Socket == null) return;
             Socket.OnEnemyAttack -= HandleEnemyAttack;
             Socket.OnEnemyAttackMiss -= HandleEnemyAttackMiss;
+            Socket.OnEnemyGrenadeTelegraph -= HandleEnemyGrenadeTelegraph;
+            Socket.OnEnemyGrenadeDetonate -= HandleEnemyGrenadeDetonate;
             Socket.OnPlayerDamaged -= HandlePlayerDamaged;
             Socket.OnPlayerStatusEffect -= HandlePlayerStatusEffect;
             Socket.OnEnemyKilled -= HandleEnemyKilled;
@@ -205,27 +246,25 @@ namespace RealmOfAshes.Game
         }
 
         /// <summary>
-        /// A-Life опасных клеток: группа подходит к сцене с края или отступает.
-        /// Строка — в журнал HUD и надписью над персонажем (на телефоне журнала нет).
+        /// A-Life опасных клеток: группа подходит к сцене с края или следует маршруту.
+        /// Полный текст — в системный чат и очередь экранных уведомлений.
         /// </summary>
         private void HandleDangerCellNotice(JObject payload)
         {
             string text = payload?["text"]?.ToString();
             if (string.IsNullOrWhiteSpace(text)) return;
             AddLog(text);
-            if (Player != null)
-                Float(text, Player.transform.position + Vector3.up * 0.6f, new Color(0.97f, 0.72f, 0.3f));
+            EnsureFeedbackCanvas()?.ShowNotice(text, new Color(0.97f, 0.72f, 0.3f));
         }
 
         /// <summary>
-        /// Событие мира (смена погоды): строка в журнал HUD и надпись над персонажем —
-        /// на телефоне журнала нет.
+        /// Событие мира (смена погоды): полный текст в чате и экранном уведомлении.
         /// </summary>
         public void AnnounceWorld(string text, Color color)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
             AddLog(text);
-            if (Player != null) Float(text, Player.transform.position + Vector3.up * 0.6f, color);
+            EnsureFeedbackCanvas()?.ShowNotice(text, color);
         }
 
         private void HandleEnemyAttack(JObject payload)
@@ -237,9 +276,11 @@ namespace RealmOfAshes.Game
             string name = payload["enemyName"]?.ToString() ?? "Противник";
             string type = payload["damageType"]?.ToString() ?? "ballistic";
             bool critical = payload["critical"]?.ToObject<bool>() == true;
-            bool hasSource = payload["x"] != null && payload["z"] != null;
+            bool impactSource = payload["impactX"] != null && payload["impactZ"] != null;
+            bool hasSource = impactSource || (payload["x"] != null && payload["z"] != null);
             Vector3 source = hasSource
-                ? RoaCoords.ToUnity(payload["x"].ToObject<float>(), payload["z"].ToObject<float>())
+                ? RoaCoords.ToUnity((impactSource ? payload["impactX"] : payload["x"]).ToObject<float>(),
+                    (impactSource ? payload["impactZ"] : payload["z"]).ToObject<float>())
                 : Vector3.zero;
             if (hasSource) Player.View?.PlayHit(source, damage, critical);
             else Player.View?.PlayHit();
@@ -251,6 +292,63 @@ namespace RealmOfAshes.Game
                 + (absorbed > 0 ? ", броня " + absorbed : string.Empty));
             if (payload["secondChance"]?.ToObject<bool>() == true)
                 AddLog("Второй шанс: смертельный удар оставил 1 HP.");
+        }
+
+        private void HandleEnemyGrenadeTelegraph(JObject payload)
+        {
+            if (payload == null || Player == null || payload["x"] == null || payload["z"] == null) return;
+            Vector3 impact = EnemyGrenadeImpact(payload);
+            if (Vector3.Distance(Player.transform.position, impact) > 14f) return;
+            Float("ГРАНАТА!", impact + Vector3.up * 0.45f, new Color(1f, 0.58f, 0.18f));
+            if (Vector3.Distance(Player.transform.position, impact)
+                <= Mathf.Max(2f, payload["radius"]?.ToObject<float>() ?? 2.8f) + 3f)
+                AddLog((payload["enemyName"]?.ToString() ?? "Налётчик") + " бросает гранату — уходите из зоны взрыва!");
+            string enemyId = payload["enemyId"]?.ToString();
+            if (string.IsNullOrEmpty(enemyId) || Enemies == null) return;
+            if (_npcGrenadeFlights.TryGetValue(enemyId, out RoaNpcGrenadeFlightVisual previous)
+                && previous != null) Destroy(previous.gameObject);
+            _npcGrenadeFlights.Remove(enemyId);
+            RoaNpcGrenadeFlightVisual flight = RoaNpcGrenadeFlightVisual.TryCreate(this,
+                Enemies, enemyId, impact, payload["t"]?.ToObject<long>() ?? 0L,
+                payload["fuseMs"]?.ToObject<int>() ?? 1100);
+            if (flight != null) _npcGrenadeFlights[enemyId] = flight;
+        }
+
+        private void HandleEnemyGrenadeDetonate(JObject payload)
+        {
+            if (payload == null || Player == null || payload["x"] == null || payload["z"] == null) return;
+            string enemyId = payload["enemyId"]?.ToString();
+            if (!string.IsNullOrEmpty(enemyId)
+                && _npcGrenadeFlights.TryGetValue(enemyId, out RoaNpcGrenadeFlightVisual flight))
+            {
+                if (flight != null) Destroy(flight.gameObject);
+                _npcGrenadeFlights.Remove(enemyId);
+            }
+            Vector3 impact = EnemyGrenadeImpact(payload);
+            if (Vector3.Distance(Player.transform.position, impact) > 24f) return;
+            float radius = Mathf.Max(0.5f, payload["radius"]?.ToObject<float>() ?? 2.8f);
+            Fx?.PlayExplosion(impact, radius);
+        }
+
+        private Vector3 EnemyGrenadeImpact(JObject payload)
+        {
+            Vector3 impact = RoaCoords.ToUnity(payload["x"].ToObject<float>(),
+                payload["z"].ToObject<float>());
+            impact.y = Player != null ? Player.transform.position.y : 0f;
+            Renderer ground = Bootstrap != null && Bootstrap.Loader != null
+                ? Bootstrap.Loader.CurrentGroundRenderer : null;
+            Collider groundCollider = ground != null ? ground.GetComponent<Collider>() : null;
+            if (groundCollider != null && groundCollider.Raycast(
+                new Ray(impact + Vector3.up * 100f, Vector3.down), out RaycastHit groundHit, 200f))
+                impact.y = groundHit.point.y;
+            return impact;
+        }
+
+        internal void ForgetNpcGrenadeFlight(string enemyId, RoaNpcGrenadeFlightVisual flight)
+        {
+            if (!string.IsNullOrEmpty(enemyId)
+                && _npcGrenadeFlights.TryGetValue(enemyId, out RoaNpcGrenadeFlightVisual current)
+                && current == flight) _npcGrenadeFlights.Remove(enemyId);
         }
 
         private void HandlePlayerDamaged(JObject payload)
@@ -354,30 +452,36 @@ namespace RealmOfAshes.Game
             if (Socket.Phase != RoaSocketClient.ConnectionPhase.Joined) return;
 
             bool inputAllowed = InputAllowed();
+            bool pointerAllowed = WorldPointerAllowed();
+            UpdateHoverTarget(pointerAllowed);
             EnsureFireMode();
-            if (inputAllowed && Input.GetKeyDown(ModeKey)) CycleFireMode();
-            if (inputAllowed && Input.GetKeyDown(ReloadKey)) Reload();
+            if (inputAllowed && Input.GetKeyDown(ModeKey) && !RoaPipboyCanvas.TypingInInputField()) CycleFireMode();
+            if (inputAllowed && Input.GetKeyDown(ReloadKey) && !RoaPipboyCanvas.TypingInInputField()) Reload();
             bool mouseHeld = !MobileInputMode && Input.GetMouseButton(0);
             if (!mouseHeld) _desktopBlockedAttackHeld = false;
             if (!mouseHeld) _gatherClickHeld = false;
+            if (!mouseHeld) _desktopUiPressHeld = false;
+            if (mouseHeld && (!inputAllowed
+                || (Input.GetMouseButtonDown(0) && PointerOverInteractiveUi(Input.mousePosition))))
+                _desktopUiPressHeld = true;
             // Сбор как в Albion: клик по ресурсу, когда под курсором нет цели,
             // начинает сбор, а не выстрел, и удержание кнопки после него не стреляет.
-            // Тот же фильтр, что у выстрела (окна и PIP-ASH — в inputAllowed): проверка
-            // EventSystem в WebGL считала курсор над UI и глушила клик по узлу.
+            // Окна и PIP-ASH отсеиваются в inputAllowed; интерактивный UI
+            // проверяется только в начале нажатия, без декоративных HUD-слоёв.
             // Попадание в модель узла — явное намерение и выигрывает даже у цели
             // оружия; близость луча к точке узла — только когда цели нет.
-            if (inputAllowed && !MobileInputMode && Input.GetMouseButtonDown(0)
+            if (inputAllowed && mouseHeld && !_desktopUiPressHeld && Input.GetMouseButtonDown(0)
                 && Interaction != null
                 && Interaction.TryGatherAtScreenPoint(Input.mousePosition, _hoverTarget != null))
                 _gatherClickHeld = true;
-            if (inputAllowed && mouseHeld && !_gatherClickHeld && Time.time >= _nextRequestAt)
+            if (inputAllowed && mouseHeld && !_desktopUiPressHeld && !_gatherClickHeld
+                && Time.time >= _nextRequestAt)
             {
                 // Выстрел обрывает сбор: руки заняты оружием.
                 if (Interaction != null && Interaction.GatherActive) Interaction.StopGather(null);
                 Attack();
             }
-            UpdateHoverTarget(inputAllowed);
-            UpdateTargetingFeedback(inputAllowed);
+            UpdateTargetingFeedback(pointerAllowed);
 
             for (int i = _floating.Count - 1; i >= 0; i--)
                 if (Time.time > _floating[i].Until) _floating.RemoveAt(i);
@@ -389,11 +493,24 @@ namespace RealmOfAshes.Game
 
         private bool InputAllowed()
         {
-            return InputEnabled && !UiBlocksAttack(
-                Interaction != null && Interaction.IsPanelOpen,
-                PipboyCanvas != null && PipboyCanvas.IsOpen,
-                Pipboy != null && Pipboy.PointerOverUi,
-                Inventory != null && Inventory.IsOpen);
+            return WorldPointerAllowed() && !ArtifactAimBlocksAttack(Inventory != null && Inventory.IsArtifactAiming,
+                Inventory != null ? Inventory.ArtifactAimConsumedFrame : -1, Time.frameCount);
+        }
+
+        private bool WorldPointerAllowed()
+        {
+            return InputEnabled && !RoaGameBootstrap.BlocksWorldHud && !RoaHudLayout.Editing
+                && RoaGameBootstrap.Active?.PersonalBaseCanvas?.CapturesPlacementInput != true
+                && !UiBlocksAttack(
+                    Interaction != null && Interaction.IsPanelOpen,
+                    PipboyCanvas != null && PipboyCanvas.IsOpen,
+                    Pipboy != null && Pipboy.PointerOverUi,
+                    Inventory != null && Inventory.IsOpen);
+        }
+
+        public static bool ArtifactAimBlocksAttack(bool aiming, int consumedFrame, int currentFrame)
+        {
+            return aiming || consumedFrame == currentFrame;
         }
 
         public static bool UiBlocksAttack(bool interactionOpen, bool pipboyCanvasOpen,
@@ -402,7 +519,39 @@ namespace RealmOfAshes.Game
             return interactionOpen || pipboyCanvasOpen || pipboyOpen || inventoryOpen;
         }
 
+        public bool PointerOverInteractiveUi(Vector2 screenPoint)
+        {
+            return PointerOverInteractiveUi(screenPoint, _uiRaycastResults);
+        }
+
+        public static bool PointerOverInteractiveUi(Vector2 screenPoint, List<RaycastResult> results)
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null) return false;
+            results.Clear();
+            events.RaycastAll(new PointerEventData(events) { position = screenPoint }, results);
+            for (int i = 0; i < results.Count; i++)
+            {
+                GameObject hit = results[i].gameObject;
+                if (hit == null) continue;
+                // Decorative HUD graphics may cover the world. Only controls and
+                // panels that actually handle pointer input consume a world click.
+                if (hit.GetComponentInParent<Selectable>() != null
+                    || ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit) != null
+                    || ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit) != null
+                    || ExecuteEvents.GetEventHandler<IDragHandler>(hit) != null
+                    || ExecuteEvents.GetEventHandler<IScrollHandler>(hit) != null)
+                    return true;
+            }
+            return false;
+        }
+
         private void UpdateHoverTarget(bool enabled)
+        {
+            UpdateHoverTargetAtScreenPoint(enabled, Input.mousePosition);
+        }
+
+        private void UpdateHoverTargetAtScreenPoint(bool enabled, Vector2 screenPoint)
         {
             if (!enabled)
             {
@@ -416,8 +565,11 @@ namespace RealmOfAshes.Game
                 return;
             }
 
-            if (Time.unscaledTime < _nextHoverAt) return;
-            _nextHoverAt = Time.unscaledTime + 0.05f;
+            if (PointerOverInteractiveUi(screenPoint))
+            {
+                _hoverTarget = null;
+                return;
+            }
             Camera hoverCamera = Camera.main;
             if (hoverCamera == null)
             {
@@ -425,26 +577,10 @@ namespace RealmOfAshes.Game
                 return;
             }
 
-            // Сначала показываем цель, которую выберет фактический выстрел:
-            // экранная точка проходит тот же ray resolver, что и AttackAt.
-            // Поэтому кольцо, процент и отправленный серверу targetId не спорят.
-            if (TryScreenPointToWorld(Input.mousePosition, out Vector3 cursor)
-                && TryResolvePrimaryTarget(cursor, out string resolvedEnemyId,
-                    out Vector3 resolvedEnemyPosition, out PublicPlayer resolvedRemote,
-                    out Vector3 resolvedRemotePosition, hoverCamera.ScreenPointToRay(Input.mousePosition)))
-            {
-                if (resolvedRemote != null)
-                {
-                    SetRemoteAimTarget(resolvedRemote, resolvedRemotePosition);
-                    return;
-                }
-                if (!string.IsNullOrEmpty(resolvedEnemyId)
-                    && SetEnemyAimTarget(resolvedEnemyId, resolvedEnemyPosition)) return;
-            }
-
-            // Запасной hit-test сохраняет полезную подсказку по самой модели,
-            // даже если она за пределами дальности текущего оружия.
-            Ray hoverRay = hoverCamera.ScreenPointToRay(Input.mousePosition);
+            // Hover follows the visible actor under the pointer, including a
+            // friendly NPC or a model outside weapon range. A nearer actor on
+            // the firing line must not steal this actor's hover ring.
+            Ray hoverRay = hoverCamera.ScreenPointToRay(screenPoint);
             bool hasEnemy = Enemies.TryFindTargetUnderCursor(hoverRay,
                 out string enemyId, out Vector3 enemyPosition, out float enemyCursorDistance);
             PublicPlayer remote = null;
@@ -460,6 +596,22 @@ namespace RealmOfAshes.Game
             }
 
             if (hasEnemy && SetEnemyAimTarget(enemyId, enemyPosition)) return;
+
+            // Retain ground-point aiming assistance when no model is hovered.
+            // Actual shots keep their existing first-actor/obstruction checks.
+            if (TryScreenPointToWorld(screenPoint, out Vector3 cursor)
+                && TryResolvePrimaryTarget(cursor, out string resolvedEnemyId,
+                    out Vector3 resolvedEnemyPosition, out PublicPlayer resolvedRemote,
+                    out Vector3 resolvedRemotePosition, hoverRay))
+            {
+                if (resolvedRemote != null)
+                {
+                    SetRemoteAimTarget(resolvedRemote, resolvedRemotePosition);
+                    return;
+                }
+                if (!string.IsNullOrEmpty(resolvedEnemyId)
+                    && SetEnemyAimTarget(resolvedEnemyId, resolvedEnemyPosition)) return;
+            }
             _hoverTarget = null;
         }
 
@@ -861,11 +1013,13 @@ namespace RealmOfAshes.Game
             if (HasAmmoWeapon() && !HasUsableRound)
             {
                 _nextRequestAt = Time.time + Mathf.Max(MinRequestInterval, 0.18f);
-                Player.View?.PlayAttack();
                 Audio?.PlayDryFire();
                 int reserve = Hud != null
                     ? Hud.ReserveAmmo : Socket?.Session?.Combat?["reserveAmmo"]?.ToObject<int>() ?? 0;
-                AddLog(reserve > 0 ? "Магазин пуст — нажмите R." : "Боеприпасы закончились.");
+                string reloadHint = MobileInputMode
+                    ? "Магазин пуст. Нажмите перезарядку над кнопкой огня."
+                    : "Магазин пуст — нажмите R.";
+                AddLog(reserve > 0 ? reloadHint : "Боеприпасы закончились.");
                 return;
             }
 
@@ -891,16 +1045,33 @@ namespace RealmOfAshes.Game
             // игрока применяется сразу; HP/смерть выбранной PvE-цели и видимый
             // результат ближнего удара ждут фактического контакта оружия.
             bool meleeAttack = !HasAmmoWeapon();
+            string requestFireMode = _fireMode;
             float attackVisualStartedAt = Time.unscaledTime;
-            if (Player.View != null) Player.View.PlayAttack();
+            if (meleeAttack && Player.View != null) Player.View.PlayAttack();
 
             string attackToken = Guid.NewGuid().ToString("N");
             BeginAttackRequest(attackToken, meleeAttack, attackVisualStartedAt);
-            SendAttackVisual(self, targetPosition, selfX, selfZ, targetX, targetZ, angle);
+            if (meleeAttack)
+                SendAttackVisual(self, targetPosition, selfX, selfZ, targetX, targetZ,
+                    angle, requestFireMode);
+
+            // Вспышка, звук, отдача и реле другим клиентам должны означать
+            // потраченный сервером патрон. При отказе (включая поломку) их нет.
+            Action<JObject> confirmedShot = null;
+            if (!meleeAttack)
+                confirmedShot = ack =>
+                {
+                    if (ack?["ok"]?.ToObject<bool>() != true || Player == null || Socket == null)
+                        return;
+                    Player.View?.PlayAttack();
+                    SendAttackVisual(self, targetPosition, selfX, selfZ, targetX, targetZ,
+                        angle, requestFireMode);
+                };
 
             if (RoaApocalypseModels.WeaponCombatId(weapon) == "rocketLauncher")
             {
-                SendExplosion(selfX, selfZ, targetX, targetZ, angle, targetPosition, attackToken);
+                SendExplosion(selfX, selfZ, targetX, targetZ, angle, targetPosition,
+                    attackToken, confirmedShot);
                 return;
             }
 
@@ -915,7 +1086,7 @@ namespace RealmOfAshes.Game
             if (meleeAttack && !string.IsNullOrEmpty(enemyId))
                 Enemies.BeginMeleePresentationHold(enemyId, RoaMeleeGrip.StrikeContactSeconds());
             SendUntargetedAttack(selfX, selfZ, targetX, targetZ, angle,
-                targetPosition, enemyId, attackToken);
+                targetPosition, enemyId, attackToken, confirmedShot);
         }
 
         public bool HasHeldMedkit => RoaArmorData.BaseId(
@@ -1100,7 +1271,8 @@ namespace RealmOfAshes.Game
         /// volatile: потерянный пакет вспышки ничего не ломает (SOCKET_EVENTS.md).
         /// </summary>
         private void SendAttackVisual(Vector3 self, Vector3 target,
-                                      float selfX, float selfZ, float targetX, float targetZ, float angle)
+                                      float selfX, float selfZ, float targetX, float targetZ,
+                                      float angle, string fireMode)
         {
             JObject combat = Socket.Session?.Combat;
             bool melee = string.IsNullOrEmpty(combat?["ammoType"]?.ToString())
@@ -1124,7 +1296,7 @@ namespace RealmOfAshes.Game
 
             var shots = new List<KeyValuePair<string, string>>();
             JObject equipment = EquipmentSnapshot();
-            if (_fireMode == "dual" && HasDualPistolPair())
+            if (fireMode == "dual" && HasDualPistolPair())
             {
                 foreach (string handSlot in new[] { "weapon", "offhand" })
                 {
@@ -1144,36 +1316,37 @@ namespace RealmOfAshes.Game
                 }
             }
 
-            // При пустых магазинах сервер вернёт честный отказ; клиент не рисует
-            // ложный трассер и не отправляет визуальный пакет другим игрокам.
+            // Снимок магазина нужен только для выбора руки: принятие выстрела
+            // уже подтверждено сервером до вызова этого метода.
             if (shots.Count == 0) return;
             for (int i = 0; i < shots.Count; i++)
             {
                 KeyValuePair<string, string> shot = shots[i];
                 if (i == 0)
                     PlayRangedVisual(self, target, selfX, selfZ, targetX, targetZ,
-                        angle, shot.Key, shot.Value, true);
+                        angle, shot.Key, shot.Value, fireMode, true);
                 else
                     StartCoroutine(PlayDelayedRangedVisual(self, target, selfX, selfZ,
-                        targetX, targetZ, angle, shot.Key, shot.Value));
+                        targetX, targetZ, angle, shot.Key, shot.Value, fireMode));
             }
         }
 
         private IEnumerator PlayDelayedRangedVisual(Vector3 self, Vector3 target,
                                                      float selfX, float selfZ,
                                                      float targetX, float targetZ, float angle,
-                                                     string handSlot, string weaponId)
+                                                     string handSlot, string weaponId,
+                                                     string fireMode)
         {
             yield return new WaitForSecondsRealtime(0.09f);
             if (!string.IsNullOrEmpty(CurrentForbiddenAttackReason())) yield break;
             PlayRangedVisual(self, target, selfX, selfZ, targetX, targetZ,
-                angle, handSlot, weaponId, false);
+                angle, handSlot, weaponId, fireMode, false);
         }
 
         private void PlayRangedVisual(Vector3 self, Vector3 target,
                                       float selfX, float selfZ, float targetX, float targetZ,
                                       float angle, string handSlot, string weaponId,
-                                      bool addCameraImpulse)
+                                      string fireMode, bool addCameraImpulse)
         {
             if (Socket == null || Player == null) return;
 
@@ -1207,14 +1380,16 @@ namespace RealmOfAshes.Game
                 ["endX"] = targetX,
                 ["endZ"] = targetZ,
                 ["angle"] = angle,
-                ["mode"] = _fireMode,
+                ["mode"] = fireMode,
                 ["handSlot"] = handSlot,
                 ["deviceType"] = MobileInputMode ? "mobile" : "desktop",
                 ["controlType"] = MobileInputMode ? "touch" : "keyboard_mouse"
             });
 
             if (Fx == null) return;
-            Vector3 end = new Vector3(target.x, Mathf.Max(1.02f, target.y + 0.23f), target.z);
+            float groundAim = RoaCombatFx.ShotHeightAt(target.x, target.z, start.y - 1.12f,
+                Fx.Loader != null ? Fx.Loader.SurfaceOverlay : RoaGameBootstrap.Active?.Loader?.SurfaceOverlay) - 0.1f;
+            Vector3 end = new Vector3(target.x, Mathf.Max(groundAim, target.y + 0.23f), target.z);
             Fx.PlayShot(start, end, weaponId, exactMuzzle);
             if (addCameraImpulse)
             {
@@ -1291,7 +1466,7 @@ namespace RealmOfAshes.Game
         private void SendUntargetedAttack(float selfX, float selfZ,
                                           float targetX, float targetZ, float angle,
                                           Vector3 aimedPosition, string intendedEnemyId,
-                                          string attackToken)
+                                          string attackToken, Action<JObject> confirmedShot)
         {
             Socket.EmitWithAck("combatAttack", new Dictionary<string, object>
             {
@@ -1309,54 +1484,67 @@ namespace RealmOfAshes.Game
             }, ack =>
             {
                 CompleteAttackRequest(attackToken, ack);
-                if (ack == null) return;
-                if (!string.IsNullOrEmpty(intendedEnemyId))
-                    Enemies.CompleteMeleePresentationHold(intendedEnemyId);
-                Vector3 sourcePosition = RoaCoords.ToUnity(selfX, selfZ);
-                if (ack["enemyResults"] is JArray enemyResults)
-                {
-                    foreach (JToken row in enemyResults)
-                    {
-                        if (!(row is JObject result)) continue;
-                        JObject struck = result["enemy"] as JObject;
-                        Vector3 impact = struck != null
-                            ? RoaCoords.ToUnity(struck["x"]?.ToObject<float>() ?? targetX,
-                                struck["z"]?.ToObject<float>() ?? targetZ)
-                            : aimedPosition;
-                        HandleHitResult(result, impact, sourcePosition, attackToken);
-                    }
-                    return;
-                }
-                if (ack["enemy"] is JObject enemy)
-                {
-                    Vector3 impact = RoaCoords.ToUnity(
-                        enemy["x"]?.ToObject<float>() ?? targetX,
-                        enemy["z"]?.ToObject<float>() ?? targetZ);
-                    HandleHitResult(ack, impact, sourcePosition, attackToken);
-                    return;
-                }
-                if (ack["target"] is JObject target)
-                {
-                    Vector3 impact = RoaCoords.ToUnity(
-                        target["x"]?.ToObject<float>() ?? targetX,
-                        target["z"]?.ToObject<float>() ?? targetZ);
-                    HandlePlayerHitResult(ack, target.ToObject<PublicPlayer>(), impact,
-                        sourcePosition, attackToken);
-                    return;
-                }
-                TryTakeMeleePresentationDelay(attackToken, out float unusedPresentationDelay);
-                Socket.ApplyGameplayAck(ack);
-                if (ack["ok"]?.ToObject<bool>() != true)
-                {
-                    AddLog(ack["error"]?.ToString() ?? "Атака отклонена.");
-                    return;
-                }
-                ApplyResolvedMode(ack);
+                confirmedShot?.Invoke(ack);
+                HandleUntargetedAttackResult(ack, selfX, selfZ, targetX, targetZ,
+                    aimedPosition, intendedEnemyId, attackToken);
             });
         }
 
+        private void HandleUntargetedAttackResult(JObject ack, float selfX, float selfZ,
+            float targetX, float targetZ, Vector3 aimedPosition, string intendedEnemyId, string attackToken)
+        {
+            if (ack == null) return;
+            if (!string.IsNullOrEmpty(intendedEnemyId))
+                Enemies.CompleteMeleePresentationHold(intendedEnemyId);
+            Vector3 sourcePosition = RoaCoords.ToUnity(selfX, selfZ);
+            if (ack["enemyResults"] is JArray enemyResults)
+            {
+                // Death broadcasts may already include every reward. Child
+                // results contain intermediate self snapshots, so applying
+                // them rolls the wallet back and emits a phantom expense.
+                Socket.ApplyGameplayAck(ack);
+                foreach (JToken row in enemyResults)
+                {
+                    if (!(row is JObject result)) continue;
+                    JObject struck = result["enemy"] as JObject;
+                    Vector3 impact = struck != null
+                        ? RoaCoords.ToUnity(struck["x"]?.ToObject<float>() ?? targetX,
+                            struck["z"]?.ToObject<float>() ?? targetZ)
+                        : aimedPosition;
+                    HandleHitResult(result, impact, sourcePosition, attackToken, false);
+                }
+                return;
+            }
+            if (ack["enemy"] is JObject enemy)
+            {
+                Vector3 impact = RoaCoords.ToUnity(
+                    enemy["x"]?.ToObject<float>() ?? targetX,
+                    enemy["z"]?.ToObject<float>() ?? targetZ);
+                HandleHitResult(ack, impact, sourcePosition, attackToken);
+                return;
+            }
+            if (ack["target"] is JObject target)
+            {
+                Vector3 impact = RoaCoords.ToUnity(
+                    target["x"]?.ToObject<float>() ?? targetX,
+                    target["z"]?.ToObject<float>() ?? targetZ);
+                HandlePlayerHitResult(ack, target.ToObject<PublicPlayer>(), impact,
+                    sourcePosition, attackToken);
+                return;
+            }
+            TryTakeMeleePresentationDelay(attackToken, out float unusedPresentationDelay);
+            Socket.ApplyGameplayAck(ack);
+            if (ack["ok"]?.ToObject<bool>() != true)
+            {
+                AddLog(ack["error"]?.ToString() ?? "Атака отклонена.");
+                return;
+            }
+            ApplyResolvedMode(ack);
+        }
+
         private void SendExplosion(float selfX, float selfZ, float impactX, float impactZ,
-                                   float angle, Vector3 impactPosition, string attackToken)
+                                   float angle, Vector3 impactPosition, string attackToken,
+                                   Action<JObject> confirmedShot)
         {
             Socket.EmitWithAck("explosionAttack", new Dictionary<string, object>
             {
@@ -1374,17 +1562,18 @@ namespace RealmOfAshes.Game
             }, ack =>
             {
                 CompleteAttackRequest(attackToken, ack);
+                confirmedShot?.Invoke(ack);
                 HandleExplosionResult(ack, impactPosition);
             });
         }
 
         private void HandleHitResult(JObject ack, Vector3 targetPosition, Vector3 sourcePosition,
-                                     string attackToken)
+                                     string attackToken, bool applyGameplayState = true)
         {
             bool meleePresentation = TryTakeMeleePresentationDelay(
                 attackToken, out float presentationDelay);
             if (ack == null) return;
-            Socket.ApplyGameplayAck(ack);
+            if (applyGameplayState) Socket.ApplyGameplayAck(ack);
             ApplyResolvedMode(ack);
 
             bool accepted = ack["ok"]?.ToObject<bool>() == true;
@@ -1875,6 +2064,7 @@ namespace RealmOfAshes.Game
             _lastLogRaw = line;
             _lastLogCount = 1;
             _log.Add(line);
+            RoaChatCanvas.WriteSystem(line);
             while (_log.Count > LogLimit) _log.RemoveAt(0);
         }
 

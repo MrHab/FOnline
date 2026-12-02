@@ -6,9 +6,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
+const {readMesh}=require('./lib/unity-authored-mesh');
 
 const ROOT = path.resolve(__dirname, '..');
+const PROJECT_ASSETS = path.join(ROOT, 'unity-client/Assets');
 const PLACED_OBJECT_SCRIPT_GUID = 'da467f951bfa613fd5b8f17562a30404';
+const TERRAIN_PLACEMENT_SCRIPT_GUID='18410441316f4e2cbe4dd3d7685d3462';
+const AUTHORED_WALK_FLOOR_SCRIPT_GUID='40b748ce5d9f16a48989695c68d8627b';
 // The collision modes locationObjectBlocksMovement() in server.js stops a player on.
 const SERVER_BLOCKING_COLLISIONS = new Set(['solid', 'block', 'blocked', 'wall', 'resource']);
 
@@ -133,30 +138,282 @@ function transformPoint(m, p) {
 }
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+const prefabPathsByRoot = new Map();
+const modelPathsByRoot = new Map();
+const prefabDocuments = new Map();
+const fallbackDocuments = new Map();
+function sourcePrefabDocuments(guid, assetRoot = PROJECT_ASSETS) {
+  const resolvedRoot = fs.realpathSync(assetRoot);
+  if (!prefabPathsByRoot.has(resolvedRoot)) {
+    const prefabPaths = new Map(), modelPaths = new Map(), visited = new Set();
+    const walk = directory => {
+      const real = fs.realpathSync(directory);
+      if (visited.has(real)) return;
+      visited.add(real);
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const file = path.join(directory, entry.name);
+        if (entry.isDirectory() || entry.isSymbolicLink() && fs.statSync(file).isDirectory()) walk(file);
+        else if (entry.name.endsWith('.prefab.meta') || entry.name.toLowerCase().endsWith('.fbx.meta')) {
+          const key = fs.readFileSync(file, 'utf8').match(/^guid: ([a-f0-9]+)\r?$/m)?.[1];
+          if (key) (entry.name.endsWith('.prefab.meta') ? prefabPaths : modelPaths).set(key, file.slice(0, -5));
+        }
+      }
+    };
+    walk(assetRoot);
+    prefabPathsByRoot.set(resolvedRoot, prefabPaths);
+    modelPathsByRoot.set(resolvedRoot, modelPaths);
+  }
+  const file = prefabPathsByRoot.get(resolvedRoot).get(guid);
+  // The published project has the collision fields for licensed assets used by the scenes.
+  // If the source package is installed, check its seal and read the complete source.
+  const imported = path.resolve(assetRoot) === PROJECT_ASSETS
+    ? require('./data/imported-prefab-collisions.json').sources[guid]
+    : null;
+  if (!file) {
+    const model = modelPathsByRoot.get(resolvedRoot).get(guid);
+    if (model) {
+      const meta = fs.readFileSync(model + '.meta');
+      if (!/^\s+addColliders: 0\r?$/m.test(meta.toString('utf8'))) {
+        throw new Error('Unknown or collider-bearing imported source prefab ' + guid);
+      }
+      if (imported && createHash('sha256').update(meta).digest('hex') !== imported.sourceSHA256) {
+        throw new Error('Imported collision model metadata changed: ' + model);
+      }
+    }
+    if (model || imported?.collisionFreeModel) {
+      const documents = new Map();
+      documents.collisionFreeModel = true;
+      return documents;
+    }
+    if (imported) {
+      if (!fallbackDocuments.has(guid)) {
+        const nodes = imported.documents.map(([classId, fileId, stripped, fields]) => [
+          fileId, { classId, fileId, stripped, text: '\n' + fields.join('\n') + '\n' }
+        ]);
+        fallbackDocuments.set(guid, new Map(nodes));
+      }
+      return fallbackDocuments.get(guid);
+    }
+    throw new Error('Unknown or collider-bearing imported source prefab ' + guid);
+  }
+  if (!prefabDocuments.has(file)) {
+    if (imported && createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== imported.sourceSHA256) {
+      throw new Error('Imported collision source changed. Regenerate its collision data: ' + imported.asset);
+    }
+    prefabDocuments.set(file, new Map(sceneDocuments(file).map(d => [d.fileId, d])));
+  }
+  return prefabDocuments.get(file);
+}
+function prefabDocument(guid, id) {
+  const document = sourcePrefabDocuments(guid).get(id);
+  if (!document) throw new Error('Missing source object ' + id + ' in prefab ' + guid);
+  return document;
+}
+
+// Unity omits inherited components from scene YAML. Materialize a read-only
+// document graph, including nested instances and their aliases, before reading
+// colliders. Synthetic IDs remain strings: Unity's file IDs exceed JS integers.
+function resolvedSceneDocuments(scenePath, assetRoot) {
+  let serial = 0n;
+  const nextId = () => String(-1000000000000000000000000n - serial++);
+  const stack = new Set();
+  const warnings = [];
+  const refGuid = text => /guid: ([a-f0-9]+)/.exec(text || '')?.[1];
+  const aliasesKey = (guid, id) => guid + '/' + id;
+  function rewriteReferences(text, aliases) {
+    return text.replace(/\{fileID: (-?\d+)([^}]*)\}/g, (all, id, tail) =>
+      /\bguid:/.test(tail) || !aliases.has(id) ? all : `{fileID: ${aliases.get(id)}${tail}}`);
+  }
+  function setField(document, name, value) {
+    const line = new RegExp(`^  ${name}:[ \\t]*.*?\\r?$`, 'm');
+    if (line.test(document.text)) document.text = document.text.replace(line, `  ${name}: ${value}`);
+    else document.text += `\n  ${name}: ${value}\n`;
+  }
+  function applyProperty(document, property, value, objectRef, aliases) {
+    if (!/^(m_Local(Position|Rotation|Scale)(\.[xyzw])?|m_(Center|Size)(\.[xyz])?|m_(Name|IsActive|Enabled|IsTrigger|Radius|Height|Direction|Father|GameObject)|_[a-zA-Z]+|GroundOffset)$/.test(property)) return;
+    const split = property.split('.'), field = fieldReader(document.text);
+    if (split.length === 2) {
+      const vector = field(split[0]);
+      if (!vector) throw new Error(`${scenePath}: override of unreadable ${property}`);
+      const changed = vector.replace(new RegExp(`(\\b${split[1]}:[ \\t]*)-?[0-9.eE+-]+`), (_, prefix) => prefix + value);
+      if (changed === vector && !new RegExp(`\\b${split[1]}:`).test(vector)) throw new Error(`${scenePath}: unreadable vector override ${property}`);
+      setField(document, split[0], changed);
+    } else setField(document, property, ['m_Father', 'm_GameObject'].includes(property)
+      ? rewriteReferences(objectRef, aliases) : value);
+  }
+  function removedReferences(instance, name) {
+    const block = instance.text.match(new RegExp(`^    ${name}:[ \\t]*(.*?)\\r?\\n([\\s\\S]*?)(?=^    \\w|^  \\w|(?![\\s\\S]))`, 'm'));
+    return block ? [...(block[1] + '\n' + block[2]).matchAll(/\{fileID: (-?\d+), guid: ([a-f0-9]+), type: \d+\}/g)].map(m => ({id:m[1],guid:m[2]})) : [];
+  }
+  function expand(documents, guid, instance) {
+    const aliases = new Map(), nodes = new Map(), descendants = new Map(), children = new Map(), pending = [];
+    const addAlias = (key, id) => { if (!descendants.has(key)) descendants.set(key, new Set()); descendants.get(key).add(id); };
+    for (const document of documents) {
+      const field = fieldReader(document.text);
+      if (document.stripped || document.classId === CLASS_PREFAB_INSTANCE || reference(field('m_PrefabInstance')) !== '0' && reference(field('m_CorrespondingSourceObject')) !== '0') continue;
+      const id = guid ? nextId() : document.fileId;
+      aliases.set(document.fileId, id);
+      nodes.set(id, {...document, fileId:id, stripped:false, fromPrefab:Boolean(guid)});
+    }
+    for (const document of documents.filter(d => d.classId === CLASS_PREFAB_INSTANCE && !d.stripped)) {
+      const field = fieldReader(document.text), childGuid = refGuid(field('m_SourcePrefab'));
+      // Older native assets serialize a Prefab asset descriptor with this class
+      // ID; its GameObjects/components are ordinary documents, not an instance.
+      if (!childGuid && field('m_IsPrefabParent') === '1' && reference(field('m_ParentPrefab')) === '0') continue;
+      if (!childGuid || stack.has(childGuid)) throw new Error(`${scenePath}: missing/cyclic source prefab ${childGuid} in ${guid || 'scene'}/${document.fileId}: ${document.text.slice(-200)}`);
+      stack.add(childGuid);
+      const source=sourcePrefabDocuments(childGuid, assetRoot);
+      const child = source.collisionFreeModel
+        ? {nodes:new Map(),aliases:new Map(),descendants:new Map(),opaqueModel:true}
+        : expand([...source.values()], childGuid, document);
+      stack.delete(childGuid);
+      children.set(document.fileId, child);
+      for (const [id, node] of child.nodes) nodes.set(id, node);
+      for (const [key, ids] of child.descendants) for (const id of ids) addAlias(key, id);
+      pending.push({child, parent:reference((document.text.match(/^    m_TransformParent:[ \t]*(.*?)\r?$/m) || [])[1])});
+    }
+    // A stripped document names an inherited object; it is an alias, not a second
+    // component. Full inherited documents, when serialized, override the same node.
+    for (const document of documents) {
+      if (document.classId === CLASS_PREFAB_INSTANCE) continue;
+      const field = fieldReader(document.text), child = children.get(reference(field('m_PrefabInstance')));
+      if (!child) continue;
+      const id = child.aliases.get(reference(field('m_CorrespondingSourceObject')));
+      if (!id && child.opaqueModel) {
+        // No automatic colliders are imported. Keep opaque transform aliases so
+        // any added collider depending on an unreadable FBX pose still fails,
+        // rather than being placed at identity or silently omitted.
+        const opaqueId=guid?nextId():document.fileId;
+        aliases.set(document.fileId,opaqueId);nodes.set(opaqueId,{...document,fileId:opaqueId,fromPrefab:true});
+        continue;
+      }
+      if (!id) throw new Error(`${scenePath}: missing inherited source for document ${document.fileId}`);
+      aliases.set(document.fileId, id);
+    }
+    for (const document of documents.filter(d => !d.stripped && d.classId !== CLASS_PREFAB_INSTANCE)) {
+      const id = aliases.get(document.fileId), node = nodes.get(id);
+      if (!node) throw new Error(`${scenePath}: missing resolved document ${document.fileId}`);
+      node.text = rewriteReferences(document.text, aliases);
+      node.classId = document.classId;
+    }
+    for (const {child, parent} of pending) {
+      const mapped = parent === '0' ? '0' : aliases.get(parent);
+      if (!mapped) throw new Error(`${scenePath}: missing prefab parent ${parent}`);
+      for (const node of child.nodes.values()) if (node.classId === CLASS_TRANSFORM && reference(fieldReader(node.text)('m_Father')) === '0')
+        setField(node, 'm_Father', `{fileID: ${mapped}}`);
+    }
+    if (guid) for (const [id, mapped] of aliases) addAlias(aliasesKey(guid,id), mapped);
+    const targetNode = (targetGuid, id) => {
+      const direct = targetGuid === guid ? aliases.get(id) : null;
+      const targets = direct ? [direct] : [...(descendants.get(aliasesKey(targetGuid,id)) || [])];
+      if (targets.length > 1) throw new Error(`${scenePath}: ambiguous prefab override ${targetGuid}/${id}`);
+      if (targets.length === 0) return null;
+      return nodes.get(targets[0]);
+    };
+    if (instance) {
+      const modifications = /- target: \{fileID: (-?\d+), guid: ([a-f0-9]+), type: \d+\}\r?\n\s+propertyPath: (\S+)\r?\n\s+value: ?(.*?)\r?\n\s+objectReference: (.*?)\r?$/gm;
+      for (const m of instance.text.matchAll(modifications)) {
+        // Ignore renderer/material or unknown-target visual overrides; all physics
+        // fields must resolve exactly rather than silently losing a collider.
+        if (!/^(m_Local|m_(Center|Size|Name|IsActive|Enabled|IsTrigger|Radius|Height|Direction|Father|GameObject)|_|GroundOffset)/.test(m[3])) continue;
+        const direct = m[2] === guid && aliases.has(m[1]);
+        const inherited = descendants.has(aliasesKey(m[2],m[1]));
+        if (!direct && !inherited) {
+          // Unity retains stale modification entries after a source component is
+          // removed. They have no component to modify, so cannot affect physics.
+          warnings.push({guid:m[2],fileId:m[1],property:m[3],reason:'source target absent'});
+          continue;
+        }
+        const node = targetNode(m[2],m[1]);
+        if (!node) { warnings.push({guid:m[2],fileId:m[1],property:m[3],reason:'source component removed'}); continue; }
+        applyProperty(node, m[3], unquote(m[4].trim()), m[5], aliases);
+      }
+      for (const r of removedReferences(instance,'m_RemovedComponents')) { const node=targetNode(r.guid,r.id); if(node)nodes.delete(node.fileId); }
+      for (const r of removedReferences(instance,'m_RemovedGameObjects')) { const node=targetNode(r.guid,r.id); if(node)setField(node,'m_IsActive','0'); }
+    }
+    return {nodes, aliases, descendants,
+      opaqueModel:nodes.size===0&&children.size>0&&[...children.values()].every(c=>c.opaqueModel)};
+  }
+  const result = [...expand(sceneDocuments(scenePath), null, null).nodes.values()];
+  result.prefabWarnings = warnings;
+  return result;
+}
+
+// Resolve only the serialized transform chain needed by a scene collider.
+// Overrides are keyed by source object, so a child's TRS cannot replace its root's.
+function prefabPose(instance, sourceId) {
+  const guid = /guid: ([a-f0-9]+)/.exec(fieldReader(instance.text)('m_SourcePrefab'))?.[1];
+  if (!guid) throw new Error('Prefab instance has no source GUID');
+  const overrides = new Map();
+  const pattern = /- target: \{fileID: (-?\d+), guid: ([a-f0-9]+), type: \d+\}\r?\n\s+propertyPath: (\S+)\r?\n\s+value: ?(.*?)\r?$/gm;
+  for (const match of instance.text.matchAll(pattern)) if (match[2] === guid)
+    overrides.set(match[1] + '/' + match[3], unquote(match[4].trim()));
+  const visiting = new Set();
+  function pose(id) {
+    if (id === '0') return { matrix: IDENTITY, active: true };
+    if (visiting.has(id)) throw new Error('Cyclic source prefab transform ' + id);
+    visiting.add(id);
+    const document = prefabDocument(guid, id), field = fieldReader(document.text);
+    if (document.classId !== CLASS_TRANSFORM || document.stripped)
+      throw new Error('Unsupported nested source transform ' + guid + '/' + id);
+    const vectors = [['m_LocalPosition', ['x','y','z']], ['m_LocalRotation', ['x','y','z','w']], ['m_LocalScale', ['x','y','z']]]
+      .map(([name, keys]) => {
+        const vector = inlineVector(field(name), keys);
+        if (!vector) throw new Error('Unreadable source prefab TRS ' + guid + '/' + id);
+        for (const key of keys) {
+          const value = overrides.get(id + '/' + name + '.' + key);
+          if (value !== undefined) vector[key] = Number(value);
+          if (!Number.isFinite(vector[key])) throw new Error('Non-finite prefab TRS');
+        }
+        return vector;
+      });
+    const gameObject = reference(field('m_GameObject'));
+    const gameField = fieldReader(prefabDocument(guid, gameObject).text);
+    const activeOverride = overrides.get(gameObject + '/m_IsActive');
+    const active = (activeOverride ?? gameField('m_IsActive')) !== '0';
+    const parent = pose(reference(field('m_Father')));
+    visiting.delete(id);
+    return { matrix: multiply(parent.matrix, trsMatrix(...vectors)), active: parent.active && active, gameObject };
+  }
+  return pose(sourceId);
+}
 
 // Every enabled, non-trigger collider of the scene, grouped by the placed-object
 // marker above it, with the world-space geometry the physics engine uses. Colliders
 // under no marker are returned under the key '' (the ground is a marker of its own).
-function readMarkerColliders(scenePath) {
-  const documents = sceneDocuments(scenePath);
+function readMarkerColliders(scenePath, { assetRoot = path.join(ROOT, 'unity-client/Assets'), externalMesh, poseIds } = {}) {
+  const documents = resolvedSceneDocuments(scenePath, assetRoot);
   const gameObjects = new Map();
   const transforms = new Map();
   const transformOfGameObject = new Map();
   const prefabParents = new Map();
+  const prefabInstances = new Map();
+  const prefabGameObjects = new Map();
   const markerOfGameObject = new Map();
+  const terrainOffsets=new Map();
+  const surfaceRoots=new Set();
+  const surfaceOwners=new Map();
+  const walkFloors=new Map();
+  const meshFilters=new Map();
+  const prefabObjects=new Set();
   const colliders = [];
 
   for (const document of documents) {
     const field = fieldReader(document.text);
+    if(document.fromPrefab)prefabObjects.add(document.classId===CLASS_GAME_OBJECT?document.fileId:reference(field('m_GameObject')));
     if (document.classId === CLASS_GAME_OBJECT) {
       gameObjects.set(document.fileId, {
         name: unquote(field('m_Name') || ''),
         active: document.stripped ? true : field('m_IsActive') !== '0',
         stripped: document.stripped
       });
+      if (document.stripped) prefabGameObjects.set(reference(field('m_PrefabInstance')) + '/' + reference(field('m_CorrespondingSourceObject')), document.fileId);
     } else if (document.classId === CLASS_TRANSFORM) {
       const transform = { fileId: document.fileId, stripped: document.stripped, gameObject: reference(field('m_GameObject')) };
-      if (document.stripped) transform.prefabInstance = reference(field('m_PrefabInstance'));
+      if (document.stripped) {
+        transform.prefabInstance = reference(field('m_PrefabInstance'));
+        transform.sourceObject = reference(field('m_CorrespondingSourceObject'));
+      }
       else {
         transform.position = inlineVector(field('m_LocalPosition'), ['x', 'y', 'z']);
         transform.rotation = inlineVector(field('m_LocalRotation'), ['x', 'y', 'z', 'w']);
@@ -169,6 +426,19 @@ function readMarkerColliders(scenePath) {
       if (transform.gameObject !== '0') transformOfGameObject.set(transform.gameObject, transform);
     } else if (document.classId === CLASS_PREFAB_INSTANCE) {
       prefabParents.set(document.fileId, reference((document.text.match(/^    m_TransformParent:[ \t]*(.*?)\r?$/m) || [])[1]));
+      prefabInstances.set(document.fileId, document);
+    } else if(document.classId===33) {
+      const go=reference(field('m_GameObject'));if(meshFilters.has(go))throw new Error(`${scenePath}: duplicate MeshFilter on ${go}`);
+      meshFilters.set(go,field('m_Mesh'));
+    } else if(document.classId===CLASS_MONO_BEHAVIOUR && /guid: ([a-f0-9]+)/.exec(field('m_Script')||'')?.[1]===AUTHORED_WALK_FLOOR_SCRIPT_GUID) {
+      const go=reference(field('m_GameObject'));if(walkFloors.has(go))throw new Error(`${scenePath}: duplicate authored walk floor on ${go}`);
+      walkFloors.set(go,field('m_Enabled')!=='0');
+    } else if(document.classId===CLASS_MONO_BEHAVIOUR && field('_generatedRoot')) {
+      const generated=reference(field('_generatedRoot'));
+      surfaceRoots.add(generated);
+      surfaceOwners.set(generated,reference(field('m_GameObject')));
+    } else if(document.classId===CLASS_MONO_BEHAVIOUR && document.text.includes(`guid: ${TERRAIN_PLACEMENT_SCRIPT_GUID}`)) {
+      terrainOffsets.set(reference(field('m_GameObject')),Number(field('GroundOffset')||0));
     } else if (isMarkerDocument(document)) {
       const marker = markerFromDocument(document, scenePath);
       markerOfGameObject.set(marker.gameObject, marker);
@@ -183,6 +453,7 @@ function readMarkerColliders(scenePath) {
       };
       if (kind === 'box') collider.size = inlineVector(field('m_Size'), ['x', 'y', 'z']);
       if (kind === 'sphere' || kind === 'capsule') collider.radius = Number(field('m_Radius'));
+      if(kind==='mesh'){collider.mesh=field('m_Mesh');collider.convex=field('m_Convex')!=='0';}
       if (kind === 'capsule') {
         collider.height = Number(field('m_Height'));
         collider.direction = Number(field('m_Direction'));
@@ -193,22 +464,29 @@ function readMarkerColliders(scenePath) {
 
   const worldCache = new Map();
   function world(transform) {
-    if (!transform) return { matrix: IDENTITY, active: true, marker: null };
+    if (!transform) return { matrix: IDENTITY, active: true, marker: null,surface:false,fromPrefab:false };
     if (worldCache.has(transform.fileId)) return worldCache.get(transform.fileId);
     const gameObject = gameObjects.get(transform.gameObject);
     const ownMarker = markerOfGameObject.get(transform.gameObject) || null;
     let result;
     if (transform.stripped) {
-      // A prefab instance root keeps its TRS in the PrefabInstance overrides. No blocking
-      // marker is built that way, so only the chain above it matters here.
+      const instance = prefabInstances.get(transform.prefabInstance);
+      if (!instance) throw new Error(`${scenePath}: missing prefab instance ${transform.prefabInstance}`);
+      const pose = prefabPose(instance, transform.sourceObject);
+      const sceneObject = prefabGameObjects.get(transform.prefabInstance + '/' + pose.gameObject);
+      const prefabMarker = markerOfGameObject.get(sceneObject);
       const parent = world(transforms.get(prefabParents.get(transform.prefabInstance)));
-      result = { matrix: null, active: parent.active, marker: ownMarker || parent.marker };
+      result = { matrix: multiply(parent.matrix, pose.matrix), active: parent.active && pose.active,
+        marker: ownMarker || prefabMarker || parent.marker, surface: parent.surface,fromPrefab:true };
     } else {
       const parent = world(transforms.get(transform.father));
       result = {
         matrix: parent.matrix ? multiply(parent.matrix, trsMatrix(transform.position, transform.rotation, transform.scale)) : null,
         active: parent.active && (!gameObject || gameObject.active),
-        marker: ownMarker || parent.marker
+        // Generated terrain/water/bridge collision belongs to the ground whose
+        // component holds this root, even though the generated root is a sibling.
+        marker: ownMarker || markerOfGameObject.get(surfaceOwners.get(transform.fileId)) || parent.marker
+        ,surface:parent.surface || surfaceRoots.has(transform.fileId),fromPrefab:parent.fromPrefab || prefabObjects.has(transform.gameObject)
       };
     }
     worldCache.set(transform.fileId, result);
@@ -216,16 +494,52 @@ function readMarkerColliders(scenePath) {
   }
 
   const byMarker = new Map();
+  if (poseIds) {
+    byMarker.worldPoses = new Map();
+    for (const [gameObject, marker] of markerOfGameObject) {
+      if (!poseIds.has(marker.id)) continue;
+      const transform = transformOfGameObject.get(gameObject);
+      if (!transform || byMarker.worldPoses.has(marker.id)) throw new Error(`${scenePath}: unresolved or duplicate pose ${marker.id}`);
+      const pose = world(transform);
+      if (!pose.matrix) throw new Error(`${scenePath}: unreadable saved pose ${marker.id}`);
+      byMarker.worldPoses.set(marker.id, { active: pose.active, position: transformPoint(pose.matrix, [0,0,0]),
+        groundOffset: terrainOffsets.get(gameObject)??0 });
+    }
+  }
   for (const collider of colliders) {
+    if (!collider.enabled || collider.trigger) continue;
     const transform = transformOfGameObject.get(collider.gameObject);
+    if (!transform) throw new Error(`${scenePath}: collider GameObject ${collider.gameObject} has no resolved transform (including imported model hierarchy)`);
     const placed = world(transform);
     if (!collider.enabled || collider.trigger || !placed.active) continue;
     const name = gameObjects.get(collider.gameObject)?.name || '';
     const owner = placed.marker ? placed.marker.id : '';
+    const groundOffset=placed.marker?(terrainOffsets.get(placed.marker.gameObject)??0):0;
+    if(collider.kind==='mesh'&&walkFloors.has(collider.gameObject)) {
+      if(placed.fromPrefab)throw new Error(`${scenePath}: ${owner||name} has an unsupported prefab authored floor mesh collider`);
+      const key=value=>{const id=/fileID: (-?\d+)/.exec(value||'')?.[1],guid=/guid: ([a-f0-9]{32})\b/.exec(value||'')?.[1];return id&&id!=='0'&&guid?guid+':'+id:null;};
+      const meshKey=key(collider.mesh);
+      if(!walkFloors.get(collider.gameObject)||collider.convex||!placed.matrix||!meshKey||key(meshFilters.get(collider.gameObject))!==meshKey||!Number.isFinite(groundOffset))
+        throw new Error(`${scenePath}: ${owner||name} has an invalid authored floor mesh collider binding`);
+      const mesh=readMesh(collider.mesh),vertices=mesh.vertices.map(v=>transformPoint(placed.matrix,v));
+      if(!mesh.isReadable||!vertices.length||!mesh.indices.length||vertices.some(v=>v.some(n=>!Number.isFinite(n))||v[1]-groundOffset>=0.2))
+        throw new Error(`${scenePath}: ${owner||name} authored floor mesh collider must be finite and wholly below the walking band`);
+      if(!byMarker.has(owner))byMarker.set(owner,[]);
+      byMarker.get(owner).push({kind:'authored-floor',vertices,groundOffset,meshKey});continue;
+    }
+    if(collider.kind==='mesh' && placed.matrix && (placed.marker?.role==='terrain' || placed.surface)) {
+      const mesh=readMesh(collider.mesh),vertices=mesh.vertices.map(v=>transformPoint(placed.matrix,v));
+      const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+      for(const v of vertices)for(let i=0;i<3;i++){min[i]=Math.min(min[i],v[i]);max[i]=Math.max(max[i],v[i]);}
+      const corners=Array.from({length:8},(_,i)=>[0,1,2].map(axis=>i&(1<<axis)?max[axis]:min[axis]));
+      if(!byMarker.has(owner))byMarker.set(owner,[]);
+      byMarker.get(owner).push({kind:'surface-mesh',corners,vertices,indices:mesh.indices});continue;
+    }
+    if (collider.kind === 'mesh' && externalMesh?.({ name, owner, reference: collider.mesh, matrix: placed.matrix })) continue;
     if (!['box', 'sphere', 'capsule'].includes(collider.kind))
       throw new Error(`${scenePath}: ${owner || name} carries a ${collider.kind} collider; only box, sphere and capsule have an exported server shape`);
     if (!placed.matrix)
-      throw new Error(`${scenePath}: collider ${name} of ${owner || 'no marker'} sits inside a prefab instance; its transform is not readable here`);
+      throw new Error(`${scenePath}: collider ${name} of ${owner || 'no marker'} sits inside a prefab instance; its transform is not readable here (GameObject ${collider.gameObject}, Transform ${transform?.fileId})`);
     const m = placed.matrix;
     const axes = [0, 1, 2].map(column => [m[column], m[4 + column], m[8 + column]]);
     const lengths = axes.map(axis => Math.hypot(axis[0], axis[1], axis[2]));
@@ -254,9 +568,16 @@ function readMarkerColliders(scenePath) {
         shape.direction = collider.direction;
       }
     }
+    shape.center[1]-=groundOffset;
+    if(shape.corners)for(const corner of shape.corners)corner[1]-=groundOffset;
+    if (shape.kind === 'box' && walkFloors.get(collider.gameObject)
+      && shape.corners.every(corner => corner.every(Number.isFinite) && corner[1] < 0.2)) {
+      shape.authoredWalkFloor = true;
+    }
     if (!byMarker.has(owner)) byMarker.set(owner, []);
     byMarker.get(owner).push(shape);
   }
+  byMarker.prefabWarnings = documents.prefabWarnings;
   return byMarker;
 }
 
@@ -332,6 +653,9 @@ module.exports = {
   PLACED_OBJECT_SCRIPT_GUID,
   collisionBlocksMovement,
   locationScenePath,
+  sceneDocuments,
+  fieldReader,
+  reference,
   readMarkerColliders,
   readNpcPlacements,
   readPlacedObjectMarkers

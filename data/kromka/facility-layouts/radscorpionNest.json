@@ -1,0 +1,212 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "radscorpionNest",
+  "zone": "z_14_01",
+  "width": 44,
+  "depth": 36,
+  "center": {
+    "x": -62,
+    "z": -50
+  },
+  "entrance": {
+    "x": -62,
+    "z": -64
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_radscorpionNest_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ExcavatedNestEntrance.prefab",
+      "x": 0,
+      "z": -14,
+      "tags": [
+        "facility-door",
+        "room-entry",
+        "natural-rim"
+      ],
+      "blocksMovement": false,
+      "y": -0.55
+    },
+    {
+      "id": "facility_radscorpionNest_dry_culvert",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_WaterCulvert.prefab",
+      "x": -11,
+      "z": 6
+    },
+    {
+      "id": "facility_radscorpionNest_collapsed_basin_0",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -14,
+      "z": 12,
+      "rotY": 8
+    },
+    {
+      "id": "facility_radscorpionNest_collapsed_basin_1",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -5,
+      "z": 12,
+      "rotY": 3
+    },
+    {
+      "id": "facility_radscorpionNest_collapsed_basin_2",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": 4,
+      "z": 12,
+      "rotY": -2
+    },
+    {
+      "id": "facility_radscorpionNest_collapsed_basin_3",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": 13,
+      "z": 12,
+      "rotY": -7
+    },
+    {
+      "id": "facility_radscorpionNest_nest",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ExcavatedNestEntrance.prefab",
+      "x": 4,
+      "z": 7,
+      "blocksMovement": false,
+      "y": -0.55,
+      "tags": [
+        "natural-rim"
+      ]
+    },
+    {
+      "id": "facility_radscorpionNest_eroded_edge_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -19,
+      "z": -9,
+      "rotY": 0
+    },
+    {
+      "id": "facility_radscorpionNest_eroded_edge_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": 19,
+      "z": -9,
+      "rotY": 37
+    },
+    {
+      "id": "facility_radscorpionNest_eroded_edge_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -19,
+      "z": -2,
+      "rotY": 74
+    },
+    {
+      "id": "facility_radscorpionNest_eroded_edge_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": 19,
+      "z": -2,
+      "rotY": 111
+    },
+    {
+      "id": "facility_radscorpionNest_eroded_edge_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -19,
+      "z": 5,
+      "rotY": 148
+    },
+    {
+      "id": "facility_radscorpionNest_eroded_edge_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": 19,
+      "z": 5,
+      "rotY": 185
+    }
+  ],
+  "cables": [],
+  "pipes": [],
+  "earthworks": [
+    {
+      "id": "900_entry",
+      "x": 0,
+      "z": -14,
+      "halfX": 3,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "850_entry_rim",
+      "x": 0,
+      "z": -14,
+      "halfX": 6.1,
+      "halfZ": 6.1,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "950_entry_hole",
+      "x": 0,
+      "z": -14,
+      "halfX": 4.5,
+      "halfZ": 4.5,
+      "height": -0.55,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 5.8,
+        "z": -14
+      },
+      "blend": 0.8,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "010_dry_settling",
+      "x": 0,
+      "z": 4,
+      "halfX": 13,
+      "halfZ": 10,
+      "height": -1.8,
+      "blend": 8,
+      "shape": "ellipse"
+    },
+    {
+      "id": "800_culvert",
+      "x": -11,
+      "z": 6,
+      "halfX": 2,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "850_nest_rim",
+      "x": 4,
+      "z": 7,
+      "halfX": 6.1,
+      "halfZ": 6.1,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "950_nest_hole",
+      "x": 4,
+      "z": 7,
+      "halfX": 4.5,
+      "halfZ": 4.5,
+      "height": -0.55,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 9.8,
+        "z": 7
+      },
+      "blend": 0.8,
+      "shape": "ellipse",
+      "afterRoads": true
+    }
+  ],
+  "foundationMode": "natural",
+  "terrainSegments": 256
+}

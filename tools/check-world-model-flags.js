@@ -83,5 +83,9 @@ assertQuietWorld(simulation('fresh'), 'fresh world');
   assertQuietWorld(legacy, 'legacy save');
 }
 
-fs.rmSync(tempRoot, { recursive: true, force: true });
+for (const name of ['fresh.json', 'legacy-seed.json', 'legacy.json']) {
+  const file = path.join(tempRoot, name);
+  if (fs.existsSync(file)) fs.unlinkSync(file);
+}
+fs.rmdirSync(tempRoot);
 console.log('World model OK: no caravans, production, consumption, refugees or hostile map parties — in a fresh world and after loading a legacy save.');

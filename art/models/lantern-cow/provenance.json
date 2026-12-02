@@ -1,0 +1,41 @@
+{
+  "tool": "Hyper3D MCP OAuth",
+  "jobId": "381cb8d3-25ff-4028-898c-ea288b7ff8af",
+  "displayUrl": "https://hyper3d.ai/workspace/rodin/381cb8d3-25ff-4028-898c-ea288b7ff8af",
+  "parameters": {
+    "geometry_file_format": "glb",
+    "mesh_mode": "Raw",
+    "quality_override": 60000,
+    "tier": "Gen-2.5-High",
+    "texture_delight": true,
+    "prompt": "ONE mutated adult FEMALE COW exactly matching all three views. Bovine anatomy, heavy barrel body, broad blunt wet cow muzzle, sideways ears, short thick neck/dewlap, exactly FOUR sturdy separate legs and broad cloven hooves, small natural udder, long tail with tuft. Gray-brown short coarse hide with SAME irregular cream cattle patches. EXACTLY THREE CYAN living lantern pods attached to HEAD: large central forehead pod plus two smaller side pods at ends of TWO stout curving COW HORNS. Preserve all 3 as real lobed volumes with dark grown keratin ribs, translucent teal membranes and sturdy organic attachments. All bulbs separated, not floating. No deer anatomy or branching antlers, no goat neck. Calm closed mouth, neutral grounded riggable stance, limbs separated. Keep reference shape, markings, textures and bulb count. Stylized faceted Polygon-compatible matte PBR; detailed hide, muzzle, hooves and organic pods. No saddle, collar, rope, gear, props, scenery, pedestal, text, extra animals or limbs."
+  },
+  "concept": "art/concepts/creatures-v1/07-lantern-cow-v1.png",
+  "referenceCrops": [
+    {
+      "view": "front",
+      "left": 0,
+      "top": 0,
+      "width": 460,
+      "height": 793
+    },
+    {
+      "view": "side",
+      "left": 460,
+      "top": 0,
+      "width": 915,
+      "height": 793
+    },
+    {
+      "view": "three-quarter",
+      "left": 1375,
+      "top": 0,
+      "width": 608,
+      "height": 793
+    }
+  ],
+  "status": "completed cow reference and static 3D candidate; owner artistic acceptance and Unity publication pending",
+  "rawPbrSHA256": "4d1735f1544afa56ade05a2d30210a56c342415deeb819a5c18ed6e87d82d86f",
+  "candidateSHA256": "ad09aef63afa7752679cb22e425be2183ccfda6a604f6e380aeaa1971d73d2c5",
+  "processing": "Native dimensions and original albedo retained; 60000 to 36000 triangles; one PBR material. Selective cyan emission, masked smoother/translucent pod membranes and matte opaque hide. Three future light/rig anchors derived from actual cyan head geometry; no rig or animations."
+}

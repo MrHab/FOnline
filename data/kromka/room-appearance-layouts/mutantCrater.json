@@ -1,0 +1,213 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "mutantCrater",
+  "theme": "Воронка Складней: разрушенный медицинский блок в чаше",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_mutantCrater_fallen_concrete_0",
+    "room_mutantCrater_fallen_concrete_1",
+    "room_mutantCrater_fallen_concrete_2",
+    "room_mutantCrater_fallen_concrete_3",
+    "room_mutantCrater_medical_debris_0",
+    "room_mutantCrater_medical_debris_1",
+    "room_mutantCrater_medical_debris_2",
+    "room_mutantCrater_medical_debris_3",
+    "room_mutantCrater_medical_debris_4",
+    "room_mutantCrater_medical_freight",
+    "room_mutantCrater_medical_ruin",
+    "room_mutantCrater_medical_ruin_floor_-20_6.75",
+    "room_mutantCrater_medical_ruin_floor_-20_9.25",
+    "room_mutantCrater_medical_ruin_roof",
+    "room_mutantCrater_sample_ruin",
+    "room_mutantCrater_sample_ruin_floor_21_13.75",
+    "room_mutantCrater_sample_ruin_floor_21_16.25",
+    "room_mutantCrater_sample_ruin_roof"
+  ],
+  "replacements": [
+    {
+      "id": "mutantCrater-elder-den",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_CraterBurrow.prefab",
+      "blocksMovement": false
+    },
+    {
+      "id": "mutantCrater-main-nest",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_CraterBurrow.prefab",
+      "blocksMovement": false
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_mutantCrater_medical_ruin",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_RuinedMedicalShell.prefab",
+      "x": -20,
+      "z": 8
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRuinedRoof.prefab",
+      "x": -20,
+      "z": 8,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin_floor_-20_6.75",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -20,
+      "z": 6.75,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin_floor_-20_9.25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -20,
+      "z": 9.25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_RuinedSampleShell.prefab",
+      "x": 21,
+      "z": 15
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRuinedRoof.prefab",
+      "x": 21,
+      "z": 15,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin_floor_21_13.75",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 13.75,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin_floor_21_16.25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 21,
+      "z": 16.25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_0",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -25,
+      "z": 20,
+      "rotY": 15,
+      "y": -0.15
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_1",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -21.5,
+      "z": 20,
+      "rotY": 35,
+      "y": -0.15
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_2",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -18,
+      "z": 20,
+      "rotY": 55,
+      "y": -0.15
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_3",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -14.5,
+      "z": 20,
+      "rotY": 75,
+      "y": -0.15
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -18,
+      "z": 15,
+      "rotY": 0
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -16.4,
+      "z": 17,
+      "rotY": 23
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_2",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -14.8,
+      "z": 15,
+      "rotY": 46
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_3",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -13.2,
+      "z": 17,
+      "rotY": 69
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_4",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -11.6,
+      "z": 15,
+      "rotY": 92
+    },
+    {
+      "id": "room_mutantCrater_medical_freight",
+      "prefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "x": 20,
+      "z": -9
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "medical",
+      "x": -20,
+      "z": 8
+    },
+    {
+      "label": "crater",
+      "x": 0,
+      "z": 9
+    }
+  ],
+  "placements": [
+    {
+      "id": "mutant_crater_fire_01",
+      "x": 8,
+      "z": 6
+    }
+  ]
+}

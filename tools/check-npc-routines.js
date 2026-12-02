@@ -3,6 +3,7 @@
 // Проверяем сам набор ролей, разбор авторских описаний, доступность сервиса
 // и прерывания — единственное, что теперь переключает поведение.
 const assert = require('assert');
+const { authoredGuardPost, guardPostTarget } = require('../src/server/npc-guard-post');
 const {
   ROLE_BEHAVIOURS,
   INTERRUPT_PRIORITIES,
@@ -14,6 +15,29 @@ const {
 } = require('../src/server/npc-routines');
 
 const selected = (routine, context = {}) => selectRoutinePackage({ routine, context });
+
+// Авторская точка охраны имеет приоритет над запасным смещением от дома.
+assert.deepStrictEqual(guardPostTarget({ guardPost: { id: 'post', x: 0, z: -12 } }, 'guard'),
+  { x: 0, z: -12 });
+assert.strictEqual(guardPostTarget({ guardPost: { id: 'post', x: 0, z: -12 } }, 'work'), null);
+assert.strictEqual(authoredGuardPost({ guardPost: { id: 'post', x: 'bad', z: 1 } }), null);
+assert.strictEqual(authoredGuardPost({ guardPost: { id: 'post', x: null, z: 1 } }), null);
+assert.strictEqual(authoredGuardPost({}), null);
+assert.strictEqual(guardPostTarget({}, 'guard'), null);
+const post17 = require('../data/zones/authored/z_10_10.json');
+const post17Guards = post17.objects.filter(row => row?.entity?.role === 'guard');
+assert.strictEqual(post17Guards.length, 4, 'у заставы 17 четыре охранника');
+const postIds = new Set();
+for (const guard of post17Guards) {
+  const post = authoredGuardPost(guard.entity);
+  // Authored posts are optional; unassigned guards use the server schedule fallback.
+  if (!guard.entity.guardPost) continue;
+  assert(post, `${guard.id}: некорректный авторский пост охраны`);
+  assert(!postIds.has(post.id), `${guard.id}: пост разделён с другим охранником`);
+  postIds.add(post.id);
+  assert.deepStrictEqual(guardPostTarget({ guardPost: post }, 'guard'),
+    { x: post.x, z: post.z });
+}
 
 // --- Набор ролей ---
 assert.deepStrictEqual(

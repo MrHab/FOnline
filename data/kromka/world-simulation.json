@@ -8,6 +8,27 @@
     "dailyStepHours": 24,
     "maxCatchupSteps": 360
   },
+  "patrols": {
+    "routeVersion": 1,
+    "homeRadiusKm": 65,
+    "routes": {
+      "klim_road_patrol": {
+        "faction": "uprava",
+        "homeSiteId": "sluiceCity",
+        "stops": ["klimAmmoWorks", "dryWaterPump", "sluiceCity"]
+      },
+      "scrap_militia_patrol": {
+        "faction": "scrap_union",
+        "homeSiteId": "scrapTown",
+        "stops": ["scrapFields", "tireDepot", "scrapTown"]
+      },
+      "relay_guard_patrol": {
+        "faction": "relay_order",
+        "homeSiteId": "relayStation",
+        "stops": ["relayWorkshop", "relayOutpost", "relayStation"]
+      }
+    }
+  },
   "economy": {
     "minimumPriceMultiplier": 0.85,
     "shortagePriceMultiplier": 1.35,
@@ -16,7 +37,7 @@
   "settlementDefaults": {
     "population": 80,
     "consumptionPer100PerDay": {
-      "water": 8,
+      "culinaryHerbs": 16,
       "food": 6,
       "medicine": 1
     },
@@ -46,7 +67,7 @@
       "health": 72,
       "integrity": 68,
       "tension": 24,
-      "initialStock": { "water": 90, "food": 72, "medicine": 18, "oil": 12 }
+      "initialStock": { "culinaryHerbs": 180, "food": 72, "medicine": 18, "oil": 12 }
     },
     "scrapTown": {
       "population": 145,
@@ -55,7 +76,7 @@
       "health": 64,
       "integrity": 58,
       "tension": 31,
-      "initialStock": { "water": 64, "food": 50, "medicine": 12, "oil": 16 }
+      "initialStock": { "culinaryHerbs": 128, "food": 50, "medicine": 12, "oil": 16 }
     },
     "relayStation": {
       "population": 96,
@@ -64,7 +85,7 @@
       "health": 70,
       "integrity": 82,
       "tension": 20,
-      "initialStock": { "water": 48, "food": 36, "medicine": 14, "oil": 20 }
+      "initialStock": { "culinaryHerbs": 96, "food": 36, "medicine": 14, "oil": 20 }
     },
     "caravanCamp": {
       "population": 118,
@@ -73,7 +94,7 @@
       "health": 67,
       "integrity": 61,
       "tension": 28,
-      "initialStock": { "water": 58, "food": 54, "medicine": 12, "oil": 22 }
+      "initialStock": { "culinaryHerbs": 116, "food": 54, "medicine": 12, "oil": 22 }
     },
     "sluiceCity": {
       "population": 230,
@@ -82,7 +103,7 @@
       "health": 74,
       "integrity": 76,
       "tension": 35,
-      "initialStock": { "water": 120, "food": 94, "medicine": 24, "oil": 28 }
+      "initialStock": { "culinaryHerbs": 240, "food": 94, "medicine": 24, "oil": 28 }
     },
     "secondHaven": {
       "population": 104,
@@ -91,7 +112,7 @@
       "health": 61,
       "integrity": 52,
       "tension": 38,
-      "initialStock": { "water": 52, "food": 44, "medicine": 16, "oil": 10 }
+      "initialStock": { "culinaryHerbs": 104, "food": 44, "medicine": 16, "oil": 10 }
     }
   },
   "anomalyCycle": {

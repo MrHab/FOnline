@@ -41,7 +41,7 @@ namespace Kromka.EditorTools
         private static readonly Vector3 SliceOrigin = new Vector3(6000f, 0f, 6000f);
         private const string CacheVersion = "site-slice-v1";
 
-        private sealed class Box
+        internal sealed class Box
         {
             public Vector3 Center;
             public Vector3 Size;
@@ -71,6 +71,15 @@ namespace Kromka.EditorTools
             else Build(layout, output, capture);
         }
 
+        public static void RunLayoutsBatch()
+        {
+            string layouts=Environment.GetEnvironmentVariable("ROA_SITE_LAYOUTS");
+            if(string.IsNullOrWhiteSpace(layouts))throw new InvalidOperationException("ROA_SITE_LAYOUTS is required");
+            string output=Environment.GetEnvironmentVariable("ROA_SITE_OUT") ?? Path.Combine(ProjectRoot(),"Build/sites");
+            foreach(string path in layouts.Split(';').Where(v=>!string.IsNullOrWhiteSpace(v)))
+                Build(path,Path.Combine(output,Path.GetFileNameWithoutExtension(path)),Environment.GetEnvironmentVariable("ROA_SITE_CAPTURE")!="0");
+        }
+
         private static void Build(string layoutPath, string outputDir, bool capture)
         {
             JObject layout = JObject.Parse(File.ReadAllText(layoutPath));
@@ -87,10 +96,21 @@ namespace Kromka.EditorTools
             float clearMargin = Num(layout["clear"]?["margin"], 6f);
             Quaternion siteRotation = Quaternion.Euler(0f, yaw, 0f);
 
+            // Validate every model before changing a saved sector. An incomplete
+            // place must never be exported as a successful build.
+            foreach(JObject row in (layout["objects"] as JArray ?? new JArray()).OfType<JObject>())
+            {
+                string prefabPath=ResolvePrefab(Text(row,"prefab"));
+                if(prefabPath==null || AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath)==null)
+                    throw new InvalidOperationException("Нет префаба площадки: "+Text(row,"prefab"));
+            }
+
             string scenePath = KromkaLocationSceneCatalog.ScenePath(zoneId);
             if (scenePath == null || AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
                 throw new FileNotFoundException("Нет сцены сектора " + zoneId, scenePath ?? zoneId);
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var sceneBridge=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<RoaUnityLocationScene>(true)).FirstOrDefault();
+            if(sceneBridge?.GroundRenderer!=null)RoaSectorSurface.RestoreSource(sceneBridge.GroundRenderer);
             KromkaLocationAuthoring location = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<KromkaLocationAuthoring>(true)).FirstOrDefault()
                 ?? throw new InvalidOperationException("В сцене " + zoneId + " нет KromkaLocationAuthoring");
@@ -114,9 +134,14 @@ namespace Kromka.EditorTools
             // Под площадкой и в полосе вокруг неё сектор расчищается: кусты, камни и остовы
             // конструктора зоны не должны торчать сквозь ограду.
             var removed = new JArray();
+            JObject sectorDefinition=JObject.Parse(File.ReadAllText(Path.Combine(ProjectRoot(),"data/zones/authored/"+zoneId+".json")));
+            var protectedIds=new HashSet<string>((sectorDefinition["objects"] as JArray??new JArray()).OfType<JObject>()
+                .Where(o=>o["entity"]!=null || o["interactive"]!=null || o["resourceType"]!=null || o["questObjective"]!=null
+                    || new[]{"quest","anomaly","build_socket","siege_objective"}.Contains(o.Value<string>("role")))
+                .Select(o=>o.Value<string>("id")),StringComparer.Ordinal);
             foreach (KromkaPlacedObjectAuthoring marker in location.GetComponentsInChildren<KromkaPlacedObjectAuthoring>(true))
             {
-                if (marker == null || marker.Role == "terrain") continue;
+                if (marker == null || marker.Role == "terrain" || protectedIds.Contains(marker.StableObjectId)) continue;
                 if (!Inside(marker.transform.position, center, yaw, size, clearMargin)) continue;
                 removed.Add(marker.StableObjectId);
                 UnityEngine.Object.DestroyImmediate(marker.gameObject);
@@ -128,7 +153,7 @@ namespace Kromka.EditorTools
                 float radius = Num(point["r"], 2f);
                 foreach (KromkaPlacedObjectAuthoring marker in location.GetComponentsInChildren<KromkaPlacedObjectAuthoring>(true))
                 {
-                    if (marker == null || marker.Role == "terrain") continue;
+                    if (marker == null || marker.Role == "terrain" || protectedIds.Contains(marker.StableObjectId)) continue;
                     Vector3 at = marker.transform.position;
                     if (new Vector2(at.x - spot.x, at.z - spot.z).magnitude > radius) continue;
                     removed.Add(marker.StableObjectId);
@@ -173,7 +198,7 @@ namespace Kromka.EditorTools
                 string prefabName = Text(row, "prefab");
                 if (string.IsNullOrWhiteSpace(localId) || string.IsNullOrWhiteSpace(prefabName))
                     throw new InvalidOperationException("Объект макета без id или prefab: " + row.ToString(Formatting.None));
-                string objectId = StableId(siteId, localId);
+                string objectId = string.IsNullOrWhiteSpace(Text(row,"stableId"))?StableId(siteId, localId):Text(row,"stableId");
                 if (!ids.Add(objectId)) throw new InvalidOperationException("Повтор id объекта: " + objectId);
                 string prefabPath = ResolvePrefab(prefabName);
                 GameObject asset = prefabPath == null ? null : AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
@@ -194,6 +219,23 @@ namespace Kromka.EditorTools
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
                 visual.name = "Visual";
+                Vector3 nativeOffset=Vector3.zero;
+                if(row.Value<bool?>("centered")==true)
+                {
+                    var renderers=visual.GetComponentsInChildren<Renderer>(true);
+                    if(renderers.Length==0)throw new InvalidOperationException("Префаб без геометрии: "+prefabName);
+                    Bounds bounds=renderers[0].bounds;foreach(var renderer in renderers.Skip(1))bounds.Encapsulate(renderer.bounds);
+                    Vector3 localCenter=holder.transform.InverseTransformPoint(bounds.center);
+                    nativeOffset=new Vector3(-localCenter.x,holder.transform.position.y-bounds.min.y,-localCenter.z);
+                    visual.transform.localPosition=nativeOffset;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(visual.transform);
+                }
+                if(row["visualOffset"] is JObject visualShift)
+                {
+                    nativeOffset+=new Vector3(Num(visualShift["x"]),Num(visualShift["y"]),Num(visualShift["z"]));
+                    visual.transform.localPosition=nativeOffset;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(visual.transform);
+                }
                 foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
                 {
                     collider.enabled = false;
@@ -202,7 +244,7 @@ namespace Kromka.EditorTools
 
                 string collisionMode = Text(row, "collision");
                 // Поднятый объект (мешки на контейнере, лоток на насыпи) режется на своей высоте.
-                List<Box> shapes = collisionMode == "none" ? new List<Box>() : Slice(prefabPath, asset, local.y);
+                List<Box> shapes = collisionMode == "none" ? new List<Box>() : Slice(prefabPath, asset, local.y+nativeOffset.y);
                 if (shapes.Count > 0)
                 {
                     var collision = new GameObject("Collision");
@@ -210,7 +252,7 @@ namespace Kromka.EditorTools
                     foreach (Box shape in shapes)
                     {
                         BoxCollider box = collision.AddComponent<BoxCollider>();
-                        box.center = shape.Center;
+                        box.center = shape.Center+nativeOffset;
                         box.size = shape.Size;
                     }
                     blocking++;
@@ -221,7 +263,8 @@ namespace Kromka.EditorTools
                 string vision = Text(row, "vision");
                 if (string.IsNullOrWhiteSpace(vision) || vision == "auto")
                     vision = shapes.Count == 0 ? "none" : height >= 1.8f ? "block" : height >= 0.5f ? "cover" : "none";
-                if (shapes.Count == 0) vision = "none";
+                // An explicitly authored sight blocker can be walked through (for example
+                // a quest antenna) while still occluding line of sight.
                 string role = string.IsNullOrWhiteSpace(Text(row, "role")) ? "structure" : Text(row, "role");
                 string[] tags = (row["tags"] as JArray ?? new JArray()).Select(tag => tag.ToString())
                     .Concat(new[] { "site", "site-" + siteId }).Distinct().ToArray();
@@ -235,6 +278,7 @@ namespace Kromka.EditorTools
                 });
             }
             report["objects"] = built;
+            BuildCableConduits(layout,siteObject,siteId);
             report["unresolvedPrefabs"] = unresolved;
             report["blockingObjects"] = blocking;
             report["collisionBoxes"] = boxes;
@@ -277,6 +321,50 @@ namespace Kromka.EditorTools
             Debug.Log("[KROMKA SITE] PASS: " + siteId + " в " + zoneId + ": " + built.Count + " объектов, "
                       + blocking + " преград, " + boxes + " коробок, снято с сектора " + removed.Count
                       + ", не найдено префабов " + unresolved.Count + ". Отчёт: " + outputDir);
+        }
+
+        internal static void BuildCableConduits(JObject layout,GameObject site,string siteId,string[] gameplayTags=null,bool physical=false)
+        {
+            if(!(layout["cables"] is JArray cables) || cables.Count==0)return;
+            const string folder="Assets/Art/Kromka/SiteInfrastructure";
+            if(!AssetDatabase.IsValidFolder(folder))AssetDatabase.CreateFolder("Assets/Art/Kromka","SiteInfrastructure");
+            string assetPath=folder+"/"+siteId+".asset";
+            Mesh mesh=AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
+            if(mesh==null){mesh=new Mesh {name=siteId+"_CableConduits"};AssetDatabase.CreateAsset(mesh,assetPath);}else mesh.Clear();
+            var vertices=new List<Vector3>();var triangles=new List<int>();
+            var segments=new List<(Vector3 a,Vector3 b,float radius)>();
+            foreach(JObject cable in cables.OfType<JObject>())
+            {
+                var points=((JArray)cable["points"]).OfType<JObject>().Select(v=>new Vector3(Num(v["x"]),Num(v["y"],.06f),Num(v["z"]))).ToArray();
+                float radius=Num(cable["radius"],.06f);
+                for(int i=1;i<points.Length;i++)
+                {
+                    Vector3 a=points[i-1],b=points[i],direction=(b-a).normalized;
+                    if(Vector3.Distance(a,b)<.001f)continue;
+                    segments.Add((a,b,radius));
+                    Vector3 side=Vector3.Cross(direction,Mathf.Abs(direction.y)>.9f?Vector3.right:Vector3.up).normalized,up=Vector3.Cross(side,direction).normalized;
+                    int start=vertices.Count;
+                    for(int end=0;end<2;end++)for(int j=0;j<8;j++){float angle=j*Mathf.PI/4;vertices.Add((end==0?a:b)+radius*(side*Mathf.Cos(angle)+up*Mathf.Sin(angle)));}
+                    for(int j=0;j<8;j++){int next=(j+1)%8;triangles.AddRange(new[]{start+j,start+next,start+8+j,start+next,start+8+next,start+8+j});}
+                }
+            }
+            mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);mesh.RecalculateNormals();mesh.RecalculateBounds();EditorUtility.SetDirty(mesh);
+            Material material=AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<Material>().FirstOrDefault();
+            if(material==null){material=new Material(Shader.Find("Universal Render Pipeline/Lit")){name="GalvanizedCableConduit",color=new Color(.29f,.30f,.28f)};material.SetFloat("_Smoothness",.2f);AssetDatabase.AddObjectToAsset(material,mesh);}
+            var holder=new GameObject(siteId+"_cable_channel");holder.transform.SetParent(site.transform,false);
+            holder.AddComponent<MeshFilter>().sharedMesh=mesh;holder.AddComponent<MeshRenderer>().sharedMaterial=material;
+            if(physical)foreach(var segment in segments)
+            {
+                var part=new GameObject("PipeCollision");part.transform.SetParent(holder.transform,false);
+                part.transform.localPosition=(segment.a+segment.b)*.5f;
+                part.transform.localRotation=Quaternion.LookRotation(segment.b-segment.a);
+                var capsule=part.AddComponent<CapsuleCollider>();capsule.direction=2;capsule.radius=segment.radius;
+                capsule.height=Vector3.Distance(segment.a,segment.b)+2*segment.radius;
+            }
+            bool solid=physical&&KromkaWalkCollision.BlocksWalking(holder);
+            holder.AddComponent<KromkaPlacedObjectAuthoring>().Configure(holder.name,string.Empty,"dressing",gameplayTags??new[]{"site","site-"+siteId,"cable","industrial"},false,solid,solid);
+            holder.AddComponent<RoaUnityLocationObject>().Configure(holder.name);
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>
@@ -323,10 +411,10 @@ namespace Kromka.EditorTools
         /// коробок 25 см, занятые клетки сливаются в прямоугольники. Результат — в осях префаба.
         /// lift — на сколько объект поднят над землёй: полоса тела в осях префаба сдвигается вниз.
         /// </summary>
-        private static List<Box> Slice(string prefabPath, GameObject asset, float lift)
+        internal static List<Box> Slice(string prefabPath, GameObject asset, float lift)
         {
             lift = Mathf.Round(lift * 100f) / 100f;
-            string key = Mathf.Abs(lift) < 0.005f ? prefabPath : prefabPath + "@" + lift.ToString("0.00", CultureInfo.InvariantCulture);
+            string key = prefabPath+"#"+AssetDatabase.GetAssetDependencyHash(prefabPath)+"@"+lift.ToString("0.00",CultureInfo.InvariantCulture);
             float bandBottom = BandBottom - lift, bandTop = BandTop - lift;
             if (SliceCache.TryGetValue(key, out List<Box> cached)) return cached;
             List<Box> result = LoadCachedSlice(key);
@@ -361,6 +449,19 @@ namespace Kromka.EditorTools
             {
                 UnityEngine.Object.DestroyImmediate(temp);
             }
+            // The persistent slice cache stores three decimal places. Return the
+            // same boxes on a cold slice and after a reload of that cache.
+            result = result.Select(box => new Box
+            {
+                Center = new Vector3(
+                    (float)Math.Round(box.Center.x, 3),
+                    (float)Math.Round(box.Center.y, 3),
+                    (float)Math.Round(box.Center.z, 3)),
+                Size = new Vector3(
+                    (float)Math.Round(box.Size.x, 3),
+                    (float)Math.Round(box.Size.y, 3),
+                    (float)Math.Round(box.Size.z, 3))
+            }).ToList();
             SliceCache[key] = result;
             SaveCachedSlice(key, result);
             return result;
@@ -469,7 +570,7 @@ namespace Kromka.EditorTools
                 var views = new List<(string name, Vector3 target, float distance, float fov)>
                 {
                     ("game-center", center, 21.5f, 52f),
-                    ("game-wide", center, 46f, 60f)
+                    ("game-wide", center, Mathf.Max(46f,size.magnitude*.9f), 60f)
                 };
                 foreach (JObject view in (layout["viewpoints"] as JArray ?? new JArray()).OfType<JObject>().Take(6))
                 {
@@ -482,6 +583,12 @@ namespace Kromka.EditorTools
                     Quaternion look = Quaternion.Euler(55f, 45f, 0f);
                     camera.transform.SetPositionAndRotation(view.target + Vector3.up * 1f - look * Vector3.forward * view.distance, look);
                     shots.Add(Shot(camera, outputDir, view.name, 1280, 720));
+                    if(view.name!="game-center")
+                    {
+                        float distance=view.name=="game-wide"?Mathf.Max(view.distance,size.magnitude*1.15f):view.distance;
+                        camera.transform.SetPositionAndRotation(view.target+Vector3.up-look*Vector3.forward*distance,look);
+                        shots.Add(Shot(camera,outputDir,view.name.Replace("game-","mobile-"),844,390));
+                    }
                 }
                 camera.fieldOfView = 52f;
                 Quaternion mobileLook = Quaternion.Euler(55f, 45f, 0f);
@@ -675,6 +782,9 @@ namespace Kromka.EditorTools
                 }
             }
             string trimmed = name.Trim();
+            if(trimmed.StartsWith("Assets/Art/Kromka/SiteInfrastructure/",StringComparison.Ordinal)
+                && trimmed.EndsWith(".prefab",StringComparison.Ordinal) && !trimmed.Contains(".."))
+                return AssetDatabase.LoadAssetAtPath<GameObject>(trimmed)!=null?trimmed:null;
             if (_prefabPaths.TryGetValue(trimmed, out string found)) return found;
             if (!trimmed.StartsWith("SM_", StringComparison.Ordinal) && _prefabPaths.TryGetValue("SM_" + trimmed, out found)) return found;
             return null;

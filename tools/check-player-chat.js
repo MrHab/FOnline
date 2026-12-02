@@ -2,7 +2,8 @@
 
 const assert = require('node:assert/strict');
 const { cleanChatText, chatChannel, chatScope, chatRecipients,
-  MAX_MESSAGE_LENGTH, LOCAL_RADIUS } = require('../src/server/player-chat');
+  customChannelName, customChannelId, MAX_MESSAGE_LENGTH, LOCAL_RADIUS } =
+  require('../src/server/player-chat');
 
 const player = (id, extra = {}) => ({
   id, roomId: 'settlement:1', x: 0, z: 0,
@@ -23,6 +24,11 @@ const ids = channel => chatRecipients(sender, players, channel).map(row => row.i
 
 assert.equal(chatChannel(' World '), 'world');
 assert.equal(chatChannel('private'), '');
+assert.equal(customChannelName('  Северный   рейд '), 'Северный рейд');
+assert.equal(customChannelName('system'), '');
+assert.equal(customChannelName('x'), '');
+assert.equal(customChannelId('custom:северный рейд'), 'custom:северный рейд');
+assert.equal(customChannelId('custom:Северный рейд'), '');
 assert.equal(cleanChatText('  Привет\n<мир>   '), 'Привет мир');
 assert.equal(cleanChatText('x'.repeat(MAX_MESSAGE_LENGTH + 30)).length, MAX_MESSAGE_LENGTH);
 assert.deepEqual(ids('world'), players.map(row => row.id));

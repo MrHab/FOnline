@@ -22,7 +22,7 @@ namespace RealmOfAshes.EditorTools
     {
         private const string ResultFile = "roa-frozen-bone-probe.json";
 
-        private static readonly Vector3 CrouchWalk = new Vector3(0f, 0f, 2f);
+        private static readonly Vector3 CrouchWalk = new Vector3(0f, 0f, -3f);
 
         [MenuItem("Realm of Ashes/Проверить заморозку костей (перелом ноги)")]
         public static void Run()
@@ -101,47 +101,87 @@ namespace RealmOfAshes.EditorTools
                 Check(healed < 0.5f,
                     "после снятия перелома бедро не вернулось к позе клипа: " + healed.ToString("0.00") + "°");
 
-                // Присед в движении — клип плюс аддитивная поза RoaCharacterPose на тазе,
-                // позвоночнике, шее и голове (присед на месте играет свой клип и позу
-                // не добавляет). Таз — корень скелета: если его наклон копится по
-                // кадрам, всё тело кувыркается.
+                // Сравниваем два процедурных режима на ОДНОМ замороженном кадре
+                // настоящего Native crouch_run_back. При движении назад направленная
+                // поза таза даёт -0.025 рад, присед добавляет +0.03 рад: сравнение с
+                // idle ошибочно меряло их сумму (~0.29 градуса). Контроль — тот же
+                // задний ход без приседа, а не другой клип/случайная IdleLife-фаза.
                 Transform pelvis = null;
                 foreach (Transform node in view.GetComponentsInChildren<Transform>(true))
                     if (node.name == "pelvis") { pelvis = node; break; }
                 Check(pelvis != null, "pelvis не найден");
-                animation.Play("idle");
-                idle.time = Mathf.Min(0.35f, idle.length * 0.35f);
+                AnimationState frozenBackward = animation["crouch_run_back"];
+                Check(frozenBackward != null, "Native crouch_run_back-клип недоступен");
+
+                // При минимальном dt=0.001: 1-0.991^800 > 0.99927; IdleLife
+                // выключен (still < 0.01). Состояния обновляются штатным API,
+                // без записи коэффициентов/костей/времени в runtime.
+                const int settleFrames = 800;
+                for (int frame = 0; frame < settleFrames; frame++)
+                {
+                    view.UpdateLocomotion(CrouchWalk, 0f, true, false);
+                    animation.Stop();
+                }
+                string uncrouchedClip = view.CurrentClip;
+                Check(uncrouchedClip == "walk_back" || uncrouchedClip == "run_back",
+                    "контроль не выбрал обычный задний ход: " + uncrouchedClip);
+                animation.Play("crouch_run_back");
+                frozenBackward.enabled = true;
+                frozenBackward.weight = 1f;
+                float sampledBackwardTime = Mathf.Min(0.35f, frozenBackward.length * 0.35f);
+                frozenBackward.time = sampledBackwardTime;
                 animation.Sample();
-                lateUpdate.Invoke(view, null);
-                animation.Play("idle");
-                animation.Sample();
-                Quaternion authoredPelvis = pelvis.localRotation;
-                // Разгон blend приседа: в edit mode dt зажат к 0.001 с на вызов.
-                for (int frame = 0; frame < 400; frame++) view.UpdateLocomotion(CrouchWalk, 0f, true, true);
                 animation.Stop();
+                Quaternion nativeFrozenPelvis = pelvis.localRotation;
+                lateUpdate.Invoke(view, null);
+                Quaternion uncrouchedPelvis = pelvis.localRotation;
+                report["crouchFrozenNativeClip"] = "crouch_run_back";
+                report["crouchFrozenNativeTime"] = sampledBackwardTime;
+                report["crouchControlLocomotionClip"] = uncrouchedClip;
+                report["crouchSettleFrames"] = settleFrames;
+                report["uncrouchedPelvisVsNativeFrameDeg"] = Quaternion.Angle(nativeFrozenPelvis, uncrouchedPelvis);
+
+                // Legacy Animation больше не семплируется: меняется только реальная
+                // процедурная поза. Begin/End должны вернуть её к той же Native базе.
+                for (int frame = 0; frame < settleFrames; frame++)
+                {
+                    view.UpdateLocomotion(CrouchWalk, 0f, true, true);
+                    animation.Stop();
+                }
+                Check(view.CurrentClip == "crouch_run_back",
+                    "не выбран клип заднего приседа с процедурным наклоном: " + view.CurrentClip);
+                Check(!animation.isPlaying, "замороженная Native анимация продолжает играть");
                 lateUpdate.Invoke(view, null);
                 Quaternion crouchedPelvis = pelvis.localRotation;
-                float crouchAngle = Quaternion.Angle(authoredPelvis, crouchedPelvis);
+                float crouchAngle = Quaternion.Angle(uncrouchedPelvis, crouchedPelvis);
                 float crouchDrift = 0f;
                 for (int frame = 0; frame < 60; frame++)
                 {
                     view.UpdateLocomotion(CrouchWalk, 0f, true, true);
+                    animation.Stop();
                     lateUpdate.Invoke(view, null);
                     crouchDrift = Mathf.Max(crouchDrift, Quaternion.Angle(crouchedPelvis, pelvis.localRotation));
                 }
                 report["crouchPelvisDeg"] = crouchAngle;
                 report["crouchDriftAfter60Deg"] = crouchDrift;
-                for (int frame = 0; frame < 400; frame++) view.UpdateLocomotion(Vector3.zero, 0f, false, false);
+                for (int frame = 0; frame < settleFrames; frame++)
+                {
+                    view.UpdateLocomotion(CrouchWalk, 0f, true, false);
+                    animation.Stop();
+                }
+                Check(view.CurrentClip == uncrouchedClip && !animation.isPlaying,
+                    "после приседа не восстановлен тот же замороженный контроль заднего хода");
                 lateUpdate.Invoke(view, null);
-                float stoodUp = Quaternion.Angle(authoredPelvis, pelvis.localRotation);
+                float stoodUp = Quaternion.Angle(uncrouchedPelvis, pelvis.localRotation);
                 report["stoodUpVsAuthoredDeg"] = stoodUp;
+                report["stoodUpBaseline"] = "same Native frozen frame plus matched backward uncrouched locomotion";
                 Check(crouchAngle > 1f && crouchAngle < 8f,
-                    "присед не наклонил таз ровно один раз: " + crouchAngle.ToString("0.00") + "°");
+                    "процедурный присед не наклонил таз ровно один раз относительно заднего хода: " + crouchAngle.ToString("0.00") + "°");
                 Check(crouchDrift < 0.5f,
                     "таз кувыркается в приседе на замороженной анимации: за 60 кадров ушёл на "
                     + crouchDrift.ToString("0.00") + "°");
                 Check(stoodUp < 0.5f,
-                    "после выхода из приседа таз не вернулся к позе клипа: " + stoodUp.ToString("0.00") + "°");
+                    "после выхода из приседа таз не вернулся к той же Native базе заднего хода: " + stoodUp.ToString("0.00") + "°");
 
                 report["pass"] = true;
                 Debug.Log("[ЗАМОРОЗКА КОСТЕЙ] готово: перелом=" + injuryAngle.ToString("0.00")

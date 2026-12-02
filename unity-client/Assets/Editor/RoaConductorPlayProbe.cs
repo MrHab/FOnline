@@ -22,7 +22,7 @@ namespace RealmOfAshes.EditorTools
     /// логин и пароль лежат в Library/ConductorPlayProbe/server.json ({ baseUrl, login,
     /// password }). Проба входит в игру авто-входом и проверяет то, что видит игрок:
     /// проводник — человек в куртке и с рюкзаком (не голое тело и не мутант), подсказка
-    /// «E — поговорить: Проводник»; E открывает карту мира в режиме проводника с четырьмя
+    /// «E — поговорить: Проводник»; E открывает карту мира в режиме проводника с пятью
     /// подсвеченными городами-кнопками в кадре, без наложений и с условием под шапкой;
     /// нажатие на город переносит персонажа туда, и карта закрывается. Кадры проводника,
     /// карты 1600×900 и 1688×780 (телефон в ландшафте, 844×390 при DPR 2) — в той же папке.
@@ -152,7 +152,8 @@ namespace RealmOfAshes.EditorTools
                 })
                 {
                     List<string> seen = CaptureMap(map, file, width, height, mobile, lines);
-                    Require(seen.Count == 4, $"{file}: {seen.Count} городов-кнопок, нужно 4");
+                    Require(seen.Count == 5, $"{file}: {seen.Count} городов-кнопок, нужно 5");
+                    Require(seen.Contains("settlement"), file + ": нет маршрута в Ключи");
                     Require(!seen.Contains(fromCity), file + ": кнопка ведёт в свой же город");
                     targets = targets ?? seen;
                 }
@@ -174,7 +175,7 @@ namespace RealmOfAshes.EditorTools
                 await Seconds(0.8f);
 
                 // Нажатие на город: сервер переносит персонажа, карта закрывается.
-                string target = targets[0];
+                string target = "settlement";
                 Button button = map.GetComponentsInChildren<Button>(false).First(b => b.name == "Travel:" + target);
                 button.onClick.Invoke();
                 Require(map.LastTravelTarget == target, "кнопка не попросила дорогу в " + target);

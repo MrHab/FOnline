@@ -23,11 +23,13 @@ function beltCapacity(player = {}, catalog = {}) {
 // Установленные экземпляры: только стабилизированные (раскрытые) записи,
 // по одному на вид — два одинаковых артефакта не складываются.
 function equippedArtifactInstances(player = {}, catalog = {}, slotsOverride = null) {
+  const source = Array.isArray(slotsOverride) ? slotsOverride : (Array.isArray(player.artifactSlots) ? player.artifactSlots : []);
+  if (!source.length) return [];
+  const slots = source.slice(0, beltCapacity(player, catalog));
+  if (!slots.length) return [];
   const indexes = artifactIndexes(catalog);
   const records = ownedArtifactRecords(player, catalog);
   const recordsById = Object.fromEntries(records.map(row => [row.id, row]));
-  const source = Array.isArray(slotsOverride) ? slotsOverride : (Array.isArray(player.artifactSlots) ? player.artifactSlots : []);
-  const slots = source.slice(0, beltCapacity(player, catalog));
   const seenTypes = new Set();
   const out = [];
   for (const recordId of slots) {
@@ -70,8 +72,21 @@ function combineEffectValues(values = [], benefitSign = 1, secondaryMultiplier =
   return diminishingSum(benefits, secondaryMultiplier) + drawbacks;
 }
 
+const emptyEffectsByCatalog = new WeakMap();
+function copyEmptyEffects(effects) {
+  // Callers add food/resident bonuses and may mutate every nested field.
+  return { ...effects, artifactTypeIds: [], artifactRecordIds: [], artifactTiers: [],
+    resistances: {}, flags: {}, caps: { ...effects.caps } };
+}
+
 function calculateArtifactEffects(player = {}, catalog = {}, slotsOverride = null) {
   const instances = equippedArtifactInstances(player, catalog, slotsOverride);
+  // Only immutable startup rules can reuse a baseline. Equipment/ownership is
+  // resolved on every call, so equipping, removal and stabilization are immediate.
+  const cacheEmpty = !instances.length && Object.isFrozen(catalog)
+    && (!catalog.rules || Object.isFrozen(catalog.rules));
+  const cached = cacheEmpty && emptyEffectsByCatalog.get(catalog);
+  if (cached) return copyEmptyEffects(cached);
   const buckets = {};
   const resistances = {};
   const flags = {};
@@ -94,12 +109,14 @@ function calculateArtifactEffects(player = {}, catalog = {}, slotsOverride = nul
   }
   const rules = catalog.rules || {};
   const secondary = clamp(Number(rules.secondarySimilarEffectMultiplier ?? 0.5), 0, 1);
-  const get = key => combineEffectValues(buckets[key] || [], artifactEffectBenefitSign(key), secondary);
+  // Most movement/regen queries have no modifier for this stat. Empty buckets
+  // contribute zero without sorting new arrays or resolving a benefit sign.
+  const get = key => buckets[key] ? combineEffectValues(buckets[key], artifactEffectBenefitSign(key), secondary) : 0;
   const resolvedResistances = {};
   for (const [damageType, values] of Object.entries(resistances)) {
     resolvedResistances[damageType] = clamp(combineEffectValues(values, 1, secondary), -0.5, Number(rules.maxResistancePct || 0.6));
   }
-  return {
+  const result = {
     artifactTypeIds: instances.map(row => row.type.id),
     artifactRecordIds: instances.map(row => row.record.id),
     artifactTiers: instances.map(row => row.properties.tier),
@@ -109,7 +126,6 @@ function calculateArtifactEffects(player = {}, catalog = {}, slotsOverride = nul
     meleeDamagePct: clamp(get('meleeDamagePct'), -0.5, 1),
     maxHpFlat: clamp(get('maxHpFlat'), -100, 150),
     medkitEffectPct: clamp(get('medkitEffectPct'), -0.8, 1),
-    waterUsePct: clamp(get('waterUsePct'), -0.5, 1.5),
     regenHpPerSecond: clamp(get('regenHpPerSecond'), 0, Number(rules.maxRegenHpPerSecond || 1)),
     regenDelaySeconds: Math.max(0, get('regenDelaySeconds')),
     maxApPct: clamp(get('maxApPct'), -0.6, 1),
@@ -117,6 +133,9 @@ function calculateArtifactEffects(player = {}, catalog = {}, slotsOverride = nul
     hearingRangePct: clamp(get('hearingRangePct'), -0.8, 1),
     knockbackResistance: clamp(get('knockbackResistance'), 0, 0.8),
     stimDurationPct: clamp(get('stimDurationPct'), 0, 1),
+    radiationDoseResistance: clamp(get('radiationDoseResistance'), 0, 0.8),
+    detectorRangePct: clamp(get('detectorRangePct'), 0, 1),
+    bleedingDurationPct: clamp(get('bleedingDurationPct'), -0.8, 0),
     detectorTraceDurationPct: clamp(get('detectorTraceDurationPct'), 0, 1),
     lowHealthThresholdPct: clamp(get('lowHealthThresholdPct'), 0, 0.95),
     lowHealthHeal: Math.max(0, get('lowHealthHeal')),
@@ -135,6 +154,8 @@ function calculateArtifactEffects(player = {}, catalog = {}, slotsOverride = nul
     },
     flags
   };
+  if (cacheEmpty) emptyEffectsByCatalog.set(catalog, copyEmptyEffects(result));
+  return result;
 }
 
 // Разница эффектов между текущим поясом и гипотетическим набором слотов —

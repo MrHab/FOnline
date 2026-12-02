@@ -7,6 +7,10 @@
   "safe": false,
   "pvpMode": "pvpBlack",
   "kind": "territoryLab",
+  "pveActivity": {
+    "id": "coreLabAlloy_clearance",
+    "resetMs": 300000
+  },
   "respawnAllowed": false,
   "enemyCap": 0,
   "spawnCount": 0,
@@ -23,7 +27,7 @@
     "summary": "Охлаждение, давление и перегревающиеся бронированные противники.",
     "rewardComponents": [
       "alloyPlate",
-      "scrap",
+      "ore",
       "ore"
     ],
     "innerGateContainerId": "inner_vault"
@@ -99,6 +103,8 @@
   "containers": [
     {
       "id": "outer_vault",
+      "kind": "pveReward",
+      "rewardGate": "locationClear",
       "name": "Внешний шкаф",
       "tier": "rare",
       "tx": 10,
@@ -115,18 +121,16 @@
           "qty": 1
         },
         {
-          "id": "scrap",
-          "qty": 2
-        },
-        {
           "id": "ore",
-          "qty": 2
+          "qty": 4
         }
       ],
       "lootTable": true
     },
     {
       "id": "inner_vault",
+      "kind": "pveReward",
+      "rewardGate": "locationClear",
       "name": "Сейф: Лаборатория «Сплав»",
       "tier": "rare",
       "tx": 19,
@@ -147,18 +151,16 @@
           "qty": 2
         },
         {
-          "id": "scrap",
-          "qty": 2
-        },
-        {
           "id": "ore",
-          "qty": 2
+          "qty": 4
         }
       ],
       "lootTable": true
     },
     {
       "id": "inner_cabinet",
+      "kind": "pveReward",
+      "rewardGate": "locationClear",
       "name": "Внутренний шкаф",
       "tier": "rare",
       "tx": 27,
@@ -175,12 +177,8 @@
           "qty": 1
         },
         {
-          "id": "scrap",
-          "qty": 2
-        },
-        {
           "id": "ore",
-          "qty": 2
+          "qty": 4
         }
       ],
       "lootTable": true
@@ -408,11 +406,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -422,11 +420,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 3.6,
-        "z": 1.68
+        "x": 2.25,
+        "z": 1.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Prop_Workbench_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 1.25
+          }
+        }
+      ]
     },
     {
       "id": "bench_b",
@@ -443,11 +454,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -457,266 +468,21 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 3.6,
-        "z": 1.68
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-black-reservoir",
-      "model": "ring_structure",
-      "name": "coreLabAlloy-black-reservoir EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": -12.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "ring",
-        "readable-from-above"
-      ],
-      "footprint": {
-        "x": 26.62,
-        "z": 26.62
-      },
-      "vision": {
-        "blocks": true
+        "x": 2.25,
+        "z": 1.25
       },
       "unityAuthored": true,
       "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 11.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": 10.163,
-            "z": 4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": 7.778,
-            "z": 7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": 4.21,
-            "z": 10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": 11.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 1.571
-        },
-        {
-          "center": {
-            "x": -4.21,
-            "z": 10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": -7.778,
-            "z": 7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": -10.163,
-            "z": 4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        },
-        {
-          "center": {
-            "x": -11.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": -10.163,
-            "z": -4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": -7.778,
-            "z": -7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": -4.21,
-            "z": -10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -11.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -1.571
-        },
-        {
-          "center": {
-            "x": 4.21,
-            "z": -10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": 7.778,
-            "z": -7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": 10.163,
-            "z": -4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-cascade-feed",
-      "model": "external_pipe",
-      "name": "coreLabAlloy-cascade-feed EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 2.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 1.571
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "pipe",
-        "cascade"
-      ],
-      "footprint": {
-        "x": 0.75,
-        "z": 55.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Prop_Workbench_01",
       "collisionParts": [
         {
           "center": {
             "x": 0.0,
-            "z": 0.0
+            "z": 0.002
           },
           "size": {
-            "x": 54.645,
-            "z": 0.559
+            "x": 2.25,
+            "z": 1.25
           }
         }
       ]
@@ -792,428 +558,6 @@
       "worldRevision": "kromka-1"
     },
     {
-      "id": "coreLabAlloy-landmark",
-      "model": "sealed-laboratory",
-      "name": "Landmark sealed-laboratory EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "landmark",
-      "tags": [
-        "sealed-laboratory"
-      ],
-      "footprint": {
-        "x": 10.0,
-        "z": 12.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": -4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        },
-        {
-          "center": {
-            "x": 4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-module-1",
-      "model": "industrial_module",
-      "name": "Module 01",
-      "position": {
-        "x": 15.0,
-        "y": 1.4,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-module-2",
-      "model": "industrial_module",
-      "name": "Module 02",
-      "position": {
-        "x": 4.635,
-        "y": 1.4,
-        "z": 14.266
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.314,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.202,
-        "z": 6.918
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-module-3",
-      "model": "industrial_module",
-      "name": "Module 03",
-      "position": {
-        "x": -12.135,
-        "y": 1.4,
-        "z": 8.817
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.341,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-module-4",
-      "model": "industrial_module",
-      "name": "Module 04",
-      "position": {
-        "x": -12.135,
-        "y": 1.4,
-        "z": -8.817
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.084,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-module-5",
-      "model": "industrial_module",
-      "name": "Module 05",
-      "position": {
-        "x": 4.635,
-        "y": 1.4,
-        "z": -14.266
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.827,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-regenerator-column",
-      "model": "blast_furnace",
-      "name": "coreLabAlloy-regenerator-column EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 12.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "landmark",
-      "tags": [
-        "industry",
-        "furnace",
-        "top-readable"
-      ],
-      "footprint": {
-        "x": 5.0,
-        "z": 7.7
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 2.385
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -5.0
-          },
-          "size": {
-            "x": 3.0,
-            "z": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabAlloy-region-departure-rail",
-      "model": "railway",
-      "name": "coreLabAlloy-region-departure-rail EDITABLE",
-      "position": {
-        "x": 25.0,
-        "y": 0.03,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "rail",
-        "transport"
-      ],
-      "footprint": {
-        "x": 61.818,
-        "z": 2.0
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-region-yard-fence",
-      "model": "wall",
-      "name": "coreLabAlloy-region-yard-fence EDITABLE",
-      "position": {
-        "x": -34.0,
-        "y": 1.2,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "wall",
-        "cover"
-      ],
-      "footprint": {
-        "x": 1.0,
-        "z": 66.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 66.0
-          }
-        }
-      ]
-    },
-    {
       "id": "inner_gate",
       "model": "cargoStack",
       "name": "Герметичная секция",
@@ -1228,11 +572,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 3.0,
-        "y": 1.8,
+        "x": 1.0,
+        "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1243,11 +587,34 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 5.802,
-        "z": 0.557
+        "x": 10.5,
+        "z": 1.75
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ]
     },
     {
       "id": "inner_wall_e",
@@ -1264,11 +631,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 4.0,
-        "y": 1.4,
+        "x": 1.0,
+        "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1278,11 +645,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 0.615,
-        "z": 1.757
+        "x": 5.25,
+        "z": 0.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
     },
     {
       "id": "inner_wall_w",
@@ -1299,11 +679,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 4.0,
-        "y": 1.4,
+        "x": 1.0,
+        "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1313,11 +693,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 0.615,
-        "z": 1.757
+        "x": 5.25,
+        "z": 0.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
     },
     {
       "id": "landmark",
@@ -1334,11 +727,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.8,
-        "y": 1.8,
-        "z": 1.8
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1349,8 +742,4012 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 3.481,
-        "z": 1.002
+        "x": 6.0,
+        "z": 5.0
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.875
+          },
+          "size": {
+            "x": 4.5,
+            "z": 1.25
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_a",
+      "model": "utilityPole",
+      "name": "Клапан давления",
+      "position": {
+        "x": -10.0,
+        "y": 0.0,
+        "z": 22.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "lab",
+        "mechanic-node",
+        "materials"
+      ],
+      "role": "scenery",
+      "interactive": {
+        "kind": "labNode",
+        "role": "mechanic",
+        "labId": "coreLabAlloy",
+        "nodeId": "node_a",
+        "theme": "materials"
+      },
+      "footprint": {
+        "x": 1.0,
+        "z": 1.0
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.02
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_b",
+      "model": "utilityPole",
+      "name": "Клапан давления",
+      "position": {
+        "x": 10.0,
+        "y": 0.0,
+        "z": 22.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "lab",
+        "mechanic-node",
+        "materials"
+      ],
+      "role": "scenery",
+      "interactive": {
+        "kind": "labNode",
+        "role": "mechanic",
+        "labId": "coreLabAlloy",
+        "nodeId": "node_b",
+        "theme": "materials"
+      },
+      "footprint": {
+        "x": 1.0,
+        "z": 1.0
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.02
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "outer_shell_e",
+      "model": "concreteWall",
+      "name": "Внешний корпус",
+      "position": {
+        "x": 24.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "lab",
+        "materials"
+      ],
+      "role": "scenery",
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "outer_shell_n",
+      "model": "concreteWall",
+      "name": "Внешний корпус",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 32.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "lab",
+        "materials"
+      ],
+      "role": "scenery",
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "outer_shell_w",
+      "model": "concreteWall",
+      "name": "Внешний корпус",
+      "position": {
+        "x": -24.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "lab",
+        "materials"
+      ],
+      "role": "scenery",
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-1",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -1.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-11",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-11",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -11.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-13.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-13.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -13.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-16",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-16",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -16.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-18.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-18.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -18.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-21",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-21",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -21.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-23.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-23.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -23.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-26",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-26",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -26.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-28.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-28.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -28.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-3.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-3.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -3.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-31",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-31",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -31.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-6",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-6",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -6.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_-8.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_-8.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -8.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_1.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_1.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 1.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_11.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_11.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 11.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_14",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_14",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 14.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_16.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_16.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 16.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_19",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_19",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 19.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_21.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_21.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 21.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_24",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_24",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 24.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_26.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_26.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 26.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_29",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_29",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 29.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_4",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 4.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_6.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_6.5",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 6.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_main_walk_0_9",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_main_walk_0_9",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 9.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_material_skip_-24",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Skip_Large_01",
+      "name": "room_coreLabAlloy_material_skip_-24",
+      "position": {
+        "x": -24.0,
+        "y": 0.0,
+        "z": 21.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 2.25,
+        "z": 5.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.003,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 5.0
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_material_skip_24",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Skip_Large_01",
+      "name": "room_coreLabAlloy_material_skip_24",
+      "position": {
+        "x": 24.0,
+        "y": 0.0,
+        "z": 21.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 2.25,
+        "z": 5.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.003,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 5.0
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_-10",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_-10",
+      "position": {
+        "x": -10.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_-14.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_-14.5",
+      "position": {
+        "x": -14.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_-19",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_-19",
+      "position": {
+        "x": -19.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_-23.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_-23.5",
+      "position": {
+        "x": -23.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_-28",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_-28",
+      "position": {
+        "x": -28.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_-5.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_-5.5",
+      "position": {
+        "x": -5.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_12.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_12.5",
+      "position": {
+        "x": 12.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_17",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_17",
+      "position": {
+        "x": 17.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_21.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_21.5",
+      "position": {
+        "x": 21.5,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_26",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_26",
+      "position": {
+        "x": 26.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_rear_8",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_rear_8",
+      "position": {
+        "x": 8.0,
+        "y": 0.0,
+        "z": 34.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.25,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-0.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-0.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-14",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-14",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -14.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-18.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-18.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -18.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-23",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-27.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-27.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -27.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-32",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-32",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -32.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -5.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_-9.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_-9.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -9.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_13",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_17.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_17.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 17.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_22",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_22",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 22.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_26.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_26.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 26.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_31",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_31",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 31.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_4",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 4.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_-1_8.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_-1_8.5",
+      "position": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": 8.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-0.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-0.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-14",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-14",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -14.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-18.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-18.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -18.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-23",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-27.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-27.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -27.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-32",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-32",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -32.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -5.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_-9.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_-9.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": -9.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_13",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_17.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_17.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 17.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_22",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_22",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 22.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_26.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_26.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 26.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_31",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_31",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 31.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_4",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 4.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_outer_side_1_8.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "name": "room_coreLabAlloy_outer_side_1_8.5",
+      "position": {
+        "x": 30.0,
+        "y": 0.0,
+        "z": 8.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_-24",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "name": "room_coreLabAlloy_sample_station_-24",
+      "position": {
+        "x": -24.0,
+        "y": 0.0,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.0,
+        "z": 5.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.875
+          },
+          "size": {
+            "x": 4.5,
+            "z": 1.25
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_-24_floor_-24_-11.25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_sample_station_-24_floor_-24_-11.25",
+      "position": {
+        "x": -24.0,
+        "y": -0.24,
+        "z": -11.25
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_-24_floor_-24_-8.75",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_sample_station_-24_floor_-24_-8.75",
+      "position": {
+        "x": -24.0,
+        "y": -0.24,
+        "z": -8.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_-24_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "name": "room_coreLabAlloy_sample_station_-24_roof",
+      "position": {
+        "x": -24.0,
+        "y": 2.9,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.2,
+        "z": 5.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_24",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "name": "room_coreLabAlloy_sample_station_24",
+      "position": {
+        "x": 24.0,
+        "y": 0.0,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.0,
+        "z": 5.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.875
+          },
+          "size": {
+            "x": 4.5,
+            "z": 1.25
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_24_floor_24_-11.25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_sample_station_24_floor_24_-11.25",
+      "position": {
+        "x": 24.0,
+        "y": -0.24,
+        "z": -11.25
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_24_floor_24_-8.75",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_sample_station_24_floor_24_-8.75",
+      "position": {
+        "x": 24.0,
+        "y": -0.24,
+        "z": -8.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_sample_station_24_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "name": "room_coreLabAlloy_sample_station_24_roof",
+      "position": {
+        "x": 24.0,
+        "y": 2.9,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.2,
+        "z": 5.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_-10_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_-10_-23",
+      "position": {
+        "x": -10.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_-15_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_-15_-23",
+      "position": {
+        "x": -15.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_-20_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_-20_-23",
+      "position": {
+        "x": -20.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_-5_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_-5_-23",
+      "position": {
+        "x": -5.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_0_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_0_-23",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_10_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_10_-23",
+      "position": {
+        "x": 10.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_15_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_15_-23",
+      "position": {
+        "x": 15.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_20_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_20_-23",
+      "position": {
+        "x": 20.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabAlloy_work_cross_5_-23",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabAlloy_work_cross_5_-23",
+      "position": {
+        "x": 5.0,
+        "y": -0.24,
+        "z": -23.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
       },
       "unityAuthored": true,
       "worldRevision": "kromka-1"
@@ -1370,11 +4767,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.4,
-        "y": 1.6,
+        "x": 1.0,
+        "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1390,867 +4787,34 @@
         "to": "coreZone"
       },
       "footprint": {
-        "x": 2.708,
-        "z": 0.557
+        "x": 10.5,
+        "z": 1.75
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "node_a",
-      "model": "utilityPole",
-      "name": "Клапан давления",
-      "position": {
-        "x": -10.0,
-        "y": 0.0,
-        "z": 22.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
-      },
-      "collision": "none",
-      "vision": {
-        "blocks": true
-      },
-      "tags": [
-        "lab",
-        "mechanic-node",
-        "materials"
-      ],
-      "role": "scenery",
-      "interactive": {
-        "kind": "labNode",
-        "role": "mechanic",
-        "labId": "coreLabAlloy",
-        "nodeId": "node_a",
-        "theme": "materials"
-      },
-      "footprint": {
-        "x": 1.869,
-        "z": 0.2
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "node_b",
-      "model": "utilityPole",
-      "name": "Клапан давления",
-      "position": {
-        "x": 10.0,
-        "y": 0.0,
-        "z": 22.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
-      },
-      "collision": "none",
-      "vision": {
-        "blocks": true
-      },
-      "tags": [
-        "lab",
-        "mechanic-node",
-        "materials"
-      ],
-      "role": "scenery",
-      "interactive": {
-        "kind": "labNode",
-        "role": "mechanic",
-        "labId": "coreLabAlloy",
-        "nodeId": "node_b",
-        "theme": "materials"
-      },
-      "footprint": {
-        "x": 1.869,
-        "z": 0.2
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "outer_shell_e",
-      "model": "concreteWall",
-      "name": "Внешний корпус",
-      "position": {
-        "x": 24.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.4,
-        "z": 9.0
-      },
-      "collision": "none",
-      "vision": {
-        "blocks": true
-      },
-      "tags": [
-        "lab",
-        "materials"
-      ],
-      "role": "scenery",
-      "footprint": {
-        "x": 0.2,
-        "z": 15.814
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "outer_shell_n",
-      "model": "concreteWall",
-      "name": "Внешний корпус",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 32.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 12.0,
-        "y": 1.4,
-        "z": 1.0
-      },
-      "collision": "none",
-      "vision": {
-        "blocks": true
-      },
-      "tags": [
-        "lab",
-        "materials"
-      ],
-      "role": "scenery",
-      "footprint": {
-        "x": 1.845,
-        "z": 1.757
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "outer_shell_w",
-      "model": "concreteWall",
-      "name": "Внешний корпус",
-      "position": {
-        "x": -24.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.4,
-        "z": 9.0
-      },
-      "collision": "none",
-      "vision": {
-        "blocks": true
-      },
-      "tags": [
-        "lab",
-        "materials"
-      ],
-      "role": "scenery",
-      "footprint": {
-        "x": 0.2,
-        "z": 15.814
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-01",
-      "model": "cargo_stack",
-      "name": "coreLabAlloy-dressing-region-01",
-      "position": {
-        "x": -27.099,
-        "y": 0.0,
-        "z": 0.657
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.139,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.215,
-        "z": 0.642
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-02",
-      "model": "utility_pole",
-      "name": "coreLabAlloy-dressing-region-02",
-      "position": {
-        "x": 15.369,
-        "y": 0.0,
-        "z": 12.639
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 6.058,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.758,
-        "z": 0.489
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-03",
-      "model": "tire_stack",
-      "name": "coreLabAlloy-dressing-region-03",
-      "position": {
-        "x": -22.898,
-        "y": 0.0,
-        "z": -15.212
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.626,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.445,
-        "z": 1.445
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-04",
-      "model": "perimeter_debris",
-      "name": "coreLabAlloy-dressing-region-04",
-      "position": {
-        "x": -24.759,
-        "y": 0.0,
-        "z": -11.496
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.027,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.172,
-        "z": 1.167
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-05",
-      "model": "cargo_stack",
-      "name": "coreLabAlloy-dressing-region-05",
-      "position": {
-        "x": 27.788,
-        "y": 0.0,
-        "z": -18.819
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.884,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.288,
-        "z": 2.302
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-06",
-      "model": "utility_pole",
-      "name": "coreLabAlloy-dressing-region-06",
-      "position": {
-        "x": 33.059,
-        "y": 0.0,
-        "z": -5.787
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.885,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 0.639,
-        "z": 1.724
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-07",
-      "model": "tire_stack",
-      "name": "coreLabAlloy-dressing-region-07",
-      "position": {
-        "x": -23.833,
-        "y": 0.0,
-        "z": -13.317
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.952,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.252,
-        "z": 1.252
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-08",
-      "model": "perimeter_debris",
-      "name": "coreLabAlloy-dressing-region-08",
-      "position": {
-        "x": 5.084,
-        "y": 0.0,
-        "z": -29.86
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.526,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.444,
-        "z": 1.442
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-09",
-      "model": "cargo_stack",
-      "name": "coreLabAlloy-dressing-region-09",
-      "position": {
-        "x": -19.216,
-        "y": 0.0,
-        "z": -14.334
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.274,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.144,
-        "y": 1.144,
-        "z": 1.144
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.517,
-        "z": 2.274
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-10",
-      "model": "utility_pole",
-      "name": "coreLabAlloy-dressing-region-10",
-      "position": {
-        "x": 18.579,
-        "y": 0.0,
-        "z": -4.242
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 6.077,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.854,
-        "z": 0.479
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-11",
-      "model": "tire_stack",
-      "name": "coreLabAlloy-dressing-region-11",
-      "position": {
-        "x": -6.045,
-        "y": 0.0,
-        "z": -28.851
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.226,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.532,
-        "z": 1.532
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-12",
-      "model": "perimeter_debris",
-      "name": "coreLabAlloy-dressing-region-12",
-      "position": {
-        "x": -15.268,
-        "y": 0.0,
-        "z": -23.132
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.925,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.423,
-        "z": 1.427
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-13",
-      "model": "cargo_stack",
-      "name": "coreLabAlloy-dressing-region-13",
-      "position": {
-        "x": 9.112,
-        "y": 0.0,
-        "z": -29.382
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.714,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.196,
-        "z": 2.029
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-14",
-      "model": "utility_pole",
-      "name": "coreLabAlloy-dressing-region-14",
-      "position": {
-        "x": -4.446,
-        "y": 0.0,
-        "z": -29.277
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.527,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.429,
-        "z": 1.357
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-15",
-      "model": "tire_stack",
-      "name": "coreLabAlloy-dressing-region-15",
-      "position": {
-        "x": 17.561,
-        "y": 0.0,
-        "z": 7.763
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.894,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.466,
-        "z": 1.466
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-16",
-      "model": "perimeter_debris",
-      "name": "coreLabAlloy-dressing-region-16",
-      "position": {
-        "x": -19.072,
-        "y": 0.0,
-        "z": 15.06
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.031,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.56,
-        "z": 1.561
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-17",
-      "model": "cargo_stack",
-      "name": "coreLabAlloy-dressing-region-17",
-      "position": {
-        "x": -21.595,
-        "y": 0.0,
-        "z": -17.385
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.657,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.37,
-        "z": 1.675
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-18",
-      "model": "utility_pole",
-      "name": "coreLabAlloy-dressing-region-18",
-      "position": {
-        "x": -9.702,
-        "y": 0.0,
-        "z": -27.628
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.634,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.552,
-        "z": 1.21
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabAlloy-dressing-region-19",
-      "model": "tire_stack",
-      "name": "coreLabAlloy-dressing-region-19",
-      "position": {
-        "x": 16.72,
-        "y": 0.0,
-        "z": 9.73
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 6.264,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.203,
-        "y": 1.203,
-        "z": 1.203
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.146,
-        "z": 1.146
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ]
     }
   ],
   "anomalyFields": [
@@ -2419,5 +4983,6 @@
     "y": 0.1,
     "z": -30.0,
     "rotationY": 0.0
-  }
+  },
+  "roomAppearanceTheme": "Внешняя материаловедческая лаборатория: образцы, испытательные рамы и узлы"
 }

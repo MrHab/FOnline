@@ -1,0 +1,15 @@
+{
+  "id": "spring",
+  "provider": "Hyper3D Rodin",
+  "generationId": "b3a9da15-1dfd-411e-94e4-bbb96a878c0b",
+  "reference_upload_ids": [
+    "14cf28b7-d887-4bc4-903c-25dd57249b6c"
+  ],
+  "prompt": "Single hand-sized anomaly artifact for Kromka. A torn, asymmetrical open double helix of oxidized dark meteoric metal, no end caps, with jagged mineral edges and slender icy cyan crystal veins following the spiral. Hollow airy silhouette, three tapering turns, tilted slightly. The coil is grown, not manufactured. Match the reference silhouette, hollow gaps and mineral material. One object only, no base or pedestal. Physically based textures, neutral illumination; preserve all thin bridges.",
+  "geometry_file_format": "glb",
+  "mesh_mode": "Raw",
+  "quality_override": 12000,
+  "texture_delight": true,
+  "tier": "Gen-2.5-High",
+  "reference": "source-assets/artifacts-rodin/inputs/spring.png"
+}

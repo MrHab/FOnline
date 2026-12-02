@@ -1,0 +1,116 @@
+{
+  "status": "PASS",
+  "mode": "Unity Play Mode, saved scenes and authored terrain",
+  "cases": [
+    {
+      "id": "lair_z_13_03_0",
+      "locationId": "z_13_03",
+      "speciesId": "dustling_brood",
+      "x": 87.0,
+      "z": 43.0,
+      "clearedDecorations": 4,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_08_14_0",
+      "locationId": "z_08_14",
+      "speciesId": "gari_pack",
+      "x": -81.0,
+      "z": 21.0,
+      "clearedDecorations": 1,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_11_13_0",
+      "locationId": "z_11_13",
+      "speciesId": "listener_pack",
+      "x": -129.0,
+      "z": 143.0,
+      "clearedDecorations": 2,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_10_04_0",
+      "locationId": "z_10_04",
+      "speciesId": "mourner_flock",
+      "x": -35.0,
+      "z": 5.0,
+      "clearedDecorations": 2,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_geckoCanyon_0",
+      "locationId": "geckoCanyon",
+      "speciesId": "listener_pack",
+      "x": 1.0,
+      "z": 7.0,
+      "clearedDecorations": 0,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_radscorpionNest_0",
+      "locationId": "radscorpionNest",
+      "speciesId": "rykhlyak_herd",
+      "x": -5.0,
+      "z": 9.0,
+      "clearedDecorations": 0,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_10_01_0",
+      "locationId": "z_10_01",
+      "speciesId": "dustling_brood",
+      "x": 119.0,
+      "z": 111.0,
+      "clearedDecorations": 2,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_08_05_0",
+      "locationId": "z_08_05",
+      "speciesId": "fold_cluster",
+      "x": 41.0,
+      "z": -1.0,
+      "clearedDecorations": 1,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_06_02_0",
+      "locationId": "z_06_02",
+      "speciesId": "raider_band",
+      "x": 105.0,
+      "z": -85.0,
+      "clearedDecorations": 0,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_05_01_0",
+      "locationId": "z_05_01",
+      "speciesId": "lantern_herd",
+      "x": -117.0,
+      "z": 99.0,
+      "clearedDecorations": 1,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    },
+    {
+      "id": "lair_z_07_06_1",
+      "locationId": "z_07_06",
+      "speciesId": "burned_drifters",
+      "x": 67.0,
+      "z": -69.0,
+      "clearedDecorations": 4,
+      "relocationSnapshot": true,
+      "status": "PASS"
+    }
+  ]
+}

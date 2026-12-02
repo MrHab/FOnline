@@ -1,0 +1,41 @@
+{
+  "schema": "kromka.lair-sized-candidate.v1",
+  "species": "lantern",
+  "factor": 4,
+  "sourceGLBSHA256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+  "sourceBlendSHA256": "5d0c14e37c2d31babc63a28720e5e5ab3af4b82246f932b231fab76f833b7b0c",
+  "file": "lantern-lair.glb",
+  "sha256": "b098eca8904c6244e61284bc561d74fd4dd770e95fbabe6d28bc7f032762e776",
+  "dimensionsBlenderXYZ": [
+    8.367496490478516,
+    9.530248641967773,
+    1.4080471992492676
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -4.133663654327393,
+      -4.9827961921691895,
+      -0.25433284044265747
+    ],
+    "max": [
+      4.233832836151123,
+      4.547452926635742,
+      1.1537144184112549
+    ]
+  },
+  "creature": "art/models/lantern-cow/npc_lantern_cow.glb",
+  "creatureSHA256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+  "nativeCreatureDimensionsBlenderXYZ": [
+    0.7288780212402344,
+    1.8950375318527222,
+    1.309334397315979
+  ],
+  "creatureScaleChanged": false,
+  "exportNodeScale": [
+    1,
+    1,
+    1
+  ],
+  "preview": "Native-size adult alongside lair, not an emergence/collision test.",
+  "integration": "Standalone sized candidate; not installed in Unity."
+}

@@ -180,6 +180,7 @@ namespace RealmOfAshes.Game
 
         private void EndGather(string message)
         {
+            Player?.View?.StopGatherAction();
             _gatherId = string.Empty;
             _gatherAwaiting = false;
             _gatherCycleSeconds = 0f;
@@ -202,12 +203,12 @@ namespace RealmOfAshes.Game
                 StopGather("Сбор прерван: вы отошли.");
                 return;
             }
+            // The visual loop belongs to the gather session, including time
+            // spent awaiting the next authoritative result or an early retry.
+            PlayGatherLoop();
             if (_gatherAwaiting || Time.time < _gatherRetryAt) return;
             if (Time.time - _gatherCycleStartedAt < _gatherCycleSeconds)
             {
-                // Удар или шаг обрывают клип — пока сбор идёт, персонаж снова берётся за работу.
-                RoaCharacterView view = Player.View;
-                if (view != null && !view.ActionActive) PlayGatherLoop();
                 return;
             }
 
@@ -293,9 +294,9 @@ namespace RealmOfAshes.Game
             switch (type)
             {
                 case "wood":
-                case "ore": return view.PlayAction("chop", seconds);
-                case "fiber": return view.PlayAction("harvest", seconds, 1.3f);
-                default: return view.PlayAction("kneel_work", seconds);
+                case "ore": return view.PlayGatherAction("chop", seconds);
+                case "fiber": return view.PlayGatherAction("harvest", seconds, 1.3f);
+                default: return view.PlayGatherAction("kneel_work", seconds);
             }
         }
 
@@ -320,6 +321,20 @@ namespace RealmOfAshes.Game
         private static Vector3 CarcassPosition(JObject row)
         {
             return RoaCoords.ToUnity(row["x"]?.ToObject<float>() ?? 0f, row["z"]?.ToObject<float>() ?? 0f);
+        }
+
+        private Vector3 ResourceSurfacePosition(JObject row)
+        {
+            bool carcass = IsCarcass(row);
+            Vector3 position = carcass ? CarcassPosition(row) : RoaCoords.TileToWorld(
+                row["tx"]?.ToObject<int>() ?? 0, row["tz"]?.ToObject<int>() ?? 0, _mapWidth, _mapDepth);
+            // XZ remains the server's resource cell. Heights come from the
+            // rendered node or finished surface, including saved transformed meshes.
+            if (!carcass && Loader != null && Loader.TryGetObjectRoot(row["id"]?.ToString(), out GameObject root))
+                position.y = root.transform.position.y;
+            else if (Loader?.SurfaceOverlay != null)
+                position.y = Loader.SurfaceOverlay.HeightAt(position.x, position.z);
+            return position;
         }
 
         private GameObject CreateCarcassMarker(string id)

@@ -1,0 +1,40 @@
+{
+  "schema": "roa.stvorGateDefences.v1",
+  "locationId": "sluiceCity",
+  "sourceLayout": "stvor-infrastructure-layout.json",
+  "directions": ["north", "east", "south", "west"],
+  "gate": {
+    "construction": "braced welded steel double swing gate",
+    "pose": "partly open inward at individually authored angles, visible beside the entrance",
+    "openedDegrees": 70,
+    "leafAngles": {
+      "north": {"a":72,"b":70},
+      "east": {"a":70,"b":84},
+      "south": {"a":74,"b":70},
+      "west": {"a":70,"b":60}
+    },
+    "hingeSupport": "actual native quarantine opening columns",
+    "insideOffsetFromColumnFace": 0.12,
+    "leafHeight": 3.4,
+    "hingeClearance": 0.12,
+    "collision": "static",
+    "preserveExistingClearWidth": false,
+    "minimumCentralClearWidth": 6
+  },
+  "sandbags": {
+    "nativePrefab": "SM_Prop_Sandbag_Wall_02",
+    "positionsPerEntrance": 2,
+    "sideOffsetBeyondClearWidth": 1.9,
+    "inwardOffsetFromWall": 2.1,
+    "facing": "diagonally toward the entrance and road center",
+    "foundation": "compacted earth seated on the actual saved ground mesh",
+    "preserveNativeScale": true,
+    "repositionForGateSweep": ["stvor_gate_defence_east_sandbags_a", "stvor_gate_defence_south_sandbags_b", "stvor_gate_defence_north_sandbags_a"],
+    "gateSweepPlacement": {
+      "stvor_gate_defence_east_sandbags_a": {"x":75.4,"z":-9,"yawRadians":1.31161487},
+      "stvor_gate_defence_south_sandbags_b": {"x":14,"z":-75.4,"yawRadians":3.92699051},
+      "stvor_gate_defence_north_sandbags_a": {"x":17,"z":75.4,"yawRadians":5.49778714}
+    }
+  },
+  "preserve": ["terrain", "streets", "sidewalks", "towers", "guards", "transitions", "services", "warehouse-parking"]
+}

@@ -1,0 +1,161 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "randomAshGrove",
+  "theme": "Полоса №8: лесополоса с заброшенными дачами",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_randomAshGrove_abandoned_dacha",
+    "room_randomAshGrove_dacha_path_0",
+    "room_randomAshGrove_dacha_path_1",
+    "room_randomAshGrove_dacha_path_2",
+    "room_randomAshGrove_dacha_path_3",
+    "room_randomAshGrove_dacha_store",
+    "room_randomAshGrove_shelterbelt_-1_0",
+    "room_randomAshGrove_shelterbelt_-1_1",
+    "room_randomAshGrove_shelterbelt_-1_2",
+    "room_randomAshGrove_shelterbelt_-1_3",
+    "room_randomAshGrove_shelterbelt_1_0",
+    "room_randomAshGrove_shelterbelt_1_1",
+    "room_randomAshGrove_shelterbelt_1_2",
+    "room_randomAshGrove_shelterbelt_1_3"
+  ],
+  "replacements": [
+    {
+      "id": "randomAshGrove-cover-0",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomAshGrove-cover-1",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomAshGrove-cover-2",
+      "prefab": "SM_Env_Rock_02",
+      "x": 8,
+      "z": 12,
+      "y": -0.2
+    },
+    {
+      "id": "randomAshGrove-cover-3",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomAshGrove-cover-4",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_randomAshGrove_shelterbelt_-1_0",
+      "prefab": "SM_Env_Tree_Dead_01",
+      "x": -27,
+      "z": -25,
+      "rotY": 0
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_-1_1",
+      "prefab": "SM_Env_Tree_Large_01",
+      "x": -29,
+      "z": -13,
+      "rotY": 31
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_-1_2",
+      "prefab": "SM_Env_Tree_Dead_01",
+      "x": -27,
+      "z": -1,
+      "rotY": 62
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_-1_3",
+      "prefab": "SM_Env_Tree_Large_01",
+      "x": -29,
+      "z": 11,
+      "rotY": 93
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_1_0",
+      "prefab": "SM_Env_Tree_Dead_01",
+      "x": 27,
+      "z": -25,
+      "rotY": 0
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_1_1",
+      "prefab": "SM_Env_Tree_Large_01",
+      "x": 29,
+      "z": -13,
+      "rotY": 31
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_1_2",
+      "prefab": "SM_Env_Tree_Dead_01",
+      "x": 27,
+      "z": -1,
+      "rotY": 62
+    },
+    {
+      "id": "room_randomAshGrove_shelterbelt_1_3",
+      "prefab": "SM_Env_Tree_Large_01",
+      "x": 29,
+      "z": 11,
+      "rotY": 93
+    },
+    {
+      "id": "room_randomAshGrove_abandoned_dacha",
+      "prefab": "SM_Bld_Junk_Shelter_01",
+      "x": -18,
+      "z": 25
+    },
+    {
+      "id": "room_randomAshGrove_dacha_store",
+      "prefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "x": 18,
+      "z": 26
+    },
+    {
+      "id": "room_randomAshGrove_dacha_path_0",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 15,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_randomAshGrove_dacha_path_1",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 17.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_randomAshGrove_dacha_path_2",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 20,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_randomAshGrove_dacha_path_3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 22.5,
+      "y": -0.24,
+      "blocksMovement": false
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "dachas",
+      "x": -18,
+      "z": 25
+    }
+  ]
+}

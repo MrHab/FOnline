@@ -146,15 +146,28 @@ namespace RealmOfAshes.EditorTools
             // --- покров земли: детерминирован и не ложится на объекты, тропы и ворота ---------------
             var cover = new GameObject("ZoneGroundCover").AddComponent<RoaZoneGroundCover>();
             cover.transform.SetParent(root, false);
-            cover.Build(zone, false);
-            Require(cover.InstanceCount > 5000, "ground cover placed " + cover.InstanceCount + " instances");
+            cover.Build(zone, false, roots);
+            Require(!RoaZoneGroundCover.RenderOnlyAugmentationEnabled && cover.InstanceCount == 0 && cover.ActivePieces == 0 && cover.CreatedPieces == 0, "render-only actor-sized augmentation must remain disabled");
+            var desktopRoots = new HashSet<string>();
+            foreach(Matrix4x4 matrix in cover.EditorRootMatrices)
+            {
+                Require((matrix.lossyScale-Vector3.one).sqrMagnitude<1e-8f,"cover resized an imported prefab root");
+                desktopRoots.Add(matrix.GetColumn(3).ToString("R"));
+            }
+            Require(cover.EditorRootMatrices.Count==cover.InstanceCount,"missing actual cover-root witnesses");
             var again = new GameObject("ZoneGroundCoverAgain").AddComponent<RoaZoneGroundCover>();
-            again.Build(zone, false);
+            again.Build(zone, false, roots);
             Require(again.InstanceCount == cover.InstanceCount, "ground cover is not deterministic");
             UnityEngine.Object.DestroyImmediate(again.gameObject);
             var mobileCover = new GameObject("ZoneGroundCoverMobile").AddComponent<RoaZoneGroundCover>();
-            mobileCover.Build(zone, true);
-            report.AppendLine("ground cover: " + cover.InstanceCount + " instances desktop, " + mobileCover.InstanceCount + " mobile");
+            mobileCover.Build(zone, true, roots);
+            foreach(Matrix4x4 matrix in mobileCover.EditorRootMatrices)
+            {
+                Require((matrix.lossyScale-Vector3.one).sqrMagnitude<1e-8f,"mobile cover resized an imported prefab root");
+                Require(desktopRoots.Contains(matrix.GetColumn(3).ToString("R")),"mobile vegetation changed the desktop habitat distribution");
+            }
+            Require(mobileCover.InstanceCount<=cover.InstanceCount,"mobile budget added extra vegetation");
+            report.AppendLine("render-only augmentation disabled desktop/mobile; authored source vegetation and collision preserved; saved visual acceptance separate");
             UnityEngine.Object.DestroyImmediate(mobileCover.gameObject);
 
             int w = zone.TileWidth, d = zone.TileDepth;

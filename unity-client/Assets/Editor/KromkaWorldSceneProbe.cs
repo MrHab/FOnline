@@ -21,34 +21,51 @@ namespace Kromka.EditorTools
         {
             JObject catalog = ReadProjectJson("data/kromka/locations.json");
             JArray locations = (JArray)catalog["locations"];
-            // Каталог растёт (Сердцевина, Рынок Ядра), и точное число устаревало с каждой
-            // новой локацией. Охранять нужно не его, а случайную потерю строки: таблица
-            // сцен клиента и каталог обязаны перечислять одни и те же локации (каждая
-            // строка каталога проверяется ниже, поэтому хватает равенства размеров),
-            // а сцена без строки каталога — осиротевшая локация. Нижняя граница — как
-            // в tools/check-unity-kromka-authoring.js.
-            Require(locations.Count >= 45,
-                "каталог должен содержать не меньше 45 локаций, найдено " + locations.Count);
-            Require(KromkaLocationSceneCatalog.Count == locations.Count,
-                "таблица сцен клиента и каталог расходятся: клиент=" + KromkaLocationSceneCatalog.Count
-                + ", каталог=" + locations.Count);
-            var catalogScenes = new HashSet<string>(locations.OfType<JObject>()
-                .Select(row => KromkaLocationSceneCatalog.ScenePath(row["id"]?.Value<string>() ?? string.Empty)
-                    ?? string.Empty), StringComparer.Ordinal);
-            string[] orphanScenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes/Kromka/Locations" })
-                .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(scenePath => !catalogScenes.Contains(scenePath)).ToArray();
-            Require(orphanScenes.Length == 0,
-                "сцены локаций без строки каталога: " + string.Join(", ", orphanScenes));
-
+            JObject graph = ReadProjectJson("data/kromka/zone-graph.json");
+            var zones = ((JArray)graph["zones"]).OfType<JObject>().ToArray();
+            Require(locations.Count == 53 && zones.Length == 197,
+                "неполный каталог мест/секторов: " + locations.Count + "/" + zones.Length);
+            var locationIds = locations.OfType<JObject>().Select(row => row.Value<string>("id")).ToArray();
+            Require(locationIds.Distinct(StringComparer.Ordinal).Count() == locationIds.Length,
+                "повторяющиеся ID в каталоге мест");
             var buildPaths = new HashSet<string>(EditorBuildSettings.scenes
                 .Where(scene => scene.enabled).Select(scene => scene.path), StringComparer.Ordinal);
             Require(buildPaths.Contains("Assets/Scenes/Wasteland.unity"), "нет bootstrap-сцены Wasteland");
+            var expectedScenes = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string id in locationIds.Concat(zones.Select(zone => zone.Value<string>("id")))
+                         .Concat(new[] { "clanSiege" }))
+            {
+                string path = KromkaLocationSceneCatalog.ScenePath(id);
+                Require(!string.IsNullOrWhiteSpace(path) && AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null,
+                    "нет сохранённой сцены " + id);
+                Require(buildPaths.Contains(path), "сцена " + id + " отсутствует в сборке");
+                expectedScenes.Add(path);
+            }
+            string[] orphanScenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes/Kromka/Locations" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => buildPaths.Contains(path) && !expectedScenes.Contains(path)).ToArray();
+            Require(orphanScenes.Length == 0,
+                "в сборке есть сцены без авторского места/сектора: " + string.Join(", ", orphanScenes));
 
-            foreach (JObject row in locations.OfType<JObject>()) ValidateLocation(row, buildPaths);
+            var integrated = new Dictionary<string,string>(StringComparer.Ordinal);
+            foreach (JObject zone in zones)
+                foreach (JObject place in (zone["places"] as JArray ?? new JArray()).OfType<JObject>())
+                    if (place.Value<bool?>("site") == true)
+                        integrated.Add(place.Value<string>("locationId"), zone.Value<string>("id"));
+            Require(integrated.Count == 16, "неверное число встроенных площадок: " + integrated.Count);
+            foreach (JObject row in locations.OfType<JObject>())
+            {
+                string id = row.Value<string>("id");
+                if (integrated.TryGetValue(id, out string host)) ValidateIntegratedSite(id, host, buildPaths);
+                else ValidateLocation(row, buildPaths);
+            }
+            ValidatePrivateArena(buildPaths);
 
-            Debug.Log("[KROMKA SCENE AUDIT] PASS: " + locations.Count
-                + " редактируемых локаций соответствуют kromka-1.");
+            Debug.Log("[KROMKA SCENE AUDIT] PASS: " + locations.Count + " мест (" + integrated.Count
+                + " встроенных), " + zones.Length + " секторов, приватная арена;"
+                + " сохранённые коллизии, метки и авторский состав проверены.");
+            if (Application.isBatchMode && !RealmOfAshes.EditorTools.RoaClientAuditRunner.IsRunning)
+                EditorApplication.Exit(0);
         }
 
         private static void ValidateLocation(JObject row, HashSet<string> buildPaths)
@@ -68,21 +85,9 @@ namespace Kromka.EditorTools
                 id + ": неверный визуальный профиль");
             Require(location.AmbientProfileId == row["ambientProfile"]?.Value<string>(),
                 id + ": неверный профиль окружения");
-            // Учебный двор RoaTutorialYardAuthoring пересобирает в чистую площадку без
-            // общей грамматики Кромки (регион, тип, атмосферный декор, башня №12):
-            // так задумано с 33a20ffd. Вместо грамматики проверяется его собственный
-            // состав ниже, остальное — RoaPracticalTutorialProbe и check-kromka-onboarding.
+            // Saved rooms and city scenes now have their own native appearance
+            // recipes. Their actual markers, assets and size are checked below.
             bool practicalYard = path == RealmOfAshes.EditorTools.RoaTutorialYardAuthoring.ScenePath;
-            if (!practicalYard)
-            {
-                Require(Find(scene, "REGION_LANGUAGE_" + (row["macroRegion"]?.Value<string>() ?? string.Empty)
-                    + "_EDITABLE") != null, id + ": нет визуального языка региона");
-                Require(Find(scene, "LOCATION_TYPE_" + type + "_EDITABLE") != null,
-                    id + ": нет узнаваемой композиции типа локации");
-                GameObject dressing = Find(scene, "ATMOSPHERIC_DRESSING_EDITABLE");
-                Require(dressing != null && dressing.transform.childCount >= 19,
-                    id + ": недостаточно отдельного редактируемого постапокалиптического декора");
-            }
 
             RoaUnityLocationScene runtime = Components<RoaUnityLocationScene>(scene).SingleOrDefault();
             Require(runtime != null && runtime.LocationId == id, id + ": нет runtime-моста Unity-сцены");
@@ -100,10 +105,12 @@ namespace Kromka.EditorTools
             // только коллайдером, сервер — только строкой data. 319 строк прежнего
             // набора окружения расходились здесь с переноса в Кромку, и полный экспорт
             // любой из 42 сцен молча превратил бы их в преграды на сервере.
-            var rows = (ReadProjectJson("data/locations/" + id + ".json")?["objects"] as JArray ?? new JArray())
+            JObject definition = ReadProjectJson("data/locations/" + id + ".json");
+            var rows = (definition["objects"] as JArray ?? new JArray())
                 .OfType<JObject>()
                 .GroupBy(entry => entry["id"]?.Value<string>() ?? string.Empty, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            ValidateAppearance(id, definition, objects, rows);
             // Состав строк: экспорт оставляет статическую строку только при маркере в сцене, а
             // клиент без объекта сцены её не показывает. 18 сюжетных целей и шлюзов лабораторий
             // жили так с 15.09: нажималось «использовать» на пустом месте.
@@ -158,12 +165,32 @@ namespace Kromka.EditorTools
 
             if (type == "clan_base")
             {
-                Require(CountNames(scene, "-approach-") == 3, id + ": нужно три линии штурма");
-                Require(CountNames(scene, "-relay-") == 3, id + ": нужно три ретранслятора");
+                // The old decorative "-approach-" roots were removed by the
+                // native room rebuild. The three authoritative relay objectives
+                // are the distinct assault destinations; the room movement probe
+                // walks an actual capsule from arrival to each one.
+                foreach (int lane in new[] { 1, 2, 3 })
+                {
+                    string relayId = id + "-relay-" + lane;
+                    Require(rows.TryGetValue(relayId, out JObject relay)
+                        && relay.Value<string>("role") == "siege_objective"
+                        && objects.Count(marker => marker.StableObjectId == relayId) == 1,
+                        id + ": нет авторитетной цели линии штурма " + relayId);
+                    Require(Math.Abs(relay["position"].Value<double>("x") - (lane - 2) * 18) < .001
+                        && Math.Abs(relay["position"].Value<double>("z") + 3) < .001,
+                        id + ": сдвинута линия штурма " + relayId);
+                }
                 Require(CountNames(scene, "-module-socket-") == 6, id + ": нужно шесть модульных позиций");
             }
             if (type == "personal_base")
-                Require(CountNames(scene, "-build-socket-") == 12, id + ": нужно 12 строительных ячеек");
+            {
+                var sockets = objects.Where(marker => marker.GameplayTags.Contains("personal-build-socket")).ToArray();
+                Require(sockets.Length == 12, id + ": нужно 12 строительных ячеек");
+                foreach (var socket in sockets)
+                    Require(socket.Role == "build_socket" && socket.transform.childCount == 0
+                        && socket.GetComponent<Renderer>() == null && socket.GetComponent<Collider>() == null,
+                        id + ": у строительной ячейки есть постоянная геометрия " + socket.StableObjectId);
+            }
             if (practicalYard)
             {
                 // Всё, что собирает RoaTutorialYardAuthoring.ComposeGameplay.
@@ -180,6 +207,116 @@ namespace Kromka.EditorTools
                 Require(CountNames(scene, "-caravan-loading") == 1, id + ": нет каравана к отправке");
             }
         }
+
+        private static void ValidateIntegratedSite(string id, string host, HashSet<string> buildPaths)
+        {
+            string path = KromkaLocationSceneCatalog.ScenePath(id);
+            Require(path == KromkaLocationSceneCatalog.ScenePath(host) && buildPaths.Contains(path),
+                id + ": неверная сцена встроенной площадки");
+            Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            RoaUnityLocationScene runtime = Components<RoaUnityLocationScene>(scene).SingleOrDefault();
+            Require(runtime != null && runtime.LocationId == host,
+                id + ": загружена не сцена принимающего сектора " + host);
+            KromkaSiteAuthoring[] matches = Components<KromkaSiteAuthoring>(scene)
+                .Where(site => site.SiteId == id).ToArray();
+            Require(matches.Length == 1, id + ": нет единственной авторской площадки в секторе");
+            JObject authored = (ReadProjectJson("data/zones/authored/" + host + ".json")["sites"]
+                as JArray ?? new JArray()).OfType<JObject>()
+                .SingleOrDefault(site => site.Value<string>("id") == id);
+            Require(authored != null, id + ": серверный сектор не хранит площадку");
+            KromkaSiteAuthoring actual = matches[0];
+            Require(actual.DisplayName == authored.Value<string>("name")
+                    && actual.Kind == authored.Value<string>("kind")
+                    && actual.Safe == authored.Value<bool>("safe")
+                    && Near(actual.transform.position.x, authored.Value<float>("x"))
+                    && Near(actual.transform.position.z, authored.Value<float>("z"))
+                    && Near(actual.Size.x, 2f * authored.Value<float>("halfX"))
+                    && Near(actual.Size.y, 2f * authored.Value<float>("halfZ"))
+                    // Authored yaw is exported to three decimals in radians.
+                    && Mathf.Abs(Mathf.DeltaAngle(actual.transform.eulerAngles.y,
+                        authored.Value<float>("rotationY") * Mathf.Rad2Deg)) <= .03f,
+                id + ": положение, размер, режим безопасности или назначение площадки расходится с сервером");
+        }
+
+        private static void ValidatePrivateArena(HashSet<string> buildPaths)
+        {
+            const string id = "clanSiege";
+            JObject definition = ReadProjectJson("data/locations/clanSiege.json");
+            Require(definition.Value<bool>("privateInstance") && definition.Value<bool>("noGlobalMap")
+                    && definition.Value<string>("pvpMode") == "pvp"
+                    && !definition.Value<bool>("respawnAllowed"),
+                "приватная арена потеряла серверные правила");
+            string path = KromkaLocationSceneCatalog.ScenePath(id);
+            Require(buildPaths.Contains(path), "приватная арена не включена в сборку");
+            Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            KromkaLocationAuthoring authoring = Components<KromkaLocationAuthoring>(scene).SingleOrDefault();
+            RoaUnityLocationScene runtime = Components<RoaUnityLocationScene>(scene).SingleOrDefault();
+            Require(authoring != null && authoring.StableLocationId == id
+                    && runtime != null && runtime.LocationId == id,
+                "сохранённая приватная арена не соответствует своему ID");
+            var sourceIds = (definition["objects"] as JArray ?? new JArray()).OfType<JObject>()
+                .Select(row => row.Value<string>("id")).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+            var sceneIds = Components<KromkaPlacedObjectAuthoring>(scene)
+                .Where(marker => marker.Role != "terrain").Select(marker => marker.StableObjectId)
+                .OrderBy(value => value, StringComparer.Ordinal).ToArray();
+            Require(sourceIds.Length == 10 && sourceIds.SequenceEqual(sceneIds, StringComparer.Ordinal),
+                "приватная арена потеряла один из десяти игровых объектов");
+            KromkaSpawnAuthoring[] spawns = Components<KromkaSpawnAuthoring>(scene);
+            Require(spawns.Count(spawn => spawn.Kind == KromkaSpawnKind.ClanAttacker) == 7
+                    && spawns.Count(spawn => spawn.Kind == KromkaSpawnKind.ClanDefender) == 7,
+                "приватная арена потеряла одну из 14 полос штурма");
+        }
+
+        private static void ValidateAppearance(string id, JObject definition,
+            KromkaPlacedObjectAuthoring[] markers, Dictionary<string,JObject> rows)
+        {
+            bool room = definition["roomAppearanceTheme"] != null;
+            bool city = definition["cityAppearanceTheme"] != null;
+            Require(room != city, id + ": нужен ровно один авторский рецепт комнаты или города");
+            string recipeFile = "data/kromka/" + (room ? "room" : "city")
+                + "-appearance-layouts/" + id + ".json";
+            JObject recipe = ReadProjectJson(recipeFile);
+            Require(recipe.Value<string>("id") == id
+                    && definition.Value<string>(room ? "roomAppearanceTheme" : "cityAppearanceTheme")
+                    == recipe.Value<string>("theme"),
+                id + ": сохранённый облик не соответствует лоровому рецепту");
+            var expected = new Dictionary<string,JObject>(StringComparer.Ordinal);
+            foreach (JObject entry in (recipe["replacements"] as JArray ?? new JArray()).OfType<JObject>()
+                         .Concat((recipe["additions"] as JArray ?? new JArray()).OfType<JObject>()))
+                expected[entry.Value<string>("id")] = entry;
+            var byId = markers.ToDictionary(marker => marker.StableObjectId, StringComparer.Ordinal);
+            foreach (var pair in expected)
+            {
+                Require(rows.TryGetValue(pair.Key, out JObject row),
+                    id + ": сохранённая строка объекта отсутствует: " + pair.Key);
+                Require(byId.TryGetValue(pair.Key, out KromkaPlacedObjectAuthoring marker),
+                    id + ": сохранённый маркер объекта отсутствует: " + pair.Key);
+                JObject entry = pair.Value;
+                Require(PrefabName(row.Value<string>("nativePrefab")) == PrefabName(entry.Value<string>("prefab")),
+                    id + ": неверная нативная модель " + pair.Key);
+                Require(Near(marker.transform.lossyScale.x, 1f)
+                        && Near(marker.transform.lossyScale.y, 1f)
+                        && Near(marker.transform.lossyScale.z, 1f),
+                    id + ": модель растянута " + pair.Key);
+                if (entry["x"] != null) Require(Near(row["position"].Value<float>("x"), entry.Value<float>("x")),
+                    id + ": смещена авторская X-позиция " + pair.Key);
+                if (entry["z"] != null) Require(Near(row["position"].Value<float>("z"), entry.Value<float>("z")),
+                    id + ": смещена авторская Z-позиция " + pair.Key);
+                if (entry.Value<bool?>("blocksMovement") == false)
+                    Require(row.Value<string>("collision") == "none" && !marker.BlocksMovement,
+                        id + ": проходной объект физически блокирует игрока " + pair.Key);
+                if (entry.Value<bool?>("splitShell") != true)
+                    Require(marker.GetComponentsInChildren<Renderer>(true).Any(),
+                        id + ": у авторской модели нет видимой геометрии " + pair.Key);
+            }
+        }
+
+        private static string PrefabName(string value)
+        {
+            return Path.GetFileNameWithoutExtension((value ?? string.Empty).Replace('\\', '/'));
+        }
+
+        private static bool Near(float a, float b) => Mathf.Abs(a - b) <= .002f;
 
         // Правило клиента RoaLocationData.IsLiveEntity в объёме экспортёра: живых сцена не описывает.
         private static bool IsLiveRow(JObject row)

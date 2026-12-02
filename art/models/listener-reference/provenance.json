@@ -1,0 +1,29 @@
+{
+  "schema": "kromka.listener-reference-provenance.v1",
+  "reference": "art/concepts/creatures-v1/02-listener-dustling.png",
+  "referenceSHA256": "180f139400165f7e64df8b4dc83de6194afc3b2ff7b090ee1ca01a5d5af08dfa",
+  "surface": {
+    "provider": "Rodin Sketch via Blender MCP free trial",
+    "task": "171ed90e-c0f0-4996-b750-8e4569d38332",
+    "input": "three cropped Listener concept views; no Dustling",
+    "source": "source/listener-reference-clean.blend",
+    "sha256": "a3b795c69e0fa6d55e2e74846946ab7f3d558e6c008091bf58eebe43566ed8d2",
+    "licenseStatement": "Generated surface; do not attribute Quaternius CC0 license to this surface"
+  },
+  "motion": {
+    "source": "public/assets/models/wasteland/npc_ash_wolf.glb",
+    "sha256": "60489f6e6f0ff2a374dc3db7da374728aa3976bceef2ac7230de92184f5646f8",
+    "license": "Quaternius Ultimate Animated Animals Wolf CC0 1.0",
+    "use": "Foot trajectory samples only; new target anatomical rig, IK and skin"
+  },
+  "projectWork": [
+    "native-size surface retopology",
+    "18 curved pinna lamellae",
+    "matte material",
+    "24-bone anatomical rig",
+    "normalized skin",
+    "six clips",
+    "ground contact correction"
+  ],
+  "generator": "tools/blender/build_reference_listener.py"
+}

@@ -8,19 +8,20 @@ namespace RealmOfAshes.Game
 {
     /// <summary>
     /// Снимок локации сверху для миникарты: ортографическая камера смотрит вниз и
-    /// рисует собранный мир в RenderTexture один раз на локацию.
+    /// рисует собранный мир в RenderTexture. Окно карты по M может запросить
+    /// повторный снимок в большем разрешении.
     ///
     /// Ориентация — север вверху, как у подложки-схемы и у маркеров: вправо — +X Unity
     /// (восток), вверх — +Z Unity (север, старшие тайлы tz). Камера смотрит вниз с
     /// поворотом (90, 0, 0) — ровно эти оси и даёт. Сверяет RoaMinimapSnapshotProbe.
     ///
-    /// Живые актёры в снимок не попадают: их скиновые меши на время кадра гасятся,
-    /// иначе игрок и враги застыли бы на статичной картинке.
+    /// При запекании живые актёры и транспорт не попадают в кадр.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RoaMinimapSnapshot : MonoBehaviour
     {
         public const int DefaultPixels = 384;
+        public const int DetailPixels = 1024;
         /// <summary>Слой интерфейса и слой сцены карты мира в снимок не входят.</summary>
         private const int UiLayer = 5;
         private const int WorldMapLayer = 30;
@@ -49,13 +50,30 @@ namespace RealmOfAshes.Game
             _camera.farClipPlane = half * 2f + 400f;
 
             List<Renderer> hidden = HideLiveActors();
+            // An underground plan shows the room below its ceiling. Restore the
+            // actual gameplay visibility immediately after this camera renders.
+            if (location.Kind == "interior")
+            {
+                var roofs = new HashSet<string>();
+                foreach (var entry in location.Objects)
+                    if (entry.Tags != null && entry.Tags.Contains("roof")) roofs.Add(entry.Id);
+                foreach (var marker in FindObjectsByType<RoaUnityLocationObject>())
+                    if (roofs.Contains(marker.ObjectId)
+                        && marker.GetComponentInParent<RoaUnityLocationScene>()?.LocationId == location.Id)
+                        HideUnder(new[] { marker }, hidden);
+            }
             RenderTexture previous = RenderTexture.active;
+            bool sceneFog = RenderSettings.fog;
             try
             {
+                // The overhead camera is far above the ground. Scene fog would wash out
+                // the entire map even when the player's normal view stays readable.
+                RenderSettings.fog = false;
                 RenderOnce(Texture);
             }
             finally
             {
+                RenderSettings.fog = sceneFog;
                 _camera.targetTexture = null;
                 RenderTexture.active = previous;
                 for (int i = 0; i < hidden.Count; i++) if (hidden[i] != null) hidden[i].enabled = true;
@@ -90,7 +108,9 @@ namespace RealmOfAshes.Game
         {
             if (Texture != null && Texture.width == pixels) return;
             ReleaseTexture();
-            Texture = new RenderTexture(pixels, pixels, 16, RenderTextureFormat.ARGB32)
+            // The orthographic view spans hundreds of metres. D16 can merge a floor
+            // with its substrate only 5 mm below it; D24 preserves their depth order.
+            Texture = new RenderTexture(pixels, pixels, 24, RenderTextureFormat.ARGB32)
             {
                 name = "MinimapSnapshot",
                 filterMode = FilterMode.Bilinear,
@@ -133,6 +153,8 @@ namespace RealmOfAshes.Game
                 renderer.enabled = false;
                 hidden.Add(renderer);
             }
+            HideUnder(FindObjectsByType<RoaCharacterView>(FindObjectsSortMode.None), hidden);
+            HideUnder(FindObjectsByType<RoaVehicleView>(FindObjectsSortMode.None), hidden);
             HideUnder(FindObjectsByType<RoaFogOfWar>(FindObjectsSortMode.None), hidden);
             HideUnder(FindObjectsByType<RoaZoneGroundCover>(FindObjectsSortMode.None), hidden);
             // Буря выброса идёт сквозь локацию и в снимок земли не запекается.
@@ -145,7 +167,7 @@ namespace RealmOfAshes.Game
             for (int i = 0; i < owners.Length; i++)
             {
                 if (owners[i] == null) continue;
-                foreach (MeshRenderer renderer in owners[i].GetComponentsInChildren<MeshRenderer>(false))
+                foreach (Renderer renderer in owners[i].GetComponentsInChildren<Renderer>(false))
                 {
                     if (renderer == null || !renderer.enabled) continue;
                     renderer.enabled = false;

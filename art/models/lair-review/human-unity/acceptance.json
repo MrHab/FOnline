@@ -1,0 +1,213 @@
+{
+  "schema": "kromka.human-lair-unity.v1",
+  "status": "PASS",
+  "assets": [
+    {
+      "id": "burned",
+      "status": "PASS",
+      "sha256": "7d731f84c842366dadfc083e0a8ba8ba03665853b863b16d80380e4378319e65",
+      "factor": 6,
+      "triangles": 100000,
+      "soilTriangles": 16964,
+      "maxError": 2.384185791015625e-7,
+      "sourcePreserved": true,
+      "pbrUnchanged": true,
+      "topologyUnchanged": true,
+      "propsProtected": true
+    },
+    {
+      "id": "raider",
+      "status": "PASS",
+      "sha256": "eb809db0ee9ff60d9c0b2be7c69ff72a8ce44d7aadb1b7b5d2f3051aed886891",
+      "factor": 8,
+      "triangles": 61268,
+      "soilTriangles": 15586,
+      "maxError": 0,
+      "sourcePreserved": true,
+      "pbrUnchanged": true,
+      "topologyUnchanged": true,
+      "propsProtected": true
+    }
+  ],
+  "placement": {
+    "status": "PASS",
+    "checked": 46,
+    "positionsAndIdentitiesUnchanged": true,
+    "changes": [
+      {
+        "id": "lair_z_14_06_1",
+        "locationId": "z_14_06",
+        "beforeYaw": 270,
+        "yawDegrees": 90,
+        "x": 21,
+        "z": -141,
+        "reason": "New camp exit kept inside dry, passable terrain"
+      },
+      {
+        "id": "lair_z_08_07_1",
+        "locationId": "z_08_07",
+        "beforeYaw": 270,
+        "yawDegrees": 90,
+        "x": 101,
+        "z": 59,
+        "reason": "New camp exit kept inside dry, passable terrain"
+      },
+      {
+        "id": "lair_z_05_09_0",
+        "locationId": "z_05_09",
+        "beforeYaw": 270,
+        "yawDegrees": 0,
+        "x": 133,
+        "z": 143,
+        "reason": "New camp exit kept inside dry, passable terrain"
+      },
+      {
+        "id": "lair_z_11_12_0",
+        "locationId": "z_11_12",
+        "beforeYaw": 0,
+        "yawDegrees": 90,
+        "x": -55,
+        "z": 19,
+        "reason": "New camp exit kept inside dry, passable terrain"
+      }
+    ]
+  },
+  "unity": {
+    "status": "PASS",
+    "cases": [
+      {
+        "siteId": "lair_z_06_02_0",
+        "speciesId": "raider_band",
+        "protectedMaterials": 0,
+        "protectedMaterialsUnchanged": true,
+        "doubleSidedPreserved": true,
+        "enabled": false,
+        "materials": 0,
+        "contactVertices": 0,
+        "nativeVertices": 0,
+        "sameNativeVertices": true
+      },
+      {
+        "siteId": "lair_z_06_02_0",
+        "speciesId": "raider_band",
+        "protectedMaterials": 1,
+        "protectedMaterialsUnchanged": true,
+        "doubleSidedPreserved": true,
+        "enabled": true,
+        "materials": 1,
+        "contactVertices": 4371,
+        "nativeVertices": 907,
+        "sameNativeVertices": true
+      },
+      {
+        "siteId": "lair_z_13_13_0",
+        "speciesId": "raider_band",
+        "protectedMaterials": 0,
+        "protectedMaterialsUnchanged": true,
+        "doubleSidedPreserved": true,
+        "enabled": false,
+        "materials": 0,
+        "contactVertices": 0,
+        "nativeVertices": 0,
+        "sameNativeVertices": true
+      },
+      {
+        "siteId": "lair_z_13_13_0",
+        "speciesId": "raider_band",
+        "protectedMaterials": 1,
+        "protectedMaterialsUnchanged": true,
+        "doubleSidedPreserved": true,
+        "enabled": true,
+        "materials": 1,
+        "contactVertices": 4651,
+        "nativeVertices": 951,
+        "sameNativeVertices": true
+      },
+      {
+        "siteId": "lair_z_07_06_1",
+        "speciesId": "burned_drifters",
+        "protectedMaterials": 0,
+        "protectedMaterialsUnchanged": true,
+        "doubleSidedPreserved": true,
+        "enabled": false,
+        "materials": 0,
+        "contactVertices": 0,
+        "nativeVertices": 0,
+        "sameNativeVertices": true
+      },
+      {
+        "siteId": "lair_z_07_06_1",
+        "speciesId": "burned_drifters",
+        "protectedMaterials": 1,
+        "protectedMaterialsUnchanged": true,
+        "doubleSidedPreserved": true,
+        "enabled": true,
+        "materials": 1,
+        "contactVertices": 11321,
+        "nativeVertices": 424,
+        "sameNativeVertices": true
+      }
+    ],
+    "weatherSynced": true,
+    "speciesDefaultApplied": true,
+    "profileCount": 9,
+    "activeNativeSites": 238
+  },
+  "network": [
+    "burned_drifters lair network PASS: z_07_06, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "raider_band lair network PASS: z_06_02, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery"
+  ],
+  "inputs": {
+    "data/kromka/lair-presentation.json": "7415bb4413cd0680fc690affeb69b9b9948519d3c4eab5a722f7b646c5d178a9",
+    "data/kromka/lair-terrain-blend.json": "d4fcf183a4a2dda6158694507d3e82a61a0aa707ac0178ce60d8a6cfe84a57bc",
+    "data/kromka/open-world-alife.json": "9e30712972c0754de1a7e3edad9a1a9b658147bf2fed14e45f7adfee39d56363",
+    "unity-client/Assets/Editor/RoaHumanLairBlendProbe.cs": "bf7cf043af4b3e67ef7084a943fa133575bcb75ad13c5976bcc3b50383baf99f",
+    "unity-client/Assets/Editor/RoaHumanLairValidation.cs": "23b46d5bbd558759c363a027fad584a94db8d810242cad62ef6c9ea425d090aa"
+  },
+  "gaps": [
+    "Three representative native Unity Play Mode sites, not a manual tour of all 46",
+    "Desktop and mobile landscape shader paths rendered on PC, no physical phone",
+    "No new WebGL build; runtime visual resources are installed in the working Unity project",
+    "Simplified authored collision boxes; ray-tested human exit in imported art mesh"
+  ],
+  "visual": {
+    "status": "PASS",
+    "reviewer": "independent lair_blend_critic",
+    "scope": "Three representative native Unity sites, not all 46 placements",
+    "scores": {
+      "raider": 8.5,
+      "burned": 8.3
+    },
+    "requiredChanges": [],
+    "findings": [
+      "Raider soil apron joins both terrain types; fence, sandbags, foliage, canvas, metal and furniture remain readable.",
+      "Burned camp no longer has a continuous outer rim. Brick, plaster, soot, beams and roofing retain their materials; no floating foundation visible.",
+      "Human scale reviewed with the unchanged 1.899 metre adult in Blender; Unity passage height is supported by the separate native mesh ray probe, not by screenshots alone."
+    ],
+    "optionalPolish": [
+      "Burned shelter forecourt has a somewhat straight colour boundary inside the retained ash area.",
+      "At lair_z_13_13_0 a tree partly obscures the fence in the front view; this is not a soil blending defect."
+    ],
+    "reviewed": {
+      "sites": [
+        "lair_z_06_02_0",
+        "lair_z_13_13_0",
+        "lair_z_07_06_1"
+      ],
+      "desktopAfterViews": [
+        "close",
+        "front",
+        "reverse",
+        "context",
+        "dusk"
+      ],
+      "mobileAfterViews": [
+        "close"
+      ],
+      "beforeViews": [
+        "front"
+      ],
+      "blenderScaleFrames": 4
+    }
+  }
+}

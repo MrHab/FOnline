@@ -70,6 +70,7 @@ namespace RealmOfAshes.World
             if (instance == null) return null;
             instance.name = string.IsNullOrEmpty(entry.Id) ? entry.Prefab : entry.Id;
             RoaLocationLoader.ApplyTransform(instance.transform, entry);
+            RealmOfAshes.Game.RoaApocalypseVisuals.EnsureRecoveredMappedNativePose(instance.transform, entry.Model, entry.Prefab, entry);
             ConfigureCollision(instance, entry);
             // Объект с подсказкой помечаем: по метке её находит наведение курсора.
             var tag = instance.GetComponent<RealmOfAshes.Game.RoaWorldObjectTag>();
@@ -172,7 +173,7 @@ namespace RealmOfAshes.World
             probe.enabled = true;
         }
 
-        private static void ConfigureCollision(GameObject instance, LocationObject entry)
+        public static void ConfigureCollision(GameObject instance, LocationObject entry)
         {
             // Берём именно сплошные короба: у вещи с подсказкой рядом живёт триггер
             // наведения, и перепутать их — значит снять с объекта коллизию.

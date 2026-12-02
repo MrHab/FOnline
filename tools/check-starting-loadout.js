@@ -28,7 +28,7 @@ assert.strictEqual(isQuickStartBuild({ ...quick, special: { ...quick.special, ag
   'A modified SPECIAL build received the quick-start loadout');
 assert.strictEqual(isQuickStartBuild({ ...quick, taggedSkills: ['lightWeapons', 'repair'] }), false,
   'A modified skill build received the quick-start loadout');
-assert.strictEqual(isQuickStartBuild({ ...quick, traits: [...quick.traits, 'traderStart'] }), false,
+assert.strictEqual(isQuickStartBuild({ ...quick, traits: [...quick.traits, 'porterStart'] }), false,
   'A payload with an added trait received the quick-start loadout');
 
 assert(unityCreator.includes('JObject preset = catalog["quickStarts"]?.First as JObject;')
@@ -50,20 +50,20 @@ assert.deepStrictEqual(empty.itemRuntime, {});
 assert.equal(empty.equipment.weapon, 'fists');
 assert(Object.entries(empty.equipment).every(([slot, id]) => slot === 'weapon' || !id));
 
-// The crate is the whole start, and it holds the same rows for every build: the
-// quick start, a custom melee build, and each start trait. The trader's marks
-// are the only difference, so a trait card may promise nothing else "на старте".
+// Every new build receives the same kit. An old trader still has the original
+// allotment if the character comes back to finish onboarding.
 const crate = build => Object.fromEntries(buildTutorialSupplies(build).map(row => [row.id, row.qty]));
 const standard = {
-  knife: 1, water: 1, food: 1, medkit: 2, leather: 1, boots: 1, silver: 6,
+  knife: 1, culinaryHerbs: 2, food: 1, medkit: 2, leather: 1, boots: 1, silver: 6,
   pistol: 1, ammo9: 24, pickaxe: 1, axe: 1
 };
 const builds = [quick, { traits: [], taggedSkills: ['melee'] }, { ...quick, traits: ['craftsmanStart', 'scavengerStart'] }];
 for (const build of builds) {
-  assert.deepStrictEqual(crate(build), standard, `The supply crate differs for traits ${JSON.stringify(build.traits)}`);
+  assert.deepStrictEqual(crate(build), standard, `The starter kit differs for traits ${JSON.stringify(build.traits)}`);
 }
 for (const { id } of startTraits) {
-  assert.deepStrictEqual(crate({ traits: [id] }), id === 'traderStart' ? { ...standard, silver: 18 } : standard,
-    `Start trait ${id} changes the supply crate: say so on its card and pin the difference here`);
+  assert.deepStrictEqual(crate({ traits: [id] }), standard,
+    `Start trait ${id} changes the starter kit: say so on its card and pin the difference here`);
 }
-console.log('Starting loadout OK: empty tutorial start; every build and start trait collects the same crate, only the trader\'s marks differ');
+assert.deepStrictEqual(crate({ traits: ['traderStart'] }), { ...standard, silver: 18 });
+console.log('Starting loadout OK: identical kit for new characters; old trader saves preserve their mark allotment');

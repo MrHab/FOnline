@@ -63,6 +63,27 @@ function assertDeduplicationExclusionAndStableOrder() {
     [first, third, liveAfterDeadDuplicate],
     'the id shorthand exclusion failed'
   );
+  assert.deepStrictEqual(
+    queryRoomActorSpatialIndex(index, 0, 0, 20, { excludeActors: new Set([first]), excludeIds: ['second', 'third'] }),
+    [liveAfterDeadDuplicate], 'plural object/id exclusions failed'
+  );
+  assert.deepStrictEqual(
+    queryRoomActorSpatialIndex(index, 0, 0, 20, { excludeIds: 'second' }),
+    [first, third, liveAfterDeadDuplicate], 'a string id was treated as a character iterable'
+  );
+  let exclusionReads = 0;
+  assert.deepStrictEqual(queryRoomActorSpatialIndex(index, 0, 0, 20,
+    { get excludeActor() { exclusionReads++; return first; } }), [second, third, liveAfterDeadDuplicate]);
+  assert.strictEqual(exclusionReads, 1, 'object exclusion was evaluated repeatedly');
+  // Older/external indexes may store one record in several cells. The generic
+  // path must keep deduplicating instead of assuming the point-grid guarantee.
+  const legacy = { ...index }; delete legacy.uniquePointCells;
+  assert.deepStrictEqual(queryRoomActorSpatialIndex(legacy, 0, 0, 20),
+    queryRoomActorSpatialIndex(index, 0, 0, 20));
+  const ownCell = [...legacy.cells.values()].find(rows => rows.some(record => record.actor === first));
+  const original = ownCell[0]; ownCell.push(original);
+  assert.deepStrictEqual(queryRoomActorSpatialIndex(legacy, 0, 0, 20), [first, second, third, liveAfterDeadDuplicate]);
+  ownCell.pop();
 }
 
 function assertLivingFilteringAndRebuild() {
@@ -155,10 +176,55 @@ function assertSparseSceneCandidateReduction() {
     `sparse query retained too many candidates: ${candidates.length}/${rows.length}`);
 }
 
+function assertAdaptiveQueries() {
+  const random=seededRandom(0x71829304);
+  let comparisons=0;
+  for(const count of [0,1,8,40,200,1000]) {
+    const rows=Array.from({length:count},(_,i)=>actor('adaptive-'+i,
+      Math.floor(random()*80-40)*8,Math.floor(random()*80-40)*8));
+    const index=buildRoomActorSpatialIndex(rows,{cellSize:8,padding:1.5});
+    const reference={...index,uniquePointCells:false};
+    // Membership uses the build-time cells; exact liveness remains current.
+    for(let i=0;i<rows.length;i++) {
+      if(i%11===0)rows[i].dead=true;
+      if(i%17===0)rows[i].x+=200;
+      if(i%23===0)rows[i].hp=0;
+      if(i%31===0)rows[i]._removed=true;
+      if(i%37===0)rows[i].id='changed-'+i;
+    }
+    const variants=[{}, {padding:0}, {padding:3.5,excludeActor:rows[2],excludeId:'adaptive-4'},
+      {exclude:rows[3]}, {exclude:'adaptive-1'}, {excludeActors:new Set([rows[1],rows[3]]),excludeIds:['adaptive-2','adaptive-6']},
+      {excludeIds:'adaptive-7'}];
+    for(let i=0;i<40;i++)for(const radius of [0,.01,4,20,80,400])for(const options of variants) {
+      const x=i<4?[-8.001,-8,-.001,0][i]:random()*640-320,z=i<4?8:random()*640-320;
+      assert.deepStrictEqual(queryRoomActorSpatialIndex(index,x,z,radius,options),
+        queryRoomActorSpatialIndex(reference,x,z,radius,options),'Adaptive search changed snapshot membership/order/exclusions');
+      comparisons++;
+    }
+  }
+  class CountedMap extends Map { get(key){this.reads++;return super.get(key);} }
+  const small=buildRoomActorSpatialIndex([actor('a',0,0),actor('b',16,0)]);
+  small.cells=new CountedMap(small.cells);small.cells.reads=0;
+  assert.deepStrictEqual(queryRoomActorSpatialIndex(small,0,0,80),small.records.map(r=>r.actor));
+  assert.equal(small.cells.reads,0,'Wide query still walked empty grid cells');
+  const dense=buildRoomActorSpatialIndex(Array.from({length:1000},(_,i)=>actor('dense-'+i,i%50*8,Math.floor(i/50)*8)));
+  dense.cells=new CountedMap(dense.cells);dense.cells.reads=0;
+  const result=queryRoomActorSpatialIndex(dense,80.1,80.1,.01);
+  assert.deepStrictEqual(result,[dense.records[510].actor]);
+  assert.equal(dense.cells.reads,1,'Local crowded-room query stopped using its one occupied grid cell');
+  const malformed=buildRoomActorSpatialIndex([actor('finite',0,0),actor('nan',NaN,0),
+    actor('infinite',0,Infinity)],{isLiving:()=>true});
+  assert.deepStrictEqual(queryRoomActorSpatialIndex(malformed,0,0,80),
+    queryRoomActorSpatialIndex({...malformed,uniquePointCells:false},0,0,80),
+    'Custom liveness predicate made an invalid cell visible to the adaptive query');
+  return comparisons;
+}
+
 assertNegativeCoordinatesAndBoundaries();
 assertDeduplicationExclusionAndStableOrder();
 assertLivingFilteringAndRebuild();
 assertPaddingExpandsCandidateCoverage();
 assertCompletenessAgainstBruteForce();
 assertSparseSceneCandidateReduction();
-console.log('Room actor spatial-index checks passed: deterministic broad phase is complete and sparse queries strongly reduce candidates.');
+const adaptiveComparisons=assertAdaptiveQueries();
+console.log(`Room actor spatial-index checks passed: deterministic complete broad phase, sparse candidate reduction and ${adaptiveComparisons} exact adaptive/grid comparisons with snapshot membership and live liveness/exclusions.`);

@@ -1,0 +1,84 @@
+{
+  "schema": "roa.humanCorpseFrozenInputs.v1",
+  "status": "FROZEN_PRE_NATIVE_PROMOTION",
+  "sourceFBX": "unity-client/Assets/Synty/PolygonApocalypse/Models/Characters.fbx",
+  "sourceFBXSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+  "geometryExportSchema": "roa.humanCorpseGeometry.v1",
+  "canonicalTransferMode": "legacy-v1-root-bindpose-correction",
+  "transferCandidateManifestSHA256": "1d260441b59b7df392d45bcd8bca51843a87b99cec0778c5c43299309b2ea624",
+  "finalCandidateManifestSHA256": "a00ac8d5e67192294f1d7b2651fa2eaca30b53e239148b424105ad1a02b8f298",
+  "files": [
+    {
+      "name": "geometry.json",
+      "sourcePath": "unity-client/Library/human-corpse-bindings/geometry.json",
+      "size": 10557741,
+      "sha256": "76977f93e52583cfaf407316da94ba43bdebe6d1b614b9dcaf484ee0b4b59975",
+      "archive": "geometry.json.gz",
+      "compressedSize": 2535345,
+      "compressedSHA256": "57fe29ac279f3199ffbc7751f2980dbf1dc4cf2daf36372055fa021ebe849768"
+    },
+    {
+      "name": "creature-skin-training-human.json",
+      "sourcePath": "unity-client/Library/creature-skin-training-human.json",
+      "size": 11038760,
+      "sha256": "ba27903b21df77e84c1f49c824adfebd706dd25e9c6d83bd28e072c06dd90318",
+      "archive": "creature-skin-training-human.json.gz",
+      "compressedSize": 2659464,
+      "compressedSHA256": "921faa3d058fc225d26a628323ecda58eddc268df96ffa816aae41a65a79bb69"
+    },
+    {
+      "name": "human-equipment-0.json",
+      "sourcePath": "unity-client/Library/human-equipment-0.json",
+      "size": 29161410,
+      "sha256": "eff9d47497eeb24af259460d248fd42dd48ba7693a366ddb61bdadb576490dfb",
+      "archive": "human-equipment-0.json.gz",
+      "compressedSize": 6749041,
+      "compressedSHA256": "7f27cd37cfa356003849e526ef7ab6dccf1c610163da3c0f1482c65c2070694f"
+    },
+    {
+      "name": "human-equipment-1.json",
+      "sourcePath": "unity-client/Library/human-equipment-1.json",
+      "size": 47134790,
+      "sha256": "49bce140ed1813daadc130137eae2708f6d4aa808e2325f296d2334ef21b2d57",
+      "archive": "human-equipment-1.json.gz",
+      "compressedSize": 10785274,
+      "compressedSHA256": "231c819fd38045e9b52a3b5416fea84b6e1ed45f788ca3901f62b75ed09619c9"
+    },
+    {
+      "name": "human-equipment-2.json",
+      "sourcePath": "unity-client/Library/human-equipment-2.json",
+      "size": 26577573,
+      "sha256": "9a627a090ab38020e6df936263128d64cd37807efb0050a0067739cd6dd9fed0",
+      "archive": "human-equipment-2.json.gz",
+      "compressedSize": 6112151,
+      "compressedSHA256": "7ff8932a279b57efa89a17cadc71dccc06c962887ed029107b63cfeee8336f2a"
+    },
+    {
+      "name": "human-equipment-3.json",
+      "sourcePath": "unity-client/Library/human-equipment-3.json",
+      "size": 44563196,
+      "sha256": "4b4335ced6fc65bb1252a5544401f7fafd99de57450ccc398e0b95943621d215",
+      "archive": "human-equipment-3.json.gz",
+      "compressedSize": 10155070,
+      "compressedSHA256": "224aa85415fe5609b351987cee6e810e49ff37cf54c8df55c1a94df61f3637f0"
+    },
+    {
+      "name": "human-male.bytes",
+      "sourcePath": "unity-client/Assets/Resources/RealmOfAshes/CorpseBindings/human-male.bytes",
+      "size": 89180,
+      "sha256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "archive": "human-male.bytes.gz",
+      "compressedSize": 53526,
+      "compressedSHA256": "5b2ae276811646359e9ed7ba656c84a799f7049454acda78fbb6c5b53cfa256e"
+    },
+    {
+      "name": "human-female.bytes",
+      "sourcePath": "unity-client/Assets/Resources/RealmOfAshes/CorpseBindings/human-female.bytes",
+      "size": 85680,
+      "sha256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "archive": "human-female.bytes.gz",
+      "compressedSize": 51159,
+      "compressedSHA256": "6a6c8c1ec0c53f6c1d97613c87f3ea4150abffd666a44d06f718f870875364ad"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "geckoCanyon",
+  "theme": "Овраг Слухачей: карстовый разрез, склоны и низкий проход",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_geckoCanyon_eroded_cable_portal",
+    "room_geckoCanyon_exposed_karst_-1_0",
+    "room_geckoCanyon_exposed_karst_-1_1",
+    "room_geckoCanyon_exposed_karst_-1_2",
+    "room_geckoCanyon_exposed_karst_1_0",
+    "room_geckoCanyon_exposed_karst_1_1",
+    "room_geckoCanyon_exposed_karst_1_2",
+    "geckoCanyon-main-nest"
+  ],
+  "replacements": [
+    {
+      "id": "geckoCanyon-elder-den",
+      "prefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_KarstBurrow.prefab",
+      "blocksMovement": false
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_geckoCanyon_exposed_karst_-1_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": -24,
+      "z": -20,
+      "rotY": -98,
+      "y": -0.18
+    },
+    {
+      "id": "room_geckoCanyon_exposed_karst_-1_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFallenOutcrop.prefab",
+      "x": -26,
+      "z": -2,
+      "rotY": -90,
+      "y": -0.18
+    },
+    {
+      "id": "room_geckoCanyon_exposed_karst_-1_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": -24,
+      "z": 16,
+      "rotY": -82,
+      "y": -0.18
+    },
+    {
+      "id": "room_geckoCanyon_exposed_karst_1_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": 24,
+      "z": -20,
+      "rotY": 82,
+      "y": -0.18
+    },
+    {
+      "id": "room_geckoCanyon_exposed_karst_1_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFallenOutcrop.prefab",
+      "x": 26,
+      "z": -2,
+      "rotY": 90,
+      "y": -0.18
+    },
+    {
+      "id": "room_geckoCanyon_exposed_karst_1_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": 24,
+      "z": 16,
+      "rotY": 98,
+      "y": -0.18
+    },
+    {
+      "id": "room_geckoCanyon_eroded_cable_portal",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CableTunnelPortal.prefab",
+      "x": -23,
+      "z": 24,
+      "rotY": 35
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "ravine",
+      "x": 0,
+      "z": 8
+    },
+    {
+      "label": "bank",
+      "x": 24,
+      "z": 4
+    }
+  ],
+  "placements": []
+}

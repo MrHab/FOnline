@@ -29,14 +29,20 @@
    cmd /c mklink /J unity-client\public public
    ```
 
-2. **Магазинные паки окружения.** `Assets/MEP`, `Assets/TerrainSampleAssets` и
-   исходные файлы `Assets/ThirdParty/AtomicRealmPostApocalyptic` ставятся
-   локально до первого запуска редактора. От пака Atomic Realm в репозитории
-   лежат только `.meta`, лицензии и
-   [README с порядком установки](Assets/ThirdParty/AtomicRealmPostApocalyptic/README.md):
-   без исходных файлов Unity удаляет осиротевшие `.meta` — такие правки не
-   коммитить. Сцены Кромки на эти паки напрямую не ссылаются: модель
-   заворачивается в собственный префаб.
+2. **Паки из Asset Store.** В рабочую копию на машине сборки нужно импортировать
+   `Assets/MEP`, `Assets/TerrainSampleAssets`, Polygon Apocalypse и Apocalypse HUD
+   в `Assets/Synty`. Сцены и префабы ссылаются на модели и коллайдеры паков по
+   GUID Unity, поэтому при импорте нужно сохранить оригинальные `.meta`.
+   После импорта Apocalypse HUD из корня репозитория запустить
+   `& .\unity-client\Tools\install-apocalypse-hud.ps1`. Скрипт подготовит
+   `Assets/Resources/ApocalypseHud` для клиента.
+
+   Исходные файлы Atomic Realm устанавливаются в
+   `Assets/ThirdParty/AtomicRealmPostApocalyptic`. В репозитории находятся
+   `.meta`, лицензии и
+   [README с порядком установки](Assets/ThirdParty/AtomicRealmPostApocalyptic/README.md).
+   Подготовьте эти файлы перед первым запуском редактора, чтобы Unity сохранила
+   GUID при импорте.
 
 `Library/` генерируется при первом открытии; компиляционной проверке она тоже
 нужна.

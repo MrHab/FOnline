@@ -1,0 +1,55 @@
+{
+  "tool": "Hyper3D MCP (OAuth)",
+  "jobId": "7d2ad4d4-2139-4bbc-b8e0-68ce9286bd31",
+  "displayUrl": "https://hyper3d.ai/workspace/rodin/7d2ad4d4-2139-4bbc-b8e0-68ce9286bd31",
+  "parameters": {
+    "prompt": "Exactly one coherent semi-aquatic predatory mammal matching the same animal in three reference views. Four short powerful separated legs with webbed clawed feet, low elongated muscular body, long heavy tapered tail, broad blunt mammalian muzzle, small ears and eyes. Folded gray-brown nearly hairless skin with sparse coarse wet fur on neck and spine, TWO paired soft sagging throat air sacs, pale underside. Wide closed jaw with small visible teeth. Preserve the accepted anatomy, markings, folds and proportions in these views. Realistic readable skin texture on a faceted Polygon-compatible game mesh, neutral standing pose for rigging, no wings, feathers or beak, no horns, no human parts, no additional limbs or animals, no pedestal, text, scenery or water.",
+    "tier": "Gen-2.5-Medium",
+    "mesh_mode": "Raw",
+    "quality_override": 24000,
+    "geometry_file_format": "glb",
+    "texture_delight": false
+  },
+  "concept": "art/concepts/creatures-v1/05-mourner-waterworks-v1.png",
+  "conceptSHA256": "fbbccdbe0449a165f054e881d3a3b26144311c540f3ee2a9c9290ade4e3e8b2d",
+  "referenceCrops": [
+    {
+      "view": "front",
+      "left": 4,
+      "top": 138,
+      "width": 351,
+      "height": 544
+    },
+    {
+      "view": "side",
+      "left": 358,
+      "top": 137,
+      "width": 1042,
+      "height": 547
+    },
+    {
+      "view": "three-quarter",
+      "left": 1331,
+      "top": 137,
+      "width": 550,
+      "height": 552
+    }
+  ],
+  "rawPbrSHA256": "936f68933de401ed8147c7b1e714d362a9cf39162d0d85dff7ae9c4ffbd2db11",
+  "packedSourceSHA256": "183da539c4a248a49d8b221197becbff3dcf8fc0eade13cadd80eaaf4568482d",
+  "runtimeSHA256": "a1d707eaac767e63b062f1dcb00541a01da87866f9a379d715fb68c81eff2541",
+  "scale": [
+    1,
+    1,
+    1
+  ],
+  "placement": "translated to native ground; never resized",
+  "icon": {
+    "tool": "built-in imagegen",
+    "file": "map-icon.png",
+    "sha256": "ef24c0a4d50d02a9a935094c7615f3a27d8fc0c5e89a79928d178d4a8a43d654",
+    "transparent": true,
+    "prompt": "Single transparent red vermilion #e24a35 and near-black #1b1717 graphic game map monster badge. Front head of a semi-aquatic spillway predatory mammal matching the new Mourner reference: broad blunt otter/mustelid muzzle, small rounded ears, narrow dark eyes, small teeth, two paired sagging throat vocal sacs beneath chin, sparse coarse fur and folded skin. Match old icon palette and bold readable shapes only; no beak, wings, feathers, horns, antlers, text, scenery or border. Centered with transparent margins, readable at 24–32 pixels."
+  },
+  "audio": "Project-authored deterministic DSP; art/audio/mourner-waterworks/manifest.json; no Runway recordings"
+}

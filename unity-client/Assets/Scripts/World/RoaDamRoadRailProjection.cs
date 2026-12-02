@@ -24,6 +24,21 @@ namespace RealmOfAshes.World
         public const float BallastRise = 0.06f;
         public const float RailHeadRise = 0.245f;
         public Route Profile { get; private set; }
+        private Func<float,float,float> _surface;
+        private Rect? _clipBounds;
+        private float _startingDistance;
+
+        public static void BuildRoute(Transform parent,string id,Point[] points,Func<float,float,float> surface,Rect? clipBounds=null,float startingDistance=0)
+        {
+            var host=new GameObject("SectorFreightRail_"+id);
+            host.transform.SetParent(parent,false);
+            var track=host.AddComponent<RoaDamRoadRailProjection>();
+            track.Profile=new Route {route=id,gauge=1.52f,sleeperSpacing=0.62f,points=points};
+            track._surface=surface;
+            track._clipBounds=clipBounds;
+            track._startingDistance=startingDistance;
+            track.Generate();
+        }
 
         public static float BridgeBedRiseAt(float z) => BallastRise
             * (1f - Mathf.Clamp01((Mathf.Abs(z + 106f) - 1.5f) / 0.6f));
@@ -41,6 +56,9 @@ namespace RealmOfAshes.World
 
         public static float SurfaceAt(float x, float z)
         {
+            var profile=RoaSectorSurface.Find(RoaZoneReliefProjection.DamRoadZone);
+            foreach(var rail in profile?.railInfrastructure??Array.Empty<RoaSectorSurface.RailInfrastructure>())
+                if(!rail.foreign && rail.sourceRoadId=="ore_freight_rail_authored")return RoaSectorRailInfrastructure.FormationHeight(rail,x,z)+.025f;
             if (RoaDamRoadWaterProjection.IsBridgeDeck(x, z)) return RoaDamRoadWaterProjection.BridgeFoundationHeightAt(x);
             // The structural bridge remains beneath the ballast. On land the
             // foundation follows the projected soil; road slabs are not used.
@@ -51,12 +69,13 @@ namespace RealmOfAshes.World
         {
             if (Profile?.points == null || Profile.points.Length < 2)
                 throw new InvalidOperationException("Dam road railway has no route.");
-            var ballast = new Geometry();
-            var timber = new Geometry();
-            var steel = new Geometry();
-            var head = new Geometry();
+            Func<float,float,float> surface=_surface??SurfaceAt;
+            var ballast = new Geometry(surface);
+            var timber = new Geometry(surface);
+            var steel = new Geometry(surface);
+            var head = new Geometry(surface);
             Point[] points = Profile.points;
-            float distance = 0f, nextSleeper = 0f;
+            float distance = _startingDistance, nextSleeper = Mathf.Ceil(_startingDistance/Profile.sleeperSpacing)*Profile.sleeperSpacing;
             for (int i = 0; i < points.Length - 1; i++)
             {
                 Vector2 a = new Vector2(points[i].x, points[i].z);
@@ -131,6 +150,8 @@ namespace RealmOfAshes.World
 
         private void Create(string name, Geometry geometry, Material material)
         {
+            if(_clipBounds.HasValue)geometry=Clip(geometry,_clipBounds.Value);
+            if(geometry.triangles.Count==0)return;
             var child = new GameObject(name);
             child.transform.SetParent(transform, false);
             var mesh = new Mesh { name = "DamRoad" + name, indexFormat = IndexFormat.UInt32 };
@@ -143,13 +164,38 @@ namespace RealmOfAshes.World
             child.AddComponent<MeshRenderer>().sharedMaterial = material;
             _meshes.Add(mesh);
         }
+        private static Geometry Clip(Geometry source,Rect bounds)
+        {
+            var result=new Geometry(null);
+            for(int i=0;i<source.triangles.Count;i+=3)
+            {
+                var polygon=new List<(Vector3 v,Vector2 uv)>();
+                for(int j=0;j<3;j++){int k=source.triangles[i+j];polygon.Add((source.vertices[k],source.uv[k]));}
+                foreach(var plane in new[]{(axis:0,value:bounds.xMin,less:false),(axis:0,value:bounds.xMax,less:true),(axis:2,value:bounds.yMin,less:false),(axis:2,value:bounds.yMax,less:true)})
+                {
+                    var clipped=new List<(Vector3 v,Vector2 uv)>();
+                    for(int j=0;j<polygon.Count;j++)
+                    {
+                        var a=polygon[j];var b=polygon[(j+1)%polygon.Count];bool insideA=plane.less?a.v[plane.axis]<=plane.value:a.v[plane.axis]>=plane.value,insideB=plane.less?b.v[plane.axis]<=plane.value:b.v[plane.axis]>=plane.value;
+                        if(insideA)clipped.Add(a);
+                        if(insideA!=insideB){float t=(plane.value-a.v[plane.axis])/(b.v[plane.axis]-a.v[plane.axis]);clipped.Add((Vector3.Lerp(a.v,b.v,t),Vector2.Lerp(a.uv,b.uv,t)));}
+                    }
+                    polygon=clipped;
+                }
+                for(int j=1;j<polygon.Count-1;j++)foreach(var p in new[]{polygon[0],polygon[j],polygon[j+1]})
+                {result.triangles.Add(result.vertices.Count);result.vertices.Add(p.v);result.uv.Add(p.uv);}
+            }
+            return result;
+        }
 
         private sealed class Geometry
         {
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<Vector2> uv = new List<Vector2>();
             public readonly List<int> triangles = new List<int>();
-            private static Vector3 Vertex(Vector2 p, float y) => new Vector3(p.x, SurfaceAt(p.x, p.y) + y, p.y);
+            private readonly Func<float,float,float> _surface;
+            public Geometry(Func<float,float,float> surface){_surface=surface;}
+            private Vector3 Vertex(Vector2 p, float y) => new Vector3(p.x, _surface(p.x, p.y) + y, p.y);
             public void Ribbon(Vector2 a, Vector2 b, Vector2 sideA, Vector2 sideB, float offset, float halfWidth, float y)
             {
                 Quad(Vertex(a + sideA * (offset - halfWidth), y), Vertex(b + sideB * (offset - halfWidth), y),

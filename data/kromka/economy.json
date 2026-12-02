@@ -7,7 +7,7 @@
     "role": "Обычная торговая единица: цены, награды, комиссии и расчёты между игроками. Лежат на счёте аккаунта, общие для его персонажей, не выпадают и не выбрасываются."
   },
   "worldModel": {
-    "npcTraders": true,
+    "npcTraders": false,
     "wildTraders": false,
     "npcStations": false,
     "npcGearDrops": false,
@@ -19,7 +19,7 @@
     "dangerEcology": true
   },
   "npcTradeHubs": {
-    "note": "Кроме столиц фракций и баз Сердцевины торговцы-люди торгуют ещё здесь.",
+    "note": "Архивный список точек торговли. Обычная торговля NPC отключена; предметы обращаются через аукционы, Чёрный рынок и караваны.",
     "locations": [
       "settlement"
     ]
@@ -33,8 +33,8 @@
     },
     "blackDrop": {
       "trashChance": 0.33,
-      "trashItemId": "scrap",
-      "trashValueShare": 0.25,
+      "trashItemId": "ore",
+      "trashValueShare": 0,
       "droppedWearMin": 20,
       "droppedWearMax": 40
     },
@@ -67,7 +67,7 @@
     ],
     "listingLifetimeHours": 720,
     "maxOrdersPerTrader": 30,
-    "maxOrders": 1500,
+    "maxOrders": 100000,
     "residentTaxShare": 1
   },
   "plots": {
@@ -85,35 +85,36 @@
     "stationRefundPct": 0.5,
     "stationCosts": {
       "weapon_bench": {
-        "scrap": 20,
+        "metalBar": 6,
         "weaponParts": 6
       },
       "ammo_bench": {
-        "scrap": 16,
+        "metalBar": 5,
         "chemicals": 6
       },
       "tool_bench": {
-        "scrap": 18,
+        "metalBar": 5,
         "wood": 10
       },
-      "repair_bench": {
-        "scrap": 18,
-        "electronics": 3
-      },
       "energy_bench": {
-        "scrap": 15,
+        "metalBar": 5,
         "electronics": 8
       },
       "chem_station": {
-        "scrap": 12,
+        "metalBar": 4,
         "chemicals": 10,
         "medicine": 4
+      },
+      "cooking_station": {
+        "metalBar": 5,
+        "wood": 10,
+        "chemicals": 2
       }
     },
     "regions": {
       "sluiceCity": [
         "weapon_bench",
-        "repair_bench"
+        "tool_bench"
       ],
       "scrapTown": [
         "tool_bench",
@@ -125,7 +126,7 @@
       ],
       "secondHaven": [
         "chem_station",
-        "repair_bench"
+        "tool_bench"
       ],
       "caravanCamp": [
         "ammo_bench",
@@ -144,6 +145,7 @@
       "days": 30,
       "xpMultiplier": 1.5,
       "npcMarksMultiplier": 1.5,
+      "lootMultiplier": 1.5,
       "gatherMultiplier": 1.5,
       "baseJobSpeedMultiplier": 1.5,
       "auctionTaxPct": 0.04
@@ -168,7 +170,7 @@
     }
   },
   "fastTravel": {
-    "note": "Проводник в каждом городе фракции бесплатно ведёт в другой город фракции, но только налегке: без экипировки и с пустым рюкзаком (марки — счёт аккаунта, не в счёт). Из боя (combatLockMs после урона или выстрела) не уводит.",
+    "note": "Проводник в городах фракций и Ключах бесплатно ведёт в другой город сети, но только налегке: без экипировки и с пустым рюкзаком (марки — счёт аккаунта, не в счёт). Из боя (combatLockMs после урона или выстрела) не уводит.",
     "combatLockMs": 15000
   },
   "dangerCells": {
@@ -199,69 +201,28 @@
   },
   "blackMarket": {
     "service": "blackMarket",
-    "hubLocationId": "coreMarket",
+    "hubLocationId": "settlement",
     "categories": [
       "weapons",
-      "armor"
-    ],
-    "treasuryShare": 0.2,
-    "startingTreasury": 3000,
-    "priceShare": 0.45,
-    "npcResaleCapShare": 0.55,
-    "minCondition": 10,
-    "bands": [
-      {
-        "id": "cheap",
-        "maxValue": 20
-      },
-      {
-        "id": "common",
-        "maxValue": 60
-      },
-      {
-        "id": "good",
-        "maxValue": 150
-      },
-      {
-        "id": "rare",
-        "maxValue": 400
-      },
-      {
-        "id": "elite",
-        "maxValue": 1000000
-      }
-    ],
-    "demandStep": 0.04,
-    "supplyStep": 0.01,
-    "minMultiplier": 0.6,
-    "maxMultiplier": 2.5,
-    "relaxPerHour": 0.02,
-    "maxStockPerItem": 60,
-    "dropChance": 0.3,
-    "budgetPerXp": 2,
-    "minBudget": 15,
-    "corruptSharePerDay": 0.1,
-    "corruptBands": [
-      "cheap"
-    ],
-    "fatigue": {
-      "windowMinutes": 20,
-      "freeKills": 30,
-      "perKill": 0.02,
-      "minFactor": 0.4
-    }
+      "armor",
+      "tools",
+      "ammo",
+      "aid",
+      "materials",
+      "misc"
+    ]
   },
   "npcRemnants": {
     "share": 0.5,
     "firearm": {
       "weaponParts": 1,
-      "scrap": 2
+      "ore": 2
     },
     "melee": {
-      "scrap": 1
+      "ore": 1
     },
     "armor": {
-      "scrap": 3
+      "ore": 3
     }
   },
   "lootPerks": {
@@ -295,6 +256,287 @@
       "randomHumanoidLoot": false,
       "protectedFromCurrencyConversion": true,
       "dropsInFullLootPvp": true
+    }
+  },
+  "rewardMarket": {
+    "schema": "kromka.rewardMarket.v3",
+    "budgetControl": {
+      "mode": "active",
+      "windowHours": 24,
+      "historyHours": 48,
+      "targetGrowthBps": 0,
+      "maxChangeBpsPerHour": 250,
+      "emaHalfLifeMinutes": 120,
+      "minObservationMinutes": 60,
+      "maxAuditAgeMinutes": 2,
+      "maxSampleGapMinutes": 60
+    },
+    "budgetTelemetry": {
+      "minCompletions": 10,
+      "minObservationMinutes": 60,
+      "worldTaskTypes": [
+        "assault_diversion",
+        "defend_resource",
+        "deliver_supplies",
+        "distress_signal",
+        "escort_caravan",
+        "join_patrol",
+        "outpost_defense",
+        "patrol_mission",
+        "recon_expedition",
+        "resource_expedition",
+        "retake_site"
+      ],
+      "profiles": {
+        "combat-v1": {
+          "version": "combat-v1",
+          "resources": [
+            "ammo556",
+            "ammo9",
+            "antibiotics",
+            "doctorBag",
+            "energyCell",
+            "food",
+            "meal_dustling",
+            "meal_dustlingT2",
+            "meal_dustlingT3",
+            "meal_gari",
+            "meal_gariT2",
+            "meal_gariT3",
+            "meal_gariT4",
+            "meal_gariT5",
+            "meal_lantern",
+            "meal_lanternT2",
+            "meal_lanternT3",
+            "meal_lanternT4",
+            "meal_lanternT5",
+            "meal_listenerT2",
+            "meal_listenerT3",
+            "meal_listenerT4",
+            "meal_listenerT5",
+            "meal_mournerT3",
+            "meal_mournerT4",
+            "meal_mournerT5",
+            "meal_rat",
+            "meal_rykhlyakT3",
+            "meal_rykhlyakT4",
+            "meal_rykhlyakT5",
+            "medkit",
+            "napalm",
+            "repairKit",
+            "rocketAmmo",
+            "shotgunShell",
+            "stim",
+            "culinaryHerbs",
+            "weaponParts"
+          ],
+          "minimumQtyMicros": {},
+          "allowNoUse": false
+        }
+      }
+    },
+    "monetaryObservation": {
+      "windowHours": 24,
+      "historyHours": 48,
+      "minObservationMinutes": 60,
+      "maxAuditAgeMinutes": 2,
+      "maxSampleGapMinutes": 60
+    },
+    "startingTreasury": 3000,
+    "treasuryShare": 0.2,
+    "treasuryShareByTier": [
+      0.2,
+      0.2,
+      0.2,
+      0.3,
+      0.4
+    ],
+    "reinvestSupplies": true,
+    "naturalProcurementShare": 0.1,
+    "priceShare": 0.65,
+    "minBuyPrice": 2,
+    "coverageHours": 2,
+    "smoothingHours": 2,
+    "priceStepPerHour": 0.12,
+    "rareReserve": 2,
+    "maxOrderPerItem": 50000000,
+    "fundingCoverageHours": 4,
+    "procurementShares": {
+      "supply": 0.5,
+      "common": 0.35,
+      "rare": 0.05,
+      "t5": 0.1
+    },
+    "procurementReservations": {
+      "enabled": true,
+      "ttlMinutes": 120,
+      "maxUnitsPerSku": 2
+    },
+    "procurementSinks": {
+      "trophy": {
+        "demandPerUnit": 1,
+        "maxPerActivity": 3
+      }
+    },
+    "tierMoney": [
+      1,
+      1.5,
+      2.2,
+      3.5,
+      5
+    ],
+    "gearTierMoney": [
+      1,
+      1.8,
+      3.2,
+      5.8,
+      10.5
+    ],
+    "tierXp": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "dropChance": 0.3,
+    "dropChanceByTier": {
+      "5": 0.02
+    },
+    "budgetPerXp": 6.02,
+    "minBudget": 15,
+    "dangerMoney": {
+      "peaceful": 1,
+      "pve": 1.25,
+      "pvp": 1.33,
+      "pvpFullDrop": 2.25,
+      "pvpBlack": 2.6,
+      "pvpEvent": 1
+    },
+    "dangerXp": {
+      "peaceful": 1,
+      "pve": 1.1,
+      "pvp": 1.2,
+      "pvpFullDrop": 1.35,
+      "pvpBlack": 1.5,
+      "pvpEvent": 1
+    },
+    "caravanBuy": {
+      "peaceful": 0.45,
+      "pve": 0.55,
+      "pvp": 0.65,
+      "pvpFullDrop": 0.75,
+      "pvpBlack": 0.8,
+      "pvpEvent": 0.55
+    },
+    "caravanSell": {
+      "peaceful": 1.1,
+      "pve": 1.2,
+      "pvp": 1.35,
+      "pvpFullDrop": 1.5,
+      "pvpBlack": 1.65,
+      "pvpEvent": 1.2
+    },
+    "reference": {
+      "minTrades": 10,
+      "minParticipants": 4,
+      "minVolume": 20,
+      "maxParticipantShare": 0.25,
+      "maxPairShare": 0.25,
+      "hours": 168,
+      "maxChangePerHour": 0.05
+    },
+    "bootstrap": {
+      "version": 1,
+      "weaponModels": [
+        "pistol",
+        "smg",
+        "rifle",
+        "assaultRifle",
+        "shotgun"
+      ],
+      "armorModels": [
+        "leather",
+        "metalArmor",
+        "helmet"
+      ],
+      "toolModels": [
+        "pickaxe",
+        "axe",
+        "handPump",
+        "sickle",
+        "skinningKnife"
+      ],
+      "auctionGear": {
+        "1": 5,
+        "2": 2
+      },
+      "auctionTools": 4,
+      "rewardGear": {
+        "1": 3,
+        "2": 1,
+        "3": 1
+      },
+      "consumables": {
+        "ammo9": 500,
+        "ammo556": 500,
+        "shotgunShell": 500,
+        "medkit": 50,
+        "repairKit": 20,
+        "antibiotics": 15
+      },
+      "supplyMultiplier": 2,
+      "materialsPerFamily": 200,
+      "components": {
+        "weaponParts": 30,
+        "electronics": 30,
+        "chemicals": 30
+      },
+      "constructionStarter": {
+        "id": "t1-construction",
+        "version": 1,
+        "items": {
+          "metalBar": 5,
+          "medicine": 4
+        }
+      }
+    },
+    "activityMarks": {
+      "enemy": 24,
+      "mutant": 18,
+      "boss": 50,
+      "lair": 25,
+      "caravan": 20
+    },
+    "speciesMarks": {
+      "burned": 24,
+      "fold": 40,
+      "gari": 22,
+      "dustling": 22,
+      "listener": 22,
+      "rykhlyak": 32,
+      "mourner": 20,
+      "lantern": 0,
+      "rat": 0
+    },
+    "balanceProfile": {
+      "weaponId": "pistol",
+      "hitRate": 0.75,
+      "kills": 30,
+      "medkits": 1,
+      "repairKits": 1,
+      "deathProbability": 0.02,
+      "gearIds": [
+        "pistol",
+        "leather",
+        "boots"
+      ]
+    },
+    "minMultiplier": 0.5,
+    "maxMultiplier": 2.5,
+    "activityXp": {
+      "lair": 25,
+      "caravan": 30
     }
   }
 }

@@ -1,0 +1,191 @@
+{
+  "schema": "kromka.lair-unity-integration.v1",
+  "status": "PASS",
+  "contractSHA256": "102cd201e50b80510044eea91fc02db698c022966f220d33d998d8bdb1884628",
+  "scope": "Seven runtime Resources lairs and three published animated bodies; isolated Unity PlayMode stage, desktop/mobile landscape on PC",
+  "lairs": [
+    {
+      "id": "gari",
+      "sha256": "b7a8f0d918c8fb9894b0aa41fa40bf2a383b601bd1918e014f40033a7c9f9935",
+      "status": "PASS",
+      "dimensions": [
+        9.164209,
+        4.14354753,
+        11.3455677
+      ],
+      "blockers": 3,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    },
+    {
+      "id": "listener",
+      "sha256": "319c337b34c050acd4ee649dcf0a338840fc7cc5b4e6d506d120501d93379de8",
+      "status": "PASS",
+      "dimensions": [
+        12.7630653,
+        4.108136,
+        7.09880161
+      ],
+      "blockers": 3,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    },
+    {
+      "id": "rykhlyak",
+      "sha256": "5d34156c4a9501e9b6e5750681d7ab2cf3927221574b3ac3394c13bcca5b88c0",
+      "status": "PASS",
+      "dimensions": [
+        9.175587,
+        1.8809495,
+        9.511665
+      ],
+      "blockers": 0,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    },
+    {
+      "id": "dustling",
+      "sha256": "732d9cdb9dc2aa06c626bba515abef9e2db43d1ab42f118b9c8f97de0ef31438",
+      "status": "PASS",
+      "dimensions": [
+        19.1605377,
+        5.9135437,
+        19.6150475
+      ],
+      "blockers": 3,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    },
+    {
+      "id": "fold",
+      "sha256": "f8784f6f0e4d998b29e5f9043a85d5ccbf9d9065a1f3711b4145797bcea68057",
+      "status": "PASS",
+      "dimensions": [
+        7.56351471,
+        3.43268633,
+        7.177896
+      ],
+      "blockers": 3,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    },
+    {
+      "id": "lantern",
+      "sha256": "b098eca8904c6244e61284bc561d74fd4dd770e95fbabe6d28bc7f032762e776",
+      "status": "PASS",
+      "dimensions": [
+        8.36749649,
+        1.4080472,
+        9.530249
+      ],
+      "blockers": 0,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    },
+    {
+      "id": "mourner",
+      "sha256": "c1a10f5deea6d2bfee2c0a68c87f4ea4e7731e3aecac21311c84ba5861b8162c",
+      "status": "PASS",
+      "dimensions": [
+        8.4,
+        2.49846077,
+        11
+      ],
+      "blockers": 3,
+      "waterSpread": 0,
+      "clearedAndRespawn": true
+    }
+  ],
+  "creatures": [
+    {
+      "id": "fold",
+      "species": "fold",
+      "sha256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "fold_slam",
+        "tissue_grab"
+      ],
+      "attacks": [
+        {
+          "id": "fold_slam",
+          "clip": "fold_slam",
+          "impact01": 0.65
+        },
+        {
+          "id": "tissue_grab",
+          "clip": "tissue_grab",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "lantern",
+      "species": "lantern",
+      "sha256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "panic_kick"
+      ],
+      "attacks": [
+        {
+          "id": "panic_kick",
+          "clip": "panic_kick",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    },
+    {
+      "id": "burned",
+      "species": "burned",
+      "sha256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "status": "PASS",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "hurt",
+        "death",
+        "ragged_lunge"
+      ],
+      "attacks": [
+        {
+          "id": "ragged_lunge",
+          "clip": "ragged_lunge",
+          "impact01": 0.65
+        }
+      ],
+      "importedMaxInfluences": 4
+    }
+  ],
+  "network": [
+    "gari_pack lair network PASS: z_10_00, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "listener_pack lair network PASS: z_10_00, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "rykhlyak_herd lair network PASS: z_10_00, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "dustling_brood lair network PASS: z_10_00, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "fold_cluster lair network PASS: z_10_02, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "lantern_herd lair network PASS: z_10_00, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery",
+    "mourner_flock lair network PASS: z_10_00, health/Socket.IO, five sequential arrivals, cleared state and five-minute recovery"
+  ],
+  "iconSHA256": "cc6d57b3a51bb2ae27b46480a799dc45b47eea44858da56992034d4ecb88c11b",
+  "gaps": [
+    "Not a manual traversal of every world anchor",
+    "No physical mobile device or 100-player battle",
+    "Simplified authored box collision, not every triangle of the art mesh"
+  ]
+}

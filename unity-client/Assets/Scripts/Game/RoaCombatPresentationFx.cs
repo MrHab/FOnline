@@ -227,7 +227,7 @@ namespace RealmOfAshes.Game
 
             ImpactFx impact = AcquireImpact();
             impact.Root.transform.position = new Vector3(
-                target.x, Mathf.Max(0.88f, target.y + 1.02f), target.z);
+                target.x, target.y + 1.02f, target.z);
             impact.Color = ConfirmedImpactColor(weaponId, critical, killed);
             impact.Started = Time.unscaledTime;
             impact.Life = killed ? 0.46f : critical ? 0.39f : 0.32f;

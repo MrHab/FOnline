@@ -83,6 +83,7 @@ namespace RealmOfAshes.EditorTools
             { "waterPump", "Props/SM_Prop_Barrel_Water_01" },
             { "storageChest", "Props/SM_Prop_Crate_Large_01" },
             { "craftStationRepair", "Props/SM_Prop_Workbench_01" },
+            { "craftStationTools", "Props/SM_Prop_Workbench_01" },
             { "craftStationChem", "Props/SM_Prop_Gas_Table_01" },
             { "relayConsole", "Props/SM_Prop_Radio_01" },
             { "radioTower", "Props/SM_Prop_Radio_01" },

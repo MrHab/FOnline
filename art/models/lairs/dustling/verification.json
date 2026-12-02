@@ -1,0 +1,18 @@
+{
+  "species": "dustling",
+  "status": "pass",
+  "deliveredSHA256": "11bfba5150881250ac05274378e8f203bd25d3e27d822854087ea1e9fbf48e9c",
+  "sourceSHA256": "d964851b722f6de9b3826949b0c3d632ee7dafd011fb54c352452e5997b4b546",
+  "triangles": 55510,
+  "dimensionsGltfXYZ": [
+    3.1934,
+    0.9856,
+    3.2692
+  ],
+  "components": 1,
+  "largestComponentFraction": 1,
+  "sharedMaterialEdges": 2067,
+  "embeddedImages": 5,
+  "nativeScalePreserved": true,
+  "clearance": "not accepted for full-size creatures; authored scale decision and Unity integration remain separate"
+}

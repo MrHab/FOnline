@@ -10,6 +10,7 @@ const path = require('path');
 const { io: createSocketClient } = require('socket.io-client');
 const { passwordResetTokenHash } = require('../src/server/password-reset');
 const { createWastelandSimulation } = require('../src/server/wasteland-sim');
+const authoritativeQty = require('./lib/authoritative-quantity');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SERVER_FILE = path.join(PROJECT_ROOT, 'server.js');
@@ -90,13 +91,6 @@ function assertRequiredFiles() {
     || !serverSource.includes('let emptyRoomAiBudget = 1;')
     || !serverSource.includes('updateServerEnemies(room, dt, { players: [], allowSpawn: false });')) {
     fail('ordinary empty rooms are not put to sleep with a bounded AI budget');
-  }
-  if (!serverSource.includes('ACTIVE_ROOM_AI_TICK_MS')
-    || !serverSource.includes('let activeRoomAiBudget = 1;')
-    || !serverSource.includes('const enemyDt = Math.min(ACTIVE_ROOM_AI_MAX_DT')
-    || !serverSource.includes('updateServerEnemies(room, enemyDt);')
-    || serverSource.includes('updateServerEnemies(room, DT);')) {
-    fail('active-room NPC AI is not decoupled from the player movement tick');
   }
   if (!serverSource.includes("finishEmptyPartyEncounterRoom(room, reason);")) {
     fail('empty party encounters are not finalized before room AI sleeps');
@@ -627,29 +621,28 @@ async function assertWorldDataApis() {
     || Object.keys(publicLocationsData.locations || {}).length < 20) {
     fail('public locations API did not expose the bundled locations', publicLocations.body);
   }
-  // Личное хранилище есть в шести столицах и на четырёх базах фракций
-  // Сердцевины (вход только для членов фракции).
+  for (const id of ['coreBaseUprava', 'coreBaseArtels', 'coreBaseContour', 'coreBaseLeague', 'coreMarket']) {
+    if (Object.hasOwn(publicLocationsData.locations || {}, id))
+      fail(`removed Core location ${id} remains in the public catalog`);
+    const missing = await request(`/api/locations/${id}`);
+    assertStatus(missing, 404, `GET removed /api/locations/${id}`);
+  }
+  // Личное фракционное хранилище есть в пяти городах фракций.
   const capitalStorageFactions = {
-    sluiceCity: 'uprava',
+    stvorBank: 'uprava',
     scrapTown: 'free_artels',
     relayStation: 'contour',
     caravanCamp: 'tract_league',
-    secondHaven: 'seconds',
-    coreBaseUprava: 'uprava',
-    coreBaseArtels: 'free_artels',
-    coreBaseContour: 'contour',
-    coreBaseLeague: 'tract_league'
+    secondHaven: 'seconds'
   };
-  // Столицы — города-секторы: их собирает конструктор, и сервер отдаёт такую
-  // локацию по одной, как зону. В общем каталоге остаются только базы Сердцевины.
+  // Столицы — города-секторы: конструктор отдаёт их по одной, как зоны.
   const cityCapitals = ['sluiceCity', 'scrapTown', 'relayStation', 'caravanCamp', 'secondHaven'];
-  const coreBases = Object.keys(capitalStorageFactions).filter(id => !cityCapitals.includes(id)).sort();
   const locationsWithStorage = Object.values(publicLocationsData.locations || {})
     .filter(loc => !!loc?.storage)
     .map(loc => loc.id)
     .sort();
-  if (locationsWithStorage.join(',') !== coreBases.join(',')) {
-    fail('personal storage exists outside the four core faction bases in the shared catalogue', JSON.stringify(locationsWithStorage));
+  if (locationsWithStorage.length !== 1 || locationsWithStorage[0] !== 'stvorBank') {
+    fail('only the separate Stvor bank interior can have storage outside the city definitions', JSON.stringify(locationsWithStorage));
   }
   // Города-секторы: пять столиц и Ключи. Все они приходят по одному.
   const capitalDefinitions = {};
@@ -657,6 +650,11 @@ async function assertWorldDataApis() {
     const one = await request(`/api/locations/${id}`);
     assertStatus(one, 200, `GET /api/locations/${id}`);
     capitalDefinitions[id] = parseJsonResponse(one, `GET /api/locations/${id}`).location;
+  }
+  const bank = publicLocationsData.locations.stvorBank;
+  if (bank.kind !== 'interior' || !bank.transitions?.some(row => row.to === 'sluiceCity')
+    || !capitalDefinitions.sluiceCity?.transitions?.some(row => row.to === 'stvorBank')) {
+    fail('Stvor vault must be inside the connected city bank');
   }
   // Город без своей фракции тоже держит хранилище в банке — городскую кладовую.
   const keys = capitalDefinitions.settlement;
@@ -708,13 +706,26 @@ async function assertWorldDataApis() {
   // Список мест берётся из авторской карты мира: релиз локаций сверяется с ним.
   const authoredGlobalNodes = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'data', 'global-map.json'), 'utf8')).nodes || [];
   const globalNodeLocationIds = authoredGlobalNodes
+    .filter(node => !node.hidden)
+    .map(node => String(node?.locationId || node?.id || ''))
+    .filter(Boolean);
+  const hiddenGlobalLocationIds = authoredGlobalNodes
+    .filter(node => node.hidden)
     .map(node => String(node?.locationId || node?.id || ''))
     .filter(Boolean);
   if (releasedLocationIdSet.size !== releasedLocationIds.length
     || releasedLocationIds.join(',') !== globalNodeLocationIds.join(',')
+    || hiddenGlobalLocationIds.some(id => releasedLocationIdSet.has(id))
     || worldSites.some(site => !releasedLocationIdSet.has(String(site?.id || ''))
       || !releasedLocationIdSet.has(String(site?.locationId || '')))) {
-    fail('wasteland API did not expose exactly the current Unity location release', wasteland.body);
+    fail('wasteland API did not expose exactly the current Unity location release', JSON.stringify({
+      releasedLocationIds,
+      visibleGlobalLocationIds: globalNodeLocationIds,
+      hiddenGlobalLocationIds,
+      unexpectedSites: worldSites.filter(site => !releasedLocationIdSet.has(String(site?.id || ''))
+        || !releasedLocationIdSet.has(String(site?.locationId || '')))
+        .map(site => ({ id: site?.id, locationId: site?.locationId }))
+    }));
   }
   const worldLocationIds = worldSites.map(site => String(site?.locationId || '')).filter(Boolean);
   if (new Set(worldLocationIds).size !== worldLocationIds.length) {
@@ -1437,14 +1448,14 @@ async function assertSocketMultiplayerLifecycle() {
     const remoteCraft = await socketAck(first.socket, 'craftingStationUsed', {
       requestId: `smoke_remote_craft_${Date.now().toString(36)}`,
       recipeId: 'repairkitcraft',
-      station: 'repair_bench',
+      station: 'tool_bench',
       fee: 1,
       locationId: 'roadOutpost',
       stationObjectId: 'road_outpost_repair_bench'
     });
     if (remoteCraft.ok !== false || remoteCraft.error !== 'wrong_location') {
       fail('crafting accepted or reached a station selected from another location',
-        JSON.stringify({ player: first.join.self, response: remoteCraft }));
+        JSON.stringify({ locationId: first.join.locationId, ok: remoteCraft.ok, error: remoteCraft.error }));
     }
     let beforePeacefulCombat = first.join.combat || first.join.self?.combat || {};
     const peacefulReadyDeadline = Date.now() + 30000;
@@ -1502,7 +1513,7 @@ async function assertSocketMultiplayerLifecycle() {
       || Number(reputationClaim.reward?.reputation || 0) !== 3
       || reputationClaim.reward?.reputationFactionId !== 'uprava'
       || Number(reputationClaim.self?.worldFactionReputation?.uprava || 0) !== 3
-      || !reputationClaim.self?.inventory?.some(row => row.id === 'silver' && row.qty === 1)) {
+      || authoritativeQty(reputationClaim.self, 'silver') !== 1) {
       fail('world-task reward did not authoritatively fund the empty-character fixture', JSON.stringify({ ok: reputationClaim.ok, error: reputationClaim.error, reward: reputationClaim.reward }));
     }
     const repeatedReputationClaim = await socketAck(first.socket, 'worldTaskAction', {
@@ -1533,7 +1544,7 @@ async function assertSocketMultiplayerLifecycle() {
       taskId: sharedTerminalTaskId
     });
     if (!sharedDelivery.ok || sharedDelivery.task?.status !== 'completed'
-      || sharedDelivery.self?.inventory?.some(row => row.id === 'silver' && row.qty > 0)) {
+      || authoritativeQty(sharedDelivery.self, 'silver') > 0) {
       fail('first player could not pay for and complete the shared terminal smoke task', JSON.stringify({ ok: sharedDelivery.ok, error: sharedDelivery.error }));
     }
     let secondLifecycle;
@@ -1794,6 +1805,10 @@ async function stopSmokeServer(proc) {
 async function main() {
   assertRequiredFiles();
   assertDependenciesInstalled();
+  const activeAi = childProcess.spawnSync(process.execPath, [path.join(__dirname, 'check-active-room-ai-ticker.js')],
+    { encoding: 'utf8', timeout: 10000 });
+  if (activeAi.status !== 0) fail('active-room NPC AI failed its scheduler check', activeAi.stderr || String(activeAi.error || ''));
+  console.log(activeAi.stdout.trim());
   assertWorldTaskArchiveReload();
   seedLegacyDuplicateCharacters();
   seedSmokeReputationTask();

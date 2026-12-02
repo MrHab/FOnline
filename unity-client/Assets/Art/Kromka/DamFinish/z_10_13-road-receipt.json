@@ -1,0 +1,101 @@
+{
+  "schema": "roa.shandorEastRoadBake.v1",
+  "status": "SAVED_RELOADED",
+  "locationId": "z_10_13",
+  "roadId": "gate_east",
+  "routeSourceSHA256": "d4eec37ef2ab0149a0e192a355461470fb28ad49a063bd9f844da15dd9b00766",
+  "runtimeRecipeSHA256": "4c4b16ad40825160ce404ff0a4ae5892091312fd0c44ccc1f44ac8ccb3a9c23f",
+  "paint": {
+    "removedRoadPixels": 1888,
+    "shoreMaskAsset": "Assets/Art/Kromka/ShoreSand/z_10_13-bank.asset",
+    "shoreMaskSHA256": "b688c2a0a7efb3d78e7b1626b5b8aaac1e57647e81e667661075548780b457ff",
+    "otherSurfaceChannelsUnchanged": true,
+    "probes": [
+      {
+        "position": [
+          49.5,
+          0.0,
+          123.23
+        ],
+        "u": 0.6546875,
+        "v": 0.885093749,
+        "roadMask": 0.0
+      },
+      {
+        "position": [
+          50.0,
+          0.0,
+          123.186
+        ],
+        "u": 0.65625,
+        "v": 0.884956241,
+        "roadMask": 0.0
+      },
+      {
+        "position": [
+          49.5,
+          0.0,
+          125.0
+        ],
+        "u": 0.6546875,
+        "v": 0.890625,
+        "roadMask": 0.0
+      },
+      {
+        "position": [
+          80.0,
+          0.0,
+          120.08696
+        ],
+        "u": 0.75,
+        "v": 0.875271738,
+        "roadMask": 0.0
+      }
+    ],
+    "beforeNonRoadChannelsSHA256": "531b8af131b7f5dc26cdac2f2f27b961413cde49e06345570e2b8fbf80b6e569",
+    "dryPaint": [
+      {
+        "position": [
+          58.0,
+          0.0,
+          122.376923
+        ],
+        "u": 0.68125,
+        "v": 0.8824279,
+        "roadMask": 1.0
+      },
+      {
+        "position": [
+          105.0,
+          0.0,
+          117.559776
+        ],
+        "u": 0.828125,
+        "v": 0.8673743,
+        "roadMask": 1.0
+      }
+    ],
+    "savedNonRoadChannelsSHA256": "531b8af131b7f5dc26cdac2f2f27b961413cde49e06345570e2b8fbf80b6e569"
+  },
+  "physicalGroundAsset": "Assets/Art/Kromka/DamGroundExposure/z_10_13-soil.asset",
+  "physicalGroundSHA256": "f4e6b0d69d788988a92e752fa02b03f90bab80843f775394dcadaa7e428dbfdd",
+  "localSceneSHA256": "3bc76372207ce6bf26020d7a58c506409b301b1d0f848a7b51657cc04e50d20e",
+  "worldSceneSHA256": "2155618f0f7c4fb4c2e44b7623132d5bf0e6550f805d0e480b87b68094089ef7",
+  "overviewAsset": "Assets/Art/Kromka/WorldSectorSurfaces/z_10_13.asset",
+  "overviewLods": [
+    {
+      "fileId": "-2805377663209974340",
+      "triangles": 5285
+    },
+    {
+      "fileId": "-6087036304310848052",
+      "triangles": 5285
+    }
+  ],
+  "assetSHA256": {
+    "Assets/Art/Kromka/ShoreSand/z_10_13.mat": "8c2ee959aab37095176fc1f5213083245cedd0cb21c246d42bdef558b3000a8f",
+    "Assets/Art/Kromka/DamFinish/z_10_13-albedo.asset": "da034330da062b7a79027a44e80baafe39b244477e096132ed0f5197f12c6fe9",
+    "Assets/Art/Kromka/DamFinish/z_10_13-mask.asset": "615bcf2ca8a88137dbfa35bf88df5962224dadcafd05be62489abaff9542041c",
+    "Assets/Art/Kromka/WorldSectorSurfaces/z_10_13.asset": "daf2a910909122eaf2d8caad223e50d11a8cf8e9171dffe8ba627377c5b37544"
+  }
+}

@@ -11,7 +11,7 @@ namespace RealmOfAshes.Game
     /// заголовок с весом, кнопка сортировки, вкладки категорий, сетка карточек
     /// .inv-card по 4 в ряд с пустыми ячейками до 20, внизу «Положить всё /
     /// Забрать всё». Логика переноса — RoaInteraction (storageTransfer).
-    /// Перетаскивание web заменено кликом: клик — один предмет, Shift+клик — вся стопка.
+    /// Нажатие на стопку открывает выбор количества; Shift+клик сразу переносит доступный максимум.
     /// </summary>
     public sealed class RoaStorageCanvas : MonoBehaviour
     {
@@ -45,7 +45,7 @@ namespace RealmOfAshes.Game
 
         private const int Columns = 4;
         private const int MinSlots = 20;
-        private const float CardSize = 84f;
+        private const float CardSize = 160f;
         private const float CardGap = 7f;
 
         private sealed class Column
@@ -56,17 +56,52 @@ namespace RealmOfAshes.Game
             public readonly Dictionary<string, Button> TabButtons = new Dictionary<string, Button>();
             public readonly Dictionary<string, Text> TabLabels = new Dictionary<string, Text>();
             public readonly List<GameObject> Cards = new List<GameObject>();
+            public readonly List<Entry> Entries = new List<Entry>();
+            public readonly HashSet<string> Available = new HashSet<string>();
+            public readonly Dictionary<string, int> Occurrences = new Dictionary<string, int>();
+            public readonly Dictionary<(string, int), CachedCard> ItemCards = new Dictionary<(string, int), CachedCard>();
+            public readonly List<(string, int)> Removed = new List<(string, int)>();
+            public readonly List<GameObject> EmptyCards = new List<GameObject>();
             public string Category = "all";
             public string SortMode = "type";
         }
 
+        private sealed class CachedCard
+        {
+            public GameObject Root;
+            public Entry Entry;
+            public int CarryMax, Index;
+            public float UnitWeight;
+            public string Name;
+            public Texture2D Art;
+            public bool Present;
+        }
+
         private Canvas _canvas;
         private GameObject _root;
-        private Text _title, _status;
+        private Text _title, _status, _hint;
         private Column _backpack, _box;
         private Button _putAll, _takeAll;
         private Text _putAllLabel, _takeAllLabel;
         private float _refreshAt;
+        private Vector2 _layoutSize;
+
+        private void LateUpdate()
+        {
+            if (!IsOpen) return;
+            Vector2 available = ((RectTransform)_canvas.transform).rect.size - new Vector2(32f, 32f);
+            Vector2 size = new Vector2(Mathf.Min(1040f, available.x), Mathf.Min(660f, available.y));
+            if ((_layoutSize - size).sqrMagnitude < .01f) return;
+            _layoutSize = size;
+            ((RectTransform)_root.transform).sizeDelta = size;
+            foreach (Column column in new[] { _backpack, _box })
+            {
+                float width = size.x * .5f - 17f;
+                column.Tabs.GetComponent<GridLayoutGroup>().cellSize = new Vector2((width - 12f) / 4f, 44f);
+                for (int i = 0; i < column.Cards.Count; i++)
+                    PlaceCard((RectTransform)column.Cards[i].transform, i);
+            }
+        }
 
         public bool IsOpen { get { return _root != null && _root.activeSelf; } }
 
@@ -81,7 +116,7 @@ namespace RealmOfAshes.Game
             EnsureBuilt();
             if (!_root.activeSelf) { _root.SetActive(true); _refreshAt = 0f; }
             if (Input.GetKeyDown(KeyCode.Escape) && !Interaction.QuantityOpen) { Interaction.LootClose(); return; }
-            if (Time.unscaledTime < _refreshAt) return;
+            if (Time.unscaledTime < _refreshAt || RoaUiPointerGesture.Active) return;
             _refreshAt = Time.unscaledTime + 0.3f;
             Refresh();
         }
@@ -90,10 +125,10 @@ namespace RealmOfAshes.Game
 
         private struct Entry { public string RuntimeId; public string BaseId; public int Qty; }
 
-        private List<Entry> Entries(JArray rows, bool backpack)
+        private void ReadEntries(JArray rows, bool backpack, List<Entry> list)
         {
-            var list = new List<Entry>();
-            if (rows == null) return list;
+            list.Clear();
+            if (rows == null) return;
             foreach (JToken row in rows)
             {
                 string runtimeId = row["id"]?.ToString();
@@ -114,7 +149,6 @@ namespace RealmOfAshes.Game
                 foreach (string instance in instances)
                     list.Add(new Entry { RuntimeId = instance, BaseId = baseId, Qty = 1 });
             }
-            return list;
         }
 
         /// <summary>Экземпляры в ящике; запись есть только у огнестрела, остальным достаётся базовый id.</summary>
@@ -205,6 +239,16 @@ namespace RealmOfAshes.Game
 
         // ------------------------------------------------------------------ обновление
 
+        private void RefreshTransferHint()
+        {
+            const string kept = " Марки, надетое и патроны текущего оружия остаются в рюкзаке.";
+            bool touch = RoaGameBootstrap.Active?.MobileControls?.ControlsEnabled ?? Application.isMobilePlatform;
+            string hint = touch
+                ? "Коснитесь стопки. «Все» выбирает максимум, «ОК» подтверждает перенос." + kept
+                : "Клик по стопке открывает выбор количества. Shift+клик сразу переносит доступный максимум." + kept;
+            if (_hint.text != hint) _hint.text = hint;
+        }
+
         private void Refresh()
         {
             // #storage-title web — только имя ящика.
@@ -212,9 +256,11 @@ namespace RealmOfAshes.Game
             if (title.StartsWith("Хранилище: ")) title = title.Substring("Хранилище: ".Length);
             _title.text = title;
             _status.text = Interaction.LootStatus;
+            RefreshTransferHint();
 
-            List<Entry> backpack = Entries(Interaction.InventoryRows, true);
-            List<Entry> box = Entries(Interaction.StorageRows, false);
+            List<Entry> backpack = _backpack.Entries, box = _box.Entries;
+            ReadEntries(Interaction.InventoryRows, true, backpack);
+            ReadEntries(Interaction.StorageRows, false, box);
             Sort(backpack, _backpack.SortMode);
             Sort(box, _box.SortMode);
 
@@ -237,10 +283,12 @@ namespace RealmOfAshes.Game
 
         private void FillColumn(Column column, List<Entry> entries, bool backpack)
         {
-            foreach (GameObject card in column.Cards) Destroy(card);
             column.Cards.Clear();
+            column.Occurrences.Clear();
+            foreach (CachedCard card in column.ItemCards.Values) card.Present = false;
 
-            var available = new HashSet<string>();
+            var available = column.Available;
+            available.Clear();
             foreach (Entry e in entries) available.Add(RoaItemCategories.Category(e.BaseId));
             foreach (KeyValuePair<string, Button> tab in column.TabButtons)
             {
@@ -254,24 +302,65 @@ namespace RealmOfAshes.Game
                 if (!enabled) ink.a = 0.38f;
                 column.TabLabels[tab.Key].color = ink;
             }
-            column.SortLabel.text = (backpack ? "Сортировать рюкзак · " : "Сортировать ящик · ") + (column.SortMode == "weight" ? "по весу" : "по типу");
+            column.SortLabel.text = "Сортировка: " + (column.SortMode == "weight" ? "по весу" : "по типу");
 
             int index = 0;
             foreach (Entry e in entries)
             {
-                if (!RoaItemCategories.Matches(e.BaseId, column.Category)) continue;
-                column.Cards.Add(BuildCard(column, e, backpack, index++));
+                // Some non-runtime gear rows share a base id. Keep their slots
+                // distinct without losing the identity of real runtime items.
+                column.Occurrences.TryGetValue(e.RuntimeId, out int occurrence);
+                column.Occurrences[e.RuntimeId] = occurrence + 1;
+                var key = (e.RuntimeId, occurrence);
+                column.ItemCards.TryGetValue(key, out CachedCard cached);
+                if (cached != null) cached.Present = true;
+                if (!RoaItemCategories.Matches(e.BaseId, column.Category))
+                {
+                    if (cached != null && cached.Root.activeSelf) cached.Root.SetActive(false);
+                    continue;
+                }
+                int carryMax = backpack ? e.Qty : CarryMax(e);
+                float unitWeight = RoaItemData.Weight(e.BaseId);
+                string name = ItemName(e.BaseId);
+                Texture2D art = RoaItemCategories.Art(e.BaseId);
+                if (cached == null || cached.Entry.Qty != e.Qty || cached.Entry.BaseId != e.BaseId
+                    || cached.CarryMax != carryMax || cached.UnitWeight != unitWeight || cached.Name != name || cached.Art != art)
+                {
+                    if (cached != null) { cached.Root.SetActive(false); Destroy(cached.Root); }
+                    cached = new CachedCard { Root = BuildCard(column, e, backpack, index), Entry = e,
+                        CarryMax = carryMax, UnitWeight = unitWeight, Name = name, Art = art, Index = index, Present = true };
+                    column.ItemCards[key] = cached;
+                }
+                if (cached.Index != index || !cached.Root.activeSelf)
+                    PlaceCard((RectTransform)cached.Root.transform, index);
+                cached.Index = index;
+                if (!cached.Root.activeSelf) cached.Root.SetActive(true);
+                column.Cards.Add(cached.Root);
+                index++;
             }
+            column.Removed.Clear();
+            foreach (var pair in column.ItemCards)
+                if (!pair.Value.Present) { pair.Value.Root.SetActive(false); Destroy(pair.Value.Root); column.Removed.Add(pair.Key); }
+            foreach (var key in column.Removed) column.ItemCards.Remove(key);
             bool filteredEmpty = column.Category != "all" && index == 0;
             column.Empty.gameObject.SetActive(filteredEmpty);
             if (filteredEmpty) column.Empty.text = "В разделе «" + RoaItemCategories.Label(column.Category) + "» пусто.";
-            if (column.Category == "all")
+            int visible = column.Category == "all"
+                ? Mathf.Max(MinSlots, Mathf.CeilToInt(Mathf.Max(index, 1) / (float)Columns) * Columns) : index;
+            for (int i = index; i < visible; i++)
             {
-                int visible = Mathf.Max(MinSlots, Mathf.CeilToInt(Mathf.Max(index, 1) / (float)Columns) * Columns);
-                for (int i = index; i < visible; i++) column.Cards.Add(BuildEmptyCard(column, i));
+                while (column.EmptyCards.Count <= i) column.EmptyCards.Add(null);
+                var card = column.EmptyCards[i];
+                if (card == null) column.EmptyCards[i] = card = BuildEmptyCard(column, i);
+                if (!card.activeSelf) { PlaceCard((RectTransform)card.transform, i); card.SetActive(true); }
+                column.Cards.Add(card);
             }
+            for (int i = 0; i < column.EmptyCards.Count; i++)
+                if ((i < index || i >= visible) && column.EmptyCards[i] != null && column.EmptyCards[i].activeSelf)
+                    column.EmptyCards[i].SetActive(false);
             float rows = Mathf.Ceil(Mathf.Max(index, column.Category == "all" ? MinSlots : 0) / (float)Columns);
-            column.Grid.sizeDelta = new Vector2(0f, Mathf.Max(270f, rows * (CardSize + CardGap) + 8f));
+            Vector2 gridSize = new Vector2(0f, Mathf.Max(270f, rows * (CardSize + CardGap) + 8f));
+            if (column.Grid.sizeDelta != gridSize) column.Grid.sizeDelta = gridSize;
         }
 
         private GameObject BuildCard(Column column, Entry entry, bool backpack, int index)
@@ -288,13 +377,13 @@ namespace RealmOfAshes.Game
             var rect = (RectTransform)card.transform;
 
             // .inv-weight
-            Text weight = Label("Weight", rect, 9, TextAnchor.UpperRight, CardWeight, FontStyle.Bold);
-            Place(weight.rectTransform, 0.4f, 1f, 1f, 1f, new Vector2(0f, -16f), new Vector2(-5f, -3f));
+            Text weight = Label("Weight", rect, 14, TextAnchor.UpperRight, CardWeight, FontStyle.Bold);
+            Place(weight.rectTransform, 0f, 1f, 1f, 1f, new Vector2(4f, -24f), new Vector2(-5f, -3f));
             weight.text = (RoaItemData.Weight(entry.BaseId) * entry.Qty).ToString("0.0") + " кг";
             if (carryLimited)
             {
-                Text tag = Label("Tag", rect, 8, TextAnchor.UpperLeft, new Color(1f, 0.6f, 0.33f, 1f));
-                Place(tag.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(4f, -16f), new Vector2(0f, -3f));
+                Text tag = Label("Tag", rect, 14, TextAnchor.LowerLeft, new Color(1f, 0.6f, 0.33f, 1f));
+                Place(tag.rectTransform, 0f, 0f, .75f, 0f, new Vector2(4f, 2f), new Vector2(0f, 22f));
                 tag.text = carryBlocked ? "ТЯЖЕЛО" : "до " + carryMax;
             }
 
@@ -302,8 +391,8 @@ namespace RealmOfAshes.Game
             RectTransform artRect = Child("Art", rect);
             artRect.anchorMin = artRect.anchorMax = new Vector2(0.5f, 1f);
             artRect.pivot = new Vector2(0.5f, 1f);
-            artRect.anchoredPosition = new Vector2(0f, -16f);
-            artRect.sizeDelta = new Vector2(36f, 36f);
+            artRect.anchoredPosition = new Vector2(0f, -24f);
+            artRect.sizeDelta = new Vector2(44f, 44f);
             var art = artRect.gameObject.AddComponent<RawImage>();
             art.texture = RoaItemCategories.Art(entry.BaseId);
             art.raycastTarget = false;
@@ -311,8 +400,8 @@ namespace RealmOfAshes.Game
             if (carryBlocked) art.color = new Color(1f, 1f, 1f, 0.5f);
 
             // .inv-name
-            Text name = Label("Name", rect, 9, TextAnchor.UpperCenter, CardName);
-            Place(name.rectTransform, 0f, 0f, 1f, 1f, new Vector2(3f, 3f), new Vector2(-3f, -54f));
+            Text name = Label("Name", rect, 14, TextAnchor.UpperCenter, CardName);
+            Place(name.rectTransform, 0f, 0f, 1f, 1f, new Vector2(4f, 20f), new Vector2(-4f, -68f));
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
             name.verticalOverflow = VerticalWrapMode.Truncate;
             name.text = ItemName(entry.BaseId);
@@ -321,8 +410,8 @@ namespace RealmOfAshes.Game
             string category = RoaItemCategories.Category(entry.BaseId);
             if (entry.Qty > 1 || category == "ammo" || category == "materials" || entry.BaseId == "silver")
             {
-                Text count = Label("Count", rect, 10, TextAnchor.LowerRight, CardWeight, FontStyle.Bold);
-                Place(count.rectTransform, 0.5f, 0f, 1f, 0f, new Vector2(0f, 2f), new Vector2(-4f, 15f));
+                Text count = Label("Count", rect, 14, TextAnchor.LowerRight, CardWeight, FontStyle.Bold);
+                Place(count.rectTransform, 0.5f, 0f, 1f, 0f, new Vector2(0f, 2f), new Vector2(-4f, 22f));
                 count.text = entry.Qty.ToString();
             }
 
@@ -353,14 +442,19 @@ namespace RealmOfAshes.Game
             rect.SetParent(column.Grid, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
-            int col = index % Columns, row = index / Columns;
-            rect.sizeDelta = new Vector2(CardSize, CardSize);
-            rect.anchoredPosition = new Vector2(8f + col * (CardSize + CardGap), -8f - row * (CardSize + CardGap));
+            PlaceCard(rect, index);
             var image = card.AddComponent<Image>();
             image.color = CardBg;
             var outline = card.AddComponent<Outline>();
             outline.effectDistance = new Vector2(1f, -1f);
             return card;
+        }
+
+        private void PlaceCard(RectTransform rect, int index)
+        {
+            float width = ((_layoutSize.x > 0f ? _layoutSize.x : 1040f) * .5f - 33f - (Columns - 1) * CardGap) / Columns;
+            rect.sizeDelta = new Vector2(width, CardSize);
+            rect.anchoredPosition = new Vector2(8f + index % Columns * (width + CardGap), -8f - index / Columns * (CardSize + CardGap));
         }
 
         private void OnCardClicked(Entry entry, bool backpack)
@@ -405,7 +499,7 @@ namespace RealmOfAshes.Game
             var root = (RectTransform)_root.transform;
             root.SetParent(canvasGo.transform, false);
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(760f, 620f);
+            root.sizeDelta = new Vector2(1040f, 660f);
             var bg = _root.AddComponent<Image>();
             bg.color = PanelBg;
             var border = _root.AddComponent<Outline>();
@@ -413,34 +507,35 @@ namespace RealmOfAshes.Game
             border.effectDistance = new Vector2(1f, -1f);
 
             // .panel-title + × (modal-close-x)
-            _title = Label("Title", root, 12, TextAnchor.MiddleLeft, TitleInk, FontStyle.Bold);
-            Place(_title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(12f, -30f), new Vector2(-40f, -10f));
+            _title = Label("Title", root, 20, TextAnchor.MiddleLeft, TitleInk, FontStyle.Bold);
+            Place(_title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(12f, -50f), new Vector2(-66f, -10f));
             Button close = UiButton(root, "×", out Text closeLabel, () => Interaction.LootClose());
-            closeLabel.fontSize = 14;
+            closeLabel.fontSize = 24;
             // Строка NotoSans 14px выше 16px подписи — с Truncate глиф исчезал целиком.
             closeLabel.verticalOverflow = VerticalWrapMode.Overflow;
-            Place((RectTransform)close.transform, 1f, 1f, 1f, 1f, new Vector2(-34f, -32f), new Vector2(-10f, -10f));
+            Place((RectTransform)close.transform, 1f, 1f, 1f, 1f, new Vector2(-56f, -56f), new Vector2(-12f, -12f));
 
             // .trade-hint
-            Text hint = Label("Hint", root, 10, TextAnchor.UpperLeft, HintInk);
-            Place(hint.rectTransform, 0f, 1f, 1f, 1f, new Vector2(12f, -58f), new Vector2(-12f, -34f));
-            hint.horizontalOverflow = HorizontalWrapMode.Wrap;
-            hint.text = "Если предметов много, появится выбор количества. Shift+клик переносит всю стопку сразу. Марки, надетое и патроны текущего оружия остаются в рюкзаке.";
+            _hint = Label("Hint", root, 14, TextAnchor.UpperLeft, HintInk);
+            Place(_hint.rectTransform, 0f, 1f, 1f, 1f, new Vector2(12f, -98f), new Vector2(-66f, -54f));
+            _hint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            RefreshTransferHint();
 
             // .storage-layout: две колонки.
             _backpack = BuildColumn(root, "Backpack", "Рюкзак", 0.5f, true);
             _box = BuildColumn(root, "Box", "Ящик", 0.5f, false);
-            Place(_backpack.Root, 0f, 0f, 0.5f, 1f, new Vector2(12f, 78f), new Vector2(-5f, -62f));
-            Place(_box.Root, 0.5f, 0f, 1f, 1f, new Vector2(5f, 78f), new Vector2(-12f, -62f));
+            Place(_backpack.Root, 0f, 0f, 0.5f, 1f, new Vector2(12f, 106f), new Vector2(-5f, -100f));
+            Place(_box.Root, 0.5f, 0f, 1f, 1f, new Vector2(5f, 106f), new Vector2(-12f, -100f));
 
             // .storage-actions-extra
             _putAll = UiButton(root, "Положить всё", out _putAllLabel, () => { Interaction.StorageTransferAll(true); _refreshAt = Time.unscaledTime + 0.4f; });
             _takeAll = UiButton(root, "Забрать всё", out _takeAllLabel, () => { Interaction.StorageTransferAll(false); _refreshAt = Time.unscaledTime + 0.4f; });
-            Place((RectTransform)_putAll.transform, 0f, 0f, 0.5f, 0f, new Vector2(12f, 38f), new Vector2(-4f, 68f));
-            Place((RectTransform)_takeAll.transform, 0.5f, 0f, 1f, 0f, new Vector2(4f, 38f), new Vector2(-12f, 68f));
+            Place((RectTransform)_putAll.transform, 0f, 0f, 0.5f, 0f, new Vector2(12f, 52f), new Vector2(-4f, 96f));
+            Place((RectTransform)_takeAll.transform, 0.5f, 0f, 1f, 0f, new Vector2(4f, 52f), new Vector2(-12f, 96f));
 
-            _status = Label("Status", root, 10, TextAnchor.MiddleLeft, StatusInk);
-            Place(_status.rectTransform, 0f, 0f, 1f, 0f, new Vector2(12f, 10f), new Vector2(-12f, 32f));
+            _status = Label("Status", root, 14, TextAnchor.MiddleLeft, StatusInk);
+            _status.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(_status.rectTransform, 0f, 0f, 1f, 0f, new Vector2(12f, 4f), new Vector2(-12f, 48f));
         }
 
         private Column BuildColumn(RectTransform parent, string name, string caption, float width, bool backpack)
@@ -449,11 +544,11 @@ namespace RealmOfAshes.Game
             column.Root = Child(name, parent);
 
             // .storage-title: имя + вес справа.
-            column.Title = Label("Title", column.Root, 11, TextAnchor.MiddleLeft, ColumnTitle);
+            column.Title = Label("Title", column.Root, 18, TextAnchor.MiddleLeft, ColumnTitle);
             column.Title.text = caption;
-            Place(column.Title.rectTransform, 0f, 1f, 0.5f, 1f, new Vector2(0f, -16f), new Vector2(0f, 0f));
-            column.Info = Label("Info", column.Root, 10, TextAnchor.MiddleRight, ColumnTitle);
-            Place(column.Info.rectTransform, 0.5f, 1f, 1f, 1f, new Vector2(0f, -16f), new Vector2(0f, 0f));
+            Place(column.Title.rectTransform, 0f, 1f, 0.5f, 1f, new Vector2(0f, -26f), new Vector2(0f, 0f));
+            column.Info = Label("Info", column.Root, 14, TextAnchor.MiddleRight, ColumnTitle);
+            Place(column.Info.rectTransform, 0.5f, 1f, 1f, 1f, new Vector2(0f, -26f), new Vector2(0f, 0f));
 
             // .storage-sort-actions
             Button sort = UiButton(column.Root, backpack ? "Сортировать рюкзак" : "Сортировать ящик", out column.SortLabel, () =>
@@ -461,36 +556,32 @@ namespace RealmOfAshes.Game
                 column.SortMode = column.SortMode == "type" ? "weight" : "type";
                 _refreshAt = 0f;
             });
-            column.SortLabel.fontSize = 9;
-            Place((RectTransform)sort.transform, 0f, 1f, 0.62f, 1f, new Vector2(0f, -42f), new Vector2(0f, -20f));
+            Place((RectTransform)sort.transform, 0f, 1f, 1f, 1f, new Vector2(0f, -74f), new Vector2(0f, -30f));
 
-            // .item-category-tabs — ряд мелких вкладок.
+            // Two rows keep every category readable and directly selectable.
             column.Tabs = Child("Tabs", column.Root);
-            Place(column.Tabs, 0f, 1f, 1f, 1f, new Vector2(0f, -70f), new Vector2(0f, -46f));
-            var layout = column.Tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 3f;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
+            Place(column.Tabs, 0f, 1f, 1f, 1f, new Vector2(0f, -172f), new Vector2(0f, -80f));
+            var layout = column.Tabs.gameObject.AddComponent<GridLayoutGroup>();
+            layout.spacing = new Vector2(4f, 4f);
+            layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            layout.constraintCount = 4;
+            layout.cellSize = new Vector2(122.75f, 44f);
             foreach (RoaItemCategories.Tab tab in RoaItemCategories.Tabs)
             {
                 string id = tab.Id;
                 Button button = UiButton(column.Tabs, tab.Label, out Text label, () => { column.Category = id; _refreshAt = 0f; });
                 button.name = "Tab:" + id;
-                label.fontSize = 8;
+                label.fontSize = 14;
                 label.fontStyle = FontStyle.Normal;
                 button.GetComponent<Image>().color = TabBg;
                 button.GetComponent<Outline>().effectColor = TabBorder;
-                var fitter = button.gameObject.AddComponent<LayoutElement>();
-                fitter.preferredWidth = Mathf.Max(30f, tab.Label.Length * 6f + 12f);
                 column.TabButtons[id] = button;
                 column.TabLabels[id] = label;
             }
 
             // .storage-grid — прокручиваемая сетка 4×N.
             RectTransform viewport = Child("Viewport", column.Root);
-            Place(viewport, 0f, 0f, 1f, 1f, new Vector2(0f, 0f), new Vector2(0f, -76f));
+            Place(viewport, 0f, 0f, 1f, 1f, new Vector2(0f, 0f), new Vector2(0f, -180f));
             var viewImage = viewport.gameObject.AddComponent<Image>();
             viewImage.color = GridBg;
             var viewBorder = viewport.gameObject.AddComponent<Outline>();
@@ -510,7 +601,7 @@ namespace RealmOfAshes.Game
             scroll.scrollSensitivity = 30f;
             scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            column.Empty = Label("Empty", viewport, 10, TextAnchor.MiddleCenter, HintInk);
+            column.Empty = Label("Empty", viewport, 14, TextAnchor.MiddleCenter, HintInk);
             Place(column.Empty.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -60f), new Vector2(-8f, -20f));
             column.Empty.gameObject.SetActive(false);
             return column;
@@ -537,7 +628,7 @@ namespace RealmOfAshes.Game
             outline.effectDistance = new Vector2(1f, -1f);
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
-            label = Label("Label", (RectTransform)go.transform, 10, TextAnchor.MiddleCenter, BtnInk, FontStyle.Bold);
+            label = Label("Label", (RectTransform)go.transform, 16, TextAnchor.MiddleCenter, BtnInk, FontStyle.Bold);
             label.verticalOverflow = VerticalWrapMode.Truncate;
             Stretch(label.rectTransform, 3f);
             label.text = caption;

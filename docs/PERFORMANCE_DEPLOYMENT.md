@@ -27,7 +27,7 @@ include /etc/nginx/snippets/realm-of-ashes.locations.conf;
 ```bash
 nginx -t
 systemctl reload nginx
-curl -fsSI https://rangir.ru/assets/models/wasteland/brahmin.glb
+curl -fsSI https://rangir.ru/assets/models/items/ground_item_library.glb
 curl -fsS https://rangir.ru/health
 curl -fsS -H 'Accept-Encoding: gzip' -D - -o /dev/null https://rangir.ru/api/wasteland
 ```

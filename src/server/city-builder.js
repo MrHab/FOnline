@@ -23,8 +23,9 @@
 
 const crypto = require('node:crypto');
 const { COMPASS_NORTH } = require('./zone-builder');
+const { withoutPlotFences, edgeBoardOffset } = require('./city-open-plots');
 
-const CITY_BUILDER_VERSION = 3;
+const CITY_BUILDER_VERSION = 6;
 const TILE = 2;
 // Город компактный, как в Albion: 160 × 160 м, от ворот до ворот ≈30 с бега. Зона
 // пустоши вдвое больше (320 м) — сектор с городом просто меньше остальных.
@@ -102,8 +103,8 @@ function normalizeCityRecipe(recipe = {}) {
   };
 }
 
-// Станки игроков. Город своих станков не ставит: на выигранном участке встаёт
-// мастерская ремесла, как здание в Albion, а перед входом — её мастер.
+// Станки игроков. На выигранном участке встаёт мастерская ремесла, как здание
+// в Albion, а перед входом — её мастер. Кухня строится по тем же правилам.
 // `model` — ключ станка, по которому сервер узнаёт его при крафте.
 const STATION_WORKSHOPS = Object.freeze({
   ammo_bench: { model: 'craftStationAmmo', prefab: 'plot_workshop_ammo', master: 'Патронщик', masterAt: [2.2, 2.1],
@@ -112,12 +113,12 @@ const STATION_WORKSHOPS = Object.freeze({
     appearance: { sex: 'male', hairId: 'short_crop', hairColorId: 'hair_08' }, armor: 'leather' },
   tool_bench: { model: 'craftStationTools', prefab: 'plot_workshop_tools', master: 'Инструментальщица', masterAt: [2.2, 1.4],
     appearance: { sex: 'female', hairId: 'tied_back', hairColorId: 'hair_04' }, armor: 'leather' },
-  repair_bench: { model: 'craftStationRepair', prefab: 'plot_workshop_repair', master: 'Механик', masterAt: [2.4, 1.7],
-    appearance: { sex: 'male', hairId: 'short_crop', hairColorId: 'hair_06' }, armor: 'leather' },
   energy_bench: { model: 'craftStationEnergy', prefab: 'plot_workshop_energy', master: 'Энергетик', masterAt: [2.2, 1.8],
     appearance: { sex: 'female', hairId: 'tied_back', hairColorId: 'hair_06' }, armor: 'leather' },
   chem_station: { model: 'craftStationChem', prefab: 'plot_workshop_chem', master: 'Химик', masterAt: [2.4, 1.6],
-    appearance: { sex: 'female', hairId: 'tied_back', hairColorId: 'hair_08' }, armor: 'leather' }
+    appearance: { sex: 'female', hairId: 'tied_back', hairColorId: 'hair_08' }, armor: 'leather' },
+  cooking_station: { model: 'craftStationKitchen', prefab: 'plot_workshop_kitchen', master: 'Повар', masterAt: [1.4, 2.2],
+    appearance: { sex: 'female', hairId: 'tied_back', hairColorId: 'hair_04' }, armor: 'leather' }
 });
 
 /** Лицо участка — сторона, обращённая к площади: оттуда к нему и подходят. */
@@ -165,16 +166,10 @@ function cityKitObject(kit, cityId, id, prefab, tx, tz, degrees = 0, tags = [], 
 }
 
 /**
- * Пролёты ограды застроенных участков (`plot_N_edge…`): мастерская занимает
- * участок целиком, и забор свободного участка ей не нужен — ни вида, ни преграды.
+ * Все участки открыты: ни пустая площадка, ни мастерская не окружены оградой.
  */
 function withoutBuiltPlotFences(objects, stations) {
-  const built = new Set((stations || []).map(row => String(row?.interactive?.plotId || '')).filter(Boolean));
-  if (!built.size) return objects;
-  return (objects || []).filter(row => {
-    const match = /^(plot_\d+)_edge/.exec(String(row?.id || ''));
-    return !match || !built.has(match[1]);
-  });
+  return withoutPlotFences(objects);
 }
 
 /**
@@ -193,12 +188,18 @@ function cityStationObjects(plan, built, kit) {
     const face = plotFacing(plot);
     const degrees = (Math.round(Math.atan2(face.dx, face.dz) * 180 / Math.PI) + 360) % 360;
     const station = cityKitObject(kit, plan?.cityId || '', `station_${plot.id}`, workshop.prefab, plot.tx, plot.tz, degrees,
-      ['city-station', 'crafting-station', row.station, `city-${plot.district}`]);
-    // Мастерская и есть станок: по ключу модели сервер узнаёт его при крафте,
-    // а участок, названный в самой постройке, даёт плату и владельца.
+      ['city-station', 'workshop-decoration', `city-${plot.district}`]);
+    // Постройка хранит участок и владельца, но рецепты и вход в крафт
+    // принадлежат только её живому мастеру.
     station.model = workshop.model;
-    station.interactive = { kind: 'craftingStation', craftingStations: [row.station],
+    station.interactive = { kind: 'workshopDecoration', craftingNpcId: `master_${plot.id}`,
                             stationSiteId: plan?.cityId || '', plotId: plot.id };
+    station.buildingTier = Math.max(1, Math.min(5, Number(row.buildingTier) || 1));
+    station.position.y = Number(plot.groundY) || 0;
+    if (row.municipal) {
+      station.interactive.municipal = true;
+      station.tags.push('municipal-workshop');
+    }
     station.role = 'cover';
     rows.push(station);
     // Мастер стоит у рабочего места мастерской, сбоку от таблички торгов: точка
@@ -210,13 +211,12 @@ function cityStationObjects(plan, built, kit) {
       z: -localX * Math.sin(turn) + localZ * Math.cos(turn)
     };
     // Мастер — живой служащий: его ставит сервер, префаба у строки нет. Разговор
-    // с ним открывает станок мастерской. Ремесла в его тегах нет — иначе клиент
-    // принял бы и самого мастера за станок.
+    // с ним открывает все рецепты одного соответствующего зданию ремесла.
     rows.push({
       id: `master_${plot.id}`,
       model: 'wastelandSettler',
       name: workshop.master,
-      position: { x: round2(tileCentre(plot.tx) + master.x), y: 0, z: round2(tileCentre(plot.tz) + master.z) },
+      position: { x: round2(tileCentre(plot.tx) + master.x), y: Number(plot.groundY) || 0, z: round2(tileCentre(plot.tz) + master.z) },
       rotation: { x: 0, y: round2(degrees * Math.PI / 180), z: 0 },
       scale: { x: 1, y: 1, z: 1 },
       collision: 'solid',
@@ -224,6 +224,7 @@ function cityStationObjects(plan, built, kit) {
       entity: {
         kind: 'npc', role: 'npc', hostileToPlayer: false, stationary: true,
         service: 'stationMaster', stationObjectId: station.id,
+        craftingStations: [row.station], plotId: plot.id, tradeEnabled: false,
         appearance: { schema: 'realm.character-appearance.v1', skinToneId: 'skin_03', ...workshop.appearance },
         equipment: { weapon: 'fists', armor: workshop.armor, helmet: '', boots: 'boots', backpack: '' }
       }
@@ -335,8 +336,7 @@ function buildCity(recipe, kit) {
     return { rect, door, centre: { tx: Math.round((x0 + x1) / 2), tz: Math.round((z0 + z1) / 2) } };
   };
 
-  // Участок — 14 × 14 м, по каждой стороне пролёт забора: границу видно, а войти
-  // можно с любого угла. На свободном стоит вывеска «под застройку».
+  // Участок — открытая площадка 14 × 14 м с табличкой у переднего края.
   const PLOT_HALF = 3;
   const PLOT_ROWS = [14, 22, 30];
   const QUARTERS = Object.freeze([
@@ -354,18 +354,16 @@ function buildCity(recipe, kit) {
     // Подписей город не носит: что это за место, говорит табличка торгов.
     put(`${id}_ground`, 'road_tile', centre.tx, centre.tz, 0, tags,
       { scale: [(PLOT_HALF * 2 + 1) * TILE / 4, 1, (PLOT_HALF * 2 + 1) * TILE / 4] });
-    for (const [dx, dz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      put(`${id}_edge${dx}${dz}`, 'fence_segment',
-        centre.tx + dx * PLOT_HALF, centre.tz + dz * PLOT_HALF, dx ? 90 : 0, tags);
-    }
     if (!built) {
       // Табличка торгов смотрит на площадь: с этой стороны к участку и подходят.
       // С неё игрок и торгуется за участок — своих подписей в городе больше нет.
       const toCentre = Math.abs(centre.tx - CENTRE) > Math.abs(centre.tz - CENTRE)
         ? { dx: centre.tx > CENTRE ? -1 : 1, dz: 0 }
         : { dx: 0, dz: centre.tz > CENTRE ? -1 : 1 };
-      const board = put(`${id}_board`, 'job_board', centre.tx + toCentre.dx * (PLOT_HALF - 1),
-        centre.tz + toCentre.dz * (PLOT_HALF - 1), toCentre.dx ? 90 : 0, [...tags, 'plot-board']);
+      const native = kit.job_board, offset = edgeBoardOffset(7, 7,
+        native.size[0] * (native.scale?.[0] || 1), native.size[1] * (native.scale?.[2] || 1), toCentre);
+      const board = put(`${id}_board`, 'job_board', centre.tx + offset.x / TILE,
+        centre.tz + offset.z / TILE, toCentre.dx ? 90 : 0, [...tags, 'plot-board']);
       board.name = 'Табличка участка';
       board.interactive = { kind: 'plotBoard', plotId: id };
     }

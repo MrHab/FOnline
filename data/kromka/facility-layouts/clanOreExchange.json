@@ -1,0 +1,391 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "clanOreExchange",
+  "zone": "z_08_08",
+  "width": 56,
+  "depth": 40,
+  "center": {
+    "x": 56,
+    "z": -12
+  },
+  "entrance": {
+    "x": 56,
+    "z": -28
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_clanOreExchange_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -16,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_-12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": -12,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_-7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": -7.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_-3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": -3,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 1.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 6,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 10.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_-26_15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 15,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_-12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": -12,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_-7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": -7.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_-3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": -3,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 1.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 6,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 10.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_wall_26_15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 15,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_-24",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -24,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_-19.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -19.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_-15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -15,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_-10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_-6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -6,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_-1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -1.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 3,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 7.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 12,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_16.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 16.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_21",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_rear_wall_25.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanOreExchange_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 21,
+      "z": -2
+    },
+    {
+      "id": "facility_clanOreExchange_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 21,
+      "z": -7
+    },
+    {
+      "id": "facility_clanOreExchange_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 23,
+      "z": 7
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_-14",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -14,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_-11.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -11.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_-9",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -9,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_-6.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -6.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_-4",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -4,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_-1.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -1.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_1",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 1,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_3.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 3.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 6,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 8.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 11,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_service_walk_13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 13.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_OreConveyor.prefab",
+      "x": -19,
+      "z": 5,
+      "role": "landmark"
+    },
+    {
+      "id": "facility_clanOreExchange_freight_track_-12",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -12,
+      "z": -12,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_freight_track_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -12,
+      "z": 0,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_freight_track_12",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -12,
+      "z": 12,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanOreExchange_ore_loading_car",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_FreightOreCar.prefab",
+      "x": -12,
+      "z": 10
+    },
+    {
+      "id": "facility_clanOreExchange_ore_transfer_chute",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_OreTransferChute.prefab",
+      "x": -15.2275,
+      "z": 14.225,
+      "blocksMovement": false
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 21,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 18,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 18,
+          "y": 0.06,
+          "z": 15
+        },
+        {
+          "x": -19,
+          "y": 0.06,
+          "z": 15
+        },
+        {
+          "x": -19,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [],
+  "earthworks": []
+}

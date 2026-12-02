@@ -27,26 +27,6 @@ function fromRoot(...segments) {
 
 const APPROVED_CREATURES = [
   {
-    id: 'brahmin',
-    label: 'Брамин',
-    species: 'brahmin',
-    outputFile: 'brahmin.glb',
-    reviewDirectory: fromRoot('docs', 'art', 'reviews', 'unified-brahmin-v4', 'brahmin'),
-    reviewFile: 'creature_brahmin_unified_v4.glb',
-    reviewReport: 'technical-report.json',
-    approvalFile: 'CRITIC_APPROVAL_V4.md',
-    approvedReviewSha256: 'B12B53B02C502CD0007FDEF70295CF09E81732458F468BE2A600C8E9ED263EA5',
-    expectedRuntimeSha256: 'F61FCA471CAAFE50A592697E075CAC253840F944C81CE4F54626D15D35D94F66',
-    generator: fromRoot('tools', 'blender', 'build_unified_brahmin_review.py'),
-    sourceBlend: fromRoot(
-      'source-assets', 'quaternius', 'ultimate-animated-animals', 'bull', 'Bull.blend'
-    ),
-    builderArgs: [],
-    runtimeScaleMultiplier: 1,
-    runtimeScaleCompensation: 'component_square_root_for_threejs_skinned_bounds',
-    expected: { meshes: 1, vertices: 7078, triangles: 3478, materials: 9, images: 27, channels: 924, joints: 51 }
-  },
-  {
     id: 'npc_gecko',
     label: 'Геккон пустоши',
     species: 'gecko',

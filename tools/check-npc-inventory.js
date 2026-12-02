@@ -17,7 +17,6 @@ const {
   prepareNpcWeapon,
   consumeNpcAmmo,
   buildPersonalTradeStock,
-  transferCorpseLoot,
   rowQty
 } = require('../src/server/npc-inventory');
 const { createWastelandSimulation } = require('../src/server/wasteland-sim');
@@ -35,7 +34,7 @@ const WEAPONS = {
 };
 const ITEM_IDS = new Set([
   ...Object.keys(WEAPONS), 'ammo9', 'ammo556', 'shotgunShell', 'energyCell',
-  'silver', 'water', 'food', 'stim', 'medkit', 'scrap', 'leather', 'ballisticVest',
+  'silver', 'culinaryHerbs', 'food', 'stim', 'medkit', 'ore', 'leather', 'ballisticVest',
   'combatArmor', 'helmet', 'assaultHelmet', 'boots', 'reinforcedBoots', 'backpack'
 ]);
 
@@ -46,7 +45,7 @@ const factionState = {
       owner: 'old_klim',
       prosperity: 70,
       security: 82,
-      stockpile: { silver: 500, ammoParts: 12, scrap: 20, water: 15, food: 6 },
+      stockpile: { silver: 500, ore: 20, culinaryHerbs: 30, food: 6 , wood: 12 },
       production: { ammo9: 18, ammo556: 12 },
       traderProfiles: ['oldKlim']
     },
@@ -55,7 +54,7 @@ const factionState = {
       owner: 'relay_order',
       prosperity: 65,
       security: 78,
-      stockpile: { silver: 420, electronics: 20, chemicals: 12, water: 8 },
+      stockpile: { silver: 420, electronics: 20, chemicals: 12, culinaryHerbs: 16 },
       production: { energyCell: 16 },
       traderProfiles: ['relay']
     }
@@ -117,7 +116,7 @@ const migratedLegacyWallet = materializeNpcCapsInventory({
   role: 'merchant',
   faction: 'caravans',
   caps: 137,
-  inventory: [{ id: 'water', qty: 2 }],
+  inventory: [{ id: 'culinaryHerbs', qty: 4 }],
   inventoryVersion: 0
 });
 assert.strictEqual(rowQty(migratedLegacyWallet.inventory, 'silver'), 137, 'Legacy NPC caps must migrate into physical inventory');
@@ -128,7 +127,7 @@ const spentWallet = materializeNpcCapsInventory({
   id: 'spent_guard',
   role: 'guard',
   faction: 'old_klim',
-  inventory: [{ id: 'water', qty: 1 }],
+  inventory: [{ id: 'culinaryHerbs', qty: 2 }],
   inventoryVersion: NPC_CAPS_INVENTORY_VERSION
 });
 assert.strictEqual(rowQty(spentWallet.inventory, 'silver'), 0, 'A migrated NPC who spent every cap must not receive free money on normalization');
@@ -169,29 +168,13 @@ const alternateGunActor = {
 const prepared = prepareNpcWeapon(alternateGunActor, WEAPONS, { distance: 14 });
 assert.strictEqual(prepared.weaponId, 'rifle', 'NPC must select another loaded weapon when the current gun is empty');
 
-const looter = { equipment: { weapon: 'fists' }, inventory: [] };
-const corpse = { loot: [{ id: 'ammo9', qty: 100 }, { id: 'pistol', qty: 1 }, { id: 'stim', qty: 2 }] };
-const transfer = transferCorpseLoot(looter, corpse, {
-  allowed: id => ITEM_IDS.has(id),
-  stackLimit: id => id === 'ammo9' ? 200 : 10,
-  itemWeight: id => ({ ammo9: 0.02, pistol: 2.5, stim: 0.2 }[id] || 0),
-  capacity: 4,
-  priority: id => ({ ammo9: 100, pistol: 90, stim: 80 }[id] || 0)
-});
-assert(transfer.taken.length > 0, 'NPC must take loot when carry capacity permits');
-assert(rowQty(looter.inventory, 'ammo9') > 0, 'Taken ammunition must remain in NPC inventory');
-assert(transfer.remaining.some(row => row.id === 'pistol'), 'Carry capacity must leave items that no longer fit on the corpse');
-
-const armedFromLoot = { equipment: { weapon: 'fists' }, inventory: [{ id: 'pistol', qty: 1 }, { id: 'ammo9', qty: 4 }] };
-assert.strictEqual(prepareNpcWeapon(armedFromLoot, WEAPONS, { distance: 8 }).weaponId, 'pistol', 'Looted weapon and ammo must be usable in later combat');
-
 const personalTrader = {
   equipment: { weapon: 'rifle' },
   inventory: [
     { id: 'rifle', qty: 1 },
     { id: 'knife', qty: 1 },
     { id: 'ammo556', qty: 15 },
-    { id: 'water', qty: 2 },
+    { id: 'culinaryHerbs', qty: 4 },
     { id: 'silver', qty: 24 }
   ]
 };
@@ -202,7 +185,7 @@ const personalStock = buildPersonalTradeStock(personalTrader, {
   reserveMagazines: 1
 });
 assert.strictEqual(rowQty(personalStock, 'ammo556'), 10, 'Friendly NPC must keep one magazine and offer only excess ammunition');
-assert.strictEqual(rowQty(personalStock, 'water'), 2, 'Friendly NPC personal goods must be available for barter');
+assert.strictEqual(rowQty(personalStock, 'culinaryHerbs'), 4, 'Friendly NPC personal goods must be available for barter');
 assert(!personalStock.some(row => ['silver', 'rifle', 'knife'].includes(row.id)), 'Money, equipped gear and the combat backup must not be offered for sale');
 
 const TEMP_PREFIX = 'realm-of-ashes-npc-inventory-';
@@ -295,7 +278,9 @@ assert.strictEqual(simulation.syncBattleZoneActors({
 }), true, 'Real-time battle inventory snapshot must update the global battle actor');
 const persistedActor = simulation.worldZoneById('npc_inventory_test_zone').details.actors[0];
 assert.strictEqual(persistedActor.equipment.weapon, 'knife', 'Weapon switch must persist in the global battle zone');
-assert.deepStrictEqual(persistedActor.inventory, [{ id: 'knife', qty: 1 }, { id: 'silver', qty: 17 }], 'Loot and spent ammunition must persist in the global battle zone');
+assert.deepStrictEqual([...persistedActor.inventory].sort((a, b) => a.id.localeCompare(b.id)),
+  [{ id: 'knife', qty: 1 }, { id: 'silver', qty: 17 }],
+  'Personal items and spent ammunition must persist in the global battle zone');
 
 simState.worldZones.push({
   id: 'npc_onsite_inventory_migration_zone',
@@ -348,8 +333,6 @@ assert(roomActorSnapshotSource.includes('inventoryVersion: Math.max(0, Math.floo
 assert(serverSource.includes("typeof WASTELAND_SIM.syncOnsitePartyActors === 'function'")
   && typeof simulation.syncOnsitePartyActors === 'function',
   'Migrated physical party actors must write their complete inventory back to the global simulation');
-assert(serverSource.includes('if (updateServerNpcCorpseLooting(room, enemy, dt, now)) continue;'),
-  'Live NPC AI must attempt to loot defeated hostile actors');
 assert((serverSource.match(/serverNpcConsumeCombatAmmo\(/g) || []).length >= 3,
   'Both NPC-vs-NPC and NPC-vs-player attacks must consume personal ammunition and trigger weapon fallback');
 assert(serverSource.includes('inventory: naturalCreature ? stripServerCreatureInventoryRows(e.inventory || []) : sanitizeServerInventorySnapshot(e.inventory || [], { includeEquipped: true })'),

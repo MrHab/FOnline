@@ -112,7 +112,7 @@ namespace RealmOfAshes.EditorTools
             AddItems(itemPaths, "Item/SM_Item_Ammo_9mm_01", "ammo9");
             AddItems(itemPaths, "Item/SM_Item_Ammo_556_01", "ammo556");
             AddItems(itemPaths, "Item/SM_Item_Ammo_12G_01", "shotgunShell");
-            AddItems(itemPaths, "Props/SM_Prop_Ammo_Box_01", "rocketAmmo", "ammoParts");
+            AddItems(itemPaths, "Props/SM_Prop_Ammo_Box_01", "rocketAmmo");
             AddItems(itemPaths, "Item/SM_Item_Battery_01", "energyCell");
             AddItems(itemPaths, "Props/SM_Prop_CarBattery_01", "electronics", "circuitModule");
             AddItems(itemPaths, "Props/SM_Prop_GasCan_01", "napalm", "oil");
@@ -120,11 +120,10 @@ namespace RealmOfAshes.EditorTools
             AddItems(itemPaths, "Item/SM_Item_Pills_01", "stim", "antibiotics");
             AddItems(itemPaths, "Item/SM_Item_Duffle_Bag_01", "doctorBag");
             AddItems(itemPaths, "Props/SM_Prop_Medical_Container_01", "artifactContainer", "repairKit");
-            AddItems(itemPaths, "Props/SM_Prop_ToolBox_01", "ore", "scrap", "alloyPlate", "weaponParts");
+            AddItems(itemPaths, "Props/SM_Prop_ToolBox_01", "ore", "alloyPlate", "weaponParts");
             AddItems(itemPaths, "Props/SM_Prop_Chemical_01", "chemicals", "spectrumSample", "stabilizerCatalyst");
             AddItems(itemPaths, "Item/SM_Item_Log_01", "wood");
             AddItems(itemPaths, "Item/SM_Item_Can_01", "food");
-            AddItems(itemPaths, "Item/SM_Item_Drink_Bottle_01", "water");
             AddItems(itemPaths, "Item/SM_Item_Shop_Goods_01", "silver", "blue");
             AddItems(itemPaths, "Props/SM_Prop_Skull_01", "trophy");
             AddItems(itemPaths, "Characters/Attachments/SM_Chr_Attach_Armour_Knee_Sports_L_01", "boots");
@@ -198,7 +197,7 @@ namespace RealmOfAshes.EditorTools
             AddCreatures(creatures, "Characters/SM_Chr_Zombie_Male_02", 0f,
                 "enemySuperMutant");
             // Складные зомби-заглушки остаются только у зверей без своей модели;
-            // Гарь, Пыльник, Рыхляк, брамин и Фонарник рисуют свой GLB (RoaEnemyModels.OwnsVisual).
+            // Гарь, Пыльник, Рыхляк и Фонарник рисуют свой GLB (RoaEnemyModels.OwnsVisual).
             AddCreatures(creatures, "Characters/SM_Chr_Zombie_Male_02", 70f,
                 "enemyGecko", "kromkaListener");
             AddCreatures(creatures, "Characters/SM_Chr_Zombie_Female_02", 70f,

@@ -8,7 +8,6 @@ const STATIONS = Object.freeze({
   ammo_bench: { name: 'Патронный станок', model: 'craftStationAmmo', file: 'craft_station_ammo.glb' },
   weapon_bench: { name: 'Оружейный верстак', model: 'craftStationWeapon', file: 'craft_station_weapon.glb' },
   tool_bench: { name: 'Инструментальный верстак', model: 'craftStationTools', file: 'craft_station_tools.glb' },
-  repair_bench: { name: 'Ремонтный верстак', model: 'craftStationRepair', file: 'craft_station_repair.glb' },
   energy_bench: { name: 'Энергетический стенд', model: 'craftStationEnergy', file: 'craft_station_energy.glb' },
   chem_station: { name: 'Химический стол', model: 'craftStationChem', file: 'craft_station_chem.glb' }
 });
@@ -19,7 +18,7 @@ const LOCATION_LAYOUTS = Object.freeze({
     rows: [
       ['klim_ammo_bench', 'ammo_bench', -7, -6, 0],
       ['klim_weapon_bench', 'weapon_bench', -4, -6, 0],
-      ['klim_repair_bench', 'repair_bench', -1, -6, 0]
+      ['klim_repair_bench', 'tool_bench', -1, -6, 0]
     ]
   },
   scrapFoundry: {
@@ -27,7 +26,7 @@ const LOCATION_LAYOUTS = Object.freeze({
     rows: [
       ['foundry_weapon_bench', 'weapon_bench', -9, -5, 0],
       ['foundry_ammo_bench', 'ammo_bench', -6, -5, 0],
-      ['foundry_repair_bench', 'repair_bench', -3, -5, 0],
+      ['foundry_repair_bench', 'tool_bench', -3, -5, 0],
       ['foundry_tool_bench', 'tool_bench', 0, -5, 0]
     ]
   },
@@ -35,7 +34,7 @@ const LOCATION_LAYOUTS = Object.freeze({
     remove: ['relay_workbench_01'], owner: 'relay_order', kind: 'production',
     rows: [
       ['relay_energy_bench', 'energy_bench', -8, -6, 0],
-      ['relay_repair_bench', 'repair_bench', -5, -6, 0],
+      ['relay_repair_bench', 'tool_bench', -5, -6, 0],
       ['relay_chem_station', 'chem_station', -2, -6, 0]
     ]
   },
@@ -43,20 +42,20 @@ const LOCATION_LAYOUTS = Object.freeze({
     remove: ['solar_workbench_01'], owner: 'relay_order', kind: 'production',
     rows: [
       ['solar_energy_bench', 'energy_bench', -1.7, 7, 0],
-      ['solar_repair_bench', 'repair_bench', 1.7, 7, 0]
+      ['solar_repair_bench', 'tool_bench', 1.7, 7, 0]
     ]
   },
   roadOutpost: {
     remove: ['road_outpost_bench'], owner: 'old_klim', kind: 'outpost',
     rows: [
       ['road_outpost_ammo_bench', 'ammo_bench', -4, 17, 0],
-      ['road_outpost_repair_bench', 'repair_bench', 0, 17, 0]
+      ['road_outpost_repair_bench', 'tool_bench', 0, 17, 0]
     ]
   },
   scrapOutpost: {
     remove: ['scrap_outpost_bench'], owner: 'scrap_union', kind: 'outpost',
     rows: [
-      ['scrap_outpost_repair_bench', 'repair_bench', -37, -17, 0],
+      ['scrap_outpost_repair_bench', 'tool_bench', -37, -17, 0],
       ['scrap_outpost_tool_bench', 'tool_bench', -34, -17, 0],
       ['scrap_outpost_ammo_bench', 'ammo_bench', -31, -17, 0]
     ]
@@ -65,7 +64,7 @@ const LOCATION_LAYOUTS = Object.freeze({
     remove: ['relay_outpost_bench'], owner: 'relay_order', kind: 'outpost',
     rows: [
       ['relay_outpost_energy_bench', 'energy_bench', 3, 7, -0.45],
-      ['relay_outpost_repair_bench', 'repair_bench', 6, 7, -0.45],
+      ['relay_outpost_repair_bench', 'tool_bench', 6, 7, -0.45],
       ['relay_outpost_chem_station', 'chem_station', 9, 7, -0.45]
     ]
   },

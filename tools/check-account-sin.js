@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const sin = require('../src/server/account-sin');
+const { migrateAccountMarks } = require('../src/server/account-marks-migration');
 const { loadWorldEconomy, normalizeWorldEconomy } = require('../src/server/world-economy');
 
 const DAY = 24 * 3600000;
@@ -23,6 +24,7 @@ assert.equal(config.itemId, 'blue', 'sin cassettes are the blue item');
 assert.equal(config.premium.auctionTaxPct, 0.04);
 assert.equal(config.premium.xpMultiplier, 1.5);
 assert.equal(config.premium.npcMarksMultiplier, 1.5);
+assert.equal(config.premium.lootMultiplier, 1.5);
 assert.equal(config.premium.gatherMultiplier, 1.5);
 assert.equal(config.focus.perDay, 10000);
 assert.equal(config.focus.cap, 30000);
@@ -84,31 +86,66 @@ assert.equal(economy.auctions.premiumTaxPct, config.premium.auctionTaxPct, 'the 
     assert.equal(Math.round(sin.focusAt(shown, config, t0 + DAY)), config.focus.perDay);
   }
   const view = sin.publicAccount(account, config, end + 5 * DAY);
-  assert.deepEqual(Object.keys(view).sort(), ['focus', 'focusCap', 'focusCostPerValue', 'focusMinCost', 'marks', 'premium', 'premiumDays', 'premiumPriceSin', 'premiumUntil', 'sin']);
+  assert.deepEqual(Object.keys(view).sort(), ['focus', 'focusCap', 'focusCostPerValue', 'focusMinCost', 'lootMultiplier', 'marks', 'premium', 'premiumDays', 'premiumPriceSin', 'premiumUntil', 'sin']);
+  assert.equal(view.lootMultiplier, 1);
   assert.equal(view.premium, false);
   assert.equal(view.premiumUntil, 0);
 }
 
-// --- бонусы премиума подключены к серверу --------------------------------------------
+// --- перенос марок не меняет счёт при неудачной записи -------------------------------
 {
-  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-  for (const [hook, label] of [
-    ["Number(amount || 0) * serverPremiumMultiplier(p, 'xpMultiplier')", 'premium XP'],
-    ["serverPremiumMultiplier(p, 'gatherMultiplier')", 'premium gathering'],
-    ["serverPremiumMultiplier(p, 'npcMarksMultiplier')", 'premium NPC marks'],
-    ["serverPremiumMultiplier(p, 'baseJobSpeedMultiplier')", 'premium base jobs'],
-    ["plot && data.useFocus === true ? serverCraftFocusCost(player, plotOutput)", 'focus only when the player asks for it'],
-    ["plotReturnRate(WORLD_ECONOMY.plots, locationId, requiredStation, focusCost > 0,", 'the focus bonus on returns'],
-    ['serverNpcHoldsTraderBalance(enemy) ? 1', 'no premium marks from trader cash'],
-    ['const workUnits = Math.max(1, Math.round(qty / premiumGather));', 'harvest XP without a double premium'],
-    ['id => serverCostItemQty(p, id)', 'base jobs priced in sin'],
-    ['saved = persistActivePlayerState(player) === true', 'cassettes saved with the account'],
-    ['return !!account && sinPremiumActive(account, Date.now())', 'the auction premium tax'],
-    ['serverConvertSinCassettes(p);', 'cassettes onto the account'],
-    ['const sinCost = account ?', 'sin prices paid from the account'],
-    ['else delete view.marks;', 'no account marks balance without marks on the account'],
-    ['player.marksOnAccount = false;\n  return false;', 'a failed marks migration keeps the account untouched']
-  ]) assert(server.includes(hook), `server.js wires ${label}`);
+  const account = { marks: 1000 };
+  const player = { inventory: [{ id: 'silver', qty: 500 }, { id: 'scrap', qty: 2 }], marksOnAccount: false };
+  const before = plain(player);
+  const options = {
+    maxMarks: config.maxMarks,
+    inventoryQty: (rows, id) => rows.filter(row => row.id === id).reduce((sum, row) => sum + row.qty, 0),
+    inventorySetRows: (rows, id, qty) => [...rows.filter(row => row.id !== id), { id, qty }]
+  };
+  assert.equal(migrateAccountMarks(player, account, { ...options, persist: () => false }), false);
+  assert.deepEqual(player, before, 'a rejected save restores the character inventory and account flag');
+  assert.equal(account.marks, 1000, 'a rejected save restores the account balance');
+  let reported = false;
+  assert.equal(migrateAccountMarks(player, account, {
+    ...options,
+    persist: () => { throw new Error('write failed'); },
+    onError: error => { reported = error.message === 'write failed'; }
+  }), false);
+  assert(reported, 'a failed write is reported');
+  assert.deepEqual(player, before, 'a thrown save restores the character');
+  assert.equal(account.marks, 1000, 'a thrown save restores the account');
+  assert.equal(migrateAccountMarks(player, account, {
+    ...options,
+    persist: () => {
+      assert.equal(account.marks, 1500);
+      assert.equal(options.inventoryQty(player.inventory, 'silver'), 1500);
+      assert.equal(player.marksOnAccount, true);
+      return true;
+    }
+  }), true);
+  assert.equal(account.marks, 1500, 'retry credits legacy marks exactly once');
 }
 
+// Execute actual production premium/XP helpers; function extraction supplies
+// behavior to the VM, never an assertion that a source spelling still exists.
+{
+  const vm = require('node:vm');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  const extract = name => {
+    const start = server.indexOf(`function ${name}(`), end = server.indexOf('\n}', start);
+    assert.ok(start >= 0 && end > start); return server.slice(start, end + 2);
+  };
+  const context = vm.createContext({ Number, Math, WORLD_ECONOMY: economy,
+    serverPlayerHasPremium: player => !!player?.premium,
+    enforceServerProgressionBudget() {}, serverUpdateFreeProgressionPoints() {}, serverApplyDerivedVitals() {} });
+  vm.runInContext(extract('serverPremiumMultiplier') + '\n' + extract('serverGrantXp'), context);
+  for (const key of ['xpMultiplier', 'npcMarksMultiplier', 'lootMultiplier', 'gatherMultiplier', 'baseJobSpeedMultiplier']) {
+    assert.equal(context.serverPremiumMultiplier({ premium: true }, key), 1.5);
+    assert.equal(context.serverPremiumMultiplier({ premium: false }, key), 1);
+  }
+  const player = { premium: true, xp: 0, xpNeeded: 100, level: 1 };
+  assert.equal(context.serverGrantXp(player, 10).gained, 15);
+  assert.equal(context.serverGrantXp(player, 15, { premiumApplied: true }).gained, 15,
+    'frozen premium XP was multiplied a second time');
+}
 console.log('Account sin OK: an account balance with a ledger and no overdraft, premium bought and extended with sin, focus that accrues only under premium, caps and pays for crafting returns, and the premium bonuses wired into the server.');

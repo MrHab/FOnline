@@ -52,11 +52,13 @@ function socketEventSlice(source, eventName) {
     if (end < 0) fail(`Unclosed socket handler: ${eventName}`);
     return source.slice(start, end + 5);
   }
-  const marker = `socket.on('${eventName}'`;
-  const start = source.indexOf(marker);
+  const markers = [`socket.on('${eventName}'`, `serverOnWorldEconomicAction(socket, '${eventName}'`];
+  const start = markers.map(marker => source.indexOf(marker)).find(index => index >= 0) ?? -1;
   if (start < 0) fail(`Missing socket event: ${eventName}`);
-  const end = source.indexOf('\n  socket.on(', start + marker.length);
-  return source.slice(start, end < 0 ? source.length : end);
+  const body = source.slice(start);
+  const end = body.match(/\n  \}(?:, \{[^\n]*\})?\);/);
+  if (!end) fail(`Unclosed socket handler: ${eventName}`);
+  return body.slice(0, end.index + end[0].length);
 }
 
 function escapeRegex(text) {
@@ -251,9 +253,9 @@ if (playerProtectionIndex < 0 || playerProtectionIndex > playerHitServerBody.ind
 }
 
 const syncNpcTradeStateBody = socketEventSlice(server, 'syncNpcTradeState');
-// Скупщик Чёрного рынка отдаёт свою витрину, остальные NPC — обычную.
-if (!(syncNpcTradeStateBody.includes('market: serverNpcTradeMarket(actor)')
-    || syncNpcTradeStateBody.includes('serverIsBlackMarketActor(actor) ? serverBlackMarketTradeMarket(p) : serverNpcTradeMarket(actor)'))
+// Скупщик и караванщик отдают витрину общего рынка, остальные NPC — свою.
+if (!syncNpcTradeStateBody.includes('serverBlackMarketTradeMarket(p, actor, room)')
+  || !syncNpcTradeStateBody.includes('serverNpcTradeMarket(actor, p, room)')
   || !syncNpcTradeStateBody.includes('readOnly: true')
   || syncNpcTradeStateBody.includes('serverNpcSetInventoryCaps(')
   || syncNpcTradeStateBody.includes('data.inventory')
@@ -340,7 +342,7 @@ if (!server.includes('function serverShouldRemoveCorpse') || !server.includes('s
 if (!inspectCorpseBody.includes('serverTouchCorpseLootHold(enemy, socket.id') || !releaseCorpseBody.includes('serverReleaseCorpseLootHold(enemy, socket.id')) {
   fail('Corpse loot inspect/release events must refresh and release cleanup holds');
 }
-if (lootEnemyBody.includes('if (enemy.looted) room.enemies.delete(enemy.id)') || !lootEnemyBody.includes('const removed = serverShouldRemoveCorpse(enemy, now)')) {
+if (lootEnemyBody.includes('if (enemy.looted) room.enemies.delete(enemy.id)') || !lootEnemyBody.includes('const removed = serverShouldRemoveCorpse(enemy, now, room)')) {
   fail('lootEnemy must not delete a looted corpse while its loot window is held open');
 }
 

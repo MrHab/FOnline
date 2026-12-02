@@ -602,6 +602,7 @@ function checkSimulationContract() {
     const sim = createWastelandSimulation({
       stateFile: path.join(tempRoot, 'wasteland-sim.json'),
       getGlobalMap: testMap,
+      sharedRewardMarket: true,
       gameDayRealMs: 60 * 60 * 1000,
       saveIntervalMs: 3000
     });

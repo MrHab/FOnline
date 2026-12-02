@@ -125,9 +125,12 @@ const unityLibraryIds = unityList(unityGround, 'LibraryItems =');
 const unityLibraryAliases = unityPairs(unityGround, 'LibraryAliases =');
 const unityWeaponIds = unityList(unityGround, 'WeaponItems =');
 const unityEquipmentModels = unityPairs(unityGround, 'EquipmentModels =');
+const kromkaItems = JSON.parse(fs.readFileSync(KROMKA_ITEMS_FILE, 'utf8')).items || [];
+const authoredIds = kromkaItems.map(item => String(item?.id || ''));
+const activeLibraryIds = EXPECTED_LIBRARY_IDS.filter(id => authoredIds.includes(id));
 assert.deepStrictEqual(
   unityLibraryIds.filter(id => !unityLibraryAliases.has(id)).sort(),
-  [...EXPECTED_LIBRARY_IDS].sort(),
+  activeLibraryIds.sort(),
   'Unity-таблица библиотеки разошлась с утверждённой GLB-библиотекой'
 );
 for (const [alias, target] of unityLibraryAliases) {
@@ -158,6 +161,11 @@ const unityVehicleKinds = unityPairs(fs.readFileSync(UNITY_VEHICLE_CATALOG_SOURC
 const PALETTE_FIELDS = { moped: 'moped', motorcycle: 'motorbike', pickup: 'pickupTruck', truck: 'armyTruck' };
 const palette = fs.readFileSync(path.join(ROOT, 'unity-client', 'Assets', 'Resources', 'RealmOfAshes',
   'PolygonApocalypseModels.asset'), 'utf8');
+const nativeMedicineModels = { radioprotector: 'antibiotics', sorbent: 'antibiotics', strongAntirad: 'medicine' };
+for (const [id, model] of Object.entries(nativeMedicineModels)) {
+  assert(new RegExp(`^  - itemId: ${model}\\r?\\n    prefab: \\{fileID: \\d+, guid: [0-9a-f]{32}, type: 3\\}`, 'm').test(palette),
+    `${id}: в палитре отсутствует модель ${model}`);
+}
 const vehiclePrefabDir = path.join(ROOT, 'unity-client', 'Assets', 'Synty', 'PolygonApocalypse', 'Prefabs', 'Vehicles');
 const vehiclePrefabGuids = fs.existsSync(vehiclePrefabDir)
   ? new Set(fs.readdirSync(vehiclePrefabDir).filter(name => name.endsWith('.prefab.meta'))
@@ -171,7 +179,6 @@ for (const [itemId, kind] of unityVehicleKinds) {
   if (guid && vehiclePrefabGuids) assert(vehiclePrefabGuids.has(guid), `${itemId}: палитра ссылается на отсутствующий префаб транспорта`);
 }
 
-const kromkaItems = JSON.parse(fs.readFileSync(KROMKA_ITEMS_FILE, 'utf8')).items || [];
 const apocalypseWeapons = JSON.parse(fs.readFileSync(APOCALYPSE_WEAPONS_FILE, 'utf8')).weapons || [];
 const apocalypsePrefabRoot = path.join(ROOT, 'unity-client', 'Assets', 'Synty',
   'PolygonApocalypse', 'Prefabs');
@@ -183,9 +190,9 @@ for (const row of apocalypseWeapons) {
   assert(fs.existsSync(path.join(ROOT, 'public', 'assets', 'models', 'weapons',
     `weapon_${row.rigId}.glb`)), `${row.itemId}: нет каркаса оружия`);
 }
-const authoredIds = kromkaItems.map(item => String(item?.id || ''));
 const covered = new Set([
-  ...EXPECTED_LIBRARY_IDS, ...WEAPON_IDS, ...EQUIPMENT_IDS, 'fists',
+  ...activeLibraryIds, ...WEAPON_IDS, ...EQUIPMENT_IDS, 'fists',
+  ...Object.keys(nativeMedicineModels),
   ...unityLibraryAliases.keys(), ...unityCatalogIds, ...unityVehicleModels.keys(), ...unityVehicleKinds.keys(),
   ...apocalypseWeapons.map(row => row.itemId)
 ]);
@@ -229,11 +236,10 @@ assert(unityInteraction.includes('GetComponent<RoaGroundItems>()')
   'Общая клавиша E снова отдаёт приоритет NPC и делает предмет у его ног неподбираемым');
 
 const unityInventory = fs.readFileSync(UNITY_INVENTORY_SOURCE, 'utf8');
-assert(unityInventory.includes('public bool SubmitDropItem(string itemRuntimeId, int qty, Action<JObject> completed = null)'),
-  'Unity-инвентарь больше не открывает авторитетный путь drop');
-assert(unityInventory.includes('GetComponent<RoaGroundItems>()')
-  && unityInventory.includes('groundItems?.ApplyDropAck(ack);'),
-  'Клиент, выбросивший предмет, снова ждёт необязательное комнатное событие вместо авторитетного ACK');
+const dropAction = unityInventory.slice(unityInventory.indexOf('public bool SubmitDropItem('),
+  unityInventory.indexOf('private void SubmitWeaponModification('));
+assert(dropAction.includes('Socket.EmitWithAck("dropItem"') && dropAction.includes('Socket.ApplyGameplayAck(ack);'),
+  'Unity-инвентарь не применяет авторитетный ответ при упаковке выброшенного предмета в сумку');
 const unityMobile = fs.readFileSync(UNITY_MOBILE_SOURCE, 'utf8');
 assert(unityMobile.includes('_groundItems?.RequestPickupNearest()'),
   'Мобильное действие Unity больше не подбирает предмет с земли');
@@ -250,7 +256,7 @@ assert(unityBootstrap.includes('Inventory.GroundItems = GroundItems;'),
   'Bootstrap Unity больше не передаёт наземные предметы авторитетному drop-пути инвентаря');
 
 console.log(
-  `Физические предметы OK: ${EXPECTED_LIBRARY_IDS.length} собственных + `
+  `Физические предметы OK: ${activeLibraryIds.length} собственных + `
   + `${WEAPON_IDS.length} оружия + ${EQUIPMENT_IDS.length} экипировки + `
   + `${unityCatalogIds.length} GLB Unity-каталога покрывают ${authoredIds.length} предметов Кромки; `
   + `${vertices} экспортированных вершин, ${triangles} треугольников; Canvas-подписи локализованы и не перекрываются`

@@ -1,0 +1,248 @@
+{
+  "schema": "kromka.lair-candidate.v1",
+  "species": "listener",
+  "file": "listener-lair.glb",
+  "sha256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+  "sourceSHA256": "f2869eb8469ba6f041f7a9cd53243cf1ac824807a7d4a4017d76854315f9329f",
+  "bytes": 19095616,
+  "nativeDimensionsBlenderXYZ": [
+    1.8998782634735107,
+    1.2565332651138306,
+    0.7949842214584351
+  ],
+  "dimensionsBlenderXYZ": [
+    2.8362364768981934,
+    1.5775114297866821,
+    0.9129191637039185
+  ],
+  "boundsBlenderXYZ": {
+    "min": [
+      -1.40114164352417,
+      -0.8247861862182617,
+      -0.1829349249601364
+    ],
+    "max": [
+      1.435094952583313,
+      0.7527252435684204,
+      0.7299842238426208
+    ]
+  },
+  "triangles": 62042,
+  "vertices": 30928,
+  "materials": 2,
+  "nativeTriangles": 60000,
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "collapseRepair": false,
+  "coreDimensionsBlenderXYZ": [
+    1.989439606666565,
+    1.2565332651138306,
+    0.7949842214584351
+  ],
+  "sculpt": {
+    "rescaled": false,
+    "edits": [
+      "Local asymmetrical dipping roof edge and outward continuous left rock buttress; no global stretch"
+    ]
+  },
+  "ground": {
+    "construction": "volumeUnion",
+    "method": "exact volume union with shared world-aligned baked soil at native rim",
+    "boundaryEdges": 0,
+    "materialSeamEdges": 3726,
+    "radiiXY": [
+      1.3929306364059448,
+      0.7853332906961441
+    ],
+    "bottom": -0.055,
+    "outerGrade": -0.004,
+    "soil": "rocky_trail",
+    "scale": 1,
+    "nativeVerticalPlacement": -0.065,
+    "sourceStructureResized": false
+  },
+  "unionCleanup": {
+    "method": "remove detached positive-volume boolean fragments; retain valid negative-volume inner cavity shells",
+    "removed": [
+      {
+        "vertices": 52,
+        "minZ": 0.008533081039786339,
+        "maxZ": 0.021214159205555916
+      },
+      {
+        "vertices": 30,
+        "minZ": 0.00024171365657821298,
+        "maxZ": 0.00921686552464962
+      },
+      {
+        "vertices": 23,
+        "minZ": 0.01354270614683628,
+        "maxZ": 0.016481252387166023
+      },
+      {
+        "vertices": 20,
+        "minZ": 0.004216371104121208,
+        "maxZ": 0.013427702710032463
+      },
+      {
+        "vertices": 18,
+        "minZ": 0.0026549072936177254,
+        "maxZ": 0.007182789966464043
+      },
+      {
+        "vertices": 10,
+        "minZ": -0.00019948968838434666,
+        "maxZ": 0.00020509661408141255
+      },
+      {
+        "vertices": 7,
+        "minZ": -0.055056456476449966,
+        "maxZ": -0.054999999701976776
+      },
+      {
+        "vertices": 7,
+        "minZ": 0.0017219983274117112,
+        "maxZ": 0.0018859498668462038
+      },
+      {
+        "vertices": 5,
+        "minZ": 0.010333300568163395,
+        "maxZ": 0.01034355629235506
+      },
+      {
+        "vertices": 5,
+        "minZ": 0.007642154116183519,
+        "maxZ": 0.007659328170120716
+      },
+      {
+        "vertices": 4,
+        "minZ": 0.021056577563285828,
+        "maxZ": 0.021412309259176254
+      },
+      {
+        "vertices": 4,
+        "minZ": 0.005172687582671642,
+        "maxZ": 0.005179135128855705
+      },
+      {
+        "vertices": 4,
+        "minZ": -0.0004676830139942467,
+        "maxZ": -0.00046753749484196305
+      },
+      {
+        "vertices": 4,
+        "minZ": 0.027500949800014496,
+        "maxZ": 0.027509542182087898
+      }
+    ],
+    "retainedCavities": [],
+    "keptVertices": 30928
+  },
+  "nativeEntrance": null,
+  "materialDetail": [
+    {
+      "method": "spatially masked native albedo with baked fine surface and roughness",
+      "heightRegion": [
+        0.10334794878959656,
+        0.37364258408546447
+      ],
+      "palette": [
+        [
+          0.74,
+          0.65,
+          0.54,
+          1
+        ],
+        [
+          0.67,
+          0.72,
+          0.78,
+          1
+        ]
+      ],
+      "albedo": "listener_habitat_albedo",
+      "normal": "listener_habitat_normal",
+      "roughness": "listener_habitat_roughness",
+      "size": 2048,
+      "sourceAtlasPreserved": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "listener_continuous_ground_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "listener_habitat_albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "listener_habitat_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "listener_habitat_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "rocky_trail_albedo.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "rocky_trail_normal.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_diffuse",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_metallic-texture_roughness",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "texture_normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "integration": "standalone native sculpture; habitat clearance and Unity publication remain to be reviewed"
+}

@@ -13,13 +13,23 @@ namespace RealmOfAshes.EditorTools
             try
             {
                 Require(RoaEnemies.IsCombatAiState("pressure")
+                    && RoaEnemies.IsCombatAiState("recover")
+                    && RoaEnemies.IsCombatAiState("flank")
+                    && RoaEnemies.IsCombatAiState("cover")
+                    && RoaEnemies.IsCombatAiState("coverHold")
                     && RoaEnemies.IsCombatAiState("attack")
+                    && !RoaEnemies.IsCombatAiState("flee")
                     && !RoaEnemies.IsCombatAiState("idle"),
                     "ожидающий своей атаки NPC выпал из боевого состояния");
 
                 Require(RoaEnemies.NpcIntentLabel("pressure", true, false) == "ИЩЕТ МОМЕНТ"
+                    && RoaEnemies.NpcIntentLabel("recover", true, false) == "УЯЗВИМ"
+                    && RoaEnemies.NpcIntentLabel("flank", true, false) == "ОБХОДИТ"
+                    && RoaEnemies.NpcIntentLabel("cover", true, false) == "К УКРЫТИЮ"
+                    && RoaEnemies.NpcIntentLabel("coverHold", true, false) == "В УКРЫТИИ"
                     && RoaEnemies.NpcIntentLabel("reload", true, false) == "ПЕРЕЗАРЯЖАЕТСЯ"
-                    && RoaEnemies.NpcIntentLabel("retreat", true, false) == "ОТСТУПАЕТ"
+                    && RoaEnemies.NpcIntentLabel("alarm", false, false) == "ТРЕВОГА"
+                    && RoaEnemies.NpcIntentLabel("flee", false, false) == "УДИРАЕТ"
                     && RoaEnemies.NpcIntentLabel("chase", true, false) == "СБЛИЖАЕТСЯ",
                     "боевые намерения NPC не различаются в HUD");
                 Require(RoaEnemies.NpcIntentLabel("attack", true, true, false) == "АТАКУЕТ ВАС"
@@ -52,7 +62,7 @@ namespace RealmOfAshes.EditorTools
                     "поздний кадр может оживить движение погибшего NPC");
 
                 UnityEngine.Debug.Log("[NPC COORDINATION 5.0] готово: атаки=ротация 1/2/3, "
-                    + "намерения=сближение/давление/атака/перезарядка/отступление, смерть=терминальна.");
+                    + "намерения=сближение/давление/атака/перезарядка/тревога, смерть=терминальна.");
             }
             catch (Exception error)
             {

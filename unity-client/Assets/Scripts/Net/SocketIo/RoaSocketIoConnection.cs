@@ -65,6 +65,7 @@ namespace RealmOfAshes.Net.SocketIo
 
         public string Sid { get; private set; } = string.Empty;
         public bool IsConnected { get; private set; }
+        public int BufferedBytes { get { return _transport != null ? _transport.BufferedBytes : 0; } }
 
         /// <summary>Socket.IO CONNECT подтверждён — можно слать события.</summary>
         public event Action OnConnected;
@@ -77,6 +78,12 @@ namespace RealmOfAshes.Net.SocketIo
 
         /// <summary>Сбой протокола или транспорта. Соединение при этом закрывается.</summary>
         public event Action<Exception> OnError;
+        public event Action<RoaPlayerFrameBinary.Frame> OnBinaryMovement;
+        // Synchronous internal sink: pooled rows are valid only during this callback.
+        internal event Action<RoaPlayerFrameBinary.Frame> OnBorrowedMovement;
+        internal event Action<RoaPlayerVitalsFrame.Frame> OnTypedVitals;
+        internal event Action<RoaRoomSnapshotFrame.Frame> OnTypedSnapshot;
+        private static readonly JsonLoadSettings PacketJson=new JsonLoadSettings{LineInfoHandling=LineInfoHandling.Ignore};
 
         /// <param name="baseUrl">Origin сервера, например http://127.0.0.1:3000</param>
         /// <param name="auth">Объект, уходящий в CONNECT — сервер читает его как socket.handshake.auth</param>
@@ -106,6 +113,7 @@ namespace RealmOfAshes.Net.SocketIo
             _cancellation = CancellationTokenSource.CreateLinkedTokenSource(externalToken);
             _transport = RoaWebSocketTransportFactory.Create();
             _transport.OnMessage += HandleFrame;
+            if (_transport is IRoaBinaryWebSocketTransport binary) binary.OnBinaryMessage += HandleBinaryFrame;
             _transport.OnClosed += Shutdown;
             _transport.OnError += error => OnError?.Invoke(error);
 
@@ -190,7 +198,7 @@ namespace RealmOfAshes.Net.SocketIo
                     break;
 
                 case EioMessage:
-                    HandleSocketIoPacket(frame.Substring(1));
+                    HandleSocketIoPacketAt(frame,1);
                     break;
             }
         }
@@ -217,12 +225,27 @@ namespace RealmOfAshes.Net.SocketIo
             _ = SendRawAsync($"{EioMessage}{SioConnect}{payload}");
         }
 
-        private void HandleSocketIoPacket(string packet)
+        private void HandleBinaryFrame(byte[] bytes)
         {
-            if (string.IsNullOrEmpty(packet)) return;
+            bool borrowed=OnBorrowedMovement!=null&&OnBinaryMovement==null;
+            RoaPlayerFrameBinary.Frame frame;
+            bool valid=borrowed?RoaPlayerFrameBinary.TryReadBorrowed(bytes,out frame):RoaPlayerFrameBinary.TryRead(bytes,out frame);
+            if(!valid){OnError?.Invoke(new FormatException("Invalid binary movement frame"));return;}
+            try
+            {
+                OnBorrowedMovement?.Invoke(frame);
+                if(OnBinaryMovement!=null)OnBinaryMovement(frame);
+                else if(OnBorrowedMovement==null&&_handlers.TryGetValue("playerFrame",out Action<JArray> handler))handler(new JArray(RoaPlayerFrameBinary.ToPayload(frame)));
+            }
+            finally{if(borrowed)RoaPlayerFrameBinary.Release(frame);}
+        }
 
-            char type = packet[0];
-            string body = packet.Substring(1);
+        private void HandleSocketIoPacket(string packet)=>HandleSocketIoPacketAt(packet,0);
+        private void HandleSocketIoPacketAt(string packet,int start)
+        {
+            if (string.IsNullOrEmpty(packet)||start>=packet.Length) return;
+
+            char type = packet[start];
 
             switch (type)
             {
@@ -232,7 +255,7 @@ namespace RealmOfAshes.Net.SocketIo
                     break;
 
                 case SioConnectError:
-                    OnConnectError?.Invoke(ExtractErrorMessage(body));
+                    OnConnectError?.Invoke(ExtractErrorMessage(packet.Substring(start+1)));
                     break;
 
                 case SioDisconnect:
@@ -240,11 +263,11 @@ namespace RealmOfAshes.Net.SocketIo
                     break;
 
                 case SioEvent:
-                    DispatchEvent(body);
+                    DispatchEventAt(packet,start+1);
                     break;
 
                 case SioAck:
-                    DispatchAck(body);
+                    DispatchAck(packet.Substring(start+1));
                     break;
 
                 case SioBinaryEvent:
@@ -270,18 +293,35 @@ namespace RealmOfAshes.Net.SocketIo
             }
         }
 
-        private void DispatchEvent(string body)
+        private void DispatchEvent(string body)=>DispatchEventAt(body,0);
+        private void DispatchEventAt(string body,int start)
         {
             // Формат: [ackId]["имя",аргумент...]. Числовой префикс до '[' — id подтверждения,
             // которое сервер ждёт от нас. Сервер в этом протоколе ack не запрашивает,
             // поэтому префикс только пропускается.
-            int arrayStart = body.IndexOf('[');
+            int arrayStart = body.IndexOf('[',start);
             if (arrayStart < 0) return;
 
+            if(OnTypedVitals!=null&&RoaPlayerVitalsFrame.Matches(body,arrayStart))
+            {
+                try{OnTypedVitals(RoaPlayerVitalsFrame.Read(body,arrayStart));}
+                catch(JsonException error){OnError?.Invoke(error);}
+                return;
+            }
+            if(OnTypedSnapshot!=null&&RoaRoomSnapshotFrame.Matches(body,arrayStart))
+            {
+                try{OnTypedSnapshot(RoaRoomSnapshotFrame.Read(body,arrayStart));}
+                catch(JsonException error){OnError?.Invoke(error);}
+                return;
+            }
             JArray args;
             try
             {
-                args = JArray.Parse(body.Substring(arrayStart));
+                using(var reader=RoaJsonPacketReader.Open(body,arrayStart))
+                {
+                    args=JArray.Load(reader,PacketJson);
+                    while(reader.Read()){}
+                }
             }
             catch (JsonException error)
             {
@@ -294,10 +334,11 @@ namespace RealmOfAshes.Net.SocketIo
             string eventName = args[0]?.ToString() ?? string.Empty;
             if (!_handlers.TryGetValue(eventName, out Action<JArray> handler)) return;
 
-            var payload = new JArray();
-            for (int i = 1; i < args.Count; i++) payload.Add(args[i]);
-
-            handler(payload);
+            // This parsed tree belongs to this event alone. Adding its children
+            // to another JArray clones every nested token because they already
+            // have a parent. Consume the name and transfer the argument array.
+            args.RemoveAt(0);
+            handler(args);
         }
 
         private void DispatchAck(string body)

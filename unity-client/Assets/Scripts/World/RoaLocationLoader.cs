@@ -21,8 +21,12 @@ namespace RealmOfAshes.World
     /// в objects, но их авторитетные позиции приходят в enemySnapshot — если создать
     /// их ещё и отсюда, в сцене будут дубли.
     /// </summary>
-    public sealed class RoaLocationLoader : MonoBehaviour
+    public sealed partial class RoaLocationLoader : MonoBehaviour
     {
+#if UNITY_EDITOR
+        public new Coroutine StartCoroutine(IEnumerator routine) => base.StartCoroutine(RoaStartupCoroutineObserver.WrapIfOwned(this, routine));
+#endif
+
         [Tooltip("Origin игрового сервера, например http://127.0.0.1:3000")]
         public string BaseUrl = "http://127.0.0.1:3000";
 
@@ -32,6 +36,8 @@ namespace RealmOfAshes.World
         private readonly Dictionary<string, GltfImport> _modelCache = new Dictionary<string, GltfImport>();
         private readonly Dictionary<string, GameObject> _objectRoots = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, LocationObject> _objectEntries = new Dictionary<string, LocationObject>();
+        private readonly List<Renderer> _authoredRendererBuffer = new List<Renderer>();
+        private readonly HashSet<Renderer> _environmentRendererSet = new HashSet<Renderer>();
         private Dictionary<string, LocationDefinition> _locations;
         private GameObject _currentRoot;
         private RoaLocalTerrain _groundSurface;
@@ -50,10 +56,30 @@ namespace RealmOfAshes.World
             LocationObject entry;
             return !string.IsNullOrEmpty(id) && _objectEntries.TryGetValue(id, out entry) ? entry : null;
         }
+        public RoaSurfaceOverlaySampler SurfaceOverlay { get; private set; }
         public Renderer CurrentGroundRenderer { get; private set; }
         /// <summary>Земля текущей локации (маска троп и воды для луж под ногами); null — нет.</summary>
         public RoaLocalTerrain CurrentTerrain { get { return _groundSurface; } }
         public bool IsLoading { get; private set; }
+        public double LastLoadMilliseconds { get; private set; }
+        public double LastSceneMilliseconds { get; private set; }
+        public double LastGroundMilliseconds { get; private set; }
+        public double LastObjectsMilliseconds { get; private set; }
+        public double LastSurfaceMilliseconds { get; private set; }
+
+        /// <summary>Only location presentation; actors, HUD and global map have other roots.</summary>
+        public void CollectEnvironmentRenderers(List<Renderer> destination)
+        {
+            destination.Clear();
+            if (_currentRoot != null) _currentRoot.GetComponentsInChildren(true, destination);
+            if (_unityLocationRoot != null && _unityLocationRoot != _currentRoot)
+            {
+                _unityLocationRoot.GetComponentsInChildren(true, _authoredRendererBuffer);
+                _environmentRendererSet.Clear();
+                foreach (Renderer renderer in destination) _environmentRendererSet.Add(renderer);
+                foreach (Renderer renderer in _authoredRendererBuffer) if (_environmentRendererSet.Add(renderer)) destination.Add(renderer);
+            }
+        }
         /// <summary>Доля собранных объектов 0..1 и текущий шаг — для экрана загрузки (setLocationLoadingProgress web).</summary>
         public float Progress { get; private set; }
         public string StepText { get; private set; } = string.Empty;
@@ -105,7 +131,7 @@ namespace RealmOfAshes.World
         /// GET /api/locations/:id — одна локация. Так приходят зоны мира: их почти две
         /// сотни, и в общий каталог они не входят. Ответ кладётся в тот же кеш.
         /// </summary>
-        public IEnumerator FetchDefinition(string locationId, Action<bool, string> onDone)
+        private IEnumerator FetchDefinitionRequest(string locationId, Action<bool, string> onDone)
         {
             if (string.IsNullOrEmpty(locationId))
             {
@@ -115,6 +141,7 @@ namespace RealmOfAshes.World
             string url = BaseUrl.TrimEnd('/') + "/api/locations/" + UnityWebRequest.EscapeURL(locationId);
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
+                request.timeout = 20;
                 yield return request.SendWebRequest();
                 if (request.result != UnityWebRequest.Result.Success)
                 {
@@ -161,6 +188,7 @@ namespace RealmOfAshes.World
         /// </summary>
         public void ClearLocation()
         {
+            CancelPreparedTransition();
             _zoneAssembler?.ReleaseAll();
             if (_currentRoot != null)
             {
@@ -171,6 +199,8 @@ namespace RealmOfAshes.World
             ReleaseUnityLocationScene();
             _groundSurface = null;
             CurrentGroundRenderer = null;
+            SurfaceOverlay = null;
+            RoaSurfaceOverlaySampler.ClearPreparedCache();
             _objectRoots.Clear();
             _objectEntries.Clear();
             Current = null;
@@ -211,55 +241,65 @@ namespace RealmOfAshes.World
 
             IsLoading = true;
             Progress = 0f;
+            var totalTimer = System.Diagnostics.Stopwatch.StartNew();
+            var phaseTimer = System.Diagnostics.Stopwatch.StartNew();
+            LastLoadMilliseconds = 0;
+            LastSceneMilliseconds = LastGroundMilliseconds = LastObjectsMilliseconds = LastSurfaceMilliseconds = 0;
 
-            while (_unitySceneUnload != null && !_unitySceneUnload.isDone) yield return null;
+            // A transition never tears down its current scene while its warmup
+            // is still running. The server snapshot is applied only at adoption.
+            while (_transitionWarmup != null)
+            {
+                if (_transitionWarmup.LocationId != locationId) _transitionWarmup.Cancelled = true;
+                yield return null;
+            }
+            PreparedTransition prepared = TakePreparedTransition(locationId, definition);
+            LastLoadUsedPreparedScene = prepared != null;
+
+            if (prepared == null)
+                while (_unitySceneUnload != null && !_unitySceneUnload.isDone) yield return null;
             _unitySceneUnload = null;
             ReleaseUnityLocationScene();
-            while (_unitySceneUnload != null && !_unitySceneUnload.isDone) yield return null;
-            _unitySceneUnload = null;
+            if (prepared == null)
+            {
+                while (_unitySceneUnload != null && !_unitySceneUnload.isDone) yield return null;
+                _unitySceneUnload = null;
+            }
             StepText = "Подготавливаю графику и модели мира...";
 
             // Объекты зоны возвращаются в пулы до уничтожения корня, иначе умрут вместе с ним.
             _zoneAssembler?.ReleaseAll();
-            if (_currentRoot != null) Destroy(_currentRoot);
+            if (_currentRoot != null) { _currentRoot.SetActive(false); Destroy(_currentRoot); }
             _objectRoots.Clear();
             _objectEntries.Clear();
             _groundSurface = null;
             CurrentGroundRenderer = null;
-            _currentRoot = new GameObject("Location:" + definition.Id);
+            SurfaceOverlay = null;
+            _currentRoot = prepared != null ? prepared.RuntimeRoot : new GameObject("Location:" + definition.Id);
+            if (prepared == null) RoaSectorSurface.ReleaseRuntimeProfiles();
             Current = definition;
-
-            // Зона: сторона, открытая в соседнюю зону, — сплошная полоса перехода,
-            // прочие закрыты (в город ведёт портал). Город: край закрыт целиком, выход —
-            // порталы у ворот. Место: край выводит в его зону, а закрытое сюжетом
-            // место получает непроходимый пунктир.
-            if (definition.Zone != null || definition.CityZone)
-            {
-                var sides = new[] { "north", "east", "south", "west" };
-                var open = new bool[4];
-                var labels = new string[4];
-                for (int side = 0; side < 4; side++)
-                {
-                    LocationTransition strip = definition.CityZone ? null : definition.EdgeStrip(sides[side]);
-                    open[side] = strip != null;
-                    labels[side] = strip?.Label ?? string.Empty;
-                }
-                var exitBoundary = _currentRoot.AddComponent<RoaWorldExitBoundary>();
-                exitBoundary.ConfigureSides(definition.TileWidth, definition.TileDepth, open, labels,
-                    definition.CityZone ? "ГРАНИЦА ГОРОДА" : "КРАЙ ЗОНЫ",
-                    definition.CityZone ? "Выход из города — порталы у ворот" : "Здесь прохода нет");
-            }
-            else if (definition.ExitZone != null || !definition.CanExitAtEdge)
-            {
-                var exitBoundary = _currentRoot.AddComponent<RoaWorldExitBoundary>();
-                exitBoundary.Configure(definition.TileWidth, definition.TileDepth);
-            }
 
             RoaUnityLocationScene unityScene = null;
             // Сектор, который ещё собирает конструктор, своей сцены не грузит:
             // иначе поверх сборки лёг бы второй комплект объектов.
             string unitySceneName = definition.Generated ? string.Empty : UnitySceneName(definition.Id);
-            if (!string.IsNullOrEmpty(unitySceneName))
+            if (prepared != null)
+            {
+                _unityLocationScene = prepared.Scene;
+                unityScene = prepared.Marker;
+                prepared.Activate();
+                _unityLocationRoot = unityScene.gameObject;
+                CurrentGroundRenderer = unityScene.GroundRenderer;
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.AdoptEnvironment", "prepared"))
+#endif
+                AdoptAuthoredEnvironment(_unityLocationScene);
+                _groundSurface = prepared.Terrain;
+                SurfaceOverlay = prepared.Sampler;
+                _groundSurface.ApplyMap(authoritativeMap);
+                LastSceneMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+            }
+            else if (!string.IsNullOrEmpty(unitySceneName))
             {
                 AsyncOperation load = SceneManager.LoadSceneAsync(unitySceneName, LoadSceneMode.Additive);
                 if (load != null)
@@ -270,10 +310,23 @@ namespace RealmOfAshes.World
                     if (unityScene != null)
                     {
                         _unityLocationRoot = unityScene.gameObject;
+                        RoaCoreZoneSceneFilter.HideRetired(unityScene);
+#if UNITY_EDITOR
+                        using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.RebuildIndex"))
+#endif
                         unityScene.RebuildIndex();
                         CurrentGroundRenderer = unityScene.GroundRenderer;
+#if UNITY_EDITOR
+                        using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.AdoptEnvironment", "native"))
+#endif
                         AdoptAuthoredEnvironment(_unityLocationScene);
+                        LastSceneMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+                        phaseTimer.Restart();
+#if UNITY_EDITOR
+                        using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.PaintAuthoredGround"))
+#endif
                         PaintAuthoredGround(definition, authoritativeMap, unityScene.GroundRenderer);
+                        LastGroundMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
                     }
                     else
                     {
@@ -283,16 +336,38 @@ namespace RealmOfAshes.World
                 }
             }
 
+            if (unityScene != null && (definition.Id == "personalBase" || RoaWorldLighting.IsCircuitHall(definition)))
+            {
+                // The standalone shelter scene has a preview sun. In play, its daylight
+                // and shadows come from RoaWorldLighting, including time and weather.
+                Transform previewSun = unityScene.transform.Find("Sun_AUTHORED");
+                if (previewSun != null && previewSun.TryGetComponent(out Light previewLight))
+                    previewLight.enabled = false;
+            }
+
             if (unityScene == null)
+            {
+                LastSceneMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+                phaseTimer.Restart();
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.FallbackBuildGround"))
+#endif
                 BuildGround(definition, authoritativeMap, _currentRoot.transform);
+                LastGroundMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+            }
 
             // Сектор, разложенный в свою сцену, всё равно сектор: мелкий покров
             // земли между объектами кладётся и здесь, иначе авторская зона
             // выглядела бы голее сгенерированной.
-            if (!definition.Generated && definition.Zone != null && unityScene != null) BuildZoneGroundCover(definition);
+            // Native cover is built after the actual object-root index is complete.
             // Белая черта безопасных островков мест, стоящих прямо в зоне (сервер: zone-sites.js).
-            RoaZoneSites.BuildBoundaries(definition.Sites, _currentRoot.transform);
-            RoaZoneLairDressing.Build(definition, _currentRoot.transform);
+#if UNITY_EDITOR
+            using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.SiteAndLairBoundaries"))
+#endif
+            {
+                RoaZoneSites.BuildBoundaries(definition.Sites, _currentRoot.transform);
+                RoaZoneLairDressing.Build(definition, _currentRoot.transform);
+            }
 
             // Сектор без сцены в этой сборке клиента собирается из того же
             // определения набором префабов: его строки и так пишет сцена, так что
@@ -305,10 +380,26 @@ namespace RealmOfAshes.World
                         + " нет в сборке — собираю его из определения.");
                 StepText = "Собираю зону...";
                 RoaZoneAssembler assembler = ZoneAssembler;
+                phaseTimer.Restart();
                 yield return StartCoroutine(assembler.Build(definition, _currentRoot.transform, _objectRoots, _objectEntries,
                     share => Progress = share));
-                RoaZoneGroundCover cover = BuildZoneGroundCover(definition);
+                LastObjectsMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+                phaseTimer.Restart();
+                RoaZoneGroundCover cover;
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.GroundCover", "assembled"))
+#endif
+                cover = BuildZoneGroundCover(definition);
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.ShowPlotPads", "assembled"))
+#endif
                 ShowPlotPads(definition, false);
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.BuildExitBoundary", "assembled"))
+#endif
+                BuildExitBoundary(definition);
+                LastSurfaceMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+                LastLoadMilliseconds = totalTimer.Elapsed.TotalMilliseconds;
                 IsLoading = false;
                 string zoneSummary = "Зона " + definition.Id + ": объектов " + assembler.ActiveCount
                     + ", создано новых " + assembler.CreatedCount + ", без префаба " + assembler.MissingPrefabs
@@ -319,6 +410,7 @@ namespace RealmOfAshes.World
             }
 
             int built = 0;
+            phaseTimer.Restart();
             int skipped = 0;
             var failures = new List<string>();
 
@@ -336,7 +428,25 @@ namespace RealmOfAshes.World
 
                 if (unityScene != null && unityScene.TryGetObject(entry.Id, out GameObject sceneObject))
                 {
+#if UNITY_EDITOR
+                    using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.NativeObjectLoop", entry.Id))
+#endif
+                    {
+                    if (prepared == null) RoaApocalypseVisuals.EnsureRecoveredMappedNativePose(sceneObject.transform, entry.Model, entry.Prefab, entry);
                     _objectRoots[entry.Id] = sceneObject;
+                    _objectEntries[entry.Id] = entry;
+                    built++;
+                    }
+                    continue;
+                }
+
+                if (definition.Id == "personalBase" && !string.IsNullOrEmpty(entry.Id)
+                    && entry.Tags?.Contains("personal-build-socket") == true)
+                {
+                    var anchor = new GameObject(entry.Id);
+                    anchor.transform.SetParent(_currentRoot.transform, false);
+                    ApplyTransform(anchor.transform, entry);
+                    _objectRoots[entry.Id] = anchor;
                     _objectEntries[entry.Id] = entry;
                     built++;
                     continue;
@@ -381,7 +491,25 @@ namespace RealmOfAshes.World
                 built++;
             }
 
+            LastObjectsMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+            phaseTimer.Restart();
+#if UNITY_EDITOR
+            using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.GroundCover", "native"))
+#endif
+            { if (RoaSectorSurface.Find(definition.Id) != null) BuildZoneGroundCover(definition); }
+#if UNITY_EDITOR
+            using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.ShowPlotPads", "native"))
+#endif
             ShowPlotPads(definition, false);
+            if (prepared == null)
+            {
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "LoadLocation.BuildExitBoundary", "native"))
+#endif
+                BuildExitBoundary(definition);
+            }
+            LastSurfaceMilliseconds = phaseTimer.Elapsed.TotalMilliseconds;
+            LastLoadMilliseconds = totalTimer.Elapsed.TotalMilliseconds;
             IsLoading = false;
 
             string summary = "Локация " + definition.Id + ": построено " + built
@@ -398,6 +526,54 @@ namespace RealmOfAshes.World
             }
 
             onDone?.Invoke(true, summary);
+        }
+
+        private void BuildExitBoundary(LocationDefinition definition)
+        {
+            if (SurfaceOverlay == null)
+#if UNITY_EDITOR
+                using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "ExitBoundary.CreateSurfaceSampler"))
+#endif
+                SurfaceOverlay = new RoaSurfaceOverlaySampler(CurrentGroundRenderer, _groundSurface != null && _groundSurface.UsesPreparedSurface);
+#if UNITY_EDITOR
+            using (RoaStartupCoroutineObserver.PhaseIfOwned(this, "ExitBoundary.BuildAndConfigure"))
+#endif
+            BuildExitBoundary(definition, _currentRoot, CurrentGroundRenderer, SurfaceOverlay);
+        }
+
+        private static void BuildExitBoundary(LocationDefinition definition, GameObject root, Renderer ground, RoaSurfaceOverlaySampler surface)
+        {
+            // A sealed authored interior exits through its doors. Its physical
+            // walls already enclose the room; world-edge arrows do not belong here.
+            if (definition.Kind == "interior" || RoaWorldLighting.IsCircuitHall(definition)) return;
+            // Зона: сторона, открытая в соседнюю зону, — сплошная полоса перехода,
+            // прочие закрыты (в город ведёт портал). Город: край закрыт целиком, выход —
+            // порталы у ворот. Место: край выводит в его зону, а закрытое сюжетом
+            // место получает непроходимый пунктир.
+            if (definition.Zone != null || definition.CityZone)
+            {
+                var sides = new[] { "north", "east", "south", "west" };
+                var open = new bool[4];
+                var labels = new string[4];
+                for (int side = 0; side < 4; side++)
+                {
+                    LocationTransition strip = definition.CityZone ? null : definition.EdgeStrip(sides[side]);
+                    open[side] = strip != null;
+                    labels[side] = strip?.Label ?? string.Empty;
+                }
+                var exitBoundary = root.AddComponent<RoaWorldExitBoundary>();
+                exitBoundary.SetGround(ground, surface);
+                exitBoundary.ConfigureSides(definition.TileWidth, definition.TileDepth, open, labels,
+                    definition.CityZone ? "ГРАНИЦА ГОРОДА" : "КРАЙ ЗОНЫ",
+                    definition.CityZone ? "Выход из города — порталы у ворот" : "Здесь прохода нет");
+            }
+            else if (definition.ExitZone != null || !definition.CanExitAtEdge)
+            {
+                var exitBoundary = root.AddComponent<RoaWorldExitBoundary>();
+                exitBoundary.SetGround(ground, surface);
+                exitBoundary.Configure(definition.TileWidth, definition.TileDepth);
+            }
+
         }
 
         /// <summary>Мастерская на участке города: её ставит сервер, когда участок застроен.</summary>
@@ -465,7 +641,7 @@ namespace RealmOfAshes.World
             {
                 ok = success;
                 if (!success) Debug.LogWarning("[ROA] " + error);
-            });
+            }, forceRefresh: true);
             LocationDefinition fresh = ok ? GetDefinition(locationId) : null;
             if (fresh == null || Current == null || _currentRoot == null || !string.Equals(Current.Id, locationId, StringComparison.Ordinal))
                 yield break;
@@ -538,11 +714,14 @@ namespace RealmOfAshes.World
                     + "' не объявила землю (GroundRenderer пуст) — покрасить нечего.");
                 return;
             }
+            // The sealed hall has a finished concrete slab with its own surface detail.
+            if (RoaWorldLighting.IsCircuitHall(definition)) return;
             var surface = new GameObject("AuthoredGroundPainter");
             surface.transform.SetParent(_currentRoot.transform, false);
             _groundSurface = surface.AddComponent<RoaLocalTerrain>();
             _groundSurface.InitializeAuthoredSurface(definition, authoritativeMap, groundRenderer);
-            Debug.Log("[ROA] Земля локации покрашена: сетка "
+            Debug.Log("[ROA] Земля локации: "
+                + (_groundSurface.UsesPreparedSurface ? "готовые текстуры; сетка " : "текстуры рассчитаны при загрузке; сетка ")
                 + _groundSurface.AuthoritativeMapWidth + "x" + _groundSurface.AuthoritativeMapDepth
                 + ", альбедо " + _groundSurface.AlbedoTextureSize + " px, пресет '"
                 + (definition.Ground?.Preset ?? string.Empty) + "'");
@@ -603,7 +782,8 @@ namespace RealmOfAshes.World
         private void ReleaseUnityLocationScene()
         {
             if (_unityLocationRoot != null) RestoreBootstrapEnvironment();
-            if (_unityLocationRoot != null) _unityLocationRoot.SetActive(false);
+            if (_unityLocationScene.IsValid() && _unityLocationScene.isLoaded)
+                foreach (GameObject root in _unityLocationScene.GetRootGameObjects()) root.SetActive(false);
             _unityLocationRoot = null;
             if (_unityLocationScene.IsValid() && _unityLocationScene.isLoaded)
                 _unitySceneUnload = SceneManager.UnloadSceneAsync(_unityLocationScene);
@@ -655,7 +835,7 @@ namespace RealmOfAshes.World
         {
             var cover = new GameObject("ZoneGroundCover").AddComponent<RoaZoneGroundCover>();
             cover.transform.SetParent(_currentRoot.transform, false);
-            cover.Build(definition, Application.isMobilePlatform);
+            cover.Build(definition, Application.isMobilePlatform, _objectRoots);
             return cover;
         }
 
@@ -741,6 +921,8 @@ namespace RealmOfAshes.World
 
         private void OnDestroy()
         {
+            CancelPreparedTransition();
+            RoaSurfaceOverlaySampler.ClearPreparedCache();
             foreach (GltfImport import in _modelCache.Values) import?.Dispose();
             _modelCache.Clear();
         }

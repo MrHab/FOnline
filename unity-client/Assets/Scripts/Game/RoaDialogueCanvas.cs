@@ -43,6 +43,15 @@ namespace RealmOfAshes.Game
         private bool _boardMode;
         private bool _serviceMode;
         private RectTransform _scrollArea;
+        private ScrollRect _scroll;
+        private RectTransform _close;
+        private Text _closeLabel;
+        private LayoutElement _lineLayout;
+        private LayoutElement _statusLayout;
+        private Vector2 _layoutViewport;
+        private float _layoutScale = 1f;
+        private float _rowWidth;
+        private float _actionHeight;
         // Сервисы постоянной базы: снимок с сервера запрашивается один раз на
         // открытый диалог и обновляется после каждого действия.
         private string _serviceStateKey = string.Empty;
@@ -75,16 +84,20 @@ namespace RealmOfAshes.Game
             {
                 _boardMode = board;
                 _serviceMode = service;
-                _panel.sizeDelta = board ? new Vector2(820f, 680f)
-                    : service ? new Vector2(560f, 460f) : new Vector2(680f, 560f);
                 _line.gameObject.SetActive(!service);
-                Place(_scrollArea, 0f, 0f, 1f, 1f, new Vector2(14f, 34f),
-                    new Vector2(-14f, service ? -54f : -156f));
                 _root.SetActive(true);
+                _layoutViewport = Vector2.zero;
+                _scroll.StopMovement();
+                _list.anchoredPosition = Vector2.zero;
                 _refreshAt = 0f;
             }
 
-            if (Time.unscaledTime >= _refreshAt)
+            if ((_layoutViewport == Vector2.zero || !RoaUiPointerGesture.Active) && UpdateViewportLayout())
+                _refreshAt = 0f;
+
+            // Keep the pressed widget alive through pointer up/click. The
+            // periodic data refresh must not replace it during a gesture.
+            if (!RoaUiPointerGesture.Active && Time.unscaledTime >= _refreshAt)
             {
                 _refreshAt = Time.unscaledTime + 0.35f;
                 Refresh();
@@ -105,6 +118,7 @@ namespace RealmOfAshes.Game
             _canvas.sortingOrder = 42;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             RoaUiScale.Apply(scaler);
+            Canvas.ForceUpdateCanvases();
 
             _root = new GameObject("DialogueWindow", typeof(RectTransform));
             var rootRect = (RectTransform)_root.transform;
@@ -131,26 +145,22 @@ namespace RealmOfAshes.Game
             Place(_title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(16f, -44f), new Vector2(-56f, -8f));
 
             Button close = TextButton("Close", _panel, "×", 24, out Text closeText);
-            var closeRect = (RectTransform)close.transform;
-            closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, 1f);
-            closeRect.pivot = new Vector2(1f, 1f);
-            closeRect.anchoredPosition = new Vector2(-8f, -8f);
-            closeRect.sizeDelta = new Vector2(36f, 32f);
+            _close = (RectTransform)close.transform;
+            _close.anchorMin = _close.anchorMax = new Vector2(1f, 1f);
+            _close.pivot = new Vector2(1f, 1f);
+            _closeLabel = closeText;
             closeText.color = Accent;
             close.onClick.AddListener(() => Interaction.DialogueClose());
-
-            // Реплика — как #npc-dialogue-line: крупнее и курсивом.
-            _line = Label("Line", _panel, 15, TextAnchor.UpperLeft, Ink, FontStyle.Italic);
-            Place(_line.rectTransform, 0f, 1f, 1f, 1f, new Vector2(18f, -150f), new Vector2(-18f, -50f));
-            _line.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _line.verticalOverflow = VerticalWrapMode.Truncate;
 
             // Варианты — как #npc-dialogue-options.
             _scrollArea = Child("Scroll", _panel);
             Place(_scrollArea, 0f, 0f, 1f, 1f, new Vector2(14f, 34f), new Vector2(-14f, -156f));
-            var scroll = _scrollArea.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal = false;
-            RoaUiScroll.Configure(scroll);
+            _scroll = _scrollArea.gameObject.AddComponent<ScrollRect>();
+            _scroll.horizontal = false;
+            RoaUiScroll.Configure(_scroll);
+            _scroll.viewport = _scrollArea;
+            // Configure already created the raycast surface for touch drags.
+            _scrollArea.GetComponent<Graphic>().color = new Color(0f, 0f, 0f, 0.01f);
             _scrollArea.gameObject.AddComponent<RectMask2D>();
 
             _list = Child("List", _scrollArea);
@@ -163,12 +173,20 @@ namespace RealmOfAshes.Game
             layout.padding = new RectOffset(4, 4, 4, 4);
             layout.childForceExpandHeight = false;
             layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childControlWidth = true;
             var fitter = _list.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            scroll.content = _list;
+            _scroll.content = _list;
 
-            _status = Label("Status", _panel, 12, TextAnchor.MiddleCenter, InkDim);
-            Place(_status.rectTransform, 0f, 0f, 1f, 0f, new Vector2(16f, 6f), new Vector2(-16f, 30f));
+            // Speech and status share the scroll area with the choices. Long
+            // dialogue remains readable even on a short landscape viewport.
+            _line = Label("Line", _list, 15, TextAnchor.UpperLeft, Ink, FontStyle.Italic);
+            _line.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _lineLayout = _line.gameObject.AddComponent<LayoutElement>();
+            _status = Label("Status", _list, 14, TextAnchor.UpperLeft, InkDim);
+            _status.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _statusLayout = _status.gameObject.AddComponent<LayoutElement>();
 
             _root.SetActive(false);
         }
@@ -177,26 +195,101 @@ namespace RealmOfAshes.Game
 
         private void Refresh()
         {
+            // A short list has no normalized scroll range. Keep the distance read from its top.
+            float scrollOffset = _list.anchoredPosition.y;
             _title.text = _serviceMode ? "Услуги: " + Interaction.DialogueTitle : Interaction.DialogueTitle;
             _status.text = Interaction.DialogueStatus;
+            LayoutFrame();
 
-            foreach (GameObject row in _rows) Destroy(row);
+            foreach (GameObject row in _rows) { row.SetActive(false); Destroy(row); }
             _rows.Clear();
 
             if (_boardMode) RefreshBoard();
             else if (_serviceMode) RefreshService();
             else RefreshNpc();
 
+            _lineLayout.preferredHeight = MeasureHeight(_line, _rowWidth) + Pixels(8f);
+            _status.gameObject.SetActive(!string.IsNullOrEmpty(_status.text));
+            _statusLayout.preferredHeight = MeasureHeight(_status, _rowWidth) + Pixels(8f);
+            _status.transform.SetAsLastSibling();
+
             // Ширина рядов известна только после пересчёта LayoutGroup; без
             // этого перенос строк (Wrap) в свежесозданных карточках не
             // срабатывает и описания уезжают за край.
             LayoutRebuilder.ForceRebuildLayoutImmediate(_list);
+            float maxOffset = Mathf.Max(0f, _list.rect.height - _scrollArea.rect.height);
+            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, Mathf.Clamp(scrollOffset, 0f, maxOffset));
+        }
+
+        private float Pixels(float value) => value / _layoutScale;
+
+        private int FontPixels(int value) => Mathf.CeilToInt(Mathf.Max(14, value) / _layoutScale);
+
+        private bool UpdateViewportLayout()
+        {
+            float scale = Mathf.Max(0.01f, _canvas.scaleFactor);
+            Vector2 viewport = ((RectTransform)_canvas.transform).rect.size * scale;
+            if (viewport.x <= 0f || viewport.y <= 0f) return false;
+            if ((viewport - _layoutViewport).sqrMagnitude <= 1f && Mathf.Approximately(scale, _layoutScale))
+                return false;
+            _layoutViewport = viewport;
+            _layoutScale = scale;
+            bool compact = Application.isMobilePlatform || RoaGameBootstrap.Active?.Combat?.MobileInputMode == true
+                || viewport.x < 1000f || viewport.y < 600f;
+            _actionHeight = Pixels(compact ? 44f : 32f);
+            float width = _boardMode ? 820f : _serviceMode ? 600f : 720f;
+            float height = _boardMode ? 680f : _serviceMode ? 480f : 600f;
+            _panel.sizeDelta = new Vector2(Pixels(Mathf.Min(width, Mathf.Max(1f, viewport.x - 24f))),
+                Pixels(Mathf.Min(height, Mathf.Max(1f, viewport.y - 24f))));
+            var layout = _list.GetComponent<VerticalLayoutGroup>();
+            int padding = Mathf.CeilToInt(Pixels(4f));
+            layout.padding = new RectOffset(padding, padding, padding, padding);
+            layout.spacing = Pixels(6f);
+            _rowWidth = Mathf.Max(Pixels(1f), _panel.sizeDelta.x - Pixels(24f) - padding * 2f);
+            _title.fontSize = FontPixels(20);
+            _line.fontSize = FontPixels(15);
+            _status.fontSize = FontPixels(14);
+            _closeLabel.fontSize = FontPixels(24);
+            Stretch(_closeLabel.rectTransform, Pixels(2f));
+            _close.anchoredPosition = new Vector2(-Pixels(8f), -Pixels(8f));
+            _close.sizeDelta = new Vector2(_actionHeight, _actionHeight);
+            return true;
+        }
+
+        private void LayoutFrame()
+        {
+            float titleWidth = Mathf.Max(Pixels(1f), _panel.sizeDelta.x - _actionHeight - Pixels(36f));
+            _title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            float titleHeight = Mathf.Max(Pixels(24f), MeasureHeight(_title, titleWidth));
+            float header = Mathf.Max(_actionHeight, titleHeight) + Pixels(16f);
+            Place(_title.rectTransform, 0f, 1f, 1f, 1f,
+                new Vector2(Pixels(12f), -header + Pixels(8f)),
+                new Vector2(-_actionHeight - Pixels(20f), -Pixels(8f)));
+            Place(_scrollArea, 0f, 0f, 1f, 1f, new Vector2(Pixels(12f), Pixels(12f)),
+                new Vector2(-Pixels(12f), -header - Pixels(4f)));
+        }
+
+        private static float MeasureHeight(Text text, float width)
+        {
+            if (string.IsNullOrEmpty(text.text)) return 0f;
+            TextGenerationSettings settings = text.GetGenerationSettings(new Vector2(width, 0f));
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            return Mathf.Ceil(text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings) / text.pixelsPerUnit);
+        }
+
+        private static float MeasureWidth(Text text)
+        {
+            TextGenerationSettings settings = text.GetGenerationSettings(Vector2.zero);
+            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return Mathf.Ceil(text.cachedTextGeneratorForLayout.GetPreferredWidth(text.text, settings) / text.pixelsPerUnit);
         }
 
         private void RefreshNpc()
         {
             string personality = Interaction.NpcPersonality;
-            _line.text = "«" + Interaction.NpcSpeech + "»"
+            string speech = Interaction.NpcSpeech;
+            _line.text = "«" + speech + "»"
                 + (string.IsNullOrEmpty(personality) ? string.Empty : "\n\nХарактер: " + personality);
 
             RoaInteraction.OnboardingDialogueCard onboarding = Interaction.NpcOnboarding();
@@ -261,11 +354,27 @@ namespace RealmOfAshes.Game
                                 capturedQuest.Id, "outcome", capturedOutcome.Id)));
                         }
                     }
-                    AddCard(quest.Name + "  [" + quest.StateLabel + "]", quest.Description, actions);
+                    AddCard(quest.Name + "  [" + quest.StateLabel + "]",
+                        QuestCardDescription(quest.Description, quest.Dialogue, speech), actions);
                 }
             }
 
             AddOption("Уйти", () => Interaction.DialogueClose(), true);
+        }
+
+        // The NPC line already presents this exact authored speech. Keep the
+        // card's summary/objective and every different speech intact.
+        private static string QuestCardDescription(string description, string dialogue, string visibleSpeech)
+        {
+            if (string.IsNullOrEmpty(dialogue)
+                || !string.Equals(dialogue, visibleSpeech, System.StringComparison.Ordinal))
+                return description;
+            string quotation = "«" + dialogue + "»";
+            if (string.Equals(description, quotation, System.StringComparison.Ordinal))
+                return string.Empty;
+            string prefix = quotation + "\n\n";
+            return description != null && description.StartsWith(prefix, System.StringComparison.Ordinal)
+                ? description.Substring(prefix.Length) : description;
         }
 
         private void RefreshService()
@@ -323,7 +432,7 @@ namespace RealmOfAshes.Game
                 () => Interaction.JobBoardRefresh(), true);
         }
 
-        // --- Сервисы постоянной базы (медик, регистратор, аукцион, исследователь) ---
+        // --- Сервисы городских NPC (медик, регистратор, аукцион, исследователь) ---
 
         private void AddServiceOptions()
         {
@@ -361,7 +470,7 @@ namespace RealmOfAshes.Game
             };
             bool sent = service == "medic" ? RoaTerritoryNet.RequestMedicState(Interaction.Socket, completed)
                 : service == "repair" ? RoaTerritoryNet.RequestRepairState(Interaction.Socket, completed)
-                : service == "registrar" ? RoaTerritoryNet.RequestMembershipState(Interaction.Socket, completed)
+                : service == "registrar" ? RoaTerritoryNet.RequestContractOffer(Interaction.Socket, completed)
                 : false;
             if (!sent) _servicePending = false;
         }
@@ -445,7 +554,12 @@ namespace RealmOfAshes.Game
         private void AddRegistrarOptions()
         {
             AddHeading("РЕГИСТРАТОР ФРАКЦИИ");
-            string baseFaction = Interaction.NpcTerritoryFactionId;
+            JObject offer = _serviceState?["contract"] as JObject;
+            string baseFaction = offer?["registrarFactionId"]?.ToString() ?? string.Empty;
+            bool canSign = false;
+            foreach (JToken token in offer?["factions"] as JArray ?? new JArray())
+                if (token?["factionId"]?.ToString() == baseFaction && token?["canSign"]?.Value<bool>() == true)
+                    canSign = true;
             JObject membership = _serviceState?["membership"] as JObject;
             string current = membership?["factionId"]?.ToString() ?? string.Empty;
             bool locked = membership?["changeLocked"]?.Value<bool>() == true;
@@ -456,15 +570,15 @@ namespace RealmOfAshes.Game
             if (_serviceState == null) body = _servicePending ? "Проверяю записи…" : "Нет данных.";
             else if (string.IsNullOrEmpty(current))
             {
-                body = "Вы не состоите ни в одной фракции Сердцевины.\nЧленство даёт вход в центральную зону через платформу базы; сменить фракцию можно раз в "
+                body = "Вы не состоите во фракции. Вступить можно здесь, у городского регистратора.\nВход в Сердцевину находится в её зоне мира; сменить фракцию можно раз в "
                     + System.Math.Max(1, (membership?["changeCooldownMs"]?.Value<long>() ?? 259200000) / 3600000) + " ч.";
-                if (!string.IsNullOrEmpty(baseFaction))
+                if (canSign)
                     actions.Add(("Вступить: " + baseFaction, () => RoaTerritoryNet.JoinFaction(Interaction.Socket, baseFaction, AfterServiceAction)));
             }
             else
             {
                 body = "Ваша фракция: " + current + (locked ? "\nСмена возможна через " + hoursLeft + " ч." : "\nСмена фракции доступна.");
-                if (!locked && !string.IsNullOrEmpty(baseFaction) && baseFaction != current)
+                if (!locked && canSign && baseFaction != current)
                     actions.Add(("Перейти: " + baseFaction, () => RoaTerritoryNet.JoinFaction(Interaction.Socket, baseFaction, AfterServiceAction)));
                 if (!locked) actions.Add(("Покинуть фракцию", () => RoaTerritoryNet.LeaveFaction(Interaction.Socket, AfterServiceAction)));
             }
@@ -507,10 +621,12 @@ namespace RealmOfAshes.Game
         {
             var row = new GameObject("Heading", typeof(RectTransform));
             row.transform.SetParent(_list, false);
-            row.AddComponent<LayoutElement>().preferredHeight = 24f;
-            Text text = Label("Text", (RectTransform)row.transform, 12, TextAnchor.LowerLeft, InkDim, FontStyle.Bold);
-            Stretch(text.rectTransform, 4f);
+            Text text = Label("Text", (RectTransform)row.transform, 14, TextAnchor.LowerLeft, InkDim, FontStyle.Bold);
+            Stretch(text.rectTransform, Pixels(4f));
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.text = caption;
+            row.AddComponent<LayoutElement>().preferredHeight = Mathf.Max(Pixels(24f),
+                MeasureHeight(text, _rowWidth - Pixels(8f)) + Pixels(8f));
             _rows.Add(row);
         }
 
@@ -519,66 +635,99 @@ namespace RealmOfAshes.Game
         {
             var row = new GameObject("Option", typeof(RectTransform));
             row.transform.SetParent(_list, false);
-            row.AddComponent<LayoutElement>().preferredHeight = 36f;
             var back = row.AddComponent<Image>();
             back.color = secondary ? RowBg : OptionBg;
             var button = row.AddComponent<Button>();
             button.targetGraphic = back;
             Text text = Label("Text", (RectTransform)row.transform, 14, TextAnchor.MiddleLeft,
                 secondary ? Ink : Accent, FontStyle.Bold);
-            Place(text.rectTransform, 0f, 0f, 1f, 1f, new Vector2(12f, 0f), new Vector2(-12f, 0f));
+            Place(text.rectTransform, 0f, 0f, 1f, 1f, new Vector2(Pixels(12f), Pixels(6f)),
+                new Vector2(-Pixels(12f), -Pixels(6f)));
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.text = "▸ " + caption;
+            row.AddComponent<LayoutElement>().preferredHeight = Mathf.Max(_actionHeight,
+                MeasureHeight(text, _rowWidth - Pixels(24f)) + Pixels(12f));
             button.onClick.AddListener(() => { onClick(); _refreshAt = Time.unscaledTime + 0.4f; });
             _rows.Add(row);
         }
 
         private void AddCard(string title, string body, List<(string, System.Action)> actions)
         {
-            // Оценка высоты с учётом переноса: ~85 символов в строке при ширине карточки и шрифте 11.
-            int lines = 1;
-            if (!string.IsNullOrEmpty(body))
-                foreach (string segment in body.Split('\n'))
-                    lines += Mathf.Max(1, Mathf.CeilToInt(segment.Length / 85f));
-            float height = 26f + lines * 16f + (actions != null && actions.Count > 0 ? 32f : 4f);
-
             var row = new GameObject("Card", typeof(RectTransform));
             row.transform.SetParent(_list, false);
-            row.AddComponent<LayoutElement>().preferredHeight = height;
+            var element = row.AddComponent<LayoutElement>();
             row.AddComponent<Image>().color = RowBg;
+            float inset = Pixels(8f);
+            float gap = Pixels(6f);
+            float contentWidth = Mathf.Max(Pixels(1f), _rowWidth - inset * 2f);
+            float y = inset;
 
             Text head = Label("Title", (RectTransform)row.transform, 14, TextAnchor.UpperLeft, Ink, FontStyle.Bold);
-            Place(head.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -24f), new Vector2(-8f, -4f));
+            head.horizontalOverflow = HorizontalWrapMode.Wrap;
             head.text = title;
+            float titleHeight = MeasureHeight(head, contentWidth);
+            Place(head.rectTransform, 0f, 1f, 1f, 1f, new Vector2(inset, -y - titleHeight), new Vector2(-inset, -y));
+            y += titleHeight + gap;
 
             if (!string.IsNullOrEmpty(body))
             {
-                Text text = Label("Body", (RectTransform)row.transform, 12, TextAnchor.UpperLeft, InkDim);
-                Place(text.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -26f - lines * 16f), new Vector2(-8f, -26f));
+                Text text = Label("Body", (RectTransform)row.transform, 14, TextAnchor.UpperLeft, InkDim);
                 text.horizontalOverflow = HorizontalWrapMode.Wrap;
                 text.text = body;
+                float bodyHeight = MeasureHeight(text, contentWidth);
+                Place(text.rectTransform, 0f, 1f, 1f, 1f, new Vector2(inset, -y - bodyHeight), new Vector2(-inset, -y));
+                y += bodyHeight + gap;
             }
 
-            if (actions != null)
+            if (actions != null && actions.Count > 0)
             {
-                float x = 8f;
+                // Measure labels in the same font used to draw them. Pack one
+                // row at a time; an oversized caption wraps inside the card.
+                var buttons = new List<(RectTransform Rect, float Width)>();
+                float x = 0f;
+                float rowHeight = 0f;
                 foreach ((string caption, System.Action onClick) in actions)
                 {
-                    Button button = TextButton("Action", (RectTransform)row.transform, caption, 12, out Text label);
+                    Button button = TextButton("Action", (RectTransform)row.transform, caption, 14, out Text label);
                     var rect = (RectTransform)button.transform;
-                    rect.anchorMin = rect.anchorMax = Vector2.zero;
-                    rect.pivot = Vector2.zero;
-                    float width = Mathf.Max(96f, caption.Length * 8f + 24f);
-                    rect.anchoredPosition = new Vector2(x, 5f);
-                    rect.sizeDelta = new Vector2(width, 24f);
-                    x += width + 6f;
+                    label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    float width = Mathf.Min(contentWidth, Mathf.Max(Pixels(96f), MeasureWidth(label) + Pixels(24f)));
+                    float height = Mathf.Max(_actionHeight, MeasureHeight(label, width - Pixels(24f)) + Pixels(12f));
+                    if (buttons.Count > 0 && x + width > contentWidth)
+                    {
+                        PlaceActionRow(buttons, inset, y, gap, rowHeight);
+                        y += rowHeight + gap;
+                        buttons.Clear();
+                        x = rowHeight = 0f;
+                    }
+                    buttons.Add((rect, width));
+                    x += width + gap;
+                    rowHeight = Mathf.Max(rowHeight, height);
                     button.GetComponent<Image>().color = OptionBg;
                     label.color = Accent;
                     System.Action act = onClick;
                     button.onClick.AddListener(() => { act(); _refreshAt = Time.unscaledTime + 0.4f; });
                 }
+                PlaceActionRow(buttons, inset, y, gap, rowHeight);
+                y += rowHeight;
             }
 
+            element.preferredHeight = y + inset;
             _rows.Add(row);
+        }
+
+        private static void PlaceActionRow(List<(RectTransform Rect, float Width)> buttons,
+            float inset, float top, float gap, float height)
+        {
+            float x = inset;
+            foreach (var button in buttons)
+            {
+                button.Rect.anchorMin = button.Rect.anchorMax = new Vector2(0f, 1f);
+                button.Rect.pivot = new Vector2(0f, 1f);
+                button.Rect.anchoredPosition = new Vector2(x, -top);
+                button.Rect.sizeDelta = new Vector2(button.Width, height);
+                x += button.Width + gap;
+            }
         }
 
         private static RectTransform Child(string name, RectTransform parent)
@@ -606,13 +755,13 @@ namespace RealmOfAshes.Game
             rect.offsetMax = offsetMax;
         }
 
-        private static Text Label(string name, RectTransform parent, int size, TextAnchor anchor,
+        private Text Label(string name, RectTransform parent, int size, TextAnchor anchor,
                                   Color color, FontStyle style = FontStyle.Normal)
         {
             RectTransform rect = Child(name, parent);
             var text = rect.gameObject.AddComponent<Text>();
             text.font = RoaUiFont.Default;
-            text.fontSize = size;
+            text.fontSize = FontPixels(size);
             text.alignment = anchor;
             text.color = color;
             text.fontStyle = style;
@@ -622,7 +771,7 @@ namespace RealmOfAshes.Game
             return text;
         }
 
-        private static Button TextButton(string name, RectTransform parent, string caption, int size, out Text label)
+        private Button TextButton(string name, RectTransform parent, string caption, int size, out Text label)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -631,7 +780,8 @@ namespace RealmOfAshes.Game
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
             label = Label("Label", (RectTransform)go.transform, size, TextAnchor.MiddleCenter, Ink);
-            Stretch(label.rectTransform, 2f);
+            Place(label.rectTransform, 0f, 0f, 1f, 1f, new Vector2(Pixels(12f), Pixels(6f)),
+                new Vector2(-Pixels(12f), -Pixels(6f)));
             label.text = caption;
             return button;
         }

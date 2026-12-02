@@ -1,0 +1,133 @@
+{
+  "species": "mourner",
+  "label": "Плакальщик",
+  "file": "npc_kromka_mourner.glb",
+  "sha256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+  "bytes": 11027444,
+  "topology": {
+    "vertices": 9000,
+    "triangles": 17993,
+    "connectedComponents": 8,
+    "materialSlots": 1
+  },
+  "joints": 28,
+  "maxInfluences": 4,
+  "animations": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "lure",
+    "run",
+    "spillway_bite",
+    "walk"
+  ],
+  "groundContact": {
+    "idle": {
+      "sampledFrames": 65,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    },
+    "walk": {
+      "sampledFrames": 41,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0.007013,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.006013
+    },
+    "run": {
+      "sampledFrames": 25,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0.003389,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.002389
+    },
+    "attack": {
+      "sampledFrames": 33,
+      "minimumBeforeMetres": -0.012255,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.013255
+    },
+    "hurt": {
+      "sampledFrames": 17,
+      "minimumBeforeMetres": -0.004413,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.005413
+    },
+    "death": {
+      "sampledFrames": 37,
+      "minimumBeforeMetres": -0.352116,
+      "maximumBeforeMetres": 0.001026,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.353116
+    },
+    "lure": {
+      "sampledFrames": 49,
+      "minimumBeforeMetres": 0,
+      "maximumBeforeMetres": 0,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.001
+    },
+    "spillway_bite": {
+      "sampledFrames": 24,
+      "minimumBeforeMetres": -0.014858,
+      "maximumBeforeMetres": 0.001,
+      "minimumAfterMetres": 0.001,
+      "maximumAfterMetres": 0.001,
+      "maximumAbsoluteCorrectionMetres": 0.015858
+    }
+  },
+  "source": "Rodin Gen-2.5 Medium from three project concept views; project anatomical rig, skin and seven actions including paired throat-sac lure",
+  "rawSourceSHA256": "936f68933de401ed8147c7b1e714d362a9cf39162d0d85dff7ae9c4ffbd2db11",
+  "nativeTopology": {
+    "vertices": 12000,
+    "triangles": 24000,
+    "connectedComponents": 8,
+    "materialSlots": 1
+  },
+  "nativeScale": [
+    1,
+    1,
+    1
+  ],
+  "weightValidation": {
+    "maximumRestPoseDisplacementMetres": 1.3328003749250113e-07,
+    "maximumInfluences": 4
+  },
+  "motion": {
+    "source": "project authored short-legged four-beat walk, diagonal bound, paired vocal sacs and anatomical IK",
+    "deathStandingAxisDotUp": 0.090672,
+    "legCount": 4,
+    "attackTell": "lowered neck, opening jaw and forepaw plant before lunge and bite"
+  },
+  "status": "reference reconstruction; owner artistic acceptance pending",
+  "sourceDirectory": "art/models/mourner-waterworks",
+  "packedSourceSHA256": "183da539c4a248a49d8b221197becbff3dcf8fc0eade13cadd80eaaf4568482d",
+  "combatAnimations": {
+    "borrowed_voice": {
+      "clip": "lure",
+      "impact01": 0.65,
+      "seconds": 2.0,
+      "motion": "paired throat sacs inflate and jaw opens for the cry"
+    },
+    "spillway_bite": {
+      "clip": "spillway_bite",
+      "impact01": 0.65,
+      "seconds": 0.95,
+      "motion": "low neck thrust, front paw plant and jaw snap"
+    }
+  },
+  "combatAnimationSource": "tools\\blender\\build_creature_combat_animations.py",
+  "combatBlend": "mourner-combat.blend"
+}

@@ -1,0 +1,399 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "tutorialCaravanYard",
+  "theme": "Сборный двор №12: караван, учебные посты и ремонтный двор",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_tutorialCaravanYard_caravan_crates",
+    "room_tutorialCaravanYard_caravan_power",
+    "room_tutorialCaravanYard_mechanic_shelter",
+    "room_tutorialCaravanYard_medical_training",
+    "room_tutorialCaravanYard_medical_training_floor_14_10.75",
+    "room_tutorialCaravanYard_medical_training_floor_14_13.25",
+    "room_tutorialCaravanYard_medical_training_roof",
+    "room_tutorialCaravanYard_service_training",
+    "room_tutorialCaravanYard_service_training_floor_-23_4.75",
+    "room_tutorialCaravanYard_service_training_floor_-23_7.25",
+    "room_tutorialCaravanYard_service_training_roof",
+    "room_tutorialCaravanYard_tutorial_walk_0_-10",
+    "room_tutorialCaravanYard_tutorial_walk_0_-12.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_-15",
+    "room_tutorialCaravanYard_tutorial_walk_0_-17.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_-2.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_-20",
+    "room_tutorialCaravanYard_tutorial_walk_0_-22.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_-25",
+    "room_tutorialCaravanYard_tutorial_walk_0_-5",
+    "room_tutorialCaravanYard_tutorial_walk_0_-7.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_0",
+    "room_tutorialCaravanYard_tutorial_walk_0_10",
+    "room_tutorialCaravanYard_tutorial_walk_0_12.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_15",
+    "room_tutorialCaravanYard_tutorial_walk_0_17.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_2.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_20",
+    "room_tutorialCaravanYard_tutorial_walk_0_22.5",
+    "room_tutorialCaravanYard_tutorial_walk_0_25",
+    "room_tutorialCaravanYard_tutorial_walk_0_5",
+    "room_tutorialCaravanYard_tutorial_walk_0_7.5"
+  ],
+  "replacements": [
+    {
+      "id": "yard_repair_bench",
+      "prefab": "SM_Prop_Workbench_01",
+      "blocksMovement": false
+    },
+    {
+      "id": "yard_gate_left",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "yard_gate_right",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_tutorialCaravanYard_medical_training",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMedicalBay.prefab",
+      "x": 14,
+      "z": 12
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": 14,
+      "z": 12,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training_floor_14_10.75",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 14,
+      "z": 10.75,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training_floor_14_13.25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 14,
+      "z": 13.25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceSupplyBay.prefab",
+      "x": -23,
+      "z": 6
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -23,
+      "z": 6,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training_floor_-23_4.75",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -23,
+      "z": 4.75,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training_floor_-23_7.25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -23,
+      "z": 7.25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_mechanic_shelter",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": 26,
+      "z": 18
+    },
+    {
+      "id": "room_tutorialCaravanYard_caravan_crates",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 20,
+      "z": 24
+    },
+    {
+      "id": "room_tutorialCaravanYard_caravan_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 25,
+      "z": 25
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-22.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -22.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-20",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -20,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-17.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -17.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-15",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -15,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-12.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -12.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-10",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -10,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-7.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -7.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-2.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -2.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_0",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 0,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_2.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 2.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_7.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 7.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_10",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 10,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_12.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 12.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_15",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 15,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_17.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 17.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_20",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 20,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_22.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 22.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "caravan",
+      "x": 12,
+      "z": 23
+    },
+    {
+      "label": "training",
+      "x": 14,
+      "z": 12
+    }
+  ]
+}

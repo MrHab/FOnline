@@ -13,6 +13,7 @@ const VEHICLE_KINDS = new Set(['moped', 'motorcycle', 'pickup', 'truck']);
 const MAX_VEHICLE_SPEED = 20;
 const DEFAULT_TOGGLE_COOLDOWN_MS = 700;
 const DEFAULT_REVERSE_SPEED = 3.5;
+const VEHICLE_COMBAT_LOCK_MS = 10000;
 
 // Почему седок оказался на земле: клиент подбирает по причине строку для игрока.
 const DISMOUNT_REASONS = new Set(['request', 'hit', 'downed', 'stunned', 'unequipped', 'death']);
@@ -157,7 +158,7 @@ function vehicleForItem(catalog = {}, itemId = '') {
 /**
  * Почему сесть нельзя, или пустая строка. state — то, что сервер знает об игроке:
  * vehicle (надетый транспорт или null), dead, downed, stunned, inRoom,
- * lastToggleAt и now.
+ * lastAttackAt, lastDamageAt, lastToggleAt и now.
  */
 function vehicleMountRefusal(state = {}) {
   const vehicle = state.vehicle || null;
@@ -165,8 +166,20 @@ function vehicleMountRefusal(state = {}) {
   if (state.dead || state.downed) return 'Без сознания за руль не сесть.';
   if (state.stunned) return 'Оглушение: подождите, пока пройдёт.';
   if (!state.inRoom) return 'Транспорт вызывается только на месте.';
+  const combatRemainingMs = vehicleCombatRemainingMs(state);
+  if (combatRemainingMs > 0) return `В бою нельзя вызвать транспорт: подождите ${Math.ceil(combatRemainingMs / 1000)} с.`;
   if (state.blocked) return 'Здесь транспорту не встать: отойдите от стен, укрытий и людей.';
   return vehicleToggleRefusal(vehicle, state.lastToggleAt, state.now);
+}
+
+function vehicleCombatRemainingMs(state = {}) {
+  const attackAt = Number(state.lastAttackAt);
+  const damageAt = Number(state.lastDamageAt);
+  const lastCombatAt = Math.max(0, Number.isFinite(attackAt) ? attackAt : 0,
+    Number.isFinite(damageAt) ? damageAt : 0);
+  if (lastCombatAt <= 0) return 0;
+  const now = state.now == null ? Date.now() : Number(state.now);
+  return Number.isFinite(now) ? Math.max(0, Math.ceil(lastCombatAt + VEHICLE_COMBAT_LOCK_MS - now)) : 0;
 }
 
 /** Слишком частое «сел — слез» подряд: у мотора тоже есть стартер. */
@@ -238,6 +251,7 @@ module.exports = {
   vehicleHullCircles,
   vehicleForItem,
   vehicleMountRefusal,
+  vehicleCombatRemainingMs,
   vehicleToggleRefusal,
   publicMountedVehicle,
   mountedVehicleState,

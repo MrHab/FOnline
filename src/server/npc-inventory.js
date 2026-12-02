@@ -158,10 +158,10 @@ function buildFactionSupplyCatalog(state = {}, faction = '', traderProfiles = {}
   const derive = (id, amount, source) => {
     if (amount > 0) add(id, amount, source);
   };
-  if (has('ammoParts')) {
-    derive('ammo9', Number(amounts.ammoParts || 1) * 2.8, 'craft:ammoParts');
-    derive('ammo556', Number(amounts.ammoParts || 1) * 1.7, 'craft:ammoParts');
-    derive('shotgunShell', Number(amounts.ammoParts || 1) * 1.1, 'craft:ammoParts');
+  if (has('wood')) {
+    derive('ammo9', Number(amounts.wood || 1) * 2.8, 'craft:wood');
+    derive('ammo556', Number(amounts.wood || 1) * 1.7, 'craft:wood');
+    derive('shotgunShell', Number(amounts.wood || 1) * 1.1, 'craft:wood');
   }
   if (has('electronics') && has('chemicals')) derive('energyCell', Math.min(Number(amounts.electronics || 1) * 2.2, Number(amounts.chemicals || 1) * 6), 'craft:energyCell');
   if (has('oil') && has('chemicals')) derive('napalm', Math.min(Number(amounts.oil || 1) * 1.8, Number(amounts.chemicals || 1) * 4), 'craft:napalm');
@@ -170,10 +170,10 @@ function buildFactionSupplyCatalog(state = {}, faction = '', traderProfiles = {}
     derive('medkit', Number(amounts.medicine || 1) * 0.3, 'craft:medicine');
     derive('antibiotics', Number(amounts.medicine || 1) * 0.35, 'craft:medicine');
   }
-  if (has('scrap') && has('electronics')) derive('repairKit', Math.min(Number(amounts.scrap || 1) / 3, Number(amounts.electronics || 1)), 'craft:repairKit');
-  if (has('scrap')) derive('knife', Math.max(1, Number(amounts.scrap || 1) * 0.08), 'craft:scrap');
-  if (has('scrap') && has('wood')) derive('axe', Math.max(1, Math.min(Number(amounts.scrap || 1), Number(amounts.wood || 1)) * 0.08), 'craft:axe');
-  if (has('scrap') && has('ore')) derive('pickaxe', Math.max(1, Math.min(Number(amounts.scrap || 1), Number(amounts.ore || 1)) * 0.06), 'craft:pickaxe');
+  if (has('ore') && has('electronics')) derive('repairKit', Math.min(Number(amounts.ore || 1) / 3, Number(amounts.electronics || 1)), 'craft:repairKit');
+  if (has('ore')) derive('knife', Math.max(1, Number(amounts.ore || 1) * 0.08), 'craft:ore');
+  if (has('ore') && has('wood')) derive('axe', Math.max(1, Math.min(Number(amounts.ore || 1), Number(amounts.wood || 1)) * 0.08), 'craft:axe');
+  if (has('ore')) derive('pickaxe', Math.max(1, Number(amounts.ore || 1) * 0.06), 'craft:pickaxe');
 
   const doctrine = FACTION_DOCTRINES[group] || FACTION_DOCTRINES.neutral;
   const ammoIssuedWeapons = {
@@ -188,12 +188,12 @@ function buildFactionSupplyCatalog(state = {}, faction = '', traderProfiles = {}
     if (!has(ammoId)) continue;
     weaponIds.filter(id => doctrine.weapons.includes(id)).forEach(id => derive(id, 1, `arsenal:${ammoId}`));
   }
-  if (group === 'raiders' && has('scrap')) {
+  if (group === 'raiders' && has('ore')) {
     derive('leather', 1, 'raider:salvage');
     derive('helmet', 1, 'raider:salvage');
     derive('boots', 1, 'raider:salvage');
   }
-  if (group === 'mutants' && (has('scrap') || has('ore'))) {
+  if (group === 'mutants' && has('ore')) {
     derive('metalArmor', 1, 'mutant:forge');
     derive('reinforcedBoots', 1, 'mutant:forge');
   }
@@ -344,7 +344,7 @@ function buildFactionPersonalInventory(context = {}) {
   const has = id => itemAvailable(catalog, id);
 
   add('silver', startingNpcCaps({ seed, role, faction, wealth: catalog.wealth }));
-  if (has('water')) add('water', 1 + Math.floor(stableUnit(seed, 'water') * 2));
+  if (has('culinaryHerbs')) add('culinaryHerbs', 2 * (1 + Math.floor(stableUnit(seed, 'water') * 2)));
   if (has('food') && stableUnit(seed, 'food') > 0.22) add('food', 1);
 
   const weapon = weaponDefs[equipment.weapon] || null;
@@ -359,13 +359,14 @@ function buildFactionPersonalInventory(context = {}) {
     if (backup) add(backup, 1);
   }
   if (['worker', 'scavenger', 'hauler'].includes(role)) {
-    const material = ['scrap', 'wood', 'ore'].filter(has);
+    // Both former scrap and ore choices become ore; retain the authored roll weights.
+    const material = ['ore', 'wood', 'ore'].filter(has);
     const id = chooseStable(material, seed, 'worker-material');
     if (id) add(id, 1 + Math.floor(stableUnit(seed, 'worker-material-qty') * 3));
   }
   if (['craftsman', 'mechanic'].includes(role)) {
     if (has('repairKit') && stableUnit(seed, 'repair-kit') > 0.38) add('repairKit', 1);
-    if (has('scrap')) add('scrap', 1 + Math.floor(stableUnit(seed, 'craft-scrap') * 3));
+    if (has('ore')) add('ore', 1 + Math.floor(stableUnit(seed, 'craft-scrap') * 3));
   }
   if (role === 'medic' || (['guard', 'patrol'].includes(role) && stableUnit(seed, 'guard-aid') > 0.68)) {
     if (has('stim')) add('stim', 1 + (role === 'medic' ? Math.floor(stableUnit(seed, 'stim') * 2) : 0));
@@ -469,44 +470,6 @@ function buildPersonalTradeStock(actor = {}, context = {}) {
     .slice(0, 80);
 }
 
-function transferCorpseLoot(looter = {}, corpse = {}, context = {}) {
-  const allowed = typeof context.allowed === 'function' ? context.allowed : () => true;
-  const stackLimit = typeof context.stackLimit === 'function' ? context.stackLimit : () => 9999;
-  const itemWeight = typeof context.itemWeight === 'function' ? context.itemWeight : () => 0;
-  const priority = typeof context.priority === 'function' ? context.priority : () => 0;
-  const inventory = mergeRows(looter.inventory || [], allowed);
-  const corpseRows = mergeRows(corpse.loot || [], allowed)
-    .sort((a, b) => priority(b.id, b.qty) - priority(a.id, a.qty) || a.id.localeCompare(b.id));
-  const equipmentWeight = Object.values(looter.equipment || {}).reduce((sum, id) => {
-    if (!id || id === 'fists' || rowQty(inventory, id) > 0) return sum;
-    return sum + Math.max(0, Number(itemWeight(id) || 0));
-  }, 0);
-  const inventoryWeight = inventory.reduce((sum, row) => sum + Math.max(0, Number(itemWeight(row.id) || 0)) * row.qty, 0);
-  let freeWeight = Math.max(0, Number(context.capacity ?? Infinity) - inventoryWeight - equipmentWeight);
-  const taken = [];
-
-  for (const row of corpseRows) {
-    const have = rowQty(inventory, row.id);
-    const stackRoom = Math.max(0, Math.floor(Number(stackLimit(row.id) || 0)) - have);
-    if (stackRoom <= 0) continue;
-    const weight = Math.max(0, Number(itemWeight(row.id) || 0));
-    const byWeight = weight > 0 && Number.isFinite(freeWeight) ? Math.max(0, Math.floor((freeWeight + 0.0001) / weight)) : row.qty;
-    const qty = Math.min(row.qty, stackRoom, byWeight);
-    if (qty <= 0) continue;
-    const nextQty = have + qty;
-    const nextRows = setRowQty(inventory, row.id, nextQty);
-    inventory.length = 0;
-    inventory.push(...nextRows);
-    corpse.loot = setRowQty(corpse.loot || [], row.id, rowQty(corpse.loot || [], row.id) - qty);
-    if (Number.isFinite(freeWeight)) freeWeight = Math.max(0, freeWeight - weight * qty);
-    taken.push({ id: row.id, qty });
-  }
-  looter.inventory = mergeRows(inventory, allowed);
-  corpse.loot = mergeRows(corpse.loot || [], allowed);
-  corpse.looted = corpse.loot.length === 0;
-  return { taken, remaining: corpse.loot.map(row => ({ ...row })), freeWeight };
-}
-
 module.exports = {
   NPC_CAPS_INVENTORY_VERSION,
   NPC_PERSONAL_INVENTORY_VERSION,
@@ -523,7 +486,6 @@ module.exports = {
   prepareNpcWeapon,
   consumeNpcAmmo,
   buildPersonalTradeStock,
-  transferCorpseLoot,
   mergeRows,
   rowQty,
   setRowQty

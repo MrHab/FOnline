@@ -102,6 +102,7 @@ function boxCornersOfCapsule(shape) {
 
 // World-space ground shapes of one collider: { x, z, radius } or { x, z, sizeX, sizeZ, yaw }.
 function colliderShapes(shape) {
+  if(shape.kind==='authored-floor'){authoredFloorVertices(shape);return [];}
   if (shape.kind === 'box') {
     const rectangle = boxShape(shape.corners, shape.axes);
     return rectangle ? [rectangle] : [];
@@ -181,7 +182,8 @@ function colliderFootprint(colliders) {
     minZ = Math.min(minZ, z - pad); maxZ = Math.max(maxZ, z + pad);
   };
   for (const shape of colliders) {
-    if (shape.kind === 'box') for (const corner of shape.corners) take(corner[0], corner[2], 0);
+    if(shape.kind==='authored-floor')for(const point of authoredFloorVertices(shape))take(point[0],point[2],0);
+    else if (shape.kind === 'box') for (const corner of shape.corners) take(corner[0], corner[2], 0);
     else if (shape.kind === 'sphere') take(shape.center[0], shape.center[2], shape.radius * Math.max(...shape.scale));
     else {
       const axis = shape.axes[shape.direction];
@@ -193,6 +195,15 @@ function colliderFootprint(colliders) {
   }
   if (minX === Infinity) return null;
   return { x: round3(Math.max(0.2, maxX - minX)), z: round3(Math.max(0.2, maxZ - minZ)) };
+}
+
+// The scene reader has already bound the same enabled floor/filter/native mesh.
+// Recheck geometry at both consumers: this tag must never hide a body-height mesh.
+function authoredFloorVertices(shape) {
+  if(!Number.isFinite(shape.groundOffset)||!Array.isArray(shape.vertices)||!shape.vertices.length
+    ||shape.vertices.some(v=>!Array.isArray(v)||v.length!==3||v.some(n=>!Number.isFinite(n))||v[1]-shape.groundOffset>=WALK_BAND_BOTTOM))
+    throw new Error('authored floor mesh must be finite and wholly below the walking band');
+  return shape.vertices;
 }
 
 module.exports = {

@@ -1,0 +1,3019 @@
+{
+  "schema": "roa.creatureRagdollRecipe.v1",
+  "status": "AUTHORED_CANDIDATE_NOT_NATIVE_VALIDATED",
+  "budget": {
+    "maxActive": 12,
+    "maxBuildsPerFrame": 1,
+    "maxDistance": 45
+  },
+  "presets": {
+    "body": {
+      "limits": [
+        -18,
+        25,
+        15,
+        18
+      ]
+    },
+    "neck": {
+      "limits": [
+        -30,
+        45,
+        25,
+        30
+      ]
+    },
+    "head": {
+      "limits": [
+        -30,
+        60,
+        25,
+        35
+      ]
+    },
+    "upper": {
+      "limits": [
+        -45,
+        75,
+        20,
+        30
+      ]
+    },
+    "lower": {
+      "limits": [
+        -100,
+        5,
+        0,
+        0
+      ]
+    },
+    "hock": {
+      "limits": [
+        -35,
+        45,
+        8,
+        10
+      ]
+    },
+    "foot": {
+      "limits": [
+        -45,
+        55,
+        12,
+        18
+      ]
+    },
+    "tail": {
+      "limits": [
+        -25,
+        25,
+        20,
+        25
+      ]
+    },
+    "insectUpper": {
+      "limits": [
+        -35,
+        55,
+        15,
+        25
+      ]
+    },
+    "insectLower": {
+      "limits": [
+        -90,
+        5,
+        0,
+        0
+      ]
+    }
+  },
+  "profiles": [
+    {
+      "id": "burned",
+      "source": "public/assets/models/wasteland/npc_burned_bare.glb",
+      "sourceSHA256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "rootBone": "root",
+      "modelKeys": [
+        "kromkaBurned"
+      ],
+      "totalMass": 73.5,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "jaw"
+      ],
+      "parts": [
+        {
+          "bone": "pelvis",
+          "kind": "body",
+          "massShare": 11,
+          "radiusRange": [
+            0.03375,
+            0.135
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "spine_01"
+        },
+        {
+          "bone": "spine_01",
+          "kind": "body",
+          "massShare": 12,
+          "radiusRange": [
+            0.0375,
+            0.15
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "spine_02"
+        },
+        {
+          "bone": "spine_02",
+          "kind": "body",
+          "massShare": 10,
+          "radiusRange": [
+            0.0425,
+            0.17
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "neck_01"
+        },
+        {
+          "bone": "head",
+          "kind": "head",
+          "massShare": 4.5,
+          "radiusRange": [
+            0.02625,
+            0.105
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.16,
+            0.24
+          ],
+          "centerForward": 0.035
+        },
+        {
+          "bone": "upperarm_l",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.01625,
+            0.065
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "lowerarm_l",
+          "limits": [
+            -60,
+            120,
+            45,
+            80
+          ]
+        },
+        {
+          "bone": "lowerarm_l",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "hand_l",
+          "limits": [
+            0,
+            135,
+            0,
+            0
+          ]
+        },
+        {
+          "bone": "hand_l",
+          "kind": "foot",
+          "massShare": 2,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.1,
+            0.19
+          ]
+        },
+        {
+          "bone": "thigh_l",
+          "kind": "upper",
+          "massShare": 6,
+          "radiusRange": [
+            0.0225,
+            0.09
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "calf_l",
+          "limits": [
+            -45,
+            100,
+            20,
+            25
+          ]
+        },
+        {
+          "bone": "calf_l",
+          "kind": "lower",
+          "massShare": 3,
+          "radiusRange": [
+            0.0175,
+            0.07
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "foot_l",
+          "limits": [
+            0,
+            130,
+            0,
+            0
+          ]
+        },
+        {
+          "bone": "foot_l",
+          "kind": "foot",
+          "massShare": 2,
+          "radiusRange": [
+            0.0125,
+            0.05
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.13,
+            0.24
+          ]
+        },
+        {
+          "bone": "upperarm_r",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.01625,
+            0.065
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "lowerarm_r",
+          "limits": [
+            -60,
+            120,
+            45,
+            80
+          ]
+        },
+        {
+          "bone": "lowerarm_r",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "hand_r",
+          "limits": [
+            0,
+            135,
+            0,
+            0
+          ]
+        },
+        {
+          "bone": "hand_r",
+          "kind": "foot",
+          "massShare": 2,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.1,
+            0.19
+          ]
+        },
+        {
+          "bone": "thigh_r",
+          "kind": "upper",
+          "massShare": 6,
+          "radiusRange": [
+            0.0225,
+            0.09
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "calf_r",
+          "limits": [
+            -45,
+            100,
+            20,
+            25
+          ]
+        },
+        {
+          "bone": "calf_r",
+          "kind": "lower",
+          "massShare": 3,
+          "radiusRange": [
+            0.0175,
+            0.07
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "foot_r",
+          "limits": [
+            0,
+            130,
+            0,
+            0
+          ]
+        },
+        {
+          "bone": "foot_r",
+          "kind": "foot",
+          "massShare": 2,
+          "radiusRange": [
+            0.0125,
+            0.05
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.13,
+            0.24
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain."
+      ]
+    },
+    {
+      "id": "fold",
+      "source": "public/assets/models/wasteland/npc_fold_reference.glb",
+      "sourceSHA256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaFold"
+      ],
+      "totalMass": 150,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "Fold.L",
+        "Fold.R",
+        "Knuckles.L",
+        "Knuckles.R"
+      ],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 24,
+          "radiusRange": [
+            0.0725,
+            0.29
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Torso"
+        },
+        {
+          "bone": "Torso",
+          "kind": "body",
+          "massShare": 21,
+          "radiusRange": [
+            0.075,
+            0.3
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Neck"
+        },
+        {
+          "bone": "Neck",
+          "kind": "neck",
+          "massShare": 5,
+          "radiusRange": [
+            0.0425,
+            0.17
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 7,
+          "radiusRange": [
+            0.05,
+            0.2
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.18,
+            0.38
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kind": "upper",
+          "massShare": 9,
+          "radiusRange": [
+            0.0325,
+            0.13
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.L"
+        },
+        {
+          "bone": "FrontLower.L",
+          "kind": "lower",
+          "massShare": 6,
+          "radiusRange": [
+            0.025,
+            0.1
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.L"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kind": "foot",
+          "massShare": 3,
+          "radiusRange": [
+            0.0225,
+            0.09
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Knuckles.L"
+        },
+        {
+          "bone": "RearUpper.L",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.025,
+            0.1
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.L"
+        },
+        {
+          "bone": "RearLower.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.0175,
+            0.07
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.L"
+        },
+        {
+          "bone": "RearFoot.L",
+          "kind": "foot",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.015,
+            0.06
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.09,
+            0.19
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kind": "upper",
+          "massShare": 9,
+          "radiusRange": [
+            0.0325,
+            0.13
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.R"
+        },
+        {
+          "bone": "FrontLower.R",
+          "kind": "lower",
+          "massShare": 6,
+          "radiusRange": [
+            0.025,
+            0.1
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.R"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kind": "foot",
+          "massShare": 3,
+          "radiusRange": [
+            0.0225,
+            0.09
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Knuckles.R"
+        },
+        {
+          "bone": "RearUpper.R",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.025,
+            0.1
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.R"
+        },
+        {
+          "bone": "RearLower.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.0175,
+            0.07
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.R"
+        },
+        {
+          "bone": "RearFoot.R",
+          "kind": "foot",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.015,
+            0.06
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.09,
+            0.19
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain."
+      ]
+    },
+    {
+      "id": "rykhlyak",
+      "source": "public/assets/models/wasteland/npc_kromka_rykhlyak.glb",
+      "sourceSHA256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaRykhlyak"
+      ],
+      "totalMass": 110,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "Jaw",
+        "Ear.L",
+        "Ear.R"
+      ],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 25,
+          "radiusRange": [
+            0.055,
+            0.22
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Torso"
+        },
+        {
+          "bone": "Torso",
+          "kind": "body",
+          "massShare": 27,
+          "radiusRange": [
+            0.055,
+            0.22
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Neck"
+        },
+        {
+          "bone": "Neck",
+          "kind": "neck",
+          "massShare": 7,
+          "radiusRange": [
+            0.030250000000000003,
+            0.12100000000000001
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 8,
+          "radiusRange": [
+            0.035750000000000004,
+            0.14300000000000002
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.154,
+            0.396
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.022000000000000002,
+            0.08800000000000001
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.L"
+        },
+        {
+          "bone": "FrontLower.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.0165,
+            0.066
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.L"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.055,
+            0.198
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.0275,
+            0.11
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.L"
+        },
+        {
+          "bone": "RearLower.L",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.01925,
+            0.077
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.L"
+        },
+        {
+          "bone": "RearHock.L",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.L"
+        },
+        {
+          "bone": "RearFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.055,
+            0.198
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.022000000000000002,
+            0.08800000000000001
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.R"
+        },
+        {
+          "bone": "FrontLower.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.0165,
+            0.066
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.R"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.055,
+            0.198
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.0275,
+            0.11
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.R"
+        },
+        {
+          "bone": "RearLower.R",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.01925,
+            0.077
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.R"
+        },
+        {
+          "bone": "RearHock.R",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.R"
+        },
+        {
+          "bone": "RearFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01375,
+            0.055
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.055,
+            0.198
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kind": "tail",
+          "massShare": 2.0,
+          "radiusRange": [
+            0.01485,
+            0.0594
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail2",
+          "lengthRange": [
+            0.025,
+            0.154
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kind": "tail",
+          "massShare": 1.0,
+          "radiusRange": [
+            0.007425,
+            0.0297
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.025,
+            0.154
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain."
+      ]
+    },
+    {
+      "id": "listener",
+      "source": "public/assets/models/wasteland/npc_kromka_listener.glb",
+      "sourceSHA256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaListener"
+      ],
+      "totalMass": 75,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "Jaw",
+        "Hearing.L",
+        "Hearing.R"
+      ],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 25,
+          "radiusRange": [
+            0.045,
+            0.18
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Torso"
+        },
+        {
+          "bone": "Torso",
+          "kind": "body",
+          "massShare": 27,
+          "radiusRange": [
+            0.045,
+            0.18
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Neck"
+        },
+        {
+          "bone": "Neck",
+          "kind": "neck",
+          "massShare": 7,
+          "radiusRange": [
+            0.02475,
+            0.099
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 8,
+          "radiusRange": [
+            0.029249999999999998,
+            0.11699999999999999
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.126,
+            0.324
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.018,
+            0.072
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.L"
+        },
+        {
+          "bone": "FrontLower.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.0135,
+            0.054
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.L"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.045,
+            0.162
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.0225,
+            0.09
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.L"
+        },
+        {
+          "bone": "RearLower.L",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.01575,
+            0.063
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.L"
+        },
+        {
+          "bone": "RearHock.L",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.L"
+        },
+        {
+          "bone": "RearFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.045,
+            0.162
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.018,
+            0.072
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.R"
+        },
+        {
+          "bone": "FrontLower.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.0135,
+            0.054
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.R"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.045,
+            0.162
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.0225,
+            0.09
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.R"
+        },
+        {
+          "bone": "RearLower.R",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.01575,
+            0.063
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.R"
+        },
+        {
+          "bone": "RearHock.R",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.R"
+        },
+        {
+          "bone": "RearFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.045,
+            0.162
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kind": "tail",
+          "massShare": 2.0,
+          "radiusRange": [
+            0.012150000000000001,
+            0.048600000000000004
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail2",
+          "lengthRange": [
+            0.025,
+            0.126
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kind": "tail",
+          "massShare": 1.0,
+          "radiusRange": [
+            0.0060750000000000005,
+            0.024300000000000002
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.025,
+            0.126
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain."
+      ]
+    },
+    {
+      "id": "mourner",
+      "source": "public/assets/models/wasteland/npc_kromka_mourner.glb",
+      "sourceSHA256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaMourner"
+      ],
+      "totalMass": 90,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "Jaw",
+        "Ear.L",
+        "Ear.R",
+        "Throat.L",
+        "Throat.R"
+      ],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 25,
+          "radiusRange": [
+            0.0525,
+            0.21
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Torso"
+        },
+        {
+          "bone": "Torso",
+          "kind": "body",
+          "massShare": 27,
+          "radiusRange": [
+            0.0525,
+            0.21
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Neck"
+        },
+        {
+          "bone": "Neck",
+          "kind": "neck",
+          "massShare": 7,
+          "radiusRange": [
+            0.028875,
+            0.1155
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 8,
+          "radiusRange": [
+            0.034125,
+            0.1365
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.147,
+            0.378
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.021,
+            0.084
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.L"
+        },
+        {
+          "bone": "FrontLower.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.01575,
+            0.063
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.L"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.013125,
+            0.0525
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0525,
+            0.189
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.02625,
+            0.105
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.L"
+        },
+        {
+          "bone": "RearLower.L",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.018375,
+            0.0735
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.L"
+        },
+        {
+          "bone": "RearHock.L",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.013125,
+            0.0525
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.L"
+        },
+        {
+          "bone": "RearFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.013125,
+            0.0525
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0525,
+            0.189
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.021,
+            0.084
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.R"
+        },
+        {
+          "bone": "FrontLower.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.01575,
+            0.063
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.R"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.013125,
+            0.0525
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0525,
+            0.189
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.02625,
+            0.105
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.R"
+        },
+        {
+          "bone": "RearLower.R",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.018375,
+            0.0735
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.R"
+        },
+        {
+          "bone": "RearHock.R",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.013125,
+            0.0525
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.R"
+        },
+        {
+          "bone": "RearFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.013125,
+            0.0525
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0525,
+            0.189
+          ]
+        },
+        {
+          "bone": "Tail1",
+          "kind": "tail",
+          "massShare": 2.0,
+          "radiusRange": [
+            0.014175,
+            0.0567
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail2",
+          "lengthRange": [
+            0.025,
+            0.147
+          ]
+        },
+        {
+          "bone": "Tail2",
+          "kind": "tail",
+          "massShare": 1.0,
+          "radiusRange": [
+            0.0070875,
+            0.02835
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail3",
+          "lengthRange": [
+            0.025,
+            0.147
+          ]
+        },
+        {
+          "bone": "Tail3",
+          "kind": "tail",
+          "massShare": 0.6666666666666666,
+          "radiusRange": [
+            0.004725,
+            0.0189
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail4",
+          "lengthRange": [
+            0.025,
+            0.147
+          ]
+        },
+        {
+          "bone": "Tail4",
+          "kind": "tail",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.00354375,
+            0.014175
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.025,
+            0.147
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain."
+      ]
+    },
+    {
+      "id": "lantern",
+      "source": "public/assets/models/wasteland/npc_lantern_cow.glb",
+      "sourceSHA256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaLantern"
+      ],
+      "totalMass": 300,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "Jaw",
+        "Ear.L",
+        "Ear.R",
+        "Tail1",
+        "Tail2"
+      ],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 25,
+          "radiusRange": [
+            0.0775,
+            0.31
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Torso"
+        },
+        {
+          "bone": "Torso",
+          "kind": "body",
+          "massShare": 27,
+          "radiusRange": [
+            0.0775,
+            0.31
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Neck"
+        },
+        {
+          "bone": "Neck",
+          "kind": "neck",
+          "massShare": 7,
+          "radiusRange": [
+            0.042625,
+            0.1705
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 8,
+          "radiusRange": [
+            0.050375,
+            0.2015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.217,
+            0.558
+          ]
+        },
+        {
+          "bone": "FrontUpper.L",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.031,
+            0.124
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.L"
+        },
+        {
+          "bone": "FrontLower.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.02325,
+            0.093
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.L"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.019375,
+            0.0775
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0775,
+            0.279
+          ]
+        },
+        {
+          "bone": "RearUpper.L",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.03875,
+            0.155
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.L"
+        },
+        {
+          "bone": "RearLower.L",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.027125,
+            0.1085
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.L"
+        },
+        {
+          "bone": "RearHock.L",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.019375,
+            0.0775
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.L"
+        },
+        {
+          "bone": "RearFoot.L",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.019375,
+            0.0775
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0775,
+            0.279
+          ]
+        },
+        {
+          "bone": "FrontUpper.R",
+          "kind": "upper",
+          "massShare": 3,
+          "radiusRange": [
+            0.031,
+            0.124
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLower.R"
+        },
+        {
+          "bone": "FrontLower.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.02325,
+            0.093
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.R"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.019375,
+            0.0775
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0775,
+            0.279
+          ]
+        },
+        {
+          "bone": "RearUpper.R",
+          "kind": "upper",
+          "massShare": 4,
+          "radiusRange": [
+            0.03875,
+            0.155
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearLower.R"
+        },
+        {
+          "bone": "RearLower.R",
+          "kind": "lower",
+          "massShare": 2.5,
+          "radiusRange": [
+            0.027125,
+            0.1085
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearHock.R"
+        },
+        {
+          "bone": "RearHock.R",
+          "kind": "hock",
+          "massShare": 1,
+          "radiusRange": [
+            0.019375,
+            0.0775
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFoot.R"
+        },
+        {
+          "bone": "RearFoot.R",
+          "kind": "foot",
+          "massShare": 1,
+          "radiusRange": [
+            0.019375,
+            0.0775
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.0775,
+            0.279
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain.",
+        "Tail1/Tail2 have zero source skin influence. Tail remains rigid source geometry; this profile does not claim physical tail movement."
+      ]
+    },
+    {
+      "id": "dustling",
+      "source": "public/assets/models/wasteland/npc_kromka_dustling.glb",
+      "sourceSHA256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "rootBone": "Root",
+      "modelKeys": [
+        "kromkaDustling"
+      ],
+      "totalMass": 30,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.35,
+        "backVelocity": 0.3,
+        "contactPadding": 0.01,
+        "foldVelocity": 0.9
+      },
+      "excludedSupportBones": [
+        "ShellFront",
+        "ShellRear",
+        "Mandible.L",
+        "Mandible.R",
+        "AntennaTip.L",
+        "AntennaTip.R",
+        "AntennaBase.L",
+        "AntennaBase.R"
+      ],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 60,
+          "radiusRange": [
+            0.05,
+            0.2
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 15,
+          "radiusRange": [
+            0.0275,
+            0.11
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.08,
+            0.24
+          ]
+        },
+        {
+          "bone": "FrontCoxa.L",
+          "kind": "insectUpper",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.0095,
+            0.038
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFemur.L"
+        },
+        {
+          "bone": "FrontFemur.L",
+          "kind": "insectUpper",
+          "massShare": 1.2,
+          "radiusRange": [
+            0.008,
+            0.032
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontTibia.L"
+        },
+        {
+          "bone": "FrontTibia.L",
+          "kind": "insectLower",
+          "massShare": 1,
+          "radiusRange": [
+            0.0065,
+            0.026
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontTarsus.L"
+        },
+        {
+          "bone": "FrontTarsus.L",
+          "kind": "foot",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.0055,
+            0.022
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.035,
+            0.13
+          ]
+        },
+        {
+          "bone": "MiddleCoxa.L",
+          "kind": "insectUpper",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.0095,
+            0.038
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "MiddleFemur.L"
+        },
+        {
+          "bone": "MiddleFemur.L",
+          "kind": "insectUpper",
+          "massShare": 1.2,
+          "radiusRange": [
+            0.008,
+            0.032
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "MiddleTibia.L"
+        },
+        {
+          "bone": "MiddleTibia.L",
+          "kind": "insectLower",
+          "massShare": 1,
+          "radiusRange": [
+            0.0065,
+            0.026
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "MiddleTarsus.L"
+        },
+        {
+          "bone": "MiddleTarsus.L",
+          "kind": "foot",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.0055,
+            0.022
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.035,
+            0.13
+          ]
+        },
+        {
+          "bone": "RearCoxa.L",
+          "kind": "insectUpper",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.0095,
+            0.038
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFemur.L"
+        },
+        {
+          "bone": "RearFemur.L",
+          "kind": "insectUpper",
+          "massShare": 1.2,
+          "radiusRange": [
+            0.008,
+            0.032
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearTibia.L"
+        },
+        {
+          "bone": "RearTibia.L",
+          "kind": "insectLower",
+          "massShare": 1,
+          "radiusRange": [
+            0.0065,
+            0.026
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearTarsus.L"
+        },
+        {
+          "bone": "RearTarsus.L",
+          "kind": "foot",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.0055,
+            0.022
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.035,
+            0.13
+          ]
+        },
+        {
+          "bone": "FrontCoxa.R",
+          "kind": "insectUpper",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.0095,
+            0.038
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFemur.R"
+        },
+        {
+          "bone": "FrontFemur.R",
+          "kind": "insectUpper",
+          "massShare": 1.2,
+          "radiusRange": [
+            0.008,
+            0.032
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontTibia.R"
+        },
+        {
+          "bone": "FrontTibia.R",
+          "kind": "insectLower",
+          "massShare": 1,
+          "radiusRange": [
+            0.0065,
+            0.026
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontTarsus.R"
+        },
+        {
+          "bone": "FrontTarsus.R",
+          "kind": "foot",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.0055,
+            0.022
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.035,
+            0.13
+          ]
+        },
+        {
+          "bone": "MiddleCoxa.R",
+          "kind": "insectUpper",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.0095,
+            0.038
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "MiddleFemur.R"
+        },
+        {
+          "bone": "MiddleFemur.R",
+          "kind": "insectUpper",
+          "massShare": 1.2,
+          "radiusRange": [
+            0.008,
+            0.032
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "MiddleTibia.R"
+        },
+        {
+          "bone": "MiddleTibia.R",
+          "kind": "insectLower",
+          "massShare": 1,
+          "radiusRange": [
+            0.0065,
+            0.026
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "MiddleTarsus.R"
+        },
+        {
+          "bone": "MiddleTarsus.R",
+          "kind": "foot",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.0055,
+            0.022
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.035,
+            0.13
+          ]
+        },
+        {
+          "bone": "RearCoxa.R",
+          "kind": "insectUpper",
+          "massShare": 1.5,
+          "radiusRange": [
+            0.0095,
+            0.038
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearFemur.R"
+        },
+        {
+          "bone": "RearFemur.R",
+          "kind": "insectUpper",
+          "massShare": 1.2,
+          "radiusRange": [
+            0.008,
+            0.032
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearTibia.R"
+        },
+        {
+          "bone": "RearTibia.R",
+          "kind": "insectLower",
+          "massShare": 1,
+          "radiusRange": [
+            0.0065,
+            0.026
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "RearTarsus.R"
+        },
+        {
+          "bone": "RearTarsus.R",
+          "kind": "foot",
+          "massShare": 0.5,
+          "radiusRange": [
+            0.0055,
+            0.022
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.035,
+            0.13
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain."
+      ]
+    },
+    {
+      "id": "rat",
+      "source": "public/assets/models/wasteland/npc_rat.glb",
+      "sourceSHA256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+      "rootBone": "root",
+      "modelKeys": [
+        "kromkaRat"
+      ],
+      "totalMass": 4,
+      "anatomicalMass": true,
+      "timing": {
+        "animationSeconds": 0.12,
+        "blendSeconds": 0.18,
+        "minimumSeconds": 3.2,
+        "maximumSeconds": 8,
+        "sideVelocity": 0.12,
+        "backVelocity": 0.1,
+        "contactPadding": 0.003,
+        "foldVelocity": 0.5
+      },
+      "excludedSupportBones": [],
+      "parts": [
+        {
+          "bone": "Body",
+          "kind": "body",
+          "massShare": 27,
+          "radiusRange": [
+            0.01875,
+            0.075
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Shoulders"
+        },
+        {
+          "bone": "Shoulders",
+          "kind": "body",
+          "massShare": 18,
+          "radiusRange": [
+            0.01625,
+            0.065
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Neck"
+        },
+        {
+          "bone": "Neck",
+          "kind": "neck",
+          "massShare": 5,
+          "radiusRange": [
+            0.01,
+            0.04
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Head"
+        },
+        {
+          "bone": "Head",
+          "kind": "head",
+          "massShare": 10,
+          "radiusRange": [
+            0.01125,
+            0.045
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.04,
+            0.1
+          ]
+        },
+        {
+          "bone": "Back",
+          "kind": "body",
+          "massShare": 10,
+          "radiusRange": [
+            0.01625,
+            0.065
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail1"
+        },
+        {
+          "bone": "FrontLeg.L",
+          "kind": "upper",
+          "massShare": 2,
+          "radiusRange": [
+            0.006,
+            0.024
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontUpLeg.L"
+        },
+        {
+          "bone": "FrontUpLeg.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.00475,
+            0.019
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLowLeg.L"
+        },
+        {
+          "bone": "FrontLowLeg.L",
+          "kind": "lower",
+          "massShare": 1,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.L"
+        },
+        {
+          "bone": "FrontFoot.L",
+          "kind": "foot",
+          "massShare": 0.7,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.02,
+            0.06
+          ],
+          "parentBone": "FrontLowLeg.L"
+        },
+        {
+          "bone": "BackLeg.L",
+          "kind": "upper",
+          "massShare": 2,
+          "radiusRange": [
+            0.006,
+            0.024
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "BackUpLeg.L"
+        },
+        {
+          "bone": "BackUpLeg.L",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.00475,
+            0.019
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "BackLowLeg.L"
+        },
+        {
+          "bone": "BackLowLeg.L",
+          "kind": "lower",
+          "massShare": 1,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "BackFoot.L"
+        },
+        {
+          "bone": "BackFoot.L",
+          "kind": "foot",
+          "massShare": 0.7,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.02,
+            0.06
+          ],
+          "parentBone": "BackLowLeg.L"
+        },
+        {
+          "bone": "FrontLeg.R",
+          "kind": "upper",
+          "massShare": 2,
+          "radiusRange": [
+            0.006,
+            0.024
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontUpLeg.R"
+        },
+        {
+          "bone": "FrontUpLeg.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.00475,
+            0.019
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontLowLeg.R"
+        },
+        {
+          "bone": "FrontLowLeg.R",
+          "kind": "lower",
+          "massShare": 1,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "FrontFoot.R"
+        },
+        {
+          "bone": "FrontFoot.R",
+          "kind": "foot",
+          "massShare": 0.7,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.02,
+            0.06
+          ],
+          "parentBone": "FrontLowLeg.R"
+        },
+        {
+          "bone": "BackLeg.R",
+          "kind": "upper",
+          "massShare": 2,
+          "radiusRange": [
+            0.006,
+            0.024
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "BackUpLeg.R"
+        },
+        {
+          "bone": "BackUpLeg.R",
+          "kind": "lower",
+          "massShare": 2,
+          "radiusRange": [
+            0.00475,
+            0.019
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "BackLowLeg.R"
+        },
+        {
+          "bone": "BackLowLeg.R",
+          "kind": "lower",
+          "massShare": 1,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "BackFoot.R"
+        },
+        {
+          "bone": "BackFoot.R",
+          "kind": "foot",
+          "massShare": 0.7,
+          "radiusRange": [
+            0.00375,
+            0.015
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.02,
+            0.06
+          ],
+          "parentBone": "BackLowLeg.R"
+        },
+        {
+          "bone": "Tail1",
+          "kind": "tail",
+          "massShare": 1,
+          "radiusRange": [
+            0.003695652173913044,
+            0.014782608695652176
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail3",
+          "regionBones": [
+            "Tail1",
+            "Tail2"
+          ],
+          "lengthRange": [
+            0.04,
+            0.16
+          ]
+        },
+        {
+          "bone": "Tail3",
+          "kind": "tail",
+          "massShare": 1,
+          "radiusRange": [
+            0.002931034482758621,
+            0.011724137931034485
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "end": "Tail5",
+          "regionBones": [
+            "Tail3",
+            "Tail4"
+          ],
+          "lengthRange": [
+            0.04,
+            0.16
+          ]
+        },
+        {
+          "bone": "Tail5",
+          "kind": "tail",
+          "massShare": 1,
+          "radiusRange": [
+            0.002428571428571429,
+            0.009714285714285715
+          ],
+          "radiusQuantile": 0.5,
+          "axialWindow": [
+            0.12,
+            0.78
+          ],
+          "lengthRange": [
+            0.04,
+            0.16
+          ],
+          "regionBones": [
+            "Tail5",
+            "Tail6",
+            "Tail7"
+          ]
+        }
+      ],
+      "knownGaps": [
+        "Candidate only: native joint axes/stops, flesh contacts, source skin stretch, late handoff, reactivation and revival remain unverified.",
+        "Median local influence radius is clipped to an authored flesh cap; hard plates/claws are deliberately not covered as supports.",
+        "No source skin reweighting or bone pivot correction is performed. Source anatomical skin defects may remain.",
+        "Four source Foot nodes carry real skin weights but have parent=root. Explicit parentBone attaches them physically to the matching LowLeg; runtime must reconstruct neutral offsets using that override and set source world poses."
+      ]
+    }
+  ]
+}

@@ -217,6 +217,7 @@ namespace RealmOfAshes.Game
 
                 _modelObject = candidate;
                 _view = candidateView;
+                _view.SetOffscreenPresentation(true);
                 candidate = null;
                 SetLayerRecursively(_modelObject, PreviewLayer);
                 _view.ApplyAppearance(_wantedAppearance);

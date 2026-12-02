@@ -1,0 +1,1309 @@
+{
+  "schema": "roa.humanCorpseFinalCandidates.v1",
+  "status": "NATIVE_EQUIPMENT_REPROBE_REQUIRED",
+  "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+  "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+  "frozenGeometryExportSchema": "roa.humanCorpseGeometry.v1",
+  "canonicalTransferMode": "legacy-v1-root-bindpose-correction; new v2 exports are already rebased",
+  "geometryExportSHA256": "76977f93e52583cfaf407316da94ba43bdebe6d1b614b9dcaf484ee0b4b59975",
+  "transferManifestSHA256": "1d260441b59b7df392d45bcd8bca51843a87b99cec0778c5c43299309b2ea624",
+  "pass3FootwearHoldoutSHA256": "ab711c881022f8a521e80a3da1416c7ddafffef2639be5c5437d2096be2fdf1a",
+  "counts": {
+    "exact": 8,
+    "fitted": 36,
+    "footwearHoldout": 8
+  },
+  "entries": [
+    {
+      "key": "human|SM_Chr_Wanderer_Male_01|5678|1|9418ed0d",
+      "kind": "naked",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-SM_Chr_Wanderer_Male_01.bytes",
+      "bindingSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "0ef2c4b6251d9d80a338a4191ccf3b92fb08711d184f40f4184be85431e39197",
+      "vertexCount": 5678,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "4fe73b9f49721fe6eb071c491d69bfeb4a7f53abda89ae115cbc5c96c4e62471",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_base_male_medium|5678|1|9418ed0d",
+      "kind": "mask",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_base_male_medium.bytes",
+      "bindingSHA256": "b36fe94ab908580f4158eb6842610dd509d771aafb3e34be69270eb9bf06ac1c",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "b8dd45d6dcf3b5dc6fb2ff8ce5762b2dfae22cd613fc0e96b0be42ff617aa6c0",
+      "vertexCount": 5678,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "b36fe94ab908580f4158eb6842610dd509d771aafb3e34be69270eb9bf06ac1c",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_base_no_feet_male_medium|5678|1|9418ed0d",
+      "kind": "mask",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_base_no_feet_male_medium.bytes",
+      "bindingSHA256": "982688ffcb202a7102ff8afc800f0dddde38f22787741981881bb2693530a849",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "d6f0447fbad6826ded80eb02ddee82fdd662d83390d0716080a532c746baccd6",
+      "vertexCount": 5678,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "982688ffcb202a7102ff8afc800f0dddde38f22787741981881bb2693530a849",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_body_no_feet_male_medium|5678|1|9418ed0d",
+      "kind": "mask",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_body_no_feet_male_medium.bytes",
+      "bindingSHA256": "69a6dd18fec96dec719a78d91ab8e87720d70feddd2e25ae2f8ff7b13f1c059d",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "21cc27a95899c0d64027bd4f62b9026f04859fcc4aa4ed32790c26928384cb28",
+      "vertexCount": 5678,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "69a6dd18fec96dec719a78d91ab8e87720d70feddd2e25ae2f8ff7b13f1c059d",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_leather_male_medium|4557|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_leather_male_medium.bytes",
+      "bindingSHA256": "bdcd3f8a4b2ffb06f0b47b193ccd2a96163f56de90f5f5a30673d23017ba7fb1",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "3ac66e1ea5da8aaa46811830b90d18511ee5a26bb6aafb637015c9d767bcdba9",
+      "vertexCount": 4557,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "eaeb851037b8676f501e1a9d8eac561de2093ba0dfe582c2e07c1a414292bbc6",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_leather_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 1.5971489,
+            "maximumJointErrorMetres": 0.005000289
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5147932423916608,
+      "stressHoldoutMaximum": 1.4240900978374074
+    },
+    {
+      "key": "human|apocalypse_leather_full_male_medium|4557|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_leather_full_male_medium.bytes",
+      "bindingSHA256": "e7ae73459f0e9d57858b45b2880a1319363e5dd22e31bb83382bf1499848cc04",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "6a7764fd032398a358a67e70bc9b745dd233c7f3f2ab2158dd1f6b24db00eef2",
+      "vertexCount": 4557,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "740c8860eef485d73c8e2f14f0eb4b37d7ff2bd9c6e8394161d8c98287bd5984",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-male-apocalypse_leather_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 0,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "normal",
+            "scenario": "ground",
+            "seconds": 3.21666431,
+            "maximumAngularExcessDegrees": 1.00013864,
+            "maximumJointErrorMetres": 0.00500026
+          },
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 30.9249573,
+            "maximumJointErrorMetres": 0.00500026
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.514336421149884,
+      "stressHoldoutMaximum": 1.4589673260162948
+    },
+    {
+      "key": "human|apocalypse_metalArmor_male_medium|6279|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_metalArmor_male_medium.bytes",
+      "bindingSHA256": "42c222adb32cdebd808c46c213356c5b02cde8b7aa02f499bfef445b3715c228",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "a35c619fe55007a60001e471f7eacdbc43779a91959baefbd206adbd37c0f760",
+      "vertexCount": 6279,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "39269188f0afbe1b6e5ef65bf65baf8333f257e7ac4fda1dd5abd35532eb67f6",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_metalArmor_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "slope",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 4.04324341,
+            "maximumJointErrorMetres": 0.00500041526
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.524326051914033,
+      "stressHoldoutMaximum": 1.429811141750282
+    },
+    {
+      "key": "human|apocalypse_metalArmor_full_male_medium|6279|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_metalArmor_full_male_medium.bytes",
+      "bindingSHA256": "1ffbd7c0c89946e0d79884badd094ab0ce89f87ce3a7deb36adb0962232c0ffe",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "9e9428272d53a323262eccffa694af19579911b5dd3f9fc2dea9f60d60dcc817",
+      "vertexCount": 6279,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "63ffc09c9bbda1680a1ad69a33be74a1c2464fbbe070051ab1dd642aa1726b8e",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-male-apocalypse_metalArmor_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5252882489218431,
+      "stressHoldoutMaximum": 1.4311668937411812
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_male_medium|4356|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_ballisticVest_male_medium.bytes",
+      "bindingSHA256": "14e9813d83d889a910e08043908ea1f32aad687b46336ff3cd14c5f1e3933fc5",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "4549d7a49efd4e10ca436bfa3bcbcfade2dff7418d85174e15be98626150b556",
+      "vertexCount": 4356,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "34eaeb3774add7d1474912e723e13b5c859b6e558faffa7744a4131427af2080",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_ballisticVest_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 1.61099815,
+            "maximumJointErrorMetres": 0.005000824
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5154839536033577,
+      "stressHoldoutMaximum": 1.5445832195225073
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_full_male_medium|4356|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_ballisticVest_full_male_medium.bytes",
+      "bindingSHA256": "9025b4740af0fa9fa9c46eead4cb48412a42906e5b5fc32825d421875c4e0cba",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "73406a78d6e5ba2321ac57091ceb010cf9c34f60e5a5cd28a56c387939785461",
+      "vertexCount": 4356,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "67b42df24c3254d15b849fcadbf4fcec310a1555879866808c83924f167d68a0",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-male-apocalypse_ballisticVest_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 4.595337,
+            "maximumJointErrorMetres": 0.005000824
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5153060713434976,
+      "stressHoldoutMaximum": 1.5316601447883822
+    },
+    {
+      "key": "human|apocalypse_combatArmor_male_medium|5897|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_combatArmor_male_medium.bytes",
+      "bindingSHA256": "0b38cf3759142a9a76452610ccfee9652adf4763380eecf30f0cffc48478e0bb",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "fd387d1a3316e8a58c71042a9aaab0c585e386d3a5b725a787d770b79e85704b",
+      "vertexCount": 5897,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "cf61b0d6b16092b61cde84997148e530335431e41e362a0f9d48a99f962acf7c",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_combatArmor_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "wall",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 10.9644775,
+            "maximumJointErrorMetres": 0.005001845
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5195755424987913,
+      "stressHoldoutMaximum": 1.4873216998835115
+    },
+    {
+      "key": "human|apocalypse_combatArmor_full_male_medium|5897|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_combatArmor_full_male_medium.bytes",
+      "bindingSHA256": "ab9540809d5740ca20839ae4addd6cae3d16735f829607882481bdddadc67f89",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "224aa1216d315edfad7e97339a766b49653097aabbf194cf0cf4cf69bd847c6f",
+      "vertexCount": 5897,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "10f4da36c5ebc2e1a649321dc6522fd9d4eefd647eefb3e656aa8b34d8a4571e",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-male-apocalypse_combatArmor_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "wall",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 4.88285255,
+            "maximumJointErrorMetres": 0.00500244647
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5196109452659892,
+      "stressHoldoutMaximum": 1.5308087177458212
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_male_medium|6377|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_heavyArmor_male_medium.bytes",
+      "bindingSHA256": "b1c787bffd8660ab05f476f3a00fc4a00de769620bdbf0389f0e10891191e815",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "cb98b3cda29b7029126572311f12b3213bb24368475ae6a6719472d46ab100b3",
+      "vertexCount": 6377,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "ad97028ea1b2f168e818303cf7dd349908a2204d9183b769573764139ff65ada",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 3,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-3/human-male-apocalypse_heavyArmor_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 4.650934,
+            "maximumJointErrorMetres": 0.005000249
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.563162222961168,
+      "stressHoldoutMaximum": 1.7485024599832666
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_full_male_medium|6377|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_heavyArmor_full_male_medium.bytes",
+      "bindingSHA256": "aaf63d7ac72f25b13b8f70c512d0f1a10c1a64b67fbb1a9d1b2d3caf8ada5f42",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "0f569b518825367752512e2917aff32a32fd0607edd32c166046328f25808694",
+      "vertexCount": 6377,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "2b10f9fd461f38e4bbc270cfdbaca991688dabe8eb7e3f16f3c09c30ff54a4c7",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 2,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-2/human-male-apocalypse_heavyArmor_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.550000131,
+            "maximumAngularExcessDegrees": 4.85866356,
+            "maximumJointErrorMetres": 0.00500025274
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5630425655090892,
+      "stressHoldoutMaximum": 1.6942704070647854
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_male_medium|4347|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_hazmatSuit_male_medium.bytes",
+      "bindingSHA256": "03642b12dd8dc576b9c1a3b7882ba90d8fb2e9dd69accacc7390c30d2b42cf45",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "c2195874b6c0dd53b9e36f4fe34601671cd43e614330789cbec077758656bd1e",
+      "vertexCount": 4347,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "76be241024ce65d8adc4ff8323664b3d1af46d900e92326812d4ac19ed5609b5",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 3,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-3/human-male-apocalypse_hazmatSuit_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.51543267044731,
+      "stressHoldoutMaximum": 1.533686777750427
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_full_male_medium|4347|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_hazmatSuit_full_male_medium.bytes",
+      "bindingSHA256": "34b55c956f3f1bf93d86c494da8fda13318f2163d00922e30d6542268e4a5729",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "17b9f2f28cac1e4162da02a450338a692d54d2dbfa57fd49cf6204a7c004997d",
+      "vertexCount": 4347,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "a2ea72985e85f1c180fa878bd5020e351da0c87b4c7757dd3fd7d51ea2185a9b",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 2,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-2/human-male-apocalypse_hazmatSuit_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "slope",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 3.62136841,
+            "maximumJointErrorMetres": 0.00500035146
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5149962057027424,
+      "stressHoldoutMaximum": 1.536429381547025
+    },
+    {
+      "key": "human|apocalypse_energySuit_male_medium|6193|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_energySuit_male_medium.bytes",
+      "bindingSHA256": "31053ac1de75ca025cc88e215dbbed69aaa019805b4dc6b218678a438dbb6f75",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "61baec24e91d1279abcd7b0404dbdcd54bc9bd8e1380c82c6f1a43f3a1364608",
+      "vertexCount": 6193,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "b4cd258ad959cab186ef9dd4765dada2837ab23c79d95727be91e1c79f4a2614",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 3,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-3/human-male-apocalypse_energySuit_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5503937629239237,
+      "stressHoldoutMaximum": 1.5864345991254238
+    },
+    {
+      "key": "human|apocalypse_energySuit_full_male_medium|6193|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_energySuit_full_male_medium.bytes",
+      "bindingSHA256": "212c01905b973dd14ea3b1c5cce2df129e64771bdf8c7c4367f1158eccd950f0",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "049e70f65c24a013045f03b83e2fd1f84f379cccef0e296d4efe7fe0787c86ba",
+      "vertexCount": 6193,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "592820e162f12890a0203196742f2fa75a8d7180012c209a67984e35f65259cf",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 2,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-2/human-male-apocalypse_energySuit_full_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 1.6105423,
+            "maximumJointErrorMetres": 0.005000824
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5488068928265382,
+      "stressHoldoutMaximum": 1.5845376863370775
+    },
+    {
+      "key": "human|apocalypse_footwear_boots_male_medium|4557|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_footwear_boots_male_medium.bytes",
+      "bindingSHA256": "7fca84c41458ec0972b9b396e10c00d4494057894c82c552a615263db835311e",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "f2bac77b5345465017c5ac835d5231e7dac853c66c103f0ee8da845f087b577b",
+      "vertexCount": 4557,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "e700139f8ee99e895605b170597e8015971d5c64f08b7e831cb12c0593d052c1",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_footwear_boots_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 1.5971489,
+            "maximumJointErrorMetres": 0.005000289
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.3383792916019033,
+      "stressHoldoutMaximum": 1.0947336571023438,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.10709687788953,
+      "crossOutfitStressMaximum": 1.089913664649142
+    },
+    {
+      "key": "human|apocalypse_footwear_scoutBoots_male_medium|5897|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_footwear_scoutBoots_male_medium.bytes",
+      "bindingSHA256": "48c4cab65c814447b1f60cfb22a368f8ebc318732a57130d3d9c36c5adfa5b7d",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "b5e5bfcba7d54165b9fef7a0c0c960cf00bbbececdcbb959baf7ab92540ce1e8",
+      "vertexCount": 5897,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "d0e3f73e58c817f3a2ff688001904cfb8afff4e76f0251a19c8ce195a321f43f",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_footwear_scoutBoots_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "slope",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 4.04324341,
+            "maximumJointErrorMetres": 0.00500041526
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.3418590092881288,
+      "stressHoldoutMaximum": 1.085246518333884,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.0839967984622543,
+      "crossOutfitStressMaximum": 1.1267271170611604
+    },
+    {
+      "key": "human|apocalypse_footwear_reinforcedBoots_male_medium|6377|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_footwear_reinforcedBoots_male_medium.bytes",
+      "bindingSHA256": "5ff8e3b23c6eedc200093c2d3d5bfac84d27904e5cb5dee0ce47413a7d004c4e",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "5981cc82fd0892e7c1c3624575a69fdc3c60c208edfce87b551fe5f9e1c327c2",
+      "vertexCount": 6377,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "270385b15f14ba721089cdc7764425f0368449907186a1c1a75fdb83d64427e1",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_footwear_reinforcedBoots_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 1.61099815,
+            "maximumJointErrorMetres": 0.005000824
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.3984755015320998,
+      "stressHoldoutMaximum": 1.0870433288895227,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.1001723407712092,
+      "crossOutfitStressMaximum": 1.0775816042607944
+    },
+    {
+      "key": "human|apocalypse_footwear_assaultBoots_male_medium|4347|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-male-apocalypse_footwear_assaultBoots_male_medium.bytes",
+      "bindingSHA256": "e942f383f35dc051449e1a69373d40de630db8fe19cd2105b6d7837afba8f957",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "ece0bf7d968abf1bcc2fc1abf44519dc6513192ba43f5a3ee095e926e136242f",
+      "vertexCount": 4347,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "a9653864509c17b9cd36301fb53f7643ec0e1f7cd988817370788e33421983a2",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-male-apocalypse_footwear_assaultBoots_male_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "wall",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 10.9644775,
+            "maximumJointErrorMetres": 0.005001845
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.2364668395006195,
+      "stressHoldoutMaximum": 1.0578329357330958,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.0548174698536732,
+      "crossOutfitStressMaximum": 1.064035846902158
+    },
+    {
+      "key": "human|SM_Chr_Scout_Female_01|5391|1|c3922ff3",
+      "kind": "naked",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-SM_Chr_Scout_Female_01.bytes",
+      "bindingSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "ba996baf9d8e26bf969f68e14d1e123a017c0dc655e9eb8868f8fbfa19e5a1ac",
+      "vertexCount": 5391,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "db180251d77b2449671018e18b568b58bafaac9d52e43411338d7f2a81755c12",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_base_female_medium|5391|1|c3922ff3",
+      "kind": "mask",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_base_female_medium.bytes",
+      "bindingSHA256": "cb8a6484ff36cc4cff882a6826c8e5f95a53342ab63dd015ae63c9307dbce86f",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "d0af4659a707876d355e135eb860c3f8d65182a1c87e799f57d8181ba2d95ddf",
+      "vertexCount": 5391,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "cb8a6484ff36cc4cff882a6826c8e5f95a53342ab63dd015ae63c9307dbce86f",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_base_no_feet_female_medium|5391|1|c3922ff3",
+      "kind": "mask",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_base_no_feet_female_medium.bytes",
+      "bindingSHA256": "6ff1b0542d4ad2fdbe7baa3f78c43d4ac988914fb4ebb39b3dbee7d304683c37",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "09c16893878b45cf6fcbd5bef6aab276c42548548bdf0f99209d04758980df5b",
+      "vertexCount": 5391,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "6ff1b0542d4ad2fdbe7baa3f78c43d4ac988914fb4ebb39b3dbee7d304683c37",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_body_no_feet_female_medium|5391|1|c3922ff3",
+      "kind": "mask",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_body_no_feet_female_medium.bytes",
+      "bindingSHA256": "50d32601c6f37a61a2a8160f0c363d13a25a24ff6de7459eaa4077d695445da6",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "e80f99243c42f79484192bb09c39d1196b58b2223955719d7b480a008438cc94",
+      "vertexCount": 5391,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "50d32601c6f37a61a2a8160f0c363d13a25a24ff6de7459eaa4077d695445da6",
+      "method": "exact-approved-or-index",
+      "fittedPass": null,
+      "fitReport": null,
+      "naturalCoverage": null,
+      "trainingMaximum": null,
+      "stressHoldoutMaximum": null
+    },
+    {
+      "key": "human|apocalypse_leather_female_medium|5512|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_leather_female_medium.bytes",
+      "bindingSHA256": "2ffdd112336035d1c23b1430958d67d8f507310dfdc8669e4d56ddb0018034ac",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "ad85b14d701233dc98ec8ba3c3d7e2ba04692da5f81f6abd63024ec4c91d64b9",
+      "vertexCount": 5512,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "c26aeed4c4945c5419f56f3b6265ff9beed101dab29dd021934bb89a0b0a90bb",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_leather_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 7.017027,
+            "maximumJointErrorMetres": 0.00500020664
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.4963452777957464,
+      "stressHoldoutMaximum": 1.2832303266157121
+    },
+    {
+      "key": "human|apocalypse_leather_full_female_medium|5512|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_leather_full_female_medium.bytes",
+      "bindingSHA256": "741f6880098ade7082d19329328cd1fe95c6bf2d3f3f6d46d6dc236732124585",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "6129e4f8dfba41853adc3c98ee3cf0ce3dadfb676130d5035986f6afd92cce0f",
+      "vertexCount": 5512,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "91c6e0eb0676eae9541a5a4140d2d14d774229f18a389563c3ef89759763fef2",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-female-apocalypse_leather_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.550000131,
+            "maximumAngularExcessDegrees": 2.66600132,
+            "maximumJointErrorMetres": 0.00500020664
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.496345430867837,
+      "stressHoldoutMaximum": 1.350943553690274
+    },
+    {
+      "key": "human|apocalypse_metalArmor_female_medium|6065|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_metalArmor_female_medium.bytes",
+      "bindingSHA256": "4a368d4e6e29db90fa5026db7315bf865ecb7d5eadbd56d1fbe793be6ba8b623",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "6776a7e0ffef7d5eb898ae78158a8a33bb5725c8e6d35981472f486ba7e8408a",
+      "vertexCount": 6065,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "442efd68f5c13b833160cbf8cd53426052d989d1bc433fcfbba7bba06e2ca044",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_metalArmor_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5028284023652887,
+      "stressHoldoutMaximum": 1.345548405897813
+    },
+    {
+      "key": "human|apocalypse_metalArmor_full_female_medium|6065|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_metalArmor_full_female_medium.bytes",
+      "bindingSHA256": "8d74c97c1eaf5b5575d75c66a3bee1d93622da381a0e6d7355835543cf09c91f",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "0d71395e70714117b390eddc5b052641050b2ee408734b110c08135437feb7dd",
+      "vertexCount": 6065,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "53c1b7d951393423e4606d96506a94aa4838025f507411b991b422ea460759f6",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-female-apocalypse_metalArmor_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "slope",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 3.46572876,
+            "maximumJointErrorMetres": 0.005000472
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.502798870229809,
+      "stressHoldoutMaximum": 1.3375297741632373
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_female_medium|6923|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_ballisticVest_female_medium.bytes",
+      "bindingSHA256": "1d86746e6ae2ae149ac77698e709e6db5438476d1bd0d0d1f0170377b3a4422c",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "23b462b8216a3d28b1bf01b8fa3e608d4a6fe5f5af3f2dbab15446ad3ab6dd31",
+      "vertexCount": 6923,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "48f492e7aa497fe371510b794f94d461bc6bb5391bf5cb5c28df27fe0e32bb54",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_ballisticVest_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5013178807490777,
+      "stressHoldoutMaximum": 1.3704642082684824
+    },
+    {
+      "key": "human|apocalypse_ballisticVest_full_female_medium|6923|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_ballisticVest_full_female_medium.bytes",
+      "bindingSHA256": "338efbd004586df269d6ec9085b6e1b6b4674936d62fb24461a7a699967ffcbc",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "854fbd7ec2e5d1fc9f3f10eddb66252f0162de38d7f1bad243c7dd4e78213097",
+      "vertexCount": 6923,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "a7e7ea58a1e488b06ed843e6c95bf7cdcb93f3cb356001d3095801c29f48dd6d",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-female-apocalypse_ballisticVest_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.550000131,
+            "maximumAngularExcessDegrees": 23.858551,
+            "maximumJointErrorMetres": 0.005001749
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5012782394078379,
+      "stressHoldoutMaximum": 1.3548878527263102
+    },
+    {
+      "key": "human|apocalypse_combatArmor_female_medium|5957|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_combatArmor_female_medium.bytes",
+      "bindingSHA256": "6c0c8244227190cb12a01b073c6a22a85f83a957861ed49e46de009d6952de4d",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "b0ea022552cdc7434faad885c1b9a2116831ab6025ec45f9a00def4738b1e79e",
+      "vertexCount": 5957,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "70aae98ca6765dae90bb03472bada0e7df7ab899aa1f7b020e4012df85fc2e7a",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_combatArmor_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "wall",
+            "seconds": 0.550000131,
+            "maximumAngularExcessDegrees": 8.50869751,
+            "maximumJointErrorMetres": 0.005002306
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.488907027950402,
+      "stressHoldoutMaximum": 1.3448221419552098
+    },
+    {
+      "key": "human|apocalypse_combatArmor_full_female_medium|5957|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_combatArmor_full_female_medium.bytes",
+      "bindingSHA256": "44da67a44d96024475543434e91862caf2ee225384c765a1c6ae66b1202301b0",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "ab7b3fb2143c3a1d66a6ba315d12d47e1b0f835db327d0bca0fd0c3b55ff6d37",
+      "vertexCount": 5957,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "7ab9f7a1632c23c8c9ec65c6dd3da96e0b003b6f4d5fadccf4eac97f12a91905",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 0,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-0/human-female-apocalypse_combatArmor_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "wall",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 18.5885925,
+            "maximumJointErrorMetres": 0.0050019375
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.4889071158705163,
+      "stressHoldoutMaximum": 1.3497810825434444
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_female_medium|6377|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_heavyArmor_female_medium.bytes",
+      "bindingSHA256": "f731f93caf3c51ddc8825af828005cb44561eebda5bf9266bd6935aea8202fc8",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "cb98b3cda29b7029126572311f12b3213bb24368475ae6a6719472d46ab100b3",
+      "vertexCount": 6377,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "ffa19e8e6dbbd6e093da980f5f1a2b0ce56b4ade5389e2c7cb67757884e4d49c",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 3,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-3/human-female-apocalypse_heavyArmor_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 28.4481735,
+            "maximumJointErrorMetres": 0.00500029931
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5065718993349497,
+      "stressHoldoutMaximum": 1.364604959213287
+    },
+    {
+      "key": "human|apocalypse_heavyArmor_full_female_medium|6377|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_heavyArmor_full_female_medium.bytes",
+      "bindingSHA256": "81d4db0c4e1846afdf2a9bd694f48b441ca03e0e3484c9bf7055f92c9aff9eca",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "0f569b518825367752512e2917aff32a32fd0607edd32c166046328f25808694",
+      "vertexCount": 6377,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "bc04fe4602d37cf5bc9ad019ca84f8dbeb5b0eb25bf85b48b0e63f62eb1e11e3",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 2,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-2/human-female-apocalypse_heavyArmor_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5333335,
+            "maximumAngularExcessDegrees": 13.9187927,
+            "maximumJointErrorMetres": 0.00500029931
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.5065718931871261,
+      "stressHoldoutMaximum": 1.3383141614788712
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_female_medium|4347|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_hazmatSuit_female_medium.bytes",
+      "bindingSHA256": "aaa432e04cee4d54bcf347b81a446a4cd6e3e113774f435df13aaba3734ada1d",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "5e020557c33c104eb92de61ada8772cdc3937224ba0be223c23df54f439a5945",
+      "vertexCount": 4347,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "87f567e27607e890e51c533f3dc58b94913fe1d15713024e48ea0ab19250a61b",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 3,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-3/human-female-apocalypse_hazmatSuit_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.512132285376826,
+      "stressHoldoutMaximum": 1.5106538821429951
+    },
+    {
+      "key": "human|apocalypse_hazmatSuit_full_female_medium|4347|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_hazmatSuit_full_female_medium.bytes",
+      "bindingSHA256": "4f48a05b2f9f828b8fa1bf7c4a3ad724f04e5f1569f2c7deb354aa944a1360ff",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "c407d0b3e3971aa7d09b3babd3a0b6d43d2051f6860f3a059dd9902776546e4c",
+      "vertexCount": 4347,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "f457846ab72d0ab248a5ee351ae6aad2d699e5774cd5ba2c846b2fd8fe18f1ff",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 2,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-2/human-female-apocalypse_hazmatSuit_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.513246660203809,
+      "stressHoldoutMaximum": 1.4397694798248928
+    },
+    {
+      "key": "human|apocalypse_energySuit_female_medium|5717|1|9418ed0d",
+      "kind": "garment",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_energySuit_female_medium.bytes",
+      "bindingSHA256": "820d1f88eaed11c1062713c32f788b872b00ca3460fd2269dcbfc0265313c6f5",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "e66f08bd8099fad76bc3117c59d55ba5446860898f58e2932a9f1b62cfacc614",
+      "vertexCount": 5717,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "53f4b72b0823637fbda5b7dcbabd5278d46a563452c87cd64e71003c96a0cf83",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 3,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-3/human-female-apocalypse_energySuit_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.5000002,
+            "maximumAngularExcessDegrees": 10.8737488,
+            "maximumJointErrorMetres": 0.005001749
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.4399302267718233,
+      "stressHoldoutMaximum": 1.2858362839246336
+    },
+    {
+      "key": "human|apocalypse_energySuit_full_female_medium|5717|1|9418ed0d",
+      "kind": "garment_full",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_energySuit_full_female_medium.bytes",
+      "bindingSHA256": "a5bb43a578e2178c5e998719465319884910f828a07c78fa5f83c02b54dd7740",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "85cd20de9ab5fb6d5f68d23c288b4aefa8a5803cecd24818cbdc1be80bde7fd4",
+      "vertexCount": 5717,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "34407498b9bf101b19b6e7035500c68a6d9b2e83097e75f8713ddfa2fda43102",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 2,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-2/human-female-apocalypse_energySuit_full_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "stairs",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 6.41601563,
+            "maximumJointErrorMetres": 0.005001749
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.4554133211148952,
+      "stressHoldoutMaximum": 1.287601656296748
+    },
+    {
+      "key": "human|apocalypse_footwear_boots_female_medium|5512|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_footwear_boots_female_medium.bytes",
+      "bindingSHA256": "84d61101f86ef145fe2481d90a193a87ddfdb0f9aae517f3918e61f066581229",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "f3783d3b9986f7e2a414b5e5c3552cc287394aa544b0b527034d968220852939",
+      "vertexCount": 5512,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "64434bc206881760ab1411985638b70b463aac49eb87d0b6392272e678ea89a3",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_footwear_boots_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "ground",
+            "seconds": 0.5166668,
+            "maximumAngularExcessDegrees": 7.017027,
+            "maximumJointErrorMetres": 0.00500020664
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.1987102925323725,
+      "stressHoldoutMaximum": 1.0756065710514409,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.1839766711763255,
+      "crossOutfitStressMaximum": 1.0831226203989177
+    },
+    {
+      "key": "human|apocalypse_footwear_scoutBoots_female_medium|5957|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_footwear_scoutBoots_female_medium.bytes",
+      "bindingSHA256": "2a2999b2e4022b51ef21f53ec06bceb1a09a34e2f9ed431aac7822bd6b0c2a41",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "87c6dea99c1afb0797bea86b0d892b3896b884ea957b7c7bd79195c7592fcb51",
+      "vertexCount": 5957,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "fb0620a9e790a7ba85e4f77da53f4ce8b8b8f268c4df45a25fae70fb9ae667b7",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_footwear_scoutBoots_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.209662478594475,
+      "stressHoldoutMaximum": 1.0449442563704099,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.1075164666446267,
+      "crossOutfitStressMaximum": 1.0517358719577365
+    },
+    {
+      "key": "human|apocalypse_footwear_reinforcedBoots_female_medium|6923|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_footwear_reinforcedBoots_female_medium.bytes",
+      "bindingSHA256": "0c7dff3b721922fc3d5e163786e17adb8a1ec10cf56a8f210b374f3c244615e0",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "41ea526bb572c2bcaeb7520f6cc60b5c20168e122ed4bbfd5a30298152ca7807",
+      "vertexCount": 6923,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "52597cf2166c5fcc1c9dc5362a662d5ef15332c13c06cfb2cea3fc6a0cece9ea",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_footwear_reinforcedBoots_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "excluded": [],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.2773976436166774,
+      "stressHoldoutMaximum": 1.0703149741629454,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.0867640590908376,
+      "crossOutfitStressMaximum": 1.0679200915526708
+    },
+    {
+      "key": "human|apocalypse_footwear_assaultBoots_female_medium|6065|1|9418ed0d",
+      "kind": "footwear",
+      "binding": "unity-client/Library/human-corpse-bindings/final-candidates/human-female-apocalypse_footwear_assaultBoots_female_medium.bytes",
+      "bindingSHA256": "69d38a4160c093c66408fc02148504f40cef9c05af226a193fbb57d5975d7c80",
+      "sourceSHA256": "8fffeab700475a751b3cf0d9357eec337ddba2275af903951eda7603fe5c305e",
+      "profileSHA256": "696ee870eb69f2155cca0a9037a364ba34fb934b9aa177f51fd88918ec32781d",
+      "geometrySHA256": "fb9fb4e4c719da013c307efb6a00934fef25a9b70fbdd03bc1cc9603e6bc1680",
+      "vertexCount": 6065,
+      "influencesMaximum": 8,
+      "sourceCandidateSHA256": "4dd3622caee22ecadda12c2728daadc579f4131a8d32ab9e8d0bfc71a6c4ac57",
+      "method": "fixed-150-author32-seed1942",
+      "fittedPass": 1,
+      "fitReport": "unity-client/Library/human-corpse-bindings/fitted-pass-1/human-female-apocalypse_footwear_assaultBoots_female_medium.report.json",
+      "naturalCoverage": {
+        "normalAvailable": 1,
+        "motionAvailable": 3,
+        "normalUsed": 1,
+        "motionUsed": 2,
+        "excluded": [
+          {
+            "kind": "motion",
+            "scenario": "wall",
+            "seconds": 0.550000131,
+            "maximumAngularExcessDegrees": 8.50869751,
+            "maximumJointErrorMetres": 0.005002306
+          }
+        ],
+        "partialNaturalCoverage": true
+      },
+      "trainingMaximum": 1.269293176849303,
+      "stressHoldoutMaximum": 1.1138793259696318,
+      "crossOutfitHoldout": "unity-client/Library/human-corpse-bindings/fitted-pass-3/reused-footwear-cross-outfit-holdout.json",
+      "crossOutfitNormalMotionMaximum": 1.1052637634691649,
+      "crossOutfitStressMaximum": 1.1136648834180638
+    }
+  ]
+}

@@ -19,11 +19,13 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
+        with:
+          lfs: true
 
       - name: Use project Node.js version
         uses: actions/setup-node@v6.4.0
@@ -39,3 +41,9 @@ jobs:
 
       - name: Run project checks
         run: npm run check
+
+      - name: Check network transports and stat snapshots
+        run: |
+          npm run check:network-io
+          npm run check:player-frame-binary
+          node tools/check-special-stat-snapshot.js

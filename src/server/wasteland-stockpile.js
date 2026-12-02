@@ -1,14 +1,13 @@
 'use strict';
 
 const RESOURCE_LABELS = {
-  water: 'вода',
+  culinaryHerbs: 'травы',
   ore: 'руда',
-  scrap: 'лом',
+  wood: 'древесина',
   oil: 'нефть',
   chemicals: 'химикаты',
   medicine: 'медикаменты',
   electronics: 'электроника',
-  ammoParts: 'детали патронов',
   food: 'еда',
   ammo9: 'патроны 9мм',
   ammo556: 'патроны .223',
@@ -55,14 +54,12 @@ function emptyStockpile() {
   return {
     silver: 0,
     blue: 0,
-    water: 0,
+    culinaryHerbs: 0,
     ore: 0,
-    scrap: 0,
     oil: 0,
     chemicals: 0,
     medicine: 0,
     electronics: 0,
-    ammoParts: 0,
     napalm: 0,
     food: 0
   };

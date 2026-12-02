@@ -1,0 +1,28 @@
+{
+  "species": "lantern",
+  "status": "pass",
+  "sha256": "b098eca8904c6244e61284bc561d74fd4dd770e95fbabe6d28bc7f032762e776",
+  "sourceSHA256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+  "creatureSHA256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+  "factor": 4,
+  "dimensionsGltfXYZ": [
+    8.367496490478516,
+    1.4080472588539124,
+    9.530249118804932
+  ],
+  "verticesChecked": 55630,
+  "triangles": 72210,
+  "maximumUniformScaleErrorMetres": 0,
+  "topologyUnchanged": true,
+  "uvUnchanged": true,
+  "normalsUnchanged": true,
+  "pbrImagesUnchanged": true,
+  "nodeScale": [
+    1,
+    1,
+    1
+  ],
+  "sourcePreserved": true,
+  "creatureUnchanged": true,
+  "clearance": "Adult comparison only; no collision or emergence acceptance."
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "kromka.gari-rodin-provenance.v1",
+  "reference": "art/concepts/creatures-v1/01-gari-rykhlyak.png",
+  "referenceSHA256": "410e4227e493cfb42a3ec50b6f85d9a7a9f7378240248f3bc2691d7b86867a10",
+  "surface": {
+    "provider": "Hyper3D Rodin Gen-2.5 Medium through authenticated MCP",
+    "generationId": "3b9bf1f3-e4aa-402e-98b6-cd55c6f8a5b3",
+    "displayUrl": "https://hyper3d.ai/workspace/rodin/3b9bf1f3-e4aa-402e-98b6-cd55c6f8a5b3",
+    "input": "three project Gari views: front, side, three-quarter; no Rykhlyak",
+    "meshMode": "Raw",
+    "targetPolygons": 24000,
+    "source": "source/gari-rodin-clean.blend",
+    "sourceSHA256": "c13619d3adb9596cb21d17bbfdceb0c57f2a755754d61fd13eaf275495085545",
+    "rawSource": "source/gari-rodin-raw.glb",
+    "rawSHA256": "9d5dfcb9baddc68729f7fdbfe8f22e56801a765004a158de029d672d5d4321ef",
+    "licenseStatement": "Generated surface and PBR maps from owned concepts using subscribed Rodin account; no CC0 donor attributed"
+  },
+  "projectWork": [
+    "native-size weld and retopology to 18000 triangles",
+    "matte material with original 2048 albedo and normal, constant roughness",
+    "25-bone anatomical canine rig",
+    "four-influence normalized skin",
+    "six authored actions with IK and evaluated ground contact"
+  ],
+  "motion": {
+    "source": "project authored; no external motion donor",
+    "helpers": [
+      "build_reference_listener.solve_leg",
+      "build_reference_dustling.local_world_rotation"
+    ]
+  },
+  "generator": "tools/blender/build_reference_gari.py",
+  "supersedes": "../gari-reference/README.md"
+}

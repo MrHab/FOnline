@@ -1,0 +1,25 @@
+{
+  "itemId": "artifactAnchor",
+  "modelSha256": "4c5d4a47ef3e9b6b87d52313317b3e80dbe0b3ca3d5773034c6d243e4a3f4858",
+  "nativeBoundsBlender": {
+    "min": [
+      -0.10875434428453445,
+      -0.10214237868785858,
+      0.0
+    ],
+    "max": [
+      0.10875434428453445,
+      0.10214237868785858,
+      0.22999998927116394
+    ]
+  },
+  "orthographicScaleMeters": 0.3334999978542328,
+  "views": [
+    "front",
+    "side",
+    "back",
+    "hero"
+  ],
+  "renderer": "Blender 4.5.12 LTS",
+  "authoredTransformsUnchanged": true
+}

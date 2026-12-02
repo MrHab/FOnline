@@ -80,7 +80,7 @@ namespace RealmOfAshes.Game
                 if (own)
                 {
                     AddClanBenefitOrderRows(profile, benefitStatus);
-                    AddClanModuleRows(baseId, runtime["modules"] as JObject ?? new JObject());
+                    AddClanModuleRows(baseId, runtime["modules"] as JObject ?? new JObject(), runtime["moduleTiers"] as JObject);
                 }
             }
         }
@@ -228,7 +228,7 @@ namespace RealmOfAshes.Game
 
         private void AddClanWarehouseActions(JObject storage)
         {
-            string[] depositIds = { "scrap", "electronics", "wood", "silver", "oil", "chemicals", "medicine", "ammoParts" };
+            string[] depositIds = { "metalBar", "electronics", "wood", "silver", "oil", "chemicals", "medicine" };
             foreach (string itemId in depositIds)
             {
                 int available = Pipboy?.InventoryQty(itemId) ?? 0;
@@ -245,7 +245,7 @@ namespace RealmOfAshes.Game
             }
         }
 
-        private void AddClanModuleRows(string baseId, JObject installed)
+        private void AddClanModuleRows(string baseId, JObject installed, JObject tiers)
         {
             AddHeading(_clanRows, _clanList, "МОДУЛИ ВАШЕЙ БАЗЫ");
             foreach (JToken socketToken in _kromkaClanState["moduleSockets"] as JArray ?? new JArray())
@@ -254,7 +254,21 @@ namespace RealmOfAshes.Game
                 string installedId = installed[socketId]?.ToString() ?? string.Empty;
                 if (!string.IsNullOrEmpty(installedId))
                 {
-                    AddTextCard(_clanRows, _clanList, HumanObjective(socketId), "Установлен: " + HumanObjective(installedId));
+                    JObject state = tiers?[socketId] as JObject;
+                    int tier = state?["buildingTier"]?.Value<int>() ?? 1;
+                    JObject quote = state?["nextUpgrade"] as JObject;
+                    var upgrades = new List<(string, Action)>();
+                    if (quote?["ok"]?.Value<bool>() == true)
+                        upgrades.Add(("УЛУЧШИТЬ ДО T" + quote["toTier"], () => SendKromkaClanPayload(new Dictionary<string, object>
+                        {
+                            ["requestId"] = Guid.NewGuid().ToString("N"), ["action"] = "upgradeModule", ["baseId"] = baseId,
+                            ["socketId"] = socketId, ["expectedFromTier"] = tier
+                        }, "Модуль улучшен.")));
+                    string moduleName = (_kromkaClanState["modules"] as JArray)?.OfType<JObject>()
+                        .FirstOrDefault(row => row["id"]?.ToString() == installedId)?["displayName"]?.ToString() ?? HumanObjective(installedId);
+                    AddTextCard(_clanRows, _clanList, ClanModuleSocketName(socketId) + " · T" + tier,
+                        "Установлен: " + moduleName + "\n" + RoaBuildingTierUi.Effects(state?["effects"] as JObject)
+                        + "\n" + RoaBuildingTierUi.Upgrade(quote), upgrades);
                     continue;
                 }
                 var actions = new List<(string, Action)>();
@@ -267,7 +281,21 @@ namespace RealmOfAshes.Game
                     string label = module["displayName"]?.ToString() ?? HumanObjective(moduleId);
                     actions.Add((label, () => SendKromkaClanModuleAction(baseId, socketId, moduleId)));
                 }
-                AddTextCard(_clanRows, _clanList, HumanObjective(socketId), "Свободная фиксированная позиция", actions);
+                AddTextCard(_clanRows, _clanList, ClanModuleSocketName(socketId), "Свободная фиксированная позиция", actions);
+            }
+        }
+
+        private static string ClanModuleSocketName(string socketId)
+        {
+            switch (socketId)
+            {
+                case "gate_left": return "Левые ворота";
+                case "gate_right": return "Правые ворота";
+                case "tower_a": return "Вышка 1";
+                case "tower_b": return "Вышка 2";
+                case "yard": return "Двор";
+                case "core": return "Главный узел";
+                default: return HumanObjective(socketId);
             }
         }
 

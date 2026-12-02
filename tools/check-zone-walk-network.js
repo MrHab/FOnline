@@ -142,9 +142,9 @@ const getJson = route => new Promise((resolve, reject) => {
     const northGate = keysDefinition.cityPlan.gates.find(row => row.dir === 'north');
     assert.deepEqual([northPortal.tx, northPortal.tz, northPortal.to, northPortal.auto], [northGate.tx, northGate.tz, home.id, true],
       'the north portal stands in the north gate and leads to the zone north of the city');
-    const landing = zoneWalk.cityWorld('settlement', keysDefinition.entryFromNorth);
-    assert(Math.hypot(crossed.x - landing.x, crossed.z - landing.z) < 6,
-      `arrives at the north side of the city: ${crossed.x},${crossed.z} vs ${landing.x},${landing.z}`);
+    const gatePortal = zoneWalk.cityWorld('settlement', northGate);
+    assert(zoneWalk.cityArrivalNearGate(keysDefinition, northPortal, 'entryFromNorth', crossed),
+      `arrival (${crossed.x},${crossed.z}) must be inside the north gate approach (${gatePortal.x},${gatePortal.z})`);
     const wall = keysDefinition.cityPlan.wall;
     assert(keysDefinition.entryFromNorth.tz > wall.min && keysDefinition.entryFromNorth.tz < wall.max,
       'the arrival stands inside the city wall: ' + JSON.stringify(keysDefinition.entryFromNorth));
@@ -171,7 +171,6 @@ const getJson = route => new Promise((resolve, reject) => {
     const state = { x: crossed.x, z: crossed.z };
     const earlyCity = await h.socketAck(walker.socket, 'changeLocation', { locationId: home.id });
     assert.equal(earlyCity.ok, false, 'the zone opens only from the gate portal');
-    const gatePortal = zoneWalk.cityWorld('settlement', northGate);
     assert(await driveTo(walker, state, gatePortal.x, gatePortal.z - 2, 420), 'walked to the north gate of the city: ' + JSON.stringify(state));
     const back = await h.socketAck(walker.socket, 'changeLocation', { locationId: home.id });
     assert(back.ok && back.locationId === home.id, 'the north gate portal leads back into the zone: ' + JSON.stringify(back).slice(0, 300));

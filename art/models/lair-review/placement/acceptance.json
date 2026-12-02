@@ -1,0 +1,41 @@
+{
+  "schema": "kromka.lairPlacementAcceptance.v1",
+  "placement": "PASS",
+  "authoredIds": 239,
+  "enabled": 238,
+  "disabled": [
+    "lair_z_10_13_0"
+  ],
+  "relocatedSectorAnchors": 154,
+  "relocatedNamedAnchors": 2,
+  "unityCases": 11,
+  "unityThemes": 9,
+  "viewports": [
+    "1280x720",
+    "896x414"
+  ],
+  "catalogSHA256": "743de8392a3b6425b4395689ffd5930028356fd70af755cf026815a40e88a043",
+  "passed": [
+    "indexed-ground and habitat audit",
+    "deferred placement migration, live HP, loot, two restarts, one refill group, retirement event",
+    "live server migration, HTTP health and Socket.IO",
+    "named room full emergence, elder/escort species and faction, both maps and clearance loot",
+    "open-world A-Life behavioral contract",
+    "Unity compile-check",
+    "Unity Play Mode saved scene placements and atomic snapshot replacement",
+    "Unity ground-cover spatial bucket reservation",
+    "Unity parity",
+    "independent placement review"
+  ],
+  "broaderCheck": {
+    "command": "node tools/check-pve-areas.js",
+    "status": "FAIL",
+    "reason": "Unrelated existing oldDepot reward preview references removed scrap item"
+  },
+  "limitations": [
+    "No manual player traversal of all 238 enabled sites",
+    "Mobile landscape rendered on desktop Unity, no physical handset",
+    "Native ground material contrast unchanged",
+    "No WebGL rebuild"
+  ]
+}

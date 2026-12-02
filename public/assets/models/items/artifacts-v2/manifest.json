@@ -1,0 +1,359 @@
+{
+  "schema": "realm.original-artifacts.v2",
+  "version": "2-0aace3f4",
+  "license": "Project-authored geometry and textures; original imagegen concept references",
+  "generator": "tools/blender/build_artifact_models.py",
+  "files": [
+    {
+      "id": "artifactSpring",
+      "typeId": "spring",
+      "file": "/assets/models/items/artifacts-v2/item_artifactSpring.glb",
+      "sha256": "edb974eaf03766a9b14dd5b9590b33bd3432059352eefa64b1b4e939234fc37a",
+      "bytes": 1240656,
+      "triangles": 11054,
+      "reference": "docs/art/artifacts/spring/reference.png",
+      "referenceSha256": "6079783ba9f6daf7205cd7ec1a3e4ce9ccb28f717a2ee41870a5eca0b0b6c4ca",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.06972402334213257,
+          -0.06450550258159637,
+          -0.1279156506061554
+        ],
+        "max": [
+          0.06409964710474014,
+          0.06907637417316437,
+          0.12817467749118805
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/spring.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactVein",
+      "typeId": "vein",
+      "file": "/assets/models/items/artifacts-v2/item_artifactVein.glb",
+      "sha256": "2b1d10d151db716371a612ea4311f99bd53b6559a94f8b04f45ee38cb8342d7b",
+      "bytes": 1107500,
+      "triangles": 5652,
+      "reference": "docs/art/artifacts/vein/reference.png",
+      "referenceSha256": "b9d99c5c1c8d7a38deeaf76b7f1343f6c82b3a488b7dc4c16411645c5265fca9",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.12589895725250244,
+          -0.06499999761581421,
+          -0.0736251249909401
+        ],
+        "max": [
+          0.12688100337982178,
+          0.0719730406999588,
+          0.10572513192892075
+        ]
+      },
+      "materials": 4,
+      "sourceBlend": "source-assets/artifacts-v2/blend/vein.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactNode",
+      "typeId": "node",
+      "file": "/assets/models/items/artifacts-v2/item_artifactNode.glb",
+      "sha256": "9b489f35fd909ff8674c8d25ed9793b3d61ba1f4c32d20bca786ae6eec8deb81",
+      "bytes": 804308,
+      "triangles": 5904,
+      "reference": "docs/art/artifacts/node/reference.png",
+      "referenceSha256": "49566e19b5148d712932aa6ed3e66558244a09bf87ad96a0f2412e27dcb6acb1",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.09056420624256134,
+          -0.10055192559957504,
+          -0.05975367873907089
+        ],
+        "max": [
+          0.105694979429245,
+          0.10219993442296982,
+          0.05930762737989426
+        ]
+      },
+      "materials": 2,
+      "sourceBlend": "source-assets/artifacts-v2/blend/node.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactDrop",
+      "typeId": "drop",
+      "file": "/assets/models/items/artifacts-v2/item_artifactDrop.glb",
+      "sha256": "7c46809a58a5d909baa8ee8c2d0f04f6d03a17d151a72b38bd0a322d91233af2",
+      "bytes": 1105004,
+      "triangles": 5684,
+      "reference": "docs/art/artifacts/drop/reference.png",
+      "referenceSha256": "13fc41c6d214ab29f322dc66cc9a69f24295b525d58a32b85943e2fe5cf42251",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.038440387696027756,
+          -0.030771661549806595,
+          -0.10489263385534286
+        ],
+        "max": [
+          0.06834078580141068,
+          0.030771661549806595,
+          0.1054825708270073
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/drop.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactBloodkin",
+      "typeId": "bloodkin",
+      "file": "/assets/models/items/artifacts-v2/item_artifactBloodkin.glb",
+      "sha256": "16450c81c7eb5c4fd16576bf3d3e12b06d9a81698cfb273ab0048014ef4c52d6",
+      "bytes": 1107008,
+      "triangles": 7968,
+      "reference": "docs/art/artifacts/bloodkin/reference.png",
+      "referenceSha256": "c44356d41d12c4156518877f8edaf933acc1691370b3e3654ceb431ccd53031b",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.08742591738700867,
+          -0.05181501805782318,
+          -0.10970374941825867
+        ],
+        "max": [
+          0.09099685400724411,
+          0.05825641751289368,
+          0.10691530257463455
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/bloodkin.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactShell",
+      "typeId": "shell",
+      "file": "/assets/models/items/artifacts-v2/item_artifactShell.glb",
+      "sha256": "c1b35d4b14e5ce03bc952bcab2823b9ab34940827f7ae9d631f1183854380272",
+      "bytes": 853000,
+      "triangles": 9792,
+      "reference": "docs/art/artifacts/shell/reference.png",
+      "referenceSha256": "2fa8e217417bb7ef9498e90a96c42547cfa193c791a1cbc64403b0f9e503028e",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.11167066544294357,
+          -0.11056210100650787,
+          -0.005196062847971916
+        ],
+        "max": [
+          0.1106627807021141,
+          0.11215539276599884,
+          0.10821443796157837
+        ]
+      },
+      "materials": 2,
+      "sourceBlend": "source-assets/artifacts-v2/blend/shell.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactWarmer",
+      "typeId": "warmer",
+      "file": "/assets/models/items/artifacts-v2/item_artifactWarmer.glb",
+      "sha256": "6fd4b8b0d361bf728dafa70ff34042f4f98033ae145ef9ac4a90b7da6883e861",
+      "bytes": 801156,
+      "triangles": 6154,
+      "reference": "docs/art/artifacts/warmer/reference.png",
+      "referenceSha256": "b1b603e15999eada53eeea67abfa86d5b51a383c16112a8b4605e589c2f10a2a",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.0894550234079361,
+          -0.09200385957956314,
+          -0.10575568675994873
+        ],
+        "max": [
+          0.09200213849544525,
+          0.09143905341625214,
+          0.10090222209692001
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/warmer.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactSieve",
+      "typeId": "sieve",
+      "file": "/assets/models/items/artifacts-v2/item_artifactSieve.glb",
+      "sha256": "80f8dda73ee09738262d95c3d947ae309d83c28b4a605a9bd2d4230de98b7247",
+      "bytes": 1185140,
+      "triangles": 8696,
+      "reference": "docs/art/artifacts/sieve/reference.png",
+      "referenceSha256": "cf2e3c3e713e9739810ffd37b0ec305a1ad4a95aedadcfe9144a949094654bfe",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.11411365866661072,
+          -0.019940480589866638,
+          -0.11128105223178864
+        ],
+        "max": [
+          0.11481857299804688,
+          0.020275026559829712,
+          0.11128883808851242
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/sieve.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactThunderer",
+      "typeId": "thunderer",
+      "file": "/assets/models/items/artifacts-v2/item_artifactThunderer.glb",
+      "sha256": "2d6ed8e7715e3f84733a6607dcc2f36e43642b095cee195a439414c06ff62bcb",
+      "bytes": 754544,
+      "triangles": 4240,
+      "reference": "docs/art/artifacts/thunderer/reference.png",
+      "referenceSha256": "15e18b0e77c1fd8e0779fce541a08f43c237ed97a13c6dd5dee1e274aab447ec",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.08256139606237411,
+          -0.09571212530136108,
+          -0.09167464077472687
+        ],
+        "max": [
+          0.08902525901794434,
+          0.06206589937210083,
+          0.1257321834564209
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/thunderer.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactHusher",
+      "typeId": "husher",
+      "file": "/assets/models/items/artifacts-v2/item_artifactHusher.glb",
+      "sha256": "7b496a6e11edd5726c9d119e2f6de8159de9b50d85cb9cbe5c1dea8d653cebf6",
+      "bytes": 756640,
+      "triangles": 5826,
+      "reference": "docs/art/artifacts/husher/reference.png",
+      "referenceSha256": "37216271ce42cfce9a39cbf369695608d24dfd1a9a40f51a88d0d8d77fa7c021",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.06185531988739967,
+          -0.014999999664723873,
+          -0.12131601572036743
+        ],
+        "max": [
+          0.07713047415018082,
+          0.03793475776910782,
+          0.11235786974430084
+        ]
+      },
+      "materials": 2,
+      "sourceBlend": "source-assets/artifacts-v2/blend/husher.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactAnchor",
+      "typeId": "anchor",
+      "file": "/assets/models/items/artifacts-v2/item_artifactAnchor.glb",
+      "sha256": "546f868280bee08154aaf7f144d49c1141a9b6820f17b532354f88f0e15d49d1",
+      "bytes": 824636,
+      "triangles": 7744,
+      "reference": "docs/art/artifacts/anchor/reference.png",
+      "referenceSha256": "9d7a8cfedffad812966d2b4b80e727ab50e1f65da61f53b5742421fe4845366c",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.09274347126483917,
+          -0.1064709722995758,
+          -0.07372570037841797
+        ],
+        "max": [
+          0.09780637919902802,
+          0.07037471979856491,
+          0.12630000710487366
+        ]
+      },
+      "materials": 2,
+      "sourceBlend": "source-assets/artifacts-v2/blend/anchor.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactDew",
+      "typeId": "dew",
+      "file": "/assets/models/items/artifacts-v2/item_artifactDew.glb",
+      "sha256": "7c85902269d488d907c4f0ce4fdcaca8ba5c1f129d801dfe3294817501c5e1e9",
+      "bytes": 1170536,
+      "triangles": 8352,
+      "reference": "docs/art/artifacts/dew/reference.png",
+      "referenceSha256": "e100b189d33583b53a18a4d44bd42c13bdec63219687832e2ef3f7a17b3a6ad3",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.09910478442907333,
+          -0.06011902540922165,
+          -0.08797529339790344
+        ],
+        "max": [
+          0.09935328364372253,
+          0.05695726349949837,
+          0.10997069627046585
+        ]
+      },
+      "materials": 3,
+      "sourceBlend": "source-assets/artifacts-v2/blend/dew.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    },
+    {
+      "id": "artifactMemory",
+      "typeId": "memory",
+      "file": "/assets/models/items/artifacts-v2/item_artifactMemory.glb",
+      "sha256": "aa2c9e68054c5015bf6fbf948403ec18543e8247a33cb1d088dacae20b873275",
+      "bytes": 1436620,
+      "triangles": 6616,
+      "reference": "docs/art/artifacts/memory/reference.png",
+      "referenceSha256": "67722a0c8fc48dae7ee83f16ab66fb53977e435f615d673e1a004bcbccec40fd",
+      "geometryOrigin": "authored-from-scratch",
+      "legacyGeometryImported": false,
+      "boundsBlender": {
+        "min": [
+          -0.07843784242868423,
+          -0.03500000014901161,
+          -0.11629326641559601
+        ],
+        "max": [
+          0.07820740342140198,
+          0.028999999165534973,
+          0.1343500018119812
+        ]
+      },
+      "materials": 4,
+      "sourceBlend": "source-assets/artifacts-v2/blend/memory.blend",
+      "generator": "tools/blender/build_artifact_models.py"
+    }
+  ]
+}

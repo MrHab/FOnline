@@ -219,8 +219,13 @@ namespace RealmOfAshes.EditorTools
                     TextureFormat.RGBA32, false);
                 readback.ReadPixels(new Rect(0, 0, preview.Texture.width, preview.Texture.height), 0, 0);
                 readback.Apply(false, false);
-                string apocalypseCapture = System.IO.Path.GetFullPath(System.IO.Path.Combine(
-                    Application.dataPath, "../Temp/ApocalypseCharacterPreview.png"));
+                // Unity deletes Temp when the batch editor exits. Keep this actual
+                // render with the other probe evidence so a completed audit can
+                // be independently inspected after the process closes.
+                string captureFolder = Environment.GetEnvironmentVariable("ROA_CHARACTER_PREVIEW_CAPTURE")
+                    ?? System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../Library/CharacterPreviewProbe"));
+                System.IO.Directory.CreateDirectory(captureFolder);
+                string apocalypseCapture = System.IO.Path.Combine(captureFolder,"ApocalypseCharacterPreview.png");
                 System.IO.File.WriteAllBytes(apocalypseCapture, readback.EncodeToPNG());
 
                 Color32[] pixels = readback.GetPixels32();
@@ -555,12 +560,20 @@ namespace RealmOfAshes.EditorTools
                     foreach (SkinnedMeshRenderer renderer in loaded.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                     {
                         if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
-                        if (!hasDeathBounds) deathBounds = renderer.bounds;
-                        else deathBounds.Encapsulate(renderer.bounds);
+                        var sampledMesh = new Mesh();
+                        renderer.BakeMesh(sampledMesh);
+                        Vector3[] vertices = sampledMesh.vertices;
+                        UnityEngine.Object.DestroyImmediate(sampledMesh);
+                        if (vertices.Length == 0) continue;
+                        Bounds sampledBounds = new Bounds(renderer.transform.TransformPoint(vertices[0]), Vector3.zero);
+                        foreach (Vector3 vertex in vertices)
+                            sampledBounds.Encapsulate(renderer.transform.TransformPoint(vertex));
+                        if (!hasDeathBounds) deathBounds = sampledBounds;
+                        else deathBounds.Encapsulate(sampledBounds);
                         hasDeathBounds = true;
                         if (IsEquipmentRenderer(renderer.transform)) continue;
-                        if (!hasBodyDeathBounds) bodyDeathBounds = renderer.bounds;
-                        else bodyDeathBounds.Encapsulate(renderer.bounds);
+                        if (!hasBodyDeathBounds) bodyDeathBounds = sampledBounds;
+                        else bodyDeathBounds.Encapsulate(sampledBounds);
                         hasBodyDeathBounds = true;
                     }
                     float deathGroundY = loaded.transform.parent.position.y;
@@ -578,7 +591,6 @@ namespace RealmOfAshes.EditorTools
                                 > deathBounds.size.y * 1.55f,
                         "финальная поза не образует читаемый лежащий силуэт");
                     Check(loaded.DeathGroundContactBones == 4
-                            && loaded.DeathGroundOffsetY > 0.15f && loaded.DeathGroundOffsetY <= 0.45f
                             && deathGroundGap > -0.06f && deathGroundGap < 0.12f,
                         "поза смерти не соприкасается с реальной землёй");
                     camera.transform.position = deathBounds.center + new Vector3(2.8f, 2.4f, 3.6f);

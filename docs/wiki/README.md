@@ -30,6 +30,8 @@ Unity — **единственный клиент**. Пока WebGL-сборки
 
 ## Быстрый старт
 
+Подготовка первого экономического теста: [`план и зафиксированный баланс`](../ECONOMY_PLAYTEST.md).
+
 Требуются Node.js 22 и npm:
 
 ```bash
@@ -112,6 +114,8 @@ npm start
 - [Игрок](PLAYER_SYSTEM.md)
 - [Враги](ENEMY_SYSTEM.md)
 - [Инвентарь](INVENTORY_SYSTEM.md)
+- [Общий рынок наград — внедрение и фактическое состояние](REWARD_MARKET.md)
+- [Физические модификации оружия](WEAPON_MODIFICATIONS.md)
 - [Лут и трупы](LOOT_SYSTEM.md)
 - [Предметы на земле](GROUND_ITEMS_SYSTEM.md)
 - [Контейнеры мира](WORLD_CONTAINERS_SYSTEM.md)

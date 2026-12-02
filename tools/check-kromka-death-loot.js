@@ -15,6 +15,7 @@ const {
   trashScrapQty
 } = require('../src/server/kromka-death-loot');
 const { sanitizeArtifactLoadout } = require('../src/server/artifact-effects');
+const { loadWorldEconomy } = require('../src/server/world-economy');
 
 const root = path.resolve(__dirname, '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
@@ -103,8 +104,8 @@ assert.deepStrictEqual(selectBagDropRows([{ id: 'ammo9', qty: 0 }, { id: '', qty
   assert.equal(carrier.equipment.armor, 'leatherArmor', 'worn armour stays too');
 }
 
-// Лом чёрной зоны: каждая единица бросается отдельно; уцелевшее падает, а
-// уничтоженное превращается в лом по доле базовой цены.
+// Чёрная зона: каждая единица бросается отдельно; уцелевшее падает,
+// уничтоженное не создаёт нового сырья по действующему authored правилу.
 {
   const rolls = [0.1, 0.9, 0.5, 0.2, 0.95];
   let cursor = 0;
@@ -115,9 +116,11 @@ assert.deepStrictEqual(selectBagDropRows([{ id: 'ammo9', qty: 0 }, { id: '', qty
   assert.deepStrictEqual(splitTrashRows([{ id: 'medkit', qty: 4 }], 0).trashed, [], 'without a chance nothing is destroyed');
   assert.strictEqual(splitTrashRows([{ id: 'medkit', qty: 4 }], 1).kept.length, 0, 'a certain chance destroys everything');
   const prices = { pistol: 40, ammo9: 1 };
-  assert.strictEqual(trashScrapQty(split.trashed, id => prices[id] || 0, 3, 0.25), 3,
-    'a destroyed pistol leaves a quarter of its price in scrap, a cartridge almost nothing');
-  assert.strictEqual(trashScrapQty([{ id: 'ammo9', qty: 5 }], id => prices[id] || 0, 3, 0.25), 0);
+  const black = loadWorldEconomy(path.join(root, 'data/kromka/economy.json')).zones.blackDrop;
+  assert.equal(black.trashItemId, 'ore'); assert.equal(black.trashValueShare, 0);
+  assert.strictEqual(trashScrapQty(split.trashed, id => prices[id] || 0, 3, black.trashValueShare), 0,
+    'destroyed PvP gear manufactured replacement materials');
+  assert.strictEqual(trashScrapQty([{ id: 'ammo9', qty: 5 }], id => prices[id] || 0, 3, black.trashValueShare), 0);
 }
 
 let mutations = 0;
@@ -171,4 +174,4 @@ assert.deepStrictEqual(restoreDownedState({ downed: false, downedUntil: 999 }), 
 // Server integration is exercised by check-death-loot-runtime.js,
 // check-zone-ladder-runtime.js and the network loot-bag scenarios.
 
-console.log('Kromka death/loot contract: OK (6 zone modes, black-zone scrap, partial-loss drop by instance, atomic and reconnect-safe death loot, persisted ground drops, zone rules before entry).');
+console.log('Kromka death/loot contract: OK (6 zone modes, black-zone destruction without material creation, partial-loss drop by instance, atomic and reconnect-safe death loot, persisted ground drops, zone rules before entry).');

@@ -49,7 +49,7 @@ namespace RealmOfAshes.EditorTools
                 Require(status.text == "Нет права выдачи со склада.", "A clan refusal reaches the page: " + status.text);
 
                 // Настоящий отправитель: без связи ответ синхронный, флаг не залипает.
-                Call(canvas, "SendKromkaClanItemAction", "withdraw", "scrap");
+                Call(canvas, "SendKromkaClanItemAction", "withdraw", "metalBar");
                 Refresh(canvas);
                 Require(status.text == Offline, "A withdraw without a connection says why: " + status.text);
                 Require(!Field<bool>(canvas, "_kromkaClanPending"), "The pending flag is released after the answer");
@@ -62,7 +62,7 @@ namespace RealmOfAshes.EditorTools
                 // Пока запрос в пути, повторное нажатие не отправляет второй.
                 SetField(canvas, "_kromkaClanPending", true);
                 SetField(canvas, "_kromkaClanStatus", "Клановый узел проверяет запрос…");
-                Call(canvas, "SendKromkaClanItemAction", "withdraw", "scrap");
+                Call(canvas, "SendKromkaClanItemAction", "withdraw", "metalBar");
                 Require(Field<string>(canvas, "_kromkaClanStatus") == "Клановый узел проверяет запрос…",
                     "A second press while waiting is ignored");
                 SetField(canvas, "_kromkaClanPending", false);

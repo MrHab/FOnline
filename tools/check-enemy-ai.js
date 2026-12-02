@@ -209,6 +209,7 @@ assert.strictEqual(tryReserveNpcMeleeCommit(
   'the previous attacker must respect its personal rotation cooldown');
 
 const serverSource = fs.readFileSync(path.resolve(__dirname, '..', 'server.js'), 'utf8');
+require('./test-support/enemy-ai-stun-integration')(serverSource);
 [
   'actorIsExplicitlyHostileToPlayer(actor, player)',
   'roomStaticCollisionBlocksSegment(room, fromX, fromZ, toX, toZ',
@@ -219,7 +220,6 @@ const serverSource = fs.readFileSync(path.resolve(__dirname, '..', 'server.js'),
   // вызов принимает третьим аргументом опции, а не только оружие.
   'const telegraph = npcAttackTelegraph(e, serverNpcWeaponDef(e), telegraphOptions);',
   'frame.attackTargetId = telegraph.targetId;',
-  'updateEnemyCombatRetreat(room, enemy, visibleTarget, dt, now)',
   'room.enemyAiPlayers = roomPlayers;',
   'roomPlayerCollisionMoveAllowed(room, enemy, x, z)',
   'actorCircleMoveAllowed(',
@@ -233,10 +233,9 @@ const serverSource = fs.readFileSync(path.resolve(__dirname, '..', 'server.js'),
   'const speed = npcMeleeApproachSpeed(baseSpeed, distance);',
   'finalizeNpcDeathState(enemy, now);',
   'applyNpcHitStagger(enemy, damage, now, { critical: criticalHits > 0 });',
-  "enemy.aiState = 'stagger';",
   'return { x: ex, z: ez };',
   'extrapolate a melee NPC',
   'room.enemySpawnTimer * 1000 >= ENEMY_RESPAWN_INTERVAL_MS'
 ].forEach(contract => assert(serverSource.includes(contract), `server AI integration is missing: ${contract}`));
 
-console.log('Enemy AI checks OK: hostility, threat, FOV, attack tells, hit stagger, atomic death, collision, stable melee rings, braking and rotating commit pressure');
+console.log('Enemy AI checks OK: hostility, threat, FOV, attack tells, hit stagger, atomic death, collision, stable melee rings, braking and rotating commit pressure; actual AI tick hit/artifact stun stops movement, attacks and primed grenades, resumes at expiry');

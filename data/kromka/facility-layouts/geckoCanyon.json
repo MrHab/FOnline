@@ -1,0 +1,208 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "geckoCanyon",
+  "zone": "z_16_04",
+  "width": 50,
+  "depth": 42,
+  "center": {
+    "x": 57,
+    "z": 77
+  },
+  "entrance": {
+    "x": 57,
+    "z": 60
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_geckoCanyon_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ExcavatedNestEntrance.prefab",
+      "x": 0,
+      "z": -17,
+      "tags": [
+        "facility-door",
+        "room-entry",
+        "natural-rim"
+      ],
+      "blocksMovement": false,
+      "y": -0.55
+    },
+    {
+      "id": "facility_geckoCanyon_stratified_wall_-15",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": -15,
+      "z": -2,
+      "rotY": -90,
+      "role": "landmark",
+      "y": -0.12,
+      "appearancePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstOutcrop.prefab"
+    },
+    {
+      "id": "facility_geckoCanyon_stratified_rear_-15",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": -15,
+      "z": 9,
+      "rotY": -90,
+      "role": "landmark",
+      "y": -0.12,
+      "appearancePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstOutcrop.prefab"
+    },
+    {
+      "id": "facility_geckoCanyon_fallen_strata_-15",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFallenOutcrop.prefab",
+      "x": -12.75,
+      "z": 16,
+      "rotY": -105,
+      "y": -0.12,
+      "appearancePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstFallenOutcrop.prefab"
+    },
+    {
+      "id": "facility_geckoCanyon_stratified_wall_15",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": 15,
+      "z": -2,
+      "rotY": 90,
+      "role": "landmark",
+      "y": -0.12,
+      "appearancePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstOutcrop.prefab"
+    },
+    {
+      "id": "facility_geckoCanyon_stratified_rear_15",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": 15,
+      "z": 9,
+      "rotY": 90,
+      "role": "landmark",
+      "y": -0.12,
+      "appearancePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstOutcrop.prefab"
+    },
+    {
+      "id": "facility_geckoCanyon_fallen_strata_15",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFallenOutcrop.prefab",
+      "x": 12.75,
+      "z": 16,
+      "rotY": 105,
+      "y": -0.12,
+      "appearancePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstFallenOutcrop.prefab"
+    },
+    {
+      "id": "facility_geckoCanyon_eroded_edge_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": -12,
+      "rotY": 0
+    },
+    {
+      "id": "facility_geckoCanyon_eroded_edge_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": 22,
+      "z": -12,
+      "rotY": 37
+    },
+    {
+      "id": "facility_geckoCanyon_eroded_edge_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": -5,
+      "rotY": 74
+    },
+    {
+      "id": "facility_geckoCanyon_eroded_edge_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": 22,
+      "z": -5,
+      "rotY": 111
+    },
+    {
+      "id": "facility_geckoCanyon_eroded_edge_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 2,
+      "rotY": 148
+    },
+    {
+      "id": "facility_geckoCanyon_eroded_edge_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": 22,
+      "z": 2,
+      "rotY": 185
+    }
+  ],
+  "cables": [],
+  "pipes": [],
+  "earthworks": [
+    {
+      "id": "900_entry",
+      "x": 0,
+      "z": -17,
+      "halfX": 3,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "850_entry_rim",
+      "x": 0,
+      "z": -17,
+      "halfX": 6.1,
+      "halfZ": 6.1,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "950_entry_hole",
+      "x": 0,
+      "z": -17,
+      "halfX": 4.5,
+      "halfZ": 4.5,
+      "height": -0.55,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 5.8,
+        "z": -17
+      },
+      "blend": 2,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "010_ravine",
+      "x": 0,
+      "z": 5,
+      "halfX": 10,
+      "halfZ": 13,
+      "height": -2.2,
+      "blend": 8,
+      "shape": "ellipse"
+    },
+    {
+      "id": "800_strata_-15",
+      "x": -15,
+      "z": 3,
+      "halfX": 4.8,
+      "halfZ": 17,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "800_strata_15",
+      "x": 15,
+      "z": 3,
+      "halfX": 4.8,
+      "halfZ": 17,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    }
+  ],
+  "foundationMode": "natural",
+  "terrainSegments": 256
+}

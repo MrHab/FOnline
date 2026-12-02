@@ -33,6 +33,9 @@ namespace RealmOfAshes.Game
         private RoaPlayerController _player;
 
         private readonly List<RoaEnemies.MobileTarget> _targets = new List<RoaEnemies.MobileTarget>();
+        private readonly List<RaycastResult> _touchUiHits = new List<RaycastResult>();
+        private EventSystem _touchEventSystem;
+        private PointerEventData _touchPointer;
         private string _selectedId = string.Empty;
         // Фильтр игроков для автоцели кешируется: список обновляется восемь раз в секунду.
         private Func<PublicPlayer, bool> _remoteTargetFilter;
@@ -255,15 +258,16 @@ namespace RealmOfAshes.Game
                 }
 
                 if (_joystickFinger < 0 && touch.phase == TouchPhase.Began
+                    && !TouchHitsUi(touch.position)
                     && IsJoystickStart(gui, Screen.width, Screen.height, Screen.safeArea))
                 {
                     _joystickFinger = touch.fingerId;
-                    _joystickRadius = Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) * 0.09f, 42f, 68f);
-                    float half = _joystickRadius * 1.28f;
-                    _joystickBase = new Vector2(
-                        Mathf.Clamp(gui.x, 8f + half, Mathf.Min(Screen.width * 0.46f, 380f) - half),
-                        Mathf.Clamp(gui.y, Mathf.Max(80f, Screen.height * 0.18f) + half,
-                                    Screen.height - 18f - half));
+                    float ratio = RoaUiViewport.PixelsPerCssPixel();
+                    _joystickRadius = Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) * 0.09f, 42f * ratio, 68f * ratio);
+                    Rect safe = Screen.safeArea;
+                    float art = RoaTouchSkin.Factor(safe.height / ratio) * ratio;
+                    Vector2 rest = new Vector2(safe.xMin + 136f * art, Screen.height - safe.yMin - 147f * art);
+                    _joystickBase = Vector2.Distance(rest, gui) <= 111f * art ? rest : gui;
                     _joystickPoint = gui;
                     found = true;
                     _player.SetVirtualMove(NormalizeJoystick(_joystickPoint - _joystickBase,
@@ -272,6 +276,26 @@ namespace RealmOfAshes.Game
             }
 
             if (_joystickFinger >= 0 && !found) ResetJoystick();
+        }
+
+        private bool TouchHitsUi(Vector2 screenPosition)
+        {
+            var events = EventSystem.current;
+            if (events == null) return false;
+            if (_touchEventSystem != events || _touchPointer == null)
+            {
+                _touchEventSystem = events;
+                _touchPointer = new PointerEventData(events);
+            }
+            // Query this new touch now. The input module may not yet have
+            // processed its finger ID when this component's Update runs.
+            _touchPointer.Reset();
+            _touchPointer.position = screenPosition;
+            _touchUiHits.Clear();
+            events.RaycastAll(_touchPointer, _touchUiHits);
+            foreach (RaycastResult hit in _touchUiHits)
+                if (hit.module is UnityEngine.UI.GraphicRaycaster) return true;
+            return false;
         }
 
         /// <summary>
@@ -299,7 +323,7 @@ namespace RealmOfAshes.Game
                     // Над интерфейсом проверяется только в начале касания: на отпускании
                     // данные указателя уже удалены.
                     if (touch.phase != TouchPhase.Began) continue;
-                    if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId)) continue;
+                    if (TouchHitsUi(touch.position)) continue;
                     // Тап, закрывающий меню меток, — не выстрел. Флаг читается в
                     // начале касания: к отпусканию меню уже может закрыться.
                     RoaWorldActivityCanvas activity = RoaGameBootstrap.Active != null ? RoaGameBootstrap.Active.WorldActivityCanvas : null;
@@ -314,7 +338,7 @@ namespace RealmOfAshes.Game
                 if (touch.fingerId != _worldTapFinger) continue;
                 found = true;
                 bool tooLong = Time.unscaledTime - _worldTapStartedAt > WorldTapMaxSeconds;
-                bool moved = (touch.position - _worldTapStart).magnitude > WorldTapMoveTolerance;
+                bool moved = (touch.position - _worldTapStart).magnitude > WorldTapMoveTolerance * RoaUiViewport.PixelsPerCssPixel();
                 if (touch.phase == TouchPhase.Canceled || tooLong || moved)
                 {
                     _worldTapFinger = -1;
@@ -532,7 +556,7 @@ namespace RealmOfAshes.Game
         {
             radius = Mathf.Max(1f, radius);
             float length = delta.magnitude;
-            float deadzone = Mathf.Max(8f, radius * 0.14f);
+            float deadzone = Mathf.Max(8f * RoaUiViewport.PixelsPerCssPixel(), radius * 0.14f);
             if (length < deadzone) return Vector2.zero;
             Vector2 direction = delta / Mathf.Max(0.001f, length);
             return new Vector2(direction.x, -direction.y);
@@ -548,20 +572,26 @@ namespace RealmOfAshes.Game
             Vector2 screenPoint = new Vector2(guiPoint.x, height - guiPoint.y);
             RoaMobileControlsCanvas.Layout layout =
                 RoaMobileControlsCanvas.CalculateLayout(width, height, safeArea);
-            if (!layout.SafeArea.Contains(screenPoint)
-                || layout.Inventory.Contains(screenPoint) || layout.Map.Contains(screenPoint)
-                || layout.Pipboy.Contains(screenPoint) || layout.Menu.Contains(screenPoint))
-                return false;
-            return guiPoint.x >= Mathf.Max(8f, safeArea.xMin)
-                && guiPoint.x <= Mathf.Min(width * 0.46f, 380f)
-                && guiPoint.y >= Mathf.Max(80f, height * 0.18f)
-                && guiPoint.y <= height - 18f;
+            if (!layout.SafeArea.Contains(screenPoint)) return false;
+            RoaMobileControlsCanvas canvas = RoaMobileControlsCanvas.Active;
+            if (canvas != null && canvas.Visible)
+            {
+                if (canvas.ContainsVisibleControl(screenPoint)) return false;
+            }
+            else if (layout.Menu.Contains(screenPoint) || layout.Extra.Contains(screenPoint)
+                || layout.Fire.Contains(screenPoint) || layout.Reload.Contains(screenPoint) || layout.Interact.Contains(screenPoint)) return false;
+            float ratio = RoaUiViewport.PixelsPerCssPixel();
+            return guiPoint.x >= Mathf.Max(8f * ratio, safeArea.xMin)
+                && guiPoint.x <= Mathf.Min(width * 0.46f, 380f * ratio)
+                && guiPoint.y >= Mathf.Max(80f * ratio, height * 0.18f)
+                && guiPoint.y <= height - 18f * ratio;
         }
 
         public static Rect FireRect(int width, int height)
         {
-            float size = Mathf.Clamp(Mathf.Min(width, height) * 0.145f, 76f, 112f);
-            return new Rect(width - size - 18f, height - size - 22f, size, size);
+            Rect screen = RoaMobileControlsCanvas.CalculateLayout(width, height,
+                new Rect(0f, 0f, width, height)).Fire;
+            return new Rect(screen.x, height - screen.yMax, screen.width, screen.height);
         }
 
     }

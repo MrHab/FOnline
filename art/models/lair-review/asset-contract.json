@@ -1,0 +1,48 @@
+{
+  "schema": "kromka.lair-art-contract.v1",
+  "status": "six standalone references and reconstructed models; final art review tracked separately",
+  "integration": "standalone candidates; no runtime replacement",
+  "retained": [
+    "raider_band",
+    "burned_drifters",
+    "mourner_flock"
+  ],
+  "rework": [
+    {
+      "id": "gari",
+      "name": "Сухой корневой лаз",
+      "referencePrompt": "Use case: stylized-concept. Asset type: 3D game environment reconstruction reference, high quality sculptural PBR, realistic grounded detail compatible with a stylized post-apocalyptic game. On a plain warm grey studio background show THE SAME single isolated habitat in three non-overlapping panels: large front three-quarter view on left (half width), straight front on upper right, rear three-quarter on lower right. Consistent geometry and materials between views, complete object visible with margins. No labels, text, characters, monsters, humans, interface, thick display plinth or circular stone ring. One continuous gently feathered earth base, all rocks supported, no floating objects, unobstructed wide approach in front. Small restrained debris, convincing tactile bark/stone/soil, no cartoon primitives. Subject: a dry canine pack den under an uprooted weathered stump and exposed dark roots. Low elongated dark entrance beneath a naturally interlocked root arch, earth supported along its sides, asymmetric old root buttress. Compact shelter at rear of a broad trampled dusty forecourt, worn paths fan outward, a few small prey bones to one side only. Dry brown earth, charcoal-stained weathered bark, dry grass confined to edges. No fire, lava, metal, pond or tall tree."
+    },
+    {
+      "id": "listener",
+      "name": "Тихий каменный навес",
+      "referencePrompt": "Use case: stylized-concept. Asset type: 3D game environment reconstruction reference, high quality sculptural PBR, realistic grounded detail compatible with a stylized post-apocalyptic game. On a plain warm grey studio background show THE SAME single isolated habitat in three non-overlapping panels: large front three-quarter view on left (half width), straight front on upper right, rear three-quarter on lower right. Consistent geometry and materials between views, complete object visible with margins. No labels, text, characters, monsters, humans, interface, thick display plinth or circular stone ring. One continuous gently feathered earth base, all rocks supported, no floating objects, unobstructed wide approach in front. Small restrained debris, convincing tactile bark/stone/soil, no cartoon primitives. Subject: natural blind-predator shelter beneath a broad layered limestone overhang, deep shadowed open recess, two irregular stout stone side supports, a flat firm earthy apron continuous with sheltered floor. Very wide front mouth, high enough for a large crouched mammal with wide ears, roof slab naturally rests on both sides. Weathered matte grey ochre rock strata, rubbed stone and sparse grass at outer edges. No satellite dishes, speakers, cables, traps, bones blocking mouth, tree or wood."
+    },
+    {
+      "id": "rykhlyak",
+      "name": "Взрытая лёжка",
+      "referencePrompt": "Use case: stylized-concept. Asset type: 3D game environment reconstruction reference, high quality sculptural PBR, realistic grounded detail compatible with a stylized post-apocalyptic game. On a plain warm grey studio background show THE SAME single isolated habitat in three non-overlapping panels: large front three-quarter view on left (half width), straight front on upper right, rear three-quarter on lower right. Consistent geometry and materials between views, complete object visible with margins. No labels, text, characters, monsters, humans, interface, thick display plinth or circular stone ring. One continuous gently feathered earth base, all rocks supported, no floating objects, unobstructed wide approach in front. Small restrained debris, convincing tactile bark/stone/soil, no cartoon primitives. Subject: open wild-boar herd resting and rooting site. A wide shallow irregular depression of churned moist dark soil, several overlapping broad low wallows, snout furrows and cloven hoofprints, one rubbed squat stump at rear side and low undercut earthen bank. Two broad gentle dry exits at front sides, roots only at outside edge, sparse flattened dry grasses, moist center fades smoothly into dry surrounding earth. NO cave, hut, nest, water surface, pond, stone ring or raised mound."
+    },
+    {
+      "id": "dustling",
+      "name": "Рыхлая сотовая колония",
+      "referencePrompt": "Use case: stylized-concept. Asset type: 3D game environment reconstruction reference, high quality sculptural PBR, realistic grounded detail compatible with a stylized post-apocalyptic game. On a plain warm grey studio background show THE SAME single isolated habitat in three non-overlapping panels: large front three-quarter view on left (half width), straight front on upper right, rear three-quarter on lower right. Consistent geometry and materials between views, complete object visible with margins. No labels, text, characters, monsters, humans, interface, thick display plinth or circular stone ring. One continuous gently feathered earth base, all rocks supported, no floating objects, unobstructed wide approach in front. Small restrained debris, convincing tactile bark/stone/soil, no cartoon primitives. Subject: a low asymmetric colony of large ochre burrowing insects in an exposed earthen bank. Fibrous compacted soil and irregular coarse honeycomb chambers exposed along a broken face, several large dark rounded horizontal galleries reaching ground level and smaller natural cavities above. Crumbled earth apron with chew marks, tiny remnants of gnawed old cable insulation at side. Organic earthy construction, not regular bee hexagons. Broad unblocked grounded openings. No insects, eggs, battery, fan, metal tower, glowing crystals or symmetry."
+    },
+    {
+      "id": "fold",
+      "name": "Пролом лечебного модуля",
+      "referencePrompt": "Use case: stylized-concept. Asset type: 3D game environment reconstruction reference, high quality sculptural PBR, realistic grounded detail compatible with a stylized post-apocalyptic game. On a plain warm grey studio background show THE SAME single isolated habitat in three non-overlapping panels: large front three-quarter view on left (half width), straight front on upper right, rear three-quarter on lower right. Consistent geometry and materials between views, complete object visible with margins. No labels, text, characters, monsters, humans, interface, thick display plinth or circular stone ring. One continuous gently feathered earth base, all rocks supported, no floating objects, unobstructed wide approach in front. Small restrained debris, convincing tactile bark/stone/soil, no cartoon primitives. Subject: abandoned short medical shelter fragment occupied by heavy folded tissue organisms. A torn-open dull grey-green insulated metal service module corner on a cracked concrete floor; huge missing front wall gives a broad unobstructed gap. Thick low matte grey-pink folded organic tissue deposits hug the interior back and side floor and creep into panel seams; not a creature. One overturned old medical cabinet fixed at rear side, subtle faded medical markings without legible text. Weathered paint, mossless rust and dusty concrete, no gore, bodies, eggs, hanging cables blocking entrance or intact door."
+    },
+    {
+      "id": "lantern",
+      "name": "Стадная лежанка",
+      "referencePrompt": "Use case: stylized-concept. Asset type: 3D game environment reconstruction reference, high quality sculptural PBR, realistic grounded detail compatible with a stylized post-apocalyptic game. On a plain warm grey studio background show THE SAME single isolated habitat in three non-overlapping panels: large front three-quarter view on left (half width), straight front on upper right, rear three-quarter on lower right. Consistent geometry and materials between views, complete object visible with margins. No labels, text, characters, monsters, humans, interface, thick display plinth or circular stone ring. One continuous gently feathered earth base, all rocks supported, no floating objects, unobstructed wide approach in front. Small restrained debris, convincing tactile bark/stone/soil, no cartoon primitives. Subject: a quiet open resting and grazing ground for a herd of mutated cattle. Broad trampled straw-brown grassy clearing with three shallow oval flattened bedding hollows, patches of bitten short grass and clear paired cloven hoof tracks in the soft soil. An asymmetric crescent of natural low shrubs and one rubbed grey fallen trunk shelters only the rear side, both front and right remain wide open. Faded meadow greens, natural dry soil, no cave, hut, antlers, deer remains, glowing plants, blue lights, fence, pond or closed enclosure."
+    }
+  ],
+  "requirements": [
+    "Reviewed native sculptures and source reconstructions preserved; user explicitly approved separate uniformly enlarged variants in game-scale.json",
+    "A continuous feathered earth foundation, no display plinth or unsupported rocks",
+    "Species-specific readable habitat and open emergence area",
+    "Actual mesh renders and independent critic review; Unity integration remains separate"
+  ]
+}

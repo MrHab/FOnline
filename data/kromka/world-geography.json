@@ -1,0 +1,1024 @@
+{
+  "schema": "roa.worldGeography.v1",
+  "coordinateSpace": "canonical map XY and shared worldHeight; sourcePoint warp is preserved",
+  "iterations": 64,
+  "dataWeight": 4,
+  "slopeWeight": 4,
+  "boundary": {
+    "originalCollarMap": 4,
+    "fadeMap": 6
+  },
+  "preserveAreas": [
+    {
+      "id": "zastava17_original_and_legacy_deformations",
+      "minX": 190,
+      "minY": 190,
+      "maxX": 230,
+      "maxY": 230,
+      "fadeMap": 8
+    }
+  ],
+  "reservoirLevelWorld": 0.32,
+  "reservoirMinimumDepthMetres320": 3,
+  "riverMinimumDepthMetres320": 1.8,
+  "regions": {
+    "zero_basin": {
+      "landform": "lowland-basin-and-industrial-terraces",
+      "substrate": "authored-lowland-soil",
+      "drainageIntent": "down-valley-to-treatment-system",
+      "softGrade": 0.4,
+      "curvatureMetres320": 1.5
+    },
+    "chalk_lowland": {
+      "landform": "rolling-low-terraces-and-chalk-cuts",
+      "substrate": "authored-chalk-and-soil",
+      "drainageIntent": "shallow-valleys-with-explicit-closed-hollows",
+      "softGrade": 0.5,
+      "curvatureMetres320": 2
+    },
+    "tract_isthmus": {
+      "landform": "continuous-dry-ridge-between-lowlands",
+      "substrate": "compacted-soil-and-road-earthworks",
+      "drainageIntent": "drain-away-from-maintained-heavy-route",
+      "softGrade": 0.4,
+      "curvatureMetres320": 1.5
+    },
+    "middle_vein": {
+      "landform": "river-valley-and-agricultural-terraces",
+      "substrate": "alluvial-soil-and-maintained-yards",
+      "drainageIntent": "tributaries-to-canonical-main-channel",
+      "softGrade": 0.4,
+      "curvatureMetres320": 1.5
+    },
+    "ore_arc": {
+      "landform": "connected-rocky-hills-with-worked-cuts",
+      "substrate": "authored-rock-scree-and-soil",
+      "drainageIntent": "hillside-runnels-and-explicit-quarry-sumps",
+      "softGrade": 0.85,
+      "curvatureMetres320": 3
+    },
+    "glasslands": {
+      "landform": "rolling-bedrock-and-authored-impact-surfaces",
+      "substrate": "authored-fused-ground-and-soil-pockets",
+      "drainageIntent": "connected-low-corridors-around-rock-ribs",
+      "softGrade": 0.8,
+      "curvatureMetres320": 3
+    },
+    "northern_sluices": {
+      "landform": "reservoir-valley-with-rocky-interfluves",
+      "substrate": "authored-rock-soil-and-hydraulic-earthworks",
+      "drainageIntent": "one-stvor-reservoir-with-designed-release",
+      "softGrade": 1,
+      "curvatureMetres320": 3
+    },
+    "silent_ring": {
+      "landform": "rocky-valley-margin-and-abandoned-terraces",
+      "substrate": "authored-rock-and-scree",
+      "drainageIntent": "toward-adjacent-hydraulic-valley",
+      "softGrade": 1,
+      "curvatureMetres320": 3
+    }
+  },
+  "outlets": [
+    {
+      "id": "stvor_release",
+      "basinId": "stvor_main_reservoir",
+      "type": "engineered-release",
+      "x": 206.798405,
+      "y": 261.8,
+      "heightWorld": 0.277,
+      "noFill": true
+    },
+    {
+      "id": "tesma_lower_reach",
+      "type": "existing-main-channel-continuation",
+      "x": 236.65829,
+      "y": 80,
+      "noFill": true
+    }
+  ],
+  "basinRepairs": [
+    {
+      "id": "sorbent_storage_open_valley",
+      "type": "open-gravity-valley",
+      "seedSource": {
+        "x": 76,
+        "y": 224
+      },
+      "sourceIntent": "z_03_11 Sorbent storage is not a quarry; remove the unsupported deep closed bowl and form a connected valley from existing foundry slopes to the lower main channel.",
+      "halfWidthMap": 2,
+      "bankWidthMap": 10,
+      "sideRiseWorldPerMap": 0.004,
+      "axis": [
+        {
+          "x": 52,
+          "y": 237,
+          "h": -0.048444735
+        },
+        {
+          "x": 76,
+          "y": 224,
+          "h": -0.14
+        },
+        {
+          "x": 58,
+          "y": 204,
+          "h": -0.42
+        },
+        {
+          "x": 56,
+          "y": 194,
+          "h": -0.45
+        },
+        {
+          "x": 54,
+          "y": 184,
+          "h": -0.452
+        },
+        {
+          "x": 66,
+          "y": 184,
+          "h": -0.453
+        },
+        {
+          "x": 86,
+          "y": 184,
+          "h": -0.455
+        },
+        {
+          "x": 98,
+          "y": 170,
+          "h": -0.459
+        },
+        {
+          "x": 104,
+          "y": 158,
+          "h": -0.462
+        },
+        {
+          "x": 110,
+          "y": 156,
+          "h": -0.465
+        },
+        {
+          "x": 150,
+          "y": 142,
+          "h": -0.472
+        },
+        {
+          "x": 202.9,
+          "y": 104,
+          "h": -0.485
+        }
+      ],
+      "transitionCells": 2,
+      "maximumNewTransitionGrade": 0.65,
+      "maximumResidualHollowMetres320": 0.8,
+      "tributaries": [
+        {
+          "id": "retained_west_margin_drain",
+          "halfWidthMap": 1.6,
+          "bankWidthMap": 4,
+          "axis": [
+            {
+              "x": 44,
+              "y": 210,
+              "h": -0.4094177186489105
+            },
+            {
+              "x": 46,
+              "y": 208,
+              "h": -0.419
+            },
+            {
+              "x": 46,
+              "y": 204,
+              "h": -0.432
+            },
+            {
+              "x": 46,
+              "y": 200,
+              "h": -0.442
+            },
+            {
+              "x": 48,
+              "y": 198,
+              "h": -0.446
+            },
+            {
+              "x": 52,
+              "y": 196,
+              "h": -0.448
+            },
+            {
+              "x": 56,
+              "y": 194,
+              "h": -0.45
+            },
+            {
+              "x": 54,
+              "y": 184,
+              "h": -0.452
+            },
+            {
+              "x": 66,
+              "y": 184,
+              "h": -0.453
+            },
+            {
+              "x": 86,
+              "y": 184,
+              "h": -0.455
+            },
+            {
+              "x": 98,
+              "y": 170,
+              "h": -0.459
+            },
+            {
+              "x": 104,
+              "y": 158,
+              "h": -0.462
+            },
+            {
+              "x": 110,
+              "y": 156,
+              "h": -0.465
+            },
+            {
+              "x": 150,
+              "y": 142,
+              "h": -0.472
+            },
+            {
+              "x": 202.9,
+              "y": 104,
+              "h": -0.485
+            }
+          ],
+          "sourceIntent": "Drain the retained western low collar into the repaired valley; retain original collar elevations, not a fill against their edge."
+        }
+      ]
+    }
+  ],
+  "closedBasinIntents": [
+    {
+      "id": "mutant_crater",
+      "kind": "authored-dry-impact-crater",
+      "area": {
+        "minX": 304,
+        "minY": 134,
+        "maxX": 324,
+        "maxY": 154
+      },
+      "source": "mutantCrater medical camp in old crater; z_15_07 source lore"
+    },
+    {
+      "id": "zero_treatment_lowland",
+      "kind": "engineered-pumped-catchment",
+      "area": {
+        "minX": 190,
+        "minY": 30,
+        "maxX": 240,
+        "maxY": 70
+      },
+      "source": "Lower settling basin, clanFortZero and R12; preserve genuine floors and install actual collector/pump/pressure return"
+    }
+  ],
+  "drainageSinks": [
+    {
+      "id": "zero_pump_intake",
+      "type": "engineered-pump-intake",
+      "x": 214.25,
+      "y": 44,
+      "requiresNativePumpAndPressureReturn": true
+    }
+  ],
+  "zeroHydraulics": {
+    "id": "zero_controlled_collector",
+    "type": "engineered-pumped-catchment",
+    "zoneId": "z_10_02",
+    "sourceIntent": "Lower settling terrain drains to a real intake; native pump and pressure return are separate mandatory structures.",
+    "pump": {
+      "owner": "clanFortZero",
+      "x": 214.625,
+      "y": 43.125,
+      "groundHeightWorld": -0.903400888984375,
+      "westPressurePort": {
+        "x": 214.55,
+        "y": 43.125,
+        "heightWorld": -0.899338388984375
+      }
+    },
+    "sump": {
+      "x": 214.25,
+      "y": 44,
+      "heightWorld": -0.915,
+      "halfWidthMetres320": 4,
+      "halfDepthMetres320": 5
+    },
+    "collectorHalfWidthMetres320": 1,
+    "collectorBlendMetres320": 1.5,
+    "collector": [
+      {
+        "x": 205,
+        "y": 61,
+        "h": -0.823
+      },
+      {
+        "x": 208,
+        "y": 55,
+        "h": -0.862
+      },
+      {
+        "x": 211.5,
+        "y": 49,
+        "h": -0.895
+      },
+      {
+        "x": 214.25,
+        "y": 44,
+        "h": -0.915
+      }
+    ],
+    "serviceRouteId": "zero_pump_service",
+    "serviceCandidate": [
+      {
+        "x": 216.375,
+        "y": 44
+      },
+      {
+        "x": 215.625,
+        "y": 44.25
+      },
+      {
+        "x": 214.625,
+        "y": 44.25
+      },
+      {
+        "x": 214.625,
+        "y": 43.125
+      }
+    ],
+    "pressureReceiver": {
+      "owner": "cascadeRegenerator",
+      "pipe": "process_feed",
+      "pointIndex": 0,
+      "x": 203.5625,
+      "y": 63.056875,
+      "heightWorld": -0.794433955
+    }
+  },
+  "foundationPolicy": {
+    "naturalShoulderGrade": 0.65,
+    "minimumBlendMetres320": 24,
+    "maximumBlendMetres320": 96,
+    "waterMarginMetres320": 6
+  },
+  "quarry": {
+    "id": "resourceKlimQuarry",
+    "zoneId": "z_05_12",
+    "replaceFoundationIds": [
+      "site_resourceKlimQuarry_000_base",
+      "site_resourceKlimQuarry_100_cut_floor"
+    ],
+    "benches": [
+      {
+        "id": "upper_bench",
+        "halfX": 32,
+        "halfZ": 29,
+        "height": 5,
+        "blend": 6
+      },
+      {
+        "id": "middle_bench",
+        "halfX": 27,
+        "halfZ": 23,
+        "height": 1,
+        "blend": 4
+      },
+      {
+        "id": "working_floor",
+        "halfX": 21,
+        "halfZ": 15,
+        "height": -3,
+        "blend": 3
+      }
+    ],
+    "haulRouteId": "site_resourceKlimQuarry",
+    "haulCandidate": [
+      {
+        "x": 0,
+        "z": -40
+      },
+      {
+        "x": 28,
+        "z": -27
+      },
+      {
+        "x": 29,
+        "z": 13
+      },
+      {
+        "x": 14,
+        "z": 21
+      },
+      {
+        "x": -12,
+        "z": 18
+      },
+      {
+        "x": -21,
+        "z": -7
+      },
+      {
+        "x": 0,
+        "z": -5
+      }
+    ],
+    "drainage": {
+      "role": "quarry-floor-collection-and-maintained-pumped-or-gravity-outlet-required",
+      "x": -16,
+      "z": -10,
+      "height": -3.3,
+      "maximumWestReachMetres320": 80
+    }
+  },
+  "notes": [
+    "Soft grades are authored shape targets, not universal geotechnical angles or relaxed movement limits.",
+    "No new random terrain noise. A final native/visual/movement review is required.",
+    "Closed basin review entries are explicit diagnostics, not automatically invented lakes.",
+    "User authorized full-world relief redesign and six distinctive terrain-integrated cities; old city planes and rural datum pins are released."
+  ],
+  "macroRelief": {
+    "schema": "roa.coherentMacroRelief.v1",
+    "enabled": true,
+    "baseHeightWorld": -0.58,
+    "originalDetailMetres320": 1.25,
+    "maximumMicroHollowFillMetres320": 4,
+    "reviewGrade": 0.65,
+    "ridges": [
+      {
+        "id": "western_ore_divide",
+        "x": 76,
+        "y": 230,
+        "lengthMap": 104,
+        "widthMap": 41,
+        "angleDegrees": 82,
+        "heightWorld": 0.4
+      },
+      {
+        "id": "western_industrial_spur",
+        "x": 70,
+        "y": 158,
+        "lengthMap": 62,
+        "widthMap": 25,
+        "angleDegrees": 20,
+        "heightWorld": 0.2
+      },
+      {
+        "id": "eastern_glass_divide",
+        "x": 329,
+        "y": 189,
+        "lengthMap": 113,
+        "widthMap": 36,
+        "angleDegrees": 77,
+        "heightWorld": 0.72
+      },
+      {
+        "id": "chalk_eastern_backslope",
+        "x": 331,
+        "y": 72,
+        "lengthMap": 59,
+        "widthMap": 35,
+        "angleDegrees": 42,
+        "heightWorld": 0.37
+      },
+      {
+        "id": "northern_reservoir_divide",
+        "x": 273,
+        "y": 280,
+        "lengthMap": 78,
+        "widthMap": 40,
+        "angleDegrees": 5,
+        "heightWorld": 0.54
+      },
+      {
+        "id": "dry_isthmus",
+        "x": 160,
+        "y": 111,
+        "lengthMap": 94,
+        "widthMap": 36,
+        "angleDegrees": 81,
+        "heightWorld": 0.29
+      }
+    ],
+    "valleys": [
+      {
+        "id": "zero_controlled_lowland",
+        "innerWidthMap": 3,
+        "outerWidthMap": 38,
+        "crossRiseWorldPerMap": 0.006,
+        "points": [
+          {
+            "x": 175,
+            "y": 0,
+            "h": -0.68
+          },
+          {
+            "x": 202,
+            "y": 25,
+            "h": -0.82
+          },
+          {
+            "x": 214.25,
+            "y": 44,
+            "h": -0.915
+          },
+          {
+            "x": 205,
+            "y": 61,
+            "h": -0.823
+          },
+          {
+            "x": 197,
+            "y": 78,
+            "h": -0.6
+          }
+        ]
+      },
+      {
+        "id": "western_industrial_drainage",
+        "innerWidthMap": 2,
+        "outerWidthMap": 48,
+        "crossRiseWorldPerMap": 0.004,
+        "points": [
+          {
+            "x": 52,
+            "y": 237,
+            "h": -0.048444735
+          },
+          {
+            "x": 76,
+            "y": 224,
+            "h": -0.14
+          },
+          {
+            "x": 58,
+            "y": 204,
+            "h": -0.22
+          },
+          {
+            "x": 56,
+            "y": 194,
+            "h": -0.24
+          },
+          {
+            "x": 54,
+            "y": 184,
+            "h": -0.25
+          },
+          {
+            "x": 66,
+            "y": 184,
+            "h": -0.255
+          },
+          {
+            "x": 86,
+            "y": 184,
+            "h": -0.26
+          },
+          {
+            "x": 98,
+            "y": 170,
+            "h": -0.28
+          },
+          {
+            "x": 104,
+            "y": 158,
+            "h": -0.3
+          },
+          {
+            "x": 110,
+            "y": 156,
+            "h": -0.31
+          },
+          {
+            "x": 150,
+            "y": 142,
+            "h": -0.35
+          },
+          {
+            "x": 197,
+            "y": 110,
+            "h": -0.445
+          },
+          {
+            "x": 202.9,
+            "y": 104,
+            "h": -0.485
+          }
+        ],
+        "hydraulicRole": "gravity-tributary",
+        "channelInnerWidthMap": 1,
+        "channelOuterWidthMap": 4,
+        "channelStationBlendMap": 2,
+        "referenceBasis": "Downhill regional tributary from western industry into the actual Tesma lower bank near 202.9,104; legacy arbitrary below-main-river floodplain levels released"
+      },
+      {
+        "id": "mellow_natural_west_pass",
+        "innerWidthMap": 4,
+        "outerWidthMap": 32,
+        "crossRiseWorldPerMap": 0.004,
+        "points": [
+          {
+            "x": 240,
+            "y": 72,
+            "h": -0.58
+          },
+          {
+            "x": 260,
+            "y": 70,
+            "h": -0.5
+          },
+          {
+            "x": 270,
+            "y": 69.94,
+            "h": -0.42
+          },
+          {
+            "x": 281.625,
+            "y": 69.875,
+            "h": -0.34
+          },
+          {
+            "x": 294,
+            "y": 72,
+            "h": -0.27
+          }
+        ]
+      },
+      {
+        "id": "tesma_gravity_outlet_valley",
+        "innerWidthMap": 3,
+        "outerWidthMap": 36,
+        "crossRiseWorldPerMap": 0.004,
+        "stationBlendMap": 3,
+        "points": [
+          {
+            "x": 236.65828973576234,
+            "y": 80,
+            "h": -0.5724063009497936
+          },
+          {
+            "x": 242,
+            "y": 77,
+            "h": -0.5832499999999999
+          },
+          {
+            "x": 250,
+            "y": 69,
+            "h": -0.61325
+          },
+          {
+            "x": 258,
+            "y": 55,
+            "h": -0.66425
+          },
+          {
+            "x": 260,
+            "y": 37,
+            "h": -0.72925
+          },
+          {
+            "x": 258,
+            "y": 18,
+            "h": -0.80025
+          },
+          {
+            "x": 256,
+            "y": 0,
+            "h": -0.86125
+          }
+        ]
+      }
+    ],
+    "waterValley": {
+      "innerWidthMap": 2,
+      "outerWidthMap": 15,
+      "crossRiseWorldPerMap": 0.006,
+      "stationBlendMap": 3,
+      "maximumBankGrade": 0.35,
+      "downstreamOuterWidthMap": 28,
+      "heightPolicy": "two-sided-natural-valley; outside actual water the shared regional slope may rise or cut toward the river-side target; fine natural bank joins handle only interpolation spill",
+      "interpolationSupport": "all four corners of intersected triangle/cell; exact SAT outside non-affine legacy warp; conservative source bounds retained inside warp",
+      "stationHeightSoftnessWorld": 0.005,
+      "stationHeightPolicy": "continuous upper-level envelope of nearby real water stations; lower downstream levels cannot submerge an upstream dry bank"
+    },
+    "retainedFeatures": [
+      {
+        "id": "zastava17_native_footprint",
+        "minX": 202.5,
+        "minY": 215.625,
+        "maxX": 207.25,
+        "maxY": 217.625,
+        "fadeMap": 12,
+        "sourceSupportBox": {
+          "minX": 198,
+          "minY": 214,
+          "maxX": 204,
+          "maxY": 218
+        },
+        "sourceSupportBasis": "Full bilinear source-cell support for measured actual native footprint after exact -4.2 X warp; includes all four interpolation corners, not unrelated datum stencils"
+      }
+    ],
+    "craters": [
+      {
+        "id": "mutant_medical_crater",
+        "x": 315,
+        "y": 142.1875,
+        "radiusXMap": 9,
+        "radiusYMap": 9,
+        "depthMetres320": 40,
+        "source": "mutantCrater medical camp explicitly occupies an old impact bowl; preserve a dry crater, not a random lake"
+      }
+    ],
+    "urbanForms": [
+      {
+        "locationId": "caravanCamp",
+        "zoneId": "z_07_02",
+        "landform": "dry-oblique-interfluve",
+        "x": 150,
+        "y": 50,
+        "radiusXMap": 18,
+        "radiusYMap": 17,
+        "heightWorld": -0.16,
+        "gradientXWorldPerMap": 0.0008,
+        "gradientYWorldPerMap": 0.0002,
+        "drainage": "both sides of the dry NW-SE crest",
+        "ridgeAxisMap": {
+          "x": 1,
+          "y": 0.25
+        },
+        "ridgeSideFallWorldPerMap": 0.003
+      },
+      {
+        "locationId": "secondHaven",
+        "zoneId": "z_14_03",
+        "landform": "west-open-chalk-amphitheatre",
+        "x": 290,
+        "y": 70,
+        "radiusXMap": 19,
+        "radiusYMap": 18,
+        "heightWorld": -0.3,
+        "gradientXWorldPerMap": 0.004,
+        "gradientYWorldPerMap": 0.0015,
+        "drainage": "west lower benches; separate clean spring from working-yard runoff",
+        "westOpenRimRiseWorld": 0.045
+      },
+      {
+        "locationId": "settlement",
+        "zoneId": "z_10_07",
+        "landform": "canal-bank-branching-terraces",
+        "x": 210,
+        "y": 150,
+        "radiusXMap": 17,
+        "radiusYMap": 18,
+        "heightWorld": -0.14,
+        "gradientXWorldPerMap": 0.0035,
+        "gradientYWorldPerMap": 0.0008,
+        "drainage": "toward the actual western channel, without new water patches"
+      },
+      {
+        "locationId": "scrapTown",
+        "zoneId": "z_03_08",
+        "landform": "south-facing-industrial-hillside",
+        "x": 70,
+        "y": 170,
+        "radiusXMap": 30,
+        "radiusYMap": 30,
+        "heightWorld": 0.08,
+        "gradientXWorldPerMap": 0.0008,
+        "gradientYWorldPerMap": -0.004,
+        "drainage": "south to existing western drainage corridor; E-W local working terraces"
+      },
+      {
+        "locationId": "relayStation",
+        "zoneId": "z_15_10",
+        "landform": "stable-northeastern-bedrock-shoulder",
+        "x": 310,
+        "y": 210,
+        "radiusXMap": 18,
+        "radiusYMap": 18,
+        "heightWorld": 0.65,
+        "gradientXWorldPerMap": 0.0045,
+        "gradientYWorldPerMap": -0.0035,
+        "drainage": "southwest hollows; retain separate low underground freight access"
+      },
+      {
+        "locationId": "sluiceCity",
+        "zoneId": "z_08_13",
+        "landform": "dam-command-bank-terraces",
+        "x": 170,
+        "y": 270,
+        "radiusXMap": 19,
+        "radiusYMap": 18,
+        "heightWorld": 0.52,
+        "gradientXWorldPerMap": 0.003,
+        "gradientYWorldPerMap": -0.0035,
+        "drainage": "south/southwest bank following the actual shared hydraulic system"
+      }
+    ],
+    "notes": [
+      "Authored compressed-scale geomorphology, not a survey of a real site.",
+      "All profile/city datums and cell borders are coordinate references; no inherited height pins.",
+      "Six different urban slopes do not replace native per-building support and street grading.",
+      "No generated resource or exported model Y is an absolute geological constraint."
+    ],
+    "mapYRiseWorldPerMap": 0.0027
+  },
+  "urbanIntegration": {
+    "schema": "roa.urbanTerrainIntegration.v1",
+    "policy": "terrain-seated-local-native-footprints",
+    "retireCitywidePlatforms": true,
+    "oldAbsoluteBuildingHeightsAreConstraints": false,
+    "preserve": [
+      "object IDs",
+      "NPC and quest functions",
+      "authored native model scales",
+      "real occupied support and continuous access"
+    ],
+    "fixedHeightClasses": [
+      "explicit hydraulic water/control levels",
+      "physically integrated bridge levels",
+      "intrinsically shared structural floors"
+    ],
+    "supports": [],
+    "supportStatus": "requires-actual-native-footprint-table-before-final-geometry",
+    "cityShoreConsumer": {
+      "locationId": "sluiceCity",
+      "foundationId": "city_platform",
+      "policy": "retain-only-a-measured-real-quay-footprint; never the whole city"
+    }
+  },
+  "downstreamIntent": {
+    "schema": "roa.tesmaDownstreamIntent.v1",
+    "id": "tesma_world_boundary_outlet",
+    "coordinateSpace": "canonical-map-XY-common-worldHeight",
+    "status": "actual-authoring-water-produced-native-acceptance-pending",
+    "upstreamJoin": {
+      "clipKeep": "y>=80",
+      "crossSectionY": 80,
+      "left": {
+        "x": 232.26333731737103,
+        "y": 80,
+        "h": -0.5608479517068297
+      },
+      "right": {
+        "x": 241.05324215415365,
+        "y": 80,
+        "h": -0.5614646501927575
+      },
+      "preserveAllIntermediateOriginalSectionVertices": true
+    },
+    "points": [
+      {
+        "x": 236.65828973576234,
+        "y": 80,
+        "h": -0.5611563009497936
+      },
+      {
+        "x": 242,
+        "y": 77,
+        "h": -0.572
+      },
+      {
+        "x": 250,
+        "y": 69,
+        "h": -0.602
+      },
+      {
+        "x": 258,
+        "y": 55,
+        "h": -0.653
+      },
+      {
+        "x": 260,
+        "y": 37,
+        "h": -0.718
+      },
+      {
+        "x": 258,
+        "y": 18,
+        "h": -0.789
+      },
+      {
+        "x": 256,
+        "y": 0,
+        "h": -0.85
+      }
+    ],
+    "halfWidthMapStart": 2.2,
+    "halfWidthMapEnd": 2.4,
+    "minimumBedDepthMetres320": 1.8,
+    "elevation": "strictly decreasing linear interpolation along centreline arc station; preserve old lateral height variation at the welded join",
+    "axisGeometry": "continuous tangent from existing source at Y84/82/80; no hard self-intersecting strip joins",
+    "terminal": {
+      "type": "open-world-boundary",
+      "x": 256,
+      "y": 0,
+      "h": -0.85
+    },
+    "protectedExclusions": [
+      {
+        "id": "balanceBunker",
+        "x": 247,
+        "y": 47.875,
+        "reason": "existing functional native site; channel routes east around it"
+      },
+      {
+        "id": "zero_pump_cycle",
+        "minX": 203,
+        "minY": 42,
+        "maxX": 216,
+        "maxY": 64,
+        "reason": "small industrial intake/pressure return is not a receiver for the whole river"
+      }
+    ],
+    "noNewLake": true
+  },
+  "effectiveWaterSource": {
+    "schema": "roa.canonicalDerivedWaterInput.v1",
+    "asset": "unity-client/Assets/Resources/RealmOfAshes/DamRoadRiverSource.asset",
+    "expectedSHA256": "5170593c829fd67c4cba79a0c18d5800fd72b90dba6fdaa3cf7c28b9956eaf65",
+    "hydrologyPlanFile": "data/kromka/stvor-hydrology.json",
+    "hydrologyPlanSHA256": "1b8f4bede054bf4d8567780730554e6bc08b87ffab5f1d55004ff1f7b96edbd2"
+  },
+  "rockSpurs": [
+    {
+      "id": "world_stvor_west_bedrock_spur",
+      "zoneId": "z_09_13",
+      "points": [
+        {
+          "x": 193.85,
+          "y": 265.1
+        },
+        {
+          "x": 194.85,
+          "y": 263.35
+        },
+        {
+          "x": 195.45,
+          "y": 263.15
+        },
+        {
+          "x": 196.55,
+          "y": 262.85
+        },
+        {
+          "x": 197.75,
+          "y": 263.05
+        },
+        {
+          "x": 198,
+          "y": 262.3
+        },
+        {
+          "x": 197.4,
+          "y": 261.5
+        },
+        {
+          "x": 196,
+          "y": 260.5
+        },
+        {
+          "x": 194,
+          "y": 261.5
+        },
+        {
+          "x": 193.3,
+          "y": 262.15
+        },
+        {
+          "x": 192.4,
+          "y": 262.8
+        },
+        {
+          "x": 192,
+          "y": 263.5
+        },
+        {
+          "x": 192.85,
+          "y": 264.75
+        }
+      ],
+      "heightWorld": 0.352,
+      "waterBlendMap": 1,
+      "transitionMap": 2,
+      "afterRoads": true,
+      "fillWater": false,
+      "materialIntent": "bedrock abutment spur with generated native terrain and collider; texture review pending",
+      "purpose": "Real dry bedrock shoulder joins the western reservoir bank to the existing native west dam abutment; repairs coarse-cell lower-channel spill without filling water or inventing a broad structural exclusion."
+    }
+  ]
+}

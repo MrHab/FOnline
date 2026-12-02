@@ -1,0 +1,174 @@
+{
+  "schema": "kromka.lair-game-scale-verification.v1",
+  "status": "pass",
+  "assets": [
+    {
+      "species": "gari",
+      "status": "pass",
+      "sha256": "b7a8f0d918c8fb9894b0aa41fa40bf2a383b601bd1918e014f40033a7c9f9935",
+      "sourceSHA256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+      "creatureSHA256": "476828b14cd690197fb356dde072122a179d963bd34fb173e7713e18c098a44b",
+      "factor": 6,
+      "dimensionsGltfXYZ": [
+        9.164209365844727,
+        4.143547505140305,
+        11.34556770324707
+      ],
+      "verticesChecked": 40788,
+      "triangles": 59920,
+      "maximumUniformScaleErrorMetres": 2.384185791015625e-7,
+      "topologyUnchanged": true,
+      "uvUnchanged": true,
+      "normalsUnchanged": true,
+      "pbrImagesUnchanged": true,
+      "nodeScale": [
+        1,
+        1,
+        1
+      ],
+      "sourcePreserved": true,
+      "creatureUnchanged": true,
+      "clearance": "Adult comparison only; no collision or emergence acceptance."
+    },
+    {
+      "species": "listener",
+      "status": "pass",
+      "sha256": "319c337b34c050acd4ee649dcf0a338840fc7cc5b4e6d506d120501d93379de8",
+      "sourceSHA256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+      "creatureSHA256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "factor": 4.5,
+      "dimensionsGltfXYZ": [
+        12.763064861297607,
+        4.108136177062988,
+        7.098801374435425
+      ],
+      "verticesChecked": 39287,
+      "triangles": 62042,
+      "maximumUniformScaleErrorMetres": 2.384185791015625e-7,
+      "topologyUnchanged": true,
+      "uvUnchanged": true,
+      "normalsUnchanged": true,
+      "pbrImagesUnchanged": true,
+      "nodeScale": [
+        1,
+        1,
+        1
+      ],
+      "sourcePreserved": true,
+      "creatureUnchanged": true,
+      "clearance": "Adult comparison only; no collision or emergence acceptance."
+    },
+    {
+      "species": "rykhlyak",
+      "status": "pass",
+      "sha256": "5d34156c4a9501e9b6e5750681d7ab2cf3927221574b3ac3394c13bcca5b88c0",
+      "sourceSHA256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+      "creatureSHA256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "factor": 4,
+      "dimensionsGltfXYZ": [
+        9.175586700439453,
+        1.8809494972229004,
+        9.51166582107544
+      ],
+      "verticesChecked": 50481,
+      "triangles": 66922,
+      "maximumUniformScaleErrorMetres": 0,
+      "topologyUnchanged": true,
+      "uvUnchanged": true,
+      "normalsUnchanged": true,
+      "pbrImagesUnchanged": true,
+      "nodeScale": [
+        1,
+        1,
+        1
+      ],
+      "sourcePreserved": true,
+      "creatureUnchanged": true,
+      "clearance": "Adult comparison only; no collision or emergence acceptance."
+    },
+    {
+      "species": "dustling",
+      "status": "pass",
+      "sha256": "732d9cdb9dc2aa06c626bba515abef9e2db43d1ab42f118b9c8f97de0ef31438",
+      "sourceSHA256": "11bfba5150881250ac05274378e8f203bd25d3e27d822854087ea1e9fbf48e9c",
+      "creatureSHA256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "factor": 6,
+      "dimensionsGltfXYZ": [
+        19.160537719726562,
+        5.913544297218323,
+        19.615047454833984
+      ],
+      "verticesChecked": 36846,
+      "triangles": 55510,
+      "maximumUniformScaleErrorMetres": 4.76837158203125e-7,
+      "topologyUnchanged": true,
+      "uvUnchanged": true,
+      "normalsUnchanged": true,
+      "pbrImagesUnchanged": true,
+      "nodeScale": [
+        1,
+        1,
+        1
+      ],
+      "sourcePreserved": true,
+      "creatureUnchanged": true,
+      "clearance": "Adult comparison only; no collision or emergence acceptance."
+    },
+    {
+      "species": "fold",
+      "status": "pass",
+      "sha256": "f8784f6f0e4d998b29e5f9043a85d5ccbf9d9065a1f3711b4145797bcea68057",
+      "sourceSHA256": "0363d8bbbc23fed85cb6c4f764e196106bc25a1c695359a3f1b266f2e5a67598",
+      "creatureSHA256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "factor": 3,
+      "dimensionsGltfXYZ": [
+        7.563514947891235,
+        3.432686150074005,
+        7.177896022796631
+      ],
+      "verticesChecked": 42828,
+      "triangles": 64418,
+      "maximumUniformScaleErrorMetres": 1.1920928955078125e-7,
+      "topologyUnchanged": true,
+      "uvUnchanged": true,
+      "normalsUnchanged": true,
+      "pbrImagesUnchanged": true,
+      "nodeScale": [
+        1,
+        1,
+        1
+      ],
+      "sourcePreserved": true,
+      "creatureUnchanged": true,
+      "clearance": "Adult comparison only; no collision or emergence acceptance."
+    },
+    {
+      "species": "lantern",
+      "status": "pass",
+      "sha256": "b098eca8904c6244e61284bc561d74fd4dd770e95fbabe6d28bc7f032762e776",
+      "sourceSHA256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+      "creatureSHA256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "factor": 4,
+      "dimensionsGltfXYZ": [
+        8.367496490478516,
+        1.4080472588539124,
+        9.530249118804932
+      ],
+      "verticesChecked": 55630,
+      "triangles": 72210,
+      "maximumUniformScaleErrorMetres": 0,
+      "topologyUnchanged": true,
+      "uvUnchanged": true,
+      "normalsUnchanged": true,
+      "pbrImagesUnchanged": true,
+      "nodeScale": [
+        1,
+        1,
+        1
+      ],
+      "sourcePreserved": true,
+      "creatureUnchanged": true,
+      "clearance": "Adult comparison only; no collision or emergence acceptance."
+    }
+  ]
+}

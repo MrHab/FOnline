@@ -27,8 +27,6 @@ const EXPECTED_ACTOR_MODELS = Object.freeze({
   enemyMutantAnt: '-Z',
   enemyGecko: '+Z',
   enemyFireGecko: '+Z',
-  brahmin: '+Z',
-  friendlyBrahmin: '+Z'
 });
 
 function parseGlb(file) {

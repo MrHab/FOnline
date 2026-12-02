@@ -1,0 +1,21 @@
+ManifestFileVersion: 0
+UnityVersion: 6000.5.8f1
+CRC: 4113426125
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 232f2bf41d7d560832bdda3c1113c3cf
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 5ad585dd02dfb5016c0dad519eab8f49
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: 81d9fdb425db3f4729d452c78381aaea
+HashAppended: 0
+ClassTypes:
+- Class: 49
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Art/Kromka/PackedMapHeights/f4d7202dd7996e7498c1eccce61f369d_-1292078569837555862_ca0a7a65e860176e.bytes
+Dependencies: []

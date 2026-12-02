@@ -1,0 +1,84 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "randomRuinedRoad",
+  "theme": "Разбитый тракт: дорожная встреча на старой насыпи",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_randomRuinedRoad_old_culvert_-5.5",
+    "room_randomRuinedRoad_old_culvert_5.5",
+    "room_randomRuinedRoad_road_crew_shelter",
+    "room_randomRuinedRoad_road_repair_skip",
+    "road_asphalt_01"
+  ],
+  "replacements": [
+    {
+      "id": "randomRuinedRoad-cover-0",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomRuinedRoad-cover-1",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomRuinedRoad-cover-2",
+      "prefab": "SM_Env_Rock_02",
+      "x": 8,
+      "z": 12,
+      "y": -0.2
+    },
+    {
+      "id": "randomRuinedRoad-cover-3",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomRuinedRoad-cover-4",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "road_car_01",
+      "prefab": "SM_Veh_Car_Medium_01"
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_randomRuinedRoad_road_crew_shelter",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": -26,
+      "z": 15
+    },
+    {
+      "id": "room_randomRuinedRoad_road_repair_skip",
+      "prefab": "SM_Prop_Skip_Large_01",
+      "x": 25,
+      "z": -10
+    },
+    {
+      "id": "room_randomRuinedRoad_old_culvert_-5.5",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_WaterCulvert.prefab",
+      "x": -5.5,
+      "z": 7,
+      "rotY": 90,
+      "y": -1.65
+    },
+    {
+      "id": "room_randomRuinedRoad_old_culvert_5.5",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_WaterCulvert.prefab",
+      "x": 5.5,
+      "z": 7,
+      "rotY": 90,
+      "y": -1.65
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "road",
+      "x": 0,
+      "z": 5
+    }
+  ]
+}

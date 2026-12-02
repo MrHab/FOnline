@@ -34,13 +34,15 @@ namespace RealmOfAshes.Game
             /// <summary>Семейство материала (metal, wood, fiber, hide, oil) и raw/refined.</summary>
             public readonly string Family;
             public readonly string MaterialKind;
+            public readonly string CulinaryRole;
+            public readonly JObject Food;
 
             public Definition(string id, string name, float weight, int basePrice = 0,
                               int stackLimit = 0, string category = "", string slot = "",
                               string conditionMode = "none", string[] compatibleSlots = null,
                               string ammoType = "", string description = "", int tier = 0,
                               string tierGroup = "", string visualId = "", string family = "",
-                              string materialKind = "")
+                              string materialKind = "", string culinaryRole = "", JObject food = null)
             {
                 CompatibleSlots = compatibleSlots ?? EmptySlots;
                 AmmoType = ammoType ?? string.Empty;
@@ -48,6 +50,8 @@ namespace RealmOfAshes.Game
                 VisualId = string.IsNullOrEmpty(visualId) ? id : visualId;
                 Family = family ?? string.Empty;
                 MaterialKind = materialKind ?? string.Empty;
+                CulinaryRole = culinaryRole ?? string.Empty;
+                Food = food == null ? null : (JObject)food.DeepClone();
                 Id = id;
                 // У тировых предметов имя несёт тир: пять «Шорохов» различимы в сумке и на торгах.
                 Name = !string.IsNullOrEmpty(TierGroup) && tier > 0 ? name + " [T" + tier + "]" : name;
@@ -65,6 +69,7 @@ namespace RealmOfAshes.Game
         private static readonly string[] EmptySlots = new string[0];
         private static readonly Dictionary<string, Definition> ById = Build();
         public static int CatalogVersion { get; private set; }
+        public static int CatalogRevision { get; private set; }
 
         public static string Name(string itemOrRuntimeId)
         {
@@ -90,6 +95,18 @@ namespace RealmOfAshes.Game
         {
             return ById.TryGetValue(RoaInventory.BaseId(itemOrRuntimeId), out Definition definition)
                 ? definition.Tier : 0;
+        }
+
+        public static string CulinaryRole(string itemOrRuntimeId)
+        {
+            return ById.TryGetValue(RoaInventory.BaseId(itemOrRuntimeId) ?? string.Empty, out Definition definition)
+                ? definition.CulinaryRole : string.Empty;
+        }
+
+        public static JObject Food(string itemOrRuntimeId)
+        {
+            return ById.TryGetValue(RoaInventory.BaseId(itemOrRuntimeId) ?? string.Empty, out Definition definition)
+                && definition.Food != null ? (JObject)definition.Food.DeepClone() : null;
         }
 
         /// <summary>
@@ -190,6 +207,20 @@ namespace RealmOfAshes.Game
         /// </summary>
         public static bool ApplyCatalog(JObject catalog, out string error)
         {
+            try
+            {
+                return ApplyValidatedCatalog(catalog, out error);
+            }
+            catch (Exception exception) when (exception is FormatException || exception is OverflowException
+                || exception is InvalidCastException || exception is ArgumentException || exception is Newtonsoft.Json.JsonException)
+            {
+                error = "Каталог предметов содержит некорректное значение.";
+                return false;
+            }
+        }
+
+        private static bool ApplyValidatedCatalog(JObject catalog, out string error)
+        {
             error = string.Empty;
             JArray rows = catalog?["items"] as JArray;
             if (rows == null || rows.Count < 60)
@@ -197,6 +228,7 @@ namespace RealmOfAshes.Game
                 error = "Каталог предметов пуст или неполон.";
                 return false;
             }
+            int version = Math.Max(1, catalog["version"]?.ToObject<int?>() ?? 1);
             var next = new Dictionary<string, Definition>();
             foreach (JToken token in rows)
             {
@@ -222,7 +254,7 @@ namespace RealmOfAshes.Game
                 string family = row?["family"]?.ToString() ?? string.Empty;
                 string materialKind = row?["materialKind"]?.ToString() ?? string.Empty;
                 if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(name)
-                    || weight < 0f || basePrice < 0 || stackLimit < 0
+                    || float.IsNaN(weight) || float.IsInfinity(weight) || weight < 0f || basePrice < 0 || stackLimit < 0
                     || string.IsNullOrEmpty(category) || string.IsNullOrEmpty(conditionMode)
                     || tier < 0 || tier > 5
                     || next.ContainsKey(id))
@@ -232,7 +264,7 @@ namespace RealmOfAshes.Game
                 }
                 next[id] = new Definition(id, name, weight, basePrice, stackLimit,
                     category, slot, conditionMode, compatibleSlots, ammoType, description, tier,
-                    tierGroup, visualId, family, materialKind);
+                    tierGroup, visualId, family, materialKind, row?["culinaryRole"]?.ToString(), row?["food"] as JObject);
             }
             if (!next.ContainsKey("fists") || !next.ContainsKey("silver")
                 || !next.ContainsKey("artifactDetectorMk1") || !next.ContainsKey("artifactBelt2"))
@@ -242,14 +274,15 @@ namespace RealmOfAshes.Game
             }
             ById.Clear();
             foreach (KeyValuePair<string, Definition> row in next) ById[row.Key] = row.Value;
-            CatalogVersion = Math.Max(1, catalog?["version"]?.ToObject<int?>() ?? 1);
+            CatalogVersion = version;
+            CatalogRevision++;
             return true;
         }
 
-        public static float CarryCapacity(int effectiveStrength, bool backpackEquipped)
+        public static float CarryCapacity(int effectiveStrength, bool backpackEquipped, bool porter = false)
         {
             int strength = UnityEngine.Mathf.Clamp(effectiveStrength, 1, 15);
-            return 30f + strength * 8f + (backpackEquipped ? 20f : 0f);
+            return 30f + strength * 8f + (backpackEquipped ? 20f : 0f) + (porter ? 8f : 0f);
         }
 
         private static Dictionary<string, Definition> Build()
@@ -306,15 +339,17 @@ namespace RealmOfAshes.Game
             Add(result, "stim", "Стимулятор", 0.2f);
             Add(result, "doctorBag", "Набор доктора", 0.9f);
             Add(result, "antibiotics", "Антибиотики", 0.15f);
+            Add(result, "radioprotector", "Радиопротектор", 0.2f);
+            Add(result, "sorbent", "Сорбент", 0.25f);
+            Add(result, "strongAntirad", "Сильный антирад", 0.35f);
 
             Add(result, "ore", "Железная руда", 2f);
             Add(result, "wood", "Древесина", 1.2f);
-            Add(result, "scrap", "Металлолом", 1.4f);
+            Add(result, "culinaryHerbs", "Пряные травы", 0.1f);
             Add(result, "oil", "Канистра нефти", 1.5f);
             Add(result, "chemicals", "Химикаты", 0.45f);
             Add(result, "medicine", "Медикаменты", 0.35f);
             Add(result, "electronics", "Электроника", 0.6f);
-            Add(result, "ammoParts", "Детали патронов", 0.18f);
             Add(result, "food", "Пища", 0.65f);
             Add(result, "weaponParts", "Оружейные детали", 0.85f);
             Add(result, "bioReagent", "Биореагент", 0.3f);
@@ -325,7 +360,6 @@ namespace RealmOfAshes.Game
             Add(result, "silver", "Марки Тракта", 0f);
             Add(result, "blue", "Кассета сини", 0.4f);
             Add(result, "trophy", "Трофей", 0.5f);
-            Add(result, "water", "Фляга воды", 1f);
             Add(result, "pickaxe", "Лопата «Пласт»", 3f);
             Add(result, "axe", "Топор «Пролом»", 2.5f);
             Add(result, "handPump", "Ключ «Поток»", 2.7f);

@@ -124,7 +124,7 @@
       "displayName": "Плакальщик",
       "pluralName": "Плакальщики",
       "classification": "natural_mutant",
-      "description": "Крупная врановая птица, запоминающая последние человеческие фразы. Голосом выманивает добычу к стае.",
+      "description": "Полуводный хищник заброшенных водосбросов и затопленных подвалов. Парные горловые мешки издают всхлипы, похожие на человеческий плач; приблизившуюся добычу встречает броском и укусом.",
       "faction": "plakalshchiki",
       "role": "animal",
       "hostileByDefault": true,
@@ -133,13 +133,13 @@
       "stats": { "hp": 34, "attack": 8, "speed": 3.05, "xp": 28, "scale": 0.82 },
       "senses": { "visionRange": 14.0, "hearingShotRange": 16.0, "hearingHarvestRange": 8.0, "memoryMs": 4800, "investigateMs": 6000, "senseIntervalMs": 230, "noiseReaction": 0.84, "noiseScatter": 2.1, "separationRadius": 1.25 },
       "attacks": [
-        { "id": "borrowed_voice", "damageType": "psychic", "telegraphMs": 1050, "cooldownMs": 4800, "effect": "lure", "effectChance": 0.65 },
-        { "id": "flock_dive", "damageType": "physical", "telegraphMs": 360, "cooldownMs": 1300, "effect": "bleed", "effectChance": 0.12 }
+        { "id": "borrowed_voice", "kind": "coneStun", "damageType": "psychic", "telegraphMs": 1200, "cooldownMs": 12000, "effect": "stun", "effectChance": 1, "range": 6, "coneAngleDegrees": 70, "stunMs": 700, "immunityMs": 8000, "damage": 0 },
+        { "id": "spillway_bite", "damageType": "physical", "telegraphMs": 360, "cooldownMs": 1300, "effect": "bleed", "effectChance": 0.12 }
       ],
       "resistances": { "physical": -0.05, "ballistic": -0.1, "energy": 0.05, "toxic": 0.3, "radiation": 0.4, "anomaly": 0.25 },
       "injuryProfile": { "infectionChance": 0.1, "bleedChance": 0.2, "fractureChance": 0.0 },
       "loot": { "trophyQty": 1, "table": "mourner_quill" },
-      "readability": { "silhouette": "high black body with crescent wings", "combatTell": "wing crescents spread before the diving strike", "color": "#463f5e" }
+      "readability": { "silhouette": "low four-legged mammal, long heavy tail and paired throat sacs", "combatTell": "throat sacs inflate before the sob; lowered neck and opening jaw before the bite", "color": "#635b52" }
     },
     {
       "id": "lantern",

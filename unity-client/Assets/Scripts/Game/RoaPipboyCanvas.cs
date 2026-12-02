@@ -24,18 +24,17 @@ namespace RealmOfAshes.Game
     /// </summary>
     public sealed partial class RoaPipboyCanvas : MonoBehaviour
     {
-        public enum Page { Status, Items, Skills, Perks, Craft, Quests, Contracts, World, Factions, Friends, Clan, Base, Radio }
+        public enum Page { Status, Items, Skills, Perks, Craft, Quests, Friends, Clan, Base, Radio }
 
-        // Палитра фосфорного экрана «ПУТНИКА»; исходные значения сверены с frozen parity CSS.
-        private static readonly Color ScreenInk = new Color(0.624f, 0.859f, 0.478f, 1f);      // #9fdb7a
-        private static readonly Color ScreenInkDim = new Color(0.624f, 0.859f, 0.478f, 0.55f);
-        private static readonly Color ScreenBg = new Color(0.027f, 0.067f, 0.043f, 0.99f);
-        private static readonly Color ScreenBorder = new Color(0.533f, 0.686f, 0.396f, 0.34f);
-        private static readonly Color FrameBg = new Color(0.090f, 0.090f, 0.075f, 0.98f);      // #171713
-        private static readonly Color FrameBorder = new Color(0.820f, 0.694f, 0.404f, 0.58f);
-        private static readonly Color CardBg = new Color(0.055f, 0.125f, 0.078f, 0.92f);
-        private static readonly Color CardSelected = new Color(0.145f, 0.267f, 0.129f, 0.98f);
-        private static readonly Color AccentWarm = new Color(1f, 0.82f, 0.42f, 1f);
+        private static readonly Color ScreenInk = RoaUiPalette.InkPrimary;
+        private static readonly Color ScreenInkDim = RoaUiPalette.InkLabel;
+        private static readonly Color ScreenBg = RoaUiPalette.CanvasBg;
+        private static readonly Color ScreenBorder = RoaUiPalette.PanelBorder;
+        private static readonly Color FrameBg = new Color32(12, 18, 20, 255);
+        private static readonly Color FrameBorder = new Color32(74, 89, 91, 255);
+        private static readonly Color CardBg = RoaUiPalette.TileBg;
+        private static readonly Color CardSelected = RoaUiPalette.TileSelected;
+        private static readonly Color AccentWarm = RoaUiPalette.Accent;
 
         public RoaInventory Inventory;
         public RoaPipboy Pipboy;
@@ -55,6 +54,26 @@ namespace RealmOfAshes.Game
         private Canvas _canvas;
         private GameObject _root;
         private RectTransform _frameRect;
+        private CanvasScaler _frameScaler;
+        private bool _compactCanvasRaster;
+        private CanvasScaler.ScaleMode _frameScaleMode;
+        private float _frameScaleFactor;
+        private RectTransform _screenRect, _pageArea, _pageTabs, _pageTabsViewport, _categoryViewport;
+        private RectTransform _compactViews, _compactEquipmentViewport, _compactQuickPanel;
+        private readonly List<Button> _compactViewButtons = new List<Button>();
+        private Text _compactQuickMessage;
+        private int _compactView;
+        private Vector2 _layoutPixels;
+        private readonly Dictionary<RectTransform, RectPose> _desktopLayout = new Dictionary<RectTransform, RectPose>();
+        private readonly Dictionary<Text, int> _desktopFontSizes = new Dictionary<Text, int>();
+        private struct RectPose
+        {
+            public Vector2 Min, Max, Pivot, Position, Size;
+            public RectPose(RectTransform rect)
+            { Min = rect.anchorMin; Max = rect.anchorMax; Pivot = rect.pivot; Position = rect.anchoredPosition; Size = rect.sizeDelta; }
+            public void Restore(RectTransform rect)
+            { rect.anchorMin = Min; rect.anchorMax = Max; rect.pivot = Pivot; rect.sizeDelta = Size; rect.anchoredPosition = Position; }
+        }
         private Page _page = Page.Items;
 
         private Text _locationLine;
@@ -80,6 +99,62 @@ namespace RealmOfAshes.Game
         private string _selectedRuntimeId = string.Empty;
         private string _selectedSlot = string.Empty;
         private readonly List<GameObject> _itemCards = new List<GameObject>();
+        private readonly Dictionary<string, ItemCardView> _itemCardViews = new Dictionary<string, ItemCardView>(StringComparer.Ordinal);
+        private int _itemCardCatalogRevision;
+        private readonly HashSet<string> _currentItemCardKeys = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<string> _removedItemCardKeys = new List<string>();
+
+        private sealed class ItemCardView
+        {
+            public GameObject Root;
+            public ItemTile Tile;
+            public Image Background;
+            public Text Condition, Weight, Corner, QuickLabel;
+            public Text Meta, Name;
+            public RectTransform Art;
+            public Vector2 ArtSourceSize = Vector2.one;
+            public RectTransform Quick;
+            public Image ConditionBar;
+            public float ConditionPercent;
+            public int QuickIndex = -2;
+            public bool Initialized, Selected;
+            public ItemCardHover Hover;
+        }
+
+        // Only hover interfaces: scrolling and dragging still reach the grid's ScrollRect.
+        private sealed class ItemCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            public RoaPipboyCanvas Owner;
+            public ItemCardView Card;
+            private bool _hovered;
+            private string _shownItem, _shownExtra;
+            public void OnPointerEnter(PointerEventData eventData) { _hovered = true; Refresh(true); }
+            public void OnPointerExit(PointerEventData eventData) { _hovered = false; RoaItemPopups.Instance?.HideFrom(gameObject); }
+            private void OnDisable() { OnPointerExit(null); }
+            public void Refresh(bool force = false)
+            {
+                if (!_hovered || Owner == null || Card == null) return;
+                string extra = Owner.ItemExtraStat(Card.Tile.BaseId, Card.Condition != null ? Card.ConditionPercent : -1f);
+                if (!force && _shownItem == Card.Tile.BaseId && _shownExtra == extra) return;
+                _shownItem = Card.Tile.BaseId; _shownExtra = extra;
+                RoaItemPopups.Instance?.ShowItemFrom(gameObject, Card.Tile.BaseId, extra);
+            }
+        }
+
+        // Equipment must allow a drag to reach the compact equipment ScrollRect.
+        private sealed class EquipCellHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            public RoaPipboyCanvas Owner;
+            public string Slot;
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                if (Owner.Inventory != null && Owner.Inventory.EquipmentSlots.TryGetValue(Slot, out string id)
+                    && !string.IsNullOrEmpty(id))
+                    RoaItemPopups.Instance?.ShowItemFrom(gameObject, RoaArmorData.BaseId(id), Owner.ItemExtraStat(RoaArmorData.BaseId(id)));
+            }
+            public void OnPointerExit(PointerEventData eventData) { RoaItemPopups.Instance?.HideFrom(gameObject); }
+            private void OnDisable() { OnPointerExit(null); }
+        }
 
         /// <summary>
         /// Плитка сетки предметов. Надетая вещь — всегда своя плитка; экипировка из
@@ -109,30 +184,49 @@ namespace RealmOfAshes.Game
         private Button _dropButton;
         private Text _equipLabel;
         private Text _selectedTitle;
+        private Button[] _itemActionButtons;
+        private int _compactActionMask = -1;
+        private int _compactActionColumns;
 
         // CRAFT
         private RectTransform _craftList;
         private Text _craftStatus;
+        private RectTransform _craftScroll;
+        private float _craftStatusWidth = -1f;
         private Button _craftFocus;
         private Text _craftFocusLabel;
         private readonly List<GameObject> _craftRows = new List<GameObject>();
+
+        private sealed class CraftPageState
+        {
+            public readonly List<(RoaCraftRecipe Recipe, string StationId, int Fee, int? FocusCost, bool Pending, bool TierOpen, bool Ready)> Cards = new();
+            public readonly List<bool> Ingredients = new();
+            public RectTransform List;
+            public float Width;
+            public int ItemCatalogRevision;
+
+            public bool Matches(CraftPageState other)
+            {
+                return List == other.List && Width == other.Width && ItemCatalogRevision == other.ItemCatalogRevision
+                    && Cards.SequenceEqual(other.Cards)
+                    && Ingredients.SequenceEqual(other.Ingredients);
+            }
+        }
+
+        private CraftPageState _drawnCraft = new();
+        private CraftPageState _nextCraft = new();
+        private readonly Dictionary<string, string> _craftStations = new();
+
         private readonly HashSet<string> _pendingRecipes = new HashSet<string>();
 
-        // QUESTS / CONTRACTS / WORLD / FACTIONS / FRIENDS / CLAN / RADIO
+        // QUESTS / FRIENDS / CLAN / RADIO
         private RectTransform _questsList;
-        private RectTransform _contractsList;
-        private RectTransform _worldList;
-        private RectTransform _factionsList;
         private RectTransform _friendsList;
         private RectTransform _clanList;
         private RectTransform _radioList;
-        private Text _worldHeader;
         private Text _socialStatus;
         private InputField _clanNameInput;
         private readonly List<GameObject> _questRows = new List<GameObject>();
-        private readonly List<GameObject> _contractRows = new List<GameObject>();
-        private readonly List<GameObject> _worldRows = new List<GameObject>();
-        private readonly List<GameObject> _factionRows = new List<GameObject>();
         private readonly List<GameObject> _friendRows = new List<GameObject>();
         private readonly List<GameObject> _clanRows = new List<GameObject>();
         private readonly List<GameObject> _radioRows = new List<GameObject>();
@@ -150,7 +244,7 @@ namespace RealmOfAshes.Game
         {
             (Page.Items, "Персонаж"), (Page.Skills, "Навыки"),
             (Page.Perks, "Перки"), (Page.Craft, "Крафт"), (Page.Quests, "Журнал"),
-            (Page.Contracts, "Контракты"), (Page.World, "Мир"), (Page.Factions, "Фракции"), (Page.Friends, "Друзья"),
+            (Page.Friends, "Друзья"),
             (Page.Clan, "Клан"), (Page.Base, "Укрытие"), (Page.Radio, "Радио")
         };
 
@@ -164,7 +258,12 @@ namespace RealmOfAshes.Game
 
             // Escape закрывает окно всегда, даже из поля ввода: иначе набранное имя
             // клана запирало бы игрока в терминале.
-            if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+            if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (Interaction != null && Interaction.QuantityOpen) Interaction.QuantityCancel();
+                else Close();
+                return;
+            }
 
             // Во время набора текста буквы принадлежат полю ввода, а не терминалу.
             if (TypingInInputField()) return;
@@ -180,7 +279,9 @@ namespace RealmOfAshes.Game
             if (!IsOpen) return;
             FitFrameToViewport();
 
-            if (Time.unscaledTime >= _refreshAt)
+            // Rebuilding a page during a press destroys the Button that received
+            // pointer-down; EventSystem then has nothing to click on release.
+            if (Time.unscaledTime >= _refreshAt && !RoaUiPointerGesture.Active)
             {
                 _refreshAt = Time.unscaledTime + 0.25f;
                 Refresh();
@@ -228,9 +329,24 @@ namespace RealmOfAshes.Game
             _page = Resolve(page);
             _root.SetActive(true);
             ApplyPage();
-            Refresh();
             Canvas.ForceUpdateCanvases();
             FitFrameToViewport();
+            Canvas.ForceUpdateCanvases();
+            Refresh();
+            if (_compactLayout == true && _tabs.TryGetValue(_page, out Button tab))
+            {
+                // A keyboard shortcut or a HUD button can open a page beyond the visible rail.
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(_pageTabsViewport, tab.transform);
+                Rect visible = _pageTabsViewport.rect;
+                float shift = Mathf.Min(0, bounds.min.x - visible.xMin) + Mathf.Max(0, bounds.max.x - visible.xMax);
+                float travel = _pageTabs.rect.width - visible.width;
+                if (travel > 0 && Mathf.Abs(shift) > .5f)
+                {
+                    var scroll = _pageTabsViewport.GetComponent<ScrollRect>();
+                    scroll.StopMovement();
+                    scroll.horizontalNormalizedPosition = Mathf.Clamp01(scroll.horizontalNormalizedPosition + shift / travel);
+                }
+            }
         }
 
         /// <summary>
@@ -238,47 +354,273 @@ namespace RealmOfAshes.Game
         /// то есть терминал наконец рисуется пиксель в пиксель. Со старыми 980x800
         /// он всегда ужимался до 0.9875 и мылил подписи в 9-10 пунктов.
         /// </summary>
-        public const float FrameWidth = 1180f;
+        public const float FrameWidth = 1344f;
         public const float FrameHeight = 780f;
 
         private void FitFrameToViewport()
         {
             if (_frameRect == null || _canvas == null) return;
+            // CanvasScaler's logical width is larger than a landscape phone.
+            // Use the actual camera/overlay pixel viewport, including capture RTs.
+            Vector2 pixels = RoaUiViewport.Read(_canvas, out float pixelsPerCssPixel);
+            if (pixels.x <= 0 || pixels.y <= 0) return;
+            bool compact = pixels.x < 1000f || pixels.y < 550f;
+            ApplyFrameRasterScale(compact, pixelsPerCssPixel);
             Rect viewport = ((RectTransform)_canvas.transform).rect;
-            Vector2 frame = _frameRect.sizeDelta;
+            bool changed = !_compactLayout.HasValue || _compactLayout.Value != compact || _layoutPixels != pixels;
+            if (changed)
+            {
+                ApplyCompactLayout(compact);
+                _layoutPixels = pixels;
+                _screenRect.Find("TitleRow/Contours").gameObject.SetActive(!compact || pixels.x >= 640f);
+                if (compact) LayoutCompactInventory(pixels);
+            }
+            if (compact)
+            {
+                _frameRect.sizeDelta = new Vector2(Mathf.Max(240f, pixels.x - 12f), Mathf.Max(240f, pixels.y - 12f));
+                _frameRect.localScale = Vector3.one;
+                return;
+            }
+            _frameRect.sizeDelta = new Vector2(FrameWidth, FrameHeight);
+            Vector2 frame = new Vector2(FrameWidth, FrameHeight);
             float fit = Mathf.Min(1f, (viewport.width - 20f) / Mathf.Max(1f, frame.x),
                                       (viewport.height - 20f) / Mathf.Max(1f, frame.y));
             _frameRect.localScale = Vector3.one * Mathf.Max(0.1f, fit);
-            ApplyCompactLayout(viewport.width < 900f);
+        }
+
+        private void ApplyFrameRasterScale(bool compact, float pixelsPerCssPixel)
+        {
+            if (_frameScaler == null) _frameScaler = _canvas.GetComponent<CanvasScaler>();
+            bool changed = false;
+            if (compact)
+            {
+                if (!_compactCanvasRaster)
+                {
+                    _frameScaleMode = _frameScaler.uiScaleMode;
+                    _frameScaleFactor = _frameScaler.scaleFactor;
+                    _compactCanvasRaster = true;
+                    changed = true;
+                }
+                if (_frameScaler.uiScaleMode != CanvasScaler.ScaleMode.ConstantPixelSize)
+                {
+                    _frameScaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+                    changed = true;
+                }
+                if (!Mathf.Approximately(_frameScaler.scaleFactor, pixelsPerCssPixel))
+                {
+                    _frameScaler.scaleFactor = pixelsPerCssPixel;
+                    changed = true;
+                }
+                // Dynamic uGUI Text rasterizes at Canvas.scaleFactor. Scaling
+                // only Frame afterwards enlarges undersampled glyphs.
+                if (!Mathf.Approximately(_canvas.scaleFactor, pixelsPerCssPixel))
+                {
+                    _canvas.scaleFactor = pixelsPerCssPixel;
+                    changed = true;
+                }
+            }
+            else if (_compactCanvasRaster)
+            {
+                _frameScaler.uiScaleMode = _frameScaleMode;
+                _frameScaler.scaleFactor = _frameScaleFactor;
+                _compactCanvasRaster = false;
+                changed = true;
+            }
+            // Synchronize the scaler before using its logical viewport after a
+            // policy/DPR transition. Steady frames do not rebuild the canvas.
+            if (changed) Canvas.ForceUpdateCanvases();
         }
 
         /// <summary>
-        /// Узкий экран: решётка снаряжения уходит, сумка занимает всю ширину и
-        /// растит ячейки. Три колонки в 0.54 масштаба портрета читаются хуже, чем
-        /// одна крупная. Вызывается каждый кадр из Update — поэтому сравнение
-        /// с текущим состоянием обязательно, иначе перестройка идёт без остановки.
+        /// Телефон: сумка, снаряжение и быстрые слоты открываются отдельно.
+        /// Рамка и подписи задаются в реальных пикселях; прежняя раскладка
+        /// восстанавливается при возвращении на большой экран.
         /// </summary>
         private void ApplyCompactLayout(bool compact)
         {
             if (_compactLayout.HasValue && _compactLayout.Value == compact) return;
             _compactLayout = compact;
             if (_equipPanel == null || _bagPanel == null) return;
-
-            _equipPanel.gameObject.SetActive(!compact);
-            Place_(_bagPanel, 0f, 0f, 0f, 0f, new Vector2(compact ? 0f : 546f, 30f), new Vector2(1112f, 586f));
-
-            if (_itemsGridLayout != null)
-                _itemsGridLayout.cellSize = compact ? new Vector2(150f, 116f) : new Vector2(102f, 104f);
-
+            _sidebarSurface.gameObject.SetActive(!compact);
+            _pageTabs.GetComponent<HorizontalLayoutGroup>().enabled = compact;
+            if (compact)
+            {
+                _equipPanel.SetParent(_compactEquipmentViewport, false);
+                _quickRow.SetParent(_compactQuickPanel, false);
+                _pageTabs.SetParent(_pageTabsViewport, false);
+                _categoryTabs.SetParent(_categoryViewport, false);
+            }
+            else
+            {
+                _equipPanel.SetParent(_pages[Page.Items].transform, false);
+                _quickRow.SetParent(_bagPanel, false);
+                _pageTabs.SetParent(_screenRect, false);
+                _categoryTabs.SetParent(_bagPanel, false);
+                foreach (var entry in _desktopLayout) if (entry.Key != null) entry.Value.Restore(entry.Key);
+                foreach (var entry in _desktopFontSizes) if (entry.Key != null) entry.Key.fontSize = entry.Value;
+                _equipPanel.gameObject.SetActive(true);
+                _bagPanel.gameObject.SetActive(true);
+                _bagPanel.Find("Header").gameObject.SetActive(true);
+                _topline.transform.parent.gameObject.SetActive(true);
+                foreach (Button tab in _tabs.Values) tab.GetComponent<LayoutElement>().enabled = false;
+                foreach (Button category in _categoryButtons.Values)
+                    category.GetComponent<LayoutElement>().preferredWidth = 10f + category.GetComponentInChildren<Text>().text.Length * 7f;
+                _itemsGridLayout.cellSize = new Vector2(126f, 132f);
+                _itemsGridLayout.padding = new RectOffset(8, 8, 8, 8);
+                _compactActionMask = -1;
+                _selectedTitle.verticalOverflow = _itemsStatus.verticalOverflow = VerticalWrapMode.Overflow;
+                foreach (var slot in _quickSlots) slot.label.verticalOverflow = VerticalWrapMode.Overflow;
+            }
+            _compactViews.gameObject.SetActive(compact);
+            LayoutPageNavigation(compact);
+            _pageTabsViewport.gameObject.SetActive(compact);
+            _categoryViewport.gameObject.SetActive(compact);
+            _compactEquipmentViewport.gameObject.SetActive(compact && _compactView == 1);
+            _compactQuickPanel.gameObject.SetActive(compact && _compactView == 2);
             if (_hintBar != null) _hintBar.gameObject.SetActive(!compact);
-            if (_hintTouch != null) _hintTouch.gameObject.SetActive(compact);
+            if (_hintTouch != null) _hintTouch.gameObject.SetActive(false);
+            foreach (ItemCardView view in _itemCardViews.Values) ApplyItemCardLayout(view, compact);
             _refreshAt = 0f;
+        }
+
+        private void MobilePlace(RectTransform rect, float minX, float minY, float maxX, float maxY, Vector2 min, Vector2 max)
+        {
+            if (!_desktopLayout.ContainsKey(rect)) _desktopLayout.Add(rect, new RectPose(rect));
+            Place_(rect, minX, minY, maxX, maxY, min, max);
+        }
+
+        private void MobileFont(Text text, int size)
+        {
+            if (!_desktopFontSizes.ContainsKey(text)) _desktopFontSizes.Add(text, text.fontSize);
+            text.fontSize = size;
+        }
+
+        private void LayoutCompactInventory(Vector2 pixels)
+        {
+            MobilePlace(_screenRect, 0, 0, 1, 1, new Vector2(6, 6), new Vector2(-6, -6));
+            var title = (RectTransform)_screenRect.Find("TitleRow");
+            MobilePlace(title, 0, 1, 1, 1, new Vector2(8, -44), new Vector2(-4, 0));
+            MobilePlace((RectTransform)title.Find("Title"), 0, 0, 0, 1, new Vector2(28, 0), new Vector2(120, 0));
+            MobileFont(title.Find("Title").GetComponent<Text>(), 18);
+            bool wideHeader = pixels.x >= 640f;
+            MobilePlace(_locationLine.rectTransform, 0, 0, wideHeader ? .7f : 1f, 1, new Vector2(128, 0),
+                new Vector2(wideHeader ? 0f : -48f, 0));
+            MobileFont(_locationLine, 12);
+            MobilePlace((RectTransform)title.Find("Close"), 1, 0, 1, 1, new Vector2(-44, 0), Vector2.zero);
+            _topline.transform.parent.gameObject.SetActive(false);
+            MobilePlace(_pageArea, 0, 0, 1, 1, new Vector2(6, 48), new Vector2(-6, -44));
+            Place_(_pageTabsViewport, 0, 0, 1, 0, new Vector2(6, 2), new Vector2(-6, 46));
+            LayoutRail(_pageTabs, _tabs.Values, true);
+            Place_(_compactViews, 0, 1, 1, 1, new Vector2(0, -44), Vector2.zero);
+            for (int i = 0; i < _compactViewButtons.Count; i++)
+                Place_((RectTransform)_compactViewButtons[i].transform, i / 3f, 0, (i + 1) / 3f, 1, new Vector2(2, 0), new Vector2(-2, -2));
+            MobilePlace(_bagPanel, 0, 0, 1, 1, Vector2.zero, new Vector2(0, -46));
+            _bagPanel.Find("Header").gameObject.SetActive(false);
+            Place_(_categoryViewport, 0, 1, 1, 1, new Vector2(4, -44), new Vector2(-112, 0));
+            LayoutRail(_categoryTabs, _categoryButtons.Values, false);
+            MobilePlace((RectTransform)_bagPanel.Find("Sort"), 1, 1, 1, 1, new Vector2(-108, -44), new Vector2(-4, 0));
+            MobileFont(_sortLabel, 13);
+            MobilePlace((RectTransform)_bagPanel.Find("Scroll"), 0, 0, 1, 1, new Vector2(4, 66), new Vector2(-4, -46));
+            _itemsGridLayout.cellSize = new Vector2(146, 138);
+            _itemsGridLayout.padding = new RectOffset(4, 4, 4, 4);
+            var actions = (RectTransform)_bagPanel.Find("Actions");
+            MobilePlace(actions, 0, 0, 1, 0, new Vector2(4, 0), new Vector2(-4, 64));
+            MobilePlace(_selectedTitle.rectTransform, 0, 1, .6f, 1, new Vector2(2, -20), Vector2.zero);
+            MobilePlace(_itemsStatus.rectTransform, .6f, 1, 1, 1, new Vector2(0, -20), new Vector2(-2, 0));
+            MobileFont(_selectedTitle, 12); MobileFont(_itemsStatus, 12);
+            _selectedTitle.verticalOverflow = _itemsStatus.verticalOverflow = VerticalWrapMode.Truncate;
+            foreach (Button action in _itemActionButtons) MobileFont(action.GetComponentInChildren<Text>(), 14);
+            LayoutCompactActions(true);
+            Place_(_compactQuickPanel, 0, 0, 1, 1, Vector2.zero, new Vector2(0, -46));
+            MobilePlace(_quickRow, 0, .5f, 1, .5f, new Vector2(6, -24), new Vector2(-6, 24));
+            for (int i = 0; i < _quickSlots.Count; i++)
+            {
+                MobilePlace((RectTransform)_quickSlots[i].button.transform, i / 6f, 0, (i + 1) / 6f, 1, new Vector2(2, 0), new Vector2(-2, 0));
+                MobileFont(_quickSlots[i].label, 14);
+                _quickSlots[i].label.verticalOverflow = VerticalWrapMode.Truncate;
+            }
+            Place_(_compactEquipmentViewport, 0, 0, 1, 1, Vector2.zero, new Vector2(0, -46));
+            float width = Mathf.Max(536, pixels.x - 36);
+            if (!_desktopLayout.ContainsKey(_equipPanel)) _desktopLayout.Add(_equipPanel, new RectPose(_equipPanel));
+            _equipPanel.pivot = new Vector2(0, 1);
+            MobilePlace(_equipPanel, 0, 1, 0, 1, new Vector2(0, -556), new Vector2(width, 0));
+            var stats = (RectTransform)_equipPanel.Find("StatsScroll");
+            MobilePlace(stats, 0, 0, 1, 1, new Vector2(316, 6), new Vector2(-6, -78));
+            MobilePlace((RectTransform)_statsTabSelf.transform, 0, 1, .5f, 1, new Vector2(316, -74), new Vector2(158, -30));
+            MobilePlace((RectTransform)_statsTabEffects.transform, .5f, 1, 1, 1, new Vector2(160, -74), new Vector2(-6, -30));
+            foreach (Text text in _equipPanel.GetComponentsInChildren<Text>(true)) MobileFont(text, Mathf.Max(12, _desktopFontSizes.TryGetValue(text, out int original) ? original : text.fontSize));
+            foreach (EquipCell cell in _equipCells.Values) MobileFont(cell.Name, 14);
+            SetCompactView(_compactView, false);
+        }
+
+        private void LayoutRail(RectTransform content, IEnumerable<Button> buttons, bool pages)
+        {
+            float width = 0;
+            var layout = content.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandWidth = false;
+            float railWidth = _layoutPixels.x - 36f;
+            int visiblePages = Mathf.Clamp(Mathf.FloorToInt((railWidth + layout.spacing) / 86f), 1, _tabs.Count);
+            float pageWidth = (railWidth + layout.spacing) / visiblePages - layout.spacing;
+            foreach (Button button in buttons)
+            {
+                Text text = button.GetComponentInChildren<Text>();
+                MobileFont(text, pages ? 12 : 14);
+                var element = button.GetComponent<LayoutElement>();
+                element.enabled = true;
+                element.ignoreLayout = false;
+                element.preferredWidth = pages ? pageWidth : Mathf.Max(70, text.text.Length * 8 + 20);
+                width += element.preferredWidth + layout.spacing;
+            }
+            if (!_desktopLayout.ContainsKey(content)) _desktopLayout.Add(content, new RectPose(content));
+            content.pivot = new Vector2(0, .5f);
+            MobilePlace(content, 0, 0, 0, 1, Vector2.zero, new Vector2(width - layout.spacing, 0));
+        }
+
+        private void SetCompactView(int view, bool clearPopup = true)
+        {
+            _compactView = view;
+            if (_compactLayout != true) return;
+            if (clearPopup) { RoaItemPopups.Instance?.Hide(); RoaItemPopups.Instance?.HideMenu(); }
+            _bagPanel.gameObject.SetActive(view == 0);
+            _equipPanel.gameObject.SetActive(true);
+            _compactEquipmentViewport.gameObject.SetActive(view == 1);
+            _compactQuickPanel.gameObject.SetActive(view == 2);
+            for (int i = 0; i < _compactViewButtons.Count; i++)
+                _compactViewButtons[i].GetComponent<Image>().color = i == view ? CardSelected : CardBg;
+            _refreshAt = 0;
+        }
+
+        private void LayoutCompactActions(bool force = false)
+        {
+            if (_compactLayout != true || _itemActionButtons == null) return;
+            int mask = 0, count = 0;
+            for (int i = 0; i < _itemActionButtons.Length; i++)
+                if (_itemActionButtons[i].gameObject.activeSelf) { mask |= 1 << i; count++; }
+            int availableColumns = Mathf.Max(1, Mathf.FloorToInt((_layoutPixels.x - 36f) / 112f));
+            int rows = Mathf.CeilToInt(count / (float)availableColumns);
+            int columns = rows > 0 ? Mathf.CeilToInt(count / (float)rows) : 1;
+            if (!force && mask == _compactActionMask && columns == _compactActionColumns) return;
+            _compactActionMask = mask;
+            _compactActionColumns = columns;
+            MobilePlace((RectTransform)_bagPanel.Find("Actions"), 0, 0, 1, 0, new Vector2(4, 0), new Vector2(-4, rows * 44 + 20));
+            MobilePlace((RectTransform)_bagPanel.Find("Scroll"), 0, 0, 1, 1, new Vector2(4, rows * 44 + 22), new Vector2(-4, -46));
+            int index = 0;
+            foreach (Button action in _itemActionButtons)
+            {
+                if (!action.gameObject.activeSelf) continue;
+                int row = index / columns, column = index % columns;
+                int inRow = Mathf.Min(columns, count - row * columns);
+                float bottom = (rows - row - 1) * 44;
+                MobilePlace((RectTransform)action.transform, column / (float)inRow, 0, (column + 1) / (float)inRow, 0,
+                    new Vector2(2, bottom), new Vector2(-2, bottom + 44));
+                index++;
+            }
         }
 
         public void Close()
         {
-            if (RoaItemPopups.Instance != null) { RoaItemPopups.Instance.Hide(); RoaItemPopups.Instance.HideMenu(); }
             if (_root != null) _root.SetActive(false);
+            if (RoaItemPopups.Instance != null) { RoaItemPopups.Instance.Hide(); RoaItemPopups.Instance.HideMenu(); }
         }
 
         private void ApplyPage()
@@ -289,8 +631,11 @@ namespace RealmOfAshes.Game
             foreach (KeyValuePair<Page, Text> entry in _tabLabels)
             {
                 bool active = entry.Key == _page;
-                entry.Value.color = active ? AccentWarm : ScreenInkDim;
+                entry.Value.color = active ? FrameBg : ScreenInkDim;
                 entry.Value.fontStyle = active ? FontStyle.Bold : FontStyle.Normal;
+                var button = _tabs[entry.Key];
+                button.image.color = active ? AccentWarm : RoaUiPalette.PanelBg;
+                button.transform.Find("Symbol").GetComponent<RoaTerminalSymbol>().color = active ? FrameBg : RoaUiPalette.InkLabel;
             }
         }
 
@@ -319,16 +664,21 @@ namespace RealmOfAshes.Game
             rootRect.anchorMax = Vector2.one;
             rootRect.offsetMin = Vector2.zero;
             rootRect.offsetMax = Vector2.zero;
-            var dim = _root.AddComponent<Image>();
-            dim.color = new Color(0f, 0f, 0f, 0.46f);
+            // A backdrop is a sibling behind the frame. A Button on the common
+            // root also receives clicks from non-interactive frame descendants:
+            // an Image blocks raycasts but does not stop handler lookup upward.
+            RectTransform backdrop = Child("Backdrop", rootRect);
+            Stretch(backdrop, 0f);
+            var dim = backdrop.gameObject.AddComponent<Image>();
+            dim.color = new Color(.025f, .04f, .045f, .7f);
             // Тап по затемнению закрывает окно. На телефоне рамка ужимается под экран
             // вместе с крестиком, поэтому крупная зона выхода обязательна: клавиши Esc
-            // там нет. Клики внутри рамки перехватывает её собственный Image.
-            var dimButton = _root.AddComponent<Button>();
+            // там нет. Подложка не является родителем содержимого окна.
+            var dimButton = backdrop.gameObject.AddComponent<Button>();
             dimButton.transition = Selectable.Transition.None;
             dimButton.onClick.AddListener(Close);
 
-            // Латунная рамка 980x780 по центру.
+            // Полноразмерный рабочий стол терминала.
             RectTransform frame = Child("Frame", rootRect);
             _frameRect = frame;
             frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
@@ -338,35 +688,38 @@ namespace RealmOfAshes.Game
             frameImage.color = FrameBg;
             var frameOutline = frame.gameObject.AddComponent<Outline>();
             frameOutline.effectColor = FrameBorder;
-            frameOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            frameOutline.effectDistance = new Vector2(1f, -1f);
 
-            // Фосфорный экран с полем 16px.
             RectTransform screen = Child("Screen", frame);
-            Stretch(screen, 16f);
+            _screenRect = screen;
+            Stretch(screen, 8f);
             var screenImage = screen.gameObject.AddComponent<Image>();
             screenImage.color = ScreenBg;
             var screenOutline = screen.gameObject.AddComponent<Outline>();
             screenOutline.effectColor = ScreenBorder;
             screenOutline.effectDistance = new Vector2(1f, -1f);
 
+            _sidebarSurface = Child("NavigationSurface", screen);
+            Place_(_sidebarSurface, 0, 0, 0, 1, Vector2.zero, new Vector2(164, 0));
+            var sidebarImage = _sidebarSurface.gameObject.AddComponent<Image>();
+            sidebarImage.color = RoaUiPalette.PanelBg;
+            sidebarImage.raycastTarget = false;
             BuildTitleRow(screen);
             BuildTopline(screen);
             BuildTabs(screen);
 
             RectTransform pageArea = Child("Pages", screen);
+            _pageArea = pageArea;
             pageArea.anchorMin = new Vector2(0f, 0f);
             pageArea.anchorMax = new Vector2(1f, 1f);
-            pageArea.offsetMin = new Vector2(18f, 54f);
-            pageArea.offsetMax = new Vector2(-18f, -108f);
+            pageArea.offsetMin = new Vector2(180f, 14f);
+            pageArea.offsetMax = new Vector2(-16f, -100f);
 
             BuildItemsPage(pageArea);
             BuildSkillsPage(pageArea);
             BuildPerksPage(pageArea);
             BuildCraftPage(pageArea);
             BuildQuestsPage(pageArea);
-            BuildContractsPage(pageArea);
-            BuildWorldPage(pageArea);
-            BuildFactionsPage(pageArea);
             BuildFriendsPage(pageArea);
             BuildClanPage(pageArea);
             BuildPersonalBasePage(pageArea);
@@ -381,8 +734,57 @@ namespace RealmOfAshes.Game
                 text.text = label.ToUpperInvariant() + "\n\nРаздел ещё не перенесён в Unity-клиент.\nОн доступен в браузерной версии игры.";
             }
 
+            BuildCompactInventoryControls();
             _root.SetActive(false);
         }
+
+        private void BuildCompactInventoryControls()
+        {
+            _pageTabsViewport = HorizontalRail("CompactPageNavigation", _screenRect, _pageTabs);
+            _categoryViewport = HorizontalRail("CompactCategories", _bagPanel, _categoryTabs);
+            RectTransform page = (RectTransform)_pages[Page.Items].transform;
+            _compactViews = Child("CompactInventoryViews", page);
+            string[] captions = { "Рюкзак", "Экипировка", "Слоты 1–6" };
+            for (int i = 0; i < captions.Length; i++)
+            {
+                Button button = TextButton("View:" + i, _compactViews, captions[i], 14, out _);
+                int view = i;
+                button.onClick.AddListener(() => SetCompactView(view));
+                _compactViewButtons.Add(button);
+            }
+            _compactEquipmentViewport = Child("CompactEquipmentScroll", page);
+            _compactEquipmentViewport.gameObject.AddComponent<Image>().color = PlateBg;
+            _compactEquipmentViewport.gameObject.AddComponent<RectMask2D>();
+            var scroll = _compactEquipmentViewport.gameObject.AddComponent<ScrollRect>();
+            RoaUiScroll.Configure(scroll);
+            scroll.horizontal = scroll.vertical = true;
+            scroll.viewport = _compactEquipmentViewport;
+            scroll.content = _equipPanel;
+            _compactQuickPanel = Panel_(page, PlateBg, PlateBorder);
+            _compactQuickPanel.name = "CompactQuickSlots";
+            _compactQuickMessage = Label("QuickHelp", _compactQuickPanel, 14, TextAnchor.UpperLeft, ScreenInk);
+            Place_(_compactQuickMessage.rectTransform, 0, 1, 1, 1, new Vector2(12, -74), new Vector2(-12, -12));
+            foreach (RectTransform rect in new[] { _equipPanel, _quickRow, _pageTabs, _categoryTabs })
+                _desktopLayout.Add(rect, new RectPose(rect));
+            _compactViews.gameObject.SetActive(false);
+            _compactEquipmentViewport.gameObject.SetActive(false);
+            _compactQuickPanel.gameObject.SetActive(false);
+        }
+
+        private static RectTransform HorizontalRail(string name, Transform parent, RectTransform content)
+        {
+            RectTransform viewport = Child(name, (RectTransform)parent);
+            viewport.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, .18f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            RoaUiScroll.Configure(scroll);
+            scroll.horizontal = true; scroll.vertical = false;
+            scroll.viewport = viewport; scroll.content = content;
+            viewport.gameObject.SetActive(false);
+            return viewport;
+        }
+
+        private RectTransform _sidebarSurface;
 
         private void BuildTitleRow(RectTransform screen)
         {
@@ -393,18 +795,29 @@ namespace RealmOfAshes.Game
             row.offsetMin = new Vector2(18f, -46f);
             row.offsetMax = new Vector2(-14f, -6f);
 
-            Text title = Label("Title", row, 24, TextAnchor.MiddleLeft, ScreenInk, FontStyle.Bold);
+            var cartography = Child("Contours", row);
+            Place_(cartography, .72f, 0, 1, 1, Vector2.zero, new Vector2(-60, 0));
+            var contours = cartography.gameObject.AddComponent<RoaTerminalCartography>();
+            contours.color = new Color32(104, 139, 141, 76);
+            contours.raycastTarget = false;
+            var emblem = Child("Emblem", row);
+            Place_(emblem, 0, .5f, 0, .5f, new Vector2(0, -12), new Vector2(24, 12));
+            var symbol = emblem.gameObject.AddComponent<RoaTerminalSymbol>();
+            symbol.Page = Page.Status;
+            symbol.color = AccentWarm;
+            symbol.raycastTarget = false;
+            Text title = Label("Title", row, 22, TextAnchor.MiddleLeft, ScreenInk, FontStyle.Bold);
             title.rectTransform.anchorMin = new Vector2(0f, 0f);
             title.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMin = new Vector2(30, 0);
             title.rectTransform.offsetMax = Vector2.zero;
             title.text = "ПУТНИК";
 
-            _locationLine = Label("Location", row, 13, TextAnchor.LowerLeft, ScreenInkDim);
+            _locationLine = Label("Location", row, 13, TextAnchor.MiddleLeft, ScreenInkDim);
             _locationLine.rectTransform.anchorMin = new Vector2(0.13f, 0f);
             _locationLine.rectTransform.anchorMax = new Vector2(0.7f, 1f);
             _locationLine.rectTransform.offsetMin = Vector2.zero;
-            _locationLine.rectTransform.offsetMax = new Vector2(0f, -6f);
+            _locationLine.rectTransform.offsetMax = Vector2.zero;
 
             Button close = TextButton("Close", row, "×", 24, out Text closeText);
             var closeRect = (RectTransform)close.transform;
@@ -412,7 +825,8 @@ namespace RealmOfAshes.Game
             closeRect.anchorMax = new Vector2(1f, 0.5f);
             closeRect.pivot = new Vector2(1f, 0.5f);
             closeRect.sizeDelta = new Vector2(56f, 46f);
-            closeText.color = AccentWarm;
+            close.image.color = RoaUiPalette.TileBg;
+            closeText.color = ScreenInk;
             close.onClick.AddListener(Close);
         }
 
@@ -422,24 +836,21 @@ namespace RealmOfAshes.Game
             line.anchorMin = new Vector2(0f, 1f);
             line.anchorMax = new Vector2(1f, 1f);
             line.pivot = new Vector2(0.5f, 1f);
-            line.offsetMin = new Vector2(18f, -76f);
-            line.offsetMax = new Vector2(-18f, -50f);
+            line.offsetMin = new Vector2(180f, -82f);
+            line.offsetMax = new Vector2(-16f, -50f);
             var back = line.gameObject.AddComponent<Image>();
-            back.color = new Color(0f, 0f, 0f, 0.28f);
+            back.color = RoaUiPalette.PanelBg;
 
             _topline = Label("Values", line, 14, TextAnchor.MiddleLeft, ScreenInk, FontStyle.Bold);
-            Stretch(_topline.rectTransform, 8f);
+            Place_(_topline.rectTransform, 0, 0, 1, 1, new Vector2(10, 0), new Vector2(-10, 0));
             _topline.supportRichText = true;
         }
 
         private void BuildTabs(RectTransform screen)
         {
             RectTransform tabs = Child("Tabs", screen);
-            tabs.anchorMin = new Vector2(0f, 0f);
-            tabs.anchorMax = new Vector2(1f, 0f);
-            tabs.pivot = new Vector2(0.5f, 0f);
-            tabs.offsetMin = new Vector2(12f, 8f);
-            tabs.offsetMax = new Vector2(-12f, 46f);
+            _pageTabs = tabs;
+            Place_(tabs, 0, 0, 0, 1, new Vector2(8, 12), new Vector2(156, -76));
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 4f;
@@ -450,13 +861,41 @@ namespace RealmOfAshes.Game
 
             foreach ((Page page, string label) in TabOrder)
             {
-                Button button = TextButton("Tab:" + page, tabs, label, 12, out Text text);
-                var image = button.GetComponent<Image>();
-                image.color = new Color(0f, 0f, 0f, 0.30f);
+                Button button = TextButton("Tab:" + page, tabs, label, 15, out Text text);
+                button.gameObject.AddComponent<LayoutElement>().enabled = false;
+                var glyph = Child("Symbol", (RectTransform)button.transform).gameObject.AddComponent<RoaTerminalSymbol>();
+                glyph.Page = page;
+                glyph.raycastTarget = false;
                 Page target = page;
                 button.onClick.AddListener(() => { _page = target; ApplyPage(); Refresh(); });
                 _tabs[page] = button;
                 _tabLabels[page] = text;
+            }
+        }
+
+        private void LayoutPageNavigation(bool compact)
+        {
+            for (int i = 0; i < TabOrder.Length; i++)
+            {
+                Page page = TabOrder[i].page;
+                var tab = (RectTransform)_tabs[page].transform;
+                var glyph = (RectTransform)tab.Find("Symbol");
+                Text label = _tabLabels[page];
+                if (compact)
+                {
+                    Place_(glyph, .5f, 1, .5f, 1, new Vector2(-8, -21), new Vector2(8, -5));
+                    Place_(label.rectTransform, 0, 0, 1, 0, new Vector2(1, 2), new Vector2(-1, 22));
+                    label.alignment = TextAnchor.MiddleCenter;
+                }
+                else
+                {
+                    float top = -i * 48 - (i >= 4 ? 16 : 0);
+                    Place_(tab, 0, 1, 1, 1, new Vector2(0, top - 44), new Vector2(0, top));
+                    Place_(glyph, 0, .5f, 0, .5f, new Vector2(10, -10), new Vector2(30, 10));
+                    Place_(label.rectTransform, 0, 0, 1, 1, new Vector2(42, 0), new Vector2(-4, 0));
+                    label.alignment = TextAnchor.MiddleLeft;
+                    label.fontSize = 15;
+                }
             }
         }
 
@@ -471,17 +910,17 @@ namespace RealmOfAshes.Game
 
         // --- STATUS (pipboy-status-layout web: 370 / 500, gap 16) -----------------
 
-        private static readonly Color PlateBg = new Color(0.03f, 0.07f, 0.04f, 1f);
-        private static readonly Color PlateBorder = new Color(0.49f, 0.804f, 0.369f, 0.32f);
-        private static readonly Color PlateName = new Color(0.843f, 0.757f, 0.424f, 1f);   // #d7c16c
-        private static readonly Color SlotBg = new Color(0.03f, 0.075f, 0.042f, 1f);
-        private static readonly Color SlotBorder = new Color(0.494f, 0.784f, 0.357f, 0.32f);
+        private static readonly Color PlateBg = RoaUiPalette.PanelBg;
+        private static readonly Color PlateBorder = RoaUiPalette.PanelBorder;
+        private static readonly Color PlateName = RoaUiPalette.InkLabel;
+        private static readonly Color SlotBg = RoaUiPalette.TileBg;
+        private static readonly Color SlotBorder = RoaUiPalette.TileBorder;
         /// <summary>Занятая ячейка держит границу заметнее пустой — решётка читается без чтения подписей.</summary>
-        private static readonly Color EquippedSlotBorder = new Color(0.494f, 0.784f, 0.357f, 0.58f);
-        private static readonly Color SlotName = new Color(0.827f, 0.933f, 0.541f, 1f);    // #d3ee8a
-        private static readonly Color SpecialValue = new Color(0.937f, 0.816f, 0.471f, 1f); // #efd078
-        private static readonly Color CellBg = new Color(0.03f, 0.075f, 0.042f, 1f);
-        private static readonly Color CellBorder = new Color(0.494f, 0.784f, 0.357f, 0.28f);
+        private static readonly Color EquippedSlotBorder = RoaUiPalette.EquippedEdge;
+        private static readonly Color SlotName = RoaUiPalette.InkPrimary;
+        private static readonly Color SpecialValue = RoaUiPalette.Accent;
+        private static readonly Color CellBg = RoaUiPalette.TileBg;
+        private static readonly Color CellBorder = RoaUiPalette.TileBorder;
 
 
         private static RectTransform Panel_(RectTransform parent, Color bg, Color border)
@@ -554,11 +993,11 @@ namespace RealmOfAshes.Game
             BuildHintBar(page);
 
             _equipPanel = Panel_(page, PlateBg, PlateBorder);
-            Place_(_equipPanel, 0f, 0f, 0f, 0f, new Vector2(0f, 30f), new Vector2(536f, 586f));
+            Place_(_equipPanel, 0, 0, 0, 1, new Vector2(0, 30), new Vector2(536, 0));
             BuildEquipPanel(_equipPanel);
 
             _bagPanel = Panel_(page, PlateBg, PlateBorder);
-            Place_(_bagPanel, 0f, 0f, 0f, 0f, new Vector2(546f, 30f), new Vector2(1112f, 586f));
+            Place_(_bagPanel, 0, 0, 1, 1, new Vector2(548, 30), Vector2.zero);
             BuildBagPanel(_bagPanel);
         }
 
@@ -605,7 +1044,7 @@ namespace RealmOfAshes.Game
             var badgeImage = badge.gameObject.AddComponent<Image>();
             badgeImage.sprite = RoaUiPalette.Plate();
             badgeImage.type = Image.Type.Sliced;
-            badgeImage.color = new Color(0.016f, 0.055f, 0.031f, 0.85f);
+            badgeImage.color = FrameBg;
             badgeImage.raycastTarget = false;
             var badgeOutline = badge.gameObject.AddComponent<Outline>();
             badgeOutline.effectColor = RoaUiPalette.TileBorder;
@@ -626,10 +1065,10 @@ namespace RealmOfAshes.Game
         /// <summary>Шапка панели: заголовок слева, счётчик справа.</summary>
         private Text PanelHeader(RectTransform panel, string caption, out Text counter)
         {
-            Text title = Label("Header", panel, 12, TextAnchor.MiddleLeft, RoaUiPalette.InkLabel, FontStyle.Bold);
+            Text title = Label("Header", panel, 15, TextAnchor.MiddleLeft, ScreenInk, FontStyle.Bold);
             title.text = caption;
             Place_(title.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(10f, -26f), new Vector2(0f, -4f));
-            counter = Label("HeaderCounter", panel, 9, TextAnchor.MiddleRight, RoaUiPalette.InkLabel);
+            counter = Label("HeaderCounter", panel, 11, TextAnchor.MiddleRight, RoaUiPalette.InkLabel);
             Place_(counter.rectTransform, 0.4f, 1f, 1f, 1f, new Vector2(0f, -26f), new Vector2(-10f, -4f));
             return title;
         }
@@ -733,7 +1172,7 @@ namespace RealmOfAshes.Game
             Button sort = TextButton("Sort", panel, "Сортировать", 10, out _sortLabel);
             var sortRect = (RectTransform)sort.transform;
             Place_(sortRect, 1f, 1f, 1f, 1f, new Vector2(-100f, -84f), new Vector2(-6f, -62f));
-            sort.GetComponent<Image>().color = new Color(0.13f, 0.22f, 0.11f, 0.95f);
+            sort.GetComponent<Image>().color = RoaUiPalette.TileBg;
             sort.onClick.AddListener(() =>
             {
                 _sortMode = _sortMode == "type" ? "weight" : "type";
@@ -765,7 +1204,7 @@ namespace RealmOfAshes.Game
             // 5 колонок: 5*102 + 4*6 + 16 = 550 при ширине области 554.
             // Высота 104, а не 96: 8 px уходят арту — рендер предмета в 34 px
             // сливается в пятно, ради чего его тогда печь.
-            grid.cellSize = new Vector2(102f, 104f);
+            grid.cellSize = new Vector2(126f, 132f);
             grid.childAlignment = TextAnchor.UpperLeft;
             grid.spacing = new Vector2(6f, 6f);
             grid.padding = new RectOffset(8, 8, 8, 8);
@@ -785,7 +1224,7 @@ namespace RealmOfAshes.Game
                 srect.pivot = new Vector2(0f, 0f);
                 srect.anchoredPosition = new Vector2(i * 69f, 0f);
                 srect.sizeDelta = new Vector2(64f, 36f);
-                slot.GetComponent<Image>().color = new Color(0.016f, 0.055f, 0.031f, 0.58f);
+                slot.GetComponent<Image>().color = FrameBg;
                 var outline = slot.gameObject.AddComponent<Outline>();
                 outline.effectColor = SlotBorder;
                 outline.effectDistance = new Vector2(1f, -1f);
@@ -808,6 +1247,7 @@ namespace RealmOfAshes.Game
             _useButton = ActionButton(actions, 0.255f, "Использовать", out _, OnUseClicked);
             _dropButton = ActionButton(actions, 0.51f, "Выбросить", out _, OnDropClicked);
             _modifyButton = ActionButton(actions, 0.765f, "Модификация", out _, OnModifyClicked);
+            _itemActionButtons = new[] { _equipButton, _useButton, _dropButton, _modifyButton };
         }
         private Button ActionButton(RectTransform parent, float left, string caption,
                                     out Text label, UnityEngine.Events.UnityAction onClick)
@@ -818,7 +1258,7 @@ namespace RealmOfAshes.Game
             rect.anchorMax = new Vector2(left + 0.235f, 0.5f);
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            button.GetComponent<Image>().color = new Color(0.13f, 0.22f, 0.11f, 0.95f);
+            button.GetComponent<Image>().color = RoaUiPalette.TileBg;
             button.onClick.AddListener(onClick);
             return button;
         }
@@ -863,18 +1303,22 @@ namespace RealmOfAshes.Game
         {
             JObject self = Pipboy != null ? Pipboy.Self : null;
 
-            _locationLine.text = Socket != null && Socket.Session != null
-                ? (Socket.Session.LocationId ?? string.Empty) : string.Empty;
+            _locationLine.text = _compactLayout == true && Inventory != null
+                ? "Марки · " + CapsCount().ToString("N0") + "   Вес · " + Inventory.CarryWeight.ToString("0.#") + "/" + Inventory.CarryCapacity.ToString("0") + " кг"
+                : Loader?.GetDefinition(Socket?.Session?.LocationId)?.Name ?? string.Empty;
+            if (_compactQuickMessage != null)
+                _compactQuickMessage.text = string.IsNullOrEmpty(_selectedItemId)
+                    ? "Выберите предмет в рюкзаке, затем коснитесь слота. Без выбранного предмета касание очищает слот."
+                    : "Выбрано: " + ItemName(_selectedItemId) + "\nКоснитесь слота, чтобы назначить предмет. Возврат — «Рюкзак».";
 
-            if (Hud != null && Inventory != null)
+            if (_compactLayout != true)
             {
-                _topline.text =
-                    Chip("ВЕС", Inventory.CarryWeight.ToString("0.0") + "/" + Inventory.CarryCapacity.ToString("0"))
-                    + Chip("ОЗ", Hud.Hp + "/" + Mathf.Max(1, Hud.MaxHp))
-                    + Chip("ОД", Mathf.FloorToInt(Hud.Ap) + "/" + Mathf.Max(1, Hud.MaxAp))
-                    + Chip("БРОНЯ", Hud.ArmorThreshold.ToString())
-                    + Chip("МАРКИ", CapsCount().ToString())
-                    + Chip("УРОВЕНЬ", Hud.Level.ToString());
+                string load = Inventory == null ? string.Empty : Chip("ВЕС", Inventory.CarryWeight.ToString("0.0") + "/" + Inventory.CarryCapacity.ToString("0"));
+                string vitals = Hud == null ? string.Empty : Chip("ОЗ", Hud.Hp + "/" + Mathf.Max(1, Hud.MaxHp))
+                    + Chip("ОД", Mathf.FloorToInt(Hud.Ap) + "/" + Mathf.Max(1, Hud.MaxAp)) + Chip("БРОНЯ", Hud.ArmorThreshold.ToString());
+                string money = Inventory == null ? string.Empty : Chip("МАРКИ", CapsCount().ToString());
+                string level = Hud == null ? string.Empty : Chip("УРОВЕНЬ", Hud.Level.ToString());
+                _topline.text = load + vitals + money + level;
             }
 
             switch (_page)
@@ -884,9 +1328,6 @@ namespace RealmOfAshes.Game
                 case Page.Perks: RefreshPerks(self); break;
                 case Page.Craft: RefreshCraft(); break;
                 case Page.Quests: RefreshQuests(); break;
-                case Page.Contracts: RefreshContracts(); break;
-                case Page.World: RefreshWorld(); break;
-                case Page.Factions: RefreshFactions(self); break;
                 case Page.Friends: RefreshFriends(); break;
                 case Page.Clan: RefreshClan(); break;
                 case Page.Base: RefreshPersonalBasePage(); break;
@@ -896,7 +1337,7 @@ namespace RealmOfAshes.Game
 
         private static string Chip(string label, string value)
         {
-            return "<color=#6f9c5a>" + label + "</color> <color=#d8f5b8>" + value + "</color>    ";
+            return "<color=#A9BCBC>" + label + "</color>  <color=#F4EFE4>" + value + "</color>       ";
         }
 
         /// <summary>Марки на счёте аккаунта (не строка рюкзака).</summary>
@@ -920,15 +1361,45 @@ namespace RealmOfAshes.Game
             _carryLine.text = Inventory.CarryWeight.ToString("0.0")
                 + " / " + Inventory.CarryCapacity.ToString("0") + " кг";
 
+            if (_itemCardCatalogRevision != RoaItemData.CatalogRevision)
+            {
+                foreach (ItemCardView view in _itemCardViews.Values) ReleaseItemCard(view);
+                _itemCardViews.Clear();
+                _itemCardCatalogRevision = RoaItemData.CatalogRevision;
+            }
+
             RefreshItemsPanel();
 
-            foreach (GameObject card in _itemCards) Destroy(card);
             _itemCards.Clear();
 
             _sortLabel.text = "Сортировать · " + (_sortMode == "weight" ? "по весу" : "по типу");
 
             // Полный список (надетое первым, как в web), затем доступность категорий.
             List<ItemTile> all = BuildItemTiles();
+
+            _currentItemCardKeys.Clear();
+            foreach (ItemTile tile in all)
+            {
+                _currentItemCardKeys.Add(tile.Key);
+                // Slot keys survive an equipment change; discard the previous
+                // item's static art even when the new item is filtered out.
+                if (_itemCardViews.TryGetValue(tile.Key, out ItemCardView previous) && previous.Tile.BaseId != tile.BaseId)
+                {
+                    ReleaseItemCard(previous);
+                    _itemCardViews.Remove(tile.Key);
+                }
+            }
+            _removedItemCardKeys.Clear();
+            foreach (KeyValuePair<string, ItemCardView> entry in _itemCardViews)
+                if (!_currentItemCardKeys.Contains(entry.Key)) _removedItemCardKeys.Add(entry.Key);
+            foreach (string key in _removedItemCardKeys)
+            {
+                ReleaseItemCard(_itemCardViews[key]);
+                _itemCardViews.Remove(key);
+            }
+            foreach (ItemCardView view in _itemCardViews.Values)
+                if (view.Root != null && !RoaItemCategories.Matches(view.Tile.BaseId, _activeCategory))
+                    HideItemCard(view);
 
             var available = new HashSet<string>();
             foreach (ItemTile tile in all) available.Add(RoaItemCategories.Category(tile.BaseId));
@@ -938,12 +1409,12 @@ namespace RealmOfAshes.Game
                 bool enabled = entry.Key == "all" || available.Contains(entry.Key);
                 entry.Value.interactable = enabled;
                 var image = entry.Value.GetComponent<Image>();
-                image.color = active ? new Color(0.19f, 0.15f, 0.08f, 0.96f) : new Color(0.03f, 0.07f, 0.05f, enabled ? 0.74f : 0.3f);
+                image.color = active ? CardSelected : ScreenBg;
                 entry.Value.GetComponent<Outline>().effectColor = active
-                    ? new Color(0.816f, 0.631f, 0.306f, 1f)
-                    : new Color(0.459f, 0.58f, 0.341f, enabled ? 0.46f : 0.2f);
+                    ? AccentWarm
+                    : RoaUiPalette.Divider;
                 Text label = entry.Value.GetComponentInChildren<Text>();
-                label.color = active ? AccentWarm : new Color(0.663f, 0.788f, 0.561f, enabled ? 1f : 0.4f);
+                label.color = active ? AccentWarm : enabled ? ScreenInkDim : RoaUiPalette.InkMuted;
             }
 
             ResolveSelectedTile(all);
@@ -955,13 +1426,41 @@ namespace RealmOfAshes.Game
             foreach (ItemTile tile in all)
             {
                 if (!RoaItemCategories.Matches(tile.BaseId, _activeCategory)) continue;
-                _itemCards.Add(BuildItemCard(tile, badged.Add(tile.BaseId)));
+                if (!_itemCardViews.TryGetValue(tile.Key, out ItemCardView view)
+                    || view.Root == null || view.Tile.BaseId != tile.BaseId)
+                {
+                    if (view != null) ReleaseItemCard(view);
+                    _itemCardViews[tile.Key] = view = BuildItemCard(tile);
+                }
+                RefreshItemCard(view, tile, badged.Add(tile.BaseId));
+                if (!view.Root.activeSelf) view.Root.SetActive(true);
+                if (view.Root.transform.GetSiblingIndex() != visible) view.Root.transform.SetSiblingIndex(visible);
+                _itemCards.Add(view.Root);
                 visible++;
             }
             _categoryEmpty.gameObject.SetActive(visible == 0 && _activeCategory != "all");
             _categoryEmpty.text = "В разделе «" + RoaItemCategories.Label(_activeCategory) + "» пока пусто.";
 
             RefreshSelection();
+        }
+
+        private static void HideItemCard(ItemCardView view)
+        {
+            if (view.Root == null) return;
+            // Clear ownership before deactivation/destruction; an Editor preview
+            // does not necessarily dispatch this non-ExecuteAlways relay's OnDisable.
+            // HideFrom closes only this card's tooltip, preserving a newer hover.
+            if (view.Hover != null) view.Hover.OnPointerExit(null);
+            else RoaItemPopups.Instance?.HideFrom(view.Root);
+            view.Root.SetActive(false);
+        }
+
+        private static void ReleaseItemCard(ItemCardView view)
+        {
+            if (view.Root == null) return;
+            HideItemCard(view);
+            if (Application.isPlaying) Destroy(view.Root);
+            else DestroyImmediate(view.Root);
         }
 
         /// <summary>
@@ -1133,7 +1632,6 @@ namespace RealmOfAshes.Game
 
             AddStatGroup(_statsEffectsContent, "СОСТОЯНИЕ");
             AddStatRow(_statsEffectsContent, "injuries", "Травмы");
-            AddStatRow(_statsEffectsContent, "hydration", "Гидратация");
 
             AddStatGroup(_statsEffectsContent, "АРТЕФАКТЫ");
             AddStatRow(_statsEffectsContent, "belt", "Пояс");
@@ -1279,16 +1777,8 @@ namespace RealmOfAshes.Game
 
             // Правый клик по слоту — то же меню, что и в списке; подсказка по надетому.
             RoaItemPopups.BindMenu(button.gameObject, () => BuildSlotContextOptions(slotId));
-            var hover = button.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
-            var enter = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter };
-            enter.callback.AddListener(_ =>
-            {
-                string rt; if (Inventory != null && Inventory.EquipmentSlots.TryGetValue(slotId, out rt) && !string.IsNullOrEmpty(rt) && RoaItemPopups.Instance != null)
-                    RoaItemPopups.Instance.ShowItem(RoaArmorData.BaseId(rt), ItemExtraStat(RoaArmorData.BaseId(rt)));
-            });
-            var exit = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => { if (RoaItemPopups.Instance != null) RoaItemPopups.Instance.Hide(); });
-            hover.triggers.Add(enter); hover.triggers.Add(exit);
+            var hover = button.gameObject.AddComponent<EquipCellHover>();
+            hover.Owner = this; hover.Slot = slotId;
 
             var cell = new EquipCell { Button = button };
 
@@ -1322,7 +1812,7 @@ namespace RealmOfAshes.Game
             cell.Empty.text = "—";
             Place_(cell.Empty.rectTransform, 0f, 0f, 1f, 1f, new Vector2(0f, 6f), new Vector2(0f, -30f));
 
-            cell.Weight = Label("Weight", rect, 9, TextAnchor.LowerLeft, RoaUiPalette.InkLabel);
+            cell.Weight = Label("Weight", rect, 9, TextAnchor.LowerLeft, ScreenInk);
             Place_(cell.Weight.rectTransform, 0f, 0f, 0.5f, 0f, new Vector2(6f, 4f), new Vector2(0f, 16f));
             cell.Meta = Label("Meta", rect, 9, TextAnchor.LowerRight, RoaUiPalette.Accent);
             Place_(cell.Meta.rectTransform, 0.5f, 0f, 1f, 0f, new Vector2(0f, 4f), new Vector2(-6f, 16f));
@@ -1525,7 +2015,6 @@ namespace RealmOfAshes.Game
             SetStat("injuries", names.Count > 0 ? string.Join(" · ", names) : "нет",
                     names.Count > 0 ? RoaUiPalette.Negative : RoaUiPalette.InkPrimary);
 
-            SetStat("hydration", Hud != null ? Hud.Hydration.ToString("0") + " %" : null);
 
             int belt = 0;
             foreach (KeyValuePair<string, string> entry in Inventory.EquipmentSlots)
@@ -1542,13 +2031,14 @@ namespace RealmOfAshes.Game
         /// износа по нижней кромке. Всё, кроме имени, появляется только когда за
         /// ним стоит число — пустых подписей на карточке нет.
         /// </summary>
-        private GameObject BuildItemCard(ItemTile tile, bool showQuickBadge)
+        private ItemCardView BuildItemCard(ItemTile tile)
         {
             // Дальше карточка читает вид предмета; экземпляр нужен только износу и действиям.
             var row = new RoaInventory.Row { Id = tile.BaseId, Qty = tile.Qty };
             var card = new GameObject("Item:" + tile.Key, typeof(RectTransform));
             card.transform.SetParent(_itemsGrid, false);
             var image = card.AddComponent<Image>();
+            var view = new ItemCardView { Root = card, Tile = tile, Background = image };
             bool equipped = tile.Equipped;
             image.sprite = RoaUiPalette.Plate();
             image.type = Image.Type.Sliced;
@@ -1563,6 +2053,7 @@ namespace RealmOfAshes.Game
             // категории, а не RoaItemInfo.Type — там у десяти записей лежит
             // английский ключ слота, и карточка прочлась бы как «helmet».
             Text meta = Label("Meta", rect, 9, TextAnchor.UpperLeft, RoaUiPalette.InkLabel);
+            view.Meta = meta;
             meta.horizontalOverflow = HorizontalWrapMode.Overflow;
             meta.text = equipped ? "НАДЕТО" : RoaItemCategories.Label(RoaItemCategories.Category(row.Id));
             if (equipped) meta.color = RoaUiPalette.EquippedEdge;
@@ -1576,40 +2067,46 @@ namespace RealmOfAshes.Game
             if (wears)
             {
                 Text state = Label("Condition", rect, 9, TextAnchor.UpperRight, RoaUiPalette.Accent);
+                view.Condition = state;
                 state.horizontalOverflow = HorizontalWrapMode.Overflow;
                 state.text = condition.ToString("0") + "%";
                 Place_(state.rectTransform, 0.62f, 1f, 1f, 1f, new Vector2(0f, -16f), new Vector2(-5f, -3f));
             }
 
             Text name = Label("Name", rect, 10, TextAnchor.UpperLeft, RoaUiPalette.TierInk(RoaGearData.Tier(row.Id)));
+            view.Name = name;
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
             name.verticalOverflow = VerticalWrapMode.Truncate;
             name.text = ItemName(row.Id);
             Place_(name.rectTransform, 0f, 1f, 1f, 1f, new Vector2(5f, -38f), new Vector2(-5f, -16f));
 
             RectTransform artRect = Child("Art", rect);
+            view.Art = artRect;
             artRect.anchorMin = artRect.anchorMax = new Vector2(0.5f, 0f);
             artRect.pivot = new Vector2(0.5f, 0f);
             artRect.anchoredPosition = new Vector2(0f, 16f);
             artRect.sizeDelta = new Vector2(50f, 50f);
             var art = artRect.gameObject.AddComponent<RawImage>();
-            Sprite apocalypseIcon = RoaApocalypseItemIcons.For(row.Id);
-            art.texture = apocalypseIcon != null ? apocalypseIcon.texture : RoaItemCategories.Art(row.Id);
-            if (apocalypseIcon != null)
+            Sprite inventoryIcon = RoaApocalypseItemIcons.ForInventory(row.Id);
+            art.texture = inventoryIcon != null ? inventoryIcon.texture : null;
+            if (inventoryIcon != null)
             {
-                Rect source = apocalypseIcon.textureRect;
+                Rect source = inventoryIcon.textureRect;
                 art.uvRect = new Rect(source.x / art.texture.width, source.y / art.texture.height,
                     source.width / art.texture.width, source.height / art.texture.height);
             }
+            if (art.texture != null)
+                view.ArtSourceSize = new Vector2(Mathf.Abs(art.texture.width * art.uvRect.width),
+                    Mathf.Abs(art.texture.height * art.uvRect.height));
             art.raycastTarget = false;
             art.enabled = art.texture != null;
 
             // Бейдж горячей клавиши рисуем ТОЛЬКО когда предмет действительно
             // назначен: пустой квадрат обещал бы игроку несуществующую привязку.
-            int quickIndex = showQuickBadge ? QuickSlotOf(row.Id) : -1;
-            if (quickIndex >= 0)
+            // Keep the badge ready for a quick-slot assignment while this card is open.
             {
                 RectTransform badge = Child("Quick", rect);
+                view.Quick = badge;
                 badge.anchorMin = badge.anchorMax = new Vector2(0f, 0f);
                 badge.pivot = new Vector2(0f, 0f);
                 badge.anchoredPosition = new Vector2(4f, 3f);
@@ -1617,20 +2114,21 @@ namespace RealmOfAshes.Game
                 var badgeImage = badge.gameObject.AddComponent<Image>();
                 badgeImage.sprite = RoaUiPalette.Plate();
                 badgeImage.type = Image.Type.Sliced;
-                badgeImage.color = new Color(0.016f, 0.055f, 0.031f, 0.9f);
+                badgeImage.color = FrameBg;
                 badgeImage.raycastTarget = false;
                 Text badgeLabel = Label("Label", badge, 9, TextAnchor.MiddleCenter, RoaUiPalette.Accent);
+                view.QuickLabel = badgeLabel;
                 badgeLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-                badgeLabel.text = (quickIndex + 1).ToString();
                 Stretch(badgeLabel.rectTransform, 0f);
             }
 
             float weight = RoaItemData.Weight(row.Id) * Mathf.Max(1, row.Qty);
-            Text weightText = Label("Weight", rect, 9, TextAnchor.LowerLeft, RoaUiPalette.InkLabel);
+            Text weightText = Label("Weight", rect, 9, TextAnchor.LowerLeft, ScreenInk);
+            view.Weight = weightText;
             weightText.horizontalOverflow = HorizontalWrapMode.Overflow;
             weightText.text = weight >= 1f ? weight.ToString("0.#") + " кг"
                                            : Mathf.RoundToInt(weight * 1000f) + " г";
-            Place_(weightText.rectTransform, 0f, 0f, 0.55f, 0f, new Vector2(quickIndex >= 0 ? 22f : 5f, 3f), new Vector2(0f, 15f));
+            Place_(weightText.rectTransform, 0f, 0f, 0.55f, 0f, new Vector2(5f, 3f), new Vector2(0f, 15f));
 
             // Правый нижний угол: количество для стопки, иначе калибр у ствола,
             // иначе тир. Боезапас сервер шлёт только для активного оружия, поэтому
@@ -1644,9 +2142,9 @@ namespace RealmOfAshes.Game
                 int tier = RoaGearData.Tier(row.Id);
                 if (tier > 0) corner = RoaGearData.TierShortLabel(tier);
             }
-            if (!string.IsNullOrEmpty(corner))
             {
                 Text cornerText = Label("Corner", rect, 9, TextAnchor.LowerRight, RoaUiPalette.Accent);
+                view.Corner = cornerText;
                 cornerText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 cornerText.text = corner;
                 Place_(cornerText.rectTransform, 0.55f, 0f, 1f, 0f, new Vector2(0f, 3f), new Vector2(-5f, 15f));
@@ -1660,6 +2158,7 @@ namespace RealmOfAshes.Game
                 bar.offsetMin = new Vector2(1f, 1f);
                 bar.offsetMax = new Vector2(-1f, 3f);
                 var barImage = bar.gameObject.AddComponent<Image>();
+                view.ConditionBar = barImage;
                 barImage.raycastTarget = false;
                 barImage.color = condition < 25f ? RoaUiPalette.Negative
                     : condition < 60f ? RoaUiPalette.Accent : RoaUiPalette.InkPrimary;
@@ -1667,12 +2166,89 @@ namespace RealmOfAshes.Game
 
             var button = card.AddComponent<Button>();
             button.targetGraphic = image;
-            ItemTile captured = tile;
-            button.onClick.AddListener(() => OnCardClicked(captured));
+            button.onClick.AddListener(() => OnCardClicked(view.Tile));
             // Подсказка (showTooltip) и контекстное меню правой кнопкой (showItemContextMenu web 03d:229).
-            RoaItemPopups.Bind(card, tile.BaseId, ItemExtraStat(tile.BaseId, wears ? condition : -1f));
-            RoaItemPopups.BindMenu(card, () => { SelectTile(captured); _refreshAt = 0f; return BuildItemContextOptions(captured); });
-            return card;
+            view.Hover = card.AddComponent<ItemCardHover>();
+            view.Hover.Owner = this;
+            view.Hover.Card = view;
+            RoaItemPopups.BindMenu(card, () => { SelectTile(view.Tile); _refreshAt = 0f; return BuildItemContextOptions(view.Tile); });
+            ApplyItemCardLayout(view, _compactLayout == true);
+            return view;
+        }
+
+        private static Vector2 FitItemCardArt(Vector2 source, float extent)
+        {
+            if (!(source.x > 0f) || !(source.y > 0f)
+                || float.IsInfinity(source.x) || float.IsInfinity(source.y))
+                return new Vector2(extent, extent);
+            return source * (extent / Mathf.Max(source.x, source.y));
+        }
+
+        private static void ApplyItemCardLayout(ItemCardView view, bool compact)
+        {
+            view.Meta.fontSize = compact ? 11 : 10;
+            view.Name.fontSize = compact ? 14 : 13;
+            view.Name.fontStyle = FontStyle.Bold;
+            view.Name.alignment = TextAnchor.MiddleLeft;
+            view.Weight.fontSize = view.Corner.fontSize = compact ? 12 : 10;
+            if (view.Condition != null) view.Condition.fontSize = compact ? 12 : 10;
+            Place_(view.Meta.rectTransform, 0, 1, .62f, 1, new Vector2(5, compact ? -18 : -16), new Vector2(0, -3));
+            if (view.Condition != null) Place_(view.Condition.rectTransform, .62f, 1, 1, 1, new Vector2(0, compact ? -18 : -16), new Vector2(-5, -3));
+            Place_(view.Name.rectTransform, 0, 0, 1, 0, new Vector2(7, 21), new Vector2(-7, 55));
+            float artExtent = compact ? 58f : 54f;
+            Vector2 artSize = FitItemCardArt(view.ArtSourceSize, artExtent);
+            view.Art.anchoredPosition = new Vector2(0, 55f + (artExtent - artSize.y) * .5f);
+            view.Art.sizeDelta = artSize;
+            Place_(view.Weight.rectTransform, 0, 0, .55f, 0, new Vector2(view.QuickIndex >= 0 ? compact ? 26 : 22 : 5, 3), new Vector2(0, compact ? 18 : 15));
+            Place_(view.Corner.rectTransform, .55f, 0, 1, 0, new Vector2(0, 3), new Vector2(-5, compact ? 18 : 15));
+            view.QuickLabel.fontSize = compact ? 12 : 9;
+            view.Quick.sizeDelta = compact ? new Vector2(18, 18) : new Vector2(14, 14);
+        }
+
+        private void RefreshItemCard(ItemCardView view, ItemTile tile, bool showQuickBadge)
+        {
+            // Handlers read this current tile, including the authoritative runtime id
+            // when a weapon instance moves to another bag position after a transaction.
+            bool quantityChanged = !view.Initialized || view.Tile.Qty != tile.Qty;
+            view.Tile = tile;
+            bool selected = tile.Key == _selectedTileKey;
+            if (!view.Initialized || selected != view.Selected)
+                view.Background.color = selected ? RoaUiPalette.TileSelected : RoaUiPalette.TileBg;
+            view.Selected = selected;
+            if (view.Condition != null)
+            {
+                float condition = tile.Equipped ? Inventory.ConditionPercent(tile.RuntimeId) : Inventory.BagConditionPercent(tile.RuntimeId);
+                if (!view.Initialized || !view.ConditionPercent.Equals(condition))
+                {
+                    view.Condition.text = condition.ToString("0") + "%";
+                    view.ConditionBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(condition / 100f), 0f);
+                    view.ConditionBar.color = condition < 25f ? RoaUiPalette.Negative
+                        : condition < 60f ? RoaUiPalette.Accent : RoaUiPalette.InkPrimary;
+                    view.ConditionPercent = condition;
+                }
+            }
+
+            int quickIndex = showQuickBadge ? QuickSlotOf(tile.BaseId) : -1;
+            if (view.QuickIndex != quickIndex)
+            {
+                bool quick = quickIndex >= 0;
+                view.Quick.gameObject.SetActive(quick);
+                if (quick) view.QuickLabel.text = (quickIndex + 1).ToString();
+                view.Weight.rectTransform.offsetMin = new Vector2(quick ? _compactLayout == true ? 26f : 22f : 5f, 3f);
+                view.QuickIndex = quickIndex;
+            }
+            if (quantityChanged)
+            {
+                float weight = RoaItemData.Weight(tile.BaseId) * Mathf.Max(1, tile.Qty);
+                view.Weight.text = weight >= 1f ? weight.ToString("0.#") + " кг" : Mathf.RoundToInt(weight * 1000f) + " г";
+                string corner = tile.Qty > 1 ? "×" + tile.Qty
+                    : Inventory.IsFirearmItem(tile.BaseId) ? RoaWeaponData.AmmoLabel(RoaWeaponData.Get(tile.BaseId).AmmoType)
+                    : RoaGearData.Tier(tile.BaseId) > 0 ? RoaGearData.TierShortLabel(RoaGearData.Tier(tile.BaseId)) : string.Empty;
+                view.Corner.gameObject.SetActive(!string.IsNullOrEmpty(corner));
+                view.Corner.text = corner;
+            }
+            view.Initialized = true;
+            view.Hover.Refresh();
         }
 
         private int QuickSlotOf(string baseId)
@@ -1715,14 +2291,16 @@ namespace RealmOfAshes.Game
             bool equipped = hasSelection && !string.IsNullOrEmpty(_selectedSlot);
             _selectedTitle.text = hasSelection
                 ? "Выбрано: " + ItemName(_selectedItemId) + (equipped ? " · надето" : string.Empty)
-                : "Выберите предмет, чтобы действовать.";
+                : "Выберите предмет";
             if (!string.IsNullOrEmpty(Inventory.ArtifactStatus)) _selectedTitle.text += "   ·   " + Inventory.ArtifactStatus;
 
-            _equipButton.gameObject.SetActive(hasSelection);
+            bool hasArtifact = hasSelection && Inventory.ArtifactsFor(_selectedItemId).Count > 0;
+            _equipButton.gameObject.SetActive(hasSelection && (equipped || hasArtifact || RoaInventory.SlotFor(_selectedItemId) != null));
             _useButton.gameObject.SetActive(hasSelection && Inventory.IsQuickAssignable(_selectedItemId));
             _dropButton.gameObject.SetActive(hasSelection && !equipped);
             _modifyButton.gameObject.SetActive(hasSelection && RoaWeaponModificationData.IsFirearm(_selectedItemId));
-            _equipLabel.text = Inventory.ArtifactsFor(_selectedItemId).Count > 0 ? "Артефакт…" : equipped ? "Снять" : "Экипировать";
+            _equipLabel.text = hasArtifact ? "Артефакт…" : equipped ? "Снять" : "Экипировать";
+            LayoutCompactActions();
         }
 
         private void OnEquipClicked()
@@ -2017,7 +2595,6 @@ namespace RealmOfAshes.Game
                 case "meleeDamagePct": return "ближний урон";
                 case "maxHpFlat": return "макс. HP";
                 case "medkitEffectPct": return "аптечки";
-                case "waterUsePct": return "расход воды";
                 case "regenHpPerSecond": return "реген HP/с";
                 case "regenDelaySeconds": return "задержка регена (с)";
                 case "maxApPct": return "макс. ОД";
@@ -2026,6 +2603,9 @@ namespace RealmOfAshes.Game
                 case "knockbackResistance": return "устойчивость";
                 case "stimDurationPct": return "стимуляторы";
                 case "detectorTraceDurationPct": return "след детектора";
+                case "detectorRangePct": return "радиус детектора";
+                case "radiationDoseResistance": return "защита от дозы";
+                case "bleedingDurationPct": return "длительность кровотечения";
                 case "lowHealthHeal": return "лечение при низком HP";
                 case "radiationOnTrigger": return "радиация при срабатывании";
                 default: return key;
@@ -2051,7 +2631,7 @@ namespace RealmOfAshes.Game
                 options.Add(new RoaItemPopups.Option(intact ? "Починить (целый)" : "Починить", () => { Inventory.ItemAction("repair", runtimeId); Submit(true, "Ремонтирую…"); }, intact));
             }
             if (Quickbar != null && Inventory.IsQuickAssignable(baseId))
-                for (int i = 0; i < Mathf.Min(4, Quickbar.Slots.Count); i++) { int idx = i; options.Add(new RoaItemPopups.Option("В быстрый доступ " + (i + 1), () => { Quickbar.Assign(idx, baseId); _refreshAt = 0f; })); }
+                for (int i = 0; i < Mathf.Min(RoaQuickbar.SlotCount, Quickbar.Slots.Count); i++) { int idx = i; options.Add(new RoaItemPopups.Option("В быстрый доступ " + (i + 1), () => { Quickbar.Assign(idx, baseId); _refreshAt = 0f; })); }
             return options;
         }
 
@@ -2090,7 +2670,8 @@ namespace RealmOfAshes.Game
                 options.Add(new RoaItemPopups.Option("Надеть", () => SubmitEquip(equipSlot, runtimeId)));
 
             if (info != null && info.Usable && Inventory.IsQuickAssignable(baseId))
-                options.Add(new RoaItemPopups.Option("Использовать", () => Submit(Inventory.ActivateQuickItem(baseId, Combat), "Использую…")));
+                options.Add(new RoaItemPopups.Option(RoaFoodData.IsMeal(baseId) ? "Съесть" : "Использовать",
+                    () => Submit(Inventory.ActivateQuickItem(baseId, Combat), "Использую…")));
             if (equippedSlot == "weapon" && Inventory.IsFirearmItem(baseId))
             {
                 string rt = equippedRuntime;
@@ -2108,15 +2689,15 @@ namespace RealmOfAshes.Game
                 options.Add(new RoaItemPopups.Option("Разобрать", () => { Inventory.ItemAction("salvage", runtimeId); Submit(true, "Разбираю…"); }));
             if (Quickbar != null && Inventory.IsQuickAssignable(baseId))
             {
-                for (int i = 0; i < Mathf.Min(4, Quickbar.Slots.Count); i++)
+                for (int i = 0; i < Mathf.Min(RoaQuickbar.SlotCount, Quickbar.Slots.Count); i++)
                 {
                     int slotIndex = i;
                     options.Add(new RoaItemPopups.Option("В быстрый доступ " + (i + 1), () => { Quickbar.Assign(slotIndex, baseId); _refreshAt = 0f; }));
                 }
             }
             bool cantDrop = equippedSlot != null || baseId == "fists";
-            options.Add(new RoaItemPopups.Option(equippedSlot != null ? "Выбросить на землю (сначала снять)" : "Выбросить на землю",
-                () => Submit(Inventory.SubmitDropItem(runtimeId, 1, OnActionAck), "Бросаю…"), cantDrop));
+            options.Add(new RoaItemPopups.Option(equippedSlot != null ? "Выбросить в сумку (сначала снять)" : "Выбросить в сумку",
+                () => RequestDrop(runtimeId, tile.Qty), cantDrop));
             return options;
         }
 
@@ -2159,6 +2740,36 @@ namespace RealmOfAshes.Game
                                 RoaItemPopups.Instance?.ShowItem(baseId, ArtifactPreviewLabel(ack));
                         }), "Считаю…")));
                 }
+                if (stable && Inventory.ArtifactEquipped(id) && record["activeAbility"] is JObject ability)
+                {
+                    if (Quickbar != null)
+                        options.Add(new RoaItemPopups.Option("В быстрый слот…" + suffix, () =>
+                        {
+                            var quickOptions = new List<RoaItemPopups.Option>();
+                            for (int quickIndex = 0; quickIndex < RoaQuickbar.SlotCount; quickIndex++)
+                            {
+                                int slotIndex = quickIndex;
+                                quickOptions.Add(new RoaItemPopups.Option("Слот " + (slotIndex + 1), () =>
+                                {
+                                    if (Quickbar.Assign(slotIndex, id))
+                                        _itemsStatus.text = "Слот " + (slotIndex + 1) + ": " + Inventory.QuickItemName(id);
+                                    _refreshAt = 0f;
+                                }));
+                            }
+                            RoaItemPopups.Instance?.ShowMenu(quickOptions);
+                        }));
+                    string skillName = ability["name"]?.ToString() ?? "Умение";
+                    int cooldown = ability["cooldownSeconds"]?.Value<int>() ?? 0;
+                    float remaining = Inventory.ArtifactCooldownSeconds(id);
+                    options.Add(new RoaItemPopups.Option("Применить: " + skillName
+                        + (remaining > 0f ? " · осталось " + Mathf.CeilToInt(remaining) + " с" : " · КД: " + cooldown + " с") + suffix,
+                        () =>
+                        {
+                            bool started = Inventory.BeginArtifactAbility(record, OnActionAck);
+                            if (started && Inventory.IsArtifactAiming) Close();
+                            Submit(started, "Применяю умение…");
+                        }, remaining > 0f || Inventory.ActionPending));
+                }
                 if (!Inventory.ArtifactEquipped(id))
                 {
                     string yields = ArtifactYieldLabel(record["salvageYields"] as JArray);
@@ -2186,12 +2797,21 @@ namespace RealmOfAshes.Game
         {
             // Надетое не выбрасывается: кнопка скрыта, но горячий путь проверяем и здесь.
             if (string.IsNullOrEmpty(_selectedItemId) || !string.IsNullOrEmpty(_selectedSlot) || Inventory == null) return;
-            Submit(Inventory.SubmitDropItem(_selectedRuntimeId, 1, OnActionAck), "Бросаю…");
+            RequestDrop(_selectedRuntimeId, RoaInventory.IsGear(_selectedItemId) ? 1 : Inventory.CountOf(_selectedItemId));
+        }
+
+        private void RequestDrop(string runtimeId, int available)
+        {
+            if (Inventory == null || available <= 0) return;
+            if (Interaction == null) { Submit(Inventory.SubmitDropItem(runtimeId, 1, OnActionAck), "Бросаю…"); return; }
+            Interaction.DropRequest(runtimeId, available, qty =>
+                Submit(Inventory.SubmitDropItem(runtimeId, qty, OnActionAck), "Бросаю…"));
         }
 
         private void Submit(bool accepted, string message)
         {
-            _itemsStatus.text = accepted ? message : "Действие не отправлено.";
+            _itemsStatus.text = accepted ? message : !string.IsNullOrEmpty(Inventory?.ActionStatus)
+                ? Inventory.ActionStatus : "Действие не отправлено.";
             _refreshAt = Time.unscaledTime + 0.4f;
         }
 
@@ -2204,7 +2824,11 @@ namespace RealmOfAshes.Game
 
         private void RebuildRows(List<GameObject> rows, RectTransform list, System.Action fill)
         {
-            foreach (GameObject row in rows) Destroy(row);
+            foreach (GameObject row in rows)
+            {
+                row.SetActive(false);
+                Destroy(row);
+            }
             rows.Clear();
             fill();
         }
@@ -2213,7 +2837,8 @@ namespace RealmOfAshes.Game
         {
             RectTransform page = Page_(Page.Craft, parent);
             SectionTitle(page, "КРАФТ");
-            _craftList = ListArea(page, out _);
+            _craftList = ListArea(page, out ScrollRect scroll);
+            _craftScroll = (RectTransform)scroll.transform;
 
             // Фокус премиума: переключатель, общий с окном станка участка.
             _craftFocus = TextButton("CraftFocus", page, string.Empty, 11, out _craftFocusLabel);
@@ -2221,7 +2846,7 @@ namespace RealmOfAshes.Game
             focusRect.anchorMin = focusRect.anchorMax = new Vector2(1f, 1f);
             focusRect.pivot = new Vector2(1f, 1f);
             focusRect.anchoredPosition = new Vector2(-4f, 0f);
-            focusRect.sizeDelta = new Vector2(300f, 22f);
+            focusRect.sizeDelta = new Vector2(216f, 28f);
             _craftFocus.onClick.AddListener(() =>
             {
                 if (!RoaCraftingPlots.Premium(Pipboy?.Self?["account"] as JObject)) return;
@@ -2229,12 +2854,28 @@ namespace RealmOfAshes.Game
                 _refreshAt = 0f;
             });
 
-            _craftStatus = Label("CraftStatus", page, 13, TextAnchor.LowerLeft, ScreenInkDim);
+            _craftStatus = Label("CraftStatus", page, 14, TextAnchor.MiddleLeft, AccentWarm);
+            _craftStatus.verticalOverflow = VerticalWrapMode.Truncate;
             _craftStatus.rectTransform.anchorMin = new Vector2(0f, 0f);
             _craftStatus.rectTransform.anchorMax = new Vector2(1f, 0f);
             _craftStatus.rectTransform.pivot = new Vector2(0.5f, 0f);
-            _craftStatus.rectTransform.offsetMin = new Vector2(6f, 2f);
-            _craftStatus.rectTransform.offsetMax = new Vector2(-6f, 26f);
+            Place_(_craftStatus.rectTransform, 0, 0, 1, 0, new Vector2(10, 2), new Vector2(-10, 26));
+        }
+
+        private void SetCraftStatus(string message, Color ink)
+        {
+            _craftStatus.text = message;
+            _craftStatus.color = ink;
+            FitCraftStatus();
+        }
+
+        private void FitCraftStatus()
+        {
+            var rect = _craftStatus.rectTransform;
+            _craftStatusWidth = rect.rect.width;
+            float height = string.IsNullOrEmpty(_craftStatus.text) ? 0 : Mathf.Ceil(_craftStatus.preferredHeight) + 8f;
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            _craftScroll.offsetMin = new Vector2(_craftScroll.offsetMin.x, height + 4f);
         }
 
         /// <summary>
@@ -2247,13 +2888,12 @@ namespace RealmOfAshes.Game
         private int _craftPairCount;
 
         /// <summary>
-        /// Сетка рецептов как #craft-grid web (03d:520, 13:2324): две колонки
-        /// карточек .recipe-card — арт + имя, описание, «Нужно: … · результат: xN»,
-        /// строка станка с комиссией. Вся карточка — кнопка; недоступная
-        /// приглушена (opacity .48), но остаётся видимой с причиной.
+        /// Сетка показывает рецепты выбранного тира, материалы и условия заказа.
+        /// Кнопка заказа доступна, когда выполнены условия станка.
         /// </summary>
         private void RefreshCraft()
         {
+            if (!Mathf.Approximately(_craftStatusWidth, _craftStatus.rectTransform.rect.width)) FitCraftStatus();
             JObject account = Pipboy?.Self?["account"] as JObject;
             if (_craftFocusLabel != null)
             {
@@ -2261,21 +2901,119 @@ namespace RealmOfAshes.Game
                 _craftFocus.interactable = premium;
                 _craftFocusLabel.text = premium
                     ? "ФОКУС " + RoaCraftingPlots.FocusText(account) + " · " + (RoaCraftingPlots.UseFocus ? "ТРАТИТЬ ✓" : "НЕ ТРАТИТЬ")
-                    : "ФОКУС — ТОЛЬКО С ПРЕМИУМОМ";
+                    : "Фокус доступен с премиумом";
             }
+            // Catalog replacement creates new recipe objects. Compare those identities as
+            // well as the live values that affect colors, labels and the button target.
+            _nextCraft.List = _craftList;
+            _nextCraft.Width = _craftList.rect.width;
+            _nextCraft.ItemCatalogRevision = RoaItemData.CatalogRevision;
+            _nextCraft.Cards.Clear();
+            _nextCraft.Ingredients.Clear();
+            _craftStations.Clear();
+            int marks = CountItem("silver");
+            foreach (RoaCraftRecipe recipe in RoaCraftingData.GroupRepresentatives(Pipboy?.Self))
+            {
+                string stationKey = recipe.Station ?? string.Empty;
+                if (!_craftStations.TryGetValue(stationKey, out string stationId))
+                {
+                    TryFindStation(stationKey, out stationId, out _);
+                    _craftStations.Add(stationKey, stationId);
+                }
+                bool hasResources = true;
+                foreach (var part in recipe.Cost)
+                {
+                    bool enough = CountItem(part.Key) >= part.Value;
+                    _nextCraft.Ingredients.Add(enough);
+                    hasResources &= enough;
+                }
+                int fee = recipe.Fee;
+                bool pending = _pendingRecipes.Contains(recipe.Id);
+                bool tierOpen = RoaCraftingPlots.TierAllows(recipe);
+                bool ready = hasResources && marks >= fee && !string.IsNullOrEmpty(stationId) && !pending && tierOpen;
+                int? focusCost = RoaCraftingPlots.WantsFocus(recipe, account) ? RoaCraftingPlots.FocusCostFor(recipe, account) : (int?)null;
+                _nextCraft.Cards.Add((recipe, stationId, fee, focusCost, pending, tierOpen, ready));
+            }
+            if (_nextCraft.Matches(_drawnCraft)) return;
+
+            _drawnCraft.List = null;
             RebuildRows(_craftRows, _craftList, () =>
             {
                 _craftPairRow = null;
                 _craftPairCount = 0;
-                foreach (RoaCraftRecipe recipe in RoaCraftingData.GroupRepresentatives(Pipboy?.Self))
-                    AddCraftCard(recipe, NextCraftCell());
+                int ingredient = 0;
+                for (int i = 0; i < _nextCraft.Cards.Count; i++)
+                    AddCraftCard(i, ref ingredient, NextCraftCell());
             });
             LayoutRebuilder.ForceRebuildLayoutImmediate(_craftList);
+            LayoutCraftCosts();
+            (_drawnCraft, _nextCraft) = (_nextCraft, _drawnCraft);
+        }
+
+        private void LayoutCraftCosts()
+        {
+            bool heightChanged = false;
+            foreach (GameObject row in _craftRows)
+            {
+                float height = 0f;
+                foreach (Transform cell in row.transform)
+                {
+                    if (cell.childCount == 0) continue;
+                    RectTransform card = cell.GetChild(0) as RectTransform;
+                    RectTransform cost = card.Find("Cost") as RectTransform;
+                    var title = card.Find("Title").GetComponent<Text>();
+                    float titleHeight = Mathf.Max(24, Mathf.Ceil(title.preferredHeight));
+                    Place_(title.rectTransform, 0, 1, 1, 1, new Vector2(84, -9 - titleHeight), new Vector2(-12, -9));
+                    float costTop = 15 + titleHeight;
+                    var description = card.Find("Desc");
+                    if (description != null)
+                    {
+                        var text = description.GetComponent<Text>();
+                        float descriptionHeight = Mathf.Ceil(text.preferredHeight);
+                        Place_(text.rectTransform, 0, 1, 1, 1, new Vector2(84, -costTop - descriptionHeight), new Vector2(-12, -costTop));
+                        costTop += descriptionHeight + 6;
+                    }
+                    float width = cost.rect.width, x = 0f;
+                    int line = 0, index = 0;
+                    while (index < cost.childCount)
+                    {
+                        // Prefix, ingredient icon/count, then the complete output.
+                        int count = index == 0 ? 1 : index == cost.childCount - 3 ? 3 : 2;
+                        var first = (RectTransform)cost.GetChild(index);
+                        var last = (RectTransform)cost.GetChild(index + count - 1);
+                        float start = first.anchoredPosition.x;
+                        float atomWidth = last.anchoredPosition.x - start + last.rect.width + 5f;
+                        if (x > 0f && x + atomWidth > width + 0.01f) { line++; x = 0f; }
+                        for (int part = 0; part < count; part++)
+                        {
+                            var rect = (RectTransform)cost.GetChild(index + part);
+                            float offset = rect.anchoredPosition.x - start;
+                            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+                            rect.pivot = new Vector2(0f, 1f);
+                            rect.anchoredPosition = new Vector2(x + offset, -line * 20f);
+                        }
+                        x += atomWidth;
+                        index += count;
+                    }
+                    float costBottom = costTop + line * 20f + 18f;
+                    Place_(cost, 0, 1, 1, 1, new Vector2(84, -costBottom), new Vector2(-12, -costTop));
+                    var station = card.Find("Station") as RectTransform;
+                    float stationTop = Mathf.Max(78, costBottom + 12);
+                    Place_((RectTransform)card.Find("Divider"), 0, 1, 1, 1, new Vector2(12, -stationTop + 5), new Vector2(-12, -stationTop + 6));
+                    float stationBottom = stationTop + Mathf.Ceil(station.GetComponent<Text>().preferredHeight);
+                    Place_(station, 0, 1, 1, 1, new Vector2(12, -stationBottom), new Vector2(-12, -stationTop));
+                    height = Mathf.Max(height, stationBottom + 17);
+                }
+                var size = row.GetComponent<LayoutElement>();
+                if (!Mathf.Approximately(size.preferredHeight, height)) { size.preferredHeight = height; heightChanged = true; }
+            }
+            if (heightChanged) LayoutRebuilder.ForceRebuildLayoutImmediate(_craftList);
         }
 
         private RectTransform NextCraftCell()
         {
-            if (_craftPairRow == null || _craftPairCount >= 2)
+            int columns = _craftList.rect.width < 540f ? 1 : 2;
+            if (_craftPairRow == null || _craftPairCount >= columns)
             {
                 var row = new GameObject("Pair", typeof(RectTransform));
                 row.transform.SetParent(_craftList, false);
@@ -2285,72 +3023,69 @@ namespace RealmOfAshes.Game
                 _craftRows.Add(row);
             }
             RectTransform cell = Child("Cell", _craftPairRow);
-            bool left = _craftPairCount == 0;
-            Place_(cell, left ? 0f : 0.5f, 0f, left ? 0.5f : 1f, 1f, new Vector2(left ? 0f : 4f, 4f), new Vector2(left ? -4f : 0f, -4f));
+            Place_(cell, (float)_craftPairCount / columns, 0, (float)(_craftPairCount + 1) / columns, 1,
+                new Vector2(_craftPairCount == 0 ? 0 : 4, 3), new Vector2(_craftPairCount + 1 == columns ? 0 : -4, -3));
             _craftPairCount++;
             return cell;
         }
 
-        private void AddCraftCard(RoaCraftRecipe recipe, RectTransform cell)
+        private void AddCraftCard(int index, ref int ingredient, RectTransform cell)
         {
-            bool hasResources = HasRecipeResources(recipe);
-            bool hasFee = CountItem("silver") >= recipe.Fee;
-            string stationObjectId;
-            float stationDistance;
-            bool stationNear = TryFindStation(recipe.Station, out stationObjectId, out stationDistance);
-            bool pending = _pendingRecipes.Contains(recipe.Id);
-            bool ready = hasResources && hasFee && stationNear && !pending;
-
+            var (recipe, objectId, fee, focusCost, pending, tierOpen, ready) = _nextCraft.Cards[index];
             var card = new GameObject("Recipe:" + recipe.Id, typeof(RectTransform));
             var rect = (RectTransform)card.transform;
             rect.SetParent(cell, false);
             Stretch_(rect, 0f);
             var back = card.AddComponent<Image>();
-            // .recipe-card: rgba(4,14,8,.58) на тёмном; disabled — приглушённый непрозрачный.
-            back.color = ready ? new Color(0.03f, 0.07f, 0.045f, 1f) : new Color(0.025f, 0.045f, 0.03f, 1f);
+            back.sprite = RoaUiPalette.Plate();
+            back.type = Image.Type.Sliced;
+            back.color = ready ? new Color32(41, 59, 54, 255) : RoaUiPalette.TileBg;
             var outline = card.AddComponent<Outline>();
-            outline.effectColor = ready ? new Color(0.494f, 0.784f, 0.357f, 0.34f) : new Color(0.494f, 0.784f, 0.357f, 0.16f);
+            outline.effectColor = ready ? RoaUiPalette.Positive : RoaUiPalette.TileBorder;
             outline.effectDistance = new Vector2(1f, -1f);
 
-            float alpha = ready ? 1f : 0.48f;
-            Color titleInk = new Color(0.827f, 0.933f, 0.541f, alpha);     // #d3ee8a
-            Color descInk = new Color(0.624f, 0.859f, 0.478f, 0.76f * alpha);
-            Color costInk = new Color(0.89f, 0.761f, 0.412f, alpha);      // #e3c269
-            Color warnInk = new Color(1f, 0.55f, 0.4f, alpha);
+            Color titleInk = ScreenInk;
+            Color costInk = ScreenInkDim;
+            Color warnInk = RoaUiPalette.Negative;
 
             // .recipe-title: арт + имя.
+            var well = Panel_(rect, ScreenBg, RoaUiPalette.Divider);
+            Place_(well, 0, 1, 0, 1, new Vector2(10, -69), new Vector2(70, -9));
+            var divider = Child("Divider", rect).gameObject.AddComponent<Image>();
+            divider.raycastTarget = false;
+            divider.color = RoaUiPalette.Divider;
             RectTransform artRect = Child("Art", rect);
             artRect.anchorMin = artRect.anchorMax = new Vector2(0f, 1f);
             artRect.pivot = new Vector2(0f, 1f);
-            artRect.anchoredPosition = new Vector2(8f, -7f);
-            artRect.sizeDelta = new Vector2(24f, 24f);
+            artRect.anchoredPosition = new Vector2(15f, -14f);
+            artRect.sizeDelta = new Vector2(50f, 50f);
             var art = artRect.gameObject.AddComponent<RawImage>();
             art.texture = RoaItemCategories.Art(recipe.OutputId);
             art.raycastTarget = false;
             art.enabled = art.texture != null;
-            art.color = new Color(1f, 1f, 1f, alpha);
-            Text title = Label("Title", rect, 12, TextAnchor.MiddleLeft, titleInk, FontStyle.Bold);
-            Place_(title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(38f, -32f), new Vector2(-8f, -6f));
+            Text title = Label("Title", rect, 17, TextAnchor.MiddleLeft, titleInk, FontStyle.Bold);
+            Place_(title.rectTransform, 0, 1, 1, 1, new Vector2(84, -35), new Vector2(-12, -9));
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             title.text = recipe.Name;
 
             // .recipe-desc
-            Text desc = Label("Desc", rect, 10, TextAnchor.UpperLeft, descInk);
-            Place_(desc.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -62f), new Vector2(-8f, -36f));
-            desc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            desc.verticalOverflow = VerticalWrapMode.Truncate;
-            desc.text = recipe.Description;
+            if (!string.IsNullOrWhiteSpace(recipe.Description))
+            {
+                Text desc = Label("Desc", rect, 13, TextAnchor.UpperLeft, ScreenInkDim);
+                Place_(desc.rectTransform, 0, 1, 1, 1, new Vector2(84, -66), new Vector2(-12, -40));
+                desc.text = recipe.Description;
+            }
 
             // .recipe-cost: «Нужно: [арт] N … · результат: [арт] xN» — строка иконок на y = -80.
             RectTransform costRow = Child("Cost", rect);
-            Place_(costRow, 0f, 1f, 1f, 1f, new Vector2(8f, -84f), new Vector2(-8f, -66f));
+            Place_(costRow, 0, 1, 1, 1, new Vector2(84, -64), new Vector2(-12, -46));
             float x = 0f;
             x = CostLabel_(costRow.gameObject, "Нужно:", x, costInk);
             foreach (KeyValuePair<string, int> part in recipe.Cost)
             {
-                bool enough = CountItem(part.Key) >= part.Value;
-                x = CostIcon_(costRow.gameObject, part.Key, x, enough && ready);
+                bool enough = _nextCraft.Ingredients[ingredient++];
+                x = CostIcon_(costRow.gameObject, part.Key, x, enough);
                 x = CostLabel_(costRow.gameObject, part.Value + (enough ? "" : "!"), x, enough ? costInk : warnInk);
             }
             x = CostLabel_(costRow.gameObject, "· результат:", x, costInk);
@@ -2358,24 +3093,23 @@ namespace RealmOfAshes.Game
             CostLabel_(costRow.gameObject, "x" + recipe.OutputQty, x, costInk);
 
             // Вторая .recipe-cost: станок и комиссия.
-            Text station = Label("Station", rect, 9, TextAnchor.UpperLeft, costInk);
-            Place_(station.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -110f), new Vector2(-8f, -88f));
+            Text station = Label("Station", rect, 12, TextAnchor.UpperLeft, ScreenInkDim);
+            Place_(station.rectTransform, 0, 1, 1, 1, new Vector2(12, -103), new Vector2(-12, -81));
             station.horizontalOverflow = HorizontalWrapMode.Wrap;
             station.verticalOverflow = VerticalWrapMode.Truncate;
-            JObject account = Pipboy?.Self?["account"] as JObject;
-            string focusNote = RoaCraftingPlots.WantsFocus(recipe, account)
-                ? " · фокус " + RoaCraftingPlots.FocusCostFor(recipe, account)
-                : string.Empty;
-            station.text = pending ? "Сервер создаёт предмет…" : (stationNear
-                ? RoaCraftingData.StationLabel(recipe.Station) + " рядом · комиссия " + recipe.Fee
+            string focusNote = focusCost.HasValue ? " · фокус " + focusCost.Value : string.Empty;
+            station.text = !tierOpen ? "Нужен станок T" + recipe.StationTierRequirement : pending ? "Сервер создаёт предмет…" : (!string.IsNullOrEmpty(objectId)
+                ? RoaCraftingData.StationLabel(recipe.Station) + " рядом · комиссия " + fee
                     + (recipe.WorkSeconds > 0 ? " · " + recipe.WorkSeconds + " с" : string.Empty) + focusNote
-                : "нужен станок: " + RoaCraftingData.StationLabel(recipe.Station) + " · комиссия " + recipe.Fee
+                : "Требуется: " + RoaCraftingData.StationLabel(recipe.Station) + " · комиссия " + fee
                     + (recipe.WorkSeconds > 0 ? " · " + recipe.WorkSeconds + " с" : string.Empty) + focusNote);
 
             var button = card.AddComponent<Button>();
             button.targetGraphic = back;
+            ColorBlock colors = button.colors;
+            colors.disabledColor = Color.white;
+            button.colors = colors;
             button.interactable = ready;
-            string objectId = stationObjectId;
             button.onClick.AddListener(() => SubmitCraft(recipe, objectId));
         }
 
@@ -2389,14 +3123,14 @@ namespace RealmOfAshes.Game
 
         private static float CostLabel_(GameObject row, string text, float x, Color color)
         {
-            Text label = Label("CostText", (RectTransform)row.transform, 11, TextAnchor.MiddleLeft, color);
+            Text label = Label("CostText", (RectTransform)row.transform, 13, TextAnchor.MiddleLeft, color);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.anchorMin = new Vector2(0f, 0f);
             label.rectTransform.anchorMax = new Vector2(0f, 0f);
             label.rectTransform.pivot = new Vector2(0f, 0f);
-            label.rectTransform.anchoredPosition = new Vector2(x, 16f);
-            label.rectTransform.sizeDelta = new Vector2(200f, 18f);
+            label.rectTransform.anchoredPosition = new Vector2(x, 0f);
             label.text = text;
+            label.rectTransform.sizeDelta = new Vector2(label.preferredWidth, 18f);
             return x + label.preferredWidth + 5f;
         }
 
@@ -2405,7 +3139,7 @@ namespace RealmOfAshes.Game
             RectTransform rect = Child("CostIcon", (RectTransform)row.transform);
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 0f);
             rect.pivot = new Vector2(0f, 0f);
-            rect.anchoredPosition = new Vector2(x, 16f);
+            rect.anchoredPosition = new Vector2(x, 0f);
             rect.sizeDelta = new Vector2(18f, 18f);
             var image = rect.gameObject.AddComponent<RawImage>();
             image.texture = RoaItemCategories.Art(itemId);
@@ -2425,19 +3159,9 @@ namespace RealmOfAshes.Game
             return string.Join(" · ", parts);
         }
 
-        private bool HasRecipeResources(RoaCraftRecipe recipe)
-        {
-            foreach (KeyValuePair<string, int> row in recipe.Cost)
-                if (CountItem(row.Key) < row.Value) return false;
-            return true;
-        }
-
         private int CountItem(string baseId)
         {
-            if (Inventory == null) return 0;
-            foreach (RoaInventory.Row row in Inventory.Items)
-                if (row.Id == baseId) return row.Qty;
-            return 0;
+            return Inventory != null ? Inventory.CountOf(baseId) : 0;
         }
 
         /// <summary>
@@ -2486,7 +3210,7 @@ namespace RealmOfAshes.Game
             if (Socket == null || _pendingRecipes.Contains(recipe.Id)) return;
 
             _pendingRecipes.Add(recipe.Id);
-            _craftStatus.text = "Станок принимает заказ…";
+            SetCraftStatus("Станок принимает заказ…", ScreenInkDim);
             _refreshAt = 0f;
 
             Socket.EmitWithAck("craftingStationUsed", new Dictionary<string, object>
@@ -2505,7 +3229,7 @@ namespace RealmOfAshes.Game
 
                 if (ack == null || ack["ok"]?.ToObject<bool>() != true)
                 {
-                    _craftStatus.text = ack?["error"]?.ToString() ?? "Станок отклонил заказ.";
+                    SetCraftStatus(ack?["error"]?.ToString() ?? "Станок отклонил заказ.", AccentWarm);
                     return;
                 }
 
@@ -2515,8 +3239,8 @@ namespace RealmOfAshes.Game
                 string outId = output?["id"]?.ToString() ?? recipe.OutputId;
                 int outQty = output?["qty"]?.ToObject<int>() ?? recipe.OutputQty;
                 int focusSpent = ack["focusSpent"]?.ToObject<int>() ?? 0;
-                _craftStatus.text = "Создано: " + ItemName(outId) + " ×" + outQty
-                    + (focusSpent > 0 ? " · фокус −" + focusSpent : string.Empty) + ".";
+                SetCraftStatus("Создано: " + ItemName(outId) + " ×" + outQty
+                    + (focusSpent > 0 ? " · фокус −" + focusSpent : string.Empty) + ".", ScreenInk);
             });
         }
 
@@ -2569,109 +3293,18 @@ namespace RealmOfAshes.Game
             if (!string.IsNullOrEmpty(card.Reward)) body.Append('\n').Append(card.Reward);
             if (!string.IsNullOrEmpty(card.Hint)) body.Append('\n').Append(card.Hint);
             AddTextCard(_questRows, _questsList,
-                card.StateLabel.ToUpperInvariant() + "  " + card.Name, body.ToString());
+                card.StateLabel.ToUpperInvariant() + "  " + card.Name, body.ToString(),
+                card.State == "active" || card.State == "ready" ? TrackQuestAction(card.Id, true) : null);
         }
 
         // ------------------------------------------------------------------
-        // CONTRACTS — отдельная витрина повторяемых работ пустоши
+        // Сводные плитки социальных страниц.
         // ------------------------------------------------------------------
 
-        private void BuildContractsPage(RectTransform parent)
-        {
-            RectTransform page = Page_(Page.Contracts, parent);
-            SectionTitle(page, "КОНТРАКТЫ");
-            _contractsList = ListArea(page, out _);
-        }
-
-        private void RefreshContracts()
-        {
-            RebuildRows(_contractRows, _contractsList, () =>
-            {
-                if (Interaction == null)
-                {
-                    AddTextCard(_contractRows, _contractsList, "Контрактов нет", "Нет связи с миром.");
-                    return;
-                }
-                Interaction.EnsureWorldState();
-                AddSectionTitle(_contractRows, _contractsList, "Доступные и принятые");
-                List<RoaInteraction.WorldTaskCard> active = Interaction.PipboyWorldTasks(true);
-                if (active.Count == 0)
-                    AddTextCard(_contractRows, _contractsList, "Активных контрактов нет.",
-                        "Проверьте доску контрактов у поселения или точки мира.");
-                foreach (RoaInteraction.WorldTaskCard card in active) AddContractCard(card);
-
-                AddSectionTitle(_contractRows, _contractsList, "Завершённые");
-                List<RoaInteraction.WorldTaskCard> done = Interaction.PipboyWorldTasks(false);
-                if (done.Count == 0)
-                    AddTextCard(_contractRows, _contractsList, "Завершённых контрактов пока нет.", string.Empty);
-                foreach (RoaInteraction.WorldTaskCard card in done) AddContractCard(card);
-            });
-        }
-
-        private void AddContractCard(RoaInteraction.WorldTaskCard card)
-        {
-            var body = new System.Text.StringBuilder();
-            if (!string.IsNullOrEmpty(card.Text)) body.Append(RoaPipboy.KromkaPublicText(card.Text));
-            if (!string.IsNullOrEmpty(card.Route)) body.Append('\n').Append(RoaPipboy.KromkaPublicText(card.Route));
-            if (!string.IsNullOrEmpty(card.Reward)) body.Append('\n').Append(RoaPipboy.KromkaPublicText(card.Reward));
-            if (!string.IsNullOrEmpty(card.JoinHint)) body.Append('\n').Append(RoaPipboy.KromkaPublicText(card.JoinHint));
-            if (!string.IsNullOrEmpty(card.AcceptHint)) body.Append('\n').Append(RoaPipboy.KromkaPublicText(card.AcceptHint));
-
-            var actions = new List<(string, System.Action)>();
-            string id = card.Id;
-            if (card.AcceptLabel != null)
-                actions.Add((card.AcceptLabel, card.CanAccept ? (System.Action)(() => Interaction.PipboyWorldTaskAction(id, "accept")) : null));
-            if (card.TrackLabel != null) actions.Add((card.TrackLabel, () => Interaction.PipboyWorldTaskAction(id, "track")));
-            if (card.CanCancel) actions.Add(("Отменить", () => Interaction.PipboyWorldTaskAction(id, "cancel")));
-            if (card.CanClaim) actions.Add(("Забрать награду", () => Interaction.PipboyWorldTaskAction(id, "claim")));
-
-            AddTextCard(_contractRows, _contractsList,
-                card.Label.ToUpperInvariant() + "  " + RoaPipboy.KromkaPublicText(card.Title), body.ToString(), actions);
-        }
-
-        // ------------------------------------------------------------------
-        // WORLD — pipboy-world-grid (03a:682): сводка, поселения, точки, группы, события
-        // ------------------------------------------------------------------
-
-        private void BuildWorldPage(RectTransform parent)
-        {
-            RectTransform page = Page_(Page.World, parent);
-            SectionTitle(page, "МИР");
-            _worldHeader = Label("Header", page, 13, TextAnchor.MiddleLeft, ScreenInk, FontStyle.Bold);
-            _worldHeader.rectTransform.anchorMin = new Vector2(0f, 1f);
-            _worldHeader.rectTransform.anchorMax = new Vector2(0.8f, 1f);
-            _worldHeader.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _worldHeader.rectTransform.offsetMin = new Vector2(4f, -56f);
-            _worldHeader.rectTransform.offsetMax = new Vector2(0f, -30f);
-
-            Button refresh = TextButton("Refresh", page, "Обновить", 12, out Text refreshText);
-            var rect = (RectTransform)refresh.transform;
-            rect.anchorMin = new Vector2(0.82f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.offsetMin = new Vector2(0f, -54f);
-            rect.offsetMax = new Vector2(-4f, -32f);
-            refreshText.color = AccentWarm;
-            refresh.onClick.AddListener(() => { Pipboy.EnsureWorldData(true); _refreshAt = Time.unscaledTime + 0.5f; });
-
-            _worldList = ListArea(page, out _);
-            _worldList.parent.GetComponent<RectTransform>().offsetMax = new Vector2(-4f, -60f);
-        }
-
-        // --- Плитки-дашборд и карточки web (pipboy-world-dashboard / pipboy-world-card / pipboy-faction-card) ---
-
-        private static readonly Color TileBg = new Color(0.035f, 0.09f, 0.05f, 1f); // непрозрачный: Outline просвечивает сквозь альфу
-        private static readonly Color TileBorder = new Color(0.424f, 0.722f, 0.322f, 0.28f);
-        private static readonly Color TileValue = new Color(1f, 0.89f, 0.459f, 1f);       // #ffe375
-        private static readonly Color TileLabel = new Color(0.604f, 0.82f, 0.478f, 0.82f);
-        private static readonly Color CardName = new Color(0.953f, 0.851f, 0.471f, 1f);   // #f3d978
-        private static readonly Color CardSmall = new Color(0.706f, 0.886f, 0.545f, 0.82f);
-        private static readonly Color BorderStable = new Color(0.502f, 0.816f, 0.357f, 0.36f);
-        private static readonly Color BorderWarning = new Color(0.878f, 0.706f, 0.333f, 0.62f);
-        private static readonly Color BorderDanger = new Color(0.878f, 0.439f, 0.333f, 0.62f);
-        private static readonly Color BorderSafe = new Color(0.5f, 0.85f, 0.95f, 0.5f);
-
-        /// <summary>Ряд плиток «подпись / значение» (58px), как .pipboy-world-dashboard.</summary>
+        private static readonly Color TileBg = RoaUiPalette.TileBg;
+        private static readonly Color TileBorder = RoaUiPalette.TileBorder;
+        private static readonly Color TileValue = RoaUiPalette.InkPrimary;
+        private static readonly Color TileLabel = RoaUiPalette.InkLabel;
         private void AddDashboard(List<GameObject> rows, RectTransform list, params (string label, string value)[] tiles)
         {
             var row = new GameObject("Dashboard", typeof(RectTransform));
@@ -2695,389 +3328,6 @@ namespace RealmOfAshes.Game
             }
             rows.Add(row);
         }
-
-        private static Color ToneBorder(string tone)
-        {
-            switch (tone)
-            {
-                case "danger": return BorderDanger;
-                case "warning": return BorderWarning;
-                case "safe": return BorderSafe;
-                default: return BorderStable;
-            }
-        }
-
-        /// <summary>.pipboy-world-card: подпись типа, имя, строка small, строка em; рамка по состоянию.</summary>
-        private void AddWorldCard(List<GameObject> rows, RectTransform list, string kicker, string name,
-                                  string small, string em, string tone)
-        {
-            int emLines = string.IsNullOrEmpty(em) ? 0 : Mathf.Max(
-                em.Split('\n').Length,
-                Mathf.CeilToInt(em.Length / 80f));
-            float height = 10f + 14f + 20f + (string.IsNullOrEmpty(small) ? 0f : 17f) + emLines * 16f + 10f;
-            var row = new GameObject("WorldCard", typeof(RectTransform));
-            row.transform.SetParent(list, false);
-            row.AddComponent<LayoutElement>().preferredHeight = height;
-            var rect = (RectTransform)row.transform;
-            var back = row.AddComponent<Image>();
-            back.color = TileBg;
-            back.raycastTarget = false;
-            var outline = row.AddComponent<Outline>();
-            outline.effectColor = ToneBorder(tone);
-            outline.effectDistance = new Vector2(1f, -1f);
-
-            float y = 9f;
-            Text kick = Label("Kicker", rect, 10, TextAnchor.UpperLeft, TileLabel);
-            kick.text = kicker.ToUpperInvariant();
-            Place_(kick.rectTransform, 0f, 1f, 1f, 1f, new Vector2(10f, -y - 13f), new Vector2(-10f, -y));
-            y += 13f;
-            Text title = Label("Name", rect, 15, TextAnchor.UpperLeft, CardName, FontStyle.Bold);
-            title.text = name;
-            title.verticalOverflow = VerticalWrapMode.Truncate;
-            Place_(title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(10f, -y - 20f), new Vector2(-10f, -y));
-            y += 21f;
-            if (!string.IsNullOrEmpty(small))
-            {
-                Text sm = Label("Small", rect, 12, TextAnchor.UpperLeft, CardSmall);
-                sm.text = small;
-                Place_(sm.rectTransform, 0f, 1f, 1f, 1f, new Vector2(10f, -y - 16f), new Vector2(-10f, -y));
-                y += 17f;
-            }
-            if (!string.IsNullOrEmpty(em))
-            {
-                Text e = Label("Em", rect, 12, TextAnchor.UpperLeft, CardSmall, FontStyle.Italic);
-                e.text = em;
-                Place_(e.rectTransform, 0f, 1f, 1f, 1f, new Vector2(10f, -y - emLines * 16f), new Vector2(-10f, -y));
-            }
-            rows.Add(row);
-        }
-
-        /// <summary>Карточка стороны: цвет, репутация, открытая цена обещаний и состояние временного контракта.</summary>
-        private void AddFactionCard(List<GameObject> rows, RectTransform list, string kicker, string name, string relation,
-                                    string description, Color factionColor, int sites, int parties, int contested,
-                                    string actionLabel, System.Action onAction)
-        {
-            float height = onAction != null || actionLabel != null ? 148f : 122f;
-            var row = new GameObject("FactionCard", typeof(RectTransform));
-            row.transform.SetParent(list, false);
-            row.AddComponent<LayoutElement>().preferredHeight = height;
-            var rect = (RectTransform)row.transform;
-            var back = row.AddComponent<Image>();
-            back.color = new Color(0.035f, 0.08f, 0.047f, 1f);
-            back.raycastTarget = false;
-            var outline = row.AddComponent<Outline>();
-            outline.effectColor = new Color(factionColor.r, factionColor.g, factionColor.b, 0.6f);
-            outline.effectDistance = new Vector2(1f, -1f);
-
-            RectTransform mark = Child("Mark", rect);
-            Place_(mark, 0f, 0f, 0f, 1f, new Vector2(9f, 9f), new Vector2(19f, -9f));
-            var markImage = mark.gameObject.AddComponent<Image>();
-            markImage.color = factionColor;
-            markImage.raycastTarget = false;
-
-            Text kick = Label("Kicker", rect, 10, TextAnchor.UpperLeft, new Color(ScreenInk.r, ScreenInk.g, ScreenInk.b, 0.72f), FontStyle.Bold);
-            kick.text = kicker.ToUpperInvariant();
-            Place_(kick.rectTransform, 0f, 1f, 0.68f, 1f, new Vector2(29f, -22f), new Vector2(0f, -9f));
-            Text title = Label("Name", rect, 15, TextAnchor.UpperLeft, SlotName, FontStyle.Bold);
-            title.text = name.ToUpperInvariant();
-            title.verticalOverflow = VerticalWrapMode.Overflow;
-            Place_(title.rectTransform, 0f, 1f, 0.68f, 1f, new Vector2(29f, -43f), new Vector2(0f, -22f));
-            Text rel = Label("Relation", rect, 12, TextAnchor.UpperLeft, SpecialValue, FontStyle.Bold);
-            rel.text = relation.ToUpperInvariant();
-            Place_(rel.rectTransform, 0f, 1f, 0.68f, 1f, new Vector2(29f, -58f), new Vector2(0f, -43f));
-
-            Text details = Label("Details", rect, 11, TextAnchor.UpperLeft, CardSmall);
-            details.text = description ?? string.Empty;
-            details.horizontalOverflow = HorizontalWrapMode.Wrap;
-            details.verticalOverflow = VerticalWrapMode.Truncate;
-            Place_(details.rectTransform, 0f, 0f, 0.68f, 1f, new Vector2(29f, 10f), new Vector2(-7f, -62f));
-
-            string[] labels = { "Точки", "Отряды", "Спорно" };
-            int[] values = { sites, parties, contested };
-            for (int i = 0; i < 3; i++)
-            {
-                RectTransform cell = Panel_(rect, new Color(0.025f, 0.06f, 0.035f, 1f), new Color(0.494f, 0.784f, 0.357f, 0.22f));
-                float minX = 0.69f + i * 0.1033f, maxX = minX + 0.097f;
-                Place_(cell, minX, 1f, maxX, 1f, new Vector2(0f, -67f), new Vector2(0f, -9f));
-                Text l = Label("Label", cell, 9, TextAnchor.UpperLeft, TileLabel);
-                l.text = labels[i].ToUpperInvariant();
-                Place_(l.rectTransform, 0f, 1f, 1f, 1f, new Vector2(6f, -18f), new Vector2(-4f, -5f));
-                Text v = Label("Value", cell, 16, TextAnchor.LowerLeft, TileValue, FontStyle.Bold);
-                v.text = values[i].ToString();
-                Place_(v.rectTransform, 0f, 0f, 1f, 0f, new Vector2(6f, 4f), new Vector2(-4f, 26f));
-            }
-
-            if (actionLabel != null)
-            {
-                Button button = TextButton("Join", rect, actionLabel, 11, out Text label);
-                var brect = (RectTransform)button.transform;
-                brect.anchorMin = new Vector2(0f, 0f);
-                brect.anchorMax = new Vector2(0f, 0f);
-                brect.pivot = new Vector2(0f, 0f);
-                brect.anchoredPosition = new Vector2(29f, 8f);
-                brect.sizeDelta = new Vector2(150f, 22f);
-                button.GetComponent<Image>().color = new Color(0.16f, 0.28f, 0.12f, 0.95f);
-                label.color = AccentWarm;
-                button.interactable = onAction != null;
-                if (onAction != null) button.onClick.AddListener(() => { onAction(); _refreshAt = Time.unscaledTime + 0.3f; });
-            }
-            rows.Add(row);
-        }
-
-        private static Color FactionTint(string id)
-        {
-            switch (RoaPipboy.CanonicalFactionId(id))
-            {
-                case "uprava": return new Color(0.094f, 0.196f, 0.29f);       // #18324a
-                case "free_artels": return new Color(0.69f, 0.416f, 0.173f); // #b06a2c
-                case "contour": return new Color(0.333f, 0.4f, 0.365f);      // #55665d
-                case "tract_league": return new Color(0.718f, 0.612f, 0.439f); // #b79c70
-                case "seconds": return new Color(0.867f, 0.847f, 0.784f);    // #ddd8c8
-                case "continuity": return new Color(0.431f, 0.141f, 0.141f); // #6e2424
-                case "raiders": return new Color(1f, 0.482f, 0.325f);       // #ff7b53
-                case "mutants": return new Color(0.78f, 0.42f, 0.85f);
-                case "wild": return new Color(0.75f, 0.62f, 0.45f);
-                default: return new Color(0.62f, 0.72f, 0.58f);
-            }
-        }
-
-        private void RefreshWorld()
-        {
-            Pipboy.EnsureWorldData();
-            JObject world = Pipboy.Wasteland;
-
-            if (world == null)
-            {
-                _worldHeader.text = Pipboy.WorldRequestPending
-                    ? "Получаем авторитетную сводку сервера…"
-                    : (string.IsNullOrEmpty(Pipboy.WorldError) ? "Данных мира пока нет." : Pipboy.WorldError);
-                RebuildRows(_worldRows, _worldList, () => { });
-                return;
-            }
-
-            JArray sites = world["sites"] as JArray ?? new JArray();
-            JArray parties = world["parties"] as JArray ?? new JArray();
-            JArray events = world["events"] as JArray ?? new JArray();
-            int activeParties = 0;
-            foreach (JToken row in parties)
-                if (!IsTrue(row?["destroyed"]) && row?["state"]?.ToString() != "destroyed") activeParties++;
-
-            float worldHour = world["worldHour"]?.ToObject<float>() ?? 0f;
-            JObject anomalyCycle = world["anomalyCycle"] as JObject;
-            _worldHeader.text = string.Empty;
-
-            RebuildRows(_worldRows, _worldList, () =>
-            {
-                string anomalyPhase = anomalyCycle?["phase"]?.ToString() ?? "calm";
-                if (!string.Equals(anomalyPhase, "calm", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    AddTextCard(_worldRows, _worldList,
-                        "ВЫБРОС · СИЛА " + (anomalyCycle?["strength"]?.ToObject<int>() ?? 1),
-                        (anomalyCycle?["reason"]?.ToString() ?? "Аномальная волна проходит через регион")
-                        + "\nПрогноз: " + (anomalyCycle?["forecast"]?.ToString() ?? "нет данных")
-                        + "\nДействие: " + ((anomalyCycle?["actions"] as JArray)?[0]?.ToString() ?? "следить за сводкой"));
-                }
-                AddDashboard(_worldRows, _worldList,
-                    ("Час мира", Mathf.FloorToInt(worldHour).ToString()),
-                    ("Точки", sites.Count.ToString()),
-                    ("Группы", activeParties.ToString()),
-                    ("Караваны", (world["stats"]?["caravansArrived"]?.ToObject<int>() ?? 0) + "/" + (world["stats"]?["caravansLost"]?.ToObject<int>() ?? 0)));
-                AddHeading(_worldRows, _worldList, "ПОСЕЛЕНИЯ");
-                AddSites(sites, true, 6, worldHour);
-                AddHeading(_worldRows, _worldList, "РЕСУРСЫ И АВАНПОСТЫ");
-                AddSites(sites, false, 10, worldHour);
-
-                AddHeading(_worldRows, _worldList, "ГРУППЫ НА КАРТЕ");
-                int shown = 0;
-                foreach (JToken token in parties)
-                {
-                    if (shown >= 8) break;
-                    JObject party = token as JObject;
-                    if (party == null || IsTrue(party["destroyed"])
-                        || party["state"]?.ToString() == "destroyed") continue;
-                    string destination = party["destinationSiteId"]?.ToString();
-                    AddTextCard(_worldRows, _worldList,
-                        RoaPipboy.PartyKindLabel(party["kind"]?.ToString()) + ": "
-                        + RoaPipboy.KromkaPublicText(party["name"]?.ToString() ?? party["id"]?.ToString() ?? "Группа"),
-                        RoaPipboy.FactionLabel(party["faction"]?.ToString())
-                        + " · бойцов " + (party["members"]?.ToObject<int>() ?? 0)
-                        + " · сила " + (party["strength"]?.ToObject<int>() ?? 0) + "\n"
-                        + (string.IsNullOrEmpty(destination)
-                            ? RoaPipboy.PartyStateLabel(party["state"]?.ToString())
-                            : "Путь к: " + RoaPipboy.WorldSiteName(sites, destination)));
-                    shown++;
-                }
-                if (shown == 0) AddTextCard(_worldRows, _worldList, "Активных групп нет", string.Empty);
-
-                AddHeading(_worldRows, _worldList, "ПОСЛЕДНИЕ СОБЫТИЯ");
-                shown = 0;
-                foreach (JToken token in events)
-                {
-                    if (shown++ >= 8) break;
-                    AddTextCard(_worldRows, _worldList,
-                        RoaPipboy.EventTypeLabel(token?["type"]?.ToString()),
-                        RoaPipboy.KromkaPublicText(token?["title"]?.ToString() ?? token?["text"]?.ToString() ?? "Событие мира"));
-                }
-                if (shown == 0) AddTextCard(_worldRows, _worldList, "Событий пока нет", string.Empty);
-            });
-        }
-
-        private void AddSites(JArray sites, bool settlements, int limit, float worldHour)
-        {
-            int shown = 0;
-            foreach (JToken token in sites)
-            {
-                if (shown >= limit) break;
-                JObject site = token as JObject;
-                if (site == null) continue;
-                bool isSettlement = string.Equals(site["type"]?.ToString(), "settlement", System.StringComparison.OrdinalIgnoreCase);
-                if (isSettlement != settlements) continue;
-
-                string detail;
-                if (isSettlement && site["settlementLife"] is JObject life)
-                {
-                    JObject reserve = life["reserveDays"] as JObject;
-                    string reserves = reserve == null
-                        ? "нет данных"
-                        : "вода " + (reserve["water"]?.ToObject<float>() ?? 0f).ToString("0.#")
-                          + " дн. · пища " + (reserve["food"]?.ToObject<float>() ?? 0f).ToString("0.#")
-                          + " дн. · медицина " + (reserve["medicine"]?.ToObject<float>() ?? 0f).ToString("0.#") + " дн.";
-                    JArray actions = life["actions"] as JArray;
-                    string help = actions != null && actions.Count > 0 ? actions[0]?.ToString() : "сейчас не требуется";
-                    detail = "Состояние: " + (life["stateLabel"]?.ToString() ?? "нет данных")
-                        + "\nПричина: " + (life["reason"]?.ToString() ?? "нет данных")
-                        + "\nПрогноз: " + (life["forecast"]?.ToString() ?? "нет данных")
-                        + "\nПомощь: " + help
-                        + "\nРезерв: " + reserves;
-                    JArray consequences = life["consequences"] as JArray;
-                    if (consequences != null)
-                    {
-                        int recent = Mathf.Min(3, consequences.Count);
-                        for (int i = 0; i < recent; i++)
-                        {
-                            string text = consequences[i]?["text"]?.ToString();
-                            if (!string.IsNullOrEmpty(text)) detail += "\nПоследствие: " + text;
-                        }
-                    }
-                    if (site["sceneVariant"] is JObject scene
-                        && (scene["actorBudget"]?.ToObject<int>() ?? 0) > 0)
-                        detail += "\nНа месте: " + (scene["label"]?.ToString() ?? "видимые последствия");
-                }
-                else
-                {
-                    detail = "Контроль " + (site["controlPressure"]?.ToObject<float>() ?? 0f).ToString("0.0")
-                        + " · Запасы: " + RoaPipboy.StockText(site["stockpile"] as JObject);
-                }
-
-                if (site["artifactOpportunity"] is JObject artifactOpportunity)
-                {
-                    detail += "\nАртефактная возможность: до "
-                        + (artifactOpportunity["artifactCount"]?.ToObject<int>() ?? 0)
-                        + " · нужен детектор";
-                }
-
-                AddWorldCard(_worldRows, _worldList,
-                    RoaPipboy.SiteTypeLabel(site["type"]?.ToString()),
-                    RoaPipboy.WorldSiteName(sites, site["id"]?.ToString()),
-                    RoaPipboy.SiteStatusLabel(site, worldHour) + " · " + RoaPipboy.FactionLabel(site["owner"]?.ToString()),
-                    detail,
-                    RoaPipboy.SiteStatusTone(site, worldHour));
-                shown++;
-            }
-            if (shown == 0) AddTextCard(_worldRows, _worldList, settlements ? "Поселений нет" : "Других точек мира нет", string.Empty);
-        }
-
-        // ------------------------------------------------------------------
-        // FACTIONS — pipboy-factions-grid (03a:1492)
-        // ------------------------------------------------------------------
-
-        private void BuildFactionsPage(RectTransform parent)
-        {
-            RectTransform page = Page_(Page.Factions, parent);
-            SectionTitle(page, "ФРАКЦИИ");
-            _factionsList = ListArea(page, out _);
-        }
-
-        private void RefreshFactions(JObject self)
-        {
-            Pipboy.EnsureWorldData();
-
-            RebuildRows(_factionRows, _factionsList, () =>
-            {
-                if (Pipboy.Wasteland == null)
-                {
-                    AddTextCard(_factionRows, _factionsList, "Фракции",
-                        Pipboy.WorldRequestPending ? "Получаем авторитетную сводку сервера…" : "Данных фракций пока нет.");
-                    return;
-                }
-
-                JObject contracts = self?["factionContracts"] as JObject ?? new JObject();
-                JObject knownSecrets = self?["knownFactionSecrets"] as JObject ?? new JObject();
-                int activeContracts = 0;
-                foreach (JProperty property in contracts.Properties())
-                    if (FactionContractActive(property.Value)) activeContracts++;
-                int knownSecretCount = 0;
-                foreach (JProperty property in knownSecrets.Properties())
-                    if (property.Value != null && property.Value.Type != JTokenType.Null) knownSecretCount++;
-                AddDashboard(_factionRows, _factionsList,
-                    ("Статус", "Независимый наёмник"),
-                    ("Известных сторон", Pipboy.FactionCatalog.Count.ToString()),
-                    ("Контрактов активно", activeContracts.ToString()),
-                    ("Тайн раскрыто", knownSecretCount.ToString()));
-                AddTextCard(_factionRows, _factionsList, "Работа на стороны", RoaPipboy.FactionGroupsExplanation);
-
-                foreach (string id in RoaPipboy.PrimaryFactionIds)
-                {
-                    JObject lore = Pipboy.FactionLore(id);
-                    if (lore == null)
-                    {
-                        AddFactionCard(_factionRows, _factionsList, "зашифрованный источник", "НЕИЗВЕСТНАЯ СТОРОНА",
-                            "ДОСЬЕ НЕ ОТКРЫТО", "В эфире остаётся служебный сигнал без подписи.", FactionTint(id), 0, 0, 0, null, null);
-                        continue;
-                    }
-                    int sites, parties, contested;
-                    Pipboy.FactionStats(id, out sites, out parties, out contested);
-                    int reputation = self?["worldFactionReputation"]?[id]?.ToObject<int>() ?? 0;
-                    bool contractActive = FactionContractActive(contracts[id]);
-                    string relationText = ReputationTier(reputation) + " · " + (reputation >= 0 ? "+" : string.Empty) + reputation
-                        + (contractActive ? " · КОНТРАКТ АКТИВЕН" : "");
-                    string secret = KnownFactionSecret(knownSecrets[id]);
-                    string description = "Обещание: " + (lore["promise"]?.ToString() ?? "—")
-                        + "\nЦена: " + (lore["price"]?.ToString() ?? "—")
-                        + "\nТайна: " + secret;
-                    AddFactionCard(_factionRows, _factionsList, "контрактная сторона", RoaPipboy.FactionLabel(id), relationText,
-                        description, FactionTint(id), sites, parties, contested, null, null);
-                }
-            });
-        }
-
-        private static bool FactionContractActive(JToken token)
-        {
-            JObject contract = token as JObject;
-            if (contract == null) return false;
-            double expiresAt = contract["expiresAt"]?.ToObject<double>() ?? 0d;
-            return expiresAt <= 0d || expiresAt > System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        }
-
-        private static string ReputationTier(int value)
-        {
-            if (value >= 75) return "Союзная репутация";
-            if (value >= 25) return "Доверие";
-            if (value > -25) return "Нейтрально";
-            if (value > -60) return "Подозрение";
-            return "Враждебность";
-        }
-
-        private static string KnownFactionSecret(JToken token)
-        {
-            if (token == null || token.Type == JTokenType.Null) return "не раскрыта";
-            if (token.Type == JTokenType.String && !string.IsNullOrWhiteSpace(token.ToString())) return token.ToString();
-            return token.Type == JTokenType.Boolean && token.ToObject<bool>() ? "досье найдено" : "не раскрыта";
-        }
-
-        // ------------------------------------------------------------------
-        // FRIENDS — pipboy-friends-grid (03a:262): игрок рядом, друзья, заявки
-        // ------------------------------------------------------------------
 
         private void BuildFriendsPage(RectTransform parent)
         {
@@ -3330,6 +3580,8 @@ namespace RealmOfAshes.Game
 
         private void RefreshClan()
         {
+            ScrollRect scroll = _clanList.GetComponentInParent<ScrollRect>();
+            float position = scroll != null ? scroll.verticalNormalizedPosition : 1f;
             JObject social = Pipboy.SocialState();
             JObject clan = social["clan"] as JObject;
             string clanName = clan?["name"]?.ToString() ?? string.Empty;
@@ -3371,6 +3623,10 @@ namespace RealmOfAshes.Game
                     });
                 AddKromkaClanBaseRows(clanName);
             });
+            // Rebuilding the clan cards must keep a scrolled module reachable;
+            // the layout's temporary empty content otherwise snaps it to top.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_clanList);
+            if (scroll != null) scroll.verticalNormalizedPosition = position;
         }
 
         private void AddClanCreateRow()
@@ -3409,7 +3665,7 @@ namespace RealmOfAshes.Game
             rect.anchorMax = new Vector2(0.99f, 0.85f);
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            create.GetComponent<Image>().color = new Color(0.16f, 0.28f, 0.12f, 0.95f);
+            create.GetComponent<Image>().color = RoaUiPalette.TileSelected;
             createText.color = AccentWarm;
             create.onClick.AddListener(() =>
             {
@@ -3454,14 +3710,14 @@ namespace RealmOfAshes.Game
                     row.transform.SetParent(_radioList, false);
                     row.AddComponent<LayoutElement>().preferredHeight = 58f;
                     var back = row.AddComponent<Image>();
-                    back.color = active ? new Color(0.16f, 0.13f, 0.06f, 1f) : new Color(0.03f, 0.07f, 0.045f, 1f);
+                    back.color = active ? CardSelected : CardBg;
                     var outline = row.AddComponent<Outline>();
-                    outline.effectColor = active ? new Color(0.831f, 0.702f, 0.357f, 1f) : ScreenBorder;
+                    outline.effectColor = active ? AccentWarm : ScreenBorder;
                     outline.effectDistance = new Vector2(1f, -1f);
-                    Text title = Label("Title", (RectTransform)row.transform, 12, TextAnchor.UpperLeft, new Color(0.827f, 0.933f, 0.541f, 1f), FontStyle.Bold);
+                    Text title = Label("Title", (RectTransform)row.transform, 12, TextAnchor.UpperLeft, ScreenInk, FontStyle.Bold);
                     Place_(title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(10f, -26f), new Vector2(-10f, -8f));
                     title.text = RoaPipboy.RadioTitles[i].ToUpperInvariant();
-                    Text body = Label("Body", (RectTransform)row.transform, 11, TextAnchor.UpperLeft, new Color(0.624f, 0.859f, 0.478f, 0.76f));
+                    Text body = Label("Body", (RectTransform)row.transform, 11, TextAnchor.UpperLeft, ScreenInkDim);
                     Place_(body.rectTransform, 0f, 0f, 1f, 1f, new Vector2(10f, 6f), new Vector2(-10f, -28f));
                     body.horizontalOverflow = HorizontalWrapMode.Wrap;
                     body.verticalOverflow = VerticalWrapMode.Truncate;
@@ -3571,7 +3827,7 @@ namespace RealmOfAshes.Game
                     rect.anchoredPosition = new Vector2(x, 4f);
                     rect.sizeDelta = new Vector2(width, 24f);
                     x += width + 6f;
-                    button.GetComponent<Image>().color = new Color(0.16f, 0.28f, 0.12f, 0.95f);
+                    button.GetComponent<Image>().color = RoaUiPalette.TileSelected;
                     label.color = AccentWarm;
                     button.interactable = onClick != null && (Pipboy == null || !Pipboy.ProgressionPending);
                     if (onClick == null) label.color = new Color(AccentWarm.r, AccentWarm.g, AccentWarm.b, 0.55f);
@@ -3596,11 +3852,6 @@ namespace RealmOfAshes.Game
             text.rectTransform.offsetMax = new Vector2(-4f, 0f);
             text.text = caption.ToUpperInvariant();
             rows.Add(row);
-        }
-
-        private static bool IsTrue(JToken token)
-        {
-            return token != null && token.Type == JTokenType.Boolean && token.ToObject<bool>();
         }
 
         private static bool Contains(JArray array, string value)
@@ -3633,7 +3884,7 @@ namespace RealmOfAshes.Game
 
         private Text SectionTitle(RectTransform page, string caption)
         {
-            Text title = Label("SectionTitle", page, 15, TextAnchor.UpperLeft, ScreenInkDim, FontStyle.Bold);
+            Text title = Label("SectionTitle", page, 17, TextAnchor.MiddleLeft, ScreenInk, FontStyle.Bold);
             title.rectTransform.anchorMin = new Vector2(0f, 1f);
             title.rectTransform.anchorMax = new Vector2(1f, 1f);
             title.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -3666,7 +3917,9 @@ namespace RealmOfAshes.Game
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var image = go.AddComponent<Image>();
-            image.color = new Color(0f, 0f, 0f, 0.3f);
+            image.sprite = RoaUiPalette.Plate();
+            image.type = Image.Type.Sliced;
+            image.color = CardBg;
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
 

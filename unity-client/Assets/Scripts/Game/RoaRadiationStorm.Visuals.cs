@@ -6,16 +6,12 @@ using UnityEngine.UI;
 namespace RealmOfAshes.Game
 {
     /// <summary>
-    /// То, что буря рисует в сцене: стены пыли на передней и задней кромке (там,
+    /// То, что буря рисует в сцене: объёмные клубы пыли на передней и задней кромке (там,
     /// где кромка проходит по рамке сцены), песок и тучи вокруг игрока, молнии со
     /// вспышкой. Всё строится кодом; шейдеры лежат в Resources/RealmOfAshes.
     /// </summary>
     public sealed partial class RoaRadiationStorm
     {
-        private const int WallSegments = 48;
-        private const float WallHalfSpan = 120f;
-        private const float WallHeight = 46f;
-        private const float WallCullMetres = 650f;
         private const float StrikeHeight = 72f;
 
         private sealed class Bolt
@@ -33,9 +29,6 @@ namespace RealmOfAshes.Game
         }
 
         private GameObject _visualRoot;
-        private Mesh _wallMesh;
-        private MeshRenderer _wallRenderer;
-        private Material _wallMaterial;
         private Material _dustMaterial;
         private Material _boltMaterial;
         private ParticleSystem _streaks;
@@ -47,12 +40,7 @@ namespace RealmOfAshes.Game
         private Canvas _flashCanvas;
         private Image _flashImage;
         private bool _lowQuality;
-        private readonly List<Vector3> _wallVertices = new List<Vector3>();
-        private readonly List<Vector2> _wallUvs = new List<Vector2>();
-        private readonly List<Color> _wallColors = new List<Color>();
-        private readonly List<int> _wallTriangles = new List<int>();
-        private readonly Vector2[] _edgeLine = new Vector2[WallSegments + 1];
-        private readonly float[] _edgeAcross = new float[WallSegments + 1];
+
 
         /// <summary>
         /// Оси бури в сцене: dl — куда она идёт (единичный вектор по x, z), nl — вдоль
@@ -82,90 +70,12 @@ namespace RealmOfAshes.Game
             EnsureVisuals();
             _lowQuality = Application.isMobilePlatform || QualitySettings.GetQualityLevel() <= 1;
             bool axes = LocalAxes(out Vector2 dl, out Vector2 nl, out float kmPerMetre);
-            _wallRenderer.enabled = local && axes && BuildWalls(player, dl, nl, kmPerMetre, now);
+            UpdateStormVolumes(player, local && axes, dl, nl, kmPerMetre, now);
             UpdateDust(player, local && axes, dl);
             UpdateScreen(player, local && axes, dl);
             UpdateLightning(player, local && axes, dl, nl, kmPerMetre);
             UpdateBolts();
             UpdateFlashOverlay();
-        }
-
-        // --- стены --------------------------------------------------------------------------------------
-
-        private bool BuildWalls(Vector3 player, Vector2 dl, Vector2 nl, float kmPerMetre, double now)
-        {
-            _wallVertices.Clear();
-            _wallUvs.Clear();
-            _wallColors.Clear();
-            _wallTriangles.Clear();
-            var origin = new Vector2(player.x, player.z);
-            float groundY = player.y - 1.2f;
-            bool lead = AddEdgeWall(origin, dl, nl, kmPerMetre, groundY, now, true);
-            bool trail = AddEdgeWall(origin, dl, nl, kmPerMetre, groundY, now, false);
-            _wallMesh.Clear();
-            if (!lead && !trail) return false;
-            _wallMesh.SetVertices(_wallVertices);
-            _wallMesh.SetUVs(0, _wallUvs);
-            _wallMesh.SetColors(_wallColors);
-            _wallMesh.SetTriangles(_wallTriangles, 0);
-            _wallMesh.RecalculateBounds();
-            return true;
-        }
-
-        /// <summary>
-        /// Стена по кромке: точки кромки — там, где на неё ложится рамка сцены, по
-        /// обе стороны от игрока. Три слоя вглубь бури: передний (по кромке) и два
-        /// за ним — стена читается толстой, а не плёнкой.
-        /// </summary>
-        private bool AddEdgeWall(Vector2 origin, Vector2 dl, Vector2 nl, float kmPerMetre, float groundY, double now, bool lead)
-        {
-            float nearest = float.MaxValue;
-            for (int i = 0; i <= WallSegments; i++)
-            {
-                float s = Mathf.Lerp(-WallHalfSpan, WallHalfSpan, i / (float)WallSegments);
-                Vector2 b = origin + nl * s;
-                Vector2 g = Frame.LocalToGlobal(b.x, b.y);
-                double p = Path.Along(g.x, g.y);
-                double q = Path.Across(g.x, g.y);
-                double edge = lead ? Path.LeadAt(q, now) : Path.TrailAt(q, now);
-                float metres = (float)((edge - p) / kmPerMetre);
-                _edgeLine[i] = b + dl * metres;
-                _edgeAcross[i] = (float)q;
-                nearest = Mathf.Min(nearest, Mathf.Abs(metres));
-            }
-            if (nearest > WallCullMetres) return false;
-            // Внутрь бури: от передней кромки — назад по ходу, от задней — вперёд.
-            Vector2 inward = lead ? -dl : dl;
-            float alpha = lead ? 1f : 0.62f;
-            AddRibbon(inward * 18f, groundY, WallHeight * 1.3f, new Color(0.62f, 0.66f, 0.5f, 0.8f * alpha), 37f);
-            AddRibbon(inward * 6f, groundY, WallHeight * 1.1f, new Color(0.8f, 0.82f, 0.68f, 0.85f * alpha), 19f);
-            AddRibbon(Vector2.zero, groundY, WallHeight, new Color(1f, 1f, 1f, 0.95f * alpha), 0f);
-            return true;
-        }
-
-        private void AddRibbon(Vector2 offset, float baseY, float height, Color color, float uvShift)
-        {
-            int first = _wallVertices.Count;
-            float fadeSpan = WallSegments * 0.18f;
-            for (int i = 0; i <= WallSegments; i++)
-            {
-                Vector2 w = _edgeLine[i] + offset;
-                Color c = color;
-                c.a *= Mathf.Clamp01(Mathf.Min(i, WallSegments - i) / fadeSpan);
-                float u = _edgeAcross[i] * 0.9f + uvShift;
-                _wallVertices.Add(new Vector3(w.x, baseY, w.y));
-                _wallVertices.Add(new Vector3(w.x, baseY + height, w.y));
-                _wallUvs.Add(new Vector2(u, 0f));
-                _wallUvs.Add(new Vector2(u, 1f));
-                _wallColors.Add(c);
-                _wallColors.Add(c);
-            }
-            for (int i = 0; i < WallSegments; i++)
-            {
-                int a = first + i * 2;
-                _wallTriangles.Add(a); _wallTriangles.Add(a + 2); _wallTriangles.Add(a + 1);
-                _wallTriangles.Add(a + 1); _wallTriangles.Add(a + 2); _wallTriangles.Add(a + 3);
-            }
         }
 
         // --- песок и тучи -------------------------------------------------------------------------------
@@ -489,20 +399,9 @@ namespace RealmOfAshes.Game
                 return;
             }
             _visualRoot = new GameObject("RadiationStorm");
-            _wallMaterial = new Material(LoadShader("RealmOfAshes/StormWall", "RealmOfAshes/Storm Wall")) { name = "StormWall" };
-            _wallMaterial.SetVector("_NoiseScale", new Vector4(3f, 4.6f, 0f, 0f));
-            _wallMaterial.SetVector("_Scroll", new Vector4(0.08f, 0.3f, 0f, 0f));
+            EnsureStormVolumes();
             _dustMaterial = new Material(LoadShader("RealmOfAshes/StormDust", "RealmOfAshes/Storm Dust")) { name = "StormDust" };
             _boltMaterial = new Material(Shader.Find("Sprites/Default")) { name = "StormBolt" };
-            var wall = new GameObject("Walls");
-            wall.transform.SetParent(_visualRoot.transform, false);
-            _wallMesh = new Mesh { name = "StormWalls" };
-            _wallMesh.MarkDynamic();
-            wall.AddComponent<MeshFilter>().sharedMesh = _wallMesh;
-            _wallRenderer = wall.AddComponent<MeshRenderer>();
-            _wallRenderer.sharedMaterial = _wallMaterial;
-            _wallRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            _wallRenderer.receiveShadows = false;
             _streaks = CreateDust("StormStreaks", true);
             _puffs = CreateDust("StormClouds", false);
         }
@@ -529,7 +428,7 @@ namespace RealmOfAshes.Game
         private void HideVisuals()
         {
             if (_visualRoot == null || !_visualRoot.activeSelf) return;
-            if (_wallRenderer != null) _wallRenderer.enabled = false;
+            HideStormVolumes();
             if (_streaks != null) _streaks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (_puffs != null) _puffs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (_flashCanvas != null) _flashCanvas.gameObject.SetActive(false);
@@ -541,8 +440,7 @@ namespace RealmOfAshes.Game
         {
             if (_visualRoot != null) Destroy(_visualRoot);
             if (_flashCanvas != null) Destroy(_flashCanvas.gameObject);
-            if (_wallMesh != null) Destroy(_wallMesh);
-            if (_wallMaterial != null) Destroy(_wallMaterial);
+            ReleaseStormVolumes();
             if (_dustMaterial != null) Destroy(_dustMaterial);
             if (_boltMaterial != null) Destroy(_boltMaterial);
             ReleaseScreen();

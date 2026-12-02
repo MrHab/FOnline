@@ -5,7 +5,7 @@
 // сервере. Город станков не ставит: у свободного участка стоит табличка торгов,
 // станок появляется только у того, кто выиграл участок, купил материалы и
 // построил его сам. Станок переживает смену владельца, но строителю город
-// возвращает половину нынешней цены материалов — один раз; снос не возвращает
+// возвращает зафиксированную авторскую стоимость материалов — один раз; снос не возвращает
 // ничего.
 // Дальше — прежние правила участка: арендатор назначает плату и работает
 // бесплатно, гость платит арендатору, устаревшая плата отклоняется, аренда и
@@ -17,10 +17,12 @@ const assert = require('node:assert/strict');
 const h = require('./check-combat-runtime');
 const zoneWalk = require('./lib/zone-walk');
 const { readTieredCatalogs } = require('../src/server/kromka-tiers');
+const auction = require('../src/server/faction-market');
 const accounts = {};
 
 const LOCATION = 'scrapTown';
-const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).reduce((sum, row) => sum + row.qty, 0);
+const BUILD_COST = require('../data/kromka/economy.json').plots.stationCosts.weapon_bench;
+const qty = require('./lib/authoritative-quantity');
 
 (async () => {
   await h.bootstrapCharacters(accounts);
@@ -35,6 +37,9 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
   const PLOT_ID = `${LOCATION}__${plot.id}`;
   const STATION_OBJECT = `station_${plot.id}`;
   const spot = zoneWalk.cityWorld(LOCATION, plot);
+  const plannedMaster = require('../src/server/city-builder').cityStationObjects(
+    { cityId: LOCATION, plots: [plot] }, [{ plotId: plot.id, station: 'weapon_bench' }],
+    require('../data/zones/kit.json').prefabs).find(row => row.id === `master_${plot.id}`);
   // Цены — из каталога во всех тирах, как у сервера.
   const tieredItems = readTieredCatalogs(path.join(__dirname, '..', 'data')).itemCatalog.items;
   const knifePrice = tieredItems.find(row => row.id === 'knife').basePrice;
@@ -49,13 +54,11 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     state.inventory.plank = 4;
     state.inventory.metalBarT2 = 1;
     state.inventory.plankT2 = 1;
-    // Материалы ровно на один станок и только будущему строителю: оружейный
-    // стоит 20 лома и 6 оружейных частей, а с лишним грузом не скрафтить нож.
+    // Материалы ровно на одну мастерскую — из текущего авторского каталога.
     if (builder) {
-      state.inventory.scrap = 20;
-      state.inventory.weaponParts = 6;
+      for (const [id, amount] of Object.entries(BUILD_COST)) state.inventory[id] = (state.inventory[id] || 0) + amount;
     }
-    state.player = { ...(state.player || {}), x: spot.x + dx, z: spot.z - 1.5 };
+    state.player = { ...(state.player || {}), x: plannedMaster.position.x + dx, z: plannedMaster.position.z + 1.5 };
   };
   // Будущий владелец участка и гость стоят на самом участке.
   place('trade', -1, true);
@@ -72,8 +75,9 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
   };
   fs.writeFileSync(savesPath, JSON.stringify(saves));
 
+  let masterActorId = '';
   const craft = (role, fee, requestId, extra = {}) => h.socketAck(accounts[role].socket, 'craftingStationUsed', {
-    requestId, recipeId: 'knifecraft', station: 'weapon_bench', fee, locationId: LOCATION, stationObjectId: STATION_OBJECT, ...extra
+    requestId, recipeId: 'knifecraft', station: 'weapon_bench', fee, locationId: LOCATION, stationObjectId: STATION_OBJECT, craftingNpcId: masterActorId, ...extra
   });
   const plotAction = (role, data) => h.socketAck(accounts[role].socket, 'craftingPlotAction', data);
   const plotOf = state => (state.plots || []).find(row => row.plotId === PLOT_ID);
@@ -91,6 +95,9 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     const masterRow = loc.objects.find(row => row.id === MASTER_OBJECT);
     assert(masterRow, `${when}: у мастерской нет мастера`);
     assert.equal(masterRow.entity?.stationObjectId, STATION_OBJECT, `${when}: мастер ведёт к своему станку`);
+    assert.equal(station.interactive.kind, 'workshopDecoration');
+    assert.equal(station.interactive.craftingStations, undefined);
+    assert.deepEqual(masterRow.entity.craftingStations, ['weapon_bench']);
     const gap = Math.hypot(masterRow.position.x - station.position.x, masterRow.position.z - station.position.z);
     // Игрок у мастера должен дотянуться до станка: сервер меряет до мастерской не дальше 4,6 м.
     assert(gap < 3.5, `${when}: мастер стоит у мастерской, а не в ${gap.toFixed(1)} м`);
@@ -101,6 +108,7 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     h.closeSocket(accounts.target);
     await h.connectAndJoin(accounts.target);
     const actor = (accounts.target.join.worldState?.enemies || []).find(row => row.stationObjectId === STATION_OBJECT);
+    masterActorId = actor?.id || '';
     assert(actor && actor.hostileToPlayer === false, `${when}: живого мастера нет в комнате: ` + JSON.stringify((accounts.target.join.worldState?.enemies || []).map(row => [row.id, row.name, row.service, row.stationObjectId, Math.round(row.x), Math.round(row.z)])));
     assert(Math.hypot(actor.x - masterRow.position.x, actor.z - masterRow.position.z) < 1,
       `${when}: мастер встал не на своё место`);
@@ -109,7 +117,9 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
   const expectNoWorkshop = async when => {
     const loc = await cityNow();
     assert(!loc.objects.some(row => row.id === STATION_OBJECT || row.id === MASTER_OBJECT), `${when}: мастерская осталась в городе`);
-    assert(loc.objects.some(row => String(row.id).startsWith(`${plot.id}_edge`)), `${when}: у свободного участка нет забора`);
+    assert(!loc.objects.some(row => String(row.id).startsWith(`${plot.id}_edge`)), `${when}: ограда перекрывает подход к свободному участку`);
+    const board = loc.objects.find(row => row.id === `${plot.id}_board`);
+    assert.equal(board?.interactive?.kind, 'plotBoard', `${when}: у свободного участка должна быть табличка торгов`);
     h.closeSocket(accounts.target);
     await h.connectAndJoin(accounts.target);
     assert(!(accounts.target.join.worldState?.enemies || []).some(row => row.stationObjectId === STATION_OBJECT),
@@ -185,9 +195,10 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     assert(!nonsense.ok, 'строят только станки из списка');
     const poor = await plotAction('harvest', { action: 'state' });
     const price = poor.stationCosts.weapon_bench;
-    assert(price && price.cost.scrap === 20 && price.worth > 0, 'цена станка видна: ' + JSON.stringify(poor.stationCosts));
+    assert(price && price.worth > 0, 'цена станка видна: ' + JSON.stringify(poor.stationCosts));
+    assert.deepEqual(price.cost, BUILD_COST);
     assert.equal(poor.stationRefundPct, 0.5, 'город возвращает половину');
-    const scrapBefore = qty((await plotAction('trade', { action: 'state' })).self, 'scrap');
+    const materialsBefore = (await plotAction('trade', { action: 'state' })).self;
     await expectNoWorkshop('до постройки');
     // Игрок в городе узнаёт о постройке сразу: клиент перечитает мастерские.
     const revisionNotice = new Promise((resolve, reject) => {
@@ -196,7 +207,7 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     });
     const built = await plotAction('trade', { action: 'build', plotId: PLOT_ID, station: 'weapon_bench', requestId: 'build-1' });
     assert(built.ok && plotOf(built).station === 'weapon_bench', 'станок построен: ' + JSON.stringify(built).slice(0, 300));
-    assert.equal(qty(built.self, 'scrap'), scrapBefore - 20, 'постройка забрала лом');
+    for (const [id, amount] of Object.entries(BUILD_COST)) assert.equal(qty(built.self, id), qty(materialsBefore, id) - amount, 'постройка забрала ' + id);
     assert.equal(qty(built.self, 'weaponParts'), 0, 'постройка забрала оружейные части');
     assert.equal(plotOf(built).stationMine, true, 'станок числится за строителем');
     await expectWorkshop(await revisionNotice, 'после постройки');
@@ -225,9 +236,9 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     assert.equal(own.profession?.gained, 40, 'опыт — по единицам тирового материала');
     // Нож T2 требует уровень 10 «Кузнеца холодного оружия»: материалы есть, навыка нет.
     const tierTwo = await craft('trade', 0, 'craft-tier-2', { recipeId: 'knifecraftT2' });
-    assert(!tierTwo.ok && /Тир 2 требует навык/.test(tierTwo.error), 'тир 2 закрыт без навыка: ' + JSON.stringify(tierTwo).slice(0, 200));
+    assert(!tierTwo.ok && tierTwo.requiredBuildingTier === 2, 'станок T1 не выполняет рецепт T2: ' + JSON.stringify(tierTwo).slice(0, 200));
     assert.equal(qty(tierTwo.self || own.self, 'metalBarT2'), 1, 'отказ по навыку не тратит материалы');
-    console.log('PASS crafting grants profession xp and a higher tier waits for the profession level');
+    console.log('PASS crafting through the master grants profession xp; a T1 workshop refuses a T2 recipe');
     const ownerSilver = qty(own.self, 'silver');
     const lesseeFee = feeFor(knifePrice, 0.2);
     const stale = await craft('harvest', feeFor(knifePrice, 0.05), 'craft-stale');
@@ -248,7 +259,15 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
   assert.equal(saved.lessee.characterId, accounts.trade.characterId, 'аренда сохранена');
   assert.equal(saved.station, 'weapon_bench', 'построенный станок сохранён');
   assert.equal(saved.stationOwner.characterId, accounts.trade.characterId, 'строитель станка сохранён');
-  assert.deepEqual(saved.stationCost, { scrap: 20, weaponParts: 6 }, 'материалы станка сохранены');
+  assert.deepEqual(saved.stationCost, BUILD_COST, 'материалы станка сохранены');
+  const basePrice = id => Number(tieredItems.find(row => row.id === id).basePrice);
+  const buildingWorth = Object.entries(BUILD_COST).reduce((sum, [id, amount]) => sum + basePrice(id) * amount, 0);
+  const refund = Math.floor(buildingWorth * 0.5);
+  assert.equal(saved.stationRefund.version, 1);
+  assert.equal(saved.stationRefund.amount, refund, 'компенсация фиксируется при реальной постройке');
+  assert.equal(saved.stationRefund.source, 'builtAuthored');
+  assert.deepEqual(saved.stationRefund.prices, Object.fromEntries(Object.keys(BUILD_COST).map(id => [id, basePrice(id)])));
+  assert.match(saved.stationRefund.generation, /^[a-f0-9-]{36}$/);
   assert.equal(saved.feePct, 0.2);
   assert.equal(saved.earned, feeFor(knifePrice, 0.2));
 
@@ -258,12 +277,15 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
   plotRow.leaseEndsAt = Date.now() - 1000;
   plotRow.bid = { characterId: accounts.harvest.characterId, name: 'Гость', amount: 500, at: Date.now() - 2000 };
   plotRow.auctionEndsAt = Date.now() - 1000;
+  // A high, unexecuted order used to revalue every ingredient of the station.
+  // This synthetic funded order stays entirely inside the isolated test save.
+  const spoofBook = auction.normalizeMarketStore(handover.markets.books[LOCATION]);
+  const spoof = auction.placeBuyOrder(spoofBook, { ownerCharacterId: accounts.target.characterId,
+    ownerName: 'Bid fixture', itemId: 'scrap', qty: 1, price: 100000, durationMs: 86400000 });
+  assert.equal(spoof.ok, true);
+  assert.equal(auction.bestPrice(spoofBook, 'scrap', 'buy'), 100000);
+  handover.markets.books[LOCATION] = spoofBook;
   fs.writeFileSync(savesPath, JSON.stringify(handover));
-
-  const items = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'kromka', 'items.json'))).items;
-  const basePrice = id => Number(items.find(row => row.id === id).basePrice);
-  // Книга города пуста, поэтому нынешняя цена материалов — базовая.
-  const refund = Math.floor((basePrice('scrap') * 20 + basePrice('weaponParts') * 6) * 0.5);
 
   await h.startServer();
   try {
@@ -272,6 +294,8 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
     await expectWorkshop(null, 'после перезапуска');
     const builder = await plotAction('trade', { action: 'state' });
     assert.equal(builder.payout, refund, `строителю вернулась половина: ${refund}, пришло ${builder.payout}`);
+    assert.equal(builder.stationCosts.weapon_bench.worth, buildingWorth,
+      'неисполненный ордер не влияет на авторскую оценку сервера');
     const lost = plotOf(builder);
     assert.equal(lost.mine, false, 'участок больше не его');
     assert.equal(lost.station, 'weapon_bench', 'станок остался на участке');
@@ -298,9 +322,10 @@ const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).r
 
   const razedSave = JSON.parse(fs.readFileSync(savesPath)).craftingPlots.plots[PLOT_ID];
   assert.equal(razedSave.station, '', 'снесённый станок не вернулся после перезапуска');
+  assert.equal(razedSave.stationRefund, undefined, 'снос не сохраняет новое право компенсации');
   assert.equal(razedSave.lessee.characterId, accounts.harvest.characterId, 'участок остался за новым владельцем');
   h.cleanupSync();
-  console.log('Crafting plots network OK: an empty city plot has no station, auction bids refund (also to offline bidders), the winner pays materials and builds a station, the owner works free, a guest pays his fee, a stale fee is refused, a built plot shows a workshop with its master (also after a restart), lease and station survive a restart, a handover pays the builder half the current price of his materials once, and the heir razes the station (workshop and master go with it) for nothing.');
+  console.log('Crafting plots network OK: real paid construction freezes authored compensation; restart and unexecuted high bids cannot revalue it; handover pays once and demolition removes the entitlement. Lease, guest fees, workshop and master remain functional.');
 })().catch(error => {
   console.error(error);
   console.error(h.serverLogs?.().slice(-3000));

@@ -11,6 +11,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const h = require('./check-combat-runtime');
+const { sanitizeKromkaOnboarding } = require('../src/server/kromka-onboarding');
+const onboardingCatalog = require('../data/kromka/onboarding.json');
+const culinary = require('../src/server/culinary');
+const { culinaryConfig } = require('../src/server/kromka-tiers').readTieredCatalogs(path.join(__dirname, '../data'));
+const gariType = require('../data/mutants.json').types.find(row => row.id === 'gari');
+const expectedGariTrophy = culinary.trophyLoot(culinaryConfig, 'gari', 1, gariType.loot.trophyQty);
+assert.equal(expectedGariTrophy.length, 1, 'the authored gari/T1 contract has one edible trophy row');
+assert.equal(expectedGariTrophy[0].id, 'trophy_gari', 'the fixed gari/T1 fixture uses its own species trophy');
+assert.equal(expectedGariTrophy[0].qty, gariType.loot.trophyQty, 'the trophy quantity comes from the authored gari type');
+assert(expectedGariTrophy[0].qty > 0, 'the authored gari/T1 trophy quantity is positive');
 
 const ARENA = 'lootBagArena';
 const accounts = {};
@@ -47,13 +57,20 @@ function saves() {
   };
 }
 
-function seed(state, { weapon = 'fists', inventory = {}, hp = 100 } = {}) {
+function seed(state, { weapon = 'fists', inventory = {}, hp = 100, x = 1, z = 11 } = {}) {
+  // This arena exercises ordinary post-prologue loot. New accounts still have
+  // tutorial practice-transfer protection until their persisted phase changes.
+  state.kromkaOnboarding = sanitizeKromkaOnboarding({
+    ...state.kromkaOnboarding, phase: 'complete', tutorialCompleted: true, missionCompleted: true,
+    completedTutorialSteps: onboardingCatalog.tutorial.steps.map(row => row.id),
+    completedMissionSteps: onboardingCatalog.firstMission.steps.map(row => row.id)
+  }, onboardingCatalog);
   state.currentLocationId = ARENA;
   state.serverLocationContext = { locationId: ARENA };
   state.globalMap = { ...(state.globalMap || {}), onWorldMap: false };
   state.inventory = { ...inventory, ...(weapon === 'fists' ? {} : { [weapon]: 1 }) };
   state.equipment = { ...(state.equipment || {}), weapon, offhand: '' };
-  state.player = { ...(state.player || {}), x: 1, z: 11, hp, itemConditions: { ...(state.player?.itemConditions || {}), [weapon]: 100 } };
+  state.player = { ...(state.player || {}), x, z, hp, itemConditions: { ...(state.player?.itemConditions || {}), [weapon]: 100 } };
 }
 
 /** Живые снимки комнаты: NPC, контейнеры и убийства. */
@@ -95,6 +112,12 @@ function attack(account, event, target, self, extra) {
 }
 
 const selfOf = account => ({ x: Number(account.join.self.x), z: Number(account.join.self.z) });
+const dropSummary = (itemId, qty, result) => JSON.stringify({
+  itemId, requestedQty: qty, ok: result?.ok === true,
+  error: String(result?.error || '').slice(0, 240),
+  ap: Number.isFinite(Number(result?.ap)) ? Number(result.ap) : null,
+  apCost: Number.isFinite(Number(result?.apCost)) ? Number(result.apCost) : null
+});
 
 /** Подойти к цели пакетами движения на reach метров; state {x, z} обновляется по ответам сервера. */
 async function approach(account, state, target, reach = 1.4) {
@@ -115,9 +138,11 @@ async function approach(account, state, target, reach = 1.4) {
   return distance(state, target) <= reach + 0.6;
 }
 
-async function empty(account, view, bag) {
+async function empty(account, view, bag, actor = null) {
   const opened = await h.socketAck(account.socket, 'openWorldContainer', { containerId: bag.id });
-  assert(opened.ok && opened.container?.lootBag, `${bag.id} opens: ` + JSON.stringify(opened).slice(0, 300));
+  assert(opened.ok && opened.container?.lootBag, `${bag.id} opens: ` + JSON.stringify({
+    opened, bag: { x: bag.x, z: bag.z }, actor
+  }).slice(0, 500));
   const taken = await h.socketAck(account.socket, 'lootWorldContainer', { containerId: bag.id, mode: 'all' });
   assert(taken.ok && taken.removed === true, `taking everything empties and removes ${bag.id}: ` + JSON.stringify(taken).slice(0, 300));
   await until(`${bag.id} vanishes for the room`, () => !view.containers.has(bag.id), 3000);
@@ -128,7 +153,7 @@ async function empty(account, view, bag) {
   await h.bootstrapCharacters(accounts);
   fs.writeFileSync(path.join(h.DATA_DIR, 'locations', `${ARENA}.json`), JSON.stringify(arena(), null, 2));
   let book = saves();
-  seed(book.state('trade'), { weapon: 'pickaxe' });
+  seed(book.state('trade'), { weapon: 'pickaxe', inventory: { food: 4, medkit: 2 } });
   book.write();
 
   // 1. Гарь убита: трофей в мешке, тело пустое.
@@ -137,8 +162,21 @@ async function empty(account, view, bag) {
   try {
     await h.connectAndJoin(accounts.trade);
     assert.equal(accounts.trade.join.roomId.split(':')[0], ARENA, 'the hunter joined the arena');
+    assert.equal(accounts.trade.join.self.kromkaOnboarding?.phase, 'complete', 'the hunter fixture is post-onboarding');
     const view = watch(accounts.trade);
     const hunter = selfOf(accounts.trade);
+    const droppedFood = await h.socketAck(accounts.trade.socket, 'dropItem', { itemId: 'food', qty: 3 });
+    assert(droppedFood.ok && droppedFood.bag?.lootBag && droppedFood.qty === 3, 'a stack enters a bag: ' + dropSummary('food', 3, droppedFood));
+    const droppedMoreFood = await h.socketAck(accounts.trade.socket, 'dropItem', { itemId: 'food', qty: 1 });
+    const droppedMedkits = await h.socketAck(accounts.trade.socket, 'dropItem', { itemId: 'medkit', qty: 2 });
+    assert(droppedMoreFood.ok && droppedMedkits.ok, 'further drops succeeded: '
+      + dropSummary('food', 1, droppedMoreFood) + ' ' + dropSummary('medkit', 2, droppedMedkits));
+    assert.equal(droppedMoreFood.bag.id, droppedFood.bag.id, 'the same item enters the nearby bag');
+    assert.equal(droppedMedkits.bag.id, droppedFood.bag.id, 'another item type enters the same bag');
+    assert.deepEqual(droppedMedkits.bag.loot, [{ id: 'food', qty: 4 }, { id: 'medkit', qty: 2 }]);
+    await until('room sees the updated bag', () => view.containers.get(droppedFood.bag.id)?.loot.length === 2, 3000);
+    await empty(accounts.trade, view, droppedMedkits.bag);
+    console.log('PASS stack quantity and different item types share one nearby player drop bag');
     const gari = await until('the arena gari', () => [...view.enemies.values()].find(row => row.creatureTypeId === 'gari' && !row.dead), 5000);
     let blow = null;
     for (let attempt = 0; attempt < 16 && !blow?.killed; attempt += 1) {
@@ -152,7 +190,8 @@ async function empty(account, view, bag) {
     sack = await until('the gari drops a sack', () => view.containers.get(`bag_${gari.id}`), 3000,
       () => JSON.stringify([...view.containers.keys()]));
     assert(sack.lootBag && sack.kind === 'sack' && sack.name === 'Мешок — Гарь', 'a sack named after the gari: ' + JSON.stringify(sack).slice(0, 300));
-    assert(sack.loot.some(row => row.id === 'trophy'), 'the gari trophy lies in the sack: ' + JSON.stringify(sack.loot));
+    assert.deepEqual(sack.loot.filter(row => row.id === expectedGariTrophy[0].id), expectedGariTrophy,
+      'the exact authored gari/T1 trophy lies in the sack');
     const body = await until('the gari body', () => {
       const row = view.enemies.get(gari.id);
       return row?.dead ? row : null;
@@ -168,7 +207,10 @@ async function empty(account, view, bag) {
 
   // 2. Перезапуск: мешок на месте; обысканный — исчезает у всех.
   book = saves();
-  seed(book.state('harvest'), { inventory: { medkit: 2 }, hp: 4 });
+  // Keep the player-death fixture in the depot's clear central apron. The
+  // monster fixture at (1, 11) borders a solid scrap heap at (0, 8): a random
+  // backpack offset there can be walkable yet hidden behind the heap.
+  seed(book.state('harvest'), { inventory: { medkit: 2 }, hp: 4, x: 2, z: 18 });
   book.write();
   await h.startServer();
   try {
@@ -179,12 +221,14 @@ async function empty(account, view, bag) {
     assert.deepEqual(restored.loot, sack.loot, 'the restored sack keeps its loot');
     assert(distance(restored, sack) < 0.01, 'the restored sack lies where it fell');
     const taken = await empty(accounts.trade, view, restored);
-    assert((taken.inventory || []).some(row => row.id === 'trophy'), 'the trophy goes into the hunter bag');
+    assert.deepEqual((taken.inventory || []).filter(row => row.id === expectedGariTrophy[0].id)
+      .map(row => ({ id: row.id, qty: row.qty })), expectedGariTrophy, 'the exact trophy goes into the hunter bag');
     console.log('PASS the sack survives a restart, is searched and vanishes once empty');
 
     // 3. Игрок погиб в красной зоне: инвентарь — рюкзаком у тела, убийца его обыскивает.
     await wait(1500);
     await h.connectAndJoin(accounts.harvest);
+    assert.equal(accounts.harvest.join.self.kromkaOnboarding?.phase, 'complete', 'the victim fixture is post-onboarding');
     const victim = selfOf(accounts.harvest);
     const hunter = selfOf(accounts.trade);
     // Игроки не стоят друг в друге: охотник подходит к жертве на длину кирки.
@@ -201,7 +245,7 @@ async function empty(account, view, bag) {
     assert(backpack.name.startsWith('Рюкзак'), 'the container is a backpack: ' + backpack.name);
     assert.deepEqual(backpack.loot.filter(row => row.id === 'medkit'), [{ id: 'medkit', qty: 2 }], 'the medkits lie in the backpack');
     assert(distance(backpack, victim) < 1.5, 'the backpack lies by the body');
-    const looted = await empty(accounts.trade, view, backpack);
+    const looted = await empty(accounts.trade, view, backpack, hunter);
     assert((looted.inventory || []).some(row => row.id === 'medkit' && row.qty >= 2), 'the killer takes the medkits');
     console.log('PASS a player slain in the red zone leaves a backpack, the killer searches it');
   } finally {

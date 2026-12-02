@@ -217,24 +217,11 @@ namespace RealmOfAshes.Game
             float range = 1f;
             foreach (JProperty property in mods.Properties())
             {
-                switch (property.Value?.ToString())
-                {
-                    case "barrel_precision": damage *= 1.06f; range *= 1.12f; break;
-                    case "barrel_suppressor": range *= 0.96f; weapon.AccuracyBonus += 0.04f; break;
-                    case "barrel_choke": range *= 1.18f; weapon.AccuracyBonus += 0.04f; break;
-                    case "barrel_nozzle": damage *= 1.04f; range *= 1.20f; break;
-                    case "barrel_accelerator": damage *= 1.08f; range *= 1.10f; break;
-                    case "barrel_rocket_stabilizer": range *= 1.12f; weapon.AccuracyBonus += 0.05f; break;
-                    case "scope_reflex": weapon.AccuracyBonus += 0.04f; break;
-                    case "scope_marksman": range *= 1.10f; weapon.AccuracyBonus += 0.08f; break;
-                    case "scope_thermal": range *= 1.06f; weapon.AccuracyBonus += 0.06f; break;
-                    case "mag_overcharged": damage *= 1.12f; break;
-                    case "barrel_pipe_long": damage *= 1.03f; range *= 1.30f; break;
-                    case "forend_wire_wrap": weapon.AccuracyBonus += 0.03f; break;
-                    case "forend_grip": weapon.AccuracyBonus += 0.03f; weapon.AutoPenaltyReduction += 0.04f; break;
-                    case "forend_bipod": weapon.AccuracyBonus += 0.06f; break;
-                    case "forend_heatshield": weapon.AccuracyBonus += 0.02f; break;
-                }
+                RoaWeaponModificationData.Effects effects = RoaWeaponModificationData.EffectsOf(property.Value?.ToString());
+                damage *= effects.DamageMul;
+                range *= effects.RangeMul;
+                weapon.AccuracyBonus += effects.AccuracyBonus;
+                weapon.AutoPenaltyReduction += effects.AutoPenaltyReduction;
             }
             weapon.Min = Mathf.Max(1, Round(weapon.Min * damage));
             weapon.Max = Mathf.Max(weapon.Min, Round(weapon.Max * damage));

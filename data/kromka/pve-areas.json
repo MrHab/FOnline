@@ -17,14 +17,55 @@
   "areas": [
     {
       "id": "antHive",
-      "boss": { "id": "antHive_matriarch", "displayName": "Пыльник-матка", "creatureTypeId": "dustling", "hpMultiplier": 2.6 },
+      "boss": {
+        "id": "antHive_matriarch",
+        "displayName": "Пыльник-матка",
+        "creatureTypeId": "dustling",
+        "hpMultiplier": 2.6
+      },
       "encounters": [
-        { "id": "swarm", "encounterId": "mutant_ant_swarm", "locationId": "randomDryBasin", "weight": 6, "title": "Стая пыльников" },
-        { "id": "vs_caravan", "encounterId": "pylniki_vs_caravan", "locationId": "randomRuinedRoad", "weight": 4, "title": "Пыльники против обоза Лиги" },
-        { "id": "vs_burned", "encounterId": "pylniki_vs_burned", "locationId": "randomAshGrove", "weight": 3, "title": "Пыльники против выжженных" },
-        { "id": "vs_workers", "encounterId": "pylniki_vs_workers", "locationId": "randomRuinedRoad", "weight": 3, "title": "Пыльники против артельщиков" },
-        { "id": "hunters", "encounterId": "hunters_vs_pylniki", "locationId": "randomDryBasin", "weight": 4, "title": "Охотники против пыльников" },
-        { "id": "vs_listeners", "encounterId": "ants_vs_geckos", "locationId": "randomDryBasin", "weight": 3, "title": "Пыльники против слухачей" }
+        {
+          "id": "swarm",
+          "encounterId": "mutant_ant_swarm",
+          "locationId": "randomDryBasin",
+          "weight": 6,
+          "title": "Стая пыльников"
+        },
+        {
+          "id": "vs_caravan",
+          "encounterId": "pylniki_vs_caravan",
+          "locationId": "randomRuinedRoad",
+          "weight": 4,
+          "title": "Пыльники против обоза Лиги"
+        },
+        {
+          "id": "vs_burned",
+          "encounterId": "pylniki_vs_burned",
+          "locationId": "randomAshGrove",
+          "weight": 3,
+          "title": "Пыльники против выжженных"
+        },
+        {
+          "id": "vs_workers",
+          "encounterId": "pylniki_vs_workers",
+          "locationId": "randomRuinedRoad",
+          "weight": 3,
+          "title": "Пыльники против артельщиков"
+        },
+        {
+          "id": "hunters",
+          "encounterId": "hunters_vs_pylniki",
+          "locationId": "randomDryBasin",
+          "weight": 4,
+          "title": "Охотники против пыльников"
+        },
+        {
+          "id": "vs_listeners",
+          "encounterId": "ants_vs_geckos",
+          "locationId": "randomDryBasin",
+          "weight": 3,
+          "title": "Пыльники против слухачей"
+        }
       ],
       "radiusPoints": 28,
       "shape": 1,
@@ -32,25 +73,80 @@
       "objective": "зачистить колонию",
       "activity": "всегда",
       "dangerBand": 2,
-      "lootCategories": ["трофеи пыльников и рыхляков"],
+      "lootCategories": [
+        "трофеи пыльников и рыхляков"
+      ],
       "locationId": "antHive",
       "displayName": "Колония Пыльников",
       "tracksLabel": "Искать следы",
       "initialPacks": 1,
       "packs": [
-        { "id": "dustling_swarm", "creatureTypeId": "dustling", "count": [2, 4], "weight": 6, "label": "рой пыльников" },
-        { "id": "rykhlyak_pair", "creatureTypeId": "rykhlyak", "count": [1, 2], "weight": 3, "label": "пара рыхляков" }
+        {
+          "id": "dustling_swarm",
+          "creatureTypeId": "dustling",
+          "count": [
+            2,
+            4
+          ],
+          "weight": 6,
+          "label": "рой пыльников"
+        },
+        {
+          "id": "rykhlyak_pair",
+          "creatureTypeId": "rykhlyak",
+          "count": [
+            1,
+            2
+          ],
+          "weight": 3,
+          "label": "пара рыхляков"
+        }
       ]
     },
     {
       "id": "geckoCanyon",
-      "boss": { "id": "geckoCanyon_leader", "displayName": "Вожак гарей", "creatureTypeId": "gari", "hpMultiplier": 2.4 },
+      "boss": {
+        "id": "geckoCanyon_leader",
+        "displayName": "Слухач",
+        "creatureTypeId": "listener",
+        "hpMultiplier": 2.4
+      },
       "encounters": [
-        { "id": "pack", "encounterId": "gari_pack", "locationId": "randomDryBasin", "weight": 6, "title": "Чёрная дуга" },
-        { "id": "listeners", "encounterId": "gecko_pack", "locationId": "randomAshGrove", "weight": 5, "title": "Гнездо слухачей" },
-        { "id": "vs_caravan", "encounterId": "gari_vs_caravan", "locationId": "randomRuinedRoad", "weight": 4, "title": "Гари против обоза Лиги" },
-        { "id": "hunters", "encounterId": "hunters_vs_slukhachi", "locationId": "randomDryBasin", "weight": 4, "title": "Охотники против слухачей" },
-        { "id": "vs_dustlings", "encounterId": "ants_vs_geckos", "locationId": "randomDryBasin", "weight": 3, "title": "Пыльники против слухачей" }
+        {
+          "id": "pack",
+          "encounterId": "gari_pack",
+          "locationId": "randomDryBasin",
+          "weight": 6,
+          "title": "Чёрная дуга"
+        },
+        {
+          "id": "listeners",
+          "encounterId": "gecko_pack",
+          "locationId": "randomAshGrove",
+          "weight": 5,
+          "title": "Гнездо слухачей"
+        },
+        {
+          "id": "vs_caravan",
+          "encounterId": "gari_vs_caravan",
+          "locationId": "randomRuinedRoad",
+          "weight": 4,
+          "title": "Гари против обоза Лиги"
+        },
+        {
+          "id": "hunters",
+          "encounterId": "hunters_vs_slukhachi",
+          "locationId": "randomDryBasin",
+          "weight": 4,
+          "title": "Охотники против слухачей"
+        },
+        {
+          "id": "vs_dustlings",
+          "encounterId": "ants_vs_geckos",
+          "locationId": "randomDryBasin",
+          "weight": 3,
+          "title": "Пыльники против слухачей"
+        }
       ],
       "radiusPoints": 30,
       "shape": 2,
@@ -58,24 +154,73 @@
       "objective": "зачистить каньон",
       "activity": "всегда",
       "dangerBand": 3,
-      "lootCategories": ["трофеи гарей и слухачей"],
+      "lootCategories": [
+        "трофеи слухачей"
+      ],
       "locationId": "geckoCanyon",
-      "displayName": "Каньон Гари",
+      "displayName": "Овраг Слухачей",
       "tracksLabel": "Искать следы",
       "initialPacks": 1,
       "packs": [
-        { "id": "gari_pack", "creatureTypeId": "gari", "count": [2, 4], "weight": 6, "label": "стая гари" },
-        { "id": "listener_pair", "creatureTypeId": "listener", "count": [1, 2], "weight": 2, "label": "пара слухачей" }
+        {
+          "id": "gari_pack",
+          "creatureTypeId": "listener",
+          "count": [
+            2,
+            4
+          ],
+          "weight": 6,
+          "label": "стая слухачей"
+        },
+        {
+          "id": "listener_pair",
+          "creatureTypeId": "listener",
+          "count": [
+            1,
+            2
+          ],
+          "weight": 2,
+          "label": "пара слухачей"
+        }
       ]
     },
     {
       "id": "mutantCrater",
-      "boss": { "id": "mutantCrater_elder", "displayName": "Старший складень", "creatureTypeId": "fold", "hpMultiplier": 2.8 },
+      "boss": {
+        "id": "mutantCrater_elder",
+        "displayName": "Старший складень",
+        "creatureTypeId": "fold",
+        "hpMultiplier": 2.8
+      },
       "encounters": [
-        { "id": "brood", "encounterId": "super_mutant_lair", "locationId": "randomAshGrove", "weight": 5, "title": "Тканевый выводок" },
-        { "id": "vs_workers", "encounterId": "skladni_vs_workers", "locationId": "randomRuinedRoad", "weight": 4, "title": "Складни против артельщиков" },
-        { "id": "mourners", "encounterId": "mourners_vs_hunters", "locationId": "randomAshGrove", "weight": 4, "title": "Плакальщики против охотников" },
-        { "id": "lanterns", "encounterId": "lantern_grazing", "locationId": "randomDryBasin", "weight": 2, "title": "Холодные огни" }
+        {
+          "id": "brood",
+          "encounterId": "super_mutant_lair",
+          "locationId": "randomAshGrove",
+          "weight": 5,
+          "title": "Тканевый выводок"
+        },
+        {
+          "id": "vs_workers",
+          "encounterId": "skladni_vs_workers",
+          "locationId": "randomRuinedRoad",
+          "weight": 4,
+          "title": "Складни против артельщиков"
+        },
+        {
+          "id": "mourners",
+          "encounterId": "mourners_vs_hunters",
+          "locationId": "randomAshGrove",
+          "weight": 4,
+          "title": "Плакальщики против охотников"
+        },
+        {
+          "id": "lanterns",
+          "encounterId": "lantern_grazing",
+          "locationId": "randomDryBasin",
+          "weight": 2,
+          "title": "Холодные огни"
+        }
       ],
       "radiusPoints": 32,
       "shape": 3,
@@ -83,24 +228,73 @@
       "objective": "зачистить кратер",
       "activity": "всегда",
       "dangerBand": 4,
-      "lootCategories": ["трофеи складней и плакальщиков"],
+      "lootCategories": [
+        "трофеи складней и плакальщиков"
+      ],
       "locationId": "mutantCrater",
       "displayName": "Кратер Складней",
       "tracksLabel": "Искать следы",
       "initialPacks": 1,
       "packs": [
-        { "id": "fold_group", "creatureTypeId": "fold", "count": [1, 3], "weight": 5, "label": "группа складней" },
-        { "id": "mourner_pair", "creatureTypeId": "mourner", "count": [1, 2], "weight": 3, "label": "плакальщики" }
+        {
+          "id": "fold_group",
+          "creatureTypeId": "fold",
+          "count": [
+            1,
+            3
+          ],
+          "weight": 5,
+          "label": "группа складней"
+        },
+        {
+          "id": "mourner_pair",
+          "creatureTypeId": "mourner",
+          "count": [
+            1,
+            2
+          ],
+          "weight": 3,
+          "label": "плакальщики"
+        }
       ]
     },
     {
       "id": "radscorpionNest",
-      "boss": { "id": "radscorpionNest_matriarch", "displayName": "Матка рыхляков", "creatureTypeId": "rykhlyak", "hpMultiplier": 2.8 },
+      "boss": {
+        "id": "radscorpionNest_matriarch",
+        "displayName": "Матка рыхляков",
+        "creatureTypeId": "rykhlyak",
+        "hpMultiplier": 2.8
+      },
       "encounters": [
-        { "id": "nest", "encounterId": "radscorpion_nest", "locationId": "randomDryBasin", "weight": 6, "title": "Лёжка рыхляков" },
-        { "id": "vs_caravan", "encounterId": "rykhlyaki_vs_caravan", "locationId": "randomRuinedRoad", "weight": 4, "title": "Рыхляки против обоза Лиги" },
-        { "id": "vs_patrol", "encounterId": "radscorpions_vs_patrol", "locationId": "randomDryBasin", "weight": 4, "title": "Дозор Управы против рыхляков" },
-        { "id": "dustlings", "encounterId": "mutant_ant_swarm", "locationId": "randomDryBasin", "weight": 3, "title": "Стая пыльников" }
+        {
+          "id": "nest",
+          "encounterId": "radscorpion_nest",
+          "locationId": "randomDryBasin",
+          "weight": 6,
+          "title": "Лёжка рыхляков"
+        },
+        {
+          "id": "vs_caravan",
+          "encounterId": "rykhlyaki_vs_caravan",
+          "locationId": "randomRuinedRoad",
+          "weight": 4,
+          "title": "Рыхляки против обоза Лиги"
+        },
+        {
+          "id": "vs_patrol",
+          "encounterId": "radscorpions_vs_patrol",
+          "locationId": "randomDryBasin",
+          "weight": 4,
+          "title": "Дозор Управы против рыхляков"
+        },
+        {
+          "id": "dustlings",
+          "encounterId": "mutant_ant_swarm",
+          "locationId": "randomDryBasin",
+          "weight": 3,
+          "title": "Стая пыльников"
+        }
       ],
       "radiusPoints": 26,
       "shape": 2,
@@ -108,26 +302,88 @@
       "objective": "разорить гнездо",
       "activity": "всегда",
       "dangerBand": 5,
-      "lootCategories": ["трофеи рыхляков и пыльников", "рудная жила в гнезде"],
+      "lootCategories": [
+        "трофеи рыхляков и пыльников",
+        "рудная жила в гнезде"
+      ],
       "locationId": "radscorpionNest",
       "displayName": "Гнездо Рыхляков",
       "tracksLabel": "Искать следы",
       "initialPacks": 1,
       "packs": [
-        { "id": "rykhlyak_nest", "creatureTypeId": "rykhlyak", "count": [2, 4], "weight": 6, "label": "выводок рыхляков" },
-        { "id": "dustling_scouts", "creatureTypeId": "dustling", "count": [1, 3], "weight": 3, "label": "пыльники-разведчики" }
+        {
+          "id": "rykhlyak_nest",
+          "creatureTypeId": "rykhlyak",
+          "count": [
+            2,
+            4
+          ],
+          "weight": 6,
+          "label": "выводок рыхляков"
+        },
+        {
+          "id": "dustling_scouts",
+          "creatureTypeId": "dustling",
+          "count": [
+            1,
+            3
+          ],
+          "weight": 3,
+          "label": "пыльники-разведчики"
+        }
       ]
     },
     {
       "id": "oldDepot",
-      "boss": { "id": "oldDepot_foreman", "displayName": "Выжженный старшина", "creatureTypeId": "burned", "hpMultiplier": 2.4 },
+      "boss": {
+        "id": "oldDepot_foreman",
+        "displayName": "Выжженный старшина",
+        "creatureTypeId": "burned",
+        "hpMultiplier": 2.4
+      },
       "encounters": [
-        { "id": "burned", "encounterId": "ghoul_pack", "locationId": "randomAshGrove", "weight": 5, "title": "Сорванные выжженные" },
-        { "id": "ambush", "encounterId": "raider_ambush", "locationId": "randomRuinedRoad", "weight": 4, "title": "Засада налётчиков" },
-        { "id": "vs_workers", "encounterId": "raiders_vs_workers", "locationId": "randomRuinedRoad", "weight": 4, "title": "Налётчики против артельщиков" },
-        { "id": "burned_vs_workers", "encounterId": "burned_vs_workers", "locationId": "randomAshGrove", "weight": 3, "title": "Выжженные против артельщиков" },
-        { "id": "vs_patrol", "encounterId": "raiders_vs_patrol", "locationId": "randomRuinedRoad", "weight": 3, "title": "Налётчики против дозора Управы" },
-        { "id": "caravan", "encounterId": "peaceful_caravan", "locationId": "randomRuinedRoad", "weight": 2, "title": "Стоянка Лиги Тракта" }
+        {
+          "id": "burned",
+          "encounterId": "ghoul_pack",
+          "locationId": "randomAshGrove",
+          "weight": 5,
+          "title": "Сорванные выжженные"
+        },
+        {
+          "id": "ambush",
+          "encounterId": "raider_ambush",
+          "locationId": "randomRuinedRoad",
+          "weight": 4,
+          "title": "Засада налётчиков"
+        },
+        {
+          "id": "vs_workers",
+          "encounterId": "raiders_vs_workers",
+          "locationId": "randomRuinedRoad",
+          "weight": 4,
+          "title": "Налётчики против артельщиков"
+        },
+        {
+          "id": "burned_vs_workers",
+          "encounterId": "burned_vs_workers",
+          "locationId": "randomAshGrove",
+          "weight": 3,
+          "title": "Выжженные против артельщиков"
+        },
+        {
+          "id": "vs_patrol",
+          "encounterId": "raiders_vs_patrol",
+          "locationId": "randomRuinedRoad",
+          "weight": 3,
+          "title": "Налётчики против дозора Управы"
+        },
+        {
+          "id": "caravan",
+          "encounterId": "peaceful_caravan",
+          "locationId": "randomRuinedRoad",
+          "weight": 2,
+          "title": "Стоянка Лиги Тракта"
+        }
       ],
       "radiusPoints": 24,
       "shape": 3,
@@ -135,14 +391,35 @@
       "objective": "очистить депо",
       "activity": "всегда",
       "dangerBand": 1,
-      "lootCategories": ["марки и останки снаряжения", "детали патронов, электроника и лом со склада"],
+      "lootCategories": [
+        "марки и останки снаряжения",
+        "детали патронов, электроника и лом со склада"
+      ],
       "locationId": "oldDepot",
       "displayName": "Старое депо",
       "tracksLabel": "Искать следы",
       "initialPacks": 1,
       "packs": [
-        { "id": "burned_squatters", "creatureTypeId": "burned", "count": [2, 4], "weight": 5, "label": "выжженные" },
-        { "id": "raider_scavengers", "typeName": "Налётчик", "count": [1, 3], "weight": 4, "label": "налётчики-мародёры" }
+        {
+          "id": "burned_squatters",
+          "creatureTypeId": "burned",
+          "count": [
+            2,
+            4
+          ],
+          "weight": 5,
+          "label": "выжженные"
+        },
+        {
+          "id": "raider_scavengers",
+          "typeName": "Налётчик",
+          "count": [
+            1,
+            3
+          ],
+          "weight": 4,
+          "label": "налётчики-мародёры"
+        }
       ]
     }
   ]

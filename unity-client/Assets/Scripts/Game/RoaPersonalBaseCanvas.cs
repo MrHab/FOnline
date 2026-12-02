@@ -11,7 +11,7 @@ namespace RealmOfAshes.Game
 {
     /// <summary>Личный, невидимый на карте мира дом и серверный режим строительства.</summary>
     [DisallowMultipleComponent]
-    public sealed class RoaPersonalBaseCanvas : MonoBehaviour
+    public sealed partial class RoaPersonalBaseCanvas : MonoBehaviour
     {
         private readonly Dictionary<string, GameObject> _worldObjects = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, GameObject> _residentViews = new Dictionary<string, GameObject>();
@@ -21,19 +21,102 @@ namespace RealmOfAshes.Game
         private Canvas _canvas;
         private GameObject _window;
         private RectTransform _list;
+        private ScrollRect _scroll;
+        private Button _residentsShortcut;
+        private int _residentsHeader = -1;
         private Text _summary;
         private Text _status;
         private GameObject _preview;
         private JObject _selectedBuild;
         private float _rotation;
         private bool _pending;
+        private readonly ActionFeedback _actionFeedback = new ActionFeedback();
+
+        private sealed class ActionFeedback
+        {
+            private long _version;
+            private string _sessionId, _originRoom, _action, _expectedRoom;
+            private bool _timedOut, _hasSessionContext;
+            public bool Pending { get; private set; }
+            public string Message { get; private set; } = string.Empty;
+
+            public void Reset()
+            {
+                _version++;
+                _sessionId = _originRoom = _action = _expectedRoom = null;
+                _timedOut = _hasSessionContext = false;
+                Pending = false;
+                Message = string.Empty;
+            }
+
+            public long Begin(string sessionId, string originRoom, string action, string expectedRoom)
+            {
+                _version++;
+                _sessionId = sessionId;
+                _originRoom = originRoom;
+                _action = action;
+                _expectedRoom = expectedRoom;
+                _timedOut = false;
+                _hasSessionContext = true;
+                Pending = true;
+                Message = "Сервер проверяет…";
+                return _version;
+            }
+
+            public bool Complete(long version, bool ok, bool timeout, string error)
+            {
+                if (version != _version || _action == null) return false;
+                Pending = false;
+                Message = ok ? "Готово." : error ?? "Действие отклонено.";
+                _timedOut = !ok && timeout;
+                // An explicit server refusal is final, even if another room transfer follows.
+                if (!_timedOut) _action = null;
+                return true;
+            }
+
+            public bool ObserveLocation(string sessionId, string roomId, string locationId)
+            {
+                if (_hasSessionContext && _sessionId != sessionId)
+                {
+                    Reset();
+                    return true;
+                }
+                // Only own enter has a destination instance known before the request.
+                // Guest-account resolution and leave-room selection are server-only: ACK wins.
+                if (_action != "enter" || !_timedOut || string.IsNullOrEmpty(_originRoom)
+                    || string.IsNullOrEmpty(_expectedRoom) || roomId != _expectedRoom
+                    || roomId == _originRoom || locationId != "personalBase") return false;
+                _version++;
+                Pending = false;
+                Message = "Вход в убежище подтверждён.";
+                _action = null;
+                return true;
+            }
+        }
+
+        private bool _mobileScale;
+        private GameObject _placementOverlay;
+        private RectTransform _placementBar;
+        private Text _placementHint;
+        private Button _placementConfirm;
+        private bool _buildPositionSelected;
+        private int _placementPointerId = int.MinValue;
+        private PointerEventData _placementPointer;
+        private EventSystem _placementEventSystem;
+        private readonly List<RaycastResult> _placementHits = new List<RaycastResult>();
+
+        private bool MobileLayout => _bootstrap?.MobileControls?.ControlsEnabled ?? Application.isMobilePlatform;
+
+        public bool IsOpen => _window != null && _window.activeInHierarchy;
+        private int _placementConsumedFrame = -1;
+        internal bool CapturesPlacementInput => _preview != null || _placementConsumedFrame == Time.frameCount;
 
         public string Summary
         {
             get
             {
                 if (_state == null) return "Запись убежища ещё не получена.";
-                if (_state["available"]?.Value<bool>() != true) return "Участок не зарегистрирован. Найдите Актова и решите, чьи печати считать настоящими.";
+                if (_state["available"]?.Value<bool>() != true) return "Получите участок по заданию Актова в Ключах или оплатите оформление в безопасном поселении.";
                 string tier = _state["tierProfile"]?["displayName"]?.ToString() ?? "Схрон";
                 return tier + " · объектов " + (_state["objectCount"]?.Value<int>() ?? 0)
                     + " · энергия " + Signed(_state["energy"]?.Value<int>() ?? 0)
@@ -43,7 +126,16 @@ namespace RealmOfAshes.Game
 
         public void Configure(RoaGameBootstrap bootstrap, RoaSocketClient socket)
         {
+            CancelBuild();
             if (_socket != null) Unsubscribe();
+            _actionFeedback.Reset();
+            _pending = false;
+            if (_status != null) _status.text = string.Empty;
+            if (_socket != socket)
+            {
+                _state = null;
+                _rowsDirty = true;
+            }
             _bootstrap = bootstrap;
             _socket = socket;
             BuildUi();
@@ -53,6 +145,7 @@ namespace RealmOfAshes.Game
         public void Open()
         {
             BuildUi();
+            RoaGameBootstrap.FocusGameplayWindow(this);
             _window.SetActive(true);
             RequestState();
             RefreshUi();
@@ -60,6 +153,7 @@ namespace RealmOfAshes.Game
 
         public void Close()
         {
+            CancelBuild();
             if (_window != null) _window.SetActive(false);
         }
 
@@ -79,20 +173,39 @@ namespace RealmOfAshes.Game
 
         private void OnDestroy()
         {
+            _actionFeedback.Reset();
+            CancelBuild();
             Unsubscribe();
             ClearWorldObjects();
         }
 
+        private void OnDisable() { CancelBuild(); }
+        private void OnApplicationFocus(bool focused) { if (!focused) CancelBuild(); }
+        private void OnApplicationPause(bool paused) { if (paused) CancelBuild(); }
+
         private void HandleJoined(JoinAck _)
         {
+            CancelBuild();
+            if (_state != null && (_stateRoom != _socket?.Session?.RoomId || _stateSession != _socket?.Session?.Id))
+            {
+                _state = null;
+                _rowsDirty = true;
+                _occupiedPlots.Clear();
+                ClearWorldObjects();
+                if (IsOpen) RefreshUi();
+            }
+            ReconcileActionFeedback();
             RequestState();
         }
 
         private void RequestState()
         {
             if (_socket == null || _socket.Phase != RoaSocketClient.ConnectionPhase.Joined) return;
-            _socket.EmitWithAck("requestPersonalBaseState", new Dictionary<string, object>(), ack =>
+            RoaSocketClient socket = _socket;
+            string sessionId = socket.Session?.Id, roomId = socket.Session?.RoomId;
+            socket.EmitWithAck("requestPersonalBaseState", new Dictionary<string, object>(), ack =>
             {
+                if (this == null || _socket != socket || socket.Session?.Id != sessionId || socket.Session?.RoomId != roomId) return;
                 JObject state = ack?["state"] as JObject;
                 if (state != null) ApplyState(state);
             });
@@ -101,9 +214,30 @@ namespace RealmOfAshes.Game
         private void ApplyState(JObject state)
         {
             if (state == null) return;
-            _state = (JObject)state.DeepClone();
-            RefreshUi();
+            ReconcileActionFeedback();
+            string room = _socket?.Session?.RoomId;
+            string session = _socket?.Session?.Id;
+            if (_stateRoom == room && _stateSession == session && JToken.DeepEquals(_state, state))
+            {
+                if (IsOpen) RefreshUi();
+                return;
+            }
+            _state = state;
+            _stateRoom = room;
+            _stateSession = session;
+            _rowsDirty = true;
+            if (IsOpen) RefreshUi();
+            else if (_rows.Count != 0)
+            {
+                _rows.Clear();
+                foreach (RowView view in _rowViews) view.Click = null;
+            }
             RenderWorldObjects();
+            if (_preview != null)
+            {
+                if (AtPersonalBase() && HasAccess("build")) RefreshParcel();
+                else CancelBuild();
+            }
             RenderResidents();
         }
 
@@ -115,35 +249,87 @@ namespace RealmOfAshes.Game
         private bool IsOwner() { return _state?["isOwner"]?.Value<bool>() == true; }
         private bool HasAccess(string key) { return _state?["access"]?[key]?.Value<bool>() == true; }
 
+        private void LateUpdate()
+        {
+            if (_canvas == null || _window == null) return;
+            bool placing = _preview != null && _selectedBuild != null;
+            if (!_window.activeSelf && !placing) return;
+            bool mobile = MobileLayout;
+            if (mobile != _mobileScale)
+            {
+                ApplyUiScale(_canvas.GetComponent<CanvasScaler>(), mobile);
+                ((RectTransform)_window.transform.Find("Close")).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, mobile ? 48f : 42f);
+                _mobileScale = mobile;
+            }
+            if (placing) SetMobilePlacementVisible(mobile);
+            if (_placementOverlay != null && _placementOverlay.activeSelf) LayoutMobilePlacement();
+            if (!_window.activeSelf) return;
+            // Keep the title/close button inside short landscape screens while
+            // the existing scroll view retains every construction row.
+            Rect available = ((RectTransform)_canvas.transform).rect;
+            RectTransform window = (RectTransform)_window.transform;
+            window.sizeDelta = new Vector2(Mathf.Min(720f, Mathf.Max(0f, available.width - 32f)),
+                Mathf.Min(720f, Mathf.Max(0f, available.height - 32f)));
+            if (_summary != null) _summary.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                Mathf.Max(0f, window.rect.width - (_residentsShortcut.gameObject.activeSelf ? 198f : 110f)));
+            if (_status != null) _status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                Mathf.Max(0f, window.rect.width - 24f));
+            RefreshUi();
+        }
+
         private void Update()
         {
-            if (_preview == null || _selectedBuild == null) return;
+            if (_preview == null || _selectedBuild == null)
+            {
+                if (_placementOverlay != null && _placementOverlay.activeSelf) CancelBuild();
+                return;
+            }
+            if (!AtPersonalBase() || !HasAccess("build")) { CancelBuild(); return; }
+            SetMobilePlacementVisible(MobileLayout);
+            // Touch chooses a position through the UI surface. In particular,
+            // pressing an action button must not move the preview under it.
+            if (MobileLayout) return;
+            MoveBuildPreview(Input.mousePosition, false);
+            if (Input.GetKeyDown(KeyCode.R)) RotateBuild();
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) CancelBuild();
+            else if (Input.GetMouseButtonDown(0) && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())) ConfirmBuild();
+        }
+
+        private bool MoveBuildPreview(Vector2 screenPoint, bool selected)
+        {
             Camera camera = _bootstrap?.CameraRig != null ? _bootstrap.CameraRig.GetComponent<Camera>() : Camera.main;
             if (camera != null)
             {
-                Ray ray = camera.ScreenPointToRay(Input.mousePosition);
+                Ray ray = camera.ScreenPointToRay(screenPoint);
                 var plane = new Plane(Vector3.up, Vector3.zero);
                 float distance;
                 if (plane.Raycast(ray, out distance))
                 {
                     Vector3 point = ray.GetPoint(distance);
-                    point.x = Mathf.Round(point.x);
+                    point.x = Mathf.Floor(point.x + 0.5f);
                     point.y = 0f;
-                    point.z = Mathf.Round(point.z);
+                    point.z = Mathf.Floor(point.z + 0.5f);
+                    bool changed = _preview.transform.position != point;
                     _preview.transform.position = point;
+                    if (selected) _buildPositionSelected = true;
+                    if (selected || changed) RefreshFootprint();
+                    return true;
                 }
             }
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                _rotation = (_rotation + 90f) % 360f;
-                _preview.transform.rotation = Quaternion.Euler(0f, _rotation, 0f);
-            }
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) CancelBuild();
-            else if (Input.GetMouseButtonDown(0) && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())) ConfirmBuild();
+            return false;
+        }
+
+        private void RotateBuild()
+        {
+            if (_preview == null || _selectedBuild == null || _pending) return;
+            _rotation = (_rotation + 90f) % 360f;
+            _preview.transform.rotation = Quaternion.Euler(0f, _rotation, 0f);
+            RefreshFootprint();
         }
 
         private void BeginBuild(JObject profile)
         {
+            if (_pending) return;
             if (!AtPersonalBase() || !HasAccess("build")) { _status.text = "Для строительства нужен доступ владельца."; return; }
             CancelBuild();
             _selectedBuild = (JObject)profile.DeepClone();
@@ -151,12 +337,27 @@ namespace RealmOfAshes.Game
             _preview = CreateBaseObject(profile, true);
             if (_preview == null) { _status.text = "Модель постройки не найдена."; _selectedBuild = null; return; }
             _preview.name = "BaseBuildPreview:" + profile["id"];
-            Close();
+            BeginPlacementGuides(profile);
+            _window.SetActive(false);
+            if (MobileLayout)
+            {
+                _bootstrap?.MobileControls?.Clear();
+                SetMobilePlacementVisible(true);
+                MoveBuildPreview(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), false);
+            }
         }
 
         private void ConfirmBuild()
         {
             if (_pending || _preview == null || _selectedBuild == null) return;
+            if (!AtPersonalBase() || !HasAccess("build")) { CancelBuild(); return; }
+            bool mobile = MobileLayout;
+            if (mobile && !_buildPositionSelected) return;
+            if (_placementProblem != null)
+            {
+                _bootstrap.GetComponent<RoaCombatFeedbackCanvas>()?.ShowNotice(_placementProblem, BlockedOutline);
+                return;
+            }
             Vector3 point = _preview.transform.position;
             SendAction(new Dictionary<string, object>
             {
@@ -164,40 +365,162 @@ namespace RealmOfAshes.Game
                 ["x"] = point.x, ["z"] = point.z, ["rotation"] = _rotation
             }, true);
             CancelBuild();
+            // Keep the real server's acceptance/refusal visible on touch.
+            if (mobile && _window != null) _window.SetActive(true);
         }
 
         private void CancelBuild()
         {
+            if (_preview != null) _placementConsumedFrame = Time.frameCount;
+            EndPlacementGuides();
             if (_preview != null) Destroy(_preview);
             _preview = null;
             _selectedBuild = null;
+            _buildPositionSelected = false;
+            _placementPointerId = int.MinValue;
+            _placementHits.Clear();
+            if (_placementOverlay != null) _placementOverlay.SetActive(false);
+            if (_placementConfirm != null) _placementConfirm.interactable = false;
+        }
+
+        private void SetMobilePlacementVisible(bool visible)
+        {
+            if (visible && _placementOverlay == null) BuildMobilePlacementUi();
+            if (_placementOverlay == null || _placementOverlay.activeSelf == visible) return;
+            _placementPointerId = int.MinValue;
+            if (visible)
+            {
+                _buildPositionSelected = false;
+                _placementConfirm.interactable = false;
+                _placementHint.text = "Коснитесь земли или потяните макет · затем «Построить»";
+            }
+            _placementOverlay.SetActive(visible);
+        }
+
+        private void BuildMobilePlacementUi()
+        {
+            _placementOverlay = new GameObject("MobileBasePlacement", typeof(RectTransform), typeof(Image), typeof(EventTrigger));
+            _placementOverlay.transform.SetParent(_canvas.transform, false);
+            RectTransform surface = (RectTransform)_placementOverlay.transform;
+            surface.anchorMin = Vector2.zero; surface.anchorMax = Vector2.one;
+            surface.offsetMin = surface.offsetMax = Vector2.zero;
+            _placementOverlay.GetComponent<Image>().color = Color.clear;
+            EventTrigger trigger = _placementOverlay.GetComponent<EventTrigger>();
+            var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+            down.callback.AddListener(data => BeginPlacementPointer((PointerEventData)data)); trigger.triggers.Add(down);
+            var drag = new EventTrigger.Entry { eventID = EventTriggerType.Drag };
+            drag.callback.AddListener(data => MovePlacementPointer((PointerEventData)data)); trigger.triggers.Add(drag);
+            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+            up.callback.AddListener(data => { if (((PointerEventData)data).pointerId == _placementPointerId) _placementPointerId = int.MinValue; }); trigger.triggers.Add(up);
+            _placementBar = new GameObject("PlacementActions", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            _placementBar.SetParent(surface, false); _placementBar.GetComponent<Image>().color = new Color(0.035f, 0.075f, 0.055f, 0.98f);
+            _placementBar.anchorMin = _placementBar.anchorMax = new Vector2(0.5f, 0f); _placementBar.pivot = new Vector2(0.5f, 0f);
+            _placementHint = Label(_placementBar, "PlacementHint", 14, TextAnchor.MiddleCenter);
+            _placementHint.rectTransform.anchorMin = new Vector2(0f, 1f); _placementHint.rectTransform.anchorMax = Vector2.one;
+            _placementHint.rectTransform.pivot = new Vector2(0.5f, 1f); _placementHint.rectTransform.offsetMin = new Vector2(8f, -32f); _placementHint.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            var buttons = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>(); buttons.SetParent(_placementBar, false);
+            buttons.anchorMin = Vector2.zero; buttons.anchorMax = new Vector2(1f, 0f); buttons.pivot = new Vector2(0.5f, 0f); buttons.offsetMin = new Vector2(8f, 8f); buttons.offsetMax = new Vector2(-8f, 56f);
+            var layout = buttons.GetComponent<HorizontalLayoutGroup>(); layout.spacing = 8f; layout.childControlWidth = true; layout.childForceExpandWidth = true; layout.childControlHeight = true; layout.childForceExpandHeight = true;
+            Button rotate = Button(buttons, "RotateBuild", "ПОВОРОТ 90°", out _); rotate.onClick.AddListener(RotateBuild);
+            _placementConfirm = Button(buttons, "ConfirmBuild", "ПОСТРОИТЬ", out _); _placementConfirm.onClick.AddListener(ConfirmBuild);
+            Button cancel = Button(buttons, "CancelBuild", "ОТМЕНА", out _); cancel.onClick.AddListener(CancelBuild);
+            foreach (Button button in new[] { rotate, _placementConfirm, cancel }) button.gameObject.AddComponent<LayoutElement>().minWidth = 0f;
+            _placementOverlay.SetActive(false);
+        }
+
+        private void LayoutMobilePlacement()
+        {
+            Rect rect = ((RectTransform)_canvas.transform).rect;
+            Rect safe = Screen.safeArea;
+            float left = safe.xMin / Mathf.Max(1, Screen.width) * rect.width;
+            float right = safe.xMax / Mathf.Max(1, Screen.width) * rect.width;
+            _placementBar.sizeDelta = new Vector2(Mathf.Min(660f, Mathf.Max(0f, right - left - 24f)), 96f);
+            _placementBar.anchoredPosition = new Vector2((left + right - rect.width) * 0.5f, safe.yMin / Mathf.Max(1, Screen.height) * rect.height + 16f);
+        }
+
+        private void BeginPlacementPointer(PointerEventData pointer)
+        {
+            if (_placementPointerId != int.MinValue || pointer.button != PointerEventData.InputButton.Left) return;
+            _placementPointerId = pointer.pointerId;
+            MovePlacementPointer(pointer);
+        }
+
+        private void MovePlacementPointer(PointerEventData pointer)
+        {
+            if (!MobileLayout || _preview == null || _selectedBuild == null || pointer.pointerId != _placementPointerId) return;
+            EventSystem events = EventSystem.current;
+            if (events == null) return;
+            if (_placementPointer == null || _placementEventSystem != events)
+            {
+                _placementEventSystem = events;
+                _placementPointer = new PointerEventData(events);
+            }
+            _placementPointer.Reset(); _placementPointer.position = pointer.position; _placementHits.Clear(); events.RaycastAll(_placementPointer, _placementHits);
+            // A drag may cross the action bar; never reinterpret its buttons as ground.
+            if (_placementHits.Count == 0 || _placementHits[0].gameObject != _placementOverlay) return;
+            MoveBuildPreview(pointer.position, true);
         }
 
         private void SendAction(Dictionary<string, object> payload, bool reopen = false)
         {
             if (_pending || _socket == null) return;
             if (!payload.ContainsKey("requestId")) payload["requestId"] = Guid.NewGuid().ToString("N");
+            RoaSocketClient socket = _socket;
+            string action = payload["action"]?.ToString();
+            string ownerAccountId = _state?["isOwner"]?.Value<bool>() == true ? _state["ownerAccountId"]?.ToString() : null;
+            string expectedRoom = action == "enter" && !string.IsNullOrEmpty(ownerAccountId)
+                ? "personalBase#" + ownerAccountId.Substring(0, Math.Min(80, ownerAccountId.Length)) : null;
+            long version = _actionFeedback.Begin(socket.Session?.Id, socket.Session?.RoomId, action, expectedRoom);
             _pending = true;
-            if (_status != null) _status.text = "Сервер проверяет…";
-            _socket.EmitWithAck("personalBaseAction", payload, ack =>
+            if (_status != null) _status.text = _actionFeedback.Message;
+            socket.EmitWithAck("personalBaseAction", payload, ack =>
             {
-                _pending = false;
-                if (ack?["ok"]?.Value<bool>() == true)
+                if (this == null || _socket != socket) return;
+                bool ok = ack?["ok"]?.Value<bool>() == true;
+                if (!_actionFeedback.Complete(version, ok, ack?["timeout"]?.Value<bool>() == true, ack?["error"]?.ToString())) return;
+                _pending = _actionFeedback.Pending;
+                if (_status != null) _status.text = _actionFeedback.Message;
+                if (ok)
                 {
                     JObject state = ack["state"] as JObject;
                     if (state != null) ApplyState(state);
-                    _status.text = "Готово.";
                     if (reopen) Open();
                 }
-                else _status.text = ack?["error"]?.ToString() ?? "Действие отклонено.";
+                else if (ack?["timeout"]?.Value<bool>() == true) ReconcileActionFeedback();
             });
+        }
+
+        private void ReconcileActionFeedback()
+        {
+            if (!_actionFeedback.ObserveLocation(_socket?.Session?.Id, _socket?.Session?.RoomId, _socket?.Session?.LocationId)) return;
+            _pending = _actionFeedback.Pending;
+            if (_status != null) _status.text = _actionFeedback.Message;
         }
 
         private void RefreshUi()
         {
-            if (_summary == null || _list == null) return;
+            if (!IsOpen) return;
+            bool atBase = AtPersonalBase(), mobile = MobileLayout;
+            if (!_rowsDirty && _listAtBase == atBase && _listMobile == mobile && BagMatches())
+            {
+                UpdateVisibleRows();
+                return;
+            }
+            _listAtBase = atBase;
+            _listMobile = mobile;
+            _rowsDirty = false;
+            RememberBag();
             _summary.text = Summary;
-            foreach (Transform child in _list) Destroy(child.gameObject);
+            _rows.Clear();
+            _residentsHeader = -1;
+            CollectRows();
+            _residentsShortcut.gameObject.SetActive(_residentsHeader >= 0);
+            SetListHeight();
+            UpdateVisibleRows(true);
+        }
+
+        private void CollectRows()
+        {
             if (_state == null) return;
             bool available = _state["available"]?.Value<bool>() == true;
             if (!available)
@@ -207,8 +530,10 @@ namespace RealmOfAshes.Game
                 foreach (JToken token in outcomes ?? new JArray())
                 {
                     if (!(token is JObject outcome)) continue;
-                    AddAction(outcome["displayName"]?.ToString() ?? "Оформить", outcome["consequence"]?.ToString() ?? string.Empty,
-                        () => SendAction(new Dictionary<string, object> { ["action"] = "resolveRights", ["outcomeId"] = outcome["id"]?.ToString() ?? "official" }));
+                    AddAction(outcome["displayName"]?.ToString() ?? "Оформить",
+                        "Цена: " + RoaBuildingTierUi.Cost(outcome["cost"] as JObject) + "\n"
+                        + (outcome["consequence"]?.ToString() ?? string.Empty),
+                        () => SendAction(new Dictionary<string, object> { ["action"] = "resolveRights", ["outcomeId"] = outcome["id"]?.ToString() ?? "official" }), 112f);
                 }
                 return;
             }
@@ -227,16 +552,37 @@ namespace RealmOfAshes.Game
                 + " · станции " + (HasAccess("stations") ? "да" : "нет"));
             if (isOwner)
             {
-                AddAction("РАСШИРИТЬ ПЛОЩАДКУ", "Сервер проверит следующий уровень и стоимость.",
-                    () => SendAction(new Dictionary<string, object> { ["action"] = "upgrade" }));
+                int tier = _state["tier"]?.Value<int>() ?? 1;
+                if (_state["nextBaseUpgrade"] is JObject next)
+                    AddAction("УБЕЖИЩЕ T" + tier + " → T" + next["level"],
+                        "Нужно: " + RoaBuildingTierUi.Cost(next["upgradeCost"] as JObject)
+                        + "\nПостройки: " + next["objectLimit"] + " · станции: " + next["stationLimit"] + " · жители: " + next["residentLimit"],
+                        () => SendAction(new Dictionary<string, object> { ["action"] = "upgrade", ["expectedFromTier"] = tier }), 92f);
+                else AddNote("УБЕЖИЩЕ T5 · достигнут максимальный уровень");
+                AddHeader("УЛУЧШЕНИЯ ПОСТРОЕК");
+                var names = new Dictionary<string, string>();
+                if (_state["catalog"]?["objects"] is JArray profiles)
+                    foreach (JObject profile in profiles.Children<JObject>())
+                    {
+                        string key = profile.Value<string>("id");
+                        if (key != null) names[key] = profile.Value<string>("displayName") ?? key;
+                    }
+                if (_state["objects"] is JArray objects)
+                    foreach (JObject placed in objects.Children<JObject>())
+                    {
+                        string typeId = placed.Value<string>("typeId") ?? string.Empty;
+                        AddBuildingRow(placed, names.TryGetValue(typeId, out string name) ? name : typeId);
+                    }
             }
             if (HasAccess("build"))
             {
-                AddHeader("СТРОИТЕЛЬСТВО · ЛКМ поставить · R повернуть · ПКМ отменить");
+                AddHeader(MobileLayout ? "СТРОИТЕЛЬСТВО · коснитесь места, затем «Построить»" : "СТРОИТЕЛЬСТВО · ЛКМ поставить · R повернуть · ПКМ отменить");
                 foreach (JToken token in (_state["catalog"]?["objects"] as JArray) ?? new JArray())
                 {
                     if (!(token is JObject profile)) continue;
-                    string details = profile["category"] + " · " + CostText(profile["cost"] as JObject);
+                    string cost = RoaBuildingTierUi.Cost(profile["cost"] as JObject);
+                    string details = ConstructionCategory(profile["category"]?.ToString()) + " · "
+                        + (cost.Length == 0 ? "без материалов" : cost);
                     AddAction(profile["displayName"]?.ToString() ?? profile["id"]?.ToString(), details, () => BeginBuild(profile));
                 }
             }
@@ -283,6 +629,7 @@ namespace RealmOfAshes.Game
             }
             if (isOwner)
             {
+                _residentsHeader = _rows.Count;
                 AddHeader("ЖИТЕЛИ · ОСТАЮТСЯ НА БАЗЕ И НЕ ХОДЯТ С ИГРОКОМ");
                 JObject residentPopulation = _state["residentPopulation"] as JObject;
                 JObject residentStates = residentPopulation?["states"] as JObject;
@@ -319,6 +666,7 @@ namespace RealmOfAshes.Game
 
         private void RenderWorldObjects()
         {
+            _occupiedPlots.Clear();
             if (!AtPersonalBase()) { ClearWorldObjects(); return; }
             var present = new HashSet<string>();
             JObject[] catalog = ((_state?["catalog"]?["objects"] as JArray) ?? new JArray()).ToObject<JObject[]>();
@@ -330,6 +678,8 @@ namespace RealmOfAshes.Game
                 string id = row["id"]?.ToString();
                 string typeId = row["typeId"]?.ToString();
                 if (string.IsNullOrEmpty(id) || !profiles.TryGetValue(typeId ?? string.Empty, out JObject profile)) continue;
+                _occupiedPlots.Add(PlacementRect(row.Value<float>("x"), row.Value<float>("z"),
+                    FootprintSize(profile), row.Value<float>("rotation")));
                 present.Add(id);
                 if (!_worldObjects.TryGetValue(id, out GameObject view))
                 {
@@ -422,17 +772,20 @@ namespace RealmOfAshes.Game
 
         private static GameObject CreateBaseObject(JObject profile, bool preview)
         {
-            GameObject prefab = RoaApocalypseModels.Environment(profile?["model"]?.ToString());
+            string personalPrefab = profile?.Value<string>("personalPrefab");
+            GameObject prefab = string.IsNullOrEmpty(personalPrefab) ? null
+                : Resources.Load<GameObject>("RealmOfAshes/PersonalBase/" + personalPrefab);
+            if (prefab == null) prefab = RoaApocalypseModels.Environment(profile?["model"]?.ToString());
             if (prefab == null) return null;
             var root = new GameObject("BaseObject:" + profile["id"]);
             GameObject visual = RoaApocalypseVisuals.CreateGrounded(root.transform, prefab);
             if (visual == null) { Destroy(root); return null; }
-            JArray size = profile["size"] as JArray;
             if (!preview)
             {
-                float height = profile["category"]?.ToString() == "structure" ? 2.4f : 1.2f;
+                Vector2 size = FootprintSize(profile);
+                float height = profile.Value<float?>("height") ?? (profile["category"]?.ToString() == "structure" ? 2.4f : 1.2f);
                 var collider = root.AddComponent<BoxCollider>();
-                collider.size = new Vector3(size?[0]?.Value<float>() ?? 1f, height, size?[1]?.Value<float>() ?? 1f);
+                collider.size = new Vector3(size.x, height, size.y);
                 collider.center = Vector3.up * (height * 0.5f);
             }
             else
@@ -450,7 +803,8 @@ namespace RealmOfAshes.Game
             GameObject canvasGo = new GameObject("PersonalBaseCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.transform.SetParent(transform, false);
             _canvas = canvasGo.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _canvas.sortingOrder = 245;
-            RoaUiScale.Apply(canvasGo.GetComponent<CanvasScaler>());
+            _mobileScale = MobileLayout;
+            ApplyUiScale(canvasGo.GetComponent<CanvasScaler>(), _mobileScale);
             _window = new GameObject("PersonalBaseWindow", typeof(RectTransform), typeof(Image));
             _window.transform.SetParent(canvasGo.transform, false);
             RectTransform window = (RectTransform)_window.transform;
@@ -458,40 +812,31 @@ namespace RealmOfAshes.Game
             window.sizeDelta = new Vector2(720f, 720f); window.anchoredPosition = Vector2.zero;
             _window.GetComponent<Image>().color = new Color(0.035f, 0.075f, 0.055f, 0.98f);
             _summary = Label(window, "Summary", 18, TextAnchor.MiddleLeft); Anchor(_summary.rectTransform, new Vector2(0f, 1f), new Vector2(12f, -12f), new Vector2(610f, 54f));
-            Button close = Button(window, "Close", "×", out _); Anchor((RectTransform)close.transform, new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(52f, 42f)); close.onClick.AddListener(Close);
+            Button close = Button(window, "Close", "×", out _); Anchor((RectTransform)close.transform, new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(52f, _mobileScale ? 48f : 42f)); close.onClick.AddListener(Close);
+            _residentsShortcut = Button(window, "ResidentsShortcut", "К жителям", out _);
+            Anchor((RectTransform)_residentsShortcut.transform, new Vector2(1f, 1f), new Vector2(-72f, -12f), new Vector2(104f, 48f));
+            _residentsShortcut.onClick.AddListener(ShowResidents);
+            _residentsShortcut.gameObject.SetActive(false);
             _status = Label(window, "Status", 14, TextAnchor.MiddleLeft); Anchor(_status.rectTransform, new Vector2(0f, 0f), new Vector2(12f, 8f), new Vector2(690f, StatusHeight));
             GameObject scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
             scrollGo.transform.SetParent(window, false); RectTransform sr = (RectTransform)scrollGo.transform;
             sr.anchorMin = Vector2.zero; sr.anchorMax = Vector2.one; sr.offsetMin = new Vector2(12f, 50f); sr.offsetMax = new Vector2(-12f, -72f);
             scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.24f); scrollGo.GetComponent<Mask>().showMaskGraphic = false;
-            _list = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
+            _list = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
             _list.SetParent(sr, false); _list.anchorMin = new Vector2(0f, 1f); _list.anchorMax = new Vector2(1f, 1f); _list.pivot = new Vector2(0.5f, 1f);
             _list.sizeDelta = Vector2.zero; // иначе контейнер на 100 px шире области прокрутки и маска режет края строк
-            var layout = _list.GetComponent<VerticalLayoutGroup>(); layout.spacing = 6f; layout.padding = new RectOffset(8, 8, 8, 8); layout.childControlHeight = true; layout.childForceExpandHeight = false;
-            _list.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            ScrollRect scroll = scrollGo.GetComponent<ScrollRect>(); scroll.content = _list; scroll.horizontal = false;
+            _scroll = scrollGo.GetComponent<ScrollRect>();
+            _scroll.content = _list;
+            RoaUiScroll.Configure(_scroll);
+            _scroll.onValueChanged.AddListener(_ => UpdateVisibleRows());
             _window.SetActive(false);
         }
 
-        private void AddHeader(string text)
+        /// <summary>Локальная читаемая панель под активное сенсорное управление; мировой render scale не меняется.</summary>
+        public static void ApplyUiScale(CanvasScaler scaler, bool mobile)
         {
-            Text label = Label(_list, "Header", 15, TextAnchor.MiddleLeft); label.text = text; label.color = new Color(0.95f, 0.8f, 0.38f); label.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
-        }
-
-        private void AddAction(string title, string details, Action action, float height = 58f)
-        {
-            Button button = Button(_list, "Action", title + "\n" + details, out Text label);
-            label.alignment = TextAnchor.MiddleLeft; label.rectTransform.offsetMin = new Vector2(12f, 4f); label.rectTransform.offsetMax = new Vector2(-12f, -4f);
-            button.gameObject.AddComponent<LayoutElement>().preferredHeight = height; button.onClick.AddListener(() => action());
-        }
-
-        /// <summary>Строка-пояснение в списке: вклад базы. Высота измерена пробой раскладки.</summary>
-        private void AddNote(string text)
-        {
-            Text label = Label(_list, "Note", 14, TextAnchor.MiddleLeft);
-            label.text = text;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap;
-            label.gameObject.AddComponent<LayoutElement>().preferredHeight = NoteHeight;
+            RoaUiScale.Apply(scaler, mobile);
+            if (mobile && scaler != null) scaler.referenceResolution = new Vector2(720f, 405f);
         }
 
         // --- вклад жителей: чистые форматтеры, их проверяет проба -------------------
@@ -531,7 +876,7 @@ namespace RealmOfAshes.Game
                 case "repairCostPct": return "ремонт дома " + Percent(-value);
                 case "weaponWearPct": return "износ оружия при стрельбе " + Percent(value);
                 case "medicineOutputPct": return "выход лекарств " + Percent(value);
-                case "filterOutputPct": return "выход фильтров " + Percent(value);
+                case "filterOutputPct": return "выход реагентов базы " + Percent(value);
                 case "foodOutputPct": return "выход еды " + Percent(value);
                 case "injuryRecoveryPct": return "сумка врача дома " + Percent(value);
                 case "maxHpFlat": return "макс. ОЗ " + SignedNumber(Mathf.RoundToInt(value));
@@ -542,8 +887,8 @@ namespace RealmOfAshes.Game
                 case "storageCapacityPct": return "склад " + Percent(value);
                 case "productionSpeedPct": return "скорость станков " + Percent(value);
                 case "guestPermissionSlots": return "гостевые записи " + SignedNumber(Mathf.RoundToInt(value));
-                case "waterUsePct": return "вода грядки " + Percent(value) + " (не меньше 1 за цикл)";
-                case "scrapPerHour": return "лом " + SignedNumber(Mathf.RoundToInt(value)) + "/ч";
+                case "herbInputSavingPct": return "экономия трав " + Percent(value) + " (не меньше 1 за цикл)";
+                case "orePerHour": return "руда " + SignedNumber(Mathf.RoundToInt(value)) + "/ч";
                 default: return string.Empty;
             }
         }
@@ -594,14 +939,24 @@ namespace RealmOfAshes.Game
             return (value > 0 ? "+" : value < 0 ? "−" : string.Empty) + Mathf.Abs(value);
         }
 
-        private static string CostText(JObject cost)
+        private static string ConstructionCategory(string category)
         {
-            if (cost == null || !cost.HasValues) return "без материалов";
-            var parts = new List<string>(); foreach (var entry in cost) parts.Add(entry.Key + " " + entry.Value); return string.Join(" · ", parts);
+            switch (category)
+            {
+                case "structure": return "Конструкция";
+                case "furniture": return "Мебель";
+                case "utility": return "Оборудование";
+                case "generator": return "Генератор";
+                case "water": return "Водоснабжение";
+                case "storage": return "Хранилище";
+                case "station": return "Станция";
+                case "production": return "Производство";
+                default: return "Постройка";
+            }
         }
         private static string Signed(int value) { return value > 0 ? "+" + value : value.ToString(); }
         private static Text Label(Transform parent, string name, int size, TextAnchor align) { var go = new GameObject(name, typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false); var text = go.GetComponent<Text>(); text.font = RoaUiFont.Default; text.fontSize = size; text.alignment = align; text.color = new Color(0.72f, 0.92f, 0.68f); return text; }
-        private static Button Button(Transform parent, string name, string value, out Text label) { var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(parent, false); go.GetComponent<Image>().color = new Color(0.1f, 0.2f, 0.14f, 0.98f); label = Label(go.transform, "Label", 14, TextAnchor.MiddleCenter); label.text = value; label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = new Vector2(4f, 2f); label.rectTransform.offsetMax = new Vector2(-4f, -2f); return go.GetComponent<Button>(); }
+        private static Button Button(Transform parent, string name, string value, out Text label, Type buttonType = null) { var go = new GameObject(name, typeof(RectTransform), typeof(Image), buttonType ?? typeof(Button)); go.transform.SetParent(parent, false); go.GetComponent<Image>().color = new Color(0.1f, 0.2f, 0.14f, 0.98f); label = Label(go.transform, "Label", 14, TextAnchor.MiddleCenter); label.text = value; label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = new Vector2(4f, 2f); label.rectTransform.offsetMax = new Vector2(-4f, -2f); return go.GetComponent<Button>(); }
         private static void Anchor(RectTransform rect, Vector2 anchor, Vector2 pos, Vector2 size) { rect.anchorMin = rect.anchorMax = anchor; rect.pivot = anchor; rect.anchoredPosition = pos; rect.sizeDelta = size; }
     }
 }

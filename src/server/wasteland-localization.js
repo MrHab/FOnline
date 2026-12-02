@@ -1,25 +1,46 @@
 'use strict';
 
+const replacements = [
+  ['Дорожный аванпост Старого Клима', 'Застава 17'],
+  ['Караванный двор Старого Клима', 'Ключи'],
+  ['Патруль Старого Клима', 'Дозор Управы'],
+  ['Дорога к Старому Климу', 'Дорога к Ключам'],
+  ['Старого Клима', 'Управы'],
+  ['Старый Клим', 'Управа'],
+  ['Ополчение Свалочного поста', 'Ополчение Вольных артелей'],
+  ['Старший ополченец Свалочного поста', 'Старший ополченец Вольных артелей'],
+  ['Ополченец Свалочного поста', 'Ополченец Вольных артелей'],
+  ['Охрана Ретранслятора', 'Охрана Контура'],
+  ['Союз Свалочного поста', 'Вольные артели'],
+  ['Техники Ретранслятора', 'Контур'],
+  ['Свалочного поста', 'Раздолья'],
+  ['Свалочный пост', 'Раздолье'],
+  ['Станция Ретранслятор', 'Контур-3'],
+  ['Ретранслятора', 'Контура'],
+  ['Ретранслятор', 'Контур'],
+  ['Old Klim Supply Caravan', 'Снабженческий караван Управы'],
+  ['Old Klim Road Patrol', 'Дозор Управы'],
+  ['Road Raider Band', 'Дорожная банда рейдеров'],
+  ['Mutant Roamers', 'Бродячие супермутанты'],
+  ['Old Klim Caravan Yard', 'Ключи'],
+  ['Old Klim', 'Управа'],
+  ['Free Caravans', 'Лига Тракта'],
+  ['Wasteland Wildlife', 'Дикие твари пустоши'],
+  ['Neutral Wastelanders', 'Нейтральные жители пустоши'],
+  ['Raider ambush', 'Засада рейдеров'],
+  ['Raiders vs patrol', 'Рейдеры против патруля'],
+  ['Raiders', 'Рейдеры'],
+  ['Mutants', 'Супермутанты'],
+  [' delivered supplies to ', ' доставил груз в '],
+  [' loaded resources at ', ' загрузился в '],
+  [' accumulated resources.', ': накоплены ресурсы.']
+];
+
 function localizeLegacyWorldText(value = '') {
   let text = String(value || '');
-  const replacements = [
-    ['Old Klim Supply Caravan', 'Снабженческий караван Управы'],
-    ['Old Klim Road Patrol', 'Дозор Управы'],
-    ['Road Raider Band', 'Дорожная банда рейдеров'],
-    ['Mutant Roamers', 'Бродячие супермутанты'],
-    ['Old Klim Caravan Yard', 'Ключи'],
-    ['Free Caravans', 'Лига Тракта'],
-    ['Wasteland Wildlife', 'Дикие твари пустоши'],
-    ['Neutral Wastelanders', 'Нейтральные жители пустоши'],
-    ['Raider ambush', 'Засада рейдеров'],
-    ['Raiders vs patrol', 'Рейдеры против патруля'],
-    ['Raiders', 'Рейдеры'],
-    ['Mutants', 'Супермутанты'],
-    [' delivered supplies to ', ' доставил груз в '],
-    [' loaded resources at ', ' загрузился в '],
-    [' accumulated resources.', ': накоплены ресурсы.']
-  ];
-  replacements.forEach(([from, to]) => { text = text.split(from).join(to); });
+  for (const [from, to] of replacements) {
+    if (text.includes(from)) text = text.replaceAll(from, to);
+  }
   return text;
 }
 

@@ -1,0 +1,142 @@
+{
+  "schema": "kromka.lair-art-delivery.v1",
+  "scope": "Six preserved standalone sculptures and references; approved game-sized variants documented separately",
+  "assets": [
+    {
+      "species": "gari",
+      "name": "Сухой корневой лаз",
+      "sha256": "d1f07d8243ee2ad7e0a1cc80c670ad4a7ff06432a0cae341d03cc879cd76b73a",
+      "triangles": 59920,
+      "nativeDimensions": [
+        1.5273683071136475,
+        1.890928030014038,
+        0.6905912756919861
+      ],
+      "dimensions": [
+        1.5273683071136475,
+        1.890928030014038,
+        0.6905912756919861
+      ],
+      "groundConstruction": "nativeFooting",
+      "model": "art/models/lairs/gari/gari-lair.glb",
+      "reference": "art/concepts/lairs/gari.png",
+      "integration": "not installed",
+      "scaleDecision": "user approved separate enlarged variants",
+      "gameScaleFactor": 6,
+      "gameScaleModel": "art/models/lairs/gari/game-scale/gari-lair.glb"
+    },
+    {
+      "species": "listener",
+      "name": "Тихий каменный навес",
+      "sha256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+      "triangles": 62042,
+      "nativeDimensions": [
+        1.8998782634735107,
+        1.2565332651138306,
+        0.7949842214584351
+      ],
+      "dimensions": [
+        2.8362364768981934,
+        1.5775114297866821,
+        0.9129191637039185
+      ],
+      "groundConstruction": "volumeUnion",
+      "model": "art/models/lairs/listener/listener-lair.glb",
+      "reference": "art/concepts/lairs/listener.png",
+      "integration": "not installed",
+      "scaleDecision": "user approved separate enlarged variants",
+      "gameScaleFactor": 4.5,
+      "gameScaleModel": "art/models/lairs/listener/game-scale/listener-lair.glb"
+    },
+    {
+      "species": "rykhlyak",
+      "name": "Взрытая лёжка",
+      "sha256": "641a872636b760c5742201db7241fa7406815f3784d5cbfe97ad429bc98d7097",
+      "triangles": 66922,
+      "nativeDimensions": [
+        1.6814582347869873,
+        1.8940789699554443,
+        0.3871350884437561
+      ],
+      "dimensions": [
+        2.2938966751098633,
+        2.3779163360595703,
+        0.4702373743057251
+      ],
+      "groundConstruction": "volumeUnion",
+      "model": "art/models/lairs/rykhlyak/rykhlyak-lair.glb",
+      "reference": "art/concepts/lairs/rykhlyak.png",
+      "integration": "not installed",
+      "scaleDecision": "user approved separate enlarged variants",
+      "gameScaleFactor": 4,
+      "gameScaleModel": "art/models/lairs/rykhlyak/game-scale/rykhlyak-lair.glb"
+    },
+    {
+      "species": "dustling",
+      "name": "Рыхлая сотовая колония",
+      "sha256": "11bfba5150881250ac05274378e8f203bd25d3e27d822854087ea1e9fbf48e9c",
+      "triangles": 55510,
+      "nativeDimensions": [
+        1.9010324478149414,
+        1.8599940538406372,
+        0.9214687943458557
+      ],
+      "dimensions": [
+        3.193422794342041,
+        3.269174575805664,
+        0.9855906963348389
+      ],
+      "model": "art/models/lairs/dustling/dustling-lair.glb",
+      "reference": "art/concepts/lairs/dustling.png",
+      "integration": "not installed",
+      "scaleDecision": "user approved separate enlarged variants",
+      "gameScaleFactor": 6,
+      "gameScaleModel": "art/models/lairs/dustling/game-scale/dustling-lair.glb"
+    },
+    {
+      "species": "fold",
+      "name": "Пролом лечебного модуля",
+      "sha256": "0363d8bbbc23fed85cb6c4f764e196106bc25a1c695359a3f1b266f2e5a67598",
+      "triangles": 64418,
+      "nativeDimensions": [
+        1.848054051399231,
+        1.9058003425598145,
+        1.0792287588119507
+      ],
+      "dimensions": [
+        2.5211715698242188,
+        2.392632007598877,
+        1.1442286968231201
+      ],
+      "model": "art/models/lairs/fold/fold-lair.glb",
+      "reference": "art/concepts/lairs/fold.png",
+      "integration": "not installed",
+      "scaleDecision": "user approved separate enlarged variants",
+      "gameScaleFactor": 3,
+      "gameScaleModel": "art/models/lairs/fold/game-scale/fold-lair.glb"
+    },
+    {
+      "species": "lantern",
+      "name": "Стадная лежанка",
+      "sha256": "1c673fdcbfd4f39b9078132e7e3a7676ac3e8f63121dd1abc4c15d0c743dbda0",
+      "triangles": 72210,
+      "nativeDimensions": [
+        1.5333728790283203,
+        1.8977794647216797,
+        0.2877766489982605
+      ],
+      "dimensions": [
+        2.091874122619629,
+        2.3825621604919434,
+        0.3520117998123169
+      ],
+      "groundConstruction": "volumeUnion",
+      "model": "art/models/lairs/lantern/lantern-lair.glb",
+      "reference": "art/concepts/lairs/lantern.png",
+      "integration": "not installed",
+      "scaleDecision": "user approved separate enlarged variants",
+      "gameScaleFactor": 4,
+      "gameScaleModel": "art/models/lairs/lantern/game-scale/lantern-lair.glb"
+    }
+  ]
+}

@@ -11,8 +11,17 @@ namespace RealmOfAshes.Game
     {
         private GameObject _apocalypseCompass;
         private RectTransform _apocalypseCompassTape;
+        private Text _navigationHeading, _navigationCaption;
+        private readonly RectTransform[] _navigationTicks = new RectTransform[9];
+        private readonly Text[] _navigationTickLabels = new Text[9];
+        private int _navigationStep = int.MinValue;
+        private bool _navigationLayoutSet, _navigationMobile, _navigationNarrow;
+        private static readonly string[] NavigationSides = { "С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ" };
+        private static readonly string[] NavigationReadouts = BuildNavigationReadouts();
+        private static readonly string[] NavigationTickCaptions = BuildNavigationTickCaptions();
         private GameObject _apocalypseActionBar;
         private readonly Image[] _apocalypseSlotIcons = new Image[RoaQuickbar.SlotCount];
+        private readonly Text[] _artifactCooldownLabels = new Text[RoaQuickbar.SlotCount];
         private RectTransform _apocalypseApLampRow;
         private GameObject _apocalypseApLampSample;
         private readonly List<RectTransform> _apocalypseApLamps = new List<RectTransform>();
@@ -29,95 +38,177 @@ namespace RealmOfAshes.Game
         private GameObject _apocalypseLevelUp;
         private Text _apocalypseLevelNumber;
         private Image _apocalypseCursor;
+        private Material _hudReadableTextMaterial;
         private int _observedLevel = -1;
         private float _levelUpUntil;
 
+        private static string[] BuildNavigationReadouts()
+        {
+            var labels = new string[360];
+            for (int i = 0; i < labels.Length; i++) labels[i] = NavigationSides[((i + 22) / 45) % 8] + " · " + i.ToString("000") + "°";
+            return labels;
+        }
+
+        private static string[] BuildNavigationTickCaptions()
+        {
+            var labels = new string[24];
+            for (int i = 0; i < labels.Length; i++) labels[i] = i % 3 == 0 ? NavigationSides[i / 3] : (i * 15).ToString();
+            return labels;
+        }
+
+        private void BuildNavigationCompass()
+        {
+            RectTransform panel = PanelRect("ApocalypseCompass", _safeRoot, new Vector2(.5f, 1f),
+                new Vector2(.5f, 1f), new Vector2(0f, -12f), new Vector2(288f, 42f));
+            _apocalypseCompass = panel.gameObject;
+            _navigationCaption = NavigationLabel("CourseCaption", panel, new Vector2(12f, -4f), new Vector2(62f, 12f), 8,
+                TextAnchor.MiddleLeft, MutedInk);
+            _navigationCaption.text = "КУРС";
+            _navigationHeading = NavigationLabel("Course", panel, new Vector2(12f, -17f), new Vector2(92f, 24f), 15,
+                TextAnchor.MiddleLeft, ActionAmber);
+            _navigationHeading.text = "—";
+            RectTransform tape = Rect("HeadingTape", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(102f, -7f), new Vector2(174f, 28f));
+            tape.gameObject.AddComponent<RectMask2D>();
+            _apocalypseCompassTape = tape;
+            for (int i = 0; i < _navigationTicks.Length; i++)
+            {
+                RectTransform tick = Rect("Bearing" + i, tape, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
+                    new Vector2(.5f, 1f), Vector2.zero, new Vector2(32f, 28f));
+                _navigationTicks[i] = tick;
+                RectTransform line = Rect("Tick", tick, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
+                    new Vector2(.5f, 1f), Vector2.zero, new Vector2(1f, 5f));
+                Image stroke = line.gameObject.AddComponent<Image>();stroke.color = Border;stroke.raycastTarget = false;
+                _navigationTickLabels[i] = NavigationLabel("Label", tick, new Vector2(0f, -9f), new Vector2(32f, 18f), 10,
+                    TextAnchor.MiddleCenter, MutedInk);
+            }
+            RectTransform cursor = Rect("CourseNeedle", tape, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
+                new Vector2(.5f, 1f), Vector2.zero, new Vector2(2f, 8f));
+            Image needle = cursor.gameObject.AddComponent<Image>();needle.color = ActionAmber;needle.raycastTarget = false;
+            panel.gameObject.SetActive(false);
+        }
+
+        private void RefreshNavigationCompass(bool mobile)
+        {
+            bool narrow = mobile && _safeRoot.rect.width < 900f;
+            if (!_navigationLayoutSet || _navigationMobile != mobile || _navigationNarrow != narrow)
+            {
+                _navigationLayoutSet = true;_navigationMobile = mobile;_navigationNarrow = narrow;
+                RectTransform panel = (RectTransform)_apocalypseCompass.transform;
+                panel.anchorMin = panel.anchorMax = narrow ? new Vector2(0f, 1f) : new Vector2(.5f, 1f);
+                panel.pivot = narrow ? new Vector2(0f, 1f) : new Vector2(.5f, 1f);
+                panel.anchoredPosition = narrow ? new Vector2(12f, -126f) : new Vector2(0f, -12f);
+                panel.sizeDelta = new Vector2(narrow ? 108f : 288f, 42f);
+                panel.localScale = Vector3.one * (mobile ? 1.25f : 1f);
+                _apocalypseCompassTape.gameObject.SetActive(!narrow);
+                _navigationHeading.fontSize = (mobile ? 18 : 15) * NavigationFontDensity;
+                _navigationCaption.fontSize = (mobile ? 12 : 9) * NavigationFontDensity;
+                for (int i = 0; i < _navigationTickLabels.Length; i++) _navigationTickLabels[i].fontSize = (mobile ? 14 : 11) * NavigationFontDensity;
+            }
+            // This retains the existing player/aim heading; it is not camera yaw.
+            if (_minimap == null || !_minimap.HasPlayer)
+            {
+                _navigationHeading.text = "—";
+                _apocalypseCompassTape.gameObject.SetActive(false);
+                return;
+            }
+            _apocalypseCompassTape.gameObject.SetActive(!narrow);
+            float heading = Mathf.Repeat(_minimap.PlayerHeading, 360f);
+            int degrees = Mathf.RoundToInt(heading) % 360;
+            if (_navigationHeading.text != NavigationReadouts[degrees]) _navigationHeading.text = NavigationReadouts[degrees];
+            int step = Mathf.FloorToInt(heading / 15f);
+            float fraction = heading / 15f - step;
+            for (int i = 0; i < _navigationTicks.Length; i++)
+            {
+                _navigationTicks[i].anchoredPosition = new Vector2((i - 4 - fraction) * 30f, 0f);
+                if (_navigationStep != step)
+                {
+                    int bearing = (step + i - 4 + 24) % 24;
+                    _navigationTickLabels[i].text = NavigationTickCaptions[bearing];
+                    _navigationTickLabels[i].color = bearing % 3 == 0 ? Ink : MutedInk;
+                }
+            }
+            _navigationStep = step;
+        }
+
+
+        private Text _apocalypseApValue;
+
         private bool TryBuildApocalypseActionBar(RectTransform panel)
         {
-            GameObject source = Resources.Load<GameObject>(
-                "ApocalypseHud/HUD_Apocalypse_HotBar_03");
-            Transform sourceItems = source != null ? source.transform.Find("ActionBar") : null;
-            if (sourceItems == null) return false;
-            for (int i = 0; i < RoaQuickbar.SlotCount; i++)
-                if (sourceItems.Find("Item_" + i.ToString("00")) == null) return false;
-            if (sourceItems.Find("Item_00/Greeble_MetalValve01") == null) return false;
-
-            Image panelBackground = panel.GetComponent<Image>();
-            if (panelBackground != null) panelBackground.enabled = false;
-            Outline panelBorder = panel.GetComponent<Outline>();
-            if (panelBorder != null) panelBorder.enabled = false;
-
-            _apocalypseActionBar = Instantiate(source, panel, false);
-            _apocalypseActionBar.name = "ApocalypseHotBar";
+            // Keep item icons, cooldowns and real Button callbacks; the HUD shell
+            // is lightweight geometry rather than the decorative machinery rig.
+            panel.GetComponent<Image>().enabled = false;
+            panel.GetComponent<Outline>().enabled = false;
+            _apocalypseActionBar = new GameObject("ApocalypseHotBar", typeof(RectTransform));
             RectTransform bar = (RectTransform)_apocalypseActionBar.transform;
+            bar.SetParent(panel, false);
             bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
             bar.anchoredPosition = new Vector2(0f, 50f);
+            bar.sizeDelta = new Vector2(800f, 190f);
             bar.localScale = Vector3.one * 0.5f;
-            panel.sizeDelta = new Vector2(800f, 170f);
-            foreach (Animator animator in bar.GetComponentsInChildren<Animator>(true))
-                animator.enabled = false;
-            foreach (Graphic graphic in bar.GetComponentsInChildren<Graphic>(true))
-            {
-                graphic.raycastTarget = false;
-                if (!(graphic is Image)) graphic.enabled = false;
-            }
-
-            Transform items = bar.Find("ActionBar");
+            Image tray = bar.gameObject.AddComponent<Image>();
+            ApplyMatteSurface(tray, Panel);tray.raycastTarget = false;
+            panel.sizeDelta = new Vector2(400f, 190f);
+            RectTransform items = Rect("ActionBar", bar, new Vector2(.5f, 0f), new Vector2(.5f, 0f),
+                new Vector2(.5f, 0f), Vector2.zero, new Vector2(800f, 120f));
+            RectTransform retiredFrame = Rect("Frame", items, Vector2.zero, Vector2.one,
+                new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
+            retiredFrame.gameObject.SetActive(false);
             for (int i = 0; i < RoaQuickbar.SlotCount; i++)
             {
                 int index = i;
-                Transform slot = items.Find("Item_" + i.ToString("00"));
-                Button button = slot.GetComponent<Button>();
-                if (button == null) return false;
-                button.onClick = new Button.ButtonClickedEvent();
-                button.onClick.AddListener(() => _quickbar?.TriggerSlot(index));
-                Image plate = slot.GetComponent<Image>();
-                if (plate != null) plate.raycastTarget = true;
-                foreach (string part in new[] { "Highlighted", "Selected",
-                    "Item/Slider - Vertical" })
-                {
-                    Transform child = slot.Find(part);
-                    if (child != null) child.gameObject.SetActive(false);
-                }
-                Transform lamp = slot.Find("Greeble_MetalValve01");
-                if (lamp != null)
-                {
-                    if (i == 0) _apocalypseApLampSample = lamp.gameObject;
-                    lamp.gameObject.SetActive(false);
-                }
-                Transform icon = slot.Find("Item/Icon");
-                if (icon != null)
-                {
-                    _apocalypseSlotIcons[i] = icon.GetComponent<Image>();
-                    if (_apocalypseSlotIcons[i] != null)
-                        _apocalypseSlotIcons[i].enabled = false;
-                }
+                RectTransform slot = Rect("Item_" + i.ToString("00"), items,
+                    new Vector2(.5f, 0f), new Vector2(.5f, 0f), new Vector2(.5f, 0f),
+                    new Vector2((i - 2.5f) * (800f / 6f), 0f), new Vector2(126f, 120f));
+                Image plate = slot.gameObject.AddComponent<Image>();
+                ApplyMatteSurface(plate, new Color(.115f, .14f, .16f, 1f));plate.raycastTarget = true;
+                Button button = slot.gameObject.AddComponent<Button>();button.targetGraphic = plate;
+                ColorBlock colors = button.colors;
+                colors.normalColor = Color.white;
+                colors.highlightedColor = new Color(1.30f, 1.30f, 1.30f, 1f);
+                colors.selectedColor = colors.highlightedColor;
+                colors.pressedColor = new Color(.75f, .75f, .75f, 1f);
+                colors.disabledColor = new Color(.55f, .55f, .55f, 1f);
+                button.colors = colors;
+                button.onClick.AddListener(() => UseHudSlot(index));
                 _slotButtons[i] = button;
+                RectTransform selected = Rect("Selected", slot, Vector2.zero, new Vector2(1f, 0f),
+                    new Vector2(.5f, 0f), new Vector2(0f, 0f), new Vector2(-20f, 4f));
+                Image selectedImage = selected.gameObject.AddComponent<Image>();
+                selectedImage.color = ActionAmber;selectedImage.raycastTarget = false;selected.gameObject.SetActive(false);
+                RectTransform icon = Rect("ItemIcon", slot, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                    new Vector2(.5f, .5f), new Vector2(0f, -3f), new Vector2(76f, 70f));
+                _apocalypseSlotIcons[i] = icon.gameObject.AddComponent<Image>();
+                _apocalypseSlotIcons[i].preserveAspect = true;_apocalypseSlotIcons[i].raycastTarget = false;
+                _apocalypseSlotIcons[i].enabled = false;
+                _slotTexts[i] = Label("LiveSlotLabel_" + i, slot, new Vector2(12f, -7f),
+                    new Vector2(40f, 40f), 24, TextAnchor.UpperLeft, MutedInk);
+                _slotTexts[i].text = (i + 1).ToString();
+                Text cooldown = Label("ArtifactCooldown", slot, Vector2.zero, new Vector2(116f, 48f),
+                    34, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
+                cooldown.rectTransform.anchorMin = cooldown.rectTransform.anchorMax = new Vector2(.5f, .5f);
+                cooldown.rectTransform.pivot = new Vector2(.5f, .5f);
+                _artifactCooldownLabels[i] = cooldown;
             }
-
-            GameObject lampRow = new GameObject("ActionPointLamps", typeof(RectTransform));
-            _apocalypseApLampRow = (RectTransform)lampRow.transform;
-            _apocalypseApLampRow.SetParent(bar, false);
-            _apocalypseApLampRow.anchorMin = _apocalypseApLampRow.anchorMax =
-                new Vector2(0.5f, 0f);
-            _apocalypseApLampRow.pivot = new Vector2(0.5f, 0f);
-            _apocalypseApLampRow.anchoredPosition = Vector2.zero;
-            _apocalypseApLampRow.sizeDelta = new Vector2(800f, 260f);
-            for (int i = 0; i < RoaQuickbar.SlotCount; i++)
-            {
-                Text number = Label("LiveSlotLabel_" + i, bar, Vector2.zero,
-                    new Vector2(78f, 42f), 30, TextAnchor.MiddleCenter,
-                    Color.white);
-                RectTransform label = number.rectTransform;
-                label.anchorMin = label.anchorMax = new Vector2(0.5f, 0f);
-                label.pivot = new Vector2(0.5f, 0.5f);
-                label.anchoredPosition = new Vector2((i - 2.5f) * 133f, -25f);
-                number.text = (i + 1).ToString();
-                _slotTexts[i] = number;
-            }
-            _quickStatus = Label("Status", panel, new Vector2(10f, 5f),
-                new Vector2(778f, 18f), 11, TextAnchor.MiddleCenter, MutedInk);
+            _apocalypseApLampRow = Rect("ActionPointLamps", bar, new Vector2(.5f, 0f), new Vector2(.5f, 0f),
+                new Vector2(.5f, 0f), Vector2.zero, new Vector2(800f, 190f));
+            RectTransform sample = Rect("ActionPointSample", bar, new Vector2(.5f, 0f), new Vector2(.5f, 0f),
+                new Vector2(.5f, .5f), Vector2.zero, new Vector2(70f, 8f));
+            Image sampleBack = sample.gameObject.AddComponent<Image>();
+            sampleBack.color = new Color(.20f, .24f, .25f, 1f);sampleBack.raycastTarget = false;
+            RectTransform glow = Rect("Valve_Active", sample, Vector2.zero, Vector2.one,
+                new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
+            Image glowImage = glow.gameObject.AddComponent<Image>();glowImage.color = HpHealthy;glowImage.raycastTarget = false;
+            _apocalypseApLampSample = sample.gameObject;sample.gameObject.SetActive(false);
+            _apocalypseApValue = Label("ActionPointValue", bar, new Vector2(-400f, 184f), new Vector2(300f, 38f),
+                30, TextAnchor.MiddleLeft, MutedInk);
+            _apocalypseApValue.rectTransform.anchorMin = _apocalypseApValue.rectTransform.anchorMax = new Vector2(.5f, 0f);
+            _quickStatus = Label("Status", bar, new Vector2(400f, 184f), new Vector2(450f, 38f),
+                24, TextAnchor.MiddleRight, MutedInk);
+            _quickStatus.rectTransform.anchorMin = _quickStatus.rectTransform.anchorMax = new Vector2(.5f, 0f);
+            _quickStatus.rectTransform.pivot = new Vector2(1f, 1f);
             return true;
         }
 
@@ -129,7 +220,7 @@ namespace RealmOfAshes.Game
             for (int i = 0; i < _slotButtons.Length; i++)
             {
                 string item = i < _quickbar.Slots.Count ? _quickbar.Slots[i] : string.Empty;
-                Sprite sprite = RoaApocalypseItemIcons.For(item);
+                Sprite sprite = RoaApocalypseItemIcons.For(_quickbar.SlotItemId(i));
                 Image icon = _apocalypseSlotIcons[i];
                 if (icon != null)
                 {
@@ -142,6 +233,14 @@ namespace RealmOfAshes.Game
                 Transform selected = _slotButtons[i].transform.Find("Selected");
                 if (selected != null)
                     selected.gameObject.SetActive(_quickbar.IsSlotActive(i));
+                if (_artifactCooldownLabels[i] != null)
+                {
+                    float remaining = _quickbar.SlotCooldownSeconds(i);
+                    _artifactCooldownLabels[i].fontSize = MobileHudMode ? 52 : 34;
+                    _artifactCooldownLabels[i].rectTransform.sizeDelta = new Vector2(116f, MobileHudMode ? 76f : 48f);
+                    _artifactCooldownLabels[i].rectTransform.anchoredPosition = new Vector2(0f, MobileHudMode ? -14f : -24f);
+                    _artifactCooldownLabels[i].text = remaining > 0f ? Mathf.CeilToInt(remaining) + " с" : string.Empty;
+                }
             }
             _quickStatus.text = _quickbar.CanvasStatus;
         }
@@ -165,25 +264,48 @@ namespace RealmOfAshes.Game
             }
 
             int lit = Mathf.Clamp(Mathf.FloorToInt(currentAp), 0, count);
-            int columns = count <= 12 ? count : count <= 24 ? 12
-                : Mathf.CeilToInt(count / 3f);
-            float pitch = columns > 0 ? Mathf.Min(105f, 720f / columns) : 105f;
-            float scale = Mathf.Min(0.48f, pitch * 0.8f / 120f);
+            int columns = count <= 24 ? count : Mathf.CeilToInt(count / 3f);
+            float barWidth = CompactQuickbarLayout ? 720f : 800f;
+            float innerWidth = barWidth - 32f;
+            float pitch = columns > 0 ? innerWidth / columns : innerWidth;
             for (int i = 0; i < _apocalypseApLamps.Count; i++)
             {
                 RectTransform lamp = _apocalypseApLamps[i];
-                bool shown = i < count;
-                lamp.gameObject.SetActive(shown);
+                bool shown = i < count;lamp.gameObject.SetActive(shown);
                 if (!shown) continue;
                 int row = i / columns;
                 int rowCount = Mathf.Min(columns, count - row * columns);
                 int column = i % columns;
-                lamp.anchoredPosition = new Vector2(
-                    (column - (rowCount - 1) * 0.5f) * pitch, 190f + row * 55f);
-                lamp.localScale = Vector3.one * scale;
+                lamp.anchoredPosition = new Vector2((column - (rowCount - 1) * .5f) * pitch, 140f + row * 14f);
+                lamp.localScale = Vector3.one;lamp.sizeDelta = new Vector2(Mathf.Max(2f, pitch - 5f), 7f);
                 Transform glow = lamp.Find("Valve_Active");
                 if (glow != null) glow.gameObject.SetActive(i < lit);
             }
+            if (_apocalypseApValue != null)
+            {
+                _apocalypseApValue.text = "ОД  " + currentAp.ToString("0.#") + " / " + count;
+                float textHeight = Mathf.Max(44f, Mathf.Ceil(Mathf.Max(
+                    _apocalypseApValue.preferredHeight, _quickStatus.preferredHeight)) + 4f);
+                float headerTop = 152f + textHeight
+                    + (columns > 0 ? (Mathf.Max(0, count - 1) / columns) * 14f : 0f);
+                ((RectTransform)_apocalypseActionBar.transform).sizeDelta = new Vector2(barWidth, headerTop + 8f);
+                _apocalypseApValue.rectTransform.sizeDelta = new Vector2(innerWidth * .375f, textHeight);
+                _quickStatus.rectTransform.sizeDelta = new Vector2(innerWidth * .5625f, textHeight);
+                _apocalypseApValue.rectTransform.anchoredPosition = new Vector2(-innerWidth * .5f, headerTop);
+                _quickStatus.rectTransform.anchoredPosition = new Vector2(innerWidth * .5f, headerTop);
+            }
+        }
+
+        private static TextMeshProUGUI ModernWeaponLabel(string name, RectTransform parent,
+            Vector2 position, Vector2 size, float fontSize, TextAlignmentOptions alignment)
+        {
+            RectTransform rect = Rect(name, parent, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), position, size);
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.fontSize = fontSize;text.color = Ink;text.alignment = alignment;
+            text.enableAutoSizing = true;text.fontSizeMin = fontSize - 2f;text.fontSizeMax = fontSize;
+            text.textWrappingMode = TextWrappingModes.NoWrap;text.overflowMode = TextOverflowModes.Ellipsis;
+            text.raycastTarget = false;return text;
         }
 
         private void BuildApocalypseReferenceOverlays()
@@ -197,7 +319,6 @@ namespace RealmOfAshes.Game
                 RectTransform rect = (RectTransform)_apocalypseQuest.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
                 rect.pivot = new Vector2(1f, 1f);
-                rect.anchoredPosition = new Vector2(108f, -225f);
                 rect.localScale = Vector3.one * 0.27f;
                 _apocalypseQuestTitle = rect.Find(
                     "Content/HUD_ChapterHeader/Content/Label_Location")
@@ -217,82 +338,38 @@ namespace RealmOfAshes.Game
                 _apocalypseQuest.SetActive(false);
             }
 
-            GameObject weaponPrefab = Resources.Load<GameObject>(
-                "ApocalypseHud/HUD_Apocalypse_CurrentWeapon_02");
-            if (weaponPrefab != null)
+            RectTransform weapon = PanelRect("ApocalypseEquippedWeapon", _safeRoot,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-16f, 16f), new Vector2(216f, 112f));
+            _apocalypseWeapon = weapon.gameObject;
+            weapon.localScale = Vector3.one * .8f;
+            _apocalypseWeaponName = ModernWeaponLabel("Label_GunName", weapon,
+                new Vector2(12f, -10f), new Vector2(192f, 28f), 18f, TextAlignmentOptions.TopLeft);
+            _apocalypseWeaponName.color = MutedInk;
+            _apocalypseWeaponAmmo = ModernWeaponLabel("Label_AmmoCount", weapon,
+                new Vector2(88f, -40f), new Vector2(116f, 56f), 32f, TextAlignmentOptions.MidlineRight);
+            RectTransform weaponIcon = Rect("Icon_CurrentWeapon", weapon, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(12f, -40f), new Vector2(64f, 46f));
+            _apocalypseWeaponIcon = weaponIcon.gameObject.AddComponent<Image>();
+            _apocalypseWeaponIcon.preserveAspect = true;_apocalypseWeaponIcon.raycastTarget = false;
+            for (int i = 0; i < _apocalypseBullets.Length; i++)
             {
-                _apocalypseWeapon = Instantiate(weaponPrefab, _safeRoot, false);
-                _apocalypseWeapon.name = "ApocalypseEquippedWeapon";
-                RectTransform rect = (RectTransform)_apocalypseWeapon.transform;
-                rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
-                rect.pivot = new Vector2(1f, 0f);
-                rect.anchoredPosition = new Vector2(-16f, 16f);
-                rect.localScale = Vector3.one * 0.36f;
-                _apocalypseWeaponName = rect.Find("Label_GunName")
-                    ?.GetComponent<TextMeshProUGUI>();
-                _apocalypseWeaponAmmo = rect.Find("Label_AmmoCount")
-                    ?.GetComponent<TextMeshProUGUI>();
-                if (_apocalypseWeaponName != null)
-                {
-                    _apocalypseWeaponName.fontSize = 52f;
-                    _apocalypseWeaponName.enableAutoSizing = true;
-                    _apocalypseWeaponName.fontSizeMin = 28f;
-                    _apocalypseWeaponName.fontSizeMax = 52f;
-                    _apocalypseWeaponName.textWrappingMode = TextWrappingModes.NoWrap;
-                    _apocalypseWeaponName.overflowMode = TextOverflowModes.Ellipsis;
-                    _apocalypseWeaponName.alignment = TextAlignmentOptions.TopLeft;
-                    RectTransform nameRect = _apocalypseWeaponName.rectTransform;
-                    nameRect.anchorMin = new Vector2(0f, 1f);
-                    nameRect.anchorMax = new Vector2(1f, 1f);
-                    nameRect.pivot = new Vector2(0f, 1f);
-                    nameRect.anchoredPosition = new Vector2(12f, -4f);
-                    nameRect.sizeDelta = new Vector2(-24f, 70f);
-                }
-                if (_apocalypseWeaponAmmo != null)
-                {
-                    _apocalypseWeaponAmmo.fontSize = 52f;
-                    _apocalypseWeaponAmmo.enableAutoSizing = true;
-                    _apocalypseWeaponAmmo.fontSizeMin = 30f;
-                    _apocalypseWeaponAmmo.fontSizeMax = 52f;
-                    _apocalypseWeaponAmmo.textWrappingMode = TextWrappingModes.NoWrap;
-                    _apocalypseWeaponAmmo.overflowMode = TextOverflowModes.Ellipsis;
-                    _apocalypseWeaponAmmo.alignment = TextAlignmentOptions.BottomRight;
-                    RectTransform ammoRect = _apocalypseWeaponAmmo.rectTransform;
-                    ammoRect.anchorMin = ammoRect.anchorMax = new Vector2(1f, 0f);
-                    ammoRect.pivot = new Vector2(1f, 0f);
-                    ammoRect.anchoredPosition = new Vector2(-12f, 58f);
-                    ammoRect.sizeDelta = new Vector2(190f, 66f);
-                }
-                _apocalypseWeaponIcon = rect.Find("Icon_CurrentWeapon")
-                    ?.GetComponent<Image>();
-                for (int i = 0; i < _apocalypseBullets.Length; i++)
-                    _apocalypseBullets[i] = rect.Find("Ammo List/Toggle_Bullet_" + i.ToString("00"))
-                        ?.GetComponent<Toggle>();
-                foreach (Animator animator in rect.GetComponentsInChildren<Animator>(true))
-                    animator.enabled = false;
-                foreach (Graphic graphic in rect.GetComponentsInChildren<Graphic>(true))
-                    graphic.raycastTarget = false;
-                _apocalypseWeapon.SetActive(false);
+                RectTransform bullet = Rect("Bullet_" + i.ToString("00"), weapon,
+                    new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
+                    new Vector2(-12f - (15 - i) * 6f, 8f), new Vector2(3f, 6f));
+                Image back = bullet.gameObject.AddComponent<Image>();back.color = Border;back.raycastTarget = false;
+                RectTransform active = Rect("Active", bullet, Vector2.zero, Vector2.one,
+                    new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
+                Image fill = active.gameObject.AddComponent<Image>();fill.color = Ink;fill.raycastTarget = false;
+                Toggle toggle = bullet.gameObject.AddComponent<Toggle>();toggle.targetGraphic = back;toggle.graphic = fill;
+                toggle.interactable = false;toggle.transition = Selectable.Transition.None;
+                _apocalypseBullets[i] = toggle;
             }
+            _apocalypseWeapon.SetActive(false);
 
-            GameObject compassPrefab = Resources.Load<GameObject>(
-                "ApocalypseHud/HUD_Apocalypse_Compass_03");
-            if (compassPrefab != null)
-            {
-                _apocalypseCompass = Instantiate(compassPrefab, _safeRoot, false);
-                _apocalypseCompass.name = "ApocalypseCompass";
-                RectTransform rect = (RectTransform)_apocalypseCompass.transform;
-                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-                rect.pivot = new Vector2(0.5f, 1f);
-                rect.anchoredPosition = new Vector2(0f, -6f);
-                rect.localScale = Vector3.one * 0.30f;
-                _apocalypseCompassTape = rect.Find("Content/Compass_Content") as RectTransform;
-                Transform sampleIcons = rect.Find("Content/Compass_Content/Mask/Icons");
-                if (sampleIcons != null) sampleIcons.gameObject.SetActive(false);
-                foreach (Graphic graphic in rect.GetComponentsInChildren<Graphic>(true))
-                    graphic.raycastTarget = false;
-                _apocalypseCompass.SetActive(false);
-            }
+            AddWeaponTextBacking(_apocalypseWeaponName, "WeaponNameBacking");
+            AddWeaponTextBacking(_apocalypseWeaponAmmo, "WeaponAmmoBacking");
+
+            BuildNavigationCompass();
 
             GameObject levelPrefab = Resources.Load<GameObject>(
                 "ApocalypseHud/HUD_Apocalypse_Event_LevelUp_01");
@@ -345,63 +422,87 @@ namespace RealmOfAshes.Game
             }
         }
 
-        private void RefreshApocalypseReferenceOverlays(bool worldHud, bool mobile)
+        private void RefreshApocalypseReferenceOverlays(bool worldHud, bool mobile, bool details)
         {
             bool visible = worldHud && _hud != null && _hud.HasState;
-            if (_apocalypseQuest != null)
+            bool showPanels = visible && details;
+            if (showPanels && _apocalypseQuest != null)
             {
                 RectTransform quest = (RectTransform)_apocalypseQuest.transform;
                 quest.localScale = Vector3.one * (mobile ? 0.30f : 0.27f);
-                quest.anchoredPosition = new Vector2(mobile ? 160f : 108f, -225f);
+                RectTransform mapPanel = _mapPanel != null ? (RectTransform)_mapPanel.transform : null;
+                float belowMap = mapPanel != null
+                    ? -mapPanel.anchoredPosition.y + mapPanel.rect.height * mapPanel.localScale.y + 12f
+                    : mobile ? 153f : 225f;
+                quest.anchoredPosition = new Vector2(-12f, -belowMap);
             }
-            RefreshApocalypseCurrentQuest(visible);
-            if (_apocalypseActionBar != null)
-                _apocalypseActionBar.transform.localScale = Vector3.one *
-                    (mobile ? 0.625f : 0.5f);
-            if (_apocalypseWeapon != null)
+            RefreshApocalypseCurrentQuest(showPanels);
+            if (showPanels && _apocalypseActionBar != null)
+            {
+                _apocalypseActionBar.transform.localScale = Vector3.one * (mobile ? 0.625f : 0.5f);
+                ((RectTransform)_apocalypseActionBar.transform).anchoredPosition = Vector2.zero;
+                RectTransform bar = (RectTransform)_apocalypseActionBar.transform;
+                float contentHeight = bar.anchoredPosition.y + bar.rect.height * bar.localScale.y + 8f;
+                ((RectTransform)_quickPanel.transform).sizeDelta = new Vector2(bar.rect.width * bar.localScale.x,
+                    mobile ? contentHeight : Mathf.Max(190f, contentHeight));
+                ApplyQuickbarLayout(mobile);
+            }
+            if (_apocalypseWeapon != null) _apocalypseWeapon.SetActive(showPanels && _hud.WeaponId != "fists");
+            if (_apocalypseWeapon != null && _apocalypseWeapon.activeSelf)
             {
                 // Keep the weapon readout on the same bottom line as the quick slots.
                 RectTransform weaponRect = (RectTransform)_apocalypseWeapon.transform;
+                weaponRect.localScale = Vector3.one * (mobile ? .9f : .8f);
+                if (_apocalypseWeaponName != null)
+                {
+                    _apocalypseWeaponName.fontSizeMin = mobile ? 20f : 16f;
+                    _apocalypseWeaponName.fontSizeMax = mobile ? 22f : 18f;
+                }
                 RectTransform quickbarRect = _quickPanel != null
                     ? (RectTransform)_quickPanel.transform : null;
                 if (quickbarRect != null && _safeRoot.rect.width > 1f)
                 {
                     float quickbarRight = quickbarRect.anchoredPosition.x
                         + quickbarRect.rect.width * quickbarRect.localScale.x * 0.5f;
-                    float rightEdge = Mathf.Min(quickbarRight + (mobile ? 125f : 90f),
+                    float weaponWidth = weaponRect.rect.width * weaponRect.localScale.x;
+                    float rightEdge = Mathf.Min(quickbarRight + weaponWidth + 16f,
                         _safeRoot.rect.width * 0.5f - 16f);
                     weaponRect.anchoredPosition = new Vector2(
                         rightEdge - _safeRoot.rect.width * 0.5f,
-                        quickbarRect.anchoredPosition.y + 2f * quickbarRect.localScale.y);
+                        quickbarRect.anchoredPosition.y + (_apocalypseActionBar != null
+                            ? ((RectTransform)_apocalypseActionBar.transform).anchoredPosition.y : 2f) * quickbarRect.localScale.y);
                 }
-                _apocalypseWeapon.SetActive(visible && _hud.WeaponId != "fists");
-                if (visible)
+                if (mobile && _mobileCanvas != null
+                    && _mobileCanvas.TryGetButtonScreenRect("Menu", out Rect menu))
                 {
-                    if (_apocalypseWeaponName != null)
-                        _apocalypseWeaponName.text = RoaWeaponData.Get(_hud.WeaponId).Name;
-                    if (_apocalypseWeaponAmmo != null)
-                        _apocalypseWeaponAmmo.text = _hud.MagSize > 0
-                            ? _hud.Loaded + "/" + _hud.ReserveAmmo : "—";
-                    if (_apocalypseWeaponIcon != null)
+                    // The left column is clear below Menu while the command tray is open.
+                    Vector2 topLeft = new Vector2(menu.xMin, menu.yMin - 8f * HudPixelsPerCssPixel);
+                    if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_safeRoot, topLeft, null, out Vector2 local))
                     {
-                        _apocalypseWeaponIcon.sprite = RoaApocalypseItemIcons.For(_hud.WeaponId);
-                        _apocalypseWeaponIcon.enabled = _apocalypseWeaponIcon.sprite != null;
-                        _apocalypseWeaponIcon.preserveAspect = true;
+                        Vector2 size = Vector2.Scale(weaponRect.rect.size, weaponRect.localScale);
+                        weaponRect.anchoredPosition = local - new Vector2(_safeRoot.rect.xMax, _safeRoot.rect.yMin)
+                            + new Vector2(size.x, -size.y);
                     }
-                    for (int i = 0; i < _apocalypseBullets.Length; i++)
-                        if (_apocalypseBullets[i] != null)
-                            _apocalypseBullets[i].isOn = i < _hud.Loaded;
                 }
+                if (_apocalypseWeaponName != null)
+                    _apocalypseWeaponName.text = RoaWeaponData.Get(_hud.WeaponId).Name;
+                if (_apocalypseWeaponAmmo != null)
+                    _apocalypseWeaponAmmo.text = _hud.MagSize > 0
+                        ? _hud.Loaded + "/" + _hud.ReserveAmmo : "—";
+                if (_apocalypseWeaponIcon != null)
+                {
+                    _apocalypseWeaponIcon.sprite = RoaApocalypseItemIcons.For(_hud.WeaponId);
+                    _apocalypseWeaponIcon.enabled = _apocalypseWeaponIcon.sprite != null;
+                    _apocalypseWeaponIcon.preserveAspect = true;
+                }
+                for (int i = 0; i < _apocalypseBullets.Length; i++)
+                    if (_apocalypseBullets[i] != null)
+                        _apocalypseBullets[i].isOn = i < _hud.Loaded;
             }
             if (_apocalypseCompass != null)
             {
-                _apocalypseCompass.SetActive(visible);
-                if (_apocalypseCompassTape != null && _minimap != null && _minimap.HasPlayer)
-                {
-                    float heading = Mathf.DeltaAngle(0f, _minimap.PlayerHeading);
-                    _apocalypseCompassTape.anchoredPosition = new Vector2(
-                        -heading * (3200f / 360f), 0f);
-                }
+                _apocalypseCompass.SetActive(showPanels);
+                if (showPanels) RefreshNavigationCompass(mobile);
             }
 
             if (_hud != null && _hud.HasState)
@@ -436,35 +537,7 @@ namespace RealmOfAshes.Game
         private void RefreshApocalypseCurrentQuest(bool visible)
         {
             if (_apocalypseQuest == null) return;
-            JObject journal = RoaGameBootstrap.Active?.Pipboy?.Self?
-                ["kromkaQuestJournal"] as JObject;
-            JObject current = null;
-            if (journal != null)
-            {
-                foreach (string section in new[] { "campaign", "mechanic", "personal" })
-                {
-                    foreach (JObject quest in journal[section] as JArray ?? new JArray())
-                    {
-                        string status = quest.Value<string>("status") ?? string.Empty;
-                        if (status != "active" && status != "choice" && status != "turnin")
-                            continue;
-                        current = quest;
-                        break;
-                    }
-                    if (current != null) break;
-                }
-                if (current == null && journal["factions"] is JObject factions)
-                    foreach (JProperty faction in factions.Properties())
-                    {
-                        foreach (JObject quest in faction.Value as JArray ?? new JArray())
-                        {
-                            if (quest.Value<string>("status") != "active") continue;
-                            current = quest;
-                            break;
-                        }
-                        if (current != null) break;
-                    }
-            }
+            JObject current = visible ? ActiveJournalQuest() : null;
             _apocalypseQuest.SetActive(visible && current != null);
             if (!visible || current == null) return;
             if (_apocalypseQuestTitle != null)
@@ -485,9 +558,101 @@ namespace RealmOfAshes.Game
             }
         }
 
+        private Image _mapTap;
+        private bool _mapSimple;
+        private RectTransform _touchJournal;
+        private Text _touchObjective;
+        private Image _touchJournalPlate;
+        private string _touchFullObjective, _storyPin, _otherObjective;
+        private float _nextObjectiveCheck;
+        private JObject ActiveJournalQuest() => RoaGameBootstrap.Active?.PipboyCanvas?.PinnedKromkaQuest();
+
+        private string PinnedObjectiveText()
+        {
+            var bootstrap = RoaGameBootstrap.Active;
+            var journal = bootstrap?.PipboyCanvas;
+            string pinned = journal?.PinnedKromkaObjective();
+            if (!string.IsNullOrEmpty(pinned)) return pinned;
+            string story = journal?.TrackedStoryQuestId;
+            if (story != _storyPin || Time.unscaledTime >= _nextObjectiveCheck)
+            {
+                _storyPin = story;
+                _nextObjectiveCheck = Time.unscaledTime + .5f;
+                var interaction = bootstrap?.Interaction;
+                _otherObjective = story != null ? interaction?.ActiveStoryObjective(story)
+                    : interaction?.TrackedWorldTask?.Value<string>("title");
+            }
+            return _otherObjective;
+        }
+
+        public string TrackedObjectiveId => DesktopField || MobileHudMode
+            ? ActiveJournalQuest()?.Value<string>("currentObjective") : null;
+
+        public bool IsTrackedQuestNpc(string npcId)
+        {
+            if (string.IsNullOrEmpty(npcId) || (!DesktopField && !MobileHudMode)) return false;
+            JObject quest = ActiveJournalQuest();
+            string state = quest?.Value<string>("status");
+            if (state == "choice" || state == "turnin") return npcId == quest.Value<string>("npcId");
+            if (quest?["currentObjectiveNpcIds"] is JArray ids)
+                foreach (var id in ids) if (npcId == (string)id) return true;
+            return false;
+        }
+
+        private void BuildTouchJournal()
+        {
+            _touchJournal = ContextButton("TouchJournal", OpenQuestJournal);
+            _touchJournalPlate = RoaTouchSkin.Plate(_touchJournal, "journal", DesktopArt("quest-compact"));
+            _touchJournalPlate.rectTransform.anchorMin = _touchJournalPlate.rectTransform.anchorMax = new Vector2(.5f,.5f);
+            _touchJournalPlate.rectTransform.pivot = new Vector2(.5f,.5f);
+            _touchJournalPlate.rectTransform.anchoredPosition = Vector2.zero;
+            _touchJournalPlate.rectTransform.sizeDelta = new Vector2(36f,27f);
+            _touchJournalPlate.raycastTarget = false;
+            _touchJournal.gameObject.SetActive(false);
+        }
+
+        private static void AddWeaponTextBacking(TMP_Text label, string name)
+        {
+            if (label == null) return;
+            RectTransform target = label.rectTransform;
+            RectTransform plate = Rect(name, target.parent, target.anchorMin, target.anchorMax,
+                target.pivot, target.anchoredPosition, target.sizeDelta);
+            plate.offsetMin = target.offsetMin - new Vector2(6f, 4f);
+            plate.offsetMax = target.offsetMax + new Vector2(6f, 4f);
+            Image background = plate.gameObject.AddComponent<Image>();
+            background.color = Color.clear;
+            background.raycastTarget = false;
+            plate.SetSiblingIndex(target.GetSiblingIndex());
+        }
+
+        private void ApplyHudTextContrast()
+        {
+            TMP_Text first = _apocalypseWeaponName != null ? _apocalypseWeaponName : _syntyPromptAction;
+            if (first == null || first.fontSharedMaterial == null
+                || !first.fontSharedMaterial.HasProperty(ShaderUtilities.ID_OutlineWidth)) return;
+            // Share one local material; keep the imported font and UI atlas intact.
+            _hudReadableTextMaterial = new Material(first.fontSharedMaterial) { name = "HUD readable text" };
+            _hudReadableTextMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0f, 0f, 0f, 0.85f));
+            _hudReadableTextMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.12f);
+            _hudReadableTextMaterial.EnableKeyword("OUTLINE_ON");
+            foreach (TMP_Text label in new TMP_Text[] { _apocalypseWeaponName, _apocalypseWeaponAmmo,
+                _syntyPromptObject, _syntyPromptAction })
+                if (label != null)
+                {
+                    label.fontSharedMaterial = _hudReadableTextMaterial;
+                    label.UpdateMeshPadding();
+                }
+        }
+
         private void ReleaseApocalypseReferenceOverlays()
         {
             if (_apocalypseCursor != null) Cursor.visible = true;
+            if (_hudReadableTextMaterial != null)
+            {
+                if (Application.isPlaying) Destroy(_hudReadableTextMaterial);
+                else DestroyImmediate(_hudReadableTextMaterial);
+                _hudReadableTextMaterial = null;
+            }
         }
     }
 }

@@ -10,10 +10,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 
 const root = path.resolve(__dirname, '..');
-const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const delivery = require('../src/server/webgl-delivery');
 
 // --- определение кодека -------------------------------------------------------------
@@ -60,88 +60,193 @@ assert.deepEqual(delivery.unityDeliveryHeaders('/unity/Build/a.data.unityweb', b
 assert.deepEqual(delivery.unityDeliveryHeaders('/unity/index.html', null, { 'accept-encoding': 'br' }),
   { contentType: '', encoding: '', vary: false });
 
-// --- крючки сервера -------------------------------------------------------------------------
-const server = read('server.js');
-for (const needle of [
-  "require('./src/server/webgl-delivery')",
-  'setHeaders(res, filePath, stat)',
-  'function serverUnityBuildEncodingHead(filePath = \'\', stat = null)',
-  "requestPath.endsWith('.unityweb') ? serverUnityBuildEncodingHead(filePath, stat) : null",
-  "if (delivery.vary) res.setHeader('Vary', 'Accept-Encoding');",
-  "if (delivery.encoding) res.setHeader('Content-Encoding', delivery.encoding);"
-]) assert(server.includes(needle), `server.js is missing the WebGL delivery contract: ${needle}`);
-
-// --- раздача на VPS ---------------------------------------------------------------------------
-// Статику production отдаёт Nginx, поэтому тот же договор записан и в его
-// конфигурации: кодек по расширению .unityweb, только принимающему клиенту.
-const nginx = read('deploy/nginx/realm-of-ashes.locations.conf');
-for (const needle of [
-  'location ~* ^/unity/Build/.+\\.wasm\\.unityweb$',
-  'location ~* ^/unity/Build/.+\\.js\\.unityweb$',
-  'location ~* ^/unity/Build/.+\\.unityweb$',
-  'if ($http_accept_encoding ~* "\\bbr\\b")',
-  'add_header Content-Encoding "br";',
-  'add_header Vary "Accept-Encoding";',
-  'default_type application/wasm;'
-]) assert(nginx.includes(needle), `The nginx config is missing the WebGL delivery contract: ${needle}`);
-assert(!/location \^~ \/unity\/Build\//.test(nginx),
-  'The catch-all Build location must stay a plain prefix, otherwise nginx skips the regex locations that set the codec.');
-assert((nginx.match(/add_header Content-Encoding "br";/g) || []).length === 3,
-  'Only the three .unityweb locations announce the codec: loader.js ships uncompressed.');
-
-// --- живой сервер ------------------------------------------------------------------------------
+// Behavioral checks use the ordinary server with a private DATA_DIR.
+// WEBGL_NGINX_BINARY optionally adds the real deployment snippet in front.
 const h = require('./check-combat-runtime');
+const startNginx = require('./lib/nginx-delivery-fixture');
+const { io } = require('socket.io-client');
+const { performance } = require('node:perf_hooks');
 const buildDir = path.join(root, 'public', 'unity', 'Build');
-const fixtures = [
-  { name: '__delivery-check__.data.unityweb', body: zlib.brotliCompressSync(Buffer.from('кромка-данные')), encoding: 'br', type: 'application/octet-stream' },
-  { name: '__delivery-check__.framework.js.unityweb', body: zlib.gzipSync(Buffer.from('кромка-загрузчик')), encoding: 'gzip', type: 'application/javascript' }
-];
+const nonce = crypto.randomBytes(8).toString('hex');
+const fixtures = [];
+for (const [extension, type, payload] of [
+  ['wasm', 'application/wasm', Buffer.from([0, 97, 115, 109, 1, 0, 0, 0])],
+  ['framework.js', 'application/javascript', Buffer.from('globalThis.deliveryFixture = true;\n')],
+  ['data', 'application/octet-stream', Buffer.from('Кромка: точные байты данных')]
+]) {
+  for (const encoding of ['', 'gzip', 'br']) {
+    const body = encoding === 'gzip' ? zlib.gzipSync(payload)
+      : encoding === 'br' ? zlib.brotliCompressSync(payload) : payload;
+    fixtures.push({ name: '__delivery-' + nonce + '-' + (encoding || 'identity') + '.' + extension + (encoding ? '.unityweb' : ''),
+      body, payload, encoding, type });
+  }
+}
+const loaderBody = Buffer.from('// Own Unity delivery cache fixture ' + nonce);
+const loaderName = crypto.createHash('md5').update(loaderBody).digest('hex') + '.loader.js';
+const hashedPayload = fixtures.find(fixture => fixture.encoding === 'gzip' && fixture.type === 'application/octet-stream');
+const hashedPayloadName = crypto.createHash('sha256').update(hashedPayload.body).digest('hex') + '.data.unityweb';
+const created = [];
+const observations = [];
+const report = { schema: 'roa.webglDeliveryBehaviorCheck.v1', status: 'RUNNING',
+  nodeVersion: process.version, privateDataDir: h.DATA_DIR, observations };
+let front = null;
 
-const request = (route, headers = {}, method = 'GET') => new Promise((resolve, reject) => {
-  const req = http.request(h.baseUrl() + route, { method, headers }, res => {
-    const chunks = [];
-    res.on('data', chunk => chunks.push(chunk));
-    res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
+function request(base, route, headers = {}, method = 'GET') {
+  return new Promise((resolve, reject) => {
+    const start = performance.now();
+    const req = http.request(base + route, { method, headers, timeout: 10000 }, res => {
+      const chunks = []; let bytes = 0;
+      res.on('data', chunk => {
+        bytes += chunk.length;
+        if (bytes > 16 * 1024 * 1024) req.destroy(new Error('Own fixture response cap'));
+        else chunks.push(chunk);
+      });
+      res.on('error', reject);
+      res.on('end', () => {
+        if (!res.complete) return reject(new Error('Incomplete HTTP response'));
+        const body = Buffer.concat(chunks);
+        observations.push({ base, route, method, requestHeaders: headers, status: res.statusCode,
+          headers: res.headers, bytes: body.length,
+          bodySHA256: crypto.createHash('sha256').update(body).digest('hex'),
+          elapsedMs: performance.now() - start });
+        resolve({ status: res.statusCode, headers: res.headers, body });
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Delivery HTTP timeout')));
+    req.on('error', reject); req.end();
   });
-  req.on('error', reject);
-  req.end();
-});
+}
+
+async function connection(base) {
+  const socket = io(base, { transports: ['websocket'], forceNew: true, reconnection: false, timeout: 5000 });
+  try {
+    await new Promise((resolve, reject) => {
+      socket.once('connect', resolve); socket.once('connect_error', reject);
+    });
+  } finally { socket.close(); }
+}
+
+function checkOriginHeaders(headers, servedByNode) {
+  // Nginx serves identity files directly. Only an origin-specific response
+  // must retain Origin in the cache key.
+  const allowed = headers['access-control-allow-origin'];
+  if (!servedByNode && (allowed === undefined || allowed === '*')) return;
+  assert.equal(allowed, h.baseUrl());
+  const varies = String(headers.vary || '').toLowerCase().split(',').map(token => token.trim());
+  assert(varies.includes('origin'), 'An origin-specific response must keep Vary: Origin');
+}
+
+async function checkBase(base) {
+  const loader = await request(base, '/unity/Build/' + loaderName);
+  assert.equal(loader.status, 200);
+  assert.equal(loader.headers['cache-control'], 'public, max-age=31536000, immutable');
+  assert.equal(loader.headers['content-encoding'], undefined);
+  assert.deepEqual(loader.body, loaderBody);
+  const hashed = await request(base, '/unity/Build/' + hashedPayloadName, { 'Accept-Encoding': 'gzip, br' });
+  assert.equal(hashed.headers['cache-control'], 'public, max-age=31536000, immutable');
+  assert.equal(hashed.headers['content-encoding'], 'gzip');
+  assert.deepEqual(hashed.body, hashedPayload.body);
+  const hashedFresh = await request(base, '/unity/Build/' + hashedPayloadName,
+    { 'Accept-Encoding': 'gzip, br', 'If-None-Match': hashed.headers.etag });
+  assert.equal(hashedFresh.status, 304);
+  assert.equal(hashedFresh.body.length, 0);
+  assert.equal(hashedFresh.headers['cache-control'], 'public, max-age=31536000, immutable');
+  for (const fixture of fixtures) {
+    const route = '/unity/Build/' + fixture.name;
+    const servedByNode = base === h.baseUrl() || !!fixture.encoding;
+    const announced = await request(base, route, { 'Accept-Encoding': 'gzip, deflate, br', Origin: h.baseUrl() });
+    assert.equal(announced.status, 200);
+    assert.equal(announced.headers['content-encoding'], fixture.encoding || undefined);
+    assert.equal(announced.headers['content-type'], fixture.type);
+    assert.equal(String(announced.headers.vary || '').toLowerCase().split(/,\s*/).includes('accept-encoding'),
+      !!fixture.encoding, 'Encoded negotiation varies by Accept-Encoding; unrelated CORS Vary is allowed');
+    assert.equal(announced.headers['cache-control'], 'no-cache');
+    checkOriginHeaders(announced.headers, servedByNode);
+    assert.equal(Number(announced.headers['content-length']), fixture.body.length);
+    assert.deepEqual(announced.body, fixture.body);
+    if (fixture.encoding === 'br') assert.deepEqual(zlib.brotliDecompressSync(announced.body), fixture.payload);
+    if (fixture.encoding === 'gzip') assert.deepEqual(zlib.gunzipSync(announced.body), fixture.payload);
+    for (const encoding of ['identity', 'br;q=0, gzip;q=0', 'br;q=0, gzip;q=0, *;q=1']) {
+      const fallback = await request(base, route, { 'Accept-Encoding': encoding });
+      assert.equal(fallback.headers['content-encoding'], undefined, 'An explicit q=0 overrides wildcard');
+      assert.deepEqual(fallback.body, fixture.body);
+    }
+    if (fixture.encoding) {
+      const weighted = await request(base, route, { 'Accept-Encoding': fixture.encoding + ';q=0.5' });
+      assert.equal(weighted.headers['content-encoding'], fixture.encoding);
+    }
+    const version = crypto.createHash('sha256').update(fixture.body).digest('hex');
+    const stamped = await request(base, route + '?v=' + version);
+    assert.equal(stamped.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.equal(stamped.headers['content-encoding'], undefined, 'No Accept-Encoding keeps the original fallback');
+    assert.deepEqual(stamped.body, fixture.body);
+    const codecOnly = await request(base, route + '?v=gzip-1');
+    assert.equal(codecOnly.headers['cache-control'], 'no-cache');
+    const ranged = await request(base, route, { 'Accept-Encoding': 'gzip, br', Origin: h.baseUrl(), Range: 'bytes=0-3' });
+    assert.equal(ranged.status, 206);
+    checkOriginHeaders(ranged.headers, servedByNode);
+    assert.equal(ranged.headers['content-encoding'], undefined);
+    assert.equal(ranged.headers['content-range'], 'bytes 0-3/' + fixture.body.length);
+    assert.deepEqual(ranged.body, fixture.body.subarray(0, 4));
+    const unsatisfiable = await request(base, route, { 'Accept-Encoding': 'gzip, br', Range: 'bytes=99999999-' });
+    assert.equal(unsatisfiable.status, 416);
+    assert.equal(unsatisfiable.headers['content-encoding'], undefined);
+    assert.equal(unsatisfiable.headers['content-range'], 'bytes */' + fixture.body.length);
+    const fresh = await request(base, route, { 'Accept-Encoding': 'gzip, br', Origin: h.baseUrl(), 'If-None-Match': announced.headers.etag });
+    assert.equal(fresh.status, 304);
+    checkOriginHeaders(fresh.headers, servedByNode);
+    assert.equal(fresh.body.length, 0);
+    assert.equal(fresh.headers['cache-control'], 'no-cache');
+    assert.equal(String(fresh.headers.vary || '').toLowerCase().split(/,\s*/).includes('accept-encoding'),
+      !!fixture.encoding);
+    const head = await request(base, route, { 'Accept-Encoding': 'gzip, br', Origin: h.baseUrl() }, 'HEAD');
+    assert.equal(head.status, 200); assert.equal(head.body.length, 0);
+    checkOriginHeaders(head.headers, servedByNode);
+    assert.equal(Number(head.headers['content-length']), fixture.body.length);
+    assert.equal(head.headers['content-encoding'], fixture.encoding || undefined);
+  }
+  const health = await request(base, '/health');
+  assert.equal(health.status, 200); assert.equal(JSON.parse(health.body).ok, true);
+  await connection(base);
+}
 
 (async () => {
   fs.mkdirSync(buildDir, { recursive: true });
-  for (const fixture of fixtures) fs.writeFileSync(path.join(buildDir, fixture.name), fixture.body);
-  await h.startServer();
-
-  for (const fixture of fixtures) {
-    const route = `/unity/Build/${fixture.name}`;
-
-    const announced = await request(route, { 'Accept-Encoding': 'gzip, deflate, br' });
-    assert.equal(announced.status, 200);
-    assert.equal(announced.headers['content-encoding'], fixture.encoding,
-      `${fixture.name}: the codec must be announced to a client that accepts it`);
-    assert.equal(announced.headers['content-type'], fixture.type);
-    assert.equal(announced.headers['vary'], 'Accept-Encoding');
-    assert.equal(announced.headers['cache-control'], 'public, max-age=31536000, immutable');
-    // Тело отдаётся ровно как лежит на диске: длина — сжатая, распаковка на стороне браузера.
-    assert.equal(Number(announced.headers['content-length']), fixture.body.length);
-    assert.deepEqual(announced.body, fixture.body);
-
-    const plain = await request(route, { 'Accept-Encoding': 'identity' });
-    assert.equal(plain.headers['content-encoding'], undefined,
-      `${fixture.name}: a client without the codec must not be handed an encoded body`);
-    assert.equal(plain.headers['vary'], 'Accept-Encoding');
-    assert.deepEqual(plain.body, fixture.body, 'The raw file still arrives; the Unity loader unpacks it.');
-
-    const forbidden = await request(route, { 'Accept-Encoding': `gzip, br;q=0` });
-    if (fixture.encoding === 'br') assert.equal(forbidden.headers['content-encoding'], undefined, 'q=0 is a ban, not a preference');
-
-    const ranged = await request(route, { 'Accept-Encoding': 'gzip, br', Range: 'bytes=0-3' });
-    assert.equal(ranged.headers['content-encoding'], undefined, 'A byte range must never be labelled as encoded');
+  const large = { name: '__delivery-' + nonce + '-throughput.data.unityweb',
+    body: zlib.gzipSync(crypto.randomBytes(8 * 1024 * 1024)) };
+  for (const fixture of [...fixtures, { name: loaderName, body: loaderBody },
+    { name: hashedPayloadName, body: hashedPayload.body }, large]) {
+    const file = path.join(buildDir, fixture.name);
+    fs.writeFileSync(file, fixture.body, { flag: 'wx' }); created.push(file);
   }
-
-  console.log('WebGL delivery OK: the codec is sniffed from the file, announced only to clients that accept it, carries Vary, and is withheld from range requests.');
-})().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
+  await h.startServer();
+  front = await startNginx(h.baseUrl(), '/unity/Build/' + loaderName, loaderBody);
+  const bases = [h.baseUrl(), ...(front ? [front.baseUrl] : [])];
+  for (const base of bases) {
+    await checkBase(base);
+    const response = await request(base, '/unity/Build/' + large.name, { 'Accept-Encoding': 'gzip, br' });
+    assert.equal(response.status, 200); assert.equal(response.headers['content-encoding'], 'gzip');
+    assert.deepEqual(response.body, large.body);
+  }
+  report.nginxUsed = !!front; report.largeTransferBytes = large.body.length;
+  report.largeTransferScope = 'One8MiB incompressible gzip body direct and via proxy; byte correctness and elapsed time only, not an internet capacity benchmark.';
+  report.status = 'PASS';
+  console.log('WebGL delivery OK: gzip/Brotli/identity, q=0, MIME, cache, exact Range/304/HEAD, health and Socket.IO'
+    + (front ? ', real Nginx proxy, streamed8MiB body.' : '. Real Nginx not run (set WEBGL_NGINX_BINARY).'));
+})().catch(error => {
+  report.status = 'FAIL'; report.error = error.stack; console.error(error); process.exitCode = 1;
+}).finally(async () => {
+  try { if (front) await front.stop(); }
+  catch (error) { report.status = 'FAIL'; report.cleanupError = error.stack; process.exitCode = 1; console.error(error); }
   await h.stopServer();
-  for (const fixture of fixtures) { try { fs.unlinkSync(path.join(buildDir, fixture.name)); } catch (error) { /* уже убран */ } }
+  for (const file of created) fs.rmSync(file, { force: true });
   h.cleanupSync();
+  report.createdFixtureFilesRemoved = created.every(file => !fs.existsSync(file));
+  report.nginx = front?.state || null;
+  report.privateDataDirRemoved = !fs.existsSync(h.DATA_DIR);
+  if (process.env.WEBGL_DELIVERY_REPORT_DIR) {
+    fs.mkdirSync(process.env.WEBGL_DELIVERY_REPORT_DIR, { recursive: true });
+    fs.writeFileSync(path.join(process.env.WEBGL_DELIVERY_REPORT_DIR, 'report.json'),
+      JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+  }
 });

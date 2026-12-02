@@ -30,6 +30,7 @@ assert.deepEqual(catalog.rules, {
   chestChannelMs: 8000, chestChannelRangeM: 2.5, chestContestRangeM: 14
 });
 assert(catalog.templates.some(row => row.kind === 'raiderBase') && catalog.templates.some(row => row.kind === 'monsterLair'));
+assert.equal(catalog.raiderBaseSites.length, 2, 'Two authored raider base locations are visible before activation.');
 for (const template of catalog.templates) {
   const location = JSON.parse(read(`data/locations/${template.locationId}.json`));
   assert(location.randomTemplate === true, `${template.id}: events use temporary template locations.`);
@@ -46,6 +47,34 @@ assert.deepEqual(deathLootPolicy('pvpEvent'), { mode: 'pvpEvent', loss: 'none' }
 
 // --- появление по расписанию ------------------------------------------------------
 const rules = catalog.rules;
+const baseStore = events.normalizePublicEventStore({});
+const basePoint = site => ({ x: site.zoneId === 'z_07_05' ? 75 : 105, y: 55 });
+assert.equal(events.spawnDueRaiderBases(baseStore, catalog, 10000000,
+  { random: () => 0, pointForSite: basePoint }).length, 0);
+const baseStart = baseStore.startedAt;
+const firstBase = events.spawnDueRaiderBases(baseStore, catalog,
+  baseStart + catalog.raiderBaseSites[0].initialDelayMs,
+  { random: () => 0, pointForSite: basePoint });
+assert.equal(firstBase.length, 1);
+assert.equal(firstBase[0].siteId, catalog.raiderBaseSites[0].id);
+assert.equal(firstBase[0].roomId, catalog.raiderBaseSites[0].zoneId);
+const originalBaseExpiry = firstBase[0].expiresAt;
+firstBase[0].expiresAt += 300000;
+assert.equal(events.raiderBaseNextAt(baseStore, catalog, catalog.raiderBaseSites[0]),
+  firstBase[0].expiresAt + catalog.raiderBaseSites[0].respawnMs,
+  'a reward-claim grace extension also moves the exact next-activation time');
+firstBase[0].expiresAt = originalBaseExpiry;
+assert.equal(events.spawnDueRaiderBases(baseStore, catalog, firstBase[0].expiresAt,
+  { random: () => 0, pointForSite: basePoint }).length, 1,
+  'The second authored base starts independently.');
+events.tickPublicEvent(firstBase[0], rules, firstBase[0].expiresAt);
+const dueAgain = events.raiderBaseNextAt(baseStore, catalog, catalog.raiderBaseSites[0]);
+assert.equal(dueAgain, firstBase[0].expiresAt + catalog.raiderBaseSites[0].respawnMs);
+const nextBase = events.spawnDueRaiderBases(baseStore, catalog, dueAgain,
+  { random: () => 0, pointForSite: basePoint }).find(row => row.siteId === firstBase[0].siteId);
+assert(nextBase && nextBase.id !== firstBase[0].id, 'The same visible base reactivates after its countdown.');
+const savedBases = events.normalizePublicEventStore(JSON.parse(JSON.stringify(baseStore)));
+assert.equal(savedBases.raiderBaseNextAt[firstBase[0].siteId], nextBase.expiresAt + catalog.raiderBaseSites[0].respawnMs);
 const store = events.normalizePublicEventStore({});
 const t0 = 10000000;
 const pickPoint = () => ({ x: 125, y: 95 });
@@ -238,17 +267,15 @@ const restoredStore = events.normalizePublicEventStore({ version: 1, events: { [
 const restoredEvent = restoredStore.events[bossEvent.id];
 assert.equal(restoredEvent.boss.killedAt, t0 + 1000, 'The defeated boss stays defeated after a restart.');
 assert.equal(restoredEvent.chest.announced, true, 'An announced chest is not announced twice after a restart.');
+// Server clearance and cash timing are executed in check-pve-balance-completion;
+// actual chest creation, channels and partial restart restoration are executed
+// in check-public-event-container-rewards. Source spelling is not a gate.
 const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-for (const needle of [
-  "socket.on('publicEventAction'",
-  'function serverAdvanceChestOpening(',
-  "cancelChestOpening(event, player.characterId, 'death')",
-  "claimPublicEventChest(event, player?.characterId || '', now, KROMKA_PUBLIC_EVENT_CATALOG.rules)",
-  'function serverEnsurePublicEventBoss(',
-  'publicEventBossDefeated(event, template)',
-  "if (room && event.cleared && !event.chest.claimedBy) serverSpawnPublicEventChest(room, event, now);"
-]) assert(serverSource.includes(needle), `server.js must run the scenario boss and restore the reward: ${needle}`);
-assert(!serverSource.includes('event.chestAnnounced'), 'The announcement flag must live in the persisted event.');
+bossEvent.rewardContributions = { contributor: 25, invalid: -1, 'bad key': 10 };
+bossEvent.balanceRewardEventId = 'completion_identity';
+const rewardRestored = events.normalizePublicEventStore({ events: { [bossEvent.id]: bossEvent } }).events[bossEvent.id];
+assert.deepEqual(rewardRestored.rewardContributions, { contributor: 25 });
+assert.equal(rewardRestored.balanceRewardEventId, 'completion_identity');
 
 // --- механики сценария ---------------------------------------------------------
 // Спецификация требует у базы налётчиков главаря, защитный генератор,
@@ -350,6 +377,67 @@ for (const template of catalog.templates) {
     assert(String(template.text || '').trim().length > 20,
       `${template.id}: the scenario must carry a briefing worth showing`);
   }
+}
+
+// Raider bases use their actual encounter anchor for both map projections.
+{
+  const vm = require('node:vm');
+  const start = serverSource.indexOf('function serverRaiderBaseMapSite(');
+  assert(start >= 0, 'serverRaiderBaseMapSite exists');
+  const source = serverSource.slice(start, serverSource.indexOf('\n}', start) + 2);
+  const context = vm.createContext({
+    String, Number,
+    KROMKA_PUBLIC_EVENT_CATALOG: catalog,
+    ZONE_RUNTIME: { isZone: id => id === 'z_07_05' },
+    serverPublicEventAnchorWorld: () => ({ x: 48, z: -32 })
+  });
+  vm.runInContext(source, context);
+  const base = { id: 'base_1', kind: 'raiderBase', roomId: 'z_07_05',
+    status: 'active', displayName: 'База налётчиков', danger: 4 };
+  const marker = context.serverRaiderBaseMapSite(base);
+  assert.equal(marker.locationId, base.roomId);
+  assert.equal(marker.x, 48);
+  assert.equal(marker.z, -32);
+  assert.equal(marker.kind, 'raiderBase');
+  const cleared = context.serverRaiderBaseMapSite({ ...base,
+    siteId: catalog.raiderBaseSites[0].id, expiresAt: 1234000, cleared: true });
+  assert.equal(cleared.active, false, 'a cleared base is grey even while its reward remains');
+  assert.equal(cleared.nextActiveAt, 1234000 + catalog.raiderBaseSites[0].respawnMs);
+  assert.equal(context.serverRaiderBaseMapSite({ ...base, status: 'expired' }), null);
+  assert.equal(context.serverRaiderBaseMapSite({ ...base, kind: 'monsterLair' }), null);
+}
+
+// Постоянная точка остаётся на обеих картах во время перезарядки; её время
+// совпадает с серверным расписанием, а активный выпуск занимает тот же ID.
+{
+  const vm = require('node:vm');
+  const functionSource = name => {
+    const start = serverSource.indexOf(`function ${name}(`);
+    assert(start >= 0);
+    return serverSource.slice(start, serverSource.indexOf('\n}', start) + 2);
+  };
+  const site = catalog.raiderBaseSites[0];
+  const runtime = events.normalizePublicEventStore({ startedAt: 10000000 });
+  const context = vm.createContext({
+    Date, Object, Number, String,
+    serverPublicEventStore: () => runtime,
+    serverPublicEventZoneEligible: () => true,
+    serverEcologyZones: () => ({ byId: new Map([[site.zoneId, { id: site.zoneId }]]) }),
+    serverPublicEventAnchorWorld: () => ({ x: 48, z: -32 }),
+    serverRaiderBaseMapSite: event => ({ id: event.siteId || event.id,
+      kind: 'raiderBase', active: true, locationId: event.roomId, x: 48, z: -32 }),
+    raiderBaseNextAt: events.raiderBaseNextAt,
+    KROMKA_PUBLIC_EVENT_CATALOG: catalog
+  });
+  vm.runInContext(functionSource('serverRaiderBaseSiteMarker'), context);
+  const inactive = context.serverRaiderBaseSiteMarker(site, 10000000);
+  assert.equal(inactive.id, site.id);
+  assert.equal(inactive.active, false);
+  assert.equal(inactive.nextActiveAt, runtime.startedAt + site.initialDelayMs);
+  runtime.events.test = { id: 'test', siteId: site.id, roomId: site.zoneId, status: 'active' };
+  const active = context.serverRaiderBaseSiteMarker(site, 10000000);
+  assert.equal(active.id, inactive.id);
+  assert.equal(active.active, true);
 }
 
 // --- босс и опоры в комнате --------------------------------------------------

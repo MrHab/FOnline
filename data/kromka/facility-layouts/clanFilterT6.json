@@ -1,0 +1,398 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "clanFilterT6",
+  "zone": "z_10_09",
+  "width": 48,
+  "depth": 42,
+  "center": {
+    "x": 48,
+    "z": 125
+  },
+  "entrance": {
+    "x": 48,
+    "z": 108
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_clanFilterT6_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -17,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_-13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": -13,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_-8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": -8.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_-4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": -4,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": 0.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": 5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": 9.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": 14,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_-22_18.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22,
+      "z": 18.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_-13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": -13,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_-8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": -8.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_-4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": -4,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 0.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 9.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 14,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_wall_22_18.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 18.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_-20",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -20,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_-15.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -15.5,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_-11",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -11,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_-6.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -6.5,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_-2",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -2,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_2.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 2.5,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_7",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 7,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_11.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 11.5,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_16",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 16,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_rear_wall_20.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 20.5,
+      "z": 19
+    },
+    {
+      "id": "facility_clanFilterT6_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 17,
+      "z": -2
+    },
+    {
+      "id": "facility_clanFilterT6_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 17,
+      "z": -7
+    },
+    {
+      "id": "facility_clanFilterT6_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 19,
+      "z": 7
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_-15",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -15,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_-12.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -12.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_-10",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -10,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_-7.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -7.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_-5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_-2.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -2.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_0",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 0,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_2.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 2.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_7.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 7.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_10",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 10,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_12.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 12.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_service_walk_15",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 15,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanFilterT6_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_FilterBasin.prefab",
+      "x": -15,
+      "z": 5,
+      "role": "landmark"
+    },
+    {
+      "id": "facility_clanFilterT6_reservoir",
+      "prefab": "SM_Bld_WaterTank_01",
+      "x": 16,
+      "z": 13
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 17,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 14,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 14,
+          "y": 0.06,
+          "z": 16
+        },
+        {
+          "x": -15,
+          "y": 0.06,
+          "z": 16
+        },
+        {
+          "x": -15,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [
+    {
+      "id": "process_feed",
+      "radius": 0.22,
+      "followGround": false,
+      "points": [
+        {
+          "x": -10.535,
+          "y": 0.4,
+          "z": 6.2
+        },
+        {
+          "x": -10.535,
+          "y": 0.4,
+          "z": 16
+        },
+        {
+          "x": 16,
+          "y": 0.4,
+          "z": 16
+        },
+        {
+          "x": 16,
+          "y": 0.8,
+          "z": 17.240000000000002
+        }
+      ]
+    }
+  ],
+  "earthworks": []
+}

@@ -89,10 +89,26 @@ for (const city of cities) {
 
   // --- кварталы и площадь -------------------------------------------------------------------
   assert(plan.market.traders.length >= 4, `${city.locationId}: the market has ${plan.market.traders.length} stalls`);
-  // Станков город не ставит: они появляются, только когда игрок выиграл участок
-  // на торгах и построил станок сам.
-  assert(!built.objects.some(object => String(object?.interactive?.kind || '') === 'craftingStation'),
-    `${city.locationId}: the city still carries crafting stations of its own`);
+  // Все мастерские, включая кухню, появляются только на построенном участке.
+  assert(!built.objects.some(object => object?.interactive?.kind === 'craftingStation'),
+    `${city.locationId}: a vacant city must not provide a free station`);
+  assert.equal(built.objects.find(object => object.id === 'homes_fire').interactive, undefined,
+    'the residential campfire remains a resting object');
+  if (live.cityAuthored === true) {
+    const actual = runtime.cityDefinition(city.locationId, live);
+    const originalFire = live.objects.find(object => object.id === 'homes_fire');
+    const actualFire = actual.objects.filter(object => object.id === 'homes_fire');
+    assert.equal(actualFire.length, 1, `${city.locationId}: authored cooking does not duplicate its campfire`);
+    assert.deepEqual(actualFire[0].position, originalFire.position, 'authored terrain height and placement are preserved');
+    assert.deepEqual(actualFire[0].scale, originalFire.scale, 'authored model scale is preserved');
+    assert.deepEqual(actualFire[0], originalFire, 'the ordinary authored campfire has no automatic kitchen metadata');
+    if (live.cityPlan?.publicStations?.length) {
+      const shells = actual.objects.filter(row => row.interactive?.kind === 'workshopDecoration');
+      assert.equal(shells.length, live.cityPlan.publicStations.length, 'authored municipal defaults create one shell per plot');
+      assert(actual.revision.startsWith(`${live.revision}-b`), 'municipal defaults participate in the live location revision');
+    } else assert.equal(actual.revision, live.revision, 'vacant plots do not invalidate the authored location cache');
+    assert.deepEqual(actual, runtime.cityDefinition(city.locationId, live), 'vacant authored cities are deterministic');
+  }
   assert(plan.homes.length >= 3, `${city.locationId}: the city has ${plan.homes.length} homes`);
 
   // --- участки под застройку ----------------------------------------------------------------
@@ -139,7 +155,7 @@ for (const city of cities) {
 
   // --- застроенные участки: мастерская ремесла и мастер у входа, как в Albion -------------
   // Город собирается так же, как сервер: из живого определения и списка построек.
-  const stations = ['ammo_bench', 'weapon_bench', 'tool_bench', 'repair_bench', 'energy_bench', 'chem_station'];
+  const stations = ['ammo_bench', 'weapon_bench', 'tool_bench', 'energy_bench', 'chem_station', 'cooking_station'];
   const openPlots = (live.cityPlan?.plots || []).filter(row => row.open);
   const withWorkshops = runtime.cityDefinition(city.locationId, live,
     openPlots.map((row, index) => ({ plotId: row.id, station: stations[index % stations.length] })));
@@ -154,6 +170,10 @@ for (const city of cities) {
       `${city.locationId}: the built ${row.id} keeps its plot fence`);
     assert.equal(station.interactive?.plotId, row.id);
     assert.equal(master.entity?.stationObjectId, station.id);
+    assert.equal(station.interactive.kind, 'workshopDecoration');
+    assert.equal(station.interactive.craftingNpcId, master.id);
+    assert.equal(station.interactive.craftingStations, undefined);
+    assert.deepEqual(master.entity.craftingStations, [stations[openPlots.findIndex(p => p.id === row.id) % stations.length]]);
     assert(!master.prefab, `${city.locationId}: the live master of ${row.id} must not carry a kit prefab`);
     const yaw = station.rotation.y;
     const cos = Math.cos(yaw);
@@ -186,7 +206,7 @@ for (const city of cities) {
   }
 }
 
-/** Преграды объекта в плане: повёрнутые прямоугольники его collisionParts. */
+/** Преграды объекта в плане: прямоугольники и круглые стойки collisionParts. */
 function blockersOf(object) {
   if (object?.collision !== 'solid' || !Array.isArray(object.collisionParts)) return [];
   const yaw = Number(object.rotation?.y) || 0;
@@ -197,6 +217,10 @@ function blockersOf(object) {
   return object.collisionParts.map(part => {
     const cx = (part.center?.x || 0) * sx;
     const cz = (part.center?.z || 0) * sz;
+    if (Number.isFinite(part.radius)) return {
+      x: object.position.x + cx * cos + cz * sin, z: object.position.z - cx * sin + cz * cos,
+      radius: Math.abs(part.radius) * Math.max(Math.abs(sx), Math.abs(sz))
+    };
     return {
       x: object.position.x + cx * cos + cz * sin, z: object.position.z - cx * sin + cz * cos,
       hx: Math.abs(part.size.x * sx) / 2, hz: Math.abs(part.size.z * sz) / 2, cos, sin
@@ -221,6 +245,7 @@ function reachesMaster(objects, station, master) {
   const blocked = point => blockers.some(b => {
     const dx = point.x - b.x;
     const dz = point.z - b.z;
+    if (Number.isFinite(b.radius)) return Math.hypot(dx, dz) <= b.radius + radius;
     return Math.abs(dx * b.cos - dz * b.sin) <= b.hx + radius && Math.abs(dx * b.sin + dz * b.cos) <= b.hz + radius;
   });
   const cells = Math.round(reach * 2 / step);

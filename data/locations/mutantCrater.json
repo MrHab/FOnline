@@ -6,9 +6,7 @@
   "seed": 20260710,
   "safe": false,
   "pvpMode": "pve",
-
   "privateInstance": true,
-
   "pveArea": true,
   "kind": "lair",
   "randomTemplate": false,
@@ -61,7 +59,7 @@
       "name": "Anomaly fold-carousel-01",
       "position": {
         "x": 6.0,
-        "y": 0.08,
+        "y": -2.72,
         "z": 3.0
       },
       "rotation": {
@@ -88,707 +86,12 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-functional-01",
-      "model": "dead_tree_a",
-      "name": "mutantCrater-dressing-functional-01",
-      "position": {
-        "x": 11.763,
-        "y": 0.0,
-        "z": 5.535
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.131,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.9,
-        "y": 0.9,
-        "z": 0.9
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "mutant_lair",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 1.51,
-        "z": 1.7
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-functional-02",
-      "model": "deadwood",
-      "name": "mutantCrater-dressing-functional-02",
-      "position": {
-        "x": -2.03,
-        "y": 0.0,
-        "z": 16.072
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 6.158,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.02,
-        "y": 1.02,
-        "z": 1.02
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "mutant_lair",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 2.152,
-        "z": 1.356
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-functional-03",
-      "model": "rubble_rock",
-      "name": "mutantCrater-dressing-functional-03",
-      "position": {
-        "x": -19.056,
-        "y": 0.0,
-        "z": 3.635
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.901,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.9,
-        "y": 0.9,
-        "z": 0.9
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "mutant_lair",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 1.821,
-        "z": 2.222
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-functional-04",
-      "model": "car_wreck",
-      "name": "mutantCrater-dressing-functional-04",
-      "position": {
-        "x": -6.263,
-        "y": 0.0,
-        "z": -11.392
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.644,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.02,
-        "y": 1.02,
-        "z": 1.02
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "mutant_lair",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 4.875,
-        "z": 3.99
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-functional-05",
-      "model": "perimeter_debris",
-      "name": "mutantCrater-dressing-functional-05",
-      "position": {
-        "x": 11.09,
-        "y": 0.0,
-        "z": -11.809
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.388,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.9,
-        "y": 0.9,
-        "z": 0.9
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "mutant_lair",
-        "functional-dressing"
-      ],
-      "footprint": {
-        "x": 1.617,
-        "z": 1.589
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-01",
-      "model": "dead_tree_a",
-      "name": "mutantCrater-dressing-region-01",
-      "position": {
-        "x": 8.801,
-        "y": 0.0,
-        "z": 18.952
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.247,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.449,
-        "z": 1.707
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-02",
-      "model": "relay_antenna",
-      "name": "mutantCrater-dressing-region-02",
-      "position": {
-        "x": 8.992,
-        "y": 0.0,
-        "z": 19.386
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.435,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.517,
-        "z": 1.835
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-03",
-      "model": "utility_pole",
-      "name": "mutantCrater-dressing-region-03",
-      "position": {
-        "x": 8.983,
-        "y": 0.0,
-        "z": 19.391
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.434,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.323,
-        "z": 1.956
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-04",
-      "model": "perimeter_debris",
-      "name": "mutantCrater-dressing-region-04",
-      "position": {
-        "x": 5.236,
-        "y": 0.0,
-        "z": 20.715
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.379,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.123,
-        "z": 1.624
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-05",
-      "model": "dead_tree_a",
-      "name": "mutantCrater-dressing-region-05",
-      "position": {
-        "x": 5.187,
-        "y": 0.0,
-        "z": 20.533
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.379,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.299,
-        "z": 1.623
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-06",
-      "model": "relay_antenna",
-      "name": "mutantCrater-dressing-region-06",
-      "position": {
-        "x": 5.171,
-        "y": 0.0,
-        "z": 20.535
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.562,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.317,
-        "z": 1.686
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-07",
-      "model": "utility_pole",
-      "name": "mutantCrater-dressing-region-07",
-      "position": {
-        "x": 5.218,
-        "y": 0.0,
-        "z": 20.523
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.561,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.267,
-        "z": 1.935
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-08",
-      "model": "perimeter_debris",
-      "name": "mutantCrater-dressing-region-08",
-      "position": {
-        "x": 6.878,
-        "y": 0.0,
-        "z": 20.533
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.505,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 0.951,
-        "z": 1.541
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-09",
-      "model": "dead_tree_a",
-      "name": "mutantCrater-dressing-region-09",
-      "position": {
-        "x": 6.881,
-        "y": 0.0,
-        "z": 20.531
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.506,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.93,
-        "y": 0.93,
-        "z": 0.93
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.145,
-        "z": 1.516
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-10",
-      "model": "relay_antenna",
-      "name": "mutantCrater-dressing-region-10",
-      "position": {
-        "x": 6.846,
-        "y": 0.0,
-        "z": 20.542
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.673,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.943,
-        "y": 0.943,
-        "z": 0.943
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.486,
-        "z": 1.823
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-11",
-      "model": "utility_pole",
-      "name": "mutantCrater-dressing-region-11",
-      "position": {
-        "x": 2.93,
-        "y": 0.0,
-        "z": 21.452
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.674,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.943,
-        "y": 0.943,
-        "z": 0.943
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.316,
-        "z": 1.915
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-12",
-      "model": "perimeter_debris",
-      "name": "mutantCrater-dressing-region-12",
-      "position": {
-        "x": 2.921,
-        "y": 0.0,
-        "z": 21.314
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.618,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.943,
-        "y": 0.943,
-        "z": 0.943
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 0.937,
-        "z": 1.547
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-13",
-      "model": "dead_tree_a",
-      "name": "mutantCrater-dressing-region-13",
-      "position": {
-        "x": 2.931,
-        "y": 0.0,
-        "z": 21.31
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.619,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.942,
-        "y": 0.942,
-        "z": 0.942
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.126,
-        "z": 1.519
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-14",
-      "model": "relay_antenna",
-      "name": "mutantCrater-dressing-region-14",
-      "position": {
-        "x": 4.096,
-        "y": 0.0,
-        "z": 21.115
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.377,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.943,
-        "y": 0.943,
-        "z": 0.943
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 2.085,
-        "z": 2.149
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-dressing-region-15",
-      "model": "utility_pole",
-      "name": "mutantCrater-dressing-region-15",
-      "position": {
-        "x": 4.175,
-        "y": 0.0,
-        "z": 21.576
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.377,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 0.943,
-        "y": 0.943,
-        "z": 0.943
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "glasslands",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.471,
-        "z": 1.35
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 6.0,
+        "y": 0.08,
+        "z": 3.0
+      }
     },
     {
       "id": "mutantCrater-elder-den",
@@ -796,7 +99,7 @@
       "name": "mutantCrater-elder-den EDITABLE",
       "position": {
         "x": 0.0,
-        "y": 0.05,
+        "y": -3.995,
         "z": 22.0
       },
       "rotation": {
@@ -809,7 +112,7 @@
         "y": 1.0,
         "z": 1.0
       },
-      "collision": "solid",
+      "collision": "none",
       "role": "structure",
       "tags": [
         "ring",
@@ -820,242 +123,16 @@
         "z": 12.1
       },
       "vision": {
-        "blocks": true
+        "blocks": false
       },
       "unityAuthored": true,
       "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 5.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": 4.619,
-            "z": 1.913
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": 3.536,
-            "z": 3.536
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": 1.913,
-            "z": 4.619
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": 5.0
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 1.571
-        },
-        {
-          "center": {
-            "x": -1.913,
-            "z": 4.619
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": -3.536,
-            "z": 3.536
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": -4.619,
-            "z": 1.913
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        },
-        {
-          "center": {
-            "x": -5.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": -4.619,
-            "z": -1.913
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": -3.536,
-            "z": -3.536
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": -1.913,
-            "z": -4.619
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -5.0
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": -1.571
-        },
-        {
-          "center": {
-            "x": 1.913,
-            "z": -4.619
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": 3.536,
-            "z": -3.536
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": 4.619,
-            "z": -1.913
-          },
-          "size": {
-            "x": 2.1,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-landmark",
-      "model": "medical-ring",
-      "name": "Landmark medical-ring EDITABLE",
-      "position": {
+      "nativePrefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_CraterBurrow.prefab",
+      "roomSourcePosition": {
         "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "landmark",
-      "tags": [
-        "medical-ring"
-      ],
-      "footprint": {
-        "x": 10.0,
-        "z": 12.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": -4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        },
-        {
-          "center": {
-            "x": 4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        }
-      ]
+        "y": 0.05,
+        "z": 22.0
+      }
     },
     {
       "id": "mutantCrater-main-nest",
@@ -1063,7 +140,7 @@
       "name": "mutantCrater-main-nest EDITABLE",
       "position": {
         "x": 0.0,
-        "y": 0.02,
+        "y": -4.23,
         "z": 9.0
       },
       "rotation": {
@@ -1076,7 +153,7 @@
         "y": 1.0,
         "z": 1.0
       },
-      "collision": "solid",
+      "collision": "none",
       "role": "structure",
       "tags": [
         "ring",
@@ -1087,1028 +164,24 @@
         "z": 21.78
       },
       "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 9.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": 8.315,
-            "z": 3.444
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": 6.364,
-            "z": 6.364
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": 3.444,
-            "z": 8.315
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": 9.0
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 1.571
-        },
-        {
-          "center": {
-            "x": -3.444,
-            "z": 8.315
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": -6.364,
-            "z": 6.364
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": -8.315,
-            "z": 3.444
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        },
-        {
-          "center": {
-            "x": -9.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": -8.315,
-            "z": -3.444
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": -6.364,
-            "z": -6.364
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": -3.444,
-            "z": -8.315
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -9.0
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": -1.571
-        },
-        {
-          "center": {
-            "x": 3.444,
-            "z": -8.315
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": 6.364,
-            "z": -6.364
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": 8.315,
-            "z": -3.444
-          },
-          "size": {
-            "x": 3.78,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-medical-containers",
-      "model": "medical_container_ring",
-      "name": "mutantCrater-medical-containers EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 10.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "dressing",
-      "tags": [
-        "fold",
-        "medical",
-        "mutant-trace"
-      ],
-      "footprint": {
-        "x": 16.0,
-        "z": 16.0
-      },
-      "vision": {
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-module-1",
-      "model": "industrial_module",
-      "name": "Module 01",
-      "position": {
-        "x": 15.0,
-        "y": 1.4,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "mutant_lair",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
       "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-module-2",
-      "model": "industrial_module",
-      "name": "Module 02",
-      "position": {
-        "x": 4.635,
-        "y": 1.4,
-        "z": 14.266
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.314,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "mutant_lair",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.202,
-        "z": 6.918
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-module-3",
-      "model": "industrial_module",
-      "name": "Module 03",
-      "position": {
-        "x": -12.135,
-        "y": 1.4,
-        "z": 8.817
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.341,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "mutant_lair",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-module-4",
-      "model": "industrial_module",
-      "name": "Module 04",
-      "position": {
-        "x": -12.135,
-        "y": 1.4,
-        "z": -8.817
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.084,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "mutant_lair",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-module-5",
-      "model": "industrial_module",
-      "name": "Module 05",
-      "position": {
-        "x": 4.635,
-        "y": 1.4,
-        "z": -14.266
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.827,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "mutant_lair",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-outer-trace-0",
-      "model": "terrain_mound",
-      "name": "mutantCrater-outer-trace-0 EDITABLE",
-      "position": {
-        "x": -24.0,
-        "y": 0.0,
-        "z": -16.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "terrain",
-        "cover"
-      ],
-      "footprint": {
-        "x": 4.0,
-        "z": 4.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 1.969
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-outer-trace-1",
-      "model": "terrain_mound",
-      "name": "mutantCrater-outer-trace-1 EDITABLE",
-      "position": {
-        "x": -12.0,
-        "y": 0.0,
-        "z": -9.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "terrain",
-        "cover"
-      ],
-      "footprint": {
-        "x": 4.0,
-        "z": 4.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 1.969
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-outer-trace-2",
-      "model": "terrain_mound",
-      "name": "mutantCrater-outer-trace-2 EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": -16.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "terrain",
-        "cover"
-      ],
-      "footprint": {
-        "x": 4.0,
-        "z": 4.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 1.969
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-outer-trace-3",
-      "model": "terrain_mound",
-      "name": "mutantCrater-outer-trace-3 EDITABLE",
-      "position": {
-        "x": 12.0,
-        "y": 0.0,
-        "z": -9.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "terrain",
-        "cover"
-      ],
-      "footprint": {
-        "x": 4.0,
-        "z": 4.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 1.969
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-outer-trace-4",
-      "model": "terrain_mound",
-      "name": "mutantCrater-outer-trace-4 EDITABLE",
-      "position": {
-        "x": 24.0,
-        "y": 0.0,
-        "z": -16.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "terrain",
-        "cover"
-      ],
-      "footprint": {
-        "x": 4.0,
-        "z": 4.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 1.969
-        }
-      ]
-    },
-    {
-      "id": "mutantCrater-region-glass-0",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-0 EDITABLE",
-      "position": {
-        "x": -27.0,
-        "y": 0.02,
-        "z": 25.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-glass-1",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-1 EDITABLE",
-      "position": {
-        "x": -18.0,
-        "y": 0.02,
-        "z": 21.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-glass-2",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-2 EDITABLE",
-      "position": {
-        "x": -9.0,
-        "y": 0.02,
-        "z": 17.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-glass-3",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-3 EDITABLE",
-      "position": {
+      "nativePrefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_CraterBurrow.prefab",
+      "roomSourcePosition": {
         "x": 0.0,
         "y": 0.02,
-        "z": 25.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-glass-4",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-4 EDITABLE",
-      "position": {
-        "x": 9.0,
-        "y": 0.02,
-        "z": 21.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-glass-5",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-5 EDITABLE",
-      "position": {
-        "x": 18.0,
-        "y": 0.02,
-        "z": 17.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-glass-6",
-      "model": "fused_glass",
-      "name": "mutantCrater-region-glass-6 EDITABLE",
-      "position": {
-        "x": 27.0,
-        "y": 0.02,
-        "z": 25.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "glasslands",
-        "fused-ground"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-leaning-pylon-0",
-      "model": "power_pylon",
-      "name": "mutantCrater-region-leaning-pylon-0 EDITABLE",
-      "position": {
-        "x": -22.0,
-        "y": 0.0,
-        "z": -29.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.157
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "dressing",
-      "tags": [
-        "power-grid",
-        "vertical"
-      ],
-      "footprint": {
-        "x": 0.469,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-leaning-pylon-1",
-      "model": "power_pylon",
-      "name": "mutantCrater-region-leaning-pylon-1 EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": -29.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 6.074
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "dressing",
-      "tags": [
-        "power-grid",
-        "vertical"
-      ],
-      "footprint": {
-        "x": 0.624,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "mutantCrater-region-leaning-pylon-2",
-      "model": "power_pylon",
-      "name": "mutantCrater-region-leaning-pylon-2 EDITABLE",
-      "position": {
-        "x": 22.0,
-        "y": 0.0,
-        "z": -29.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.157
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "dressing",
-      "tags": [
-        "power-grid",
-        "vertical"
-      ],
-      "footprint": {
-        "x": 0.469,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
+        "z": 9.0
+      }
     },
     {
       "id": "mutant_crater_cargo_01",
       "model": "cargoStack",
-      "name": "Украденный груз",      "position": {
+      "name": "Украденный груз",
+      "position": {
         "x": 7.0,
-        "y": 0.0,
+        "y": -2.338,
         "z": -6.0
       },
       "rotation": {
@@ -2134,15 +207,21 @@
         "z": 1.105
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 7.0,
+        "y": 0.0,
+        "z": -6.0
+      }
     },
     {
       "id": "mutant_crater_fire_01",
       "model": "campfireRest",
-      "name": "Кострище мутантов",      "position": {
-        "x": 2.0,
-        "y": 0.0,
-        "z": 8.0
+      "name": "Кострище мутантов",
+      "position": {
+        "x": 8.0,
+        "y": -2.8,
+        "z": 6.0
       },
       "rotation": {
         "x": 0.0,
@@ -2167,7 +246,982 @@
         "blocks": false
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 8.0,
+        "y": 0.0,
+        "z": 6.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "name": "room_mutantCrater_fallen_concrete_0",
+      "position": {
+        "x": -25.0,
+        "y": 1.213,
+        "z": 20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.262,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.048,
+        "z": 1.402
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.002,
+            "z": 0.008
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -25.0,
+        "y": -0.15,
+        "z": 20.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "name": "room_mutantCrater_fallen_concrete_1",
+      "position": {
+        "x": -21.5,
+        "y": -0.102,
+        "z": 20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.611,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.331,
+        "z": 1.454
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.002,
+            "z": 0.008
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -21.5,
+        "y": -0.15,
+        "z": 20.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "name": "room_mutantCrater_fallen_concrete_2",
+      "position": {
+        "x": -18.0,
+        "y": -1.175,
+        "z": 20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.96,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.454,
+        "z": 1.331
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.002,
+            "z": 0.008
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": -0.15,
+        "z": 20.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_fallen_concrete_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "name": "room_mutantCrater_fallen_concrete_3",
+      "position": {
+        "x": -14.5,
+        "y": -1.826,
+        "z": 20.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.309,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.402,
+        "z": 1.048
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.002,
+            "z": 0.008
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -14.5,
+        "y": -0.15,
+        "z": 20.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_mutantCrater_medical_debris_0",
+      "position": {
+        "x": -18.0,
+        "y": -1.331,
+        "z": 15.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.0,
+        "z": 1.5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -18.0,
+        "y": 0.0,
+        "z": 15.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_1",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_mutantCrater_medical_debris_1",
+      "position": {
+        "x": -16.4,
+        "y": -1.702,
+        "z": 17.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.401,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.507,
+        "z": 1.771
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -16.4,
+        "y": 0.0,
+        "z": 17.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_2",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_mutantCrater_medical_debris_2",
+      "position": {
+        "x": -14.8,
+        "y": -1.588,
+        "z": 15.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.803,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.774,
+        "z": 1.761
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -14.8,
+        "y": 0.0,
+        "z": 15.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_mutantCrater_medical_debris_3",
+      "position": {
+        "x": -13.2,
+        "y": -2.279,
+        "z": 17.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.204,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.759,
+        "z": 1.471
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -13.2,
+        "y": 0.0,
+        "z": 17.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_debris_4",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_mutantCrater_medical_debris_4",
+      "position": {
+        "x": -11.6,
+        "y": -2.592,
+        "z": 15.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.606,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1.534,
+        "z": 1.052
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -11.6,
+        "y": 0.0,
+        "z": 15.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_freight",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "name": "room_mutantCrater_medical_freight",
+      "position": {
+        "x": 20.0,
+        "y": -0.177,
+        "z": -9.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 2.5,
+        "z": 6.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.015,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.5,
+            "z": 6.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 20.0,
+        "y": 0.0,
+        "z": -9.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_RuinedMedicalShell.prefab",
+      "name": "room_mutantCrater_medical_ruin",
+      "position": {
+        "x": -20.0,
+        "y": -1.176,
+        "z": 8.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 11.425,
+        "z": 10.225
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -5.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.45,
+            "z": 10.0
+          }
+        },
+        {
+          "center": {
+            "x": -2.5,
+            "z": 5.0
+          },
+          "size": {
+            "x": 5.5,
+            "z": 0.45
+          }
+        },
+        {
+          "center": {
+            "x": 3.7,
+            "z": 5.0
+          },
+          "size": {
+            "x": 3.2,
+            "z": 0.45
+          }
+        },
+        {
+          "center": {
+            "x": 5.5,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.4,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": -1.5,
+            "z": 1.2
+          },
+          "size": {
+            "x": 0.3,
+            "z": 5.4
+          }
+        },
+        {
+          "center": {
+            "x": -3.1,
+            "z": -1.8
+          },
+          "size": {
+            "x": 1.05,
+            "z": 2.1
+          }
+        },
+        {
+          "center": {
+            "x": -3.1,
+            "z": 1.2
+          },
+          "size": {
+            "x": 1.05,
+            "z": 2.1
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -20.0,
+        "y": 0.0,
+        "z": 8.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin_floor_-20_6.75",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_mutantCrater_medical_ruin_floor_-20_6.75",
+      "position": {
+        "x": -20.0,
+        "y": -1.416,
+        "z": 6.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -20.0,
+        "y": -0.24,
+        "z": 6.75
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin_floor_-20_9.25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_mutantCrater_medical_ruin_floor_-20_9.25",
+      "position": {
+        "x": -20.0,
+        "y": -1.416,
+        "z": 9.25
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -20.0,
+        "y": -0.24,
+        "z": 9.25
+      }
+    },
+    {
+      "id": "room_mutantCrater_medical_ruin_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRuinedRoof.prefab",
+      "name": "room_mutantCrater_medical_ruin_roof",
+      "position": {
+        "x": -20.0,
+        "y": 1.724,
+        "z": 8.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.266,
+        "z": 5.302
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": -20.0,
+        "y": 2.9,
+        "z": 8.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/RaidRoomInfrastructure/Kromka_RuinedSampleShell.prefab",
+      "name": "room_mutantCrater_sample_ruin",
+      "position": {
+        "x": 21.0,
+        "y": -0.458,
+        "z": 15.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 10.4,
+        "z": 6.2
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 4.5
+          },
+          "size": {
+            "x": 10.0,
+            "z": 0.4
+          }
+        },
+        {
+          "center": {
+            "x": -5.0,
+            "z": 1.5
+          },
+          "size": {
+            "x": 0.4,
+            "z": 6.0
+          }
+        },
+        {
+          "center": {
+            "x": 5.0,
+            "z": 3.0
+          },
+          "size": {
+            "x": 0.4,
+            "z": 3.0
+          }
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.28,
+            "z": 4.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.8,
+            "z": 3.2
+          },
+          "size": {
+            "x": 2.6,
+            "z": 0.9
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": 0.0,
+        "z": 15.0
+      }
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin_floor_21_13.75",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_mutantCrater_sample_ruin_floor_21_13.75",
+      "position": {
+        "x": 21.0,
+        "y": -0.698,
+        "z": 13.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 13.75
+      }
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin_floor_21_16.25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_mutantCrater_sample_ruin_floor_21_16.25",
+      "position": {
+        "x": 21.0,
+        "y": -0.698,
+        "z": 16.25
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": -0.24,
+        "z": 16.25
+      }
+    },
+    {
+      "id": "room_mutantCrater_sample_ruin_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRuinedRoof.prefab",
+      "name": "room_mutantCrater_sample_ruin_roof",
+      "position": {
+        "x": 21.0,
+        "y": 2.442,
+        "z": 15.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.266,
+        "z": 5.302
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "roomSourcePosition": {
+        "x": 21.0,
+        "y": 2.9,
+        "z": 15.0
+      }
     }
   ],
   "worldRevision": "kromka-1",
@@ -2205,7 +1259,7 @@
     "tx": 17,
     "tz": 9,
     "x": -4.0,
-    "y": 0.1,
+    "y": 0.029,
     "z": -19.0,
     "rotationY": 0.0
   },
@@ -2217,7 +1271,7 @@
       "radius": 3.0,
       "position": {
         "x": -4.0,
-        "y": 0.1,
+        "y": 0.029,
         "z": -19.0
       },
       "rotationY": 0.0
@@ -2234,5 +1288,7 @@
       },
       "rotationY": 0.0
     }
-  ]
+  ],
+  "roomAppearanceTheme": "Воронка Складней: разрушенный медицинский блок в чаше",
+  "roomSurfaceTheme": "Медицинский лагерь в чаше старой воронки"
 }

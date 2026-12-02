@@ -1,0 +1,28 @@
+{
+  "species": "listener",
+  "status": "pass",
+  "sha256": "319c337b34c050acd4ee649dcf0a338840fc7cc5b4e6d506d120501d93379de8",
+  "sourceSHA256": "e5a184eb71388e1ed6e6887c965959b4f25e4e386f2e3f1abab27466fc10772a",
+  "creatureSHA256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+  "factor": 4.5,
+  "dimensionsGltfXYZ": [
+    12.763064861297607,
+    4.108136177062988,
+    7.098801374435425
+  ],
+  "verticesChecked": 39287,
+  "triangles": 62042,
+  "maximumUniformScaleErrorMetres": 2.384185791015625e-7,
+  "topologyUnchanged": true,
+  "uvUnchanged": true,
+  "normalsUnchanged": true,
+  "pbrImagesUnchanged": true,
+  "nodeScale": [
+    1,
+    1,
+    1
+  ],
+  "sourcePreserved": true,
+  "creatureUnchanged": true,
+  "clearance": "Adult comparison only; no collision or emergence acceptance."
+}

@@ -103,7 +103,7 @@
 - **Обзор**: `auto` — выше 1,8 м закрывает обзор, 0,5–1,8 м — низкое укрытие. Можно переопределить.
 - **NPC** стоят по точкам макета; именной (`named: true`) — только из `data/kromka/npcs.json`.
   Облик (`appearance`) и снаряжение (`equipment`) — ключами игры (смотри живые строки NPC в
-  `data/locations/*.json`, например `coreBaseUprava.json`).
+  `data/locations/*.json`, например `coreLabSprout.json`).
 - **Тайники**: `tier` из `data/loot-tables.json` → `containers` (survival, tools, medical, ammo,
   wasteland, rare, basic); лут — авторский список по правилам `docs/wiki/WORLD_CONTAINERS_SYSTEM.md`
   (снаряжения нет, марки только за замком и не в мирной зоне).

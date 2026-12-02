@@ -1,0 +1,698 @@
+{
+  "schema": "roa-creature-authoring-inputs-1",
+  "purpose": "Exact offline inputs and evidence for eight active creature skin candidates. Historical Brahmin research is excluded from active authoring and native acceptance.",
+  "format": "Deterministic gzip: mtime=0, blank filename, level=9; decompressed bytes are exact historical JSON.",
+  "tool": "tools/blender/build_creature_corpse_skin.py",
+  "toolSHA256AtPackaging": "b9c1628aeccde728525d92a6921d22d649f44fcb9484caccc8a579d2122a90fe",
+  "runtime": "Python 3.12 with NumPy/SciPy from unity-client/Library/gari-skin-experiment-deps",
+  "entries": [
+    {
+      "species": "burned",
+      "candidateStem": "BurnedCorpseSkin-valid600",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-burned-initial.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/burned-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/BurnedCorpseSkin-valid600.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/burned/fixture.json.gz",
+        "archiveSHA256": "9b7367cbbbbc63cb18617aac574a8c3758f0d0234d17f6cf4f3f0b9e09dba34d",
+        "contentSHA256": "f7f70797f3ed562db65100f0867e9ff3ef0ee0029e498c8c0496487d5e3f8ef9",
+        "contentBytes": 27564404,
+        "archiveBytes": 9713873
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/burned/anchors.json.gz",
+        "archiveSHA256": "090169b4ebe941029a3ae7aa211b2c2bab253d2094043f19757bbbc8b989d21d",
+        "contentSHA256": "15c6498e58ad5930ef1aaa0cf3e8b0a441eb4aa4c8ba093fd0756f90f3cac3fc",
+        "contentBytes": 32907,
+        "archiveBytes": 7647
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/burned/report.json.gz",
+        "archiveSHA256": "6e4bcb48cf61715867b2812389e65ce152dd495867a387b11fc8945d2dc3037a",
+        "contentSHA256": "741d7981b342a28e8973f227384062b008852deb2afb44c225c96e8d4dfe9a44",
+        "contentBytes": 84956,
+        "archiveBytes": 20167
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/burned/candidate.bytes",
+        "sha256": "bda7b37081ab64afdf8b4c5de4aa02c71b3babc8b63adc498013b7a47b50edfe",
+        "bytes": 985522
+      },
+      "sourceManifest": null,
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "32",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "600",
+        "--map-source-frame"
+      ],
+      "coverage": {
+        "normalSource": 4,
+        "motionSource": 12,
+        "normalUsed": 4,
+        "motionUsed": 9,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": [
+          {
+            "scenario": "ground",
+            "seconds": 0.550000131,
+            "angularExcessDegrees": 5.3861084,
+            "anchorErrorMetres": 0.00500018056
+          },
+          {
+            "scenario": "stairs",
+            "seconds": 0.5166668,
+            "angularExcessDegrees": 16.6576538,
+            "anchorErrorMetres": 0.005001759
+          },
+          {
+            "scenario": "wall",
+            "seconds": 0.5000002,
+            "angularExcessDegrees": 19.6364136,
+            "anchorErrorMetres": 0.00500413962
+          }
+        ]
+      },
+      "stressHoldoutSource": 16,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 600,
+      "solverEarlyStopped": false,
+      "sourceSHA256": "034d967f5a1509038693f607d20288be54eed25a99605480128957137b6f334d",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": true
+    },
+    {
+      "species": "dustling",
+      "candidateStem": "DustlingCorpseSkin-native-v2-valid-author64-300",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-dustling-native-v2-frozen.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/dustling-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/DustlingCorpseSkin-native-v2-valid-author64-300.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/dustling/fixture.json.gz",
+        "archiveSHA256": "41e70779f80184ae803dea715af25adbd74701cb4502bfe03fb074b64f16a56a",
+        "contentSHA256": "08d6efb985442a1205160303729fe8a5d671a443564e08b3ff68fe1a7187abf8",
+        "contentBytes": 51310956,
+        "archiveBytes": 4385225
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/dustling/anchors.json.gz",
+        "archiveSHA256": "e9d55c315ee74ad4ddf0a0edd974404d8e6e533bb29dd8e9be00c4be7b14e976",
+        "contentSHA256": "42ecd23dc067b66c8b44f99dc0733ce489228c42264c673bf1b12f2073aa0866",
+        "contentBytes": 42477,
+        "archiveBytes": 9568
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/dustling/report.json.gz",
+        "archiveSHA256": "7d5827a797161896bb8baaa78647a3f780451181d4e208b65589fb92ac805f29",
+        "contentSHA256": "efea50c087f077fbd3ae659554b6d9701af3e56f31119e8ac3ae80dbbaa69a2d",
+        "contentBytes": 218666,
+        "archiveBytes": 50292
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/dustling/candidate.bytes",
+        "sha256": "47a5a4ccc9b072a2e9dbd75fc07a1a1ddeaac0ac81d7941097210d78c4fade6e",
+        "bytes": 539510
+      },
+      "sourceManifest": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/dustling/source-manifest.json.gz",
+        "archiveSHA256": "3081f004660fb962f2eff8db9a8efdf54a5f27c51159ee66683db184bbc7cdd7",
+        "contentSHA256": "933656032b7315c787ee9b85ae12d8736767d0952bee15fe0b9133aa155ec4e5",
+        "contentBytes": 172651,
+        "archiveBytes": 42695
+      },
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "64",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "300",
+        "--map-source-frame"
+      ],
+      "coverage": {
+        "normalSource": 4,
+        "motionSource": 12,
+        "normalUsed": 4,
+        "motionUsed": 11,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": [
+          {
+            "scenario": "wall",
+            "seconds": 0.5000002,
+            "angularExcessDegrees": 4.14797974,
+            "anchorErrorMetres": 0.00500261039
+          }
+        ]
+      },
+      "stressHoldoutSource": 16,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 237,
+      "solverEarlyStopped": true,
+      "sourceSHA256": "2e52c57f5a4814bd78dc7db08391317049bd1e3de7d594dc3687d3b23dd90648",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": true
+    },
+    {
+      "species": "fold",
+      "candidateStem": "FoldCorpseSkin-allhull-author128-600",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-fold-allhull-author128.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/fold-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/FoldCorpseSkin-allhull-author128-600.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/fold/fixture.json.gz",
+        "archiveSHA256": "b2404a534d891bc88877b00eee966924a920e68bd2e218f0d3a786c9550fc502",
+        "contentSHA256": "870993ff1498184a1099c43887e7c2b782c0b775bbcbf7b01f4733a293c8a11a",
+        "contentBytes": 25055420,
+        "archiveBytes": 8619010
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/fold/anchors.json.gz",
+        "archiveSHA256": "46074d73d49033b8020378eb069f4a6953c3acf995b5b8137d72ce9436723a2c",
+        "contentSHA256": "025715790cb810122683410634e542b58bd86cafdf656193a768db28123f6e59",
+        "contentBytes": 9137,
+        "archiveBytes": 1949
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/fold/report.json.gz",
+        "archiveSHA256": "5392a1f1d764927f588338c4658539a35bc29ffe72795f51316c7edcaa2163dd",
+        "contentSHA256": "57f7e44267dcb28e8678c75c23ab2dd937b4a85362b03a8fdbceb528c235fa1d",
+        "contentBytes": 266222,
+        "archiveBytes": 60802
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/fold/candidate.bytes",
+        "sha256": "156baae6897818a63985e0568e6515dfa9341d755635a16485f43e4e2903da95",
+        "bytes": 858165
+      },
+      "sourceManifest": null,
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "128",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "600"
+      ],
+      "coverage": {
+        "normalSource": 3,
+        "motionSource": 12,
+        "normalUsed": 3,
+        "motionUsed": 12,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": []
+      },
+      "stressHoldoutSource": 16,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 600,
+      "solverEarlyStopped": false,
+      "sourceSHA256": "8bab9d1127aef755205bb858529f3f6210fb756ae5e6ac68479d178c1a771bd8",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": false
+    },
+    {
+      "species": "lantern",
+      "candidateStem": "LanternCorpseSkin-author128-600",
+      "originalFixturePath": "unity-client/Library/lantern-hybrid-remediation/fixture.json",
+      "originalAnchorsPath": "unity-client/Library/lantern-hybrid-remediation/anchors.json",
+      "originalReportPath": "unity-client/Library/lantern-hybrid-remediation/LanternCorpseSkin-author128-600.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/lantern/fixture.json.gz",
+        "archiveSHA256": "c537ca84a8904e34b424734f9971308945b6c1af14ff246b600669a50fb58fe5",
+        "contentSHA256": "7641e64b3b8beaacc51456080bba336a282bb14688a02b93391cdcc3ac6d7542",
+        "contentBytes": 30807973,
+        "archiveBytes": 10252577
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/lantern/anchors.json.gz",
+        "archiveSHA256": "fc81383fd8f0a5aecbd5e9d5d392cdaac12044d4ef145bc6e03068ec27493059",
+        "contentSHA256": "b3b65e2cb25218f9d5c26a6974e2957ae8bf105e141555d69cc8a84f1250422d",
+        "contentBytes": 38409,
+        "archiveBytes": 8783
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/lantern/report.json.gz",
+        "archiveSHA256": "4ff906b71031c59c735e86e8187532c44f4a26dd03240e7b251d6c9f85e34acc",
+        "contentSHA256": "4adc64d2913cc915c00269944f212053ffd5f3560a6f2c0b24e4b74b490c56c7",
+        "contentBytes": 299405,
+        "archiveBytes": 69044
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/lantern/candidate.bytes",
+        "sha256": "9c51264d4a6438e3cbc6385377d7d505d1169261ba752796d25c7fa9c1e2cd62",
+        "bytes": 994297
+      },
+      "sourceManifest": null,
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--map-source-frame",
+        "--author-samples",
+        "128",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "600"
+      ],
+      "coverage": {
+        "normalSource": 4,
+        "motionSource": 12,
+        "normalUsed": 4,
+        "motionUsed": 12,
+        "incompleteNaturalCoverage": false,
+        "excludedNaturalPoses": []
+      },
+      "stressHoldoutSource": 16,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 600,
+      "solverEarlyStopped": false,
+      "sourceSHA256": "535003625df768173c0cddd7d28efa7bca0bd1dc8ffb498d033509aad63fd2d6",
+      "profileSHA256": "1d285572324165feb8b18ecf03cc0253496f995b444e5dacb2968e74514f65bf",
+      "geometrySHA256": "c366584bfcc73b9c8a80cd1aa3e3380cffd62a2fdefdd73e4c3861f0ccb78881",
+      "mappedSourceFrame": true
+    },
+    {
+      "species": "listener",
+      "candidateStem": "ListenerCorpseSkin-flesh-author64-300",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-listener-flesh-full.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/listener-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/ListenerCorpseSkin-flesh-author64-300.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/listener/fixture.json.gz",
+        "archiveSHA256": "9fff27ec2c3af768e2536ad778965f23a99d9c4f92602661bd200675a66b7a81",
+        "contentSHA256": "3a0ce16966f34f0fb7dbe45e7c3a3d6b4f035abd506fcb2438a4fe08e561ae58",
+        "contentBytes": 54237682,
+        "archiveBytes": 4735727
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/listener/anchors.json.gz",
+        "archiveSHA256": "0ab32443da5cfbc9b3c6ffbb860f992c1c4ce95ab1bd1b6abf2b50c014064d9e",
+        "contentSHA256": "972c4d89eaf54dcd0bc92d072974d931e4ba148ffaa43c18d7330bb2fb78dbb4",
+        "contentBytes": 42023,
+        "archiveBytes": 9300
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/listener/report.json.gz",
+        "archiveSHA256": "9bb3f50e051874fcefa40322e64592840aaad4df4b4f863aa8b9720c542874bf",
+        "contentSHA256": "f33dedcab104f14904880bee5560e1d10b3be9ad9e170266a4b85665f52a5934",
+        "contentBytes": 177196,
+        "archiveBytes": 41857
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/listener/candidate.bytes",
+        "sha256": "78c036cfb8c1b640dc8b9a478e7a5a7ad9d6f730a61cb8034bc41b884204e818",
+        "bytes": 598975
+      },
+      "sourceManifest": null,
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "64",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "300",
+        "--map-source-frame"
+      ],
+      "coverage": {
+        "normalSource": 4,
+        "motionSource": 12,
+        "normalUsed": 4,
+        "motionUsed": 9,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": [
+          {
+            "scenario": "slope",
+            "seconds": 0.5166668,
+            "angularExcessDegrees": 1.47640991,
+            "anchorErrorMetres": 0.00500171445
+          },
+          {
+            "scenario": "slope",
+            "seconds": 1.04999971,
+            "angularExcessDegrees": 2.930459,
+            "anchorErrorMetres": 0.00500171445
+          },
+          {
+            "scenario": "stairs",
+            "seconds": 0.5166668,
+            "angularExcessDegrees": 7.09037,
+            "anchorErrorMetres": 0.005002239
+          }
+        ]
+      },
+      "stressHoldoutSource": 16,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 300,
+      "solverEarlyStopped": false,
+      "sourceSHA256": "e8b09d2856014d5ee93389ea7eb8262cd446090b4439de8f20894642287834bd",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": true
+    },
+    {
+      "species": "mourner",
+      "candidateStem": "MournerCorpseSkin-valid-author64-600",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-mourner-initial.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/mourner-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/MournerCorpseSkin-valid-author64-600.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/mourner/fixture.json.gz",
+        "archiveSHA256": "099d31a514cae13bcda982668559bce38b4b7251ed037c4f13673e46f71746c4",
+        "contentSHA256": "249a059caf74cc29efbc4b830536ad01242e9526ad94228e51a493074960e520",
+        "contentBytes": 67468223,
+        "archiveBytes": 5671350
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/mourner/anchors.json.gz",
+        "archiveSHA256": "4da628ca35c514762c32eb485ade704ad517d764c74a89c2b01f052a04ef1653",
+        "contentSHA256": "dbbda35b63b1661aff584041207c87f791c77f7f670277bd05793e7ccf7276cd",
+        "contentBytes": 46519,
+        "archiveBytes": 10365
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/mourner/report.json.gz",
+        "archiveSHA256": "2603c46baf9d50568c55089b36ce593f411a98d90b36c0a3cd26d98258fe0c39",
+        "contentSHA256": "f18e5ac7148601705988bda2d0cfb3e21245d4f9d99bb0d6d920bcbb41f2025f",
+        "contentBytes": 190870,
+        "archiveBytes": 45605
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/mourner/candidate.bytes",
+        "sha256": "f4c260280876d30f162bc2b5c89d5d8fb4da31a8d5b06250dec3ad2c6b70188d",
+        "bytes": 756223
+      },
+      "sourceManifest": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/mourner/source-manifest.json.gz",
+        "archiveSHA256": "ef0cd6e4488ec8879aad02bf9317d7078ade8667460ad216e477dd141e0047ff",
+        "contentSHA256": "8447a508ca0747e4d0b8742ebea1eb2e479ae5edf09e7f291f921e0b25216508",
+        "contentBytes": 503438,
+        "archiveBytes": 104335
+      },
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "64",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "600",
+        "--map-source-frame"
+      ],
+      "coverage": {
+        "normalSource": 3,
+        "motionSource": 12,
+        "normalUsed": 3,
+        "motionUsed": 4,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": [
+          {
+            "scenario": "ground",
+            "seconds": 0.5000002,
+            "angularExcessDegrees": 5.12414,
+            "anchorErrorMetres": 0.005000326
+          },
+          {
+            "scenario": "ground",
+            "seconds": 1.04999971,
+            "angularExcessDegrees": 4.68334961,
+            "anchorErrorMetres": 0.005000326
+          },
+          {
+            "scenario": "slope",
+            "seconds": 0.5000002,
+            "angularExcessDegrees": 5.85640526,
+            "anchorErrorMetres": 0.005000984
+          },
+          {
+            "scenario": "slope",
+            "seconds": 1.03333306,
+            "angularExcessDegrees": 2.55039787,
+            "anchorErrorMetres": 0.005000984
+          },
+          {
+            "scenario": "stairs",
+            "seconds": 0.5166668,
+            "angularExcessDegrees": 2.2116394,
+            "anchorErrorMetres": 0.005002054
+          },
+          {
+            "scenario": "wall",
+            "seconds": 0.5166668,
+            "angularExcessDegrees": 2.45523167,
+            "anchorErrorMetres": 0.00500690052
+          },
+          {
+            "scenario": "wall",
+            "seconds": 1.03333306,
+            "angularExcessDegrees": 3.40338135,
+            "anchorErrorMetres": 0.00500690052
+          },
+          {
+            "scenario": "wall",
+            "seconds": 2.033332,
+            "angularExcessDegrees": 4.45355225,
+            "anchorErrorMetres": 0.00500690052
+          }
+        ]
+      },
+      "stressHoldoutSource": 15,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 591,
+      "solverEarlyStopped": true,
+      "sourceSHA256": "2a68faf190f329d34eb8406cee663c73610d92c30466911523ad9619ce17cfbe",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": true
+    },
+    {
+      "species": "rat",
+      "candidateStem": "RatCorpseSkin-valid-author64-600",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-rat-initial.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/rat-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/RatCorpseSkin-valid-author64-600.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rat/fixture.json.gz",
+        "archiveSHA256": "cd0193f819a5be2df512dd1b241511ebddc30213a98459925cf3252f2349bbec",
+        "contentSHA256": "c26edad6cf21318b2891f3a55810d736700447269f5df2e1ae9270f61b758c7e",
+        "contentBytes": 17379369,
+        "archiveBytes": 1566531
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rat/anchors.json.gz",
+        "archiveSHA256": "e7b8f285a6950b33000a4700a36b2da1218865160f03bf417b7a65699cf406d9",
+        "contentSHA256": "594826ac45980afd974638e99f81afbf256a3b6a3c0a6eb759ae94346482006d",
+        "contentBytes": 47346,
+        "archiveBytes": 9173
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rat/report.json.gz",
+        "archiveSHA256": "9f4f5f4558e28791216f36729a39572d521b652106378bb74431ce6c8f0df026",
+        "contentSHA256": "00bd19abb62b25790b6b6f79bc73fc1d185d407d666237f091e75b3bd6a2af06",
+        "contentBytes": 199335,
+        "archiveBytes": 44078
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/rat/candidate.bytes",
+        "sha256": "f4f2d60033dd82ee74e54c4f0e1c15563552e11c8b609187ca6731dceec41d97",
+        "bytes": 168298
+      },
+      "sourceManifest": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rat/source-manifest.json.gz",
+        "archiveSHA256": "ef0cd6e4488ec8879aad02bf9317d7078ade8667460ad216e477dd141e0047ff",
+        "contentSHA256": "8447a508ca0747e4d0b8742ebea1eb2e479ae5edf09e7f291f921e0b25216508",
+        "contentBytes": 503438,
+        "archiveBytes": 104335
+      },
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "64",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "600",
+        "--map-source-frame"
+      ],
+      "coverage": {
+        "normalSource": 4,
+        "motionSource": 12,
+        "normalUsed": 3,
+        "motionUsed": 5,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": [
+          {
+            "scenario": "wall",
+            "seconds": 4.366668,
+            "angularExcessDegrees": 1.00003052,
+            "anchorErrorMetres": 0.00500633754
+          },
+          {
+            "scenario": "ground",
+            "seconds": 0.5166668,
+            "angularExcessDegrees": 2.61356926,
+            "anchorErrorMetres": 0.00500006927
+          },
+          {
+            "scenario": "slope",
+            "seconds": 1.04999971,
+            "angularExcessDegrees": 2.04270744,
+            "anchorErrorMetres": 0.005001076
+          },
+          {
+            "scenario": "stairs",
+            "seconds": 0.5333335,
+            "angularExcessDegrees": 4.116638,
+            "anchorErrorMetres": 0.005001818
+          },
+          {
+            "scenario": "stairs",
+            "seconds": 1.04999971,
+            "angularExcessDegrees": 8.64674,
+            "anchorErrorMetres": 0.00500232726
+          },
+          {
+            "scenario": "wall",
+            "seconds": 0.5333335,
+            "angularExcessDegrees": 2.883172,
+            "anchorErrorMetres": 0.00500562368
+          },
+          {
+            "scenario": "wall",
+            "seconds": 1.04999971,
+            "angularExcessDegrees": 3.99303532,
+            "anchorErrorMetres": 0.00500562368
+          },
+          {
+            "scenario": "wall",
+            "seconds": 2.01666546,
+            "angularExcessDegrees": 1.285819,
+            "anchorErrorMetres": 0.00500562368
+          }
+        ]
+      },
+      "stressHoldoutSource": 16,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 403,
+      "solverEarlyStopped": true,
+      "sourceSHA256": "b2a316c436af3f2bfd50a186e68a3199e780d41caa999501875eb7363fce0541",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": true
+    },
+    {
+      "species": "rykhlyak",
+      "candidateStem": "RykhlyakCorpseSkin-flesh-author64-300",
+      "originalFixturePath": "unity-client/Library/creature-skin-training-rykhlyak-flesh-slope.json",
+      "originalAnchorsPath": "art/models/creature-ragdoll/rykhlyak-skin-anchors.json",
+      "originalReportPath": "unity-client/Library/RykhlyakCorpseSkin-flesh-author64-300.report.json",
+      "fixture": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rykhlyak/fixture.json.gz",
+        "archiveSHA256": "4a1369792de5ca0aacab82664e179571d50a4e2b2481eceaad496c87ec66c109",
+        "contentSHA256": "97a27a9916504107310b6a2cb530d06085d3d6a0ae546511ce523e99a800913e",
+        "contentBytes": 16590667,
+        "archiveBytes": 1428964
+      },
+      "anchors": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rykhlyak/anchors.json.gz",
+        "archiveSHA256": "a1c762b1c37c004285bc94042767546b1e9acf9aa13f05b2e084096ef7b90e99",
+        "contentSHA256": "377b3f3f38f009d60d7129d24af3643fb864e35c04bb9e6a26e1340f0656e85d",
+        "contentBytes": 41370,
+        "archiveBytes": 9218
+      },
+      "report": {
+        "archive": "art/models/creature-ragdoll/authoring-inputs/rykhlyak/report.json.gz",
+        "archiveSHA256": "6b13cb6fe982bb735866c6f335903c246d1dd8e7a9acdddaa68bda0582f19d0f",
+        "contentSHA256": "f06be9978916bd08619d48820423af3dd8554f7beac36d933e499b1f74db1948",
+        "contentBytes": 167645,
+        "archiveBytes": 40242
+      },
+      "candidateBytes": {
+        "path": "art/models/creature-ragdoll/authoring-inputs/rykhlyak/candidate.bytes",
+        "sha256": "95bdc34207f7e30afd2c24eed1bc9a8a31a7990f17150fe76e3f48034f8b2497",
+        "bytes": 539383
+      },
+      "sourceManifest": null,
+      "commandArgs": [
+        "--mesh",
+        "0",
+        "--fit",
+        "--valid-natural-only",
+        "--allow-incomplete-training",
+        "--geodesic-contacts",
+        "--author-samples",
+        "64",
+        "--author-seed",
+        "1942",
+        "--iterations",
+        "300",
+        "--map-source-frame"
+      ],
+      "coverage": {
+        "normalSource": 1,
+        "motionSource": 3,
+        "normalUsed": 1,
+        "motionUsed": 3,
+        "incompleteNaturalCoverage": true,
+        "excludedNaturalPoses": []
+      },
+      "stressHoldoutSource": 4,
+      "stressUsedInFit": false,
+      "solverIterationsCompleted": 300,
+      "solverEarlyStopped": false,
+      "sourceSHA256": "a0c8d577dc13ee2ff40361ec7ddc9973dc44956911c70d0b9f2c3055a58ff5b5",
+      "profileSHA256": null,
+      "geometrySHA256": null,
+      "mappedSourceFrame": true
+    }
+  ],
+  "excluded": [
+    "optimizer",
+    "checkpoints",
+    "logs",
+    "Unity Assets",
+    "runtime catalog",
+    "Gari accepted numerical inputs"
+  ]
+}

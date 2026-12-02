@@ -66,7 +66,7 @@ function placer(site) {
   };
 }
 
-function validate(layout, lootTiers) {
+function validate(layout, lootTiers, sourceLocation=null) {
   const problems = [];
   if (layout?.schema !== 'roa.siteLayout.v1') problems.push('schema must be roa.siteLayout.v1');
   const site = layout?.site || {};
@@ -93,6 +93,26 @@ function validate(layout, lootTiers) {
     if (!Array.isArray(row.loot) || !row.loot.length) problems.push(`container ${row.id}: an authored loot list is required`);
     if (row.visual && !(layout.objects || []).some(object => object.id === row.visual)) problems.push(`container ${row.id}: visual ${row.visual} is not an object of the layout`);
   }
+  if(sourceLocation) {
+    if(sourceLocation.id!==site.id)problems.push('sourceLocation must retain the place ID');
+    if((sourceLocation.safe===true)!==(site.safe===true))problems.push('source place safety must be preserved');
+    const preserved=new Set((layout.objects||[]).map(row=>row.sourceObjectId).filter(Boolean));
+    const sourceIds=new Set((sourceLocation.objects||[]).map(row=>row.id));
+    for(const row of layout.objects||[])if(row.sourceObjectId && !sourceIds.has(row.sourceObjectId)) {
+      const migrated=sourceLocation.runtimeMode==='zone-site' && sourceLocation.site?.zone===site.zone;
+      const retained=migrated && row.stableId===row.sourceObjectId && row.serverMetadata?.model
+        && (row.serverMetadata.role==='resource' || row.serverMetadata.resourceType || row.serverMetadata.resource
+          || row.serverMetadata.interactive || row.serverMetadata.questObjective || row.serverMetadata.entity
+          || (row.serverMetadata.tags||[]).some(t=>['resource','quest-object'].includes(t)));
+      if(!retained)problems.push(`object ${row.id}: unknown source ${row.sourceObjectId}`);
+    }
+    for(const row of sourceLocation.objects||[]) {
+      const functional=row.role==='resource'||row.resourceType||row.resource||row.interactive||row.questObjective||(row.tags||[]).some(t=>['resource','quest-object'].includes(t));
+      if(functional && !preserved.has(row.id))problems.push(`source functional object ${row.id} must be retained`);
+    }
+    const containers=new Set((layout.containers||[]).map(row=>row.id));
+    for(const row of sourceLocation.containers||[])if(!containers.has(row.id))problems.push(`source container ${row.id} must retain its ID`);
+  }
   return problems;
 }
 
@@ -102,12 +122,14 @@ function main() {
   const layoutFile = args.find(arg => !arg.startsWith('--'));
   if (!layoutFile) throw new Error('usage: node tools/site-apply.js <layout.json> [--check]');
   const layout = readJson(path.resolve(layoutFile));
+  const sourceLocation=layout.sourceLocation?readJson(path.join(ROOT,'data','locations',layout.sourceLocation+'.json')):null;
   const lootTiers = Object.keys(readJson(LOOT_TABLES).containers || {});
-  const problems = validate(layout, lootTiers);
+  const problems = validate(layout, lootTiers,sourceLocation);
   if (problems.length) throw new Error(`layout ${layoutFile}:\n  ${problems.join('\n  ')}`);
 
   const site = layout.site;
   const siteId = site.id;
+  const objectId=row=>safeId(row.stableId || `${siteId}_${row.id}`);
   const zoneFile = path.join(ROOT, 'data', 'zones', 'authored', `${site.zone}.json`);
   if (!fs.existsSync(zoneFile)) throw new Error(`${site.zone} is not a frozen zone (data/zones/authored)`);
   const zone = readJson(zoneFile);
@@ -145,18 +167,16 @@ function main() {
 
   // Прежние строки этой площадки уходят целиком — их пишет только этот инструмент.
   const ownRow = row => row?.site === siteId;
-  zone.containers = drop('containers', (zone.containers || []).filter(row => !ownRow(row)), tilePoint);
-  zone.anomalyFields = drop('anomalyFields', zone.anomalyFields || [], tilePoint);
-  for (const list of ['spawnAreas', 'lairs', 'eventAnchors']) {
-    if (zone.zone && Array.isArray(zone.zone[list])) zone.zone[list] = drop(list, zone.zone[list], tilePoint);
-  }
+  // Gameplay anchors survive construction. Surface planning relocates occupied
+  // anchors to a reachable dry approach while retaining their original identity.
+  zone.containers = (zone.containers || []).filter(row => !ownRow(row));
   // Геометрию и коллизию своих строк прошлой сборки сохраняем до нового экспорта Unity:
   // иначе между запуском этого инструмента и сборкой сцены сервер видел бы их без преград.
   // Безымянные объекты площадки экспорт Unity пишет без поля site, но с тегом site-<id>:
   // если макет теперь дал такому объекту имя, его строка уходит и пишется заново.
   const tagged = row => Array.isArray(row?.tags) && row.tags.includes(`site-${siteId}`);
   const namedIds = new Set((layout.objects || []).filter(row => row.name || row.quest || row.hover)
-    .map(row => safeId(`${siteId}_${row.id}`)));
+    .map(objectId));
   const exported = new Map((zone.objects || []).filter(row => (ownRow(row) || tagged(row)) && row.unityAuthored)
     .map(row => [row.id, row]));
   zone.objects = (zone.objects || []).filter(row => !ownRow(row) && !(tagged(row) && namedIds.has(row.id)));
@@ -165,7 +185,8 @@ function main() {
   const navNode = (zone.zone?.nav?.nodes || []).find(node => node.id === `place_${siteId}`);
   if (navNode && layout.approach) {
     const point = place(layout.approach);
-    Object.assign(navNode, { tx: metresToTile(point.x), tz: metresToTile(point.z) });
+    Object.assign(navNode, { tx: metresToTile(point.x), tz: metresToTile(point.z),x:point.x,z:point.z,
+      surfaceSourcePoint:{x:point.x,z:point.z} });
     report.approach = { tx: navNode.tx, tz: navNode.tz };
   }
   // Тропы площадки (trails): от её выходов к узлам троп сектора. Узлы и рёбра пишутся в
@@ -206,13 +227,25 @@ function main() {
   // обычный ящик-маркер клиента.
   for (const row of layout.containers || []) {
     const point = place(row);
+    const original=sourceLocation?.containers?.find(c=>c.id===(row.sourceContainerId||row.id));
+    // Environment crates remain scenery. Only an explicitly authored reward
+    // or personal discovery may create an interactive loot container.
+    const kind = String(row.kind || original?.kind || '');
+    if (!['explorationCache', 'pveReward'].includes(kind)) continue;
+    const locked=row.locked===undefined?original?.locked===true:row.locked===true;
+    const locks=Object.fromEntries(['terminalLocked','terminalUnlocksLock','terminalName','terminalDifficulty','lockDifficulty'].filter(key=>row[key]!==undefined).map(key=>[key,row[key]]));
     zone.containers.push({
+      ...(original||{}),
+      ...locks,
       id: row.id, name: String(row.name || 'Тайник').slice(0, 64), tier: row.tier,
+      kind,
+      ...(kind === 'explorationCache' ? { hidden: true, discoveryRadius: Number(row.discoveryRadius || original?.discoveryRadius || 2.6) }
+        : { rewardGate: String(row.rewardGate || original?.rewardGate || 'locationClear') }),
       tx: metresToTile(point.x), tz: metresToTile(point.z), x: point.x, y: 0.1, z: point.z,
-      rotationY: round(point.yawDeg * Math.PI / 180), locked: row.locked === true,
-      ...(row.locked && row.lockDifficulty ? { lockDifficulty: row.lockDifficulty } : {}),
+      rotationY: round(point.yawDeg * Math.PI / 180), locked,
+      ...(locked && row.lockDifficulty ? { lockDifficulty: row.lockDifficulty } : {}),
       loot: row.loot.map(item => ({ id: String(item.id), qty: Math.max(1, Math.round(Number(item.qty || 1))) })),
-      ...(row.visual ? { sceneVisual: true, visualObjectId: safeId(`${siteId}_${row.visual}`) } : {}),
+      ...(row.visual ? { sceneVisual: true, visualObjectId: objectId(layout.objects.find(o=>o.id===row.visual)) } : {}),
       site: siteId
     });
   }
@@ -247,21 +280,22 @@ function main() {
   // задания. Геометрию, коллизию и теги экспорт Unity допишет к ним сам.
   for (const row of layout.objects || []) {
     if (!row.name && !row.quest && !row.hover) continue;
-    const id = safeId(`${siteId}_${row.id}`);
+    const id = objectId(row);
     claim(id);
     const point = place(row);
     const previous = exported.get(id);
+    const original=sourceLocation?.objects?.find(o=>o.id===row.sourceObjectId) || row.serverMetadata;
     const own = {
       name: String(row.name || row.id).slice(0, 64),
       ...(row.quest ? { interactive: { questObjective: String(row.quest) }, questObjective: String(row.quest) } : {}),
       ...(row.hover ? { hover: row.hover } : {}),
-      tags: [...new Set(['site', `site-${siteId}`, ...(row.quest ? ['quest-object'] : []), ...(row.tags || [])])],
+      tags: [...new Set(['site', `site-${siteId}`, ...(original?.tags || []), ...(row.quest ? ['quest-object'] : []), ...(row.tags || [])])],
       site: siteId
     };
     // Место могло сдвинуться в макете: геометрия прошлой сборки годится, только пока оно то же.
     const samePlace = previous && Math.hypot(Number(previous.position?.x) - point.x, Number(previous.position?.z) - point.z) < 0.01;
     zone.objects.push(samePlace ? { ...previous, ...own } : {
-      id, ...own,
+      ...(original||{}), id, ...own,
       position: { x: point.x, y: round(row.y || 0), z: point.z },
       rotation: { x: 0, y: round(point.yawDeg * Math.PI / 180), z: 0 }
     });
@@ -272,7 +306,7 @@ function main() {
   sites[siteId] = site.safe === true ? { safe: true } : {};
   overrides.sites = Object.fromEntries(Object.entries(sites).sort(([a], [b]) => a.localeCompare(b)));
 
-  report.containers = (layout.containers || []).length;
+  report.containers = zone.containers.filter(row => row.site === siteId).length;
   report.npcs = (layout.npcs || []).length;
   report.objectRows = (layout.objects || []).filter(row => row.name || row.quest || row.hover).length;
   if (check) {

@@ -166,7 +166,10 @@ namespace Kromka.EditorTools
         {
             if (id == "sluiceCity")
             {
-                Dam(parent, id + "-command-dam", new Vector3(0f, 0f, 18f));
+                // The authored hydraulic node occupies the natural valley in
+                // adjacent sectors; the city terrace contains its administration.
+                if(Resources.Load<TextAsset>(RoaStvorHydraulicInfrastructure.ResourceKey)==null)
+                    Dam(parent, id + "-command-dam", new Vector3(0f, 0f, 18f));
                 Checkpoint(parent, id + "-permit-control", new Vector3(0f, 0f, -15f), Navy());
                 QueueLanes(parent, id + "-ration-queues", new Vector3(-17f, 0f, -4f));
             }
@@ -729,6 +732,7 @@ namespace Kromka.EditorTools
             Transform root = Group(parent, id, "module_socket", "build_socket",
                 new[] { tag, "fixed-placement" }, false, false);
             root.localPosition = position;
+            if (tag == "personal-build-socket") return;
             Box("Pad", root, Vector3.zero, new Vector3(7f, 0.15f, 7f), Concrete(), false);
             for (int i = -1; i <= 1; i += 2) for (int z = -1; z <= 1; z += 2)
                 Cylinder("Bolt_" + i + "_" + z, root, new Vector3(i * 2.7f, 0.15f, z * 2.7f),

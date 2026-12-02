@@ -59,9 +59,11 @@ namespace RealmOfAshes.Game
         private static readonly Color TabActiveBorder = new Color(0.816f, 0.631f, 0.306f, 1f);
         private static readonly Color TabActiveInk = new Color(0.941f, 0.824f, 0.541f, 1f);
 
-        private const float RowHeight = 52f;
-        private const float RowGap = 6f;
-        private const float MiniRowHeight = 30f;
+        private float RowHeight => Pixels(56f);
+        private float RowGap => Pixels(6f);
+        private float MiniRowHeight => Pixels(32f);
+        private float _layoutScale = 1f, _layoutWidth, _layoutHeight;
+        private Vector2 _layoutViewport;
 
         private sealed class Column
         {
@@ -76,6 +78,8 @@ namespace RealmOfAshes.Game
         private Canvas _canvas;
         private GameObject _root;
         private Text _title, _skillLine, _carryLine;
+        private Text _caravanTimer;
+        private Button _robCaravan;
         private Column _player, _vendor;
         private Text _sellTotal, _buyTotal, _net, _warning, _statusLine;
         private Image _netBg;
@@ -97,8 +101,27 @@ namespace RealmOfAshes.Game
                 return;
             }
             EnsureBuilt();
+            Vector2 viewport = ((RectTransform)_canvas.transform).rect.size * _canvas.scaleFactor;
+            if (!RoaUiPointerGesture.Active &&
+                ((viewport - _layoutViewport).sqrMagnitude > 1f || !Mathf.Approximately(_layoutScale, _canvas.scaleFactor)))
+            {
+                // Resize the contents in their existing canvas. Keeping that
+                // canvas also preserves event routing and camera captures.
+                string playerCategory = _player.Category, vendorCategory = _vendor.Category;
+                _root.SetActive(false);
+                Destroy(_root);
+                _root = null;
+                _offerRows.Clear();
+                EnsureBuilt();
+                _player.Category = playerCategory; _vendor.Category = vendorCategory;
+                _refreshAt = 0f;
+            }
             if (!_root.activeSelf) { _root.SetActive(true); _refreshAt = 0f; }
-            if (Time.unscaledTime < _refreshAt) return;
+            _caravanTimer.gameObject.SetActive(Interaction.CaravanTradeOpen);
+            if (Interaction.CaravanTradeOpen)
+                _caravanTimer.text = "Караван уходит через " + Interaction.CaravanTradeSecondsLeft.ToString("00") + " с";
+            _robCaravan.gameObject.SetActive(Interaction.TradeCanRob);
+            if (Time.unscaledTime < _refreshAt || RoaUiPointerGesture.Active) return;
             _refreshAt = Time.unscaledTime + 0.3f;
             Refresh();
         }
@@ -140,6 +163,7 @@ namespace RealmOfAshes.Game
 
         private static int CountInventory(JObject self, string baseId)
         {
+            if (baseId == "silver" && RoaEconomyFeedback.TryAccountMarks(self, out int marks)) return marks;
             JArray inventory = self?["inventory"] as JArray;
             if (inventory == null) return 0;
             foreach (JToken row in inventory)
@@ -158,13 +182,6 @@ namespace RealmOfAshes.Game
         {
             double raw = self?["talentRanks"]?[id]?.ToObject<double?>() ?? 0d;
             return ClampInt((int)System.Math.Floor(raw), 0, maxRank);
-        }
-
-        private static bool HasTrait(JObject self, string id)
-        {
-            foreach (JToken token in self?["traits"] as JArray ?? new JArray())
-                if (token?.ToString() == id) return true;
-            return false;
         }
 
         private static int StatValue(JObject self, string key)
@@ -200,8 +217,9 @@ namespace RealmOfAshes.Game
         private const double MaxBuyDiscount = 0.25d;
 
         /// <summary>Цена покупки: Бартер до 15%, «Торговец» 3 п.п. за ранг и доля Торговца базы, всего не больше 25%.</summary>
-        private static int TradeBuyPrice(int stockPrice, JObject self)
+        private static int TradeBuyPrice(int stockPrice, JObject self, JObject market = null)
         {
+            if (market?["sharedRewardMarket"]?.ToObject<bool>() == true) return Mathf.Max(0, stockPrice);
             double discount = System.Math.Min(MaxBuyDiscount, TradeSkillNorm(self) * 0.15d + TalentLevel(self, "merchant", 3) * 0.03d
                 + ResidentTradePct(self));
             return System.Math.Max(1, (int)System.Math.Ceiling(System.Math.Max(1, stockPrice) * (1d - discount)));
@@ -244,7 +262,7 @@ namespace RealmOfAshes.Game
         /// <summary>Скупщик Чёрного рынка: витрина без полки, цены считает сервер.</summary>
         public static bool IsBlackMarket(JObject market)
         {
-            return market?["blackMarket"] is JObject;
+            return market?["blackMarket"] is JObject && (market?["sellCoefficient"]?.ToObject<float>() ?? 0f) <= 0f;
         }
 
         /// <summary>Цена продажи конкретного экземпляра: у оружия скупщика она своя.</summary>
@@ -273,7 +291,6 @@ namespace RealmOfAshes.Game
 
             double bonus = 1d
                 + (StatValue(self, "cha") - 5) * 0.04d
-                + (HasTrait(self, "traderStart") ? 0.15d : 0d)
                 + TradeSkillNorm(self) * 0.30d
                 + TalentLevel(self, "merchant", 3) * 0.08d
                 + ResidentTradePct(self);
@@ -299,20 +316,24 @@ namespace RealmOfAshes.Game
             JObject market = Interaction.TradeMarket;
             JObject self = Interaction.TradeSelf;
             string traderName = Interaction.TradeActorName;
-            int traderCaps = market?["caps"]?.ToObject<int>() ?? 0;
+            long traderCaps = market?["caps"]?.ToObject<long>() ?? 0L;
             int money = CountInventory(self, "silver");
 
             bool blackMarket = IsBlackMarket(market);
+            bool sharedMarket = market?["sharedRewardMarket"]?.ToObject<bool>() == true;
             _title.text = blackMarket
                 ? traderName + " · ТОЛЬКО СКУПКА"
-                : traderName + " · БАРТЕР";
+                : traderName + (sharedMarket ? " · РАСХОДНИКИ И ВЫКУП" : " · БАРТЕР");
             _player.Meta.text = money + " мар.";
-            _vendor.Meta.text = traderName + " · " + traderCaps + " мар.";
+            _vendor.Title.text = blackMarket ? "ОРДЕРЫ НА ВЫКУП" : sharedMarket ? "РАСХОДНИКИ КАРАВАНА" : "ТОВАР ТОРГОВЦА";
+            _vendor.Meta.text = sharedMarket ? "Состояние: 100%" : traderCaps + " мар.";
 
             // Строка состояния: бартер, марки торговца, интерес (buyInterests рынка).
             int barter = TradeSkillPercent(self);
             string skillText = blackMarket
-                ? "Касса скупщика: " + traderCaps + " мар. · цена зависит от спроса и состояния"
+                ? "Обеспечение ордеров: " + traderCaps + " мар. · цена зависит от спроса"
+                : sharedMarket ? "Выкуп " + Mathf.RoundToInt((market["buyCoefficient"]?.ToObject<float>() ?? 1f) * 100f)
+                  + "% · расходники " + Mathf.RoundToInt((market["sellCoefficient"]?.ToObject<float>() ?? 1f) * 100f) + "% рыночной цены"
                 : "Бартер " + barter + "% · марки торговца: " + traderCaps;
             JArray interests = market?["buyInterests"] as JArray;
             if (interests != null && interests.Count > 0)
@@ -340,7 +361,7 @@ namespace RealmOfAshes.Game
             foreach (KeyValuePair<string, int> entry in Interaction.TradeBuysQueue)
             {
                 string baseId = RoaInteraction.TradeBaseId(entry.Key);
-                int price = TradeBuyPrice(StockPrice(market, baseId), self);
+                int price = TradeBuyPrice(StockPrice(market, baseId), self, market);
                 buyEntries.Add(new Entry { RuntimeId = entry.Key, BaseId = baseId, Qty = entry.Value, Price = price });
                 buyTotal += price * entry.Value;
                 projectedWeight += RoaItemData.Weight(baseId) * entry.Value;
@@ -362,7 +383,7 @@ namespace RealmOfAshes.Game
             else if (!hasTrade) reason = "Выберите предметы для обмена.";
             else if (blackMarket && buyEntries.Count > 0) reason = "Скупщик ничего не продаёт.";
             else if (!string.IsNullOrEmpty(refused)) reason = blackMarket
-                ? "Скупщик не берёт: " + refused + " (только целое оружие и броня)."
+                ? "Нет доступного ордера или вещь требует ремонта: " + refused + "."
                 : "Торговец не берёт: " + refused + ". Оружие и броню покупает только Чёрный рынок.";
             else if (net > money) reason = "Не хватает марок: нужно " + net + ", у вас " + money + ".";
             else if (net < 0 && Mathf.Abs(net) > traderCaps) reason = "У торговца не хватает марок: нужно " + Mathf.Abs(net) + ", у него " + traderCaps + ".";
@@ -454,6 +475,28 @@ namespace RealmOfAshes.Game
 
         private void FillVendor(JObject market, int money, int net, float projectedWeight, float capacity)
         {
+            if (IsBlackMarket(market))
+            {
+                var orders = new List<Entry>();
+                foreach (JToken row in market?["blackMarket"]?["orders"] as JArray ?? new JArray())
+                {
+                    string id = row["itemId"]?.ToString();
+                    if (!string.IsNullOrEmpty(id)) orders.Add(new Entry { BaseId = id,
+                        Qty = row["qty"]?.ToObject<int>() ?? 0, Price = row["price"]?.ToObject<int>() ?? 0 });
+                }
+                RefreshTabs(_vendor, orders); ClearRows(_vendor);
+                int count = 0;
+                foreach (Entry order in orders)
+                {
+                    if (!RoaItemCategories.Matches(order.BaseId, _vendor.Category)) continue;
+                    AddRow(_vendor, count++, order.BaseId, ItemName(order.BaseId), null,
+                        "Выкуп до " + order.Qty + " шт. · состояние 100%", order.Price + " мар.",
+                        order.Qty > 0 ? "открыт" : "не обеспечен / заполнен", RowBorder, true, () => {},
+                        "Выберите подходящий экземпляр в колонке ваших вещей.");
+                }
+                SetEmpty(_vendor, count == 0, "Система пока не запрашивает предметы этого раздела.");
+                return;
+            }
             var entries = new List<Entry>();
             JArray stock = market?["stock"] as JArray;
             if (stock != null)
@@ -463,7 +506,7 @@ namespace RealmOfAshes.Game
                     string id = row["id"]?.ToString();
                     if (string.IsNullOrEmpty(id)) continue;
                     string baseId = RoaInteraction.TradeBaseId(id);
-                    entries.Add(new Entry { RuntimeId = id, BaseId = baseId, Qty = row["qty"]?.ToObject<int>() ?? 0, Price = TradeBuyPrice(row["price"]?.ToObject<int>() ?? 0, Interaction.TradeSelf) });
+                    entries.Add(new Entry { RuntimeId = id, BaseId = baseId, Qty = row["qty"]?.ToObject<int>() ?? 0, Price = TradeBuyPrice(row["price"]?.ToObject<int>() ?? 0, Interaction.TradeSelf, market) });
                 }
             }
             RefreshTabs(_vendor, entries);
@@ -494,7 +537,12 @@ namespace RealmOfAshes.Game
 
         private void FillOffers(List<Entry> sell, List<Entry> buy)
         {
-            foreach (GameObject row in _offerRows) Destroy(row);
+            foreach (GameObject row in _offerRows)
+            {
+                row.SetActive(false);
+                if (Application.isPlaying) Destroy(row);
+                else DestroyImmediate(row);
+            }
             _offerRows.Clear();
             _sellEmpty.gameObject.SetActive(sell.Count == 0);
             _buyEmpty.gameObject.SetActive(buy.Count == 0);
@@ -508,8 +556,8 @@ namespace RealmOfAshes.Game
                 Entry e = buy[i];
                 _offerRows.Add(MiniRow(_buyList, i, e, "-" + (e.Price * e.Qty) + " мар.", () => Interaction.TradeQueueRemove(e.RuntimeId, true, 1)));
             }
-            _sellList.sizeDelta = new Vector2(0f, Mathf.Max(1, sell.Count) * (MiniRowHeight + 5f));
-            _buyList.sizeDelta = new Vector2(0f, Mathf.Max(1, buy.Count) * (MiniRowHeight + 5f));
+            _sellList.sizeDelta = new Vector2(0f, Mathf.Max(1, sell.Count) * (MiniRowHeight + Pixels(5f)));
+            _buyList.sizeDelta = new Vector2(0f, Mathf.Max(1, buy.Count) * (MiniRowHeight + Pixels(5f)));
         }
 
         private void RefreshTabs(Column column, List<Entry> entries)
@@ -531,15 +579,20 @@ namespace RealmOfAshes.Game
 
         private static void ClearRows(Column column)
         {
-            foreach (GameObject row in column.Rows) Destroy(row);
+            foreach (GameObject row in column.Rows)
+            {
+                row.SetActive(false);
+                if (Application.isPlaying) Destroy(row);
+                else DestroyImmediate(row);
+            }
             column.Rows.Clear();
         }
 
-        private static void SetEmpty(Column column, bool empty, string text)
+        private void SetEmpty(Column column, bool empty, string text)
         {
             column.Empty.gameObject.SetActive(empty);
             column.Empty.text = text;
-            column.List.sizeDelta = new Vector2(0f, empty ? 60f : column.Rows.Count * (RowHeight + RowGap) + 7f);
+            column.List.sizeDelta = new Vector2(0f, empty ? Pixels(60f) : column.Rows.Count * (RowHeight + RowGap) + Pixels(7f));
         }
 
         /// <summary>.trade-card.barter-row: 34px арт | имя+заметка | правая колонка.</summary>
@@ -552,8 +605,8 @@ namespace RealmOfAshes.Game
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.offsetMin = new Vector2(7f, -7f - index * (RowHeight + RowGap) - RowHeight);
-            rect.offsetMax = new Vector2(-7f, -7f - index * (RowHeight + RowGap));
+            rect.offsetMin = new Vector2(Pixels(7f), -Pixels(7f) - index * (RowHeight + RowGap) - RowHeight);
+            rect.offsetMax = new Vector2(-Pixels(7f), -Pixels(7f) - index * (RowHeight + RowGap));
             var image = go.AddComponent<Image>();
             // Непрозрачный приглушённый фон: полупрозрачный тонировался бы копией Outline.
             image.color = disabled ? new Color(0.06f, 0.07f, 0.06f, 1f) : RowBg;
@@ -565,8 +618,8 @@ namespace RealmOfAshes.Game
             RectTransform icon = Child("Icon", rect);
             icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
             icon.pivot = new Vector2(0f, 0.5f);
-            icon.anchoredPosition = new Vector2(7f, 0f);
-            icon.sizeDelta = new Vector2(30f, 30f);
+            icon.anchoredPosition = new Vector2(Pixels(7f), 0f);
+            icon.sizeDelta = Vector2.one * Pixels(30f);
             var iconBg = icon.gameObject.AddComponent<Image>();
             iconBg.color = IconBg;
             iconBg.raycastTarget = false;
@@ -586,7 +639,7 @@ namespace RealmOfAshes.Game
             Place(nameText.rectTransform, 0f, 0.5f, 1f, 1f, new Vector2(44f, 0f), new Vector2(-76f, -6f));
             nameText.horizontalOverflow = HorizontalWrapMode.Wrap;
             nameText.verticalOverflow = VerticalWrapMode.Truncate;
-            nameText.text = badge != null ? name + "  <color=#f4c75c><size=8>" + badge + "</size></color>" : name;
+            nameText.text = badge != null ? name + "  <color=#f4c75c>" + badge + "</color>" : name;
             nameText.supportRichText = true;
             Text noteText = Label("Note", rect, 9, TextAnchor.UpperLeft, RowNote);
             Place(noteText.rectTransform, 0f, 0f, 1f, 0.5f, new Vector2(44f, 5f), new Vector2(-76f, -1f));
@@ -624,8 +677,8 @@ namespace RealmOfAshes.Game
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.offsetMin = new Vector2(0f, -index * (MiniRowHeight + 5f) - MiniRowHeight);
-            rect.offsetMax = new Vector2(0f, -index * (MiniRowHeight + 5f));
+            rect.offsetMin = new Vector2(0f, -index * (MiniRowHeight + Pixels(5f)) - MiniRowHeight);
+            rect.offsetMax = new Vector2(0f, -index * (MiniRowHeight + Pixels(5f)));
             var image = go.AddComponent<Image>();
             image.color = RowBg;
             var outline = go.AddComponent<Outline>();
@@ -634,8 +687,8 @@ namespace RealmOfAshes.Game
             RectTransform art = Child("Art", rect);
             art.anchorMin = art.anchorMax = new Vector2(0f, 0.5f);
             art.pivot = new Vector2(0f, 0.5f);
-            art.anchoredPosition = new Vector2(5f, 0f);
-            art.sizeDelta = new Vector2(20f, 20f);
+            art.anchoredPosition = new Vector2(Pixels(5f), 0f);
+            art.sizeDelta = Vector2.one * Pixels(20f);
             var artImage = art.gameObject.AddComponent<RawImage>();
             artImage.texture = RoaItemCategories.Art(entry.BaseId);
             artImage.raycastTarget = false;
@@ -663,21 +716,28 @@ namespace RealmOfAshes.Game
         private void EnsureBuilt()
         {
             if (_root != null) return;
-            var canvasGo = new GameObject("BarterCanvas", typeof(RectTransform), typeof(Canvas),
-                                          typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            _canvas = canvasGo.GetComponent<Canvas>();
-            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = 42;
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            RoaUiScale.Apply(scaler);
+            if (_canvas == null)
+            {
+                var canvasGo = new GameObject("BarterCanvas", typeof(RectTransform), typeof(Canvas),
+                                              typeof(CanvasScaler), typeof(GraphicRaycaster));
+                canvasGo.transform.SetParent(transform, false);
+                _canvas = canvasGo.GetComponent<Canvas>();
+                _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                _canvas.sortingOrder = 42;
+                RoaUiScale.Apply(canvasGo.GetComponent<CanvasScaler>());
+                Canvas.ForceUpdateCanvases();
+            }
+            _layoutScale = Mathf.Max(.01f, _canvas.scaleFactor);
+            _layoutViewport = ((RectTransform)_canvas.transform).rect.size * _layoutScale;
+            _layoutWidth = Mathf.Min(1180f, Mathf.Max(1f, _layoutViewport.x - 16f));
+            _layoutHeight = Mathf.Min(760f, Mathf.Max(1f, _layoutViewport.y - 16f));
 
             // #trader-window.barter-window: 1180×760, padding 14.
             _root = new GameObject("TraderWindow", typeof(RectTransform));
             var root = (RectTransform)_root.transform;
-            root.SetParent(canvasGo.transform, false);
+            root.SetParent(_canvas.transform, false);
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(1180f, 760f);
+            root.sizeDelta = new Vector2(Pixels(_layoutWidth), Pixels(_layoutHeight));
             var bg = _root.AddComponent<Image>();
             bg.color = PanelBg;
             var border = _root.AddComponent<Outline>();
@@ -688,10 +748,14 @@ namespace RealmOfAshes.Game
             _title = Label("Title", root, 13, TextAnchor.MiddleLeft, TitleInk, FontStyle.Bold);
             Place(_title.rectTransform, 0f, 1f, 1f, 1f, new Vector2(14f, -38f), new Vector2(-52f, -14f));
             Button close = UiButton(root, "×", out Text closeLabel, () => Interaction.TradeClose());
-            closeLabel.fontSize = 14;
+            closeLabel.fontSize = FontPixels(14);
             // Строка NotoSans 14px выше 18px подписи — с Truncate глиф исчезал целиком.
             closeLabel.verticalOverflow = VerticalWrapMode.Overflow;
-            Place((RectTransform)close.transform, 1f, 1f, 1f, 1f, new Vector2(-38f, -38f), new Vector2(-14f, -14f));
+            Place((RectTransform)close.transform, 1f, 1f, 1f, 1f, new Vector2(-50f, -50f), new Vector2(-6f, -6f));
+            _robCaravan = UiButton(root, "Ограбить караван", out Text _, () => Interaction.TradeRobCaravan());
+            Place((RectTransform)_robCaravan.transform, 1f, 1f, 1f, 1f,
+                new Vector2(-198f, -38f), new Vector2(-48f, -14f));
+            _robCaravan.gameObject.SetActive(false);
             RectTransform line = Child("TitleLine", root);
             Place(line, 0f, 1f, 1f, 1f, new Vector2(14f, -47f), new Vector2(-14f, -46f));
             var lineImage = line.gameObject.AddComponent<Image>();
@@ -699,25 +763,31 @@ namespace RealmOfAshes.Game
             lineImage.raycastTarget = false;
 
             // .barter-status-row
-            _skillLine = Label("Skill", root, 11, TextAnchor.MiddleLeft, StatusInk, FontStyle.Bold);
-            Place(_skillLine.rectTransform, 0f, 1f, 0.75f, 1f, new Vector2(14f, -68f), new Vector2(0f, -50f));
+            _skillLine = Label("Skill", root, 9, TextAnchor.MiddleLeft, StatusInk, FontStyle.Bold);
+            Place(_skillLine.rectTransform, 0f, 1f, 1f, 1f, new Vector2(14f, -78f), new Vector2(-132f, -44f));
+            _skillLine.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _skillLine.verticalOverflow = VerticalWrapMode.Truncate;
+            _caravanTimer = Label("CaravanTimer", root, 11, TextAnchor.MiddleCenter, TitleInk, FontStyle.Bold);
+            Place(_caravanTimer.rectTransform, 0.58f, 1f, 0.78f, 1f,
+                new Vector2(0f, -68f), new Vector2(0f, -50f));
+            _caravanTimer.gameObject.SetActive(false);
             _carryLine = Label("Carry", root, 11, TextAnchor.MiddleRight, StatusInk, FontStyle.Bold);
             Place(_carryLine.rectTransform, 0.75f, 1f, 1f, 1f, new Vector2(0f, -68f), new Vector2(-14f, -50f));
 
             // .barter-layout: 1fr | 340px | 1fr, gap 12.
-            float centerWidth = 340f;
-            float side = (1180f - 28f - centerWidth - 24f) / 2f;
+            float centerWidth = Mathf.Clamp(_layoutWidth * .3f, 240f, 340f);
+            float side = (_layoutWidth - 28f - centerWidth - 24f) / 2f;
             _player = BuildColumn(root, "Player", "ВАШИ ВЕЩИ");
-            Place(_player.Root, 0f, 0f, 0f, 1f, new Vector2(14f, 40f), new Vector2(14f + side, -76f));
+            Place(_player.Root, 0f, 0f, 0f, 1f, new Vector2(14f, 28f), new Vector2(14f + side, -82f));
             RectTransform center = Child("Center", root);
-            Place(center, 0f, 0f, 0f, 1f, new Vector2(14f + side + 12f, 40f), new Vector2(14f + side + 12f + centerWidth, -76f));
+            Place(center, 0f, 0f, 0f, 1f, new Vector2(14f + side + 12f, 28f), new Vector2(14f + side + 12f + centerWidth, -82f));
             Panel(center, ColumnBg, ColumnBorder);
             BuildCenter(center);
             _vendor = BuildColumn(root, "Vendor", "ТОВАР ТОРГОВЦА");
-            Place(_vendor.Root, 1f, 0f, 1f, 1f, new Vector2(-14f - side, 40f), new Vector2(-14f, -76f));
+            Place(_vendor.Root, 1f, 0f, 1f, 1f, new Vector2(-14f - side, 28f), new Vector2(-14f, -82f));
 
             _statusLine = Label("Status", root, 10, TextAnchor.MiddleLeft, StatusInk);
-            Place(_statusLine.rectTransform, 0f, 0f, 1f, 0f, new Vector2(14f, 12f), new Vector2(-14f, 34f));
+            Place(_statusLine.rectTransform, 0f, 0f, 1f, 0f, new Vector2(14f, 4f), new Vector2(-14f, 24f));
         }
 
         private Column BuildColumn(RectTransform parent, string name, string caption)
@@ -740,19 +810,19 @@ namespace RealmOfAshes.Game
 
             // .item-category-tabs
             column.Tabs = Child("Tabs", column.Root);
-            Place(column.Tabs, 0f, 1f, 1f, 1f, new Vector2(6f, -60f), new Vector2(-6f, -36f));
-            var layout = column.Tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 3f;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
+            Place(column.Tabs, 0f, 1f, 1f, 1f, new Vector2(6f, -88f), new Vector2(-6f, -36f));
+            var layout = column.Tabs.gameObject.AddComponent<GridLayoutGroup>();
+            layout.spacing = Vector2.one * Pixels(3f);
+            layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            layout.constraintCount = 4;
+            float side = (_layoutWidth - 52f - Mathf.Clamp(_layoutWidth * .3f, 240f, 340f)) / 2f;
+            layout.cellSize = new Vector2(Pixels((side - 21f) / 4f), Pixels(24f));
             foreach (RoaItemCategories.Tab tab in RoaItemCategories.Tabs)
             {
                 string id = tab.Id;
                 Button button = UiButton(column.Tabs, tab.Label, out Text label, () => { column.Category = id; _refreshAt = 0f; });
                 button.name = "Tab:" + id;
-                label.fontSize = 8;
+                label.fontSize = FontPixels(8);
                 label.fontStyle = FontStyle.Normal;
                 button.GetComponent<Image>().color = TabBg;
                 button.GetComponent<Outline>().effectColor = TabBorder;
@@ -764,7 +834,7 @@ namespace RealmOfAshes.Game
 
             // .barter-item-list — прокрутка.
             RectTransform viewport = Child("Viewport", column.Root);
-            Place(viewport, 0f, 0f, 1f, 1f, new Vector2(0f, 0f), new Vector2(0f, -64f));
+            Place(viewport, 0f, 0f, 1f, 1f, new Vector2(0f, 0f), new Vector2(0f, -92f));
             viewport.gameObject.AddComponent<RectMask2D>();
             var viewImage = viewport.gameObject.AddComponent<Image>();
             viewImage.color = new Color(0f, 0f, 0f, 0.01f);
@@ -789,57 +859,58 @@ namespace RealmOfAshes.Game
 
         private void BuildCenter(RectTransform center)
         {
-            float y = -8f;
+            float y = -6f;
             // .barter-ledger
             RectTransform ledger = Child("Ledger", center);
-            Place(ledger, 0f, 1f, 1f, 1f, new Vector2(8f, y - 104f), new Vector2(-8f, y));
+            Place(ledger, 0f, 1f, 1f, 1f, new Vector2(8f, y - 82f), new Vector2(-8f, y));
             Panel(ledger, new Color(0f, 0f, 0f, 0.3f), new Color(ColumnBorder.r, ColumnBorder.g, ColumnBorder.b, 0.64f));
             Text ledgerTitle = Label("Title", ledger, 11, TextAnchor.MiddleLeft, TitleInk, FontStyle.Bold);
             ledgerTitle.text = "ИТОГ ОБМЕНА";
-            Place(ledgerTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -24f), new Vector2(-8f, -6f));
+            Place(ledgerTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, -22f), new Vector2(-8f, -4f));
             Text sellLabel = Label("SellLabel", ledger, 10, TextAnchor.MiddleLeft, LedgerInk);
             sellLabel.text = "Ваши товары";
-            Place(sellLabel.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(8f, -40f), new Vector2(0f, -26f));
+            Place(sellLabel.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(8f, -40f), new Vector2(0f, -22f));
             _sellTotal = Label("SellTotal", ledger, 10, TextAnchor.MiddleRight, LedgerGain, FontStyle.Bold);
-            Place(_sellTotal.rectTransform, 0.4f, 1f, 1f, 1f, new Vector2(0f, -40f), new Vector2(-8f, -26f));
+            Place(_sellTotal.rectTransform, 0.4f, 1f, 1f, 1f, new Vector2(0f, -40f), new Vector2(-8f, -22f));
             Text buyLabel = Label("BuyLabel", ledger, 10, TextAnchor.MiddleLeft, LedgerInk);
             buyLabel.text = "Товар торговца";
-            Place(buyLabel.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(8f, -56f), new Vector2(0f, -42f));
+            Place(buyLabel.rectTransform, 0f, 1f, 0.6f, 1f, new Vector2(8f, -58f), new Vector2(0f, -40f));
             _buyTotal = Label("BuyTotal", ledger, 10, TextAnchor.MiddleRight, LedgerCost, FontStyle.Bold);
-            Place(_buyTotal.rectTransform, 0.4f, 1f, 1f, 1f, new Vector2(0f, -56f), new Vector2(-8f, -42f));
+            Place(_buyTotal.rectTransform, 0.4f, 1f, 1f, 1f, new Vector2(0f, -58f), new Vector2(-8f, -40f));
             RectTransform netRect = Child("Net", ledger);
-            Place(netRect, 0f, 1f, 1f, 1f, new Vector2(8f, -96f), new Vector2(-8f, -66f));
+            Place(netRect, 0f, 1f, 1f, 1f, new Vector2(8f, -80f), new Vector2(-8f, -58f));
             _netBg = netRect.gameObject.AddComponent<Image>();
             _netBg.color = NetBg;
             _netBg.raycastTarget = false;
             _net = Label("Text", netRect, 12, TextAnchor.MiddleCenter, NetInk, FontStyle.Bold);
             Stretch(_net.rectTransform, 2f);
-            y -= 112f;
+            y -= 88f;
+            float offerHeight = Mathf.Clamp((_layoutHeight - 110f - 220f) * .5f, 32f, 150f);
 
             // .barter-offers: «Вы отдаёте» / «Вы берёте».
             Text sellTitle = Label("SellTitle", center, 10, TextAnchor.MiddleLeft, OfferTitle, FontStyle.Bold);
             sellTitle.text = "ВЫ ОТДАЁТЕ";
-            Place(sellTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, y - 16f), new Vector2(-8f, y));
+            Place(sellTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, y - 18f), new Vector2(-8f, y));
             y -= 20f;
-            _sellList = OfferList(center, "SellList", y, 150f, out _sellEmpty);
-            y -= 158f;
+            _sellList = OfferList(center, "SellList", y, offerHeight, out _sellEmpty);
+            y -= offerHeight + 4f;
             Text buyTitle = Label("BuyTitle", center, 10, TextAnchor.MiddleLeft, OfferTitle, FontStyle.Bold);
             buyTitle.text = "ВЫ БЕРЁТЕ";
-            Place(buyTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, y - 16f), new Vector2(-8f, y));
+            Place(buyTitle.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, y - 18f), new Vector2(-8f, y));
             y -= 20f;
-            _buyList = OfferList(center, "BuyList", y, 150f, out _buyEmpty);
-            y -= 158f;
+            _buyList = OfferList(center, "BuyList", y, offerHeight, out _buyEmpty);
+            y -= offerHeight + 4f;
 
             // .trade-warning
             _warning = Label("Warning", center, 10, TextAnchor.MiddleCenter, WarnInk, FontStyle.Bold);
-            Place(_warning.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, y - 34f), new Vector2(-8f, y));
+            Place(_warning.rectTransform, 0f, 1f, 1f, 1f, new Vector2(8f, y - 20f), new Vector2(-8f, y));
             _warning.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             // .trade-sell-actions — снизу центра.
             _confirm = UiButton(center, "Принять обмен", out _confirmLabel, () => { Interaction.TradeConfirm(); _refreshAt = Time.unscaledTime + 0.3f; });
-            Place((RectTransform)_confirm.transform, 0f, 0f, 0.5f, 0f, new Vector2(8f, 8f), new Vector2(-4f, 42f));
+            Place((RectTransform)_confirm.transform, 0f, 0f, 0.5f, 0f, new Vector2(8f, 8f), new Vector2(-4f, 52f));
             _clear = UiButton(center, "Сбросить", out _clearLabel, () => { Interaction.TradeClear(); _refreshAt = 0f; });
-            Place((RectTransform)_clear.transform, 0.5f, 0f, 1f, 0f, new Vector2(4f, 8f), new Vector2(-8f, 42f));
+            Place((RectTransform)_clear.transform, 0.5f, 0f, 1f, 0f, new Vector2(4f, 8f), new Vector2(-8f, 52f));
         }
 
         private RectTransform OfferList(RectTransform parent, string name, float top, float height, out Text empty)
@@ -887,7 +958,7 @@ namespace RealmOfAshes.Game
             label.color = c;
         }
 
-        private static Button UiButton(RectTransform parent, string caption, out Text label, System.Action onClick)
+        private Button UiButton(RectTransform parent, string caption, out Text label, System.Action onClick)
         {
             var go = new GameObject("Btn:" + caption, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -922,20 +993,23 @@ namespace RealmOfAshes.Game
             rect.offsetMax = new Vector2(-inset, -inset);
         }
 
-        private static void Place(RectTransform rect, float minX, float minY, float maxX, float maxY, Vector2 offsetMin, Vector2 offsetMax)
+        private float Pixels(float value) => value / _layoutScale;
+        private int FontPixels(int authoredSize) => Mathf.RoundToInt(Pixels(Mathf.Max(12, authoredSize + 2)));
+
+        private void Place(RectTransform rect, float minX, float minY, float maxX, float maxY, Vector2 offsetMin, Vector2 offsetMax)
         {
             rect.anchorMin = new Vector2(minX, minY);
             rect.anchorMax = new Vector2(maxX, maxY);
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
+            rect.offsetMin = offsetMin / _layoutScale;
+            rect.offsetMax = offsetMax / _layoutScale;
         }
 
-        private static Text Label(string name, RectTransform parent, int size, TextAnchor anchor, Color color, FontStyle style = FontStyle.Normal)
+        private Text Label(string name, RectTransform parent, int size, TextAnchor anchor, Color color, FontStyle style = FontStyle.Normal)
         {
             RectTransform rect = Child(name, parent);
             var text = rect.gameObject.AddComponent<Text>();
             text.font = RoaUiFont.Default;
-            text.fontSize = size;
+            text.fontSize = FontPixels(size);
             text.alignment = anchor;
             text.color = color;
             text.fontStyle = style;

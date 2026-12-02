@@ -84,11 +84,22 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  const candidate = path.resolve(root, `.${pathname}`);
+  let candidate = path.resolve(root, `.${pathname}`);
   if (candidate !== root && !candidate.startsWith(`${root}${path.sep}`)) {
     response.writeHead(403);
     response.end();
     return;
+  }
+
+  // Match the game server: development checkouts may not have generated lite
+  // copies yet. Use the canonical model when that exact lite file is absent.
+  if (pathname.startsWith('/assets/models-lite/') && !fs.existsSync(candidate)) {
+    candidate = path.resolve(root, '.' + pathname.replace('/assets/models-lite/', '/assets/models/'));
+    if (!candidate.startsWith(`${root}${path.sep}`)) {
+      response.writeHead(403);
+      response.end();
+      return;
+    }
   }
 
   fs.stat(candidate, (error, stat) => {

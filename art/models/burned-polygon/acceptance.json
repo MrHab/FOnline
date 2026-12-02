@@ -1,0 +1,70 @@
+{
+  "schema": "kromka.burned-polygon-acceptance.v1",
+  "modelSHA256": "b2ee993c105ab62ae1030c17acd577cca64457c3cfddccb35f7dc0c93a2cede3",
+  "status": "integration verified; artistic review pending",
+  "nativeSource": "SM_Chr_Zombie_Male_02",
+  "vertices": 1135,
+  "triangles": 2220,
+  "joints": 68,
+  "materialSlots": 1,
+  "uvChannels": 1,
+  "checks": {
+    "glb": "PASS: six moving clips, normalized weights, finite skinned vertices, all 65 equipment-contract joint names retained",
+    "collider": "PASS: generated entry for changed model",
+    "unityProbe": "PASS",
+    "compile": "PASS",
+    "unityParity": "PASS",
+    "liveClient": "PASS",
+    "health": "HTTP 200",
+    "socketIO": "joined disposable test arena",
+    "unburnedTexture": "PASS: native atlas compared with saved albedo outside burn mask"
+  },
+  "equipment": [
+    {
+      "meshes": [
+        "Burned_Polygon_Surface"
+      ],
+      "attachments": []
+    },
+    {
+      "meshes": [
+        "Burned_Polygon_Surface",
+        "leather_male_medium_builtin_footwear",
+        "leather_male_medium_outfit_shell",
+        "free_boots_male_medium_downloaded_0",
+        "free_boots_male_medium_downloaded_1"
+      ],
+      "attachments": [
+        "CreatureWeapon:pistol",
+        "Equipment:leather",
+        "Equipment:boots"
+      ]
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 896,
+      "height": 414
+    }
+  ],
+  "restoration": {
+    "environment": true,
+    "preferences": true,
+    "quality": true,
+    "sceneDirty": false
+  },
+  "limitations": [
+    "Pilot visual design awaits owner feedback",
+    "Mobile landscape rendered in Unity on PC; no physical-device test",
+    "No 100-player load benchmark",
+    "All six base clips sampled; additional actions and firearm-specific poses remain outside this pilot"
+  ],
+  "unburnedTexturePreservation": {
+    "samples": 882,
+    "medianChannelError": 0.003921568393707275
+  }
+}

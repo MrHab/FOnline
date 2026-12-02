@@ -30,7 +30,9 @@ namespace RealmOfAshes.Game
         // Запасной кадр 3D-карты захватывает и полосу соседей: границы зоны с проёмами
         // ворот видны целиком. Запечённая карта зоны занимает рамку ровно.
         private const float FallbackMargin = 0.06f;
-        private const int ZoneMapCacheSize = 16;
+        // 1024² images use roughly 4 MiB each after decoding; keep the world
+        // map cache bounded on mobile while local HUD has its own small cache.
+        private const int ZoneMapCacheSize = 6;
         private const int ResourceSlots = 4;
         private const float ResourceSlotWidth = 72f;
 
@@ -116,7 +118,7 @@ namespace RealmOfAshes.Game
 
         private void ShowCard()
         {
-            if (_selectedZone == null) { _card.gameObject.SetActive(false); return; }
+            if (_selectedZone == null) { InvalidatePreparedPreview(); _card.gameObject.SetActive(false); return; }
             JObject zone = _selectedZone;
             _card.gameObject.SetActive(true);
             string mode = zone["mode"]?.ToString();
@@ -161,6 +163,7 @@ namespace RealmOfAshes.Game
 
         private void CloseCard()
         {
+            InvalidatePreparedPreview();
             _selectedZone = null;
             _selectedPlace = null;
             _map3D?.SetSelection(null);
@@ -199,8 +202,36 @@ namespace RealmOfAshes.Game
             return texture;
         }
 
+        private System.Collections.IEnumerator RetryPreparedPreview(string id, Vector2 corner, float span, int revision)
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 120;
+            try
+            {
+                while (revision == _preparedPreviewRevision && IsOpen && Uses3D
+                    && _card != null && _card.gameObject.activeInHierarchy
+                    && _selectedZone != null && RoaWorldMapRoute.Id(_selectedZone) == id
+                    && _previewTexture != null && !_zoneMaps.ContainsKey(id))
+                {
+                    if (_map3D.RenderArea(corner, span, _previewTexture))
+                    { _preview.texture = _previewTexture; _preview.color = Color.white; yield break; }
+                    if (Time.realtimeSinceStartupAsDouble >= deadline || !string.IsNullOrEmpty(_map3D.FailReason)) yield break;
+                    yield return null;
+                }
+            }
+            finally { if (revision == _preparedPreviewRevision && _map3D != null) _map3D.CancelPreparedAreaView(); }
+        }
+
+        private int _preparedPreviewRevision;
+        private void InvalidatePreparedPreview()
+        {
+            ++_preparedPreviewRevision;
+            _map3D?.CancelPreparedAreaView();
+        }
+
         private void FillPreview(JObject zone)
         {
+            InvalidatePreparedPreview();
+            int previewRevision = _preparedPreviewRevision;
             int col = RoaWorldMapRoute.Col(zone), row = RoaWorldMapRoute.Row(zone);
             if (_previewTexture == null)
             {
@@ -223,6 +254,7 @@ namespace RealmOfAshes.Game
                 _preview.texture = rendered ? _previewTexture : null;
                 _preview.color = rendered ? Color.white : Color.Lerp(Void, DangerZoneColor(zone["mode"]?.ToString()), 0.45f);
                 _preview.uvRect = new Rect(0f, 0f, 1f, 1f);
+                if (!rendered && Uses3D && isActiveAndEnabled) StartCoroutine(RetryPreparedPreview(id, corner, _zoneKm * (1f + 2f * FallbackMargin), previewRevision));
                 if (isActiveAndEnabled) StartCoroutine(LoadZoneMap(id));
             }
 
@@ -259,6 +291,7 @@ namespace RealmOfAshes.Game
                 PreviewMark(ref marks, uv, capital ? 14f : 10f, color);
                 PreviewLabel(ref used, uv, (place["name"]?.ToString() ?? string.Empty) + PlaceTierSuffix(zone, place), 12, color, -16f);
             }
+            RefreshPreviewSiteMarkers(zone);
 
             Vector2? player = RoaWorldMapRoute.Id(zone) == CurrentZoneId() ? PlayerPoint(CurrentSelf, out JObject _) : null;
             _previewFlag.gameObject.SetActive(player.HasValue);
@@ -270,11 +303,31 @@ namespace RealmOfAshes.Game
             }
         }
 
+        private void RefreshPreviewSiteMarkers(JObject zone)
+        {
+            ResetHuntingMarkers(_previewHuntingMarkers);
+            int huntingUsed = 0;
+            foreach (JToken token in zone["alifeSites"] as JArray ?? new JArray())
+            {
+                JObject site = token as JObject;
+                string kind = site?["kind"]?.ToString();
+                if (kind != "huntingGround" && kind != "outpost" && kind != "lair" && kind != "caravan" && kind != "patrol" && kind != "raiderBase") continue;
+                if (kind == "lair" && site["active"]?.Value<bool>() != true) continue;
+                LayoutPreviewHuntingMarker(ref huntingUsed, zone, site, PreviewPosition(SiteUv(site)));
+            }
+        }
+
         /// <summary>Доля зоны (u — на восток, v — на юг) в точку кадра местности.</summary>
         private Vector2 PreviewPosition(Vector2 uv)
         {
             float span = 1f + 2f * _previewMargin;
             return new Vector2((_previewMargin + uv.x) / span * PreviewSize, -(_previewMargin + uv.y) / span * PreviewSize);
+        }
+
+        private static Vector2 SiteUv(JObject site)
+        {
+            return new Vector2(Mathf.Clamp01(site?["u"]?.Value<float>() ?? 0.5f),
+                Mathf.Clamp01(site?["v"]?.Value<float>() ?? 0.5f));
         }
 
         /// <summary>Запечённая карта зоны: манифест один раз, снимок — по первому показу зоны.</summary>
@@ -289,7 +342,7 @@ namespace RealmOfAshes.Game
                 if (_zoneMapHashes == null && !_zoneMapManifestFailed)
                 {
                     _zoneMapManifestLoading = true;
-                    using (UnityWebRequest request = UnityWebRequest.Get(root + "manifest.json"))
+                    using (UnityWebRequest request = UnityWebRequest.Get(root + RoaMinimap.BakedMapManifestPath))
                     {
                         yield return request.SendWebRequest();
                         _zoneMapManifestLoading = false;
@@ -319,7 +372,12 @@ namespace RealmOfAshes.Game
                     {
                         string oldest = _zoneMapOrder[0];
                         _zoneMapOrder.RemoveAt(0);
-                        if (_zoneMaps.TryGetValue(oldest, out Texture2D stale) && stale != null && stale != _preview.texture) Destroy(stale);
+                        if (_zoneMaps.TryGetValue(oldest, out Texture2D stale) && stale == _preview.texture)
+                        {
+                            _zoneMapOrder.Add(oldest);
+                            continue;
+                        }
+                        if (stale != null) Destroy(stale);
                         _zoneMaps.Remove(oldest);
                     }
                 }
@@ -579,6 +637,7 @@ namespace RealmOfAshes.Game
             }
             _previewLabels = Child("Places", frameRect);
             Place(_previewLabels, 0f, 0f, 1f, 1f, Vector2.zero, Vector2.zero);
+            BuildPreviewHuntingUi();
             // Игрок — красный ромб с подписью «Вы».
             Image flag = Diamond("Player", frameRect, FlagColor);
             flag.rectTransform.sizeDelta = new Vector2(14f, 14f);
@@ -606,6 +665,7 @@ namespace RealmOfAshes.Game
 
         private void ReleaseZoneWindow()
         {
+            InvalidatePreparedPreview();
             foreach (Texture2D texture in _zoneMaps.Values) if (texture != null) Destroy(texture);
             _zoneMaps.Clear();
             _zoneMapOrder.Clear();

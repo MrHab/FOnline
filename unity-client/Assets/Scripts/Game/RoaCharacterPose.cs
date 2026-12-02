@@ -117,7 +117,7 @@ namespace RealmOfAshes.Game
 
         private static Transform FindDeep(Transform root, string name)
         {
-            if (root.name == name) return root;
+            if (root.name == name || RoaApocalypseCharacterSkin.RetargetKey(root, true) == name) return root;
 
             for (int i = 0; i < root.childCount; i++)
             {
@@ -331,7 +331,7 @@ namespace RealmOfAshes.Game
                 y * Mathf.Rad2Deg,
                 z * Mathf.Rad2Deg);
 
-            bone.localRotation = bone.localRotation * offset;
+            RoaBoneSpace.AddLocal(bone, offset);
         }
 
         /// <summary>characterLocomotionBlend(), 04b_character_glb_runtime.js:810.</summary>

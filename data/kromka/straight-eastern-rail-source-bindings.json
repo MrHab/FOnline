@@ -1,0 +1,37 @@
+{
+  "schema": "roa.straightEasternRailAuthoringBindings.v1",
+  "sourceCatalogSHA256": "b34011388bbd233496d57196564a7b623509ccb3d583fd80905d603b74b0a722",
+  "planSHA256": "351bf872b3d715dd20e69da76d0ee314ac9553a73216cca776eec8a53d09a5b3",
+  "rows": [
+    {
+      "zoneId": "z_14_08",
+      "sourceFullFieldsSHA256": "b5fd31e5198a9aea93bef2838d90984763dc4dfa0b44b4019cb5888e908299b6",
+      "sourceGeometrySHA256": "f78bad0377b0709ee0c079e2482ed5704dad8c02f9c4e144fb708554bd6996eb"
+    },
+    {
+      "zoneId": "z_15_08",
+      "sourceFullFieldsSHA256": "03e436677ff871be005faec703d1d3e9bc62afee0f958e3fe846cf7dce62616a",
+      "sourceGeometrySHA256": "aaa1f0f6ffcf07e770477dc0bed664b12c809ca99c6593e8a375f36efefa5e6c"
+    },
+    {
+      "zoneId": "z_14_09",
+      "sourceFullFieldsSHA256": "1f2057129f72f8f563a4802328451c784261c8e528a23aad0dfb3192007a960d",
+      "sourceGeometrySHA256": "aa696602dd90646020f567a1cf819e861d3d5d09610539930482ccfa2f6273ef"
+    },
+    {
+      "zoneId": "z_15_09",
+      "sourceFullFieldsSHA256": "be52bdba84171e2f7aeb7bf567edc67d0c3dba28971a8d1ce65d38bd7c0ce773",
+      "sourceGeometrySHA256": "7fc41ebb6a2c24329b79899eba2f94152f0b8c387e32ee84d9d26f07390e81c6"
+    },
+    {
+      "zoneId": "z_14_10",
+      "sourceFullFieldsSHA256": "212c9332ec62b7d85fc32273595621b4967f9fb88f5cd3e412f914ac7fa21ff8",
+      "sourceGeometrySHA256": "c1d74277a504ea835ad9366922eb13f1dc532a68291e56fcd6765d53241bbb3c"
+    },
+    {
+      "zoneId": "z_15_10",
+      "sourceFullFieldsSHA256": "7abf5cf5375950ac7e10a1a07a1e4332ebefebbaeec4ce921aa0d411ed6c3fa5",
+      "sourceGeometrySHA256": "5977241044811364974a1c2be46913902eddab7bcc69790222359fe1b3fce02a"
+    }
+  ]
+}

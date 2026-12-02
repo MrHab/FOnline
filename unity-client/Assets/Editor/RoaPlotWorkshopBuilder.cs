@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -336,6 +338,26 @@ namespace RealmOfAshes.EditorTools
                 P("Props/SM_Prop_Barrel_Nuke_01", 3.75f, 4.35f, 40f),
                 P("Props/SM_Prop_Barrel_Warning_01", 4.75f, 4.6f),
             }.Concat(Yard()).ToArray(),
+
+            // Кухня арендатора: крытый производственный блок и открытый двор с выдачей блюд.
+            ["kitchen"] = Garage(-5f, 5f, -5.6f, -0.6f).Concat(new[]
+            {
+                P("Props/SM_Prop_KitchenCabinet_01", 0f, -4.65f, 180f),
+                P("Props/SM_Prop_Kitchen_Fridge_01", 3.7f, -4.6f, 180f),
+                P("Props/SM_Prop_Sink_01", 3.6f, -2.6f, -90f),
+                P("Props/SM_Prop_Grill_01", -3.4f, -1.3f, 90f),
+                Flat("Props/SM_Prop_Pan_01", -3.4f, -1.3f, 0f, 1.03f),
+                Flat("FX/FX_Smoke_Small_01", -3.4f, -1.3f, 0f, 1.25f),
+                P("Props/SM_Prop_Crate_01", -4.7f, -4.0f),
+                Flat("Item/SM_Item_Can_01", -4.6f, -4.0f, 0f, .83f),
+                // Стол выдачи и готовое мясо остаются вне общей преграды здания.
+                Flat("Props/SM_Prop_Table_02", -2.7f, 2.3f),
+                Flat("Item/SM_Item_Meat_Cooked_01", -2.8f, 2.3f, 35f, .76f),
+                Flat("Item/SM_Item_Drink_Bottle_01", -2.1f, 2.3f, 0f, .76f),
+                P("Props/SM_Prop_DiningTable_01", 4.0f, 2.9f, 90f),
+                P("Props/SM_Prop_DiningChair_02", 2.7f, 2.9f, 90f),
+                P("Props/SM_Prop_DiningChair_02", 5.3f, 2.9f, -90f),
+            }).Concat(Yard()).ToArray(),
         };
 
         /// <summary>
@@ -370,6 +392,7 @@ namespace RealmOfAshes.EditorTools
             ["repair"] = new Sign("РЕМОНТ", "wrench", new Color(1f, 0.6f, 0.2f), 0f, 3.5f, -0.6f),
             ["energy"] = new Sign("ЭНЕРГИЯ", "bolt", new Color(1f, 0.9f, 0.25f), -0.9f, 1.95f, -3.23f),
             ["chem"] = new Sign("ХИМИЯ", "flask", new Color(0.5f, 1f, 0.4f), 4.6f, 2.55f, -4.75f),
+            ["kitchen"] = new Sign("КУХНЯ", "pot", new Color(1f, .86f, .42f), 0f, 3.5f, -.6f),
         };
 
         private const int SignWidth = 1024;
@@ -610,6 +633,11 @@ namespace RealmOfAshes.EditorTools
                         {
                             new Vector2(0.42f, 0.62f), new Vector2(0.58f, 0.62f), new Vector2(0.84f, 0.1f), new Vector2(0.16f, 0.1f)
                         });
+                case "pot":
+                    return (u, v) => Box(u, v, .18f, .24f, .82f, .64f)
+                        || Box(u, v, .10f, .51f, .90f, .60f)
+                        || Box(u, v, .28f, .68f, .72f, .75f)
+                        || Box(u, v, .45f, .76f, .55f, .84f);
                 default:
                     throw new ArgumentException("Unknown sign icon: " + icon);
             }
@@ -913,6 +941,7 @@ namespace RealmOfAshes.EditorTools
             ["repair"] = new[] { new Vector3(-1.8f, 2.45f, -0.9f), new Vector3(2.4f, 2.45f, -1.4f) },
             ["energy"] = new[] { new Vector3(1.8f, 2.05f, -3.35f) },
             ["chem"] = new[] { new Vector3(-1.8f, 2.6f, 1.2f) },
+            ["kitchen"] = new[] { new Vector3(-2.8f, 2.45f, -.9f), new Vector3(2.8f, 2.45f, -.9f) },
         };
 
         private static void PlaceLamp(Transform root, Vector3 at, float intensity)
@@ -956,20 +985,51 @@ namespace RealmOfAshes.EditorTools
         }
 
         /// <summary>Ключи станков сервера, для которых строится мастерская.</summary>
-        internal static IEnumerable<string> Keys => Workshops.Keys;
+        internal static IEnumerable<string> Keys => Workshops.Keys.Where(key => key != "repair");
 
         internal static string PrefabPath(string key) => PrefabDir + "/plot_workshop_" + key + ".prefab";
 
         [MenuItem("Realm of Ashes/PolygonApocalypse/Build plot workshops")]
         public static void Build()
         {
+            BuildWorkshops(null);
+        }
+
+        [MenuItem("Realm of Ashes/PolygonApocalypse/Build kitchen workshop")]
+        public static void BuildKitchen()
+        {
+            BuildWorkshops("kitchen");
+            string previous = Environment.GetEnvironmentVariable("ROA_KIT_PREFABS");
+            try
+            {
+                Environment.SetEnvironmentVariable("ROA_KIT_PREFABS", "plot_workshop_kitchen");
+                RoaZoneKitMeasureProbe.Measure();
+                JObject measured = JObject.Parse(File.ReadAllText(Path.GetFullPath("Logs/zone-kit-measure.json")));
+                var row = (JObject)measured["plot_workshop_kitchen"];
+                if (row == null) throw new InvalidOperationException("Kitchen collision measurements are missing.");
+                string kitPath = Path.GetFullPath("../data/zones/kit.json");
+                JObject kit = JObject.Parse(File.ReadAllText(kitPath));
+                row["name"] = "Кухня";
+                row["scale"] = new JArray(1, 1, 1);
+                row["vision"] = false;
+                kit["prefabs"]["plot_workshop_kitchen"] = row;
+                File.WriteAllText(kitPath, kit.ToString(Newtonsoft.Json.Formatting.Indented) + "\n", new UTF8Encoding(false));
+                Debug.Log("[PLOT WORKSHOPS] Kitchen authored kit entry exported from native-size prefab.");
+            }
+            finally { Environment.SetEnvironmentVariable("ROA_KIT_PREFABS", previous); }
+        }
+
+        private static void BuildWorkshops(string selected)
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Workshops are built in Edit Mode.");
             PaintCache.Clear();
-            Material back = BackMaterial();
+            Material back = selected == null ? BackMaterial() : AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/sign_back.mat") ?? BackMaterial();
             var built = new List<string>();
             foreach (KeyValuePair<string, Part[]> workshop in Workshops)
             {
+                if (workshop.Key == "repair") continue;
+                if (selected != null && workshop.Key != selected) continue;
                 var root = new GameObject("plot_workshop_" + workshop.Key);
                 try
                 {

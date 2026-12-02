@@ -84,7 +84,7 @@ namespace RealmOfAshes.EditorTools
                     new JObject { ["itemId"] = "shotgunShell", ["category"] = "ammo", ["sellQty"] = 12, ["sellPrice"] = 21 },
                     new JObject { ["itemId"] = "stim", ["category"] = "aid", ["sellQty"] = 7, ["sellPrice"] = 28 },
                     new JObject { ["itemId"] = "antibiotics", ["category"] = "aid", ["sellQty"] = 3, ["sellPrice"] = 46 },
-                    new JObject { ["itemId"] = "scrap", ["category"] = "materials", ["sellQty"] = 85, ["sellPrice"] = 8 },
+                    new JObject { ["itemId"] = "ore", ["category"] = "materials", ["sellQty"] = 85, ["sellPrice"] = 8 },
                     new JObject { ["itemId"] = "ore", ["category"] = "materials", ["sellQty"] = 20, ["sellPrice"] = 11 },
                     new JObject { ["itemId"] = "repairKit", ["category"] = "tools", ["sellQty"] = 4, ["sellPrice"] = 75 }),
                 ["orders"] = new JArray(
@@ -96,7 +96,7 @@ namespace RealmOfAshes.EditorTools
                     new JObject { ["id"] = "lot_6", ["itemId"] = "shotgunShell", ["category"] = "ammo", ["side"] = "sell", ["qty"] = 12, ["price"] = 21, ["remainingSeconds"] = 45000 },
                     new JObject { ["id"] = "lot_7", ["itemId"] = "stim", ["category"] = "aid", ["side"] = "sell", ["qty"] = 7, ["price"] = 28, ["remainingSeconds"] = 60000 },
                     new JObject { ["id"] = "lot_8", ["itemId"] = "antibiotics", ["category"] = "aid", ["side"] = "sell", ["qty"] = 3, ["price"] = 46, ["remainingSeconds"] = 61000 },
-                    new JObject { ["id"] = "lot_9", ["itemId"] = "scrap", ["category"] = "materials", ["side"] = "sell", ["qty"] = 85, ["price"] = 8, ["remainingSeconds"] = 63000 },
+                    new JObject { ["id"] = "lot_9", ["itemId"] = "ore", ["category"] = "materials", ["side"] = "sell", ["qty"] = 85, ["price"] = 8, ["remainingSeconds"] = 63000 },
                     new JObject { ["id"] = "lot_10", ["itemId"] = "ore", ["category"] = "materials", ["side"] = "sell", ["qty"] = 20, ["price"] = 11, ["remainingSeconds"] = 64000 },
                     new JObject { ["id"] = "lot_11", ["itemId"] = "repairKit", ["category"] = "tools", ["side"] = "sell", ["qty"] = 4, ["price"] = 75, ["remainingSeconds"] = 65000 }),
                 ["shelf"] = new JObject { ["silver"] = 55, ["items"] = new JArray(), ["sales"] = 1 },

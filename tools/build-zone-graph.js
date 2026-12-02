@@ -16,10 +16,10 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(root, ...par
 const graphFile = path.join(root, 'data', 'kromka', 'zone-graph.json');
 const overridesFile = path.join(root, 'data', 'kromka', 'zone-graph.overrides.json');
 
-function buildFromData() {
+function buildFromData(authoredOverrides) {
   const seed = readJson('data', 'kromka', 'world-layout.seed.json');
   const locations = readJson('data', 'kromka', 'locations.json');
-  const overrides = fs.existsSync(overridesFile) ? JSON.parse(fs.readFileSync(overridesFile, 'utf8')) : {};
+  const overrides = authoredOverrides ?? (fs.existsSync(overridesFile) ? JSON.parse(fs.readFileSync(overridesFile, 'utf8')) : {});
   // Город занимает сектор целиком, и правила сектора — правила самой городской локации.
   const locationModes = Object.fromEntries((overrides.cities || [])
     .map(id => [id, readJson('data', 'locations', `${id}.json`).pvpMode])

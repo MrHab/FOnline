@@ -12,6 +12,25 @@ const ALLOWED_CONDITION_MODES = new Set(['none', 'shared', 'runtime']);
 const ALLOWED_ACQUISITION = new Set([
   'intrinsic', 'craft', 'trade', 'loot', 'resource', 'reward', 'quest', 'anomaly'
 ]);
+const { EFFECT_LIMITS } = require('./culinary');
+
+function normalizeFood(input, id) {
+  if (!input || typeof input !== 'object') return null;
+  const heal = Number(input.heal);
+  const durationSeconds = Number(input.durationSeconds);
+  if (!Number.isInteger(heal) || heal < 1 || heal > 40 || !Number.isInteger(durationSeconds) || durationSeconds < 60 || durationSeconds > 600) {
+    throw new Error(`Kromka meal ${id} has invalid healing or duration`);
+  }
+  const effects = {};
+  for (const [key, value] of Object.entries(input.effects || {})) {
+    if (!(key in EFFECT_LIMITS) || !Number.isFinite(value) || value < 0 || value > EFFECT_LIMITS[key]) {
+      throw new Error(`Kromka meal ${id} has invalid effect ${key}`);
+    }
+    effects[key] = value;
+  }
+  if (!Object.keys(effects).length) throw new Error(`Kromka meal ${id} has no effects`);
+  return Object.freeze({ heal, durationSeconds, effects: Object.freeze(effects) });
+}
 
 function safeId(value = '') {
   return String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
@@ -74,7 +93,10 @@ function normalizeItemCatalog(raw = {}) {
       variantOf: safeId(input?.variantOf),
       family: safeId(input?.family),
       materialKind: safeId(input?.materialKind),
-      visualId: safeId(input?.visualId)
+      visualId: safeId(input?.visualId),
+      culinaryRole: ['trophy', 'meal', 'herbs'].includes(input?.culinaryRole) ? input.culinaryRole : '',
+      culinarySpecies: safeId(input?.culinarySpecies),
+      food: normalizeFood(input?.food, id)
     }));
     ids.add(id);
   }
@@ -182,15 +204,22 @@ function fieldRecipeCatalogIndexes(catalog = {}) {
   };
 }
 
-function publicFieldRecipeCatalog(catalog = {}) {
+function publicFieldRecipeCatalog(catalog = {}, { requiredStationTierOf } = {}) {
+  if (requiredStationTierOf !== undefined && typeof requiredStationTierOf !== 'function')
+    throw new TypeError('Recipe station requirement must be computed by the server');
   return {
     schema: String(catalog?.schema || 'kromka.fieldRecipes.v1'),
     version: Math.max(1, Math.floor(Number(catalog?.version || 1))),
-    recipes: (Array.isArray(catalog?.recipes) ? catalog.recipes : []).map(recipe => ({
-      ...recipe,
-      inputs: { ...recipe.inputs },
-      output: { ...recipe.output }
-    }))
+    recipes: (Array.isArray(catalog?.recipes) ? catalog.recipes : []).map(recipe => {
+      const row = { ...recipe, inputs: { ...recipe.inputs }, output: { ...recipe.output } };
+      if (requiredStationTierOf) {
+        const required = requiredStationTierOf(recipe);
+        if (!Number.isSafeInteger(required) || required < 1 || required > 5)
+          throw new TypeError('Invalid computed recipe station tier');
+        row.requiredStationTier = required;
+      }
+      return row;
+    })
   };
 }
 

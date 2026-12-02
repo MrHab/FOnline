@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 827d2e82d5a7def47b753057ec00ee4d, type: 3}
+  m_Name: EffectSources
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::RealmOfAshes.EditorTools.RoaWorldExteriorEffectSources
+  Paths:
+  - Effects_EffectPass_EDITABLE/Dust_Iteration01_GroundRoadBreath_MEP/Crossroads_RoadBreath
+  - Effects_EffectPass_EDITABLE/Dust_Iteration01_GroundRoadBreath_MEP/EastTract_RoadBreath
+  - Effects_EffectPass_EDITABLE/Dust_Iteration01_GroundRoadBreath_MEP/GlassApproach_RoadBreath
+  - Effects_EffectPass_EDITABLE/Dust_Iteration01_GroundRoadBreath_MEP/WestTract_RoadBreath
+  - Effects_EffectPass_EDITABLE/Dust_Iteration02_ExposedTractCrosswind_MEP/EastTract_ExposedCrosswind
+  - Effects_EffectPass_EDITABLE/Dust_Iteration02_ExposedTractCrosswind_MEP/GlassApproach_ExposedCrosswind
+  - Effects_EffectPass_EDITABLE/Dust_Iteration02_ExposedTractCrosswind_MEP/MiddleVein_ExposedCrosswind
+  - Effects_EffectPass_EDITABLE/Dust_Iteration02_ExposedTractCrosswind_MEP/OreHaul_ExposedCrosswind
+  - Effects_EffectPass_EDITABLE/Dust_Iteration02_ExposedTractCrosswind_MEP/WestMarch_ExposedCrosswind
+  - Effects_EffectPass_EDITABLE/Dust_Iteration03_OreArcIndustrialPlumes_MEP/OreExchange_LoadingDust
+  - Effects_EffectPass_EDITABLE/Dust_Iteration03_OreArcIndustrialPlumes_MEP/PitWorks_CrusherDust
+  - Effects_EffectPass_EDITABLE/Dust_Iteration03_OreArcIndustrialPlumes_MEP/WesternFoundry_SlagDust
+  - Effects_EffectPass_EDITABLE/Dust_Iteration04_GlasslandsColdGrit_MEP/Contour3_GlassGritVeil
+  - Effects_EffectPass_EDITABLE/Dust_Iteration04_GlasslandsColdGrit_MEP/PerimeterK3_GlassGritVeil
+  - Effects_EffectPass_EDITABLE/Dust_Iteration04_GlasslandsColdGrit_MEP/Solar4WestApproach_GlassGritVeil
+  - Effects_EffectPass_EDITABLE/Dust_Iteration04_GlasslandsColdGrit_MEP/VectorApproach_GlassGritVeil
+  - Effects_EffectPass_EDITABLE/Dust_Iteration05_SilentRingAshDrift_MEP/GloomApproach_SilentAsh
+  - Effects_EffectPass_EDITABLE/Dust_Iteration05_SilentRingAshDrift_MEP/NorthRing_SilentAsh
+  - Effects_EffectPass_EDITABLE/Dust_Iteration05_SilentRingAshDrift_MEP/NortheastRing_SilentAsh
+  - Effects_EffectPass_EDITABLE/Dust_Iteration05_SilentRingAshDrift_MEP/NorthwestRing_SilentAsh
+  - Effects_EffectPass_EDITABLE/Fog_Iteration06_TesmaGroundMist_MEP/ChalkConfluence_RiverMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration06_TesmaGroundMist_MEP/FoundryBend_WaterMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration06_TesmaGroundMist_MEP/MiddleVein_RiverMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration07_ReservoirColdMist_MEP/CentralReservoir_ColdMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration07_ReservoirColdMist_MEP/EastReservoir_ColdMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration07_ReservoirColdMist_MEP/WestReservoir_ColdMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration08_ChalkLowlandMist_MEP/CeramicLedge_ChalkMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration08_ChalkLowlandMist_MEP/ChalkSluice_EvaporationMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration08_ChalkLowlandMist_MEP/EasternKarst_BasinMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration08_ChalkLowlandMist_MEP/FilterCamp_LowlandMist
+  - Effects_EffectPass_EDITABLE/Fog_Iteration09_ListenersRavinePockets_MEP/DeepBasin_ListeningFog
+  - Effects_EffectPass_EDITABLE/Fog_Iteration09_ListenersRavinePockets_MEP/NorthReach_ListeningFog
+  - Effects_EffectPass_EDITABLE/Fog_Iteration09_ListenersRavinePockets_MEP/SouthMouth_ListeningFog
+  - Effects_EffectPass_EDITABLE/Fog_Iteration10_FrontierBoundaryHaze_MEP/EastInnerRim_FrontierHaze
+  - Effects_EffectPass_EDITABLE/Fog_Iteration10_FrontierBoundaryHaze_MEP/NortheastInnerRidge_FrontierHaze
+  - Effects_EffectPass_EDITABLE/Fog_Iteration10_FrontierBoundaryHaze_MEP/NorthwestInnerRidge_FrontierHaze
+  - Effects_EffectPass_EDITABLE/Fog_Iteration10_FrontierBoundaryHaze_MEP/WestInnerRim_FrontierHaze
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration11_OreArcIndustrialSoot_MEP/OreExchange_TowerSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration11_OreArcIndustrialSoot_MEP/PitWorks_CrusherSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration11_OreArcIndustrialSoot_MEP/WesternFoundry_HopperSoot
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration11_OreArcIndustrialSoot_MEP/WesternFoundry_TowerSoot
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration12_CeramicKilnPaleSmoke_MEP/CeramicKiln_0_PaleSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration12_CeramicKilnPaleSmoke_MEP/CeramicKiln_1_PaleSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration13_RegeneratorColdExhaust_MEP/R12_AuxiliaryTower_ColdExhaust
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration13_RegeneratorColdExhaust_MEP/R12_GeneratorEast_ColdExhaust
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration13_RegeneratorColdExhaust_MEP/R12_GeneratorWest_ColdExhaust
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration14_GloomSubsurfaceVents_MEP/GloomVent_00_Smoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration14_GloomSubsurfaceVents_MEP/GloomVent_01_Smoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration14_GloomSubsurfaceVents_MEP/GloomVent_02_Smoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration14_GloomSubsurfaceVents_MEP/GloomVent_03_Smoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration14_GloomSubsurfaceVents_MEP/GloomVent_04_Smoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration15_RemoteFailureSources_MEP/BurrowerTower_IntermittentSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration15_RemoteFailureSources_MEP/ExperimentalWorkshop_GeneratorSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration15_RemoteFailureSources_MEP/FoldedGenerator_IntermittentSmoke
+  - Effects_EffectPass_EDITABLE/Smoke_Iteration15_RemoteFailureSources_MEP/RelayB9_BackupGeneratorSmoke
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration16_DeadWaterVapour_MEP/CentralDeadWater_ToxicVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration16_DeadWaterVapour_MEP/EastDeadWater_ToxicVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration16_DeadWaterVapour_MEP/MarshDeadWater_ToxicVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration16_DeadWaterVapour_MEP/WestDeadWater_ToxicVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration17_InfrastructureRunoff_MEP/BalanceSluice_ChemicalVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration17_InfrastructureRunoff_MEP/Drain4B_ChemicalVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration17_InfrastructureRunoff_MEP/FuelRamp_ChemicalVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration18_AnomalyReaction_MEP/Contour3_ReactionVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration18_AnomalyReaction_MEP/ExperimentalWorkshop_ReactionVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration18_AnomalyReaction_MEP/FoldedCrater_ReactionVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration18_AnomalyReaction_MEP/FoldedCrater_ReactionVapour/PolygonApocalypse_Visual
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration18_AnomalyReaction_MEP/PerimeterK3_ReactionVapour
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration19_SilentSporeBreaches_MEP/GloomInnerBelt_SporeBreach
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration19_SilentSporeBreaches_MEP/NorthInnerBelt_SporeBreach
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration19_SilentSporeBreaches_MEP/NortheastInnerBelt_SporeBreach
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration19_SilentSporeBreaches_MEP/NorthwestInnerBelt_SporeBreach
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration20_BoundaryPoisonVeils_MEP/EastBoundary_PoisonVeil
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration20_BoundaryPoisonVeils_MEP/NorthBoundary_PoisonVeil
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration20_BoundaryPoisonVeils_MEP/SouthBoundary_PoisonVeil
+  - Effects_EffectPass_EDITABLE/ToxicFog_Iteration20_BoundaryPoisonVeils_MEP/WestBoundary_PoisonVeil
+  Meshes:
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: c53d43cf86bd59f4d8365d0b14a2165c, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 6e46f6a696e2a75448915853b0dfef77, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 4f2c882ba2b1a19429d2758531190126, type: 3}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: 78bbf683cb5413c4ab29fb9c5ae3515a, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  - {fileID: 4300000, guid: e0a9aecf701d59940835811d1cd70fd1, type: 2}
+  Enabled: 000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

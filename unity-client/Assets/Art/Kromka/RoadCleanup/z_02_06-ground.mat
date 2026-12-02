@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AuthoredLocalGround:z_02_06_RoadPresentation
+  m_Shader: {fileID: 4800000, guid: 361ea7ab2300ba24cb1c3ac0e3a5c186, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 66fd8e27e49a2e4419a8e679c1e0fe44, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundAlbedo:
+        m_Texture: {fileID: 2800000, guid: fa61411bc06758242ac8260846894573, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundMask:
+        m_Texture: {fileID: 2800000, guid: b617beefa49308e45bd2a9e10b83116c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundNormal:
+        m_Texture: {fileID: 2800000, guid: 7a2a8cc89810286438a5b59024915204, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LairAlbedo:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LairNormal:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LairRoughnessMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MudAlbedo:
+        m_Texture: {fileID: 2800000, guid: 8263297140d02054ab1cc7a38a8c741a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MudMask:
+        m_Texture: {fileID: 2800000, guid: dee8ce77dd6e0f942b21bfad3c73c70b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MudNormal:
+        m_Texture: {fileID: 2800000, guid: 16e0a7e8630f9da4bb1ae2c632b7b241, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PathAlbedo:
+        m_Texture: {fileID: 2800000, guid: 5cb95d199b289f844a0d24f13b1b5805, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PathMask:
+        m_Texture: {fileID: 2800000, guid: e0338327a7e20ca439f3e34381e27222, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PathNormal:
+        m_Texture: {fileID: 2800000, guid: e82d48b275664084eac0faebe7c1c64d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RiverBankMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ShoreOverviewAlbedo:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ShoreSandAlbedo:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SurfaceMask:
+        m_Texture: {fileID: 2800000, guid: 3965dda9a799894429d64fa87a016105, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 2
+    - _DrySmoothness: 0.3
+    - _GrainMacroContrast: 0.2
+    - _GroundPrints: 0.6
+    - _GroundSaturation: 0.86
+    - _GroundTiling: 3.2
+    - _LairGrainStrength: 0
+    - _LairNormalScale: 1
+    - _LairPatchStrength: 0
+    - _LairRoughness: 1
+    - _LairSaturation: 1
+    - _LairTrackStrength: 1
+    - _LairTrackStyle: 0
+    - _LairTrailDirection: 1
+    - _LairTrailEnd: 3.8
+    - _LairTrailOffset: 1.9
+    - _LairWearStrength: 1
+    - _MacroStrength: 0.55
+    - _Metallic: 0
+    - _Mud: 0
+    - _MudGroundColour: 0.45
+    - _MudPrints: 1
+    - _MudSaturation: 1
+    - _MudTiling: 3
+    - _NormalStrength: 1
+    - _PathGroundColour: 0.5
+    - _PathPrints: 0.3
+    - _PathSaturation: 1
+    - _PathTiling: 2.6
+    - _Puddles: 0
+    - _Rain: 0
+    - _ShoreOverviewReady: 0
+    - _ShoreSandEnabled: 0
+    - _ShoreSandSaturation: 0.86
+    - _ShoreSandTiling: 3.2
+    - _Wetness: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _GroundTint: {r: 1, g: 1, b: 1, a: 1}
+    - _LairMouth: {r: 0, g: 4.5, b: 1.2, a: 2.2}
+    - _LairTint: {r: 1, g: 1, b: 1, a: 1}
+    - _LairToneHeights: {r: 1000, g: 1001, b: 0, a: 0}
+    - _LairToneTint: {r: 1, g: 1, b: 1, a: 1}
+    - _MacroMean: {r: 0.57138246, g: 0.46635535, b: 0.31057543, a: 1}
+    - _MudTint: {r: 1, g: 1, b: 1, a: 1}
+    - _PathTint: {r: 1, g: 1, b: 1, a: 1}
+    - _ShoreSandTint: {r: 1, g: 1, b: 1, a: 1}
+    - _WaterColour: {r: 0.07, g: 0.085, b: 0.075, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -59,6 +59,9 @@ Shader "Realm of Ashes/Kromka Global Terrain"
         _DustVeil ("Final Dry Dust Veil", Range(0, 0.25)) = 0.09
         _WashContrast ("Final Wash Contrast", Range(0, 0.25)) = 0.12
         _Roughness ("Roughness", Range(0, 1)) = 0.82
+        _ShoreOverlay ("Prepared reservoir sand: RGB colour, A blend", 2D) = "black" {}
+        _ShoreOverlayEnabled ("Prepared reservoir sand enabled", Float) = 0
+        _RegionalUVTransform ("Source UV to regional map UV", Vector) = (1, 1, 0, 0)
     }
 
     SubShader
@@ -79,6 +82,7 @@ Shader "Realm of Ashes/Kromka Global Terrain"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
+            #pragma shader_feature_local _ _KROMKA_RESERVOIR_SHORE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -96,6 +100,9 @@ Shader "Realm of Ashes/Kromka Global Terrain"
             TEXTURE2D(_PeatTex);    SAMPLER(sampler_PeatTex);
             TEXTURE2D(_PatinaTex);  SAMPLER(sampler_PatinaTex);
             TEXTURE2D(_MicroDustTex); SAMPLER(sampler_MicroDustTex);
+        #if defined(_KROMKA_RESERVOIR_SHORE)
+            TEXTURE2D(_ShoreOverlay); SAMPLER(sampler_ShoreOverlay);
+        #endif
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseTint;
@@ -142,6 +149,9 @@ Shader "Realm of Ashes/Kromka Global Terrain"
                 float _DustVeil;
                 float _WashContrast;
                 float _Roughness;
+                float4 _ShoreOverlay_ST;
+                float _ShoreOverlayEnabled;
+                float4 _RegionalUVTransform;
             CBUFFER_END
 
             struct Attributes
@@ -337,6 +347,8 @@ Shader "Realm of Ashes/Kromka Global Terrain"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                float2 sourceUV = input.uv;
+                input.uv = input.uv * _RegionalUVTransform.xy + _RegionalUVTransform.zw;
                 float2 mapPoint = input.uv * float2(380.0, 300.0);
                 float2 tiled = input.uv * _TextureTiling;
                 float2 macro = input.uv * _MacroTiling;
@@ -532,6 +544,12 @@ Shader "Realm of Ashes/Kromka Global Terrain"
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
+            #if defined(_KROMKA_RESERVOIR_SHORE)
+                // Keep every regional layer and its lighting outside the shore.
+                half4 shore = SAMPLE_TEXTURE2D(_ShoreOverlay, sampler_ShoreOverlay,
+                    sourceUV * _ShoreOverlay_ST.xy + _ShoreOverlay_ST.zw);
+                albedo = lerp(albedo, shore.rgb, saturate(shore.a * _ShoreOverlayEnabled));
+            #endif
                 half diffuse = saturate(dot(normalWS, mainLight.direction));
                 half3 ambient = SampleSH(normalWS) * 0.72;
                 half3 direct = mainLight.color

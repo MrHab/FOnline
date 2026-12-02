@@ -5,6 +5,9 @@ Shader "Realm of Ashes/Dam Road River"
         _NormalMap ("Water Normal", 2D) = "bump" {}
         _ShallowColor ("Current Color", Color) = (0.08, 0.34, 0.37, 1)
         _DeepColor ("Deep Color", Color) = (0.015, 0.10, 0.13, 1)
+        _PollutionCenter ("Local Film Center", Vector) = (0,0,0,0)
+        _PollutionRadii ("Local Film Radii", Vector) = (1,1,0,0)
+        _PollutionColor ("Local Film Tint", Color) = (0.22,0.23,0.10,0)
         _FoamColor ("Bank Foam", Color) = (0.45, 0.61, 0.57, 1)
         _NormalScale ("Ripple Strength", Range(0, 2)) = 0.7
         _NormalTiling ("Ripple Tiling", Range(0.05, 2)) = 0.48
@@ -12,6 +15,7 @@ Shader "Realm of Ashes/Dam Road River"
         _Smoothness ("Reflection Sharpness", Range(0, 1)) = 0.85
         _FresnelPower ("Reflection Falloff", Range(1, 8)) = 4.2
         _MineralVeil ("Bank Foam Amount", Range(0, 0.5)) = 0.44
+        _BankDistanceMode ("Explicit Shore Distance", Float) = 0
     }
 
     SubShader
@@ -38,6 +42,9 @@ Shader "Realm of Ashes/Dam Road River"
             CBUFFER_START(UnityPerMaterial)
                 float4 _ShallowColor;
                 float4 _DeepColor;
+                float4 _PollutionCenter;
+                float4 _PollutionRadii;
+                float4 _PollutionColor;
                 float4 _FoamColor;
                 float _NormalScale;
                 float _NormalTiling;
@@ -45,6 +52,7 @@ Shader "Realm of Ashes/Dam Road River"
                 float _Smoothness;
                 float _FresnelPower;
                 float _MineralVeil;
+                float _BankDistanceMode;
             CBUFFER_END
 
             struct Attributes
@@ -113,7 +121,7 @@ Shader "Realm of Ashes/Dam Road River"
                     ripple * 0.72 + fresnel * 0.18);
                 // The bank reads shallower through color alone; the surface never
                 // reveals submerged geometry or depends on a depth texture.
-                float bankMetres = max(0.0, input.flowUv.z - abs(input.flowUv.x));
+                float bankMetres = max(0.0, lerp(input.flowUv.z - abs(input.flowUv.x),input.flowUv.z,_BankDistanceMode));
                 half shallow = 1.0 - smoothstep(0.0, 9.0, bankMetres);
                 water = lerp(water, _ShallowColor.rgb, shallow * 0.26);
                 // Two moving noise scales break the current into irregular,
@@ -139,6 +147,10 @@ Shader "Realm of Ashes/Dam Road River"
                         + float2(0.0, -t * 1.8)));
                 foam = max(foam, contact * 0.45);
                 water = lerp(water, _FoamColor.rgb, foam);
+                float filmDistance=length((input.flowUv.xy-_PollutionCenter.xy)/max(_PollutionRadii.xy,float2(.01,.01)));
+                half film=(1.0-smoothstep(.25,1.0,filmDistance))*_PollutionColor.a;
+                half streak=smoothstep(.25,.85,RiverNoise(input.flowUv.xy*.7+float2(.3,-t*.12)));
+                water=lerp(water,_PollutionColor.rgb,film*(.55+.45*streak));
 
                 Light sun = GetMainLight();
                 half3 halfDirection = SafeNormalize(sun.direction + view);

@@ -1,0 +1,302 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!43 &4300000
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: clanFilterT6_exterior
+  serializedVersion: 12
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 192
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 64
+    localAABB:
+      m_Center: {x: 0.9699998, y: 0.06, z: 4.5}
+      m_Extent: {x: 16.03, y: 0.06, z: 11.559999}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer: 00000100080001000900080001000200090002000a000900020003000a0003000b000a00030004000b0004000c000b00040005000c0005000d000c00050006000d0006000e000d00060007000e0007000f000e00070000000f00000008000f0010001100180011001900180011001200190012001a001900120013001a0013001b001a00130014001b0014001c001b00140015001c0015001d001c00150016001d0016001e001d00160017001e0017001f001e00170010001f00100018001f0020002100280021002900280021002200290022002a002900220023002a0023002b002a00230024002b0024002c002b00240025002c0025002d002c00250026002d0026002e002d00260027002e0027002f002e00270020002f00200028002f0030003100380031003900380031003200390032003a003900320033003a0033003b003a00330034003b0034003c003b00340035003c0035003d003c00350036003d0036003e003d00360037003e0037003f003e00370030003f00300038003f00
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 64
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 1536
+    _typelessdata: 000088418fc2753d85ebe1c000000000ed0d0c3e22987d3f00008841efc4d13d8f5be1c000000000248f1abfbe134c3f000088418fc2f53d0000e0c0000000001e987dbf3e0e0c3e00008841efc4d13d71a4dec000000000b2134cbf348f1abf000088418ec2753d7b14dec000000000ea0d0cbe21987dbf000088417cf68f3c71a4dec000000000248f1a3fbe134cbf00008841000000000000e0c0000000001f987d3f310e0cbe0000884186f68f3c8f5be1c000000000b2134c3f358f1a3f000060418fc2753d85ebe1c000000000eb0d0cbe20987d3f00006041efc4d13d8f5be1c000000000b2134cbf338f1a3f000060418fc2f53d0000e0c0000000001e987dbf3e0e0cbe00006041efc4d13d71a4dec000000000238f1abfbf134cbf000060418ec2753d7b14dec000000000ea0d0c3e21987dbf000060417cf68f3c71a4dec000000000b3134c3f328f1abf00006041000000000000e0c0000000001e987d3f4e0e0c3e0000604186f68f3c8f5be1c000000000248f1a3fbe134c3f3d0a5f418fc2753d0000e0c010987d3fd50f0c3e0000000039525f41efc4d13d0000e0c065134c3f9a8f1abf00000000000060418fc2f53d0000e0c0a30e0c3e1a987dbf00000000c7ad6041efc4d13d0000e0c0358f1abfb3134cbf00000000c3f560418ec2753d0000e0c011987dbfd40f0cbe00000000c7ad60417cf68f3c0000e0c065134cbf9a8f1a3f0000000000006041000000000000e0c0950e0cbe1a987d3f0000000039525f4186f68f3c0000e0c0358f1a3fb1134c3f000000003d0a5f418fc2753d0000804110987d3fd40f0cbe0000000039525f41efc4d13d00008041348f1a3fb3134cbf00000000000060418fc2f53d00008041a30e0cbe1a987dbf00000000c7ad6041efc4d13d0000804165134cbf998f1abf00000000c3f560418ec2753d0000804111987dbfd40f0c3e00000000c7ad60417cf68f3c00008041328f1abfb3134c3f00000000000060410000000000008041b40e0c3e1a987d3f0000000039525f4186f68f3c0000804164134c3f9a8f1a3f00000000000060418fc2753d3d0a7f4100000000d50f0c3e10987d3f00006041efc4d13d39527f41000000009a8f1abf65134c3f000060418fc2f53d00008041000000001d987dbf600e0c3e00006041efc4d13de456804100000000b2134cbf348f1abf000060418ec2753de17a804100000000030c0cbe33987dbf000060417cf68f3ce456804100000000ad8e1a3f18144cbf000060410000000000008041000000001f987d3f0f0e0cbe0000604186f68f3c39527f4100000000b2134c3f358f1a3f000070c18fc2753d3d0a7f4100000000d40f0cbe10987d3f000070c1efc4d13d39527f4100000000b2134cbf348f1a3f000070c18fc2f53d00008041000000001f987dbf1d0e0cbe000070c1efc4d13de456804100000000ad8e1abf19144cbf000070c18ec2753de17a804100000000030c0c3e33987dbf000070c17cf68f3ce456804100000000b2134c3f328f1abf000070c10000000000008041000000001d987d3f6f0e0c3e000070c186f68f3c39527f41000000009a8f1a3f64134c3f3d0a6fc18fc2753d0000804110987dbfd60f0c3e0000000039526fc1efc4d13d0000804164134cbf9a8f1abf00000000000070c18fc2f53d00008041a40e0cbe1c987dbf00000000c7ad70c1efc4d13d00008041348f1a3fb2134cbf00000000c3f570c18ec2753d0000804112987d3fd40f0cbe00000000c7ad70c17cf68f3c0000804164134c3f9a8f1a3f00000000000070c10000000000008041960e0c3e1c987d3f0000000039526fc186f68f3c00008041358f1abfb2134c3f000000003d0a6fc18fc2753d0000a04010987dbfd50f0cbe0000000039526fc1efc4d13d0000a040348f1abfb2134cbf00000000000070c18fc2f53d0000a040a40e0c3e1c987dbf00000000c7ad70c1efc4d13d0000a04066134c3f9a8f1abf00000000c3f570c18ec2753d0000a04012987d3fd40f0c3e00000000c7ad70c17cf68f3c0000a040338f1a3fb3134c3f00000000000070c1000000000000a040b30e0cbe1a987d3f0000000039526fc186f68f3c0000a04064134cbf9b8f1a3f00000000
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0.9699998, y: 0.06, z: 4.5}
+    m_Extent: {x: 16.03, y: 0.06, z: 11.559999}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
+--- !u!21 &8506632409538929731
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GalvanizedCableConduit
+  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailAlbedoMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailNormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ParallaxMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SpecGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AddPrecomputedVelocity: 0
+    - _AlphaClip: 0
+    - _AlphaToMask: 0
+    - _Blend: 0
+    - _BlendModePreserveSpecular: 1
+    - _BumpScale: 1
+    - _ClearCoatMask: 0
+    - _ClearCoatSmoothness: 0
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DetailAlbedoMapScale: 1
+    - _DetailNormalMapScale: 1
+    - _DstBlend: 0
+    - _DstBlendAlpha: 0
+    - _EnvironmentReflections: 1
+    - _GlossMapScale: 0
+    - _Glossiness: 0
+    - _GlossyReflections: 0
+    - _Metallic: 0
+    - _OcclusionStrength: 1
+    - _Parallax: 0.005
+    - _QueueOffset: 0
+    - _ReceiveShadows: 1
+    - _Smoothness: 0.2
+    - _SmoothnessTextureChannel: 0
+    - _SpecularHighlights: 1
+    - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
+    - _Surface: 0
+    - _WorkflowMode: 1
+    - _XRMotionVectorsPass: 1
+    - _ZWrite: 1
+    m_Colors:
+    - _BaseColor: {r: 0.29, g: 0.3, b: 0.28, a: 1}
+    - _Color: {r: 0.29, g: 0.3, b: 0.28, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

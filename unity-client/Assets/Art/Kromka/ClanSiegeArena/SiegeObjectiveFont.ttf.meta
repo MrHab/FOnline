@@ -1,0 +1,21 @@
+fileFormatVersion: 2
+guid: ab1deaf7c9aed384b8e2c34bc71322ad
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 64
+  forceTextureCase: 3
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 0
+  fontNames:
+  - Noto Sans
+  fallbackFontReferences: []
+  customCharacters: " \u0410\u0411\u0412\u0414\u0415\u041B\u041E\u041F\u0420\u0425\u042F"
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -9,6 +9,16 @@ function assert(condition, message, result) {
   if (!condition) throw new Error(`${message}: ${JSON.stringify(result)}`);
 }
 
+async function waitForLaserShot(combat) {
+  assert(Number.isFinite(combat?.ap) && Number.isFinite(combat?.maxAp),
+    'Shot did not return authoritative action points', combat);
+  // Use the refill rate with a broken leg and also respect the weapon cooldown.
+  // A fixed delay can leave too few points when an NPC injures the shooter.
+  const refillMs = Math.ceil(Math.max(0, combat.maxAp - combat.ap) * 1000 / (1.8 * 0.78));
+  const waitMs = Math.max(refillMs, Number(combat.cooldownRemainingMs || 0)) + 150;
+  await new Promise(resolve => setTimeout(resolve, waitMs));
+}
+
 async function main() {
   const accounts = {};
   try {
@@ -78,19 +88,22 @@ async function main() {
     const intercepted = await fire(0, -12);
     assert(intercepted.ok && intercepted.enemy?.name === 'Front interceptor',
       'Shot passed through the first NPC', intercepted);
-    await new Promise(resolve => setTimeout(resolve, 1200));
+    await waitForLaserShot(intercepted.combat);
     const blind = await fire(7, -17);
     assert(blind.ok && blind.enemy?.name === 'Unselected fog target',
       'Free aim could not resolve an NPC without selecting it', blind);
     assert(Number(blind.combat?.loaded) === Number(intercepted.combat?.loaded) - 1,
       'Blind shot did not spend exactly one round', { intercepted, blind });
     let hunted = false;
+    let previousShot = blind;
     for (let shot = 0; shot < 5 && !hunted; shot++) {
-      await new Promise(resolve => setTimeout(resolve, 1200));
+      await waitForLaserShot(previousShot.combat);
       const result = await fire(Number(lanternAtJoin.x), Number(lanternAtJoin.z));
-      assert(result.ok && result.enemy?.name === 'Peaceful lantern' && !result.protected,
+      assert(result.ok, 'Server rejected the funded free-aim shot',
+        { error: result.error, combat: result.combat });
+      assert(result.enemy?.name === 'Peaceful lantern' && !result.protected,
         'A peaceful lantern was treated as an invulnerable protected NPC', {
-          ok: result.ok, error: result.error, protected: result.protected,
+          protected: result.protected,
           protectedReason: result.protectedReason,
           enemy: result.enemy && {
             id: result.enemy.id, name: result.enemy.name, hp: result.enemy.hp,
@@ -98,6 +111,7 @@ async function main() {
           }
         });
       hunted = Number(result.enemy.hp) < Number(lanternAtJoin.hp);
+      previousShot = result;
     }
     assert(hunted, 'A valid shot did not wound the peaceful lantern');
     harness.closeSocket(shooter);

@@ -96,12 +96,21 @@ async function main() {
       'Blind shot did not spend exactly one round', { intercepted, blind });
     let hunted = false;
     let previousShot = blind;
+    const lanternShots = [];
     for (let shot = 0; shot < 5 && !hunted; shot++) {
       await waitForLaserShot(previousShot.combat);
-      const result = await fire(Number(lanternAtJoin.x), Number(lanternAtJoin.z));
+      const current = await harness.socketAck(shooter.socket, 'requestWorldState', { reason: 'freeAimLantern' });
+      const lanternNow = (current.state?.enemies || []).find(row => row.id === lanternAtJoin.id && !row.dead);
+      assert(current.ok && lanternNow, 'The living lantern disappeared from the combat arena', lanternNow || null);
+      const result = await fire(Number(lanternNow.x), Number(lanternNow.z));
       assert(result.ok, 'Server rejected the funded free-aim shot',
         { error: result.error, combat: result.combat });
-      assert(result.enemy?.name === 'Peaceful lantern' && !result.protected,
+      previousShot = result;
+      lanternShots.push({ x: lanternNow.x, z: lanternNow.z, target: result.enemy?.name, hit: result.hit });
+      // A valid free-aim ray can miss a moving actor or hit one in front of it.
+      // Protection is only meaningful once the ray actually resolves the lantern.
+      if (result.enemy?.id !== lanternNow.id) continue;
+      assert(!result.protected,
         'A peaceful lantern was treated as an invulnerable protected NPC', {
           protected: result.protected,
           protectedReason: result.protectedReason,
@@ -110,10 +119,9 @@ async function main() {
             creatureTypeId: result.enemy.creatureTypeId, role: result.enemy.role
           }
         });
-      hunted = Number(result.enemy.hp) < Number(lanternAtJoin.hp);
-      previousShot = result;
+      hunted = Number(result.enemy.hp) < Number(lanternNow.hp);
     }
-    assert(hunted, 'A valid shot did not wound the peaceful lantern');
+    assert(hunted, 'Free aim did not wound the peaceful lantern', lanternShots);
     harness.closeSocket(shooter);
     await harness.connectAndJoin(meleeAccount);
     const melee = await harness.socketAck(meleeAccount.socket, 'combatAttack', {

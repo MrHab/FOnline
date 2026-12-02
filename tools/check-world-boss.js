@@ -125,7 +125,7 @@ assert(boss.bossRewardPending(state, 'boss_vault_b'), 'The untouched container s
 const persisted = boss.persistedBossState(state);
 assert.deepEqual(persisted, {
   bossId: 'zeroCustodian', defeatedAt: pulseAt + 5000, respawnAt: state.respawnAt, kills: 1,
-  reward: { unlockedAt: pulseAt + 5000, claimed: ['boss_vault_a'] }
+  reward: { unlockedAt: pulseAt + 5000, claimed: ['boss_vault_a'], contents: {} }
 });
 const restored = boss.applyPersistedBossState(boss.createBossState(territory.centralLab.worldBoss, nodes, rules, state.respawnAt - 1000), persisted, state.respawnAt - 1000);
 assert.equal(restored.phase, 'defeated');

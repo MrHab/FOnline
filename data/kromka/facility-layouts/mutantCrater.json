@@ -1,0 +1,202 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "mutantCrater",
+  "zone": "z_15_07",
+  "width": 48,
+  "depth": 42,
+  "center": {
+    "x": 80,
+    "z": 125
+  },
+  "entrance": {
+    "x": 80,
+    "z": 108
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_mutantCrater_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ExcavatedNestEntrance.prefab",
+      "x": 0,
+      "z": -17,
+      "tags": [
+        "facility-door",
+        "room-entry",
+        "natural-rim"
+      ],
+      "blocksMovement": false,
+      "y": -0.55
+    },
+    {
+      "id": "facility_mutantCrater_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMedicalBay.prefab",
+      "x": -10,
+      "z": 5
+    },
+    {
+      "id": "facility_mutantCrater_purpose_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -10,
+      "z": 5,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "facility_mutantCrater_medical_freight",
+      "prefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "x": 12,
+      "z": -3
+    },
+    {
+      "id": "facility_mutantCrater_broken_rim_0",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -14,
+      "z": 16,
+      "rotY": 12
+    },
+    {
+      "id": "facility_mutantCrater_broken_rim_1",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -6,
+      "z": 16,
+      "rotY": 3
+    },
+    {
+      "id": "facility_mutantCrater_broken_rim_2",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": 2,
+      "z": 16,
+      "rotY": -6
+    },
+    {
+      "id": "facility_mutantCrater_broken_rim_3",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": 10,
+      "z": 16,
+      "rotY": -15
+    },
+    {
+      "id": "facility_mutantCrater_eroded_edge_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -21,
+      "z": -12,
+      "rotY": 0
+    },
+    {
+      "id": "facility_mutantCrater_eroded_edge_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": 21,
+      "z": -12,
+      "rotY": 37
+    },
+    {
+      "id": "facility_mutantCrater_eroded_edge_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -21,
+      "z": -5,
+      "rotY": 74
+    },
+    {
+      "id": "facility_mutantCrater_eroded_edge_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": 21,
+      "z": -5,
+      "rotY": 111
+    },
+    {
+      "id": "facility_mutantCrater_eroded_edge_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -21,
+      "z": 2,
+      "rotY": 148
+    },
+    {
+      "id": "facility_mutantCrater_eroded_edge_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": 21,
+      "z": 2,
+      "rotY": 185
+    }
+  ],
+  "cables": [],
+  "pipes": [],
+  "earthworks": [
+    {
+      "id": "900_entry",
+      "x": 0,
+      "z": -17,
+      "halfX": 3,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "850_entry_rim",
+      "x": 0,
+      "z": -17,
+      "halfX": 6.1,
+      "halfZ": 6.1,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "950_entry_hole",
+      "x": 0,
+      "z": -17,
+      "halfX": 4.5,
+      "halfZ": 4.5,
+      "height": -0.55,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 5.8,
+        "z": -17
+      },
+      "blend": 0.8,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "010_crater",
+      "x": 0,
+      "z": 4,
+      "halfX": 14,
+      "halfZ": 12,
+      "height": -2.5,
+      "blend": 8,
+      "shape": "ellipse"
+    },
+    {
+      "id": "800_medical",
+      "x": -10,
+      "z": 5,
+      "halfX": 3.2,
+      "halfZ": 3.2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "800_freight",
+      "x": 12,
+      "z": -3,
+      "halfX": 3.2,
+      "halfZ": 3.2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    }
+  ],
+  "foundationMode": "natural",
+  "terrainSegments": 256
+}

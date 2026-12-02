@@ -1,0 +1,308 @@
+{
+  "schema": "roa.stvorCivic.v1",
+  "locationId": "sluiceCity",
+  "theme": "Бывшее управление гидроузла: кирпичная Управа, светлый медпункт и настоящий склад с ремонтной секцией.",
+  "references": [
+    "https://www.usbr.gov/lc/region/programs/LCROproperties.html",
+    "https://www.bcnv.org/DocumentCenter/View/106",
+    "https://parkplanning.nps.gov/projectHome.cfm?ProjectID=20631"
+  ],
+  "buildings": [
+    {
+      "id": "stvor_townhall",
+      "name": "Управа Створа",
+      "kind": "townhall",
+      "x": -25,
+      "z": 40,
+      "width": 12.5,
+      "depth": 7.5,
+      "floor": 0.75
+    },
+    {
+      "id": "stvor_clinic",
+      "name": "Медпункт Створа",
+      "kind": "clinic",
+      "x": -20.25,
+      "z": 28.75,
+      "width": 7.5,
+      "depth": 7.5,
+      "floor": 0.8
+    },
+    {
+      "id": "stvor_warehouse",
+      "name": "Склад и ремонтная мастерская",
+      "kind": "warehouse",
+      "x": 38,
+      "z": 45,
+      "floor": 1.686463,
+      "prefab": "SM_Bld_Warehouse_Brick_01",
+      "yaw": 90
+    }
+  ],
+  "npcs": [
+    {
+      "id": "marina_velskaya",
+      "building": "stvor_townhall",
+      "x": -29,
+      "z": 41,
+      "yaw": 90
+    },
+    {
+      "id": "faction_registrar",
+      "building": "stvor_townhall",
+      "x": -25,
+      "z": 39,
+      "yaw": 180
+    },
+    {
+      "id": "medic",
+      "building": "stvor_clinic",
+      "x": -18.5,
+      "z": 28.5,
+      "yaw": 90
+    },
+    {
+      "id": "auctioneer",
+      "building": "stvor_warehouse",
+      "x": 31,
+      "z": 48,
+      "yaw": 180
+    },
+    {
+      "id": "repairman",
+      "building": "stvor_warehouse",
+      "x": 44,
+      "z": 48,
+      "yaw": 180
+    },
+    {
+      "id": "stvor_guard_office",
+      "x": -17,
+      "z": 42,
+      "yaw": 90
+    }
+  ],
+  "conductor": {
+    "building": "stvor_townhall",
+    "x": -21,
+    "z": 41,
+    "dispatcher": {
+      "tx": 26,
+      "tz": 58
+    }
+  },
+  "retire": [
+    "bank_w0",
+    "bank_w1",
+    "bank_w2",
+    "bank_w3",
+    "bank_w4",
+    "bank_w5",
+    "bank_w6",
+    "bank_w7",
+    "bank_w8",
+    "bank_w9",
+    "bank_w10",
+    "bank_w11",
+    "bank_w12",
+    "bank_w13",
+    "city_bank_roof",
+    "city_detail_bank_service_canopy",
+    "city_detail_bank_storage",
+    "city_detail_bank_registry_a",
+    "city_detail_bank_registry_b",
+    "city_detail_bank_waiting_a",
+    "city_detail_bank_waiting_b",
+    "city_detail_bank_notice",
+    "plaza_dispatch_post",
+    "stvor_warehouse_workbench",
+    "bank_counter",
+    "bank_vault"
+  ],
+  "props": [
+    {
+      "id": "stvor_office_desk",
+      "prefab": "SM_Prop_Desk_02",
+      "building": "stvor_townhall",
+      "x": -29,
+      "z": 42.4,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_registry_desk",
+      "prefab": "SM_Prop_Desk_02",
+      "building": "stvor_townhall",
+      "x": -23.6,
+      "z": 39,
+      "yaw": 90
+    },
+    {
+      "id": "stvor_townhall_chair",
+      "prefab": "SM_Prop_Chair_Metal_01",
+      "building": "stvor_townhall",
+      "x": -29,
+      "z": 42.95,
+      "yaw": 180
+    },
+    {
+      "id": "stvor_townhall_archive",
+      "prefab": "SM_Prop_Shelf_01_Combined",
+      "building": "stvor_townhall",
+      "x": -30.2,
+      "z": 37.2,
+      "yaw": 90
+    },
+    {
+      "id": "stvor_townhall_bench",
+      "prefab": "SM_Prop_Plank_Bench_01",
+      "building": "stvor_townhall",
+      "x": -21.5,
+      "z": 38.5,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_townhall_notice",
+      "prefab": "SM_Prop_Blackboard_01",
+      "building": "stvor_townhall",
+      "x": -27,
+      "z": 37,
+      "yaw": 0
+    },
+    {
+      "id": "plaza_medic_post",
+      "prefab": "SM_Prop_Bed_Hospital_01",
+      "building": "stvor_clinic",
+      "x": -22.4,
+      "z": 30.5,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_clinic_iv",
+      "prefab": "SM_Prop_Medical_IVStand_01",
+      "building": "stvor_clinic",
+      "x": -21.15,
+      "z": 31,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_medical_cabinet",
+      "prefab": "SM_Prop_Medical_Shelf_01",
+      "building": "stvor_clinic",
+      "x": -22.6,
+      "z": 26.4,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_clinic_desk",
+      "prefab": "SM_Prop_Desk_02",
+      "building": "stvor_clinic",
+      "x": -18.5,
+      "z": 31.2,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_clinic_container",
+      "prefab": "SM_Prop_Medical_Container_01",
+      "building": "stvor_clinic",
+      "x": -20.6,
+      "z": 26.3,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_auction_desk",
+      "prefab": "SM_Prop_Study_Desk_01",
+      "building": "stvor_warehouse",
+      "x": 29.6,
+      "z": 48.1,
+      "yaw": 90
+    },
+    {
+      "id": "stvor_workshop_parts",
+      "prefab": "SM_Prop_Crate_01",
+      "building": "stvor_warehouse",
+      "x": 41.8,
+      "z": 48.3,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_warehouse_tools",
+      "prefab": "SM_Prop_WorkShelf_01",
+      "building": "stvor_warehouse",
+      "x": 42.5,
+      "z": 41,
+      "yaw": 0
+    },
+    {
+      "id": "city_detail_bank_archive_a",
+      "prefab": "SM_Prop_WorkShelf_01",
+      "building": "stvor_warehouse",
+      "x": 30.5,
+      "z": 41,
+      "yaw": 0
+    },
+    {
+      "id": "city_detail_bank_archive_b",
+      "prefab": "SM_Prop_WorkShelf_01",
+      "building": "stvor_warehouse",
+      "x": 33.2,
+      "z": 41,
+      "yaw": 0
+    },
+    {
+      "id": "bank_crates",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "building": "stvor_warehouse",
+      "x": 35.6,
+      "z": 42.4,
+      "yaw": 90
+    },
+    {
+      "id": "stvor_warehouse_pallet",
+      "prefab": "SM_Prop_Pallet_01",
+      "building": "stvor_warehouse",
+      "x": 37.4,
+      "z": 42.4,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_warehouse_rack_east",
+      "prefab": "SM_Prop_WorkShelf_01",
+      "building": "stvor_warehouse",
+      "x": 45.2,
+      "z": 41,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_warehouse_cargo_east",
+      "prefab": "SM_Prop_Crate_01",
+      "building": "stvor_warehouse",
+      "x": 39.2,
+      "z": 42.4,
+      "yaw": 0
+    },
+    {
+      "id": "stvor_warehouse_cargo_south",
+      "prefab": "SM_Prop_Crate_Open_01",
+      "building": "stvor_warehouse",
+      "x": 37.4,
+      "z": 41,
+      "yaw": 0
+    }
+  ],
+  "move": [
+    {
+      "id": "plaza_well",
+      "x": -12.0,
+      "z": 55.0,
+      "yaw": 0.0,
+      "floor": 0.9155915
+    },
+    {
+      "id": "records",
+      "x": -7.0,
+      "z": 44.0,
+      "yaw": 180.023346,
+      "floor": 0.9106918
+    }
+  ]
+}

@@ -53,7 +53,7 @@
       "station": "chem_station",
       "inputs": {
         "oil": 2,
-        "scrap": 1,
+        "metalBar": 1,
         "wood": 1
       },
       "silverFee": 1,
@@ -111,13 +111,40 @@
       }
     },
     {
+      "id": "radioprotectorcraft",
+      "name": "Радиопротектор",
+      "station": "chem_station",
+      "inputs": { "medicine": 2, "chemicals": 2 },
+      "silverFee": 2,
+      "workSeconds": 3,
+      "output": { "id": "radioprotector", "qty": 1 }
+    },
+    {
+      "id": "sorbentcraft",
+      "name": "Сорбент",
+      "station": "chem_station",
+      "inputs": { "medicine": 2, "chemicals": 1 },
+      "silverFee": 1,
+      "workSeconds": 3,
+      "output": { "id": "sorbent", "qty": 1 }
+    },
+    {
+      "id": "strongantiradcraft",
+      "name": "Сильный антирад",
+      "station": "chem_station",
+      "inputs": { "medicine": 5, "chemicals": 4 },
+      "silverFee": 5,
+      "workSeconds": 5,
+      "output": { "id": "strongAntirad", "qty": 1 }
+    },
+    {
       "id": "medkitcraft",
       "name": "Аптечка",
       "station": "chem_station",
       "inputs": {
         "medicine": 4,
         "chemicals": 1,
-        "scrap": 1
+        "metalBar": 1
       },
       "silverFee": 2,
       "workSeconds": 3,
@@ -133,7 +160,7 @@
       "inputs": {
         "medicine": 5,
         "electronics": 1,
-        "scrap": 2
+        "metalBar": 1
       },
       "silverFee": 2,
       "workSeconds": 4,
@@ -163,7 +190,7 @@
       "station": "chem_station",
       "inputs": {
         "chemicals": 2,
-        "water": 1
+        "culinaryHerbs": 2
       },
       "silverFee": 1,
       "workSeconds": 2,
@@ -178,8 +205,7 @@
       "station": "chem_station",
       "inputs": {
         "oil": 2,
-        "water": 1,
-        "scrap": 1
+        "culinaryHerbs": 3
       },
       "silverFee": 1,
       "workSeconds": 2,
@@ -191,7 +217,7 @@
     {
       "id": "repairkitcraft",
       "name": "Ремкомплект",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "inputs": {
         "ore": 2,
         "wood": 2
@@ -226,8 +252,7 @@
       "line": "firearms",
       "inputs": {
         "$metal": 2,
-        "weaponParts": 1,
-        "ammoParts": 2
+        "weaponParts": 1
       },
       "silverFee": 2,
       "workSeconds": 4,
@@ -420,7 +445,7 @@
     {
       "id": "leathercraft",
       "name": "Куртка «Пыль»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$hide": 3,
@@ -436,7 +461,7 @@
     {
       "id": "metalarmorcraft",
       "name": "Панцирь «Лом»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$metal": 6,
@@ -452,12 +477,11 @@
     {
       "id": "ballisticvestcraft",
       "name": "Жилет «Застава»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$fiber": 4,
-        "$metal": 3,
-        "ammoParts": 3
+        "$metal": 3
       },
       "silverFee": 4,
       "workSeconds": 9,
@@ -469,7 +493,7 @@
     {
       "id": "combatarmorcraft",
       "name": "Комплект «Штурм»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$metal": 5,
@@ -503,7 +527,7 @@
     {
       "id": "heavyarmorcraft",
       "name": "Панцирь «Бастион»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$metal": 12,
@@ -569,7 +593,7 @@
     {
       "id": "helmetcraft",
       "name": "Шлем «Караул»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$metal": 2,
@@ -585,7 +609,7 @@
     {
       "id": "tacticalhelmetcraft",
       "name": "Шлем «Дозор»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$metal": 3,
@@ -602,7 +626,7 @@
     {
       "id": "assaulthelmetcraft",
       "name": "Шлем «Штурм»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$metal": 4,
@@ -667,7 +691,7 @@
     {
       "id": "reinforcedbootscraft",
       "name": "Ботинки «Крепь»",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "armor",
       "inputs": {
         "$hide": 2,
@@ -781,8 +805,7 @@
       "name": "Оружейные детали",
       "station": "weapon_bench",
       "inputs": {
-        "ore": 6,
-        "scrap": 5
+        "metalBar": 3
       },
       "silverFee": 3,
       "workSeconds": 6,
@@ -796,7 +819,7 @@
       "name": "Электроника",
       "station": "energy_bench",
       "inputs": {
-        "scrap": 3,
+        "metalBar": 1,
         "chemicals": 1
       },
       "silverFee": 1,
@@ -1535,8 +1558,7 @@
       "line": "firearms",
       "inputs": {
         "$metal": 2,
-        "weaponParts": 1,
-        "ammoParts": 2
+        "weaponParts": 1
       },
       "silverFee": 2,
       "workSeconds": 4,
@@ -1796,7 +1818,7 @@
     {
       "id": "mopedcraft",
       "name": "Мопед",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "tools",
       "inputs": {
         "$metal": 6,
@@ -1813,7 +1835,7 @@
     {
       "id": "motorcyclecraft",
       "name": "Армейский мотоцикл",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "tools",
       "inputs": {
         "$metal": 10,
@@ -1831,7 +1853,7 @@
     {
       "id": "pickupcraft",
       "name": "Пикап",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "tools",
       "inputs": {
         "$metal": 16,
@@ -1849,7 +1871,7 @@
     {
       "id": "armyTruckcraft",
       "name": "Армейский грузовик",
-      "station": "repair_bench",
+      "station": "tool_bench",
       "line": "tools",
       "inputs": {
         "$metal": 22,

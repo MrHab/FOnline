@@ -1,14 +1,14 @@
 'use strict';
 
-// Генерирует авторские определения Сердцевины: одну большую сцену `coreZone`,
-// четыре базы фракций, четыре боковые лаборатории, три уровня «Объекта Ноль»
-// и хаб Чёрного рынка. Источник — data/kromka/territory.json. Результат
+// Генерирует авторские определения Сердцевины: общую PvP-сцену `coreZone`,
+// четыре боковые лаборатории и три уровня «Объекта Ноль».
+// Источник — data/kromka/territory.json. Результат
 // детерминирован; Unity пересобирает сцены только для новых id и дописывает
 // объекты при экспорте.
 //
 // Внимание: перезапись существующего определения теряет поля, которые Unity
 // дописала при экспорте. Новую локацию генерируйте адресно:
-//   node tools/build-kromka-territory-locations.js --only=coreMarket
+//   node tools/build-kromka-territory-locations.js --only=coreZone --out=<каталог>
 // Посмотреть вывод, не трогая данные (так его сверяет check-world-containers):
 //   node tools/build-kromka-territory-locations.js --out=<каталог>
 const fs = require('fs');
@@ -50,37 +50,6 @@ function prop(id, name, file, x, z, scale = 1, tags = [], extra = {}) {
     position: { x, y: 0, z }, rotation: { x: 0, y: extra.rotationY || 0, z: 0 },
     scale: s, collision: extra.collision || 'none', vision: visionField(extra.vision),
     tags, role: extra.role || 'scenery', ...(extra.fields || {})
-  };
-}
-
-// Сервер считает NPC с territoryFactionId враждебным членам других фракций
-// территории. Нейтральный персонал Рынка Ядра этого поля не несёт, иначе
-// скупщик и охрана атаковали бы каждого покупателя.
-function territoryOwner(factionId) {
-  return factionId === 'neutral' ? {} : { territoryFactionId: factionId };
-}
-
-function guard(id, name, factionId, x, z, rotationY = 0) {
-  return {
-    id, model: 'caravanGuard', name,
-    position: { x, y: 0, z }, rotation: { x: 0, y: rotationY, z: 0 }, scale: { x: 1, y: 1, z: 1 },
-    collision: 'solid', tags: ['npc', 'friendly', 'guard', 'territory-guard'],
-    entity: {
-      kind: 'npc', role: 'guard', faction: factionId, hostileToPlayer: false,
-      equipmentProfile: 'guard', statProfile: 'guard', stationary: true, ...territoryOwner(factionId)
-    }
-  };
-}
-
-function serviceNpc(id, name, factionId, service, x, z, extra = {}) {
-  return {
-    id, model: extra.model || 'wastelandSettler', name,
-    position: { x, y: 0, z }, rotation: { x: 0, y: extra.rotationY || 0, z: 0 }, scale: { x: 1, y: 1, z: 1 },
-    collision: 'solid', tags: ['npc', 'friendly', 'service', `service-${service}`, ...(extra.tags || [])],
-    entity: {
-      kind: 'npc', role: extra.role || 'npc', faction: factionId, hostileToPlayer: false,
-      stationary: true, service, ...territoryOwner(factionId), ...(extra.entity || {})
-    }
   };
 }
 
@@ -132,35 +101,36 @@ function mutant(id, kind, x, z, rotationY = 0, extra = {}) {
 // Чёрная зона — верх лестницы: открытый тайник окраин дороже открытого ящика
 // красной зоны, запертый дороже открытого, замок с терминалом — дороже всех.
 const CORE_CACHE_LOOT = {
-  outpostPump_cache: { chemicals: 6, medicine: 4, scrap: 2 },
-  outpostRelay_cache: { electronics: 6, scrap: 4 },
-  outpostDepot_cache: { weaponParts: 4, ammoParts: 10 },
-  // Окраины: у лагерей налётчиков — лом и детали, у стай — химия и медикаменты.
-  outskirts_cache_1: { scrap: 6, ammoParts: 10, weaponParts: 1 },
-  outskirts_cache_2: { scrap: 5, electronics: 3, ammoParts: 4 },
-  outskirts_cache_3: { scrap: 6, ammoParts: 10, weaponParts: 1 },
-  outskirts_cache_4: { scrap: 5, electronics: 3, ammoParts: 4 },
-  outskirts_cache_5: { chemicals: 4, medicine: 3, scrap: 3 },
+  // Окраины: у лагерей налётчиков — руда и детали, у стай — химия и медикаменты.
+  outskirts_cache_1: { ore: 6, wood: 10, weaponParts: 1 },
+  outskirts_cache_2: { ore: 5, electronics: 3, wood: 4 },
+  outskirts_cache_3: { ore: 6, wood: 10, weaponParts: 1 },
+  outskirts_cache_4: { ore: 5, electronics: 3, wood: 4 },
+  outskirts_cache_5: { chemicals: 4, medicine: 3, ore: 3 },
   outskirts_cache_6: { ore: 6, chemicals: 3, medicine: 2 },
-  outskirts_cache_7: { chemicals: 4, medicine: 3, scrap: 3 },
+  outskirts_cache_7: { chemicals: 4, medicine: 3, ore: 3 },
   outskirts_cache_8: { ore: 6, chemicals: 3, medicine: 2 },
   // У входов в лаборатории — материалы их направления, но не сам компонент.
-  middle_cache_1: { medicine: 5, chemicals: 5, scrap: 2 },
-  middle_cache_2: { electronics: 6, scrap: 4 },
-  middle_cache_3: { ore: 8, scrap: 6, weaponParts: 2 },
+  middle_cache_1: { medicine: 5, chemicals: 5, ore: 2 },
+  middle_cache_2: { electronics: 6, ore: 4 },
+  middle_cache_3: { ore: 22, weaponParts: 2 },
   middle_cache_4: { chemicals: 6, electronics: 4 },
-  center_cache_a: { stabilizerCatalyst: 1, electronics: 4, weaponParts: 3 },
+  center_cache_a: { stabilizerCatalyst: 1, electronics: 5, weaponParts: 3 },
   center_cache_b: { electronics: 4, weaponParts: 3, chemicals: 4 },
-  service_locker_a: { scrap: 5, electronics: 3, chemicals: 2 },
-  service_locker_b: { weaponParts: 3, electronics: 3, ammoParts: 4 },
+  service_locker_a: { ore: 5, electronics: 3, chemicals: 2 },
+  service_locker_b: { weaponParts: 3, electronics: 3, wood: 4 },
   research_vault_w: { stabilizerCatalyst: 1, medicine: 4, chemicals: 3 },
-  research_vault_e: { stabilizerCatalyst: 1, electronics: 4, ammoParts: 4 }
+  research_vault_e: { stabilizerCatalyst: 1, electronics: 4, wood: 4 }
 };
 
 function container(id, name, x, z, width, depth, tier = 'basic', extra = {}) {
   const cache = extra.loot ? null : CORE_CACHE_LOOT[id];
   const loot = cache ? { loot: Object.entries(cache).map(([itemId, qty]) => ({ id: itemId, qty })) } : {};
-  return { id, name, tier, ...point(x, z, width, depth), ...extra, ...loot };
+  const exploration = /^(?:outskirts|middle|center)_cache_/.test(id);
+  const contract = exploration ? { kind: 'explorationCache', hidden: true, discoveryRadius: 2.6 }
+    : { kind: 'pveReward', ...(!extra.bossLoot ? { rewardGate: 'locationClear' } : {}) };
+  return { id, name: id.startsWith('center_cache_') ? 'Тайник установки' : name, tier,
+    ...contract, ...point(x, z, width, depth), ...extra, ...loot };
 }
 
 function anomalyField(id, type, x, z, radius, belt, tierRange) {
@@ -183,83 +153,6 @@ function visualProfile(id, sky, fog, ground) {
   };
 }
 
-function baseDefinition(faction, index) {
-  const width = 76;
-  const depth = 76;
-  const platform = { x: 0, z: 24 };
-  const objects = [
-    prop('perimeter_n', 'Северный периметр', 'concrete_wall.glb', 0, 34, { x: 8, y: 1, z: 1 }, ['territory-base', 'perimeter']),
-    prop('perimeter_s', 'Южный периметр', 'concrete_wall.glb', 0, -34, { x: 8, y: 1, z: 1 }, ['territory-base', 'perimeter']),
-    prop('perimeter_w', 'Западный периметр', 'concrete_wall.glb', -34, 0, { x: 1, y: 1, z: 8 }, ['territory-base', 'perimeter']),
-    prop('perimeter_e', 'Восточный периметр', 'concrete_wall.glb', 34, 0, { x: 1, y: 1, z: 8 }, ['territory-base', 'perimeter']),
-    prop('command', `Штаб: ${faction.baseDisplayName}`, 'wasteland_shack.glb', -12, 6, 2.0, ['territory-base', 'command-core', 'landmark']),
-    prop('metro_hall', 'Зал платформы метро', 'concrete_wall.glb', 0, 18, { x: 5, y: 1.4, z: 1 }, ['territory-base', 'metro']),
-    prop('metro_car', 'Вагон метро — в Сердцевину', 'cargo_stack.glb', 0, 26, { x: 2.6, y: 1.6, z: 1.2 }, ['territory-base', 'metro', 'metro-car', 'landmark'],
-      { fields: { interactive: { kind: 'transition', role: 'metro', to: 'coreZone' } } }),
-    prop('storage_shed', 'Личное хранилище', 'storage_lean_to.glb', 14, 4, 1.4, ['interactive', 'storage', 'container', 'personal-storage', 'territory-storage'], {
-      vision: { mode: 'cover' },
-      fields: {
-        interactive: { kind: 'container', role: 'storage', containerType: 'storage', storageFaction: faction.id },
-        footprint: { x: 2, z: 2 }
-      }
-    }),
-    prop('lab_terminal', 'Терминал стабилизации артефактов', 'workshop_bench.glb', 14, -6, 1.2, ['interactive', 'terminal', 'artifact-lab', 'territory-service'], {
-      vision: { mode: 'cover' },
-      fields: { interactive: { kind: 'terminal', role: 'artifactLab', service: 'artifactLab', storageFaction: faction.id } }
-    }),
-    prop('watch_w', 'Пост охраны Запад', 'watch_post.glb', -26, -26, 1.1, ['guard-post']),
-    prop('watch_e', 'Пост охраны Восток', 'watch_post.glb', 26, -26, 1.1, ['guard-post']),
-    prop('gate_left', 'Входной пилон', 'utility_pole.glb', -4, -30, 1, ['entrance']),
-    prop('gate_right', 'Входной пилон', 'utility_pole.glb', 4, -30, 1, ['entrance']),
-    serviceNpc('registrar', 'Регистратор фракции', faction.id, 'registrar', -12, 1, { role: 'npc', tags: ['registrar'] }),
-    serviceNpc('auctioneer', 'Аукционист', faction.id, 'auction', -2, 4, { role: 'npc', tags: ['auction'] }),
-    serviceNpc('medic', 'Медик базы', faction.id, 'medic', 6, -14, { role: 'npc', tags: ['medic'] }),
-    serviceNpc('trader', 'Снабженец базы', faction.id, 'trade', 8, 4, {
-      role: 'merchant', model: 'traderNpc', tags: ['merchant', 'trader'],
-      entity: { traderProfile: faction.traderProfile, tradeProfile: faction.traderProfile, dialogueProfile: faction.traderProfile }
-    }),
-    serviceNpc('researcher', 'Исследователь аномалий', faction.id, 'artifactLab', 16.5, -6, { role: 'npc', tags: ['researcher'] }),
-    guard('guard_gate_a', faction.guardName, faction.id, -6, -27, 3.14),
-    guard('guard_gate_b', faction.guardName, faction.id, 6, -27, 3.14),
-    // Модули базы стоят по кругу 22 м (KromkaWorldSceneBuilder.BuildLocationModules):
-    // дозорные метро — в проходе между третьим и четвёртым, а не внутри них.
-    guard('guard_metro_a', faction.guardName, faction.id, -2, 21, 0),
-    guard('guard_metro_b', faction.guardName, faction.id, 2, 21, 0)
-  ];
-  return {
-    schema: 'realm.location.v1', version: 1, id: faction.baseLocationId, name: faction.baseDisplayName,
-    seed: 2026091500 + index, safe: true, pvpMode: 'peaceful', kind: 'settlement', respawnAllowed: true,
-    // База — не отдельная метка глобальной карты: попасть на неё можно только
-    // через узел Сердцевины, подписав контракт с фракцией. Выход воротами в
-    // пустошь остаётся.
-    enemyCap: 0, spawnCount: 0, noRespawn: true, allowGlobalMapExit: true, noGlobalMapEntry: true,
-    territoryId: territory.id, territoryRole: 'base', factionAccess: faction.id,
-    territoryBase: { factionId: faction.id, capitalLocationId: faction.capitalLocationId, zoneLocationId: territory.zoneLocationId },
-    ground: { preset: 'industrialDust', label: faction.baseDisplayName },
-    map: { width, depth, origin: 'center' }, grid: { snap: true, step: 2 },
-    spawn: point(0, -22, width, depth),
-    entryFromWorld: point(0, -22, width, depth),
-    entryFromCore: point(platform.x, platform.z - 6, width, depth, { rotationY: 3.14 }),
-    transitions: [
-      {
-        id: 'metro_platform', type: 'location', label: 'Платформа метро — Сердцевина',
-        to: territory.zoneLocationId, entryKey: faction.platform.entryKey, ...point(platform.x, platform.z, width, depth), radius: 3.2
-      },
-      { id: 'gate_out', type: 'globalMap', label: 'Ворота — выход на глобальную карту', to: 'wasteland', ...point(0, -33, width, depth), radius: 3 }
-    ],
-    worldZones: [
-      { id: 'world_exit_gate', label: 'Ворота базы', tx: tileOf(0, width), tz: tileOf(-33, depth), radius: 4 }
-    ],
-    containers: [],
-    objects,
-    anomalyFields: [],
-    visualProfile: visualProfile(`kromka-territory-base-${faction.id}-v1`, '#5b6266', '#6f7576', '#3b3f3c'),
-    worldRevision: 'kromka-1', runtimeMode: 'unity-authored', macroRegion: territory.macroRegion,
-    kromkaVisualProfile: `territory-base-${faction.id}-v1`, ambientProfile: 'guarded-metro-yard', anomalyDensity: 0,
-    unityScene: `Assets/Scenes/Kromka/Locations/${faction.baseLocationId}.unity`
-  };
-}
-
 function zoneDefinition() {
   const width = territory.zone.widthMeters;
   const depth = territory.zone.depthMeters;
@@ -270,53 +163,14 @@ function zoneDefinition() {
   const anomalyFields = [];
   const entries = {};
 
-  territory.factions.forEach((faction, index) => {
-    const p = faction.platform;
-    const sign = { x: Math.sign(p.x), z: Math.sign(p.z) };
-    const inward = { x: -sign.x, z: -sign.z };
-    entries[p.entryKey] = point(p.x + inward.x * 6, p.z + inward.z * 6, width, depth, { rotationY: Math.atan2(inward.x, inward.z) });
-    objects.push(prop(`${p.id}_hall`, `${p.displayName}: навес`, 'concrete_wall.glb', p.x, p.z, { x: 5, y: 1.2, z: 1 }, ['territory-platform', faction.id], { rotationY: sign.x !== 0 ? Math.PI / 2 : 0 }));
-    objects.push(prop(`${p.id}_car`, 'Вагон метро — на базу', 'cargo_stack.glb', p.x - inward.x * 3, p.z - inward.z * 3, { x: 2.4, y: 1.5, z: 1.1 }, ['territory-platform', 'metro-car', faction.id], {
-      fields: { interactive: { kind: 'transition', role: 'metro', to: faction.baseLocationId } }
-    }));
-    objects.push(prop(`${p.id}_barrier_a`, 'Ограждение платформы', 'concrete_wall.glb', p.x + (sign.x !== 0 ? 0 : -10), p.z + (sign.z !== 0 ? 0 : -10), { x: 2, y: 1, z: 1 }, ['territory-platform', 'barrier']));
-    objects.push(prop(`${p.id}_barrier_b`, 'Ограждение платформы', 'concrete_wall.glb', p.x + (sign.x !== 0 ? 0 : 10), p.z + (sign.z !== 0 ? 0 : 10), { x: 2, y: 1, z: 1 }, ['territory-platform', 'barrier']));
-    objects.push(prop(`${p.id}_post`, 'Пост платформы', 'watch_post.glb', p.x + inward.x * 12 + (sign.x !== 0 ? 0 : 8), p.z + inward.z * 12 + (sign.z !== 0 ? 0 : 8), 1.1, ['guard-post', faction.id]));
-    for (let g = 0; g < 4; g++) {
-      const side = g % 2 === 0 ? -1 : 1;
-      const depthOffset = g < 2 ? 4 : 10;
-      const gx = p.x + inward.x * depthOffset + (sign.x !== 0 ? 0 : side * 5);
-      const gz = p.z + inward.z * depthOffset + (sign.z !== 0 ? 0 : side * 5);
-      objects.push(guard(`${p.id}_guard_${g + 1}`, faction.guardName, faction.id, gx, gz, Math.atan2(inward.x, inward.z)));
-    }
-    transitions.push({
-      id: `metro_${faction.id}`, type: 'location', label: `Платформа метро — ${faction.baseDisplayName}`,
-      to: faction.baseLocationId, entryKey: 'entryFromCore', factionAccess: faction.id,
-      ...point(p.x, p.z, width, depth), radius: 3.2
-    });
-    worldZones.push({
-      id: p.id, label: p.displayName, type: 'factionPlatform', factionId: faction.id,
-      tx: tileOf(p.x, width), tz: tileOf(p.z, depth), radius: territory.rules.platformProtectionRadius
-    });
-    void index;
-  });
-
-  territory.outposts.forEach((outpost, index) => {
-    const o = outpost.position;
-    objects.push(prop(`${outpost.id}_flag`, `${outpost.displayName}: флагшток`, 'utility_pole.glb', o.x, o.z, 1.3, ['territory-outpost', 'outpost-flag', outpost.id], {
-      fields: { interactive: { kind: 'outpost', role: 'flag', outpostId: outpost.id } }
-    }));
-    objects.push(prop(`${outpost.id}_landmark`, outpost.displayName, `${outpost.landmark.replace(/([A-Z])/g, '_$1').toLowerCase()}.glb`, o.x + 6, o.z + 5, 1.6, ['territory-outpost', 'landmark', outpost.id]));
-    objects.push(prop(`${outpost.id}_wall_n`, 'Укрытие', 'concrete_wall.glb', o.x, o.z + 9, { x: 2.5, y: 1, z: 1 }, ['territory-outpost', 'cover']));
-    objects.push(prop(`${outpost.id}_wall_s`, 'Укрытие', 'concrete_wall.glb', o.x, o.z - 9, { x: 2.5, y: 1, z: 1 }, ['territory-outpost', 'cover']));
-    objects.push(prop(`${outpost.id}_wall_w`, 'Укрытие', 'concrete_wall.glb', o.x - 9, o.z, { x: 1, y: 1, z: 2.5 }, ['territory-outpost', 'cover']));
-    objects.push(prop(`${outpost.id}_stack`, 'Ящики', 'cargo_stack.glb', o.x - 5, o.z + 4, 1.2, ['territory-outpost', 'cover']));
-    worldZones.push({
-      id: `capture_${outpost.id}`, label: `Область контроля: ${outpost.displayName}`, type: 'outpostCapture', outpostId: outpost.id,
-      tx: tileOf(o.x, width), tz: tileOf(o.z, depth), radius: outpost.captureRadius
-    });
-    containers.push(container(`${outpost.id}_cache`, `Тайник: ${outpost.displayName}`, o.x + 4, o.z - 4, width, depth, 'rare', { locked: true, lockDifficulty: 'medium' }));
-    void index;
+  // Один пеший вход и выход в родительскую зону мира. Общий портал обслуживает
+  // все фракции, поэтому в Сердцевине нет платформ с иммунитетом к PvP.
+  const entry = point(0, 132, width, depth);
+  entries.entryFromWorld = entry;
+  transitions.push({
+    id: 'exit_to_world', type: 'location', label: 'Выход из Сердцевины',
+    to: territory.worldEntranceZoneId, entryKey: 'entryFromPlace_coreZone',
+    ...point(0, 146, width, depth), radius: 3.2
   });
 
   territory.labs.forEach(lab => {
@@ -328,9 +182,11 @@ function zoneDefinition() {
       fields: { interactive: { kind: 'transition', role: 'labDoor', to: lab.id } }
     }));
     objects.push(prop(`${lab.id}_vent`, 'Вентиляционная шахта', 'utility_pole.glb', e.x + 7, e.z + 7, 1.1, ['territory-lab', 'vent']));
+    const { x: entranceX, z: entranceZ, ...entranceOptions } = lab.labEntrance
+      || { x: e.x - dirX * 6, z: e.z - dirZ * 6, radius: 3 };
     transitions.push({
       id: `enter_${lab.id}`, type: 'location', label: `${lab.displayName} — вход`, to: lab.id, entryKey: 'entryFromCore',
-      ...point(e.x - dirX * 6, e.z - dirZ * 6, width, depth), radius: 3
+      ...point(entranceX, entranceZ, width, depth, entranceOptions)
     });
     entries[lab.entryKey] = point(e.x - dirX * 9, e.z - dirZ * 9, width, depth, { rotationY: Math.atan2(-dirX, -dirZ) });
     // Аварийный шлюз выводит не к гермодвери, а к вентиляционной шахте у
@@ -340,19 +196,6 @@ function zoneDefinition() {
   });
 
   const c = territory.centralLab;
-  // Спуск на Рынок Ядра — напротив служебного лифта Объекта Ноль: самое
-  // опасное место чёрной зоны, до него идут через всю Сердцевину.
-  const hub = territory.marketHub;
-  objects.push(prop('market_stairs', `${hub.displayName} — спуск`, 'cargo_stack.glb', hub.door.x, hub.door.z - 2, { x: 1.6, y: 1.2, z: 1.2 }, ['territory-center', 'market-door'], {
-    fields: { interactive: { kind: 'transition', role: 'marketDoor', to: hub.id } }
-  }));
-  transitions.push({
-    id: `enter_${hub.id}`, type: 'location', label: `${hub.displayName} — спуск`, to: hub.id, entryKey: 'entryFromCore',
-    ...point(hub.door.x, hub.door.z, width, depth), radius: 3
-  });
-  // По оси x = 0 идут труба каскада и колонна Регенератора: прибытие — сбоку от
-  // лестницы, в досягаемости её перехода, иначе сервер сдвинул бы игрока прочь от неё.
-  entries[hub.entryKey] = point(hub.door.x + 3, hub.door.z - 1, width, depth, { rotationY: 0 });
   objects.push(prop('center_core', `${c.displayName}: надземный блок`, 'concrete_wall.glb', 0, 0, { x: 4.5, y: 3, z: 4.5 }, ['territory-center', 'landmark', 'central-lab']));
   objects.push(prop('center_antenna', 'Мачта установки', 'relay_antenna.glb', 6, 6, 1.8, ['territory-center', 'landmark']));
   objects.push(prop('center_lift', 'Служебный лифт', 'cargo_stack.glb', 0, -8, { x: 1.6, y: 1.8, z: 1.2 }, ['territory-center', 'lab-door'], {
@@ -411,7 +254,6 @@ function zoneDefinition() {
   containers.push(container('center_cache_a', 'Сейф установки', 14, 14, width, depth, 'rare', { locked: true, lockDifficulty: 'hard', terminalLocked: true, terminalDifficulty: 'hard', terminalUnlocksLock: true, terminalName: 'Терминал Объекта Ноль' }));
   containers.push(container('center_cache_b', 'Сейф установки', -14, -14, width, depth, 'rare', { locked: true, lockDifficulty: 'hard' }));
 
-  const first = territory.factions[0];
   return {
     schema: 'realm.location.v1', version: 1, id: territory.zoneLocationId, name: territory.displayName,
     seed: 2026091510, safe: false, pvpMode: territory.zone.pvpMode, kind: 'territoryZone', respawnAllowed: false,
@@ -419,8 +261,7 @@ function zoneDefinition() {
     territoryId: territory.id, territoryRole: 'zone', factionAccess: 'territory',
     ground: { preset: 'glassAsh', label: territory.displayName },
     map: { width, depth, origin: 'center' }, grid: { snap: true, step: 2 },
-    spawn: entries[first.platform.entryKey],
-    entryFromWorld: entries[first.platform.entryKey],
+    spawn: entry,
     ...entries,
     transitions,
     worldZones,
@@ -438,14 +279,15 @@ function zoneDefinition() {
 // старшие тиры стабилизации), дальше — материалы направления.
 function labLoot(lab, componentQty = 1) {
   const [component, ...rest] = lab.rewardComponents || [];
-  const rows = component ? [{ id: component, qty: Math.max(1, Math.floor(componentQty)) }] : [];
-  for (const id of rest) rows.push({ id, qty: 2 });
-  return rows;
+  const quantities = new Map(component ? [[component, Math.max(1, Math.floor(componentQty))]] : []);
+  for (const id of rest) quantities.set(id, (quantities.get(id) || 0) + 2);
+  return [...quantities].map(([id, qty]) => ({ id, qty }));
 }
 
 function labDefinition(lab, index) {
   const width = 76;
   const depth = 76;
+  const { x: exitX, z: exitZ, ...exitOptions } = lab.labExit || { x: 0, z: -34, radius: 3 };
   const theme = lab.theme;
   const themeEnemies = {
     // По оси x = 0 зал пересекает труба каскада на высоте роста: стражи стоят сбоку.
@@ -495,6 +337,7 @@ function labDefinition(lab, index) {
   return {
     schema: 'realm.location.v1', version: 1, id: lab.id, name: lab.displayName,
     seed: 2026091520 + index, safe: false, pvpMode: territory.zone.pvpMode, kind: 'territoryLab', respawnAllowed: false,
+    pveActivity: { id: `${lab.id}_clearance`, resetMs: 300000 },
     enemyCap: 0, spawnCount: 0, noRespawn: true, allowGlobalMapExit: false, noGlobalMap: true, noGlobalMapEntry: true,
     territoryId: territory.id, territoryRole: 'lab', factionAccess: 'territory',
     lab: { id: lab.id, theme, summary: lab.summary, rewardComponents: lab.rewardComponents, innerGateContainerId: 'inner_vault' },
@@ -504,7 +347,7 @@ function labDefinition(lab, index) {
     entryFromWorld: point(0, -30, width, depth),
     entryFromCore: point(0, -30, width, depth),
     transitions: [
-      { id: 'exit_to_core', type: 'location', label: 'Выход в Сердцевину', to: territory.zoneLocationId, entryKey: lab.entryKey, ...point(0, -34, width, depth), radius: 3 },
+      { id: 'exit_to_core', type: 'location', label: 'Выход в Сердцевину', to: territory.zoneLocationId, entryKey: lab.entryKey, ...point(exitX, exitZ, width, depth, exitOptions) },
       { id: 'vent_to_core', type: 'location', label: 'Аварийный шлюз — в Сердцевину', to: territory.zoneLocationId, entryKey: lab.ventEntryKey, ...point(-18, 30, width, depth), radius: 3 }
     ],
     worldZones: [],
@@ -608,6 +451,7 @@ function centralLevelDefinition(level, index) {
   return {
     schema: 'realm.location.v1', version: 1, id: level.id, name: level.displayName,
     seed: 2026091530 + index, safe: false, pvpMode: territory.zone.pvpMode, kind: 'territoryLab', respawnAllowed: false,
+    ...(level.role !== 'reactor' ? { pveActivity: { id: `${level.id}_clearance`, resetMs: 300000 } } : {}),
     enemyCap: 0, spawnCount: 0, noRespawn: true, allowGlobalMapExit: false, noGlobalMap: true, noGlobalMapEntry: true,
     territoryId: territory.id, territoryRole: 'centralLab', factionAccess: 'territory',
     lab: { id: c.id, level: level.role, levelIndex: index, worldBoss: level.role === 'reactor' ? c.worldBoss : null },
@@ -638,70 +482,13 @@ function centralLevelDefinition(level, index) {
   };
 }
 
-/**
- * Рынок Ядра — безопасный хаб Чёрного рынка (экономика v3, библия 14.5).
- * Мирная зона для всех, кто подписал контракт Сердцевины; попасть сюда можно
- * только спуском из чёрной центральной сцены.
- */
-function marketHubDefinition() {
-  const hub = territory.marketHub;
-  const width = 76;
-  const depth = 76;
-  const objects = [
-    prop('stairs_up', 'Подъём в Сердцевину', 'cargo_stack.glb', 0, -32, { x: 1.6, y: 1.2, z: 1.2 }, ['territory-market', 'market-door'], {
-      fields: { interactive: { kind: 'transition', role: 'marketDoor', to: territory.zoneLocationId } }
-    }),
-    prop('stall_west', 'Прилавок скупщика', 'wasteland_shack.glb', -12, 8, 1.2, ['territory-market', 'stall'], { vision: { mode: 'cover' } }),
-    prop('stall_east', 'Склад скупщика', 'storage_lean_to.glb', 12, 8, 1.4, ['territory-market', 'stall'], { vision: { mode: 'cover' } }),
-    prop('crates_west', 'Ящики с оружием', 'cargo_stack.glb', -18, -4, 1.1, ['territory-market', 'crates']),
-    prop('crates_east', 'Ящики с бронёй', 'cargo_stack.glb', 18, -4, 1.1, ['territory-market', 'crates']),
-    prop('lamp_west', 'Фонарь рынка', 'utility_pole.glb', -8, -20, 1, ['territory-market', 'light'], { vision: { mode: 'none' } }),
-    prop('lamp_east', 'Фонарь рынка', 'utility_pole.glb', 8, -20, 1, ['territory-market', 'light'], { vision: { mode: 'none' } }),
-    prop('workbench', 'Верстак скупщика', 'workshop_bench.glb', 0, 16, 1.2, ['territory-market', 'bench'], { vision: { mode: 'cover' } }),
-    serviceNpc('broker', 'Скупщик Ядра', 'neutral', 'blackMarket', 0, 8, {
-      role: 'merchant', model: 'traderNpc', tags: ['merchant', 'trader', 'black-market'],
-      entity: { traderProfile: 'blackMarket', tradeProfile: 'blackMarket', dialogueProfile: 'blackMarket' }
-    }),
-    guard('guard_stairs_a', 'Охрана рынка', 'neutral', -4, -28, 0),
-    guard('guard_stairs_b', 'Охрана рынка', 'neutral', 4, -28, 0)
-  ];
-  return {
-    schema: 'realm.location.v1', version: 1, id: hub.id, name: hub.displayName,
-    seed: 2026091700, safe: true, pvpMode: 'peaceful', kind: 'territoryHub', respawnAllowed: false,
-    enemyCap: 0, spawnCount: 0, noRespawn: true, allowGlobalMapExit: false, noGlobalMap: true, noGlobalMapEntry: true,
-    territoryId: territory.id, territoryRole: 'marketHub', factionAccess: 'territory',
-    marketHub: { service: 'blackMarket', description: hub.description },
-    ground: { preset: 'concreteFloor', label: hub.displayName },
-    map: { width, depth, origin: 'center' }, grid: { snap: true, step: 2 },
-    spawn: point(0, -26, width, depth),
-    entryFromWorld: point(0, -26, width, depth),
-    entryFromCore: point(0, -26, width, depth),
-    transitions: [
-      {
-        id: 'stairs_up', type: 'location', label: 'Подъём — Сердцевина', to: territory.zoneLocationId,
-        entryKey: hub.entryKey, ...point(0, -34, width, depth), radius: 3
-      }
-    ],
-    worldZones: [],
-    containers: [],
-    objects,
-    anomalyFields: [],
-    visualProfile: visualProfile('kromka-territory-market-v1', '#3a3630', '#4a443b', '#241f1a'),
-    worldRevision: 'kromka-1', runtimeMode: 'unity-authored', macroRegion: territory.macroRegion,
-    kromkaVisualProfile: 'territory-market-v1', ambientProfile: 'buried-installation', anomalyDensity: 0,
-    unityScene: `Assets/Scenes/Kromka/Locations/${hub.id}.unity`
-  };
-}
-
 const onlyArg = process.argv.find(arg => arg.startsWith('--only='));
 const onlyIds = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',').map(value => value.trim()).filter(Boolean)) : null;
 
 const definitions = [
   zoneDefinition(),
-  ...territory.factions.map(baseDefinition),
   ...territory.labs.map(labDefinition),
-  ...territory.centralLab.levels.map(centralLevelDefinition),
-  marketHubDefinition()
+  ...territory.centralLab.levels.map(centralLevelDefinition)
 ].filter(definition => !onlyIds || onlyIds.has(definition.id));
 
 // При повторном запуске сохраняем экспортированные Unity объекты и точки.

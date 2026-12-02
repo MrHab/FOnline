@@ -37,6 +37,10 @@ function recordActivity(store, owner, kind, order, now, tax = 0) {
 }
 
 function recordTrade(store, itemId, qty, price, buyer, seller, tax, now) {
+  store.referenceTrades ||= {};
+  const reference = store.referenceTrades[itemId] ||= [];
+  reference.push({ at: now, qty, price, buyer, seller, system: String(seller).startsWith('system_') });
+  while (reference.length > 256) reference.shift();
   if (!store.history) store.history = {};
   const at = Math.floor(now / HOUR) * HOUR;
   const rows = (store.history[itemId] || []).filter(row => row.at >= at - RETENTION);

@@ -121,9 +121,10 @@ for (const model of manifest.models) {
     assert(Math.abs(Math.abs(rotation[3]) - 1) < 1e-4, `${wheel.node.name}: the wheel frame must be the bike frame`);
   }
   assert(front.t[2] > 0.8 && rear.t[2] < -0.5, 'the front wheel leads (+Z) and the rear trails');
-  assert(seat.t[1] > 0.7 && seat.t[1] < 0.9 && Math.abs(seat.t[2]) < 0.05, 'the seat sits at hip height above the origin');
+  assert(seat.t[1] > 0.7 && seat.t[1] < 0.9 && seat.t[2] < -0.12 && seat.t[2] > -0.28,
+    'the seat sits above the saddle, behind the tank');
   for (const grip of grips) {
-    assert(grip.t[1] > seat.t[1] + 0.2 && grip.t[1] < 1.25, `${grip.node.name}: the grip must be above the seat`);
+    assert(grip.t[1] > seat.t[1] + 0.3 && grip.t[1] < 1.3, `${grip.node.name}: the grip must be above the seat`);
     assert(grip.t[2] > seat.t[2] + 0.2, `${grip.node.name}: the grip must be ahead of the rider`);
     assert(Math.abs(grip.t[0]) > 0.3 && Math.abs(grip.t[0]) < 0.6, `${grip.node.name}: the grips span the handlebar`);
   }

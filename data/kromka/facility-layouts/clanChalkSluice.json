@@ -1,0 +1,364 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "clanChalkSluice",
+  "zone": "z_14_06",
+  "width": 46,
+  "depth": 40,
+  "center": {
+    "x": 31,
+    "z": 16
+  },
+  "entrance": {
+    "x": 31,
+    "z": 0
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_clanChalkSluice_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -16,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_-12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": -12,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_-7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": -7.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_-3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": -3,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": 1.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": 6,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": 10.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_-21_15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": 15,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_-12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": -12,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_-7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": -7.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_-3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": -3,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": 1.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": 6,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": 10.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_wall_21_15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": 15,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_-19",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -19,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_-14.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_-10",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_-5.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -5.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_-1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -1,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_3.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 3.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_8",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 8,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_12.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 12.5,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_rear_wall_17",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 17,
+      "z": 18
+    },
+    {
+      "id": "facility_clanChalkSluice_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 16,
+      "z": -2
+    },
+    {
+      "id": "facility_clanChalkSluice_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 16,
+      "z": -7
+    },
+    {
+      "id": "facility_clanChalkSluice_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 18,
+      "z": 7
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_-14",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -14,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_-11.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -11.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_-9",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -9,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_-6.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -6.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_-4",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -4,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_-1.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -1.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_1",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 1,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_3.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 3.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 6,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 8.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 11,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_service_walk_13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 13.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanChalkSluice_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_KarstSluice.prefab",
+      "x": -14,
+      "z": 5,
+      "role": "landmark"
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 16,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 13,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 13,
+          "y": 0.06,
+          "z": 15
+        },
+        {
+          "x": -14,
+          "y": 0.06,
+          "z": 15
+        },
+        {
+          "x": -14,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [
+    {
+      "id": "spring_outlet",
+      "radius": 0.22,
+      "followGround": false,
+      "points": [
+        {
+          "x": -14,
+          "y": 0.45,
+          "z": 10
+        },
+        {
+          "x": -14,
+          "y": 0.45,
+          "z": 14
+        },
+        {
+          "x": 15,
+          "y": 0.45,
+          "z": 14
+        },
+        {
+          "x": 15,
+          "y": 0.4,
+          "z": 12
+        }
+      ]
+    }
+  ],
+  "earthworks": []
+}

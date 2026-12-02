@@ -1,0 +1,457 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "clanHydroNode2",
+  "zone": "z_11_10",
+  "width": 54,
+  "depth": 44,
+  "center": {
+    "x": -121,
+    "z": -126
+  },
+  "entrance": {
+    "x": -121,
+    "z": -144
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_clanHydroNode2_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -18,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": -14,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": -9.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": -5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": -0.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": 4,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": 8.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": 13,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_-25_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -25,
+      "z": 17.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": -14,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": -9.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": -5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": -0.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": 4,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": 8.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": 13,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_wall_25_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25,
+      "z": 17.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_-23",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_-18.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -18.5,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -9.5,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -5,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -0.5,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 4,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 8.5,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 13,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 17.5,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_rear_wall_22",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 20
+    },
+    {
+      "id": "facility_clanHydroNode2_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 20,
+      "z": -2
+    },
+    {
+      "id": "facility_clanHydroNode2_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 20,
+      "z": -7
+    },
+    {
+      "id": "facility_clanHydroNode2_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 22,
+      "z": 7
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -16,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -13.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -11,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -8.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -6,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-3.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -3.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_-1",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -1,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_1.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 1.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_4",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 4,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_6.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 6.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_9",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 9,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_11.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 11.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_14",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 14,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_service_walk_16.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 16.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_clanHydroNode2_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_HydroTurbine.prefab",
+      "x": -18,
+      "z": 5,
+      "role": "landmark"
+    },
+    {
+      "id": "facility_clanHydroNode2_reservoir",
+      "prefab": "SM_Bld_WaterTank_01",
+      "x": 19,
+      "z": 14
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 20,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 17,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 17,
+          "y": 0.06,
+          "z": 17
+        },
+        {
+          "x": -18,
+          "y": 0.06,
+          "z": 17
+        },
+        {
+          "x": -18,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [
+    {
+      "id": "process_feed",
+      "radius": 0.22,
+      "followGround": false,
+      "points": [
+        {
+          "x": -18,
+          "y": 0.85,
+          "z": 7.42
+        },
+        {
+          "x": -18,
+          "y": 0.85,
+          "z": 17
+        },
+        {
+          "x": 19,
+          "y": 0.85,
+          "z": 17
+        },
+        {
+          "x": 19,
+          "y": 0.8,
+          "z": 18.240000000000002
+        }
+      ]
+    },
+    {
+      "id": "penstock_riser",
+      "radius": 0.32,
+      "followGround": false,
+      "points": [
+        {
+          "x": -18,
+          "y": -0.6,
+          "z": 7.42
+        },
+        {
+          "x": -18,
+          "y": 0.85,
+          "z": 7.42
+        }
+      ]
+    }
+  ],
+  "earthworks": [],
+  "externalPipes": [
+    {
+      "id": "river_penstock",
+      "radius": 0.32,
+      "hydraulic": true,
+      "points": [
+        {
+          "mapX": 238.39698958333332,
+          "mapY": 248.06435625,
+          "y": -0.4,
+          "worldHeight": 0.3019138125,
+          "waterLevel": true
+        },
+        {
+          "mapX": 221.3125,
+          "mapY": 217.41125,
+          "y": -0.6,
+          "worldHeight": 0.008367325716865687
+        }
+      ]
+    }
+  ],
+  "riverIntake": {
+    "zone": "z_11_12",
+    "x": 134.35183333333333,
+    "z": 30.970299999999998
+  },
+  "hydraulicHeadMetres": 46.686633409864456
+}

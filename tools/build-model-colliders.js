@@ -15,6 +15,10 @@ global.createImageBitmap = global.createImageBitmap || (async () => ({
 const ROOT = path.resolve(__dirname, '..');
 const MODELS_DIR = path.join(ROOT, 'public', 'assets', 'models', 'wasteland');
 const OUTPUT_FILE = path.join(MODELS_DIR, 'model-colliders.json');
+const selectedArgument = process.argv.find(value => value.startsWith('--files='));
+const selectedFiles = selectedArgument ? selectedArgument.slice('--files='.length).split(',') : null;
+if (selectedFiles && selectedFiles.some(file => path.basename(file) !== file || !file.endsWith('.glb')))
+  throw new Error('--files expects comma-separated GLB basenames');
 const { computeWalkCollision } = require('./model-collider-geometry');
 
 function round(value) {
@@ -32,7 +36,8 @@ async function buildCatalog() {
   const THREE = await import('three');
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
   const loader = new GLTFLoader();
-  const files = fs.readdirSync(MODELS_DIR).filter(file => file.endsWith('.glb')).sort();
+  const files = selectedFiles ? [...new Set(selectedFiles)].sort()
+    : fs.readdirSync(MODELS_DIR).filter(file => file.endsWith('.glb')).sort();
   const models = {};
 
   for (const file of files) {
@@ -92,7 +97,24 @@ function roundCollision(collision = {}) {
 }
 
 async function main() {
+  const removal = process.argv.find(value => value.startsWith('--remove='));
+  if (removal) {
+    if (selectedFiles) throw new Error('--remove cannot be combined with --files');
+    const names = removal.slice('--remove='.length).split(',');
+    if (names.some(file => path.basename(file) !== file || !file.endsWith('.glb') || fs.existsSync(path.join(MODELS_DIR, file))))
+      throw new Error('--remove expects removed GLB basenames only');
+    const previous = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
+    for (const name of names) delete previous.models[name];
+    fs.writeFileSync(OUTPUT_FILE, `${JSON.stringify(previous, null, 2)}\n`);
+    console.log(`Removed collider entries: ${names.join(', ')}`);
+    return;
+  }
   const catalog = await buildCatalog();
+  if (selectedFiles) {
+    const previous = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
+    const merged = { ...previous.models, ...catalog.models };
+    catalog.models = Object.fromEntries(Object.keys(merged).sort().map(file => [file, merged[file]]));
+  }
   fs.writeFileSync(OUTPUT_FILE, `${JSON.stringify(catalog, null, 2)}\n`);
   console.log(`Model collider catalog written: ${Object.keys(catalog.models).length} model(s)`);
 }

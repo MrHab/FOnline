@@ -1,5 +1,7 @@
 'use strict';
 
+const buildingTiers = require('./building-tiers');
+
 function objectProfile(catalog = {}, typeId = '') {
   return (catalog.objects || []).find(row => row.id === String(typeId || '')) || null;
 }
@@ -14,11 +16,17 @@ function rotatedHalfExtents(profile = {}, rotation = 0) {
   return { x: Number(size[swap ? 1 : 0] || 1) / 2, z: Number(size[swap ? 0 : 1] || 1) / 2 };
 }
 
-function validatePlacement(base = {}, request = {}, catalog = {}) {
+function validatePlacement(base = {}, request = {}, catalog = {}, options = {}) {
   const profile = objectProfile(catalog, request.typeId);
   if (!profile) return { ok: false, error: 'Неизвестный объект строительства.' };
   const tier = tierProfile(catalog, base.tier);
-  if (!tier || (base.objects || []).length >= Number(tier.objectLimit || 0)) return { ok: false, error: 'Достигнут лимит объектов этой площадки.' };
+  const policy = options.buildingPolicy || buildingTiers.DEFAULT_POLICY;
+  const support = Math.min(20, (base.objects || []).reduce((total, placed) => {
+    if (!policy.types.personal?.[placed.typeId]) return total;
+    return total + (buildingTiers.effectsFor(policy, { scope: 'personal', typeId: placed.typeId,
+      tier: buildingTiers.tierOf(placed) }).objectCapacity || 0);
+  }, 0));
+  if (!tier || (base.objects || []).length >= Number(tier.objectLimit || 0) + support) return { ok: false, error: 'Достигнут лимит объектов этой площадки.' };
   if (profile.category === 'station') {
     const stations = (base.objects || []).filter(row => objectProfile(catalog, row.typeId)?.category === 'station').length;
     if (stations >= Number(tier.stationLimit || 0)) return { ok: false, error: 'Достигнут лимит станков.' };
@@ -43,16 +51,20 @@ function validatePlacement(base = {}, request = {}, catalog = {}) {
 }
 
 function canAfford(inventoryQty, cost = {}) {
-  return Object.entries(cost).every(([id, qty]) => Number(inventoryQty(id) || 0) >= Number(qty || 0));
+  try { return Object.entries(buildingTiers.costOf(cost)).every(([id, qty]) => Number(inventoryQty(id) || 0) >= qty); }
+  catch (_) { return false; }
 }
 
-function placeObject(base = {}, request = {}, catalog = {}, inventoryQty = () => 0, now = Date.now()) {
-  const validation = validatePlacement(base, request, catalog);
+function placeObject(base = {}, request = {}, catalog = {}, inventoryQty = () => 0, now = Date.now(), options = {}) {
+  const validation = validatePlacement(base, request, catalog, options);
   if (!validation.ok) return validation;
   if (!canAfford(inventoryQty, validation.profile.cost)) return { ok: false, error: 'Не хватает материалов.' };
   const object = {
     id: `base_object_${Number(now).toString(36)}_${(base.objects || []).length.toString(36)}`,
-    typeId: validation.profile.id, ...validation.placement, builtAt: Number(now)
+    typeId: validation.profile.id, ...validation.placement, builtAt: Number(now),
+    ...buildingTiers.normalizeBuildingState({}),
+    paidMaterials: buildingTiers.costOf(validation.profile.cost || {}, { currency: false }),
+    constructionMaterialsSource: 'paid'
   };
   base.objects = [...(base.objects || []), object];
   base.updatedAt = Number(now);
@@ -62,9 +74,14 @@ function placeObject(base = {}, request = {}, catalog = {}, inventoryQty = () =>
 function removeObject(base = {}, objectId = '', catalog = {}, now = Date.now()) {
   const index = (base.objects || []).findIndex(row => row.id === String(objectId || ''));
   if (index < 0) return { ok: false, error: 'Объект не найден.' };
-  const [object] = base.objects.splice(index, 1);
+  const object = base.objects[index];
   const profile = objectProfile(catalog, object.typeId) || {};
-  const refund = Object.fromEntries(Object.entries(profile.cost || {}).map(([id, qty]) => [id, Math.floor(Number(qty || 0) * 0.5)]).filter(([, qty]) => qty > 0));
+  let materials;
+  try { materials = buildingTiers.mergeMaterials(Object.prototype.hasOwnProperty.call(object, 'paidMaterials')
+    ? object.paidMaterials : profile.cost || {}, buildingTiers.normalizeBuildingState(object).upgradeMaterials); }
+  catch (_) { return { ok: false, error: 'Не удалось подтвердить материалы постройки.' }; }
+  const refund = Object.fromEntries(Object.entries(materials).map(([id, qty]) => [id, Math.floor(qty * 0.5)]).filter(([, qty]) => qty > 0));
+  base.objects.splice(index, 1);
   base.updatedAt = Number(now);
   return { ok: true, object, refund };
 }

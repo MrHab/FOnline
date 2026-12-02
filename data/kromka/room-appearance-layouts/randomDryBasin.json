@@ -1,0 +1,104 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "randomDryBasin",
+  "theme": "Меловая чаша: высохшая карстовая низина",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_randomDryBasin_exposed_karst_-1_0",
+    "room_randomDryBasin_exposed_karst_-1_1",
+    "room_randomDryBasin_exposed_karst_-1_2",
+    "room_randomDryBasin_exposed_karst_1_0",
+    "room_randomDryBasin_exposed_karst_1_1",
+    "room_randomDryBasin_exposed_karst_1_2"
+  ],
+  "replacements": [
+    {
+      "id": "randomDryBasin-cover-0",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomDryBasin-cover-1",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomDryBasin-cover-2",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomDryBasin-cover-3",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    },
+    {
+      "id": "randomDryBasin-cover-4",
+      "prefab": "SM_Env_Rock_02",
+      "y": -0.2
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_randomDryBasin_exposed_karst_-1_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": -24,
+      "z": -20,
+      "rotY": -98,
+      "y": -0.18
+    },
+    {
+      "id": "room_randomDryBasin_exposed_karst_-1_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFallenOutcrop.prefab",
+      "x": -26,
+      "z": -2,
+      "rotY": -90,
+      "y": -0.18
+    },
+    {
+      "id": "room_randomDryBasin_exposed_karst_-1_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": -24,
+      "z": 16,
+      "rotY": -82,
+      "y": -0.18
+    },
+    {
+      "id": "room_randomDryBasin_exposed_karst_1_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": 24,
+      "z": -20,
+      "rotY": 82,
+      "y": -0.18
+    },
+    {
+      "id": "room_randomDryBasin_exposed_karst_1_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFallenOutcrop.prefab",
+      "x": 26,
+      "z": -2,
+      "rotY": 90,
+      "y": -0.18
+    },
+    {
+      "id": "room_randomDryBasin_exposed_karst_1_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicOutcrop.prefab",
+      "x": 24,
+      "z": 16,
+      "rotY": 98,
+      "y": -0.18
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "ravine",
+      "x": 0,
+      "z": 8
+    },
+    {
+      "label": "bank",
+      "x": 24,
+      "z": 4
+    }
+  ]
+}

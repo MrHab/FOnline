@@ -209,7 +209,14 @@ async function step(account, x, z, angle = 0, speed = 5) {
       });
       assert(equip.ok, crossing.item + ' could not be equipped');
       const mount = await h.socketAck(vehicleAccount.socket, 'vehicleAction', { action: 'mount' });
-      assert(mount.ok && mount.mounted, crossing.item + ' could not be mounted');
+      assert(mount.ok && mount.mounted, crossing.item + ' could not be mounted: ' + JSON.stringify({
+        role: crossing.role, direction: crossing.direction,
+        seed: { x: crossing.startX, z: crossing.z, angle: crossing.angle },
+        joined: { x: vehicleAccount.join.self.x, z: vehicleAccount.join.self.z, angle: vehicleAccount.join.self.angle },
+        ack: { ok: mount.ok, mounted: mount.mounted, error: mount.error,
+          self: mount.self && { x: mount.self.x, z: mount.self.z, angle: mount.self.angle,
+            hp: mount.self.hp, dead: mount.self.dead, downed: mount.self.downed, vehicle: mount.self.vehicle } }
+      }));
       assert.equal(mount.vehicle.hull.length, crossing.hull.length, 'test vehicle lost its actual hull');
       position = { x: Number(vehicleAccount.join.self.x), z: Number(vehicleAccount.join.self.z) };
       for (let i = 0; i < 600 && (crossing.endX - position.x) * crossing.direction > 0.5; i++) {

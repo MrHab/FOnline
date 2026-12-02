@@ -27,12 +27,17 @@ const {
 } = require('./kromka-scene-markers');
 const { colliderFootprint, colliderShapes, MIN_PART_SIZE, walkCollisionParts } = require('./kromka-walk-collision');
 const { createLocationCollision } = require('../src/server/location-collision');
+const perimeter = require('../src/server/world-perimeter-wall').create(
+  require('../data/kromka/world-perimeter-wall.json'), require('../data/kromka/zone-graph.json'));
+const damMeshes = require('../data/kromka/stvor-dam-body.json').inputs.nativeAssets;
 
 const ROOT = path.resolve(__dirname, '..');
 const locationsDir = path.join(ROOT, 'data', 'locations');
 // The exporter rounds to a millimetre; float32 in Unity against float64 here can tip
 // a value across a rounding edge, never further.
 const TOLERANCE = 0.0015;
+// Some authored positions round in both the collider transform and its marker.
+const PART_CENTER_TOLERANCE = 0.0025;
 const { locationObjectBlockers } = createLocationCollision({ tile: 2 });
 
 // KromkaWorldSceneExporter.IsLiveServerObject: actors are spawned by the server, the
@@ -49,7 +54,7 @@ function close(a, b) {
 
 function samePart(expected, actual) {
   if (!actual || typeof actual !== 'object') return false;
-  if (!close(expected.center.x, actual.center?.x) || !close(expected.center.z, actual.center?.z)) return false;
+  if (!['x', 'z'].every(axis => Math.abs(expected.center[axis] - actual.center?.[axis]) <= PART_CENTER_TOLERANCE)) return false;
   if (expected.radius !== undefined) return actual.size === undefined && close(expected.radius, actual.radius);
   return actual.radius === undefined
     && close(expected.size.x, actual.size?.x) && close(expected.size.z, actual.size?.z)
@@ -82,6 +87,28 @@ function sameWorldShape(shape, blocker) {
   return (turned <= 0.003 && sizes(blocker.halfX, blocker.halfZ)) || (swapped <= 0.003 && sizes(blocker.halfZ, blocker.halfX));
 }
 
+function coveredByPerimeter(shape, blockers) {
+  if (shape.kind !== 'box' || !['Solid perimeter body', 'Water world boundary (no concrete)'].includes(shape.name)) return false;
+  return blockers.some(blocker => shape.corners.every(([x, , z]) =>
+    Math.abs(x - blocker.x) <= blocker.halfX + TOLERANCE && Math.abs(z - blocker.z) <= blocker.halfZ + TOLERANCE));
+}
+
+function externalDamCollision(locationId) {
+  const native = damMeshes[locationId];
+  if (!native) return undefined;
+  // The dam uses native meshes and separately exported server blockers.
+  require('./check-stvor-dam-body');
+  require('./check-stvor-dam-railings');
+  const guid = file => /^guid: ([0-9a-f]{32})/m.exec(fs.readFileSync(path.join(ROOT, file + '.meta'), 'utf8'))[1];
+  const body = guid(native.file);
+  const rails = guid(`unity-client/Assets/Art/Kromka/DamSafety/${locationId}-guards.asset`);
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+  return ({ name, owner, reference, matrix }) => !owner && matrix?.every((value, i) => value === identity[i])
+    && ((name === 'StvorCrestGuards' && reference?.includes(`guid: ${rails}`))
+      || (/^Stvor(?:Abutment_\d+|DamConcreteBody|DamCrestWalkSurface|OutletConcrete_stvor_flow_gate_\d+)$/.test(name)
+        && reference?.includes(`guid: ${body}`)));
+}
+
 const failures = {
   unexported: [], unmarked: [], collision: [], flag: [], tags: [], parts: [], strayParts: [], footprint: [], rebuilt: [],
   ground: [], npcs: []
@@ -93,6 +120,7 @@ const failures = {
 const NPC_PREFAB_GUID = (fs.readFileSync(path.join(ROOT, 'unity-client', 'Assets', 'Prefabs', 'Kromka', 'KromkaNpc.prefab.meta'), 'utf8')
   .match(/guid: ([0-9a-f]+)/) || [])[1];
 const friendlyNpc = row => row?.entity?.kind === 'npc' && row.entity.hostileToPlayer !== true
+  && row.entity.scenePlaced !== false
   && !['monster', 'raider'].includes(String(row.entity.role || ''));
 const angleGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 let npcCount = 0;
@@ -100,6 +128,15 @@ let scenes = 0;
 let pairs = 0;
 let blocking = 0;
 let partCount = 0;
+const requested=(process.env.ROA_COLLISION_IDS||'').split(',').filter(Boolean);
+const selected=requested.length?new Set(requested):null;
+const matched=new Set();
+const coreAppearance=JSON.parse(fs.readFileSync(path.join(ROOT,'data','kromka','room-appearance-layouts','coreZone.json'),'utf8'));
+const coreRetiredIds=new Set(coreAppearance.remove||[]);
+const retiredCoreMarker=id=>id==='market_stairs'
+  || ['room_coreZone_transport_','room_coreZone_platform_','room_coreZone_boarding_',
+    'platform_','outpostDepot_','outpostPump_','outpostRelay_']
+    .some(prefix=>id.startsWith(prefix));
 
 // Секторы мира, закреплённые в своих сценах, — такие же авторские локации,
 // только их определения лежат в data/zones/authored: за ними тот же надзор.
@@ -115,14 +152,20 @@ const definitionFiles = [
 for (const definitionFile of definitionFiles) {
   const file = path.basename(definitionFile);
   const definition = JSON.parse(fs.readFileSync(definitionFile, 'utf8'));
+  if(selected&&!selected.has(definition.id))continue;
   const scenePath = locationScenePath(definition, ROOT);
   if (!scenePath) continue;
+  matched.add(definition.id);
   assert(fs.existsSync(scenePath), `${file}: Unity scene ${definition.unityScene} is missing`);
   const markers = readPlacedObjectMarkers(scenePath);
   assert(markers.size > 0, `${file}: ${definition.unityScene} has no placed-object markers`);
-  const colliders = readMarkerColliders(scenePath);
-  assert(!(colliders.get('') || []).length,
-    `${file}: ${(colliders.get('') || []).length} solid colliders belong to no placed-object marker; the server has no row for them`);
+  const colliders = readMarkerColliders(scenePath, { externalMesh: externalDamCollision(definition.id) });
+  const perimeterBlockers = perimeter.blockers(definition.id);
+  const sceneOwned = colliders.get('') || [];
+  const isAuthoredFloor = shape => shape.authoredWalkFloor || shape.kind === 'authored-floor';
+  const unowned = sceneOwned.filter(shape => !isAuthoredFloor(shape) && !coveredByPerimeter(shape, perimeterBlockers));
+  assert(!unowned.length,
+    `${file}: solid colliders without server blockers: ${unowned.map(shape => shape.name).join(', ')}`);
   scenes += 1;
 
   const rows = new Map((Array.isArray(definition.objects) ? definition.objects : [])
@@ -136,7 +179,8 @@ for (const definitionFile of definitionFiles) {
   // gate. The map is the walkable rectangle, so the floor has to cover all of it.
   const floor = [...markers.values()].filter(marker => marker.role === 'terrain')
     .flatMap(marker => colliders.get(marker.id) || [])
-    .flatMap(shape => shape.corners || []);
+    .concat(sceneOwned.filter(isAuthoredFloor))
+    .flatMap(shape => shape.corners || shape.vertices || []);
   const mapWidth = Number(definition.map?.width) || 0;
   const mapDepth = Number(definition.map?.depth) || 0;
   const npcRows = (Array.isArray(definition.objects) ? definition.objects : []).filter(friendlyNpc);
@@ -162,6 +206,9 @@ for (const definitionFile of definitionFiles) {
     if (worn.length) failures.npcs.push(`${file}: ${row.id} is dressed differently in the scene (${worn.join(', ')})`);
   }
   for (const placed of npcPlaced) {
+    // Legacy platform guards are editor-only NPC previews. They have no server
+    // actor after the Core redesign and are removed by the next scene sync.
+    if(definition.id==='coreZone' && retiredCoreMarker(placed.id) && !npcRows.some(row=>String(row.id)===placed.id))continue;
     if (!npcRows.some(row => String(row.id) === placed.id))
       failures.npcs.push(`${file}: the scene holds NPC ${placed.id || '(no id)'} the data does not know`);
   }
@@ -169,7 +216,7 @@ for (const definitionFile of definitionFiles) {
   if (mapWidth > 0 && mapDepth > 0) {
     if (!floor.length) failures.ground.push(`${file}: the terrain marker carries no floor collider`);
     else {
-      const reach = (index, sign) => sign * Math.max(...floor.map(corner => sign * corner[index]));
+      const reach = (index, sign) => sign * floor.reduce((max, corner) => Math.max(max, sign * corner[index]), -Infinity);
       const covered = reach(0, -1) <= -mapWidth / 2 + 0.5 && reach(0, 1) >= mapWidth / 2 - 0.5
         && reach(2, -1) <= -mapDepth / 2 + 0.5 && reach(2, 1) >= mapDepth / 2 - 0.5;
       if (!covered)
@@ -183,6 +230,10 @@ for (const definitionFile of definitionFiles) {
     if (marker.role === 'terrain') continue;
     const row = rows.get(marker.id);
     if (!row) {
+      // The shipped scene still carries retired architecture until the Core
+      // appearance bake removes it. The client deactivates these exact roots
+      // (including colliders) on load; a future export must remove them too.
+      if(definition.id==='coreZone' && retiredCoreMarker(marker.id) && coreRetiredIds.has(marker.id))continue;
       failures.unexported.push(`${file}: ${marker.id}`);
       continue;
     }
@@ -206,7 +257,8 @@ for (const definitionFile of definitionFiles) {
     }
 
     const footprint = colliderFootprint(solid);
-    if (footprint && !(close(footprint.x, row.footprint?.x) && close(footprint.z, row.footprint?.z)))
+    const purelyWalkableFloor = !marker.blocksMovement && solid.some(isAuthoredFloor) && row.footprint === undefined;
+    if (footprint && !purelyWalkableFloor && !(close(footprint.x, row.footprint?.x) && close(footprint.z, row.footprint?.z)))
       failures.footprint.push(`${where} data ${JSON.stringify(row.footprint)} vs scene ${JSON.stringify(footprint)}`);
 
     if (!marker.blocksMovement) {
@@ -229,6 +281,7 @@ for (const definitionFile of definitionFiles) {
 }
 
 assert(scenes > 0 && pairs > 0, 'no Kromka location row was paired with a Unity scene marker');
+if(selected)assert.deepStrictEqual([...selected].filter(id=>!matched.has(id)),[], 'Selected collision scenes are missing');
 assert.deepStrictEqual(failures.unexported, [],
   'Unity scene markers without a data/locations row (the scene was never exported)');
 assert.deepStrictEqual(failures.unmarked, [],

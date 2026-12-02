@@ -14,14 +14,17 @@ const assert = require('node:assert/strict');
 const h = require('./check-combat-runtime');
 const accounts = {};
 
-const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).reduce((sum, row) => sum + row.qty, 0);
+const qty = require('./lib/authoritative-quantity');
+assert.equal(qty({ account: { marks: 0 }, inventory: [{ id: 'silver', qty: 99 }] }, 'silver'), 0);
+assert.equal(qty({ inventory: [{ id: 'silver', qty: 23 }] }, 'silver'), 23, 'NPC/legacy cash fallback');
 // Створ — город-сектор: аукционер стоит в банке, где его поставил конструктор.
 const sluice = require('./lib/zone-walk').cityDefinition('sluiceCity');
 const auctioneer = (sluice.objects || []).find(object => (object.entity || {}).service === 'auction');
 assert(auctioneer, 'в Створе нет аукционера');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-// Хранилище Управы стоит в банке Створа: место даёт конструктор городов.
-const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.cityPlan.bank.storage);
+const bank = require('../data/locations/stvorBank.json');
+const vault = bank.objects.find(object => object.interactive?.role === 'storage');
+assert(vault, 'в банке Створа нет личного хранилища');
 
 (async () => {
   await h.bootstrapCharacters(accounts);
@@ -36,8 +39,8 @@ const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.c
   first.state.currentLocationId = 'sluiceCity';
   first.state.serverLocationContext = { locationId: 'sluiceCity' };
   first.state.inventory.silver = 500;
-  // Аукционер стоит в проходе между модулем и КПП: подход — с востока.
-  first.state.player = { ...(first.state.player || {}), x: Number(auctioneer.position.x) + 2, z: Number(auctioneer.position.z) };
+  // Точка находится в свободном проходе перед стойкой банка.
+  first.state.player = { ...(first.state.player || {}), x: Number(auctioneer.position.x), z: Number(auctioneer.position.z) - 2 };
   // На счёте аккаунта уже 1000 марок.
   saves.accounts = { [userId]: { sin: 0, marks: 1000 } };
   // Второй персонаж того же аккаунта: без марок в рюкзаке.
@@ -46,9 +49,12 @@ const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.c
   second.id = secondId;
   second.state.characterProfile = { ...(second.state.characterProfile || {}), serverCharacterId: secondId, name: 'Второй' };
   delete second.state.inventory.silver;
+  second.state.inventory.culinaryHerbs = 1;
   // Второй персонаж стоит у хранилища Управы.
-  second.state.player = { ...(second.state.player || {}), x: storagePoint.x, z: storagePoint.z - 2.5 };
-  if (second.summary) second.summary = { ...second.summary, id: secondId, name: 'Второй' };
+  second.state.currentLocationId = bank.id;
+  second.state.serverLocationContext = { locationId: bank.id };
+  second.state.player = { ...(second.state.player || {}), x: vault.position.x, z: vault.position.z - 1.8 };
+  if (second.summary) second.summary = { ...second.summary, id: secondId, name: 'Второй', locationId: bank.id };
   store[secondId] = second;
   fs.writeFileSync(savesPath, JSON.stringify(saves));
   const readSaves = () => JSON.parse(fs.readFileSync(savesPath));
@@ -57,6 +63,7 @@ const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.c
   try {
     await h.connectAndJoin(account);
     const joined = account.join.self;
+    assert((joined.inventory || []).every(row => row.id !== 'silver'), 'Account money leaked into the player backpack wire');
     assert.equal(qty(joined, 'silver'), 1500, 'the old backpack marks joined the account: ' + qty(joined, 'silver'));
     assert.equal(joined.account.marks, 1500, 'the player snapshot shows the account marks');
     await delay(300);
@@ -78,6 +85,7 @@ const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.c
     const spent = bid.escrow + bid.spent + bid.setupFee;
     assert.equal(qty(bid.self, 'silver'), 1500 - spent);
     assert.equal(bid.self.account.marks, 1500 - spent);
+    assert((bid.self.inventory || []).every(row => row.id !== 'silver'), 'Spending returned a currency item instead of a balance');
     console.log(`PASS spending takes marks from the account (${spent})`);
 
     h.closeSocket(account);
@@ -89,8 +97,10 @@ const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.c
     // Второй персонаж аккаунта видит тот же счёт.
     const alt = { ...account, characterId: secondId, socket: null, join: null };
     await h.connectAndJoin(alt);
+    assert.equal(alt.join.self.locationId, bank.id);
     assert.equal(qty(alt.join.self, 'silver'), 1500 - spent, 'the second character shares the account marks');
     assert.equal(alt.join.self.account.marks, 1500 - spent);
+    assert((alt.join.self.inventory || []).every(row => row.id !== 'silver'), 'The second character received a currency item');
     console.log('PASS the second character of the account shares the marks');
 
     const stored = await h.socketAck(alt.socket, 'storageTransfer', {
@@ -100,15 +110,12 @@ const storagePoint = require('./lib/zone-walk').cityWorld('sluiceCity', sluice.c
     assert.equal(stored.ok, false, JSON.stringify(stored).slice(0, 300));
     assert.equal(qty(stored.self, 'silver'), 1500 - spent, 'the marks stay on the account');
     // Проба: обычный предмет в то же хранилище ложится — отказ именно про марки.
-    const itemId = (alt.join.self.inventory || []).find(row => row.id !== 'silver' && row.qty > 0 && !row.equipped)?.id;
-    if (itemId) {
-      const control = await h.socketAck(alt.socket, 'storageTransfer', {
-        direction: 'deposit', rows: [{ id: itemId, qty: 1 }], requestId: 'marks-storage-control'
-      });
-      assert(control.ok, 'the storage itself works: ' + JSON.stringify(control).slice(0, 300));
-    }
+    const control = await h.socketAck(alt.socket, 'storageTransfer', {
+      direction: 'deposit', rows: [{ id: 'culinaryHerbs', qty: 1 }], requestId: 'marks-storage-control'
+    });
+    assert(control.ok, 'the storage itself works: ' + JSON.stringify(control).slice(0, 300));
     h.closeSocket(alt);
-    console.log('PASS marks cannot be put into the faction storage' + (itemId ? ` (${itemId} can)` : ''));
+    console.log('PASS the vault accepts herbs and keeps marks on the account');
   } finally {
     for (const row of Object.values(accounts)) h.closeSocket(row);
     await h.stopServer();

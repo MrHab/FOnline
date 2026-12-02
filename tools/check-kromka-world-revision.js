@@ -3,6 +3,11 @@
 const fs = require('fs');
 const path = require('path');
 const { migrateSavedStateToKromka } = require('../src/server/kromka-save-migration');
+const {
+  normalizeGlobalInfrastructure,
+  pointToInfrastructureDistance,
+  infrastructureToInfrastructureDistance
+} = require('../src/server/global-infrastructure');
 
 const root = path.resolve(__dirname, '..');
 const read = (...parts) => JSON.parse(fs.readFileSync(path.join(root, ...parts), 'utf8'));
@@ -27,7 +32,7 @@ assert(map.grid.cols === 38 && map.grid.rows === 30 && map.grid.cellPoints === 1
     && !infrastructurePointIsWater(map, { x: westernmost.x, y: westernmost.y }),
   'the western edge of Kromka must be passable land, not the retired ocean mask');
 }
-assert(map.nodes.length === seed.locations.length && map.nodes.length === 44,
+assert(map.nodes.length === seed.locations.length && map.nodes.length === 40,
   'all physical Kromka locations must be present on the strategic map');
 assert(map.infrastructure.length === seed.routes.length && map.infrastructure.length >= 5,
   'Tesma/Cascade/road/rail infrastructure is incomplete');
@@ -62,45 +67,39 @@ for (const node of map.nodes) {
   assert(node.visualProfile === location.visualProfile, `${node.id} visual profile drifted`);
 }
 
-function segmentDistance(point, a, b) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const length2 = dx * dx + dy * dy;
-  const t = length2 > 0 ? Math.max(0, Math.min(1,
-    ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2)) : 0;
-  return Math.hypot(point.x - (a.x + dx * t), point.y - (a.y + dy * t));
-}
-
-function routeDistance(node, route) {
-  let best = Number.POSITIVE_INFINITY;
-  for (let i = 1; i < route.points.length; i += 1) {
-    best = Math.min(best, segmentDistance(node, route.points[i - 1], route.points[i]));
-  }
-  return best;
-}
-
-const routeMembership = new Map(map.infrastructure.map(route => [route.id, new Set()]));
-for (const node of map.nodes) {
-  for (const route of map.infrastructure) {
-    if (routeDistance(node, route) <= 32) routeMembership.get(route.id).add(node.id);
+// Junctions belong to road geometry, not to nearby POIs. A retired location must
+// not change whether two unchanged road polylines meet.
+const roads = normalizeGlobalInfrastructure(map.infrastructure, map)
+  .filter(route => route.walkable && route.points.length >= 2);
+const roadGraph = new Map(roads.map(route => [route.id, new Set()]));
+for (let left = 0; left < roads.length; left += 1) {
+  for (let right = left + 1; right < roads.length; right += 1) {
+    if (infrastructureToInfrastructureDistance(roads[left], roads[right]) > 1.25) continue;
+    roadGraph.get(roads[left].id).add(roads[right].id);
+    roadGraph.get(roads[right].id).add(roads[left].id);
   }
 }
-const graph = new Map(map.nodes.map(node => [node.id, new Set()]));
-for (const members of routeMembership.values()) {
-  for (const a of members) for (const b of members) if (a !== b) graph.get(a).add(b);
-}
-const visited = new Set(['settlement']);
-const queue = ['settlement'];
-while (queue.length) {
-  const next = queue.shift();
-  for (const neighbor of graph.get(next) || []) {
-    if (visited.has(neighbor)) continue;
-    visited.add(neighbor);
+const capitals = ['sluiceCity', 'scrapTown', 'relayStation', 'caravanCamp', 'secondHaven'];
+const cityRoads = new Map(['settlement', ...capitals].map(id => {
+  const city = map.nodes.find(node => node.id === id);
+  assert(city, `faction capital ${id} is missing from the strategic map`);
+  const nearby = roads.filter(route => pointToInfrastructureDistance(city, route) <= 32)
+    .map(route => route.id);
+  assert(nearby.length > 0, `faction capital ${id} has no nearby walkable road`);
+  return [id, nearby];
+}));
+const visitedRoads = new Set(cityRoads.get('settlement'));
+const queue = [...visitedRoads];
+for (let index = 0; index < queue.length; index += 1) {
+  for (const neighbor of roadGraph.get(queue[index])) {
+    if (visitedRoads.has(neighbor)) continue;
+    visitedRoads.add(neighbor);
     queue.push(neighbor);
   }
 }
-for (const capital of ['sluiceCity', 'scrapTown', 'relayStation', 'caravanCamp', 'secondHaven']) {
-  assert(visited.has(capital), `faction capital ${capital} is disconnected from the travel network`);
+for (const capital of capitals) {
+  assert(cityRoads.get(capital).some(id => visitedRoads.has(id)),
+    `faction capital ${capital} is disconnected from the walkable road network`);
 }
 
 const sceneCatalog = fs.readFileSync(path.join(root, 'unity-client', 'Assets', 'Scripts',

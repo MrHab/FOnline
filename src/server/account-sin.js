@@ -22,6 +22,7 @@ const DEFAULT_CONFIG = Object.freeze({
     days: 30,
     xpMultiplier: 1.5,
     npcMarksMultiplier: 1.5,
+    lootMultiplier: 1.5,
     gatherMultiplier: 1.5,
     baseJobSpeedMultiplier: 1.5,
     auctionTaxPct: 0.04
@@ -59,6 +60,7 @@ function normalizeAccountSinConfig(input = {}) {
       days: finite(premium.days, DEFAULT_CONFIG.premium.days, 1, 3650),
       xpMultiplier: finite(premium.xpMultiplier, DEFAULT_CONFIG.premium.xpMultiplier, 1, 10),
       npcMarksMultiplier: finite(premium.npcMarksMultiplier, DEFAULT_CONFIG.premium.npcMarksMultiplier, 1, 10),
+      lootMultiplier: finite(premium.lootMultiplier, DEFAULT_CONFIG.premium.lootMultiplier, 1, 1.5),
       gatherMultiplier: finite(premium.gatherMultiplier, DEFAULT_CONFIG.premium.gatherMultiplier, 1, 10),
       baseJobSpeedMultiplier: finite(premium.baseJobSpeedMultiplier, DEFAULT_CONFIG.premium.baseJobSpeedMultiplier, 1, 10),
       auctionTaxPct: finite(premium.auctionTaxPct, DEFAULT_CONFIG.premium.auctionTaxPct, 0, 1)
@@ -90,6 +92,8 @@ function sanitizeAccount(input = {}, config = DEFAULT_CONFIG) {
     sin: Math.floor(finite(src.sin, 0, 0, config.maxSin)),
     // Марки аккаунта: пока персонаж в игре, живое значение — его строка марок.
     marks: Math.floor(finite(src.marks, 0, 0, config.maxMarks)),
+    rewardIncomeCashHead: Number.isSafeInteger(src.rewardIncomeCashHead) && src.rewardIncomeCashHead >= 0
+      ? src.rewardIncomeCashHead : 0,
     premiumUntil: Math.max(0, Math.floor(Number(src.premiumUntil) || 0)),
     focus: finite(src.focus, 0, 0, config.focus.cap),
     focusUpdatedAt: Math.max(0, Math.floor(Number(src.focusUpdatedAt) || 0)),
@@ -194,6 +198,7 @@ function publicAccount(account, config, now = Date.now()) {
     sin: account ? account.sin : 0,
     marks: account ? account.marks || 0 : 0,
     premium: active,
+    lootMultiplier: active ? config.premium.lootMultiplier : 1,
     premiumUntil: active ? account.premiumUntil : 0,
     premiumPriceSin: config.premium.priceSin,
     premiumDays: config.premium.days,

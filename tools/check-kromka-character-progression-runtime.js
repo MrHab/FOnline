@@ -15,6 +15,9 @@ const root = path.resolve(__dirname, '..');
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kromka-progression-'));
 let server = null;
 let port = 0;
+const startupWaitMs = Number(process.env.PROGRESSION_RUNTIME_WAIT_MS || 20000);
+assert(Number.isInteger(startupWaitMs) && startupWaitMs >= 1000 && startupWaitMs <= 120000,
+  'PROGRESSION_RUNTIME_WAIT_MS must be an integer between1000 and120000');
 
 function checkXpThresholds() {
   const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
@@ -97,6 +100,7 @@ function request(pathname, options = {}) {
 
 async function startServer() {
   port = await freePort();
+  const startedAt = Date.now();
   const logs = [];
   server = childProcess.spawn(process.execPath, ['server.js'], {
     cwd: root,
@@ -114,12 +118,16 @@ async function startServer() {
   });
   server.stdout.on('data', chunk => logs.push(chunk.toString()));
   server.stderr.on('data', chunk => logs.push(chunk.toString()));
-  const deadline = Date.now() + 20000;
+  const deadline = startedAt + startupWaitMs;
   while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error(`server exited early\n${logs.join('')}`);
     try {
       const health = await request('/health');
-      if (health.status === 200 && health.json.ok) return;
+      if (health.status === 200 && health.json.ok) {
+        console.log('Progression server ready: ' + JSON.stringify({ pid: server.pid, port,
+          startupMs: Date.now() - startedAt, healthStatus: health.status, healthOk: true }));
+        return;
+      }
     } catch (_) {}
     await delay(100);
   }
@@ -180,6 +188,9 @@ async function run() {
   const catalogResponse = await request('/api/kromka/character-progression');
   assert.equal(catalogResponse.status, 200);
   assert.equal(catalogResponse.json.catalog.skills.items.length, 15);
+  const traitIds = catalogResponse.json.catalog.startTraits.items.map(row => row.id);
+  assert(traitIds.includes('porterStart'));
+  assert(!traitIds.includes('traderStart'));
 
   const deviceId = 'progression_test_device_0123456789';
   const guestResponse = await request('/api/auth/guest', {
@@ -197,7 +208,7 @@ async function run() {
   const invalid = await ack(socket, 'join', {
     ...auth,
     clientInstanceId: 'progression_invalid_client',
-    name: 'Ошибка бюджета',
+    name: 'Ошибка',
     appearance: appearance(),
     special: { str: 5, per: 5, end: 5, cha: 5, int: 5, agi: 5, luck: 5 },
     taggedSkills: ['lightWeapons'],
@@ -205,6 +216,26 @@ async function run() {
   });
   assert.equal(invalid.ok, false, '35-point character draft must be rejected');
   assert.match(invalid.error || '', /ровно 40 очков/);
+
+  const shortName = await ack(socket, 'join', {
+    ...auth,
+    clientInstanceId: 'progression_short_name_client',
+    name: 'Ян',
+    appearance: appearance(),
+    quickStartId: 'legacyQuickStart'
+  });
+  assert.equal(shortName.ok, false, 'character names under three characters must be rejected');
+  assert.match(shortName.error || '', /3 до 9 символов/);
+
+  const longName = await ack(socket, 'join', {
+    ...auth,
+    clientInstanceId: 'progression_long_name_client',
+    name: 'ОченьДлинноеИмя',
+    appearance: appearance(),
+    quickStartId: 'legacyQuickStart'
+  });
+  assert.equal(longName.ok, false, 'character names over nine characters must be rejected');
+  assert.match(longName.error || '', /3 до 9 символов/);
 
   const created = await ack(socket, 'join', {
     ...auth,
@@ -216,6 +247,23 @@ async function run() {
   assert.equal(created.ok, true, created.error || 'quick-start alias join failed');
   assert.equal(Object.values(created.self.special).reduce((sum, value) => sum + value, 0), 40);
   socket.close();
+
+  socket = await connect();
+  const porterDraft = {
+    ...auth,
+    characterId: 'c_progression_porter',
+    clientInstanceId: 'progression_porter_client',
+    name: 'Носильщик',
+    appearance: appearance(),
+    quickStartId: 'legacyQuickStart',
+    traits: ['traderStart']
+  };
+  const retired = await ack(socket, 'join', porterDraft);
+  assert.equal(retired.ok, false, 'a new character cannot select the retired trait');
+  const porter = await ack(socket, 'join', { ...porterDraft, traits: ['porterStart'] });
+  assert.equal(porter.ok, true, porter.error || 'porter draft must be accepted');
+  assert.deepEqual(porter.self.traits, ['porterStart']);
+  socket.close();
   await delay(500);
   await stopServer();
 
@@ -224,6 +272,7 @@ async function run() {
   const ownerStore = Object.values(saves.characters).find(store => store && store[auth.characterId]);
   assert(ownerStore, 'created character was not persisted');
   const state = ownerStore[auth.characterId].state;
+  state.characterProfile.traits = ['traderStart'];
   state.player.level = 6;
   state.player.xp = 0;
   state.player.xpNeeded = 1000;
@@ -234,6 +283,7 @@ async function run() {
   await startServer();
   let joined = await joinExisting(auth, 'progression_migration_client');
   socket = joined.socket;
+  assert.deepEqual(joined.result.self.traits, ['traderStart'], 'legacy tutorial entitlement must survive save loading');
   assert.equal(joined.result.self.skillRanks.lightWeapons, 46, 'legacy trained skill was not migrated');
   assert.equal(joined.result.self.skillPoints, 24, 'legacy skill rank did not consume one preserved step');
   assert.equal(joined.result.self.perkPoints, 2);

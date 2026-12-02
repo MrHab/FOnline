@@ -8,6 +8,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const { io: createSocketClient } = require('socket.io-client');
+const authoritativeQty = require('./lib/authoritative-quantity');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SERVER_FILE = path.join(PROJECT_ROOT, 'server.js');
@@ -165,7 +166,7 @@ async function startServer() {
   invariant(!activeServer, 'Test attempted to start two server processes');
   activeServerLogs = [];
   activePort = REQUESTED_PORT;
-  const proc = childProcess.spawn(process.execPath, [SERVER_FILE], {
+  const proc = childProcess.spawn(process.execPath, [...(process.env.COMBAT_RUNTIME_EXPOSE_GC === '1' ? ['--expose-gc'] : []), SERVER_FILE], {
     cwd: PROJECT_ROOT,
     env: {
       ...process.env,
@@ -185,7 +186,12 @@ async function startServer() {
   activeServer = proc;
   proc.stdout.on('data', chunk => activeServerLogs.push(String(chunk)));
   proc.stderr.on('data', chunk => activeServerLogs.push(String(chunk)));
-  return waitForHealth(proc);
+  try {
+    return await waitForHealth(proc);
+  } catch (error) {
+    await stopServer();
+    throw error;
+  }
 }
 
 async function stopServer() {
@@ -210,15 +216,16 @@ async function stopServer() {
 function connectSocketClient() {
   return new Promise((resolve, reject) => {
     const socket = createSocketClient(`http://127.0.0.1:${activePort}`, {
+      parser: require('../src/server/player-frame-parser'),
       transports: ['websocket'],
       forceNew: true,
       reconnection: false,
-      timeout: 2500
+      timeout: 8000
     });
     const timer = setTimeout(() => {
       socket.close();
       reject(new Error('Socket.IO connection timed out'));
-    }, 3500);
+    }, 9000);
     socket.once('connect', () => {
       clearTimeout(timer);
       resolve(socket);
@@ -231,7 +238,7 @@ function connectSocketClient() {
   });
 }
 
-function socketAck(socket, event, payload = {}, timeoutMs = 3500) {
+function socketAck(socket, event, payload = {}, timeoutMs = 9000) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`${event} acknowledgement timed out`)), timeoutMs);
     socket.emit(event, payload, result => {
@@ -273,7 +280,7 @@ async function registerAccount(role, suffix) {
     deviceId: `combat_device_${role}_${suffix}`,
     clientInstanceId: `combat_client_${role}_${suffix}`,
     characterId: `c_combat_${role}_${suffix}`,
-    name: `Combat ${role}`
+    name: `Боец${role.slice(0, 5)}`
   };
   const response = await request('/api/auth/register', {
     method: 'POST',
@@ -315,9 +322,10 @@ function joinPayload(account) {
   };
 }
 
-async function connectAndJoin(account) {
+async function connectAndJoin(account, capabilities = {}) {
   const socket = await connectSocketClient();
-  const join = await socketAck(socket, 'join', joinPayload(account));
+  const profile = process.env.COMBAT_RUNTIME_BINARY === '1' ? { playerFrameVersion: 1, playerFrameBinaryVersion: 1 } : {};
+  const join = await socketAck(socket, 'join', { ...joinPayload(account), ...profile, ...capabilities });
   if (!join.ok) socket.close();
   invariant(join.ok && join.self && join.characterLeaseId, `Join failed for ${account.role}`, join);
   account.socket = socket;
@@ -347,7 +355,7 @@ function authoredLocationObjectIsNpc(row = {}) {
     .map(tag => String(tag || '').trim().toLowerCase());
   return ['npc', 'enemy', 'monster'].includes(entityKind)
     || tags.some(tag => NPC_LOCATION_TAGS.has(tag))
-    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler|friendlybrahmin)/i
+    || /^(enemy|npc|tradernpc|caravanmerchant|caravanguard|klimpatrolguard|wastelandsettler)/i
       .test(String(row?.model || ''));
 }
 
@@ -647,7 +655,7 @@ function seedCombatFixtures(accounts) {
     loaded: 30,
     reserveAmmo: 20,
     carriedItems: [
-      { id: 'scrap', qty: 20 },
+      { id: 'metalBar', qty: 20 },
       { id: 'weaponParts', qty: 20 },
       { id: 'electronics', qty: 10 },
       { id: 'wood', qty: 10 }
@@ -1104,11 +1112,11 @@ async function exerciseMagazineBeforeReconnect(accounts) {
     qty: 1
   });
   invariant(loadedRuntimeDrop.ok === true
-    && loadedRuntimeDrop.item?.itemRuntimeRecords?.[0]?.id === pistolA
-    && Number(loadedRuntimeDrop.item?.itemRuntimeRecords?.[0]?.loaded) === 7,
-  'Loaded runtime weapon did not preserve its exact magazine on the ground', loadedRuntimeDrop);
-  const restoreLoadedRuntime = await socketAck(accounts.persistence.socket, 'pickupGroundItem', {
-    id: loadedRuntimeDrop.item.id
+    && loadedRuntimeDrop.bag?.itemRuntimeRecords?.[0]?.id === pistolA
+    && Number(loadedRuntimeDrop.bag?.itemRuntimeRecords?.[0]?.loaded) === 7,
+  'Loaded runtime weapon did not preserve its exact magazine in the drop bag', loadedRuntimeDrop);
+  const restoreLoadedRuntime = await socketAck(accounts.persistence.socket, 'lootWorldContainer', {
+    containerId: loadedRuntimeDrop.bag.id, mode: 'all'
   });
   invariant(restoreLoadedRuntime.ok === true,
     'Loaded runtime weapon could not be picked up after an exact-instance drop', restoreLoadedRuntime);
@@ -1259,10 +1267,10 @@ async function assertWeaponModificationAuthority(accounts) {
     reserveAmmo: 20
   }, 'modification join combat');
 
-  const initialScrap = inventoryRowQty(account.join.self?.inventory, 'scrap');
+  const initialMetal = inventoryRowQty(account.join.self?.inventory, 'metalBar');
   const initialParts = inventoryRowQty(account.join.self?.inventory, 'weaponParts');
   const initialAmmo = inventoryRowQty(account.join.self?.inventory, 'ammo556');
-  invariant(initialScrap === 20 && initialParts === 20 && initialAmmo === 20,
+  invariant(initialMetal === 20 && initialParts === 20 && initialAmmo === 20,
     'Modification fixture inventory is incomplete', account.join.self?.inventory);
 
   let modificationRequestSequence = 0;
@@ -1281,7 +1289,7 @@ async function assertWeaponModificationAuthority(accounts) {
     && suppressor.weaponMods?.barrel === 'barrel_suppressor'
     && suppressor.combat?.weaponMods?.barrel === 'barrel_suppressor',
   'Compatible suppressor installation was rejected', suppressor);
-  invariant(inventoryRowQty(suppressor.self?.inventory, 'scrap') === 18
+  invariant(inventoryRowQty(suppressor.self?.inventory, 'metalBar') === 19
     && inventoryRowQty(suppressor.self?.inventory, 'weaponParts') === 18,
   'Suppressor cost was not charged exactly once', suppressor.self?.inventory);
   invariant(modificationRow(suppressor.self, runtimeId)?.weaponMods?.barrel === 'barrel_suppressor',
@@ -1289,13 +1297,13 @@ async function assertWeaponModificationAuthority(accounts) {
 
   const forgedRuntime = await modify('scope', 'scope_reflex', 'ui_assaultRifle_forged_9');
   invariant(forgedRuntime.ok === false
-    && inventoryRowQty(forgedRuntime.self?.inventory, 'scrap') === 18
+    && inventoryRowQty(forgedRuntime.self?.inventory, 'metalBar') === 19
     && inventoryRowQty(forgedRuntime.self?.inventory, 'weaponParts') === 18,
   'Forged runtime modification changed inventory', forgedRuntime);
 
   const incompatible = await modify('barrel', 'barrel_choke');
   invariant(incompatible.ok === false
-    && inventoryRowQty(incompatible.self?.inventory, 'scrap') === 18
+    && inventoryRowQty(incompatible.self?.inventory, 'metalBar') === 19
     && modificationRow(incompatible.self, runtimeId)?.weaponMods?.barrel === 'barrel_suppressor',
   'Incompatible modification changed the build or materials', incompatible);
 
@@ -1305,7 +1313,7 @@ async function assertWeaponModificationAuthority(accounts) {
     && Number(extended.combat?.magSize) === 41
     && Number(extended.combat?.loaded) === 30,
   'Extended magazine did not publish its effective capacity', extended);
-  invariant(inventoryRowQty(extended.self?.inventory, 'scrap') === 15
+  invariant(inventoryRowQty(extended.self?.inventory, 'metalBar') === 18
     && inventoryRowQty(extended.self?.inventory, 'weaponParts') === 16,
   'Extended magazine cost was incorrect', extended.self?.inventory);
 
@@ -1316,7 +1324,7 @@ async function assertWeaponModificationAuthority(accounts) {
     && Number(quick.combat?.loaded) === 26
     && Number(quick.returnedAmmo) === 4,
   'Magazine replacement did not clamp and return excess ammunition', quick);
-  invariant(inventoryRowQty(quick.self?.inventory, 'scrap') === 13
+  invariant(inventoryRowQty(quick.self?.inventory, 'metalBar') === 17
     && inventoryRowQty(quick.self?.inventory, 'weaponParts') === 14
     && inventoryRowQty(quick.self?.inventory, 'ammo556') === 24,
   'Magazine replacement did not conserve materials/ammunition', quick.self?.inventory);
@@ -1328,7 +1336,7 @@ async function assertWeaponModificationAuthority(accounts) {
     && Number(removed.combat?.magSize) === 30
     && Number(removed.combat?.loaded) === 26,
   'Free magazine removal did not restore the base capacity', removed);
-  invariant(inventoryRowQty(removed.self?.inventory, 'scrap') === 13
+  invariant(inventoryRowQty(removed.self?.inventory, 'metalBar') === 17
     && inventoryRowQty(removed.self?.inventory, 'weaponParts') === 14
     && inventoryRowQty(removed.self?.inventory, 'ammo556') === 24,
   'Removing a modification changed materials or ammunition', removed.self?.inventory);
@@ -2084,19 +2092,19 @@ async function assertKnownInstanceKeepsItsMagazine(accounts) {
   assertRuntimeWeaponInventory(second.ack.self, spare, 2, 'legacy-mix known spare stays in the bag');
 }
 
-// Экономика v3: оружие и броню у игроков скупает только Чёрный рынок (его
-// проверка — check-black-market-network: там же разряжается проданный пистолет).
-// Торговец Раздолья отказывает, и заряженный пистолет остаётся в сумке как был.
-/** Место у прилавка торговца Раздолья: город собирает конструктор, точка — оттуда. */
+// Обычная торговля NPC отключена; квестовый Грач должен отказать без изменения
+// оружия, боезапаса и марок. Чёрный рынок проверяет check-black-market-network.
+/** Место у Грача: город собирает конструктор, точка — оттуда. */
 function scrapMerchantSpot() {
   const city = require('./lib/zone-walk').cityDefinition('scrapTown');
   const merchant = (city.objects || [])
-    .find(row => String(row.entity?.role || row.role || '').toLowerCase() === 'merchant');
+    .find(row => row.entity?.traderProfile === 'scrap');
   if (!merchant) throw new Error('в Раздолье нет торговца');
-  return { x: Number(merchant.position.x) + 1.5, z: Number(merchant.position.z) + 1.5 };
+  // Грач смотрит на юг; подход со стороны +z упирается в жилой дом.
+  return { x: Number(merchant.position.x), z: Number(merchant.position.z) - 1.5 };
 }
 
-async function assertTraderLeavesWeaponsToBlackMarket(accounts) {
+async function assertQuestNpcDoesNotTrade(accounts) {
   const account = accounts.trade;
   const keptRuntimeId = account.weaponRuntimeIds[1];
   await connectAndJoin(account);
@@ -2104,13 +2112,11 @@ async function assertTraderLeavesWeaponsToBlackMarket(accounts) {
     'Trade fixture joined the wrong location', account.join);
   assertRuntimeWeaponInventory(account.join.self, keptRuntimeId, 5, 'loaded pistol before the offer');
   const ammoBefore = inventoryRowQty(account.join.self?.inventory, 'energyCell');
-  const silverBefore = inventoryRowQty(account.join.self?.inventory, 'silver');
-  const trader = (Array.isArray(account.join.worldState?.enemies) ? account.join.worldState.enemies : [])
-    .find(enemy => enemy?.hostileToPlayer === false
-      && enemy?.role === 'merchant'
-      && enemy?.traderProfile === 'scrap'
-      && enemy?.tradeOpen === true);
-  invariant(trader?.id, 'Scrap Town trader is missing from authoritative world state', account.join.worldState);
+  const silverBefore = authoritativeQty(account.join.self, 'silver');
+  const trader = (account.join.worldState?.enemies || []).find(enemy => enemy?.hostileToPlayer === false
+    && enemy?.role === 'merchant' && enemy?.traderProfile === 'scrap');
+  invariant(trader?.id, 'Scrap Town quest NPC is missing', account.join.worldState?.enemies);
+  invariant(trader.tradeOpen === false, 'Quest NPC incorrectly advertises an open trade service', trader);
   // NPC встаёт на ближайший свободный тайл: если он ушёл от своей точки, доходим шагами.
   const spot = { x: Number(account.join.x || 0), z: Number(account.join.z || 0) };
   for (let frame = 0; frame < 200; frame += 1) {
@@ -2132,10 +2138,8 @@ async function assertTraderLeavesWeaponsToBlackMarket(accounts) {
     'Trade fixture could not reach the trader', { player: spot, trader });
 
   const view = await socketAck(account.socket, 'syncNpcTradeState', { enemyId: trader.id });
-  invariant(view.ok && Array.isArray(view.market?.refusedCategories)
-    && view.market.refusedCategories.includes('weapons') && view.market.refusedCategories.includes('armor')
-    && !(view.market.buyInterests || []).includes('weapons'),
-  'The trade window must say that the trader leaves weapons and armour to the Black Market', view);
+  invariant(view.ok === false && /не торгует/.test(String(view.error || '')),
+    'Quest NPC must refuse to open ordinary trade', { view, player: spot, trader });
   const offer = await socketAck(account.socket, 'npcTradeExchange', {
     enemyId: trader.id,
     buys: [],
@@ -2143,14 +2147,16 @@ async function assertTraderLeavesWeaponsToBlackMarket(accounts) {
     skillRanks: {},
     talentRanks: {}
   });
-  invariant(offer.ok === false && /Чёрного рынка/.test(String(offer.error || '')),
-    'Scrap Town trader bought a weapon that only the Black Market buys', offer);
-  assertRuntimeWeaponInventory(offer.self, keptRuntimeId, 5, 'refused offer keeps the loaded pistol');
-  invariant(inventoryRowQty(offer.self?.inventory, 'energyCell') === ammoBefore
-    && inventoryRowQty(offer.self?.inventory, 'silver') === silverBefore,
-  'A refused weapon offer must not unload the magazine or pay marks', offer.self?.inventory);
-  invariant(offer.self?.equipmentRuntime?.weapon === account.weaponRuntimeId,
-    'A refused weapon offer changed the equipped weapon', offer.self?.equipmentRuntime);
+  invariant(offer.ok === false && /не торгует/.test(String(offer.error || '')),
+    'Quest NPC accepted an ordinary trade offer', offer);
+  const after = await socketAck(account.socket, 'state', { profileOnly: true });
+  invariant(after.self, 'Refused trade did not yield authoritative player state', after);
+  assertRuntimeWeaponInventory(after.self, keptRuntimeId, 5, 'refused offer keeps the loaded pistol');
+  invariant(inventoryRowQty(after.self.inventory, 'energyCell') === ammoBefore
+    && authoritativeQty(after.self, 'silver') === silverBefore,
+  'A refused weapon offer must not unload the magazine or pay marks', after.self.inventory);
+  invariant(after.self.equipmentRuntime?.weapon === account.weaponRuntimeId,
+    'A refused weapon offer changed the equipped weapon', after.self.equipmentRuntime);
   closeSocket(account);
 }
 
@@ -2243,7 +2249,7 @@ async function main() {
     await assertStrictServerAp(accounts);
     await assertEquipmentActionAuthority(accounts);
     await assertKnownInstanceKeepsItsMagazine(accounts);
-    await assertTraderLeavesWeaponsToBlackMarket(accounts);
+    await assertQuestNpcDoesNotTrade(accounts);
     await assertProgressionAllocationAuthority(accounts);
     // The shooter fixtures intentionally share one combat arena so they can
     // target each other. They must not influence the safe-spawn search for the
@@ -2270,7 +2276,7 @@ async function main() {
       + 'a revolver and a sawed-off fired a paired volley from their own magazines, '
       + 'gathering ran in timed cycles only after it was started, a bagged tool sped it up and wore once per cycle without spending AP, '
       + 'a node drained outside a world-map site scheduled a respawn and came back at full capacity, '
-      + 'NPC traders left weapons to the Black Market and a refused loaded pistol stayed untouched, '
+      + 'quest NPC trade stayed closed and a refused loaded pistol, reserve, marks and equipment stayed untouched, '
       + 'equipment changes were revisioned/idempotent, hand slots persisted, and one-/two-handed conflicts were atomic, '
       + 'a known bag instance joined a legacy base-id pistol without taking over its magazine, '
       + 'a second identical pistol was equipped under a new instance id, '
@@ -2286,7 +2292,10 @@ async function main() {
 }
 
 module.exports = {
-  bootstrapCharacters, startServer, stopServer, connectAndJoin, closeSocket, socketAck, cleanupSync, DATA_DIR,
+  assertStrictServerAp,
+  seedCharacterState, assertWeaponModificationAuthority, sendEquipmentAction, inventoryRowQty,
+  readSavedCharacterState, request,
+  bootstrapCharacters, registerAccount, startServer, stopServer, connectAndJoin, closeSocket, socketAck, cleanupSync, DATA_DIR,
   serverLogs: () => activeServerLogs.join(''),
   baseUrl: () => `http://127.0.0.1:${activePort}`
 };

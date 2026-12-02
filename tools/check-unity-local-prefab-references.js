@@ -18,9 +18,15 @@ for (const row of LOCAL_PREFAB_REFS) {
   localPrefabRefs.set(row.guid, row.path);
 }
 const localPack = file => LOCAL_PACKS.find(pack => `${path.relative(root, file).replaceAll('\\', '/')}/`.startsWith(`${pack}/`));
-function files(dir, skip = () => false) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory()
-    ? (skip(path.join(dir, e.name)) ? [] : files(path.join(dir, e.name), skip)) : [path.join(dir, e.name)]);
+function files(dir, skip = () => false, visited = new Set()) {
+  const real = fs.realpathSync(dir);
+  if (visited.has(real)) return [];
+  visited.add(real);
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const file = path.join(dir, e.name);
+    const directory = e.isDirectory() || (e.isSymbolicLink() && fs.statSync(file).isDirectory());
+    return directory ? (skip(file) ? [] : files(file, skip, visited)) : [file];
+  });
 }
 function inventory() {
   const metas = new Map();
@@ -30,7 +36,9 @@ function inventory() {
       if (guid && fs.existsSync(file.slice(0, -5))) metas.set(guid, path.relative(root, file.slice(0,-5)).replaceAll('\\','/'));
     }
   }
-  const scenes = files(path.join(root,'unity-client/Assets/Scenes/Kromka/Locations')).filter(f => f.endsWith('.unity'));
+  const sceneRoots = ['Kromka/Locations', 'Frontend'];
+  const scenes = sceneRoots.flatMap(dir => files(path.join(root, 'unity-client/Assets/Scenes', dir)))
+    .filter(file => file.endsWith('.unity'));
   const missing = new Map(); const usedLocalRefs = new Set(); let instances = 0;
   for (const scene of scenes) {
     const text = fs.readFileSync(scene,'utf8');
@@ -40,7 +48,8 @@ function inventory() {
       if (!source) continue;
       instances++;
       if (localPrefabRefs.has(source[1])) { usedLocalRefs.add(source[1]); continue; }
-      if (metas.has(source[1])) continue;
+      const installedPath = metas.get(source[1]);
+      if (installedPath && !installedPath.startsWith('unity-client/Assets/Synty/')) continue;
       const guid = source[1], instanceId = block.match(/^--- !u!1001 &(\d+)/)?.[1];
       const refs = blocks.filter(b => b.includes(`m_PrefabInstance: {fileID: ${instanceId}}`));
       const gameObjects = refs.filter(b => /^--- !u!1 /m.test(b)).map(b => b.match(/^--- !u!1 &(\d+)/)[1]);
@@ -73,6 +82,9 @@ function validateLocalPrefabRefs(result) {
 function validateRecovery(result) {
   const manifest = require('./data/local-prefab-recovery.json');
   const guids = new Set();
+  const overrideTargets = new Map();
+  const syntyPack = 'unity-client/Assets/Synty';
+  const hasRenderer = yaml => /^(?:MeshRenderer|SkinnedMeshRenderer):/m.test(yaml);
   let uninstalled = 0;
   for (const row of manifest.prefabs) {
     assert(!guids.has(row.guid), `Duplicate recovery GUID: ${row.guid}`);
@@ -86,23 +98,32 @@ function validateRecovery(result) {
     assert(rootBlock.includes('m_PrefabInstance: {fileID: 0}')
       && rootBlock.includes('m_CorrespondingSourceObject: {fileID: 0}'),
     `${row.key}: recovered root must remain native; nested PolygonApocalypse prefabs are allowed`);
-    assert(yaml.includes('MeshRenderer:'), `${row.key}: restored prefab has no visual geometry`);
+    const nested = new Set([...yaml.matchAll(/m_SourcePrefab: \{fileID: \d+, guid: ([0-9a-f]{32})/g)].map(match => match[1]));
+    const expectsNestedRenderer = row.parts.some(part => part.guid && nested.has(part.guid));
+    assert(hasRenderer(yaml) || expectsNestedRenderer, `${row.key}: restored prefab has no visual geometry`);
     const anchors = new Set([...yaml.matchAll(/^--- !u!\d+ &(-?\d+)/gm)].map(m => m[1]));
+    overrideTargets.set(row.guid, anchors);
     for (const match of yaml.matchAll(/\{fileID: (-?\d+)\}/g))
       assert(match[1] === '0' || anchors.has(match[1]), `${row.key}: dangling internal fileID ${match[1]}`);
     for (const part of row.parts) {
-      const source = path.join(root, 'unity-client', part.asset), pack = localPack(source);
+      const source = path.join(root, 'unity-client', part.asset);
+      const pack = part.asset.startsWith('Assets/Synty/') ? syntyPack : localPack(source);
       // Recovered prefabs may be built from store-pack meshes; without the pack (CI) only the committed prefab is checked.
       if (pack && !fs.existsSync(path.join(root, pack))) { uninstalled++; continue; }
       assert(fs.existsSync(source), `${row.key}: missing source ${part.asset}`);
+      if (part.guid) {
+        assert(nested.has(part.guid), `${row.key}: missing declared nested prefab`);
+        assert.equal(fs.readFileSync(`${source}.meta`, 'utf8').match(/^guid:\s*(\w+)/m)?.[1], part.guid);
+        assert(hasRenderer(fs.readFileSync(source, 'utf8')), `${row.key}: nested prefab has no visual geometry`);
+      }
     }
   }
-  // Scene overrides can target the old root IDs only; deleting or renumbering them loses added gameplay components.
+  // Preserve the original root IDs and any actual nested objects referenced by scene overrides.
   for (const scene of files(path.join(root, 'unity-client/Assets/Scenes/Kromka/Locations')).filter(f => f.endsWith('.unity'))) {
     const yaml = fs.readFileSync(scene, 'utf8');
     for (const match of yaml.matchAll(/(?:target|m_CorrespondingSourceObject): \{fileID: (-?\d+), guid: (\w+)/g)) {
-      const row = manifest.prefabs.find(p => p.guid === match[2]);
-      if (row) assert([row.rootGameObjectId, row.rootTransformId].includes(match[1]), `${path.basename(scene)}: unsupported recovered prefab sub-object ${match[1]}`);
+      const targets = overrideTargets.get(match[2]);
+      if (targets) assert(targets.has(match[1]), `${path.basename(scene)}: missing recovered prefab override target ${match[1]}`);
     }
   }
   console.log(`Recovery integrity: ${guids.size} native prefabs, root IDs and scene override targets intact`

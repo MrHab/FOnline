@@ -1,0 +1,53 @@
+{
+  "schema": "kromka.culinary.v1",
+  "version": 1,
+  "station": "cooking_station",
+  "profession": "craftCooking",
+  "cooldownSeconds": 30,
+  "tiers": [
+    { "tier": 1, "level": 0, "heal": 10, "durationSeconds": 300, "silverFee": 1, "workSeconds": 3 },
+    { "tier": 2, "level": 10, "heal": 15, "durationSeconds": 360, "silverFee": 2, "workSeconds": 4 },
+    { "tier": 3, "level": 30, "heal": 20, "durationSeconds": 420, "silverFee": 4, "workSeconds": 5 },
+    { "tier": 4, "level": 55, "heal": 25, "durationSeconds": 480, "silverFee": 7, "workSeconds": 6 },
+    { "tier": 5, "level": 80, "heal": 30, "durationSeconds": 600, "silverFee": 12, "workSeconds": 8 }
+  ],
+  "ingredients": { "trophyQty": 2, "herbsQty": 1, "woodQty": 1 },
+  "herbs": { "id": "culinaryHerbs", "name": "Пряные травы", "weight": 0.1, "basePrice": 3, "gatherChance": 0.35 },
+  "species": [
+    {
+      "id": "rat", "name": "Крыса", "trophyName": "Крысиный окорок", "mealName": "Жаркое разведчика", "trophyPrice": 8,
+      "description": "Лёгкое жаркое помогает двигаться быстрее и переносить припасы.",
+      "effects": { "moveSpeedPct": [3, 4, 5, 6, 7], "carryKg": [1, 2, 3, 4, 5] }
+    },
+    {
+      "id": "lantern", "name": "Фонарик", "trophyName": "Светящаяся мякоть", "mealName": "Светлый суп", "trophyPrice": 9,
+      "description": "Вываренная мякоть фонарика повышает устойчивость к токсинам.",
+      "effects": { "toxicResist": [0.04, 0.06, 0.08, 0.10, 0.12] }
+    },
+    {
+      "id": "gari", "name": "Гарь", "trophyName": "Грудинка гари", "mealName": "Стейк крепости", "trophyPrice": 10,
+      "description": "Сытный стейк повышает устойчивость к физическому урону.",
+      "effects": { "physicalResist": [0.02, 0.03, 0.04, 0.05, 0.06] }
+    },
+    {
+      "id": "dustling", "name": "Пыльник", "trophyName": "Пыльная вырезка", "mealName": "Рагу бодрости", "trophyPrice": 10,
+      "description": "Острое рагу ускоряет восстановление очков действия.",
+      "effects": { "apRegenPct": [6, 8, 10, 12, 15] }
+    },
+    {
+      "id": "listener", "name": "Слухач", "trophyName": "Слуховая жилка", "mealName": "Бульон дозорного", "trophyPrice": 11,
+      "description": "Пряный бульон повышает наблюдательность.",
+      "effects": { "perception": [1, 1.25, 1.5, 1.75, 2] }
+    },
+    {
+      "id": "rykhlyak", "name": "Рыхляк", "trophyName": "Плотное филе", "mealName": "Похлёбка грузчика", "trophyPrice": 12,
+      "description": "Густая похлёбка позволяет переносить больше груза.",
+      "effects": { "carryKg": [3, 4.5, 6, 8, 10] }
+    },
+    {
+      "id": "mourner", "name": "Плакальщик", "trophyName": "Слезная железа", "mealName": "Отвар восстановления", "trophyPrice": 12,
+      "description": "Питательный отвар постепенно восстанавливает здоровье.",
+      "effects": { "healthRegenPerSec": [0.02, 0.03, 0.04, 0.05, 0.06] }
+    }
+  ]
+}

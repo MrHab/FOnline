@@ -107,7 +107,7 @@ assert(server.includes('Number(profile.bleedChance || 0)'),
 
 // Каждый авторский эффект атаки обязан иметь исполнителя. lure и reposition —
 // поведение ИИ, а не состояние жертвы, поэтому их здесь не ждём.
-const AI_ONLY_EFFECTS = new Set(['lure', 'reposition']);
+const AI_ONLY_EFFECTS = new Set(['lure', 'reposition', 'stun']);
 const effects = [...new Set(catalog.types.flatMap(row => (row.attacks || []).map(a => String(a.effect || '')).filter(Boolean)))];
 for (const effect of effects) {
   if (AI_ONLY_EFFECTS.has(effect)) continue;

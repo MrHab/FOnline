@@ -41,7 +41,11 @@ async function main() {
   const THREE = await import('three');
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
   const loader = new GLTFLoader();
-  const files = fs.readdirSync(modelsDir).filter(file => file.endsWith('.glb')).sort();
+  const allFiles = fs.readdirSync(modelsDir).filter(file => file.endsWith('.glb')).sort();
+  const selection = process.argv.find(value => value.startsWith('--files='));
+  const files = selection ? selection.slice('--files='.length).split(',') : allFiles;
+  if (files.some(file => path.basename(file) !== file || !allFiles.includes(file)))
+    throw new Error('--files expects existing GLB basenames');
   const issues = [];
   let solidCollisionCount = 0;
   let nonBlockingCollisionCount = 0;
@@ -144,7 +148,8 @@ async function main() {
 
     if (isNpcLike(file)) {
       const tooShort = size.y < 0.45 && !APPROVED_CREATURE_FILES.has(file);
-      const tooTall = size.y > 2.7;
+      // Lantern's three stalks extend above a deer-sized torso.
+      const tooTall = size.y > (file === 'npc_kromka_lantern.glb' ? 2.9 : 2.7);
       const tooWide = Math.max(size.x, size.z) > 4.2;
       if (tooShort || tooTall || tooWide) {
         issues.push(`${file}: suspicious character scale ${round(size.x)}x${round(size.y)}x${round(size.z)}`);
@@ -153,7 +158,7 @@ async function main() {
   }
 
   Object.keys(colliderCatalog.models).forEach(file => {
-    if (!files.includes(file)) issues.push(`${file}: collider entry has no GLB file`);
+    if (!allFiles.includes(file)) issues.push(`${file}: collider entry has no GLB file`);
   });
 
   if (issues.length) {

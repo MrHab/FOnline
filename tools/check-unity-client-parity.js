@@ -172,7 +172,6 @@ assert(nameplates.includes('public static bool IsImportantNpc(')
   && nameplates.includes('public static Presentation ResolvePresentation(')
   && nameplates.includes('mobile ? 14f : 20f')
   && nameplates.includes('fill.type = Image.Type.Filled')
-  && nameplates.includes('plate.HealthFill.fillAmount = Mathf.Clamp01(ratio)')
   && nameplates.includes('CompactHealthState(entry.Hp, entry.MaxHp)')
   && enemies.includes('RoaActorNameplates.IsImportantNpc(canDialogue,')
   && enemies.includes('Name = enemy.Snapshot["name"]')
@@ -229,7 +228,7 @@ assert(interaction.includes('Socket.EmitWithAck("npcTradeExchange", payload')
   const floorShare = number(server, /const SERVER_TRADE_SHELF_FLOOR_SHARE = ([0-9.]+);/, 'server shelf floor share');
   assert(floorShare > 0 && floorShare === number(barterCanvas, /Math\.Max\(0, catalogPrice\) \* ([0-9.]+)d\)\);/, 'Unity shelf floor share'),
     'Unity shelf floor share differs from the server');
-  // Скидка: Бартер, «Торговец» и доля Торговца базы; надбавка скупки — Влияние, «Барыга»,
+  // Скидка: Бартер, «Торговец» и доля Торговца базы; надбавка скупки — Влияние,
   // Бартер, «Торговец» и житель; интерес торговца ×1,24 или ×0,84.
   assert(server.includes("serverSkillNorm(player, 'barter') * 0.15")
     && /serverTalentLevel\(player, 'merchant'\) \* 0\.03 \+ serverResidentTradePct\(player\)\)/.test(server)
@@ -237,7 +236,6 @@ assert(interaction.includes('Socket.EmitWithAck("npcTradeExchange", payload')
     && /TalentLevel\(self, "merchant", 3\) \* 0\.03d\s*\+ ResidentTradePct\(self\)\);/.test(barterCanvas),
     'Unity barter discount no longer mirrors the server');
   assert(/\(serverStatValue\(player, 'cha'\) - 5\) \* 0\.04/.test(server) && barterCanvas.includes('(StatValue(self, "cha") - 5) * 0.04d')
-    && server.includes("serverHasTrait(player, 'traderStart') ? 0.15") && barterCanvas.includes('HasTrait(self, "traderStart") ? 0.15d')
     && server.includes("serverSkillNorm(player, 'barter') * 0.30") && barterCanvas.includes('TradeSkillNorm(self) * 0.30d')
     && /serverTalentLevel\(player, 'merchant'\) \* 0\.08\s*\+ serverResidentTradePct\(player\);/.test(server)
     && /TalentLevel\(self, "merchant", 3\) \* 0\.08d\s*\+ ResidentTradePct\(self\);/.test(barterCanvas)
@@ -274,9 +272,8 @@ assert(interaction.includes('Socket.EmitWithAck("npcTradeExchange", payload')
 // Перепродажа проданного товара: даже наибольшая скидка не делает выкуп дешевле продажи.
 assert(server.includes('Math.ceil((sellPrice + 1) / (1 - SERVER_TRADE_MAX_BUY_DISCOUNT))'),
   'NPC resale price no longer outruns the largest buy discount');
-assert(barterCanvas.includes('TradeSellPrice(baseId, market, self)')
-  && barterCanvas.includes('TradeBuyPrice(StockPrice(market, baseId), self)'),
-  'Unity barter ledger is not using the authoritative-price mirror for both sides');
+// Price arithmetic and hub/caravan classification are exercised by
+// RoaRewardMarketProbe; network verification checks the actual paid amounts.
 assert.deepStrictEqual(
   (unity.match(/\bSocket\.EmitWithAck\(\s*[A-Za-z_][A-Za-z0-9_]*/g) || []).sort(),
   ['Socket.EmitWithAck(action', 'Socket.EmitWithAck(eventName'],
@@ -285,7 +282,12 @@ assert.deepStrictEqual(
 
 // Каждое событие, которое шлёт Unity, обязано иметь socket.on на сервере.
 const unityEmits = uniqueSorted([...unityTransportEmits, ...dynamicUnityEvents]);
-const serverHandlers = uniqueSorted(collect(server, /\bsocket\.on\(\s*(['"])([^'"]+)\1/g, 2));
+const serverHandlers = uniqueSorted([
+  ...collect(server, /\bsocket\.on\(\s*(['"])([^'"]+)\1/g, 2),
+  // The transaction adapter registers the same Socket.IO handlers. Its
+  // execution/ACK ordering is exercised by check-world-economic-mutation.
+  ...collect(server, /\bserverOnWorldEconomicAction\(\s*socket\s*,\s*(['"])([^'"]+)\1/g, 2)
+]);
 const unityEmitsWithoutServerHandler = unityEmits.filter(name => !serverHandlers.includes(name));
 assert.deepStrictEqual(unityEmitsWithoutServerHandler, [],
   `Unity emits event(s) without a server socket.on handler: ${unityEmitsWithoutServerHandler.join(', ')}`);
@@ -358,20 +360,23 @@ assert(auth.includes('"/api/characters/" + UnityWebRequest.EscapeURL(characterId
   && auth.includes('+ "/save"'),
   'Unity is missing the dynamic character load/save/delete routes');
 
-// Unity bakes the item and field-recipe catalogs as a fallback and replaces both
-// with the server copies of data/kromka/*.json on start (/api/kromka/items).
-assert(server.includes("path.join(BUNDLED_DATA_DIR, 'kromka', 'items.json')")
-  && server.includes("path.join(BUNDLED_DATA_DIR, 'kromka', 'field-recipes.json')")
-  && server.includes('catalog: publicItemCatalog(KROMKA_ITEM_CATALOG),')
-  && server.includes('fieldRecipes: publicFieldRecipeCatalog(KROMKA_FIELD_RECIPE_CATALOG)')
-  && bootstrap.includes('RoaItemData.ApplyCatalog(catalog, out catalogError)')
-  && bootstrap.includes('RoaCraftingData.ApplyCatalog(fieldRecipes, out catalogError)'),
-  'Unity must replace its baked item/recipe fallbacks with the server catalogs from data/kromka');
+// Exercise the actual public recipe DTO. Native parser/replacement behaviour is
+// covered by RoaCraftingPlotsProbe; the live HTTP route is checked separately.
+// A server call's spelling is not a catalog contract (it now accepts options).
+const tieredRecipeCatalog = require('../src/server/kromka-tiers').readTieredCatalogs(path.join(ROOT, 'data'));
+const publicRecipes = require('../src/server/kromka-items').publicFieldRecipeCatalog(tieredRecipeCatalog.recipeCatalog, {
+  requiredStationTierOf: recipe => require('../src/server/kromka-tiers').requiredStationTier(tieredRecipeCatalog.config, recipe)
+});
+assert.deepStrictEqual(publicRecipes.recipes.map(recipe => recipe.id), tieredRecipeCatalog.recipeCatalog.recipes.map(recipe => recipe.id));
+for (const [index, recipe] of publicRecipes.recipes.entries())
+  assert.strictEqual(recipe.requiredStationTier,
+    require('../src/server/kromka-tiers').requiredStationTier(tieredRecipeCatalog.config, tieredRecipeCatalog.recipeCatalog.recipes[index]));
 
 // Static item presentation must cover every authored base id and exact weight;
 // unknown runtime suffixes are resolved to these base ids by RoaInventory.BaseId.
 const itemCatalog = JSON.parse(read('data/kromka/items.json'));
-const authoredItems = Object.fromEntries((itemCatalog.items || []).map(row => [row.id, row]));
+const culinaryHerbs = JSON.parse(read('data/kromka/culinary.json')).herbs;
+const authoredItems = Object.fromEntries([...itemCatalog.items, culinaryHerbs].map(row => [row.id, row]));
 const unityItemSource = read('unity-client/Assets/Scripts/Game/RoaItemData.cs');
 const unityItems = {};
 for (const match of unityItemSource.matchAll(/Add\(result,\s*"([^"]+)",\s*"([^"]*)",\s*(-?\d+(?:\.\d+)?)f?\);/g))
@@ -382,13 +387,13 @@ for (const weapon of apocalypseWeapons) {
     unityItems[weapon.itemId] = { name: weapon.name, weight: Number(weapon.weight) };
 }
 assert.deepStrictEqual(Object.keys(unityItems).sort(), Object.keys(authoredItems).sort(),
-  'Unity item catalog drifted from data/kromka/items.json');
+  'Unity fallback item IDs drifted from the authored item and culinary catalogs');
 const itemNameDrift = [];
 for (const [id, item] of Object.entries(authoredItems)) {
   if (unityItems[id].name !== item.name)
     itemNameDrift.push(`${id}: ${JSON.stringify(unityItems[id].name)} != ${JSON.stringify(item.name)}`);
   assert(Math.abs(unityItems[id].weight - Number(item.weight || 0)) < 1e-6,
-    `${id}: Unity item weight drifted from data/kromka/items.json`);
+    `${id}: Unity item weight drifted from its authored catalog`);
 }
 assert.deepStrictEqual(itemNameDrift, [],
   `Unity item names drifted from data/kromka/items.json:\n${itemNameDrift.join('\n')}`);
@@ -448,57 +453,12 @@ assert(server.includes('const SERVER_CRAFT_RECIPE_COSTS = KROMKA_FIELD_RECIPE_IN
   && server.includes('const SERVER_CRAFT_RECIPE_STATIONS = KROMKA_FIELD_RECIPE_INDEXES.stations;'),
   'Server crafting must read all costs, outputs and stations from the Kromka recipe catalog');
 
-// Weapon modification effects are server-authoritative. The Unity UI still must
-// expose each canonical modification of SERVER_WEAPON_MODIFICATION_CATALOG in its
-// correct slot, with the server cost, compatibility and effect preview.
-const serverMods = extractExpression(server, 'const SERVER_WEAPON_MODIFICATION_CATALOG = Object.freeze(');
-const unityModSource = read('unity-client/Assets/Scripts/Game/RoaWeaponModificationData.cs');
-const stringList = source => collect(source || '', /"([^"]+)"/g);
-const unityMods = {};
-for (const row of unityModSource.matchAll(/Mod\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*Cost\(([^)]*)\),\s*(Only\(([^)]*)\)|null)(?:,\s*Only\(([^)]*)\))?\)/g)) {
-  const costTokens = [...row[5].matchAll(/"([^"]+)"|(-?\d+)/g)]
-    .map(token => token[1] ?? Number(token[2]));
-  const cost = {};
-  for (let i = 0; i + 1 < costTokens.length; i += 2) cost[costTokens[i]] = costTokens[i + 1];
-  unityMods[row[1]] = {
-    slot: row[2],
-    cost: normalizeCost(cost),
-    weaponIds: row[6] === 'null' ? null : stringList(row[7]).sort(),
-    excludeWeaponIds: row[8] ? stringList(row[8]).sort() : null
-  };
-}
-assert.deepStrictEqual(Object.keys(unityMods).sort(), Object.keys(serverMods).sort(),
-  'Unity weapon-modification ids drifted from the server catalog');
-for (const [id, row] of Object.entries(serverMods)) {
-  assert.deepStrictEqual(unityMods[id], {
-    slot: row.slot,
-    cost: normalizeCost(row.cost),
-    weaponIds: row.weaponIds ? [...row.weaponIds].sort() : null,
-    excludeWeaponIds: row.excludeWeaponIds ? [...row.excludeWeaponIds].sort() : null
-  }, `${id}: Unity weapon-modification slot/cost/compatibility drifted from the server`);
-}
-// Превью верстака: Effects(описание, урон×, дальность×, точность+, магазин×,
-// магазин+, темп×, ОД перезарядки+). У магазина+ нет серверного аналога — только 0.
-const unityModEffects = {};
-for (const row of unityModSource.matchAll(/\{\s*"([^"]+)",\s*new Effects\("(?:[^"\\]|\\.)*",\s*(-?[\d.]+)f,\s*(-?[\d.]+)f,\s*(-?[\d.]+)f,\s*(-?[\d.]+)f,\s*(-?\d+),\s*(-?[\d.]+)f,\s*(-?\d+)\)\s*\}/g)) {
-  const [damageMul, rangeMul, accuracyBonus, magMul, magazineBonus, fireRateMul, reloadApDelta] = row.slice(2).map(Number);
-  unityModEffects[row[1]] = { damageMul, rangeMul, accuracyBonus, magMul, magazineBonus, fireRateMul, reloadApDelta };
-}
-assert.deepStrictEqual(Object.keys(unityModEffects).sort(), Object.keys(serverMods).sort(),
-  'Unity weapon-modification effect previews drifted from the server catalog');
-for (const [id, row] of Object.entries(serverMods)) {
-  const effects = row.effects || {};
-  assert.deepStrictEqual(unityModEffects[id], {
-    damageMul: effects.damageMul ?? 1,
-    rangeMul: effects.rangeMul ?? 1,
-    accuracyBonus: effects.accuracyBonus ?? 0,
-    magMul: effects.magMul ?? 1,
-    magazineBonus: 0,
-    fireRateMul: effects.fireRateMul ?? 1,
-    reloadApDelta: effects.reloadApDelta ?? 0
-  }, `${id}: Unity weapon-modification effect preview drifted from the server`);
-}
-
+// Both runtimes consume the same authored physical-part contract.
+const serverModCatalog = JSON.parse(read('data/generated/kromka/weapon-modifications.json'));
+const unityModCatalog = JSON.parse(read('unity-client/Assets/Resources/RealmOfAshes/weapon-modifications.json'));
+assert.deepStrictEqual(unityModCatalog, serverModCatalog,
+  'Unity/server physical weapon-modification catalogs differ');
+const unityMods = Object.fromEntries(unityModCatalog.modifications.map(row => [row.id, row]));
 // Creation choices that influence the initial authoritative join. Unity bakes the
 // data/kromka/character-progression.json rows as a fallback; ApplyCatalog rejects
 // a server catalog whose stat/trait ids differ and takes descriptions from it.

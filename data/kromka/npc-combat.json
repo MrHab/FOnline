@@ -1,0 +1,7 @@
+{
+  "schema": "roa.npcCombat.v1",
+  "gari": { "flankRadius": 4.2, "flankAngle": 1.15, "approachDistance": 2.8, "flankTimeoutMs": 4200 },
+  "rykhlyak": { "recoveryMs": 1100, "missRecoveryMs": 1700, "recoveryDamageMultiplier": 1.25, "strikeHalfAngle": 0.68 },
+  "listener": { "stillDetectionRange": 1.25, "movingDetectionRange": 2.2, "footstepRange": 10, "footstepIntervalMs": 650 },
+  "squad": { "radius": 14, "refreshMs": 650, "roleLeaseMs": 6500, "flankAngle": 0.95, "maxFlankers": 2, "coverBonus": 0.7, "peekMs": 1600, "hideMs": 1100 }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "wasteland",
+  "theme": "Глухой обвод: выгоревший приграничный коридор",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_wasteland_heat_debris_0",
+    "room_wasteland_heat_debris_1",
+    "room_wasteland_heat_debris_2",
+    "room_wasteland_heat_debris_3",
+    "room_wasteland_heat_debris_4",
+    "room_wasteland_melted_support_0",
+    "room_wasteland_melted_support_1",
+    "room_wasteland_melted_support_2"
+  ],
+  "replacements": [],
+  "additions": [
+    {
+      "id": "room_wasteland_melted_support_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ScorchedPylon.prefab",
+      "x": -8,
+      "z": 3,
+      "rotY": 0
+    },
+    {
+      "id": "room_wasteland_melted_support_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ScorchedPylon.prefab",
+      "x": 9,
+      "z": 14,
+      "rotY": 37
+    },
+    {
+      "id": "room_wasteland_melted_support_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ScorchedPylon.prefab",
+      "x": -7,
+      "z": 24,
+      "rotY": 74
+    },
+    {
+      "id": "room_wasteland_heat_debris_0",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -13,
+      "z": 28,
+      "rotY": 0,
+      "y": -0.15
+    },
+    {
+      "id": "room_wasteland_heat_debris_1",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -7,
+      "z": 28,
+      "rotY": 21,
+      "y": -0.15
+    },
+    {
+      "id": "room_wasteland_heat_debris_2",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": -1,
+      "z": 28,
+      "rotY": 42,
+      "y": -0.15
+    },
+    {
+      "id": "room_wasteland_heat_debris_3",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": 5,
+      "z": 28,
+      "rotY": 63,
+      "y": -0.15
+    },
+    {
+      "id": "room_wasteland_heat_debris_4",
+      "prefab": "SM_Prop_Barrier_Concrete_Broken_02",
+      "x": 11,
+      "z": 28,
+      "rotY": 84,
+      "y": -0.15
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "corridor",
+      "x": 0,
+      "z": 12
+    }
+  ]
+}

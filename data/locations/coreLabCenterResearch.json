@@ -7,6 +7,10 @@
   "safe": false,
   "pvpMode": "pvpBlack",
   "kind": "territoryLab",
+  "pveActivity": {
+    "id": "coreLabCenterResearch_clearance",
+    "resetMs": 300000
+  },
   "respawnAllowed": false,
   "enemyCap": 0,
   "spawnCount": 0,
@@ -90,7 +94,7 @@
     "x": 20.0,
     "y": 0.1,
     "z": 26.0,
-    "rotationY": 3.141592653589793
+    "rotationY": 3.1415926535897931
   },
   "transitions": [
     {
@@ -154,6 +158,8 @@
   "containers": [
     {
       "id": "research_vault_w",
+      "kind": "pveReward",
+      "rewardGate": "locationClear",
       "name": "Западный архив",
       "tier": "rare",
       "tx": 9,
@@ -181,6 +187,8 @@
     },
     {
       "id": "research_vault_e",
+      "kind": "pveReward",
+      "rewardGate": "locationClear",
       "name": "Восточный архив",
       "tier": "rare",
       "tx": 29,
@@ -203,53 +211,13 @@
           "qty": 4
         },
         {
-          "id": "ammoParts",
+          "id": "wood",
           "qty": 4
         }
       ]
     }
   ],
   "objects": [
-    {
-      "id": "east_shaft",
-      "model": "cargoStack",
-      "name": "Грузовой ствол",
-      "position": {
-        "x": 20.0,
-        "y": 0.0,
-        "z": 28.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.4,
-        "y": 1.6,
-        "z": 1.0
-      },
-      "collision": "none",
-      "vision": {
-        "blocks": true
-      },
-      "tags": [
-        "central-lab",
-        "lab-door"
-      ],
-      "role": "scenery",
-      "interactive": {
-        "kind": "transition",
-        "role": "labDoor",
-        "to": "coreLabCenterReactor"
-      },
-      "footprint": {
-        "x": 2.708,
-        "z": 0.557
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
     {
       "id": "research_threat_1",
       "model": "enemySuperMutant",
@@ -499,11 +467,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -513,11 +481,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 3.6,
-        "z": 1.68
+        "x": 2.25,
+        "z": 1.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Prop_Workbench_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.002
+          },
+          "size": {
+            "x": 2.25,
+            "z": 1.25
+          }
+        }
+      ]
     },
     {
       "id": "bench_w",
@@ -534,11 +515,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -548,688 +529,21 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 3.6,
-        "z": 1.68
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-black-reservoir",
-      "model": "ring_structure",
-      "name": "coreLabCenterResearch-black-reservoir EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": -12.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "ring",
-        "readable-from-above"
-      ],
-      "footprint": {
-        "x": 26.62,
-        "z": 26.62
-      },
-      "vision": {
-        "blocks": true
+        "x": 2.25,
+        "z": 1.25
       },
       "unityAuthored": true,
       "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 11.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": 10.163,
-            "z": 4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": 7.778,
-            "z": 7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": 4.21,
-            "z": 10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": 11.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 1.571
-        },
-        {
-          "center": {
-            "x": -4.21,
-            "z": 10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": -7.778,
-            "z": 7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": -10.163,
-            "z": 4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        },
-        {
-          "center": {
-            "x": -11.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          }
-        },
-        {
-          "center": {
-            "x": -10.163,
-            "z": -4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.393
-        },
-        {
-          "center": {
-            "x": -7.778,
-            "z": -7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -0.785
-        },
-        {
-          "center": {
-            "x": -4.21,
-            "z": -10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -1.178
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -11.0
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": -1.571
-        },
-        {
-          "center": {
-            "x": 4.21,
-            "z": -10.163
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 1.178
-        },
-        {
-          "center": {
-            "x": 7.778,
-            "z": -7.778
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.785
-        },
-        {
-          "center": {
-            "x": 10.163,
-            "z": -4.21
-          },
-          "size": {
-            "x": 4.62,
-            "z": 0.7
-          },
-          "rotationY": 0.393
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-cascade-feed",
-      "model": "external_pipe",
-      "name": "coreLabCenterResearch-cascade-feed EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 2.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 1.571
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "pipe",
-        "cascade"
-      ],
-      "footprint": {
-        "x": 0.75,
-        "z": 55.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Prop_Workbench_01",
       "collisionParts": [
         {
           "center": {
             "x": 0.0,
-            "z": 0.0
+            "z": 0.002
           },
           "size": {
-            "x": 54.645,
-            "z": 0.559
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-landmark",
-      "model": "buried-installation",
-      "name": "Landmark buried-installation EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "landmark",
-      "tags": [
-        "buried-installation"
-      ],
-      "footprint": {
-        "x": 10.0,
-        "z": 12.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": -4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        },
-        {
-          "center": {
-            "x": 4.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 2.0,
-            "z": 12.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-module-1",
-      "model": "industrial_module",
-      "name": "Module 01",
-      "position": {
-        "x": 15.0,
-        "y": 1.4,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-module-2",
-      "model": "industrial_module",
-      "name": "Module 02",
-      "position": {
-        "x": 4.635,
-        "y": 1.4,
-        "z": 14.266
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.314,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.202,
-        "z": 6.918
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-module-3",
-      "model": "industrial_module",
-      "name": "Module 03",
-      "position": {
-        "x": -12.135,
-        "y": 1.4,
-        "z": 8.817
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.341,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-module-4",
-      "model": "industrial_module",
-      "name": "Module 04",
-      "position": {
-        "x": -12.135,
-        "y": 1.4,
-        "z": -8.817
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.084,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 7.0,
-        "y": 2.8,
-        "z": 5.0
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 8.16,
-        "z": 8.602
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 1.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-module-5",
-      "model": "industrial_module",
-      "name": "Module 05",
-      "position": {
-        "x": 4.635,
-        "y": 1.4,
-        "z": -14.266
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.827,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 2.5,
-        "y": 1.4,
-        "z": 2.5
-      },
-      "collision": "solid",
-      "role": "structure",
-      "tags": [
-        "story_complex",
-        "modular"
-      ],
-      "footprint": {
-        "x": 2.5,
-        "z": 2.5
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 0.5
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-regenerator-column",
-      "model": "blast_furnace",
-      "name": "coreLabCenterResearch-regenerator-column EDITABLE",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 12.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "landmark",
-      "tags": [
-        "industry",
-        "furnace",
-        "top-readable"
-      ],
-      "footprint": {
-        "x": 5.0,
-        "z": 7.7
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "radius": 2.385
-        },
-        {
-          "center": {
-            "x": 0.0,
-            "z": -5.0
-          },
-          "size": {
-            "x": 3.0,
-            "z": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "id": "coreLabCenterResearch-region-departure-rail",
-      "model": "railway",
-      "name": "coreLabCenterResearch-region-departure-rail EDITABLE",
-      "position": {
-        "x": 25.0,
-        "y": 0.03,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.571,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "ground_accent",
-      "tags": [
-        "rail",
-        "transport"
-      ],
-      "footprint": {
-        "x": 61.818,
-        "z": 2.0
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-region-yard-fence",
-      "model": "wall",
-      "name": "coreLabCenterResearch-region-yard-fence EDITABLE",
-      "position": {
-        "x": -34.0,
-        "y": 1.2,
-        "z": 0.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "solid",
-      "role": "cover",
-      "tags": [
-        "wall",
-        "cover"
-      ],
-      "footprint": {
-        "x": 1.0,
-        "z": 66.0
-      },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 1.0,
-            "z": 66.0
+            "x": 2.25,
+            "z": 1.25
           }
         }
       ]
@@ -1305,6 +619,69 @@
       "worldRevision": "kromka-1"
     },
     {
+      "id": "east_shaft",
+      "model": "cargoStack",
+      "name": "Грузовой ствол",
+      "position": {
+        "x": 20.0,
+        "y": 0.0,
+        "z": 28.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "tags": [
+        "central-lab",
+        "lab-door"
+      ],
+      "role": "scenery",
+      "interactive": {
+        "kind": "transition",
+        "role": "labDoor",
+        "to": "coreLabCenterReactor"
+      },
+      "footprint": {
+        "x": 10.5,
+        "z": 1.75
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ]
+    },
+    {
       "id": "emergency_lift",
       "model": "cargoStack",
       "name": "Аварийный подъёмник",
@@ -1319,11 +696,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 1.4,
-        "y": 1.6,
+        "x": 1.0,
+        "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1338,8 +715,1093 @@
         "to": "coreZone"
       },
       "footprint": {
-        "x": 2.708,
-        "z": 0.557
+        "x": 10.5,
+        "z": 1.75
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "collisionParts": [
+        {
+          "center": {
+            "x": -4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        },
+        {
+          "center": {
+            "x": 4.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.0,
+            "z": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_chamber_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ResearchVaultRoof.prefab",
+      "name": "Объект Ноль: герметичные исследовательские крылья — перекрытие",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "interior-ceiling",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 70.88,
+        "z": 70.9
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_chamber_shell",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ResearchVaultShell.prefab",
+      "name": "Объект Ноль: герметичные исследовательские крылья",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "interior-shell",
+        "underground",
+        "room-kit",
+        "research-bay-wings",
+        "camera-cutaway",
+        "camera-cutaway-renderer:Research wing -1 side -1",
+        "camera-cutaway-renderer:Research wing -1 entry return -1",
+        "camera-cutaway-renderer:Research wing -1 side 1",
+        "camera-cutaway-renderer:Research wing -1 entry return 1",
+        "camera-cutaway-renderer:Research wing -1 vented header",
+        "camera-cutaway-renderer:Research wing 1 side -1",
+        "camera-cutaway-renderer:Research wing 1 entry return -1",
+        "camera-cutaway-renderer:Research wing 1 side 1",
+        "camera-cutaway-renderer:Research wing 1 entry return 1",
+        "camera-cutaway-renderer:Research wing 1 vented header"
+      ],
+      "footprint": {
+        "x": 71.65,
+        "z": 71.65
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -20.25,
+            "z": -35.5
+          },
+          "size": {
+            "x": 30.5,
+            "z": 0.65
+          }
+        },
+        {
+          "center": {
+            "x": -20.25,
+            "z": 35.5
+          },
+          "size": {
+            "x": 30.5,
+            "z": 0.65
+          }
+        },
+        {
+          "center": {
+            "x": -35.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.65,
+            "z": 70.35
+          }
+        },
+        {
+          "center": {
+            "x": -35.12,
+            "z": -24.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": -35.12,
+            "z": -12.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": -35.12,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": -35.12,
+            "z": 12.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": -35.12,
+            "z": 24.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": 20.25,
+            "z": -35.5
+          },
+          "size": {
+            "x": 30.5,
+            "z": 0.65
+          }
+        },
+        {
+          "center": {
+            "x": 20.25,
+            "z": 35.5
+          },
+          "size": {
+            "x": 30.5,
+            "z": 0.65
+          }
+        },
+        {
+          "center": {
+            "x": 35.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.65,
+            "z": 70.35
+          }
+        },
+        {
+          "center": {
+            "x": 35.12,
+            "z": -24.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": 35.12,
+            "z": -12.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": 35.12,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": 35.12,
+            "z": 12.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": 35.12,
+            "z": 24.0
+          },
+          "size": {
+            "x": 0.72,
+            "z": 1.55
+          }
+        },
+        {
+          "center": {
+            "x": -26.0,
+            "z": -20.0
+          },
+          "size": {
+            "x": 6.0,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": -26.0,
+            "z": -20.0
+          },
+          "size": {
+            "x": 4.0,
+            "z": 1.15
+          }
+        },
+        {
+          "center": {
+            "x": -26.0,
+            "z": 6.0
+          },
+          "size": {
+            "x": 6.0,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": -26.0,
+            "z": 6.0
+          },
+          "size": {
+            "x": 4.0,
+            "z": 1.15
+          }
+        },
+        {
+          "center": {
+            "x": -26.0,
+            "z": 19.0
+          },
+          "size": {
+            "x": 6.0,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": -26.0,
+            "z": 19.0
+          },
+          "size": {
+            "x": 4.0,
+            "z": 1.15
+          }
+        },
+        {
+          "center": {
+            "x": 26.0,
+            "z": -20.0
+          },
+          "size": {
+            "x": 6.0,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": 26.0,
+            "z": -20.0
+          },
+          "size": {
+            "x": 4.0,
+            "z": 1.15
+          }
+        },
+        {
+          "center": {
+            "x": 26.0,
+            "z": 6.0
+          },
+          "size": {
+            "x": 6.0,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": 26.0,
+            "z": 6.0
+          },
+          "size": {
+            "x": 4.0,
+            "z": 1.15
+          }
+        },
+        {
+          "center": {
+            "x": 26.0,
+            "z": 19.0
+          },
+          "size": {
+            "x": 6.0,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": 26.0,
+            "z": 19.0
+          },
+          "size": {
+            "x": 4.0,
+            "z": 1.15
+          }
+        },
+        {
+          "center": {
+            "x": -28.0,
+            "z": -10.0
+          },
+          "size": {
+            "x": 0.22,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": -27.6,
+            "z": -12.49
+          },
+          "size": {
+            "x": 1.0,
+            "z": 0.22
+          }
+        },
+        {
+          "center": {
+            "x": -22.0,
+            "z": -10.0
+          },
+          "size": {
+            "x": 0.22,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": -22.4,
+            "z": -12.49
+          },
+          "size": {
+            "x": 1.0,
+            "z": 0.22
+          }
+        },
+        {
+          "center": {
+            "x": 22.0,
+            "z": -10.0
+          },
+          "size": {
+            "x": 0.22,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": 22.4,
+            "z": -12.49
+          },
+          "size": {
+            "x": 1.0,
+            "z": 0.22
+          }
+        },
+        {
+          "center": {
+            "x": 28.0,
+            "z": -10.0
+          },
+          "size": {
+            "x": 0.22,
+            "z": 5.0
+          }
+        },
+        {
+          "center": {
+            "x": 27.6,
+            "z": -12.49
+          },
+          "size": {
+            "x": 1.0,
+            "z": 0.22
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_approach_0_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_approach_0_3",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 3.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_approach_5_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_approach_5_3",
+      "position": {
+        "x": 5.0,
+        "y": -0.24,
+        "z": 3.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_departure_0_13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_departure_0_13",
+      "position": {
+        "x": 0.0,
+        "y": -0.24,
+        "z": 13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_departure_5_13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_departure_5_13",
+      "position": {
+        "x": 5.0,
+        "y": -0.24,
+        "z": 13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_10.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_side_6_10.5",
+      "position": {
+        "x": 6.0,
+        "y": -0.24,
+        "z": 10.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_13",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_side_6_13",
+      "position": {
+        "x": 6.0,
+        "y": -0.24,
+        "z": 13.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_3",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_side_6_3",
+      "position": {
+        "x": 6.0,
+        "y": -0.24,
+        "z": 3.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_5.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_side_6_5.5",
+      "position": {
+        "x": 6.0,
+        "y": -0.24,
+        "z": 5.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_8",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_coreLabCenterResearch_divider_side_6_8",
+      "position": {
+        "x": 6.0,
+        "y": -0.24,
+        "z": 8.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5.0,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_east_research",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "name": "room_coreLabCenterResearch_east_research",
+      "position": {
+        "x": 25.0,
+        "y": 0.0,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "camera-cutaway",
+        "camera-cutaway-renderer:FrontPost-1",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.0,
+        "z": 5.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.875
+          },
+          "size": {
+            "x": 4.5,
+            "z": 1.25
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_east_research_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "name": "room_coreLabCenterResearch_east_research_roof",
+      "position": {
+        "x": 25.0,
+        "y": 2.9,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.2,
+        "z": 5.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_west_research",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "name": "room_coreLabCenterResearch_west_research",
+      "position": {
+        "x": -25.0,
+        "y": 0.0,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "camera-cutaway",
+        "camera-cutaway-renderer:FrontPost-1",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.0,
+        "z": 5.0
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.875
+          },
+          "size": {
+            "x": 4.5,
+            "z": 1.25
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 2.5,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.5,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_coreLabCenterResearch_west_research_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "name": "room_coreLabCenterResearch_west_research_roof",
+      "position": {
+        "x": -25.0,
+        "y": 2.9,
+        "z": -10.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.2,
+        "z": 5.2
+      },
+      "vision": {
+        "blocks": false
       },
       "unityAuthored": true,
       "worldRevision": "kromka-1"
@@ -1360,10 +1822,10 @@
       },
       "scale": {
         "x": 1.0,
-        "y": 1.4,
-        "z": 10.0
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1373,11 +1835,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 0.2,
-        "z": 17.571
+        "x": 5.25,
+        "z": 0.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
     },
     {
       "id": "shell_n",
@@ -1394,11 +1869,11 @@
         "z": 0.0
       },
       "scale": {
-        "x": 13.0,
-        "y": 1.4,
+        "x": 1.0,
+        "y": 1.0,
         "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1408,11 +1883,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 1.999,
-        "z": 1.757
+        "x": 5.25,
+        "z": 0.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
     },
     {
       "id": "shell_w",
@@ -1430,10 +1918,10 @@
       },
       "scale": {
         "x": 1.0,
-        "y": 1.4,
-        "z": 10.0
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1443,11 +1931,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 0.2,
-        "z": 17.571
+        "x": 5.25,
+        "z": 0.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
     },
     {
       "id": "wing_divider",
@@ -1465,10 +1966,10 @@
       },
       "scale": {
         "x": 1.0,
-        "y": 1.4,
-        "z": 7.0
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "vision": {
         "blocks": true
       },
@@ -1478,676 +1979,24 @@
       ],
       "role": "scenery",
       "footprint": {
-        "x": 0.2,
-        "z": 12.3
+        "x": 5.25,
+        "z": 0.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-01",
-      "model": "cargo_stack",
-      "name": "coreLabCenterResearch-dressing-region-01",
-      "position": {
-        "x": -19.721,
-        "y": 0.0,
-        "z": -10.117
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.926,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.283,
-        "z": 2.156
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-02",
-      "model": "utility_pole",
-      "name": "coreLabCenterResearch-dressing-region-02",
-      "position": {
-        "x": -4.967,
-        "y": 0.0,
-        "z": -28.962
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.329,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 0.707,
-        "z": 1.584
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-03",
-      "model": "tire_stack",
-      "name": "coreLabCenterResearch-dressing-region-03",
-      "position": {
-        "x": -7.016,
-        "y": 0.0,
-        "z": -28.533
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.225,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.285,
-        "z": 1.285
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-04",
-      "model": "perimeter_debris",
-      "name": "coreLabCenterResearch-dressing-region-04",
-      "position": {
-        "x": 13.402,
-        "y": 0.0,
-        "z": -27.946
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.423,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.312,
-        "z": 1.309
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-05",
-      "model": "cargo_stack",
-      "name": "coreLabCenterResearch-dressing-region-05",
-      "position": {
-        "x": -24.174,
-        "y": 0.0,
-        "z": -15.806
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.217,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.729,
-        "z": 2.018
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-06",
-      "model": "utility_pole",
-      "name": "coreLabCenterResearch-dressing-region-06",
-      "position": {
-        "x": -17.644,
-        "y": 0.0,
-        "z": 15.838
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.822,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.616,
-        "z": 0.609
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-07",
-      "model": "tire_stack",
-      "name": "coreLabCenterResearch-dressing-region-07",
-      "position": {
-        "x": 18.005,
-        "y": 0.0,
-        "z": 6.166
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.098,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.351,
-        "z": 1.351
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-08",
-      "model": "perimeter_debris",
-      "name": "coreLabCenterResearch-dressing-region-08",
-      "position": {
-        "x": 9.826,
-        "y": 0.0,
-        "z": -23.926
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.136,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.309,
-        "z": 1.312
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-09",
-      "model": "cargo_stack",
-      "name": "coreLabCenterResearch-dressing-region-09",
-      "position": {
-        "x": -10.829,
-        "y": 0.0,
-        "z": -26.934
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.267,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.074,
-        "y": 1.074,
-        "z": 1.074
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.601,
-        "z": 2.081
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-10",
-      "model": "utility_pole",
-      "name": "coreLabCenterResearch-dressing-region-10",
-      "position": {
-        "x": -4.38,
-        "y": 0.0,
-        "z": 22.065
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.238,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.044,
-        "z": 1.294
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-11",
-      "model": "tire_stack",
-      "name": "coreLabCenterResearch-dressing-region-11",
-      "position": {
-        "x": 16.533,
-        "y": 0.0,
-        "z": -27.91
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.062,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.331,
-        "z": 1.331
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-12",
-      "model": "perimeter_debris",
-      "name": "coreLabCenterResearch-dressing-region-12",
-      "position": {
-        "x": 26.514,
-        "y": 0.0,
-        "z": -18.69
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 4.063,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.313,
-        "z": 1.314
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-13",
-      "model": "cargo_stack",
-      "name": "coreLabCenterResearch-dressing-region-13",
-      "position": {
-        "x": 7.086,
-        "y": 0.0,
-        "z": 19.692
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 5.397,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.681,
-        "z": 1.879
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-14",
-      "model": "utility_pole",
-      "name": "coreLabCenterResearch-dressing-region-14",
-      "position": {
-        "x": -3.001,
-        "y": 0.0,
-        "z": 21.347
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 2.351,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.172,
-        "z": 1.183
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-15",
-      "model": "tire_stack",
-      "name": "coreLabCenterResearch-dressing-region-15",
-      "position": {
-        "x": -24.155,
-        "y": 0.0,
-        "z": -4.3
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.185,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.108,
-        "z": 1.108
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-16",
-      "model": "perimeter_debris",
-      "name": "coreLabCenterResearch-dressing-region-16",
-      "position": {
-        "x": -20.692,
-        "y": 0.0,
-        "z": 13.441
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.002,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 0.942,
-        "z": 0.937
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-17",
-      "model": "cargo_stack",
-      "name": "coreLabCenterResearch-dressing-region-17",
-      "position": {
-        "x": 3.73,
-        "y": 0.0,
-        "z": 21.229
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.444,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 0.809,
-        "z": 2.021
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-18",
-      "model": "utility_pole",
-      "name": "coreLabCenterResearch-dressing-region-18",
-      "position": {
-        "x": 17.111,
-        "y": 0.0,
-        "z": -13.447
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 6.263,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.584,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "coreLabCenterResearch-dressing-region-19",
-      "model": "tire_stack",
-      "name": "coreLabCenterResearch-dressing-region-19",
-      "position": {
-        "x": 2.056,
-        "y": 0.0,
-        "z": 21.806
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.147,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.016,
-        "y": 1.016,
-        "z": 1.016
-      },
-      "collision": "none",
-      "role": "scenery",
-      "tags": [
-        "off_map",
-        "regional-dressing"
-      ],
-      "footprint": {
-        "x": 1.079,
-        "z": 1.079
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
     }
   ],
   "anomalyFields": [
@@ -2328,5 +2177,6 @@
     "y": 0.1,
     "z": -30.0,
     "rotationY": 0.0
-  }
+  },
+  "roomAppearanceTheme": "Объект Ноль: герметичные исследовательские крылья"
 }

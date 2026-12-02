@@ -113,8 +113,8 @@
         {
           "id": "contour-mute-01",
           "type": "mute",
-          "x": 14,
-          "z": -6,
+          "x": 14.0,
+          "z": -6.0,
           "radius": 2.8,
           "dischargeMs": 5000,
           "training": false,
@@ -158,7 +158,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "ammo-yard-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/klimAmmoWorks.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_07_12.unity"
     },
     {
       "id": "scrapOutpost",
@@ -175,7 +175,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "artel-watch-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/scrapOutpost.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_06_10.unity"
     },
     {
       "id": "scrapFoundry",
@@ -192,7 +192,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "foundry-loading-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/scrapFoundry.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_02_11.unity"
     },
     {
       "id": "relayOutpost",
@@ -209,7 +209,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "k3-clean-side",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/relayOutpost.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_13_10.unity"
     },
     {
       "id": "relayWorkshop",
@@ -226,7 +226,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "workshop-clean-room",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/relayWorkshop.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_16_09.unity"
     },
     {
       "id": "solarArray",
@@ -265,7 +265,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "solar-service-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/solarArray.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_17_07.unity"
     },
     {
       "id": "oldDepot",
@@ -299,7 +299,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "dry-intake-yard",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceDryWaterPump.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_10_11.unity"
     },
     {
       "id": "resourceChemSpring",
@@ -316,7 +316,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "drain-upper-platform",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceChemSpring.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_07_04.unity"
     },
     {
       "id": "resourceIronMine",
@@ -333,7 +333,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "mine-pay-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceIronMine.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_02_12.unity"
     },
     {
       "id": "resourceKlimQuarry",
@@ -350,7 +350,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "quarry-service-ramp",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceKlimQuarry.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_05_12.unity"
     },
     {
       "id": "resourceOilPump",
@@ -367,7 +367,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "fuel-ramp-high-ground",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceOilPump.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_08_01.unity"
     },
     {
       "id": "resourceOldKlimFarm",
@@ -384,7 +384,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "farm-road-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceOldKlimFarm.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_08_09.unity"
     },
     {
       "id": "resourceScrapFields",
@@ -401,7 +401,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "sorting-weighbridge",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceScrapFields.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_02_09.unity"
     },
     {
       "id": "resourceSiliconRidge",
@@ -418,7 +418,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "ceramic-upper-track",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceSiliconRidge.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_13_06.unity"
     },
     {
       "id": "resourceTireDepot",
@@ -435,7 +435,7 @@
       "worldRevision": "kromka-1",
       "migrationSpawnId": "polymer-yard-gate",
       "legacyStable": true,
-      "unityScene": "Assets/Scenes/Kromka/Locations/resourceTireDepot.unity"
+      "unityScene": "Assets/Scenes/Kromka/Locations/z_04_07.unity"
     },
     {
       "id": "antHive",
@@ -671,6 +671,25 @@
       "migrationSpawnId": "sluice-lower-gate",
       "legacyStable": false,
       "unityScene": "Assets/Scenes/Kromka/Locations/sluiceCity.unity"
+    },
+    {
+      "id": "stvorBank",
+      "displayName": "Банк Створа",
+      "locationType": "story_complex",
+      "macroRegion": "northern_sluices",
+      "visualProfile": "underground_municipal_bank",
+      "anomalyDensity": 0,
+      "landmarkTags": [
+        "bank",
+        "bunker",
+        "safe"
+      ],
+      "ambientProfile": "automated-command-bunker",
+      "worldRevision": "kromka-1",
+      "migrationSpawnId": "stvorBank-arrival",
+      "legacyStable": false,
+      "unityScene": "Assets/Scenes/Kromka/Locations/stvorBank.unity",
+      "parentLocationId": "sluiceCity"
     },
     {
       "id": "secondHaven",
@@ -1193,94 +1212,6 @@
       ]
     },
     {
-      "id": "coreBaseUprava",
-      "displayName": "Узел Управы",
-      "locationType": "settlement",
-      "macroRegion": "middle_vein",
-      "visualProfile": "territory-base-uprava-v1",
-      "anomalyDensity": 0,
-      "landmarkTags": [
-        "metro-gate",
-        "faction-yard"
-      ],
-      "ambientProfile": "guarded-metro-yard",
-      "territory": {
-        "id": "core",
-        "role": "base",
-        "factionId": "uprava"
-      },
-      "worldRevision": "kromka-1",
-      "migrationSpawnId": "core-base-uprava-gate",
-      "legacyStable": false,
-      "unityScene": "Assets/Scenes/Kromka/Locations/coreBaseUprava.unity"
-    },
-    {
-      "id": "coreBaseArtels",
-      "displayName": "Артельный узел",
-      "locationType": "settlement",
-      "macroRegion": "middle_vein",
-      "visualProfile": "territory-base-free_artels-v1",
-      "anomalyDensity": 0,
-      "landmarkTags": [
-        "metro-gate",
-        "faction-yard"
-      ],
-      "ambientProfile": "guarded-metro-yard",
-      "territory": {
-        "id": "core",
-        "role": "base",
-        "factionId": "free_artels"
-      },
-      "worldRevision": "kromka-1",
-      "migrationSpawnId": "core-base-free_artels-gate",
-      "legacyStable": false,
-      "unityScene": "Assets/Scenes/Kromka/Locations/coreBaseArtels.unity"
-    },
-    {
-      "id": "coreBaseContour",
-      "displayName": "Узел Контура",
-      "locationType": "settlement",
-      "macroRegion": "middle_vein",
-      "visualProfile": "territory-base-contour-v1",
-      "anomalyDensity": 0,
-      "landmarkTags": [
-        "metro-gate",
-        "faction-yard"
-      ],
-      "ambientProfile": "guarded-metro-yard",
-      "territory": {
-        "id": "core",
-        "role": "base",
-        "factionId": "contour"
-      },
-      "worldRevision": "kromka-1",
-      "migrationSpawnId": "core-base-contour-gate",
-      "legacyStable": false,
-      "unityScene": "Assets/Scenes/Kromka/Locations/coreBaseContour.unity"
-    },
-    {
-      "id": "coreBaseLeague",
-      "displayName": "Узел Лиги",
-      "locationType": "settlement",
-      "macroRegion": "tract_isthmus",
-      "visualProfile": "territory-base-tract_league-v1",
-      "anomalyDensity": 0,
-      "landmarkTags": [
-        "metro-gate",
-        "faction-yard"
-      ],
-      "ambientProfile": "guarded-metro-yard",
-      "territory": {
-        "id": "core",
-        "role": "base",
-        "factionId": "tract_league"
-      },
-      "worldRevision": "kromka-1",
-      "migrationSpawnId": "core-base-tract_league-gate",
-      "legacyStable": false,
-      "unityScene": "Assets/Scenes/Kromka/Locations/coreBaseLeague.unity"
-    },
-    {
       "id": "coreLabSprout",
       "displayName": "Лаборатория «Росток»",
       "locationType": "story_complex",
@@ -1305,8 +1236,8 @@
         {
           "id": "coreLabSprout-dew-1",
           "type": "dew",
-          "x": -20.0,
-          "z": 20.0,
+          "x": -20,
+          "z": 20,
           "radius": 3.2,
           "dischargeMs": 5000,
           "training": false,
@@ -1315,8 +1246,8 @@
         {
           "id": "coreLabSprout-dew-2",
           "type": "dew",
-          "x": 20.0,
-          "z": 22.0,
+          "x": 20,
+          "z": 22,
           "radius": 3.2,
           "dischargeMs": 5000,
           "training": false,
@@ -1403,8 +1334,8 @@
         {
           "id": "coreLabAlloy-glass-1",
           "type": "glass",
-          "x": -20.0,
-          "z": 20.0,
+          "x": -20,
+          "z": 20,
           "radius": 3.2,
           "dischargeMs": 4000,
           "training": false,
@@ -1413,8 +1344,8 @@
         {
           "id": "coreLabAlloy-glass-2",
           "type": "glass",
-          "x": 20.0,
-          "z": 22.0,
+          "x": 20,
+          "z": 22,
           "radius": 3.2,
           "dischargeMs": 4000,
           "training": false,
@@ -1447,8 +1378,8 @@
         {
           "id": "coreLabSpectrum-carousel-2",
           "type": "carousel",
-          "x": 18.0,
-          "z": 18.0,
+          "x": 18,
+          "z": 18,
           "radius": 3.2,
           "dischargeMs": 5000,
           "training": false,
@@ -1457,8 +1388,8 @@
         {
           "id": "coreLabSpectrum-mute-4",
           "type": "mute",
-          "x": 0.0,
-          "z": 12.0,
+          "x": 0,
+          "z": 12,
           "radius": 3.2,
           "dischargeMs": 5000,
           "training": false,
@@ -1467,8 +1398,8 @@
         {
           "id": "coreLabSpectrum-pull-1",
           "type": "pull",
-          "x": -18.0,
-          "z": 18.0,
+          "x": -18,
+          "z": 18,
           "radius": 3.2,
           "dischargeMs": 4000,
           "training": false,
@@ -1477,8 +1408,8 @@
         {
           "id": "coreLabSpectrum-sink-3",
           "type": "sink",
-          "x": 0.0,
-          "z": 26.0,
+          "x": 0,
+          "z": 26,
           "radius": 3.2,
           "dischargeMs": 4000,
           "training": false,
@@ -1533,9 +1464,9 @@
         {
           "id": "coreLabCenterResearch-seam-1",
           "type": "seam",
-          "x": -12.0,
-          "z": 20.0,
-          "radius": 3.0,
+          "x": -12,
+          "z": 20,
+          "radius": 3,
           "dischargeMs": 3000,
           "training": false,
           "placement": "unity-authored"
@@ -1543,9 +1474,9 @@
         {
           "id": "coreLabCenterResearch-sink-1",
           "type": "sink",
-          "x": 12.0,
-          "z": 20.0,
-          "radius": 3.0,
+          "x": 12,
+          "z": 20,
+          "radius": 3,
           "dischargeMs": 4000,
           "training": false,
           "placement": "unity-authored"
@@ -1577,8 +1508,8 @@
         {
           "id": "coreLabCenterReactor-chime-1",
           "type": "chime",
-          "x": 14.0,
-          "z": 8.0,
+          "x": 14,
+          "z": 8,
           "radius": 3.4,
           "dischargeMs": 6000,
           "training": false,
@@ -1587,35 +1518,14 @@
         {
           "id": "coreLabCenterReactor-glass-1",
           "type": "glass",
-          "x": -14.0,
-          "z": 8.0,
+          "x": -14,
+          "z": 8,
           "radius": 3.4,
           "dischargeMs": 4000,
           "training": false,
           "placement": "unity-authored"
         }
       ]
-    },
-    {
-      "id": "coreMarket",
-      "displayName": "Рынок Ядра",
-      "locationType": "settlement",
-      "macroRegion": "off_map",
-      "visualProfile": "territory-market-v1",
-      "anomalyDensity": 0,
-      "landmarkTags": [
-        "buried-installation",
-        "black-market"
-      ],
-      "ambientProfile": "buried-installation",
-      "territory": {
-        "id": "core",
-        "role": "marketHub"
-      },
-      "worldRevision": "kromka-1",
-      "migrationSpawnId": "coreMarket-stairs",
-      "legacyStable": false,
-      "unityScene": "Assets/Scenes/Kromka/Locations/coreMarket.unity"
     }
   ]
 }

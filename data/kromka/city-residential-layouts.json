@@ -1,0 +1,1255 @@
+{
+  "schema": "roa.cityResidentialLayouts.v1",
+  "nativeInventorySHA256": "6d4ddc1a581774b0c650636f5d88df8458a0bc061a5c924332c447dc00adcb91",
+  "cities": [
+    {
+      "id": "settlement",
+      "plotGuard": "ceda5a6f4dd2d94ee4e86411e342fe9f2c853be06f74211132cb7b5d6569634c",
+      "openedPlotGuard": "9e23fe7c06c06d323a1beb1de9a279f28c57e98e9ec2d1bb7b47da9d055233cd",
+      "moves": [
+        {
+          "id": "home_0",
+          "sourceGuard": "46db2010fe44c50ec841fd26db3f615f5e6c45fd9cce1e8be42639de4ae99c70",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": 11.159,
+            "z": -45
+          },
+          "to": {
+            "x": -65,
+            "y": -4.3399968734304375,
+            "z": 55
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -69.32108,
+            "maxX": -60.67892,
+            "minZ": 50.3938141,
+            "maxZ": 59.6061859
+          },
+          "score": 9.996812071376668,
+          "ground": {
+            "minimum": -4.935528355580734,
+            "maximum": -4.354997573430438,
+            "range": 0.5805307821502961,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -7.000000010748408e-7
+        },
+        {
+          "id": "home_1",
+          "sourceGuard": "4c8a1eefa064714c8c4b3f92e5bd045359f39ee75c2b0ad9727e339361ed1659",
+          "nativePrefab": "SM_Bld_Trailer_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": 10.112,
+            "z": -29
+          },
+          "to": {
+            "x": 0,
+            "y": -6.159307433451886,
+            "z": 63
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -4.771377600000001,
+            "maxX": 4.771377600000001,
+            "minZ": 61.0716839,
+            "maxZ": 64.9283123
+          },
+          "score": 4.207135380473695,
+          "ground": {
+            "minimum": -6.378028508467124,
+            "maximum": -6.174307433451886,
+            "range": 0.20372107501523828,
+            "maximumRelief": 0.85
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_2",
+          "sourceGuard": "bd43f41e51d493e8c4bec83074d7dc912187ac19e9c453d4879d15206aa2bccf",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 67,
+            "y": 12.457,
+            "z": -45
+          },
+          "to": {
+            "x": -64,
+            "y": -4.736187640234248,
+            "z": 66
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -68.3210754,
+            "maxX": -59.6789246,
+            "minZ": 61.3938141,
+            "maxZ": 70.6061859
+          },
+          "score": 10.768777165792327,
+          "ground": {
+            "minimum": -5.3483175904854185,
+            "maximum": -4.751188640234247,
+            "range": 0.5971289502511716,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -9.999999992515995e-7
+        },
+        {
+          "id": "home_3",
+          "sourceGuard": "88360ad0e1bd8c58c45a028cd79308bc00bf1697efe6d2a23c1b5420e9f6202d",
+          "nativePrefab": "SM_Bld_Military_Tent_02",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": 12.369,
+            "z": -61
+          },
+          "to": {
+            "x": 0,
+            "y": -5.754656211597869,
+            "z": 55
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -4.261969999999998,
+            "maxX": 4.261969999999998,
+            "minZ": 50.494519999999994,
+            "maxZ": 59.5054779
+          },
+          "score": 5.403636141756935,
+          "ground": {
+            "minimum": -6.195133789369729,
+            "maximum": -5.7696562115978685,
+            "range": 0.42547757777186046,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        }
+      ],
+      "retire": [
+        {
+          "id": "market_awning_0",
+          "sourceGuard": "5c9f04099fafb975851144069de16c7b8c6bbff31d57f6d00aaaefe87e57b71f",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_1",
+          "sourceGuard": "1b428237eb22704c0746a0ca1aaa6351b2bf932d9dce01badceb1b7016c2a8fc",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_2",
+          "sourceGuard": "fef87fc656c1d3b6972feb4fab501150d8c4f85251f753f7f45764a6578d0271",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_3",
+          "sourceGuard": "ab8b8c4ef3335e1af0aaea700ca8d2796c72238b67b7b7ccead52d0bb2e69ee2",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_0",
+          "sourceGuard": "56804303771501722c87cd6436c8d4ace5bd3f8bc2ac940b3bbfcd2c24f5661f",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_1",
+          "sourceGuard": "37dab953003b10fc32dc0a4b3f1912bbc6f1f20aba5b8e81cd2008576264f27e",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_2",
+          "sourceGuard": "07e6935edbc24c9071ef4fc1224221798562afab8720ce74e14a9711fbe107ca",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_3",
+          "sourceGuard": "bd6096edb5e623c1ff796ddf40e2eaad381fb0852d79627e55ddf36ff4027d08",
+          "reason": "clear-authored-building-parcel"
+        }
+      ],
+      "district": "Housing grouped on existing dry gentle land with individual native foundations; public roads and all player parcels reserved.",
+      "nativeAcceptance": false,
+      "acceptedNativePlotGuard": "e6f4547661feb0cabd00a94e68039690479af46e2b79a5068836892b24d50e5d"
+    },
+    {
+      "id": "caravanCamp",
+      "plotGuard": "f1720d8a6f2783ef822d5ea3d668c74e1145689fe8f89377d84f46978dea1e6e",
+      "openedPlotGuard": "b534d74267d6b5a5e5738a9e9336bd171cb27fe14301b746b6e9f0549905a653",
+      "moves": [
+        {
+          "id": "home_0",
+          "sourceGuard": "9ae97ad35329d61cdb3707fcdf3a2873446b97b3c4f8ea52ad2ca7ea38ca66a9",
+          "nativePrefab": "SM_Bld_Trailer_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -61,
+            "y": -3.972,
+            "z": 53
+          },
+          "to": {
+            "x": -35,
+            "y": -1.415760886142138,
+            "z": 16
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -36.92452,
+            "maxX": -33.07548,
+            "minZ": 11.230150000000002,
+            "maxZ": 20.769849999999998
+          },
+          "score": 3.1360270303468476,
+          "ground": {
+            "minimum": -1.8398651537600987,
+            "maximum": -1.430760886142138,
+            "range": 0.4091042676179608,
+            "maximumRelief": 0.85
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_1",
+          "sourceGuard": "48a5197261069008f5e9ec3b4a6a463b236c562548eb9cea11eefbebd68dd6d3",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -29,
+            "y": -3.948,
+            "z": 67
+          },
+          "to": {
+            "x": -26,
+            "y": -1.3872592990237973,
+            "z": 17
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -30.60962,
+            "maxX": -21.39038,
+            "minZ": 12.675262500000002,
+            "maxZ": 21.324740000000006
+          },
+          "score": 3.705611842037696,
+          "ground": {
+            "minimum": -1.8377487454913854,
+            "maximum": -1.4022592990237972,
+            "range": 0.43548944646758825,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_2",
+          "sourceGuard": "acb14911c9f5236982b16a46b52b5f264cce4b45750ee665cd683391e35c092d",
+          "nativePrefab": "SM_Bld_Military_Tent_02",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -45,
+            "y": -3.498,
+            "z": 53
+          },
+          "to": {
+            "x": -15,
+            "y": -1.325049652971013,
+            "z": 17
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -19.502094300000003,
+            "maxX": -10.497905699999997,
+            "minZ": 12.741610000000001,
+            "maxZ": 21.25839
+          },
+          "score": 4.699775641742855,
+          "ground": {
+            "minimum": -1.887173065457541,
+            "maximum": -1.3400496529710129,
+            "range": 0.5471234124865281,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_3",
+          "sourceGuard": "e96bc7fc5d82a7cd6780580a7f7abe8ed5535ca25d3afc9a44afae389caa5f06",
+          "nativePrefab": "SM_Bld_Trailer_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -61,
+            "y": -2.976,
+            "z": 37
+          },
+          "to": {
+            "x": -23,
+            "y": -1.8614788944512728,
+            "z": 25
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -27.771379999999994,
+            "maxX": -18.2286224,
+            "minZ": 23.071685799999997,
+            "maxZ": 26.928314200000003
+          },
+          "score": 1.6701993408893139,
+          "ground": {
+            "minimum": -2.0026782027927736,
+            "maximum": -1.8764788944512727,
+            "range": 0.12619930834150095,
+            "maximumRelief": 0.85
+          },
+          "nativeBottomOffset": 0
+        }
+      ],
+      "retire": [
+        {
+          "id": "market_awning_0",
+          "sourceGuard": "ffcd39378e7cbc2be4627c284d41b099386450e05296aa43981fecde94fc92cb",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_1",
+          "sourceGuard": "4e151fceb8716ec95e8ea51dff12b8a902b1ec6d527ea18b9816f7c960f45cb5",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_2",
+          "sourceGuard": "082a1a27e952902bf596c93e6f3dc674d96f43ca57544125616f20ec9b99ab27",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_3",
+          "sourceGuard": "a20a5ce3f374163e371d2b9cf682734d1409d7276c1c1348bc3ed737a42aface",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_0",
+          "sourceGuard": "d2f2ac162a50a51a27013a8a64f1dc0074499298735ff26419a57b6098301165",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_1",
+          "sourceGuard": "29bd7919a64b5242ef076ed9257fac8d6e62a37f2bd5c1ae4b6a81e3290761b1",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_2",
+          "sourceGuard": "0449f5691928dadd33aeeadbd45124b8685311a495f6aed90192a1883a8ad040",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_3",
+          "sourceGuard": "f00d5bf455e318427ac178b544ef67d829f67d5aa0a590c7fca7d33d7e1d8ddb",
+          "reason": "clear-authored-building-parcel"
+        }
+      ],
+      "district": "Housing grouped on existing dry gentle land with individual native foundations; public roads and all player parcels reserved.",
+      "nativeAcceptance": false,
+      "acceptedNativePlotGuard": "2e623af5fb8e1398bf31108287b9e18685dac79966edd57fb3520915a28810c6"
+    },
+    {
+      "id": "scrapTown",
+      "plotGuard": "79edd37a904f494c9c84d17f7c6e1ea463b350f280d343b91c78f29c399652cc",
+      "openedPlotGuard": "38610794e7686f05f73cf6e06664abf28110c1017a98df47c7719b55639ffec0",
+      "moves": [
+        {
+          "id": "home_0",
+          "sourceGuard": "703cd6faee44c75080b88f23f3422d94ba77747a57a04bf8954d81b21525aa6d",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -49,
+            "y": 2.953,
+            "z": 39
+          },
+          "to": {
+            "x": -47,
+            "y": 0.7846887412339577,
+            "z": -8
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -51.32108,
+            "maxX": -42.67892,
+            "minZ": -12.6061859,
+            "maxZ": -3.3938141
+          },
+          "score": 4.669511068086395,
+          "ground": {
+            "minimum": 0.3382182481985815,
+            "maximum": 0.7696892112339575,
+            "range": 0.431470963035376,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 4.699999998081239e-7
+        },
+        {
+          "id": "home_1",
+          "sourceGuard": "4d2acd5019bed16ebc2d9c1096e40351933e6f507d107843da3a8edb279424e4",
+          "nativePrefab": "SM_Bld_Trailer_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -49,
+            "y": 3.435,
+            "z": 55
+          },
+          "to": {
+            "x": -36,
+            "y": 1.0088654846615148,
+            "z": 5
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -40.7713776,
+            "maxX": -31.2286224,
+            "minZ": 3.0716857999999974,
+            "maxZ": 6.928314200000003
+          },
+          "score": 2.5777899896647813,
+          "ground": {
+            "minimum": 0.7701372660983645,
+            "maximum": 0.9938657846615148,
+            "range": 0.22372851856315024,
+            "maximumRelief": 0.85
+          },
+          "nativeBottomOffset": 2.9999999995311555e-7
+        },
+        {
+          "id": "home_2",
+          "sourceGuard": "c6e62367802fdd782c5139cdb617bb7842dfa48d5d51e436c7f56acb5c164ffe",
+          "nativePrefab": "SM_Bld_Military_Tent_02",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -33,
+            "y": 3.895,
+            "z": 55
+          },
+          "to": {
+            "x": -25,
+            "y": 1.231818195517514,
+            "z": 4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -29.502094300000003,
+            "maxX": -20.4979057,
+            "minZ": -0.25838999999999857,
+            "maxZ": 8.258389999999999
+          },
+          "score": 4.203080845455519,
+          "ground": {
+            "minimum": 0.6987960401900828,
+            "maximum": 1.2168181955175141,
+            "range": 0.5180221553274313,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_3",
+          "sourceGuard": "8f7b4dfa81579af5d575ba5d59db1af147233fc2dedf4cfe5b4a9222e847fbfc",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": -65,
+            "y": 2.519,
+            "z": 39
+          },
+          "to": {
+            "x": -36,
+            "y": 0.796886822748,
+            "z": -3
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -40.60962000000001,
+            "maxX": -31.39038,
+            "minZ": -7.3247399999999985,
+            "maxZ": 1.3247399999999985
+          },
+          "score": 2.979041029792878,
+          "ground": {
+            "minimum": 0.6443898538512143,
+            "maximum": 0.7818862327480001,
+            "range": 0.1374963788967858,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -5.899999999670058e-7
+        }
+      ],
+      "retire": [
+        {
+          "id": "market_awning_0",
+          "sourceGuard": "0dc3b534f512ce710d3edfc4995c09b0aa5d4afc27e28fa1491ee97c39ea42ea",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_1",
+          "sourceGuard": "6414197e0dc05721acd4bdd0806ee657c1ed02b151d4e79087b6b883f4a7ea90",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_2",
+          "sourceGuard": "2218a85d72a39edac0961ae444a7ea669c2ce7afdc74006267228e7726af64c3",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_3",
+          "sourceGuard": "c55d504e26065941e0e66f478575b399bfde77b46e14571e627f9b9f9233e55f",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_0",
+          "sourceGuard": "e13a83a281da0b2e62bbb182d2b34bb6acc8d1e4803d1be2109988688f8e70f8",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_1",
+          "sourceGuard": "ae00c9d973d83d321b687725f63fe9cd11a14f108a12ed0219411aac9995d4c2",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_2",
+          "sourceGuard": "c54d4d4c2ffffadc56b86fca35a080d4a316caac1b4337229e3057cbf2ebbc08",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_3",
+          "sourceGuard": "105a03d58ddeb42e0a0217297e8732177472387fee19fe31106578e61467806a",
+          "reason": "clear-authored-building-parcel"
+        }
+      ],
+      "district": "Housing grouped on existing dry gentle land with individual native foundations; public roads and all player parcels reserved.",
+      "nativeAcceptance": false,
+      "acceptedNativePlotGuard": "9e3ff438f6cd29f0b64fca814024ffd3d48b9ac145a7fd168828583f5ea851d8"
+    },
+    {
+      "id": "relayStation",
+      "plotGuard": "595d8ec8703373a3d0a1013c11b51bd6b505d9c2796625b8fe2acd0960121564",
+      "openedPlotGuard": "13b3fee50308351c53e02e6a2dd651ec828c5f51bbb6a38969040d49bf4d3c7c",
+      "moves": [
+        {
+          "id": "home_0",
+          "sourceGuard": "af1172d99a90676fff3476439c198c930bc3561a14169874734df89d81005fb1",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": 2.223,
+            "z": -45
+          },
+          "to": {
+            "x": -25,
+            "y": -0.6497990316698287,
+            "z": -31
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -29.321080000000002,
+            "maxX": -20.678919999999998,
+            "minZ": -35.6061859,
+            "maxZ": -26.3938141
+          },
+          "score": 6.345398915730302,
+          "ground": {
+            "minimum": -1.3682333737943486,
+            "maximum": -0.6647990316698287,
+            "range": 0.7034343421245199,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_1",
+          "sourceGuard": "9e949b0a815ebbbd32f8553d2df67ecac7ef4e8a032034d33cbdc0fd38d11ea9",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 35,
+            "y": 0.735,
+            "z": -61
+          },
+          "to": {
+            "x": -14,
+            "y": -0.20658476723553937,
+            "z": -35
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -18.60962,
+            "maxX": -9.39038,
+            "minZ": -39.324740000000006,
+            "maxZ": -30.675262500000002
+          },
+          "score": 6.1348852274656,
+          "ground": {
+            "minimum": -1.0035414926691737,
+            "maximum": -0.2215846672355393,
+            "range": 0.7819568254336344,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 1.0000000005838672e-7
+        },
+        {
+          "id": "home_2",
+          "sourceGuard": "e9bfd4e2203eb60e285488d12f3a7f7ad388d662d4a28b1483af5bc1c4d49119",
+          "nativePrefab": "SM_Bld_Quarantine_Tent_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": 2.756,
+            "z": -61
+          },
+          "to": {
+            "x": -5,
+            "y": 0.12102380998025662,
+            "z": -36
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -7.80104,
+            "maxX": -2.1989599999999996,
+            "minZ": -39.95782,
+            "maxZ": -32.0421829
+          },
+          "score": 4.4426066333301115,
+          "ground": {
+            "minimum": -0.5242001070786979,
+            "maximum": 0.10602361998025689,
+            "range": 0.6302237270589548,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -1.8999999973345894e-7
+        },
+        {
+          "id": "home_3",
+          "sourceGuard": "fef5ce137460a79bac3c345e57585c84fde74cbb90caacfbae52d69d1009be3d",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 19,
+            "y": 0.01,
+            "z": -61
+          },
+          "to": {
+            "x": -13,
+            "y": -0.5891353958053611,
+            "z": -46
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -17.6096191,
+            "maxX": -8.39038,
+            "minZ": -50.324740000000006,
+            "maxZ": -41.6752625
+          },
+          "score": 5.028396929335467,
+          "ground": {
+            "minimum": -1.197710324128334,
+            "maximum": -0.6041354600053611,
+            "range": 0.5935748641229729,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -6.419999999847381e-8
+        }
+      ],
+      "retire": [
+        {
+          "id": "market_awning_0",
+          "sourceGuard": "c4a2d1c1cbccaed76c3592a5f93043dc6e14a48f60576d1deb634e121be10443",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_1",
+          "sourceGuard": "369a8378219b5e1210323862ab10db41858fa5047c85f91607076077b7c3e0c0",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_2",
+          "sourceGuard": "efc76389b148a96856f247676ba92b50651c308adc53a3a15346499af8a15dcf",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_3",
+          "sourceGuard": "426b723abe7a217ea776e396cbe9dc7d08975cda2000f0a5e6fdcbd0a8758e8a",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_0",
+          "sourceGuard": "a181c0d264fedc2e601ded5db6276cd4d49603f389da94e17b7c1f8cd8ac76dc",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_1",
+          "sourceGuard": "4defb7f534eb399b9f2c32b0f8c7a6516397e62d257b9f2faedcd53a4bcd9a1f",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_2",
+          "sourceGuard": "adae964bcc64f403eeae6ded81708eda245382d1344bd7bf27fa8271ff965b74",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_3",
+          "sourceGuard": "d82bdf5e382836b73e4de3e59194c11c1707865cd8b12904108f7fcb44e52500",
+          "reason": "clear-authored-building-parcel"
+        }
+      ],
+      "district": "Housing grouped on existing dry gentle land with individual native foundations; public roads and all player parcels reserved.",
+      "nativeAcceptance": false,
+      "acceptedNativePlotGuard": "ed2357fa85e96b0ade5297b357434f8f36e3c2bb86b00c3db9aebad09ad5f29c"
+    },
+    {
+      "id": "sluiceCity",
+      "plotGuard": "b36738cfe3f364a3891146dadcd434bae6a2862e5216f0487c3a44c421853d30",
+      "openedPlotGuard": "964ed41945ff770d8d5840ac74d1be5e50d6031289ecab28eb4542a415609a10",
+      "moves": [
+        {
+          "id": "home_0",
+          "sourceGuard": "1b529ca41bed56aced4940f8ecc5f7b39a07abfe102c807b537b330a2d25b8bc",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": -3.521,
+            "z": -27
+          },
+          "to": {
+            "x": -57,
+            "y": -2.0131205199999997,
+            "z": -13
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -61.32108,
+            "maxX": -52.67892,
+            "minZ": -17.6061859,
+            "maxZ": -8.393817899999998
+          },
+          "score": 4.532683032488773,
+          "ground": {
+            "minimum": -2.3653644561315,
+            "maximum": -2.02812052,
+            "range": 0.3372439361315003,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_1",
+          "sourceGuard": "a458e99c65d544588a85896d84c804083888654f8d3e8ee055d8c76d57dc1c96",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 51,
+            "y": -2.869,
+            "z": -43
+          },
+          "to": {
+            "x": -46,
+            "y": -1.9872446372265793,
+            "z": -8
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -50.60962,
+            "maxX": -41.39038,
+            "minZ": -12.324739999999998,
+            "maxZ": -3.6752600000000015
+          },
+          "score": 2.431495693735622,
+          "ground": {
+            "minimum": -2.0282071430801274,
+            "maximum": -2.002244637226579,
+            "range": 0.0259625058535482,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_2",
+          "sourceGuard": "6255dcc9b185b59f3de7dbfb3a37e14656c2acb5472b12cd18db0aab6f756f98",
+          "nativePrefab": "SM_Bld_Military_Tent_02",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 35,
+            "y": -2.102,
+            "z": -59
+          },
+          "to": {
+            "x": -45,
+            "y": -2.1530607149083383,
+            "z": -30
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -49.502094299999996,
+            "maxX": -40.4979057,
+            "minZ": -34.25839,
+            "maxZ": -25.74161
+          },
+          "score": 6.2153102193506635,
+          "ground": {
+            "minimum": -2.6352389178193434,
+            "maximum": -2.1680607149083384,
+            "range": 0.467178202911005,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        },
+        {
+          "id": "home_3",
+          "sourceGuard": "b91abab6aa80da18e93b7dbb15046bb3d197301f897afbd0286221bacf5324df",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 19,
+            "y": -0.547,
+            "z": -27
+          },
+          "to": {
+            "x": -46,
+            "y": -1.9927458330354815,
+            "z": -19
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": -50.6096191,
+            "maxX": -41.39038,
+            "minZ": -23.3247414,
+            "maxZ": -14.6752586
+          },
+          "score": 4.159063356251538,
+          "ground": {
+            "minimum": -2.225308063955859,
+            "maximum": -2.0077458330354814,
+            "range": 0.21756223092037752,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": 0
+        }
+      ],
+      "retire": [
+        {
+          "id": "market_awning_0",
+          "sourceGuard": "41b5c9b3019308c9aa57e626b3e75b6ad9de5b5ffc1265e0576097d103c0ddfc",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_1",
+          "sourceGuard": "f59dc753ab5a7fb1df2dcb7475dc86191ae704406c4e63734a3de66176f0adf7",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_2",
+          "sourceGuard": "1ca22cd1d474a8d951390fe6ea4f667aaa4e788256f467a1f7e4f29da92e55cb",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_3",
+          "sourceGuard": "af53a1b144e2765f85042f882eb79b78255e27ac22140c47943a248e165e65f2",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_0",
+          "sourceGuard": "3580fc213bb55e91883c87961497025e4054c3ebc26def192c22f0e374b04cf2",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_1",
+          "sourceGuard": "b13a75bb107b9402ae568e13926cae155cb3b4683b3931fd722dd8f18a53f8a5",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_2",
+          "sourceGuard": "40b4397a71daca87b4ae7e50b049f5cfae7aed0c02d61d7415e2406cb0370fcb",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_3",
+          "sourceGuard": "0257afce2f2be6f245abfe076f70d375e4a4f6bca62a891e0c9be740ae06ebc7",
+          "reason": "clear-authored-building-parcel"
+        }
+      ],
+      "district": "Housing grouped on existing dry gentle land with individual native foundations; public roads and all player parcels reserved.",
+      "nativeAcceptance": false,
+      "acceptedNativePlotGuard": "103b237e03f80e29ea2703fb66a2153a0c183ca92ee35aed899f7c1f17233e99"
+    },
+    {
+      "id": "secondHaven",
+      "plotGuard": "cffc03082c5696c53906d6dda1b0656b697f33c9e6fd201c0005941fabdd4715",
+      "openedPlotGuard": "e0c26b29286222af77dedf08989865de6596914af22d0c3afbf73f0d22c0e8ed",
+      "moves": [
+        {
+          "id": "home_0",
+          "sourceGuard": "184beba6ae7975b2b05b0760baae59432ece1e67aa6d8223d59ecb1e77812904",
+          "nativePrefab": "SM_Bld_Quarantine_Tent_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 17,
+            "y": 1.763,
+            "z": 19
+          },
+          "to": {
+            "x": 45,
+            "y": 4.418473954654414,
+            "z": -33
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": 42.1989574,
+            "maxX": 47.8010426,
+            "minZ": -36.9578171,
+            "maxZ": -29.0421829
+          },
+          "score": 4.103772017056126,
+          "ground": {
+            "minimum": 4.094934626192447,
+            "maximum": 4.403473854654415,
+            "range": 0.30853922846196813,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -9.999999983634211e-8
+        },
+        {
+          "id": "home_1",
+          "sourceGuard": "0d5151fffc976889ccba1baf06f8c81de28e9702ec7ed04e75f2607a51c8ebc5",
+          "nativePrefab": "SM_Bld_House_03",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 17,
+            "y": 2.321,
+            "z": 35
+          },
+          "to": {
+            "x": 36,
+            "y": 4.173591549621824,
+            "z": -35
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": 31.3903809,
+            "maxX": 40.60962,
+            "minZ": -39.3247414,
+            "maxZ": -30.67526
+          },
+          "score": 3.817215951778393,
+          "ground": {
+            "minimum": 3.8023091783553404,
+            "maximum": 4.158591389621824,
+            "range": 0.35628221126648363,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -1.5999999991578306e-7
+        },
+        {
+          "id": "home_2",
+          "sourceGuard": "87e109e32d19ef6ff21ba9540ee3bc730198c6771a064fa93a0904e5bccd2ca2",
+          "nativePrefab": "SM_Bld_Quarantine_Tent_01",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 65,
+            "y": 7.379,
+            "z": 51
+          },
+          "to": {
+            "x": 37,
+            "y": 4.095498955574305,
+            "z": -25
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3.142,
+            "z": 0
+          },
+          "bounds": {
+            "minX": 34.19896,
+            "maxX": 39.80104,
+            "minZ": -28.9578171,
+            "maxZ": -21.0421829
+          },
+          "score": 4.1555191762876476,
+          "ground": {
+            "minimum": 3.542263828054237,
+            "maximum": 4.080498405574305,
+            "range": 0.5382345775200683,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -5.500000002101046e-7
+        },
+        {
+          "id": "home_3",
+          "sourceGuard": "fcfeedd04d615dcc159f0ffbfc2c7bd6dc4e8ddee0e84d750add0595fc9984fb",
+          "nativePrefab": "SM_Bld_Military_Tent_02",
+          "nativeScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "from": {
+            "x": 33,
+            "y": 2.937,
+            "z": 19
+          },
+          "to": {
+            "x": 35,
+            "y": 3.9787666870790104,
+            "z": -46
+          },
+          "rotation": {
+            "x": 0,
+            "y": 1.572,
+            "z": 0
+          },
+          "bounds": {
+            "minX": 30.7380314,
+            "maxX": 39.26197,
+            "minZ": -50.5054789,
+            "maxZ": -41.4945221
+          },
+          "score": 3.694769940149557,
+          "ground": {
+            "minimum": 3.7591032536804843,
+            "maximum": 3.9637663770790104,
+            "range": 0.2046631233985261,
+            "maximumRelief": 1.25
+          },
+          "nativeBottomOffset": -3.0999999989234084e-7
+        }
+      ],
+      "retire": [
+        {
+          "id": "market_awning_0",
+          "sourceGuard": "624315e0f35aa0082ac976295746b51ce120cf672b3325f15e021f0ea6869a60",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_1",
+          "sourceGuard": "02c5f43fd60ba7b7ad1a1c7fa0d06bf716feb616c2896d2a48ad09e185abb08a",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_2",
+          "sourceGuard": "0ef468c87b137563894618c899e88dd42e3cbd11d6b7d0ad41c65a652aa51843",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_awning_3",
+          "sourceGuard": "71c9cd82f16f1276505c1542c5310e096e3173e910426bfd7fd7ba51c199fdb2",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_0",
+          "sourceGuard": "50a5e122069ac8fb4038aec24c7e917c1b40874d897332ef41279bd9d7d6b922",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_1",
+          "sourceGuard": "ae1004046bcc62c451ae3dc88f47af5734a9fe86b75c77ff65d70b7b469223cd",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_2",
+          "sourceGuard": "3060e737d9ad4163c28f64a67b37f25a70db28ef902d0bc03c5c78686a35724b",
+          "reason": "clear-authored-building-parcel"
+        },
+        {
+          "id": "market_crate_3",
+          "sourceGuard": "53e307b27ddd2a276a6d60e5e5c1af3cabe5d17704133891ca951e34d67988f1",
+          "reason": "clear-authored-building-parcel"
+        }
+      ],
+      "district": "Housing grouped on existing dry gentle land with individual native foundations; public roads and all player parcels reserved.",
+      "nativeAcceptance": false,
+      "acceptedNativePlotGuard": "7431db9cf7cdd0532800ad9caeb99f2c96345701e355dd1e5cb8cbed92c1122f"
+    }
+  ],
+  "nativeAcceptance": false
+}

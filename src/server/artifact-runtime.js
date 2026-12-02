@@ -3,7 +3,8 @@
 // Server-owned support mechanics. Time is injected so expiry and reconnects can
 // be tested without sleeping; no client-provided status fields are accepted.
 const RULES = Object.freeze({
-  hydrationPerMinute: 1, waterRestore: 40, foodHeal: 10,
+  cloudRevealMs: 1000,
+  foodHeal: 10,
   stimDurationMs: 10000, stimApRegenPct: 0.2,
   wetDurationMs: 30000, stunDurationMs: 1200, stunCooldownMs: 5000,
   traceDurationMs: 5000, footstepDistance: 1.8, footstepRadius: 14
@@ -15,11 +16,18 @@ function sanitizeArtifactRuntime(input = {}, now = Date.now()) {
   const src = input && typeof input === 'object' ? input : {};
   const until = (key, limit) => clamp(number(src[key]), 0, now + limit);
   return {
-    hydration: clamp(number(src.hydration, 100), 0, 100),
     stimUntil: until('stimUntil', RULES.stimDurationMs * 2),
     wetUntil: until('wetUntil', RULES.wetDurationMs),
     stunnedUntil: until('stunnedUntil', RULES.stunDurationMs),
-    stunCooldownUntil: until('stunCooldownUntil', RULES.stunCooldownMs)
+    stunCooldownUntil: until('stunCooldownUntil', RULES.stunCooldownMs),
+    mournerScreamImmuneUntil: until('mournerScreamImmuneUntil', 8000),
+    radioprotectorUntil: until('radioprotectorUntil', 300000),
+    sorbentUntil: until('sorbentUntil', 20000),
+    antiradCooldownUntil: until('antiradCooldownUntil', 180000),
+    radiationFilterUntil: until('radiationFilterUntil', 30000),
+    radiationRate: clamp(number(src.radiationRate), 0, 500),
+    activeGlobalUntil: until('activeGlobalUntil', 2000),
+    activeCooldowns: src.activeCooldowns && typeof src.activeCooldowns === 'object' ? Object.fromEntries(Object.entries(src.activeCooldowns).map(([id, value]) => [String(id).slice(0, 96), clamp(number(value), 0, now + 120000)])) : {}
   };
 }
 
@@ -34,8 +42,7 @@ function isArtifactStunned(player, now = Date.now()) {
 
 function artifactApMultiplier(player, now = Date.now()) {
   const state = runtime(player);
-  return (state.hydration <= 0 ? 0.75 : 1)
-    * (state.stimUntil > now ? 1 + RULES.stimApRegenPct : 1);
+  return state.stimUntil > now ? 1 + RULES.stimApRegenPct : 1;
 }
 
 function startArtifactStim(player, effects = {}, now = Date.now()) {
@@ -44,7 +51,6 @@ function startArtifactStim(player, effects = {}, now = Date.now()) {
 }
 
 function consumableProblem(player, itemId, effects = {}) {
-  if (itemId === 'water') return runtime(player).hydration >= 100 ? 'Запас воды в организме полный.' : '';
   if (itemId === 'food') {
     if (effects.flags?.foodHealingDisabled) return 'Роса не позволяет восстанавливать здоровье едой.';
     return number(player.hp) >= number(player.maxHp, 100) ? 'Персонаж уже здоров.' : '';
@@ -56,20 +62,13 @@ function consumeArtifactProvision(player, itemId, effects = {}) {
   const error = consumableProblem(player, itemId, effects);
   if (error) return { ok: false, error };
   const before = number(player.hp);
-  const state = runtime(player);
-  const hydrationBefore = state.hydration;
-  if (itemId === 'water') state.hydration = Math.min(100, state.hydration + RULES.waterRestore);
-  else player.hp = Math.min(number(player.maxHp, 100), before + RULES.foodHeal);
-  return { ok: true, healed: number(player.hp) - before, hydrated: state.hydration - hydrationBefore };
+  player.hp = Math.min(number(player.maxHp, 100), before + RULES.foodHeal);
+  return { ok: true, healed: number(player.hp) - before };
 }
 
 function tickArtifactRuntime(player, effects = {}, wet = false, now = Date.now()) {
   const state = runtime(player);
-  const dt = clamp((now - number(player.lastArtifactRuntimeAt, now)) / 1000, 0, 2.5);
-  player.lastArtifactRuntimeAt = now;
   if (player.dead || player.downed || player.onGlobalMap) return;
-  state.hydration = Math.max(0, state.hydration - dt * RULES.hydrationPerMinute / 60
-    * (1 + clamp(number(effects.waterUsePct), -0.5, 1.5)));
   if (wet) state.wetUntil = now + RULES.wetDurationMs;
 }
 
@@ -128,16 +127,55 @@ function artifactFootstep(player, effects = {}, now = Date.now()) {
     * (1 + clamp(number(effects.movementNoisePct), -0.8, 1));
 }
 
+// Breaking concealment leaves the damaging cloud and other active buffs intact.
+function breakArtifactInvisibility(player, now = Date.now()) {
+  const state = player?.artifactRuntime;
+  if (!state) return false;
+  const wasInvisible = Number(state.invisibleUntil || 0) > now;
+  if (state.activeCloud?.until > now) state.cloudRevealUntil = now + RULES.cloudRevealMs;
+  state.invisibleUntil = 0;
+  state.invisibleKind = '';
+  return wasInvisible;
+}
+
+function updateArtifactCloudInvisibility(player, now = Date.now()) {
+  const state = player?.artifactRuntime;
+  if (!state) return false;
+  // A separate concealment ability keeps its own lifetime.
+  if (state.invisibleKind && state.invisibleKind !== 'dew' && state.invisibleUntil > now) return false;
+  const wasInvisible = Number(state.invisibleUntil || 0) > now
+    || (state.invisibleKind === 'dew' && Number(state.invisibleUntil || 0) > 0);
+  const cloud = state.activeCloud;
+  const inside = cloud?.until > now && !player.dead && !player.downed && !player.onGlobalMap
+    && player.roomId === cloud.roomId
+    && Math.hypot(player.x - cloud.x, player.z - cloud.z) <= cloud.radius;
+  if (inside && !(state.cloudRevealUntil > now)) {
+    state.invisibleKind = 'dew';
+    state.invisibleUntil = cloud.until;
+  } else if (state.invisibleKind === 'dew') {
+    state.invisibleUntil = 0;
+    state.invisibleKind = '';
+  }
+  return wasInvisible !== (Number(state.invisibleUntil || 0) > now);
+}
+
 function publicArtifactRuntime(player, now = Date.now()) {
   const state = runtime(player);
   return {
-    hydration: Math.round(state.hydration * 10) / 10,
+    serverTime: now,
+    activeGlobalUntil: number(state.activeGlobalUntil),
     stimSeconds: Math.max(0, (state.stimUntil - now) / 1000),
     wetSeconds: Math.max(0, (state.wetUntil - now) / 1000),
-    stunSeconds: Math.max(0, (state.stunnedUntil - now) / 1000)
+    stunSeconds: Math.max(0, (state.stunnedUntil - now) / 1000),
+    mournerProtectionSeconds: Math.max(0, (number(state.mournerScreamImmuneUntil) - now) / 1000),
+    radioprotectorSeconds: Math.max(0, (state.radioprotectorUntil - now) / 1000),
+    sorbentSeconds: Math.max(0, (state.sorbentUntil - now) / 1000),
+    antiradCooldownSeconds: Math.max(0, (state.antiradCooldownUntil - now) / 1000),
+    radiationRate: Number(state.radiationRate || 0),
+    activeCooldowns: { ...(state.activeCooldowns || {}) }
   };
 }
 
 module.exports = { RULES, sanitizeArtifactRuntime, isArtifactStunned, artifactApMultiplier,
   startArtifactStim, consumableProblem, consumeArtifactProvision, tickArtifactRuntime,
-  applyArtifactElectricHit, isWetEnvironment, displaceArtifactPlayer, artifactFootstep, publicArtifactRuntime };
+  applyArtifactElectricHit, isWetEnvironment, displaceArtifactPlayer, artifactFootstep, publicArtifactRuntime, breakArtifactInvisibility, updateArtifactCloudInvisibility };

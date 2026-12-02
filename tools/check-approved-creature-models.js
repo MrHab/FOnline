@@ -15,27 +15,10 @@ const ROOT = path.resolve(__dirname, '..');
 const MODEL_DIRECTORY = path.join(ROOT, 'public', 'assets', 'models', 'wasteland');
 const MANIFEST_FILE = path.join(MODEL_DIRECTORY, MANIFEST_NAME);
 const COLLIDER_FILE = path.join(MODEL_DIRECTORY, 'model-colliders.json');
-const UNITY_ENEMY_MODELS_FILE = path.join(ROOT, 'unity-client', 'Assets', 'Scripts', 'Game', 'RoaEnemyModels.cs');
 const SERVER_RUNTIME_FILE = path.join(ROOT, 'server.js');
 const REQUIRED_ACTIONS = ['attack', 'death', 'hurt', 'idle', 'run', 'walk'];
-// Unity model keys that must render each approved creature GLB.
-const UNITY_MODEL_KEY_BY_CREATURE = {
-  brahmin: 'friendlyBrahmin',
-  npc_gecko: 'enemyGecko',
-  npc_fire_gecko: 'enemyFireGecko',
-  npc_ash_wolf: 'enemyAshWolf',
-  npc_radscorpion: 'enemyRadscorpion',
-  npc_mutant_ant: 'enemyMutantAnt',
-  npc_lantern_stag: 'kromkaLantern',
-  npc_rykhlyak: 'kromkaRykhlyak',
-  npc_rat: 'kromkaRat',
-  npc_super_mutant: 'enemySuperMutant'
-};
 const EXPECTED_BOUNDS = {
-  brahmin: {
-    center: { x: 0, y: 0.570542, z: 0.157249 },
-    size: { x: 1.695023, y: 1.087041, z: 1.238178 }
-  },
+
   npc_gecko: {
     center: { x: -0.000077, y: 0.653827, z: -0.17729 },
     size: { x: 1.415697, y: 1.257459, z: 1.876276 }
@@ -239,31 +222,16 @@ for (const definition of APPROVED_CREATURES) {
   totalChannels += channelCount;
 }
 
-// Unity resolves creature model keys to runtime GLBs through RoaEnemyModels.Urls.
-const unityEnemyModels = fs.readFileSync(UNITY_ENEMY_MODELS_FILE, 'utf8');
-assert(
-  unityEnemyModels.includes('private const string Wasteland = "/assets/models/wasteland/";'),
-  'Unity creature models no longer load from the runtime wasteland directory'
-);
-const unityModelFileByKey = new Map(Array.from(
-  unityEnemyModels.matchAll(/\{\s*"(\w+)",\s*Wasteland\s*\+\s*"([^"]+\.glb)"\s*\}/g),
-  match => [match[1], match[2]]
-));
-for (const definition of APPROVED_CREATURES) {
-  const key = UNITY_MODEL_KEY_BY_CREATURE[definition.id];
-  assert(key, `${definition.id} has no Unity model key`);
-  assert.strictEqual(
-    unityModelFileByKey.get(key),
-    definition.outputFile,
-    `approved creature loader integration is missing: Unity key ${key}`
-  );
-}
+// Historical approved donors keep their exact hash/topology contracts above.
+// Their source-string loader assertions are obsolete: eight Kromka species now
+// have dedicated surfaces. Actual Unity loading, skin sampling and placeholder
+// removal are exercised by RoaCreatureModelProbe, not by parsing C# spelling.
 
 const serverRuntime = fs.readFileSync(SERVER_RUNTIME_FILE, 'utf8');
 const serverIdentityStart = serverRuntime.indexOf('const SERVER_ENEMY_MODEL_KEY_BY_VISUAL');
 const serverIdentityEnd = serverRuntime.indexOf('\nconst SERVER_ENEMY_FACTION_BY_LOOT_TIER', serverIdentityStart);
 assert(serverIdentityStart >= 0 && serverIdentityEnd > serverIdentityStart, 'server enemy GLB identity block is missing');
-const serverIdentitySandbox = {};
+const serverIdentitySandbox = { lairPresentation: require('../src/server/lair-presentation') };
 vm.runInNewContext(
   `${serverRuntime.slice(serverIdentityStart, serverIdentityEnd)}\n`
     + 'this.resolveServerEnemyGlbModel = serverEnemyModelKeyForIdentity;\n'
@@ -285,7 +253,12 @@ assert.strictEqual(
   }),
   'kromkaRykhlyak'
 );
-assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ role: 'animal' }), 'friendlyBrahmin');
+assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ role: 'animal' }), '');
+assert.strictEqual(serverIdentitySandbox.resolveServerExplicitActorGlbModel('brahmin'), '');
+assert.strictEqual(serverIdentitySandbox.resolveServerExplicitActorGlbModel('brahmin.glb'), '');
+assert.strictEqual(serverIdentitySandbox.resolveServerExplicitActorGlbModel('kromkaLantern'), 'kromkaLantern');
+assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ modelKey: 'kromkaLantern', role: 'animal' }), 'kromkaLantern');
+assert.strictEqual(serverIdentitySandbox.resolveServerExplicitActorGlbModel('/assets/models/wasteland/npc_lantern_cow.glb'), 'kromkaLantern');
 assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ role: 'merchant' }), 'caravanMerchant');
 assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ role: 'guard', faction: 'old_klim' }), 'klimPatrolGuard');
 assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ role: 'civilian' }), 'wastelandSettler');
@@ -294,16 +267,6 @@ assert.strictEqual(serverIdentitySandbox.resolveServerExplicitActorGlbModel('cra
 assert.strictEqual(serverIdentitySandbox.resolveServerExplicitActorGlbModel('/assets/models/wasteland/crate.glb'), '');
 assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ modelKey: 'legacy_generated_raider_body' }), '');
 assert.strictEqual(serverIdentitySandbox.resolveServerEnemyGlbModel({ modelKey: 'crate' }), '');
-// The server publishes Kromka creature keys; Unity must render them with the approved GLBs.
-for (const [identity, file] of [
-  [{ name: 'Радскорпион' }, 'npc_rykhlyak.glb'],
-  [{ species: 'ash_wolf' }, 'npc_ash_wolf.glb'],
-  [{ modelKey: 'enemy_fire_gecko' }, 'npc_fire_gecko.glb'],
-  [{ role: 'animal' }, 'brahmin.glb']
-]) {
-  const key = serverIdentitySandbox.resolveServerEnemyGlbModel(identity);
-  assert.strictEqual(unityModelFileByKey.get(key), file, `Unity renders server creature key ${key} without ${file}`);
-}
 
 const encounterNormalizerSource = serverRuntime.slice(
   serverRuntime.indexOf('function normalizeServerEncounterActor'),

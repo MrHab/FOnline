@@ -115,7 +115,7 @@
       "actors": [
         {"tx": 16, "tz": 18, "creatureTypeId": "mourner", "name": "Плакальщик", "faction": "plakalshchiki", "role": "animal", "hostileToPlayer": true},
         {"tx": 19, "tz": 16, "creatureTypeId": "mourner", "name": "Плакальщик", "faction": "plakalshchiki", "role": "animal", "hostileToPlayer": true},
-        {"tx": 22, "tz": 18, "creatureTypeId": "mourner", "name": "Плакальщик: «Я здесь!»", "faction": "plakalshchiki", "role": "animal", "hostileToPlayer": true, "hp": 46},
+        {"tx": 22, "tz": 18, "creatureTypeId": "mourner", "name": "Плакальщик", "faction": "plakalshchiki", "role": "animal", "hostileToPlayer": true, "hp": 46},
         {"tx": 18, "tz": 22, "creatureTypeId": "gari", "name": "Гарь под приманкой", "faction": "gari", "role": "animal", "hostileToPlayer": true},
         {"tx": 21, "tz": 22, "creatureTypeId": "gari", "name": "Гарь под приманкой", "faction": "gari", "role": "animal", "hostileToPlayer": true}
       ]

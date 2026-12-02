@@ -13,6 +13,7 @@ const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const h = require('./check-combat-runtime');
+const http = require('node:http');
 const zoneWalk = require('./lib/zone-walk');
 const { zoneById } = require('../src/server/zone-graph');
 const { createZoneRuntime } = require('../src/server/zone-runtime');
@@ -36,6 +37,15 @@ fs.writeFileSync(path.join(scratch, 'pve-areas.json'), JSON.stringify({
 process.env.KROMKA_PVE_AREAS_FILE = path.join(scratch, 'pve-areas.json');
 const accounts = {};
 const { world } = zoneWalk;
+const getJson = route => new Promise((resolve, reject) => {
+  http.get(h.baseUrl() + route, response => {
+    let body = '';
+    response.on('data', chunk => { body += chunk; });
+    response.on('end', () => {
+      try { resolve(JSON.parse(body)); } catch (error) { reject(error); }
+    });
+  }).on('error', reject);
+});
 const size = graph.grid.zoneKm;
 const centreOf = zone => ({ x: (zone.col + 0.5) * size, y: (zone.row + 0.5) * size });
 const nodePoint = id => {
@@ -63,22 +73,29 @@ const grounds = groundsOf(groundsZone).area;
 
 // Событие прежнего устройства: своя комната шаблона, точка — середина зоны. Живёт недолго.
 const template = events.templates[0];
-const now = Date.now();
-const event = createPublicEvent(template, { now, rules: events.rules, point: centreOf(eventZone), id: 'pubev_zone_check' });
-event.warningAt = now + 20000;
-event.expiresAt = now + 30000;
-// Эта проверка смотрит истечение события, а не пятиминутное продление сундука
-// после случайной зачистки отряда другими жителями зоны.
-event.claimGraceGivenAt = now;
-assert.notEqual(event.roomId, eventZone.id, 'the seeded event still points into its own room');
+assert.equal(template.kind, 'raiderBase', 'the fixture exercises a raider base');
 const anchors = eventDef.zone.eventAnchors.map(world);
 const nearestAnchor = point => Math.min(...anchors.map(anchor => Math.hypot(point.x - anchor.x, point.z - anchor.z)));
+const eventObserver = [eventDef.entryFromWorld, eventDef.entryFromNorth, eventDef.entryFromEast,
+  eventDef.entryFromSouth, eventDef.entryFromWest].filter(Boolean).map(world)
+  .find(point => nearestAnchor(point) >= 40);
+assert(eventObserver, 'there must be an arrival clear of every event anchor');
 
 function seedEvent() {
+  const now = Date.now();
+  const event = createPublicEvent(template, { now, rules: events.rules, point: centreOf(eventZone), id: 'pubev_zone_check' });
+  // Start the event lifetime only after the test accounts have been created.
+  const startupBudget = Math.max(30000, Number(process.env.COMBAT_RUNTIME_WAIT_MS || 30000));
+  event.expiresAt = now + startupBudget + 35000;
+  event.warningAt = event.expiresAt - 10000;
+  // Проверка смотрит истечение события без продления срока из-за зачистки.
+  event.claimGraceGivenAt = now;
+  assert.notEqual(event.roomId, eventZone.id, 'the seeded event still points into its own room');
   const savesPath = path.join(h.DATA_DIR, 'saves.json');
   const saves = JSON.parse(fs.readFileSync(savesPath));
   saves.publicEvents = { version: 1, lastSpawnAt: now, startedAt: now, counter: 1, events: { [event.id]: event } };
   fs.writeFileSync(savesPath, JSON.stringify(saves));
+  return event;
 }
 
 async function changeLocation(account, payload) {
@@ -107,10 +124,10 @@ async function until(label, probe, timeoutMs = 15000) {
 
 (async () => {
   await h.bootstrapCharacters(accounts);
-  seedEvent();
+  const event = seedEvent();
   // Игроки — поодаль от точки события: встреча у игрока под ногами не встаёт.
-  zoneWalk.placeInZone(h, accounts, 'untargeted', eventZone.id, world(eventDef.entryFromWorld));
-  zoneWalk.placeInZone(h, accounts, 'harvest', eventZone.id, world(eventDef.entryFromWorld));
+  zoneWalk.placeInZone(h, accounts, 'untargeted', eventZone.id, eventObserver);
+  zoneWalk.placeInZone(h, accounts, 'harvest', eventZone.id, eventObserver);
   zoneWalk.placeInZone(h, accounts, 'trade', groundsZone.id, world(groundsDef.entryFromWorld));
   // Ключи собирает конструктор городов: ставим писаря на площадь, у доски работ.
   const keysCityDef = zoneWalk.cityDefinition('settlement');
@@ -126,11 +143,35 @@ async function until(label, probe, timeoutMs = 15000) {
     assert(!(walker.join.worldState?.portals || []).length, 'zones carry no portals to points of the world');
     assert.equal(walker.join.worldState?.publicEvent?.id, event.id, 'the zone shows the event that stands in it');
     assert.equal(walker.join.worldState?.publicEvent?.roomId, eventZone.id, 'the event of the old kind has moved into its zone');
-    const boss = await until('the leader of the event stands at an event point of the zone', () =>
-      [...view.enemies.values()].find(row => !row.dead && row.name === template.boss.displayName));
+    const localBase = walker.join.worldState?.alife?.sites?.find(site => site.id === event.id);
+    assert(localBase && localBase.kind === 'raiderBase' && localBase.locationId === eventZone.id,
+      'the local map receives a raider base icon');
+    assert(Math.hypot(walker.join.x - localBase.x, walker.join.z - localBase.z) >= 25,
+      'the observer stays clear of the encounter spawn radius');
+    console.log(`Event ${event.id} has ${Math.round((event.expiresAt - Date.now()) / 1000)} s left on first entry.`);
+    const worldMap = await getJson('/api/world-map');
+    const globalBase = worldMap.map?.zones?.find(zone => zone.id === eventZone.id)?.alifeSites?.find(site => site.id === event.id);
+    assert(globalBase && globalBase.kind === 'raiderBase', 'the global map receives the raider base icon');
+    assert(Math.abs(globalBase.u - (localBase.x + 160) / 320) < 0.001
+      && Math.abs(globalBase.v - (160 - localBase.z) / 320) < 0.001,
+    'global and local raider base icons point to the same encounter anchor');
+    let eventSample;
+    const { boss, crew } = await until('the event leader and his crew occupy the anchor', async () => {
+      const { state } = await h.socketAck(walker.socket, 'requestWorldState', { reason: 'observeEventBoss' });
+      const actors = state?.enemies || [];
+      const boss = actors.find(row => !row.dead && row.name === template.boss.displayName);
+      const crew = actors.filter(row => !row.dead && row.hostileToPlayer !== false && nearestAnchor(row) <= 30);
+      eventSample = {
+        event: state?.publicEvent?.id, remainingMs: event.expiresAt - Date.now(),
+        nearbyActors: actors.filter(row => nearestAnchor(row) <= 45).slice(0, 12)
+          .map(({ name, dead, hostileToPlayer, x, z }) => ({ name, dead, hostileToPlayer, x, z }))
+      };
+      return boss && crew.length >= 3 && { boss, crew };
+    }, 25000).catch(error => {
+      console.error(JSON.stringify(eventSample));
+      throw error;
+    });
     assert(nearestAnchor(boss) <= 20, `the leader stands at an event point: ${Math.round(nearestAnchor(boss))} m off`);
-    const crew = [...view.enemies.values()].filter(row => !row.dead && row.hostileToPlayer !== false && nearestAnchor(row) <= 30);
-    assert(crew.length >= 3, `the encounter of the event stands around its point too: ${crew.length}`);
     const stranger = accounts.harvest;
     await h.connectAndJoin(stranger);
     const forged = await changeLocation(stranger, { locationId: event.locationId, roomId: `${event.locationId}#${event.id}` });
@@ -142,8 +183,14 @@ async function until(label, probe, timeoutMs = 15000) {
       const snapshot = await h.socketAck(walker.socket, 'requestWorldState', { reason: 'eventExpiry' });
       return snapshot.ok && snapshot.state && Object.hasOwn(snapshot.state, 'publicEvent')
         && snapshot.state.publicEvent?.id !== event.id;
-    }, 45000);
+    }, Math.max(85000, event.expiresAt - Date.now() + 15000));
     await until('its people leave the scene', () => ![...view.enemies.values()].some(row => !row.dead && row.name === template.boss.displayName));
+    const afterMap = await getJson('/api/world-map');
+    assert(!afterMap.map?.zones?.find(zone => zone.id === eventZone.id)?.alifeSites?.some(site => site.id === event.id),
+      'an expired raider base leaves the global map');
+    const afterState = await h.socketAck(walker.socket, 'requestWorldState', { reason: 'raiderBaseMapExpiry' });
+    assert(!afterState.state?.alife?.sites?.some(site => site.id === event.id),
+      'an expired raider base leaves the local map');
     const still = await h.socketAck(walker.socket, 'requestWorldState', {});
     assert.equal(still?.worldState?.locationId || still?.locationId || walker.join.locationId, eventZone.id, 'the players stay in the zone when the event ends');
     console.log('PASS an expired event leaves the scene and the players stay in the zone');
@@ -191,9 +238,28 @@ async function until(label, probe, timeoutMs = 15000) {
     const northPortal = portals.find(row => row.direction === 'north');
     assert.equal(northPortal.to, keysNorth.id);
     const clerkState = { x: Number(clerk.join.self?.x ?? clerk.join.x ?? 0), z: Number(clerk.join.self?.z ?? clerk.join.z ?? 0) };
-    // Улица от площади к северным воротам свободна по построению: по ней и выходим.
+    // После переноса жилья прямая диагональ от доски пересекает home_1/home_3.
+    // Сначала отходим вдоль доски (она тоже solid), затем выходим на улицу
+    // плавно вдоль её западного края: поперёк здесь крутой склон рельефа.
+    // Каждый отрезок проходит обычными пакетами движения с коллизиями сервера.
     const gate = zoneWalk.cityWorld('settlement', northPortal);
-    assert(await zoneWalk.driveTo(h, clerk, clerkState, gate.x, gate.z - 2, 700), 'the player walks to the north gate of Keys: ' + JSON.stringify(clerkState));
+    const board = zoneWalk.cityWorld('settlement', keysCityDef.cityPlan.board);
+    let movementBudget = 700;
+    for (const waypoint of [
+      { x: clerkState.x, z: board.z + 3 },
+      { x: gate.x - 3.5, z: board.z + 3 },
+      { x: gate.x - 2, z: board.z + 11 },
+      { x: gate.x, z: gate.z - 2 }
+    ]) {
+      const from = { ...clerkState };
+      const firstSeq = clerk.movementSeq || 0;
+      const reached = await zoneWalk.driveTo(h, clerk, clerkState, waypoint.x, waypoint.z, movementBudget);
+      const movementPackets = (clerk.movementSeq || 0) - firstSeq;
+      movementBudget -= movementPackets;
+      console.log('Keys north gate walk: ' + JSON.stringify({ from, waypoint, reached,
+        actual: clerkState, movementPackets }));
+      assert(reached, 'the player follows the street to the north gate of Keys: ' + JSON.stringify({ waypoint, actual: clerkState }));
+    }
     const faraway = await changeLocation(clerk, { locationId: 'wasteland' });
     assert.equal(faraway.ok, false, 'the gate of a city does not carry the player across the world');
     const outOfKeys = await changeLocation(clerk, { locationId: keysNorth.id });

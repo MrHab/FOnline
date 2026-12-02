@@ -1,7 +1,7 @@
 'use strict';
 
-// Проводник — единственный быстрый путь в мире зон. Он стоит в каждом городе
-// фракции и бесплатно ведёт в любой другой такой город, но только налегке: без
+// Проводник — единственный быстрый путь в мире зон. Он стоит в городах
+// фракций и Ключах и бесплатно ведёт в другой город сети, но только налегке: без
 // экипировки и с пустым рюкзаком (марки лежат на счёте аккаунта и не в счёт).
 // Вещи из города в город носят через зоны своими ногами — иначе дорога теряла бы
 // смысл. Из боя не уводит. Модуль чистый: игрок, его вещи и время приходят снаружи.
@@ -12,7 +12,7 @@ const DEFAULT_RULES = Object.freeze({
   combatLockMs: 15000
 });
 
-const CONDUCTOR_ONLY_IN_CITIES = 'Проводник есть только в городах фракций.';
+const CONDUCTOR_ONLY_IN_CITIES = 'Проводник есть только в городах фракций и Ключах.';
 
 function finite(value, fallback, min, max) {
   const number = Number(value);
@@ -33,7 +33,7 @@ function zoneDistanceKm(from, to) {
 }
 
 /**
- * Куда ведёт проводник этого города: остальные города фракций, ближние первыми.
+ * Куда ведёт проводник этого города: остальные города сети, ближние первыми.
  * capitals — [{locationId, name, zone}], где zone — зона города в графе ({col, row}).
  */
 function fastTravelDestinations(capitals = [], fromLocationId = '') {
@@ -82,7 +82,7 @@ function fastTravelRefusal(trip = {}) {
   if (!capitals.some(row => row.locationId === trip.fromLocationId)) return CONDUCTOR_ONLY_IN_CITIES;
   if (trip.toLocationId === trip.fromLocationId) return 'Вы уже в этом городе.';
   const destination = fastTravelDestinations(capitals, trip.fromLocationId).find(row => row.locationId === trip.toLocationId);
-  if (!destination) return 'Туда проводник не ведёт: только в другой город фракции.';
+  if (!destination) return 'Туда проводник не ведёт: выберите доступный город.';
   return fastTravelReadiness(trip);
 }
 

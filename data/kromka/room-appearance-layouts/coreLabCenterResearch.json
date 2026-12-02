@@ -1,0 +1,328 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "coreLabCenterResearch",
+  "theme": "Объект Ноль: герметичные исследовательские крылья",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_coreLabCenterResearch_divider_approach_0_3",
+    "room_coreLabCenterResearch_divider_approach_5_3",
+    "room_coreLabCenterResearch_divider_departure_0_13",
+    "room_coreLabCenterResearch_divider_departure_5_13",
+    "room_coreLabCenterResearch_divider_side_6_10.5",
+    "room_coreLabCenterResearch_divider_side_6_13",
+    "room_coreLabCenterResearch_divider_side_6_3",
+    "room_coreLabCenterResearch_divider_side_6_5.5",
+    "room_coreLabCenterResearch_divider_side_6_8",
+    "room_coreLabCenterResearch_east_research",
+    "room_coreLabCenterResearch_east_research_floor_25_-11.25",
+    "room_coreLabCenterResearch_east_research_floor_25_-8.75",
+    "room_coreLabCenterResearch_east_research_roof",
+    "room_coreLabCenterResearch_main_walk_0_-1",
+    "room_coreLabCenterResearch_main_walk_0_-11",
+    "room_coreLabCenterResearch_main_walk_0_-13.5",
+    "room_coreLabCenterResearch_main_walk_0_-16",
+    "room_coreLabCenterResearch_main_walk_0_-18.5",
+    "room_coreLabCenterResearch_main_walk_0_-21",
+    "room_coreLabCenterResearch_main_walk_0_-23.5",
+    "room_coreLabCenterResearch_main_walk_0_-26",
+    "room_coreLabCenterResearch_main_walk_0_-28.5",
+    "room_coreLabCenterResearch_main_walk_0_-3.5",
+    "room_coreLabCenterResearch_main_walk_0_-31",
+    "room_coreLabCenterResearch_main_walk_0_-6",
+    "room_coreLabCenterResearch_main_walk_0_-8.5",
+    "room_coreLabCenterResearch_main_walk_0_1.5",
+    "room_coreLabCenterResearch_main_walk_0_14",
+    "room_coreLabCenterResearch_main_walk_0_16.5",
+    "room_coreLabCenterResearch_main_walk_0_19",
+    "room_coreLabCenterResearch_main_walk_0_21.5",
+    "room_coreLabCenterResearch_main_walk_0_24",
+    "room_coreLabCenterResearch_main_walk_0_26.5",
+    "room_coreLabCenterResearch_main_walk_0_29",
+    "room_coreLabCenterResearch_outer_rear_-12",
+    "room_coreLabCenterResearch_outer_rear_-16.5",
+    "room_coreLabCenterResearch_outer_rear_-21",
+    "room_coreLabCenterResearch_outer_rear_-25.5",
+    "room_coreLabCenterResearch_outer_rear_-30",
+    "room_coreLabCenterResearch_outer_rear_-7.5",
+    "room_coreLabCenterResearch_outer_rear_10.5",
+    "room_coreLabCenterResearch_outer_rear_15",
+    "room_coreLabCenterResearch_outer_rear_19.5",
+    "room_coreLabCenterResearch_outer_rear_24",
+    "room_coreLabCenterResearch_outer_rear_28.5",
+    "room_coreLabCenterResearch_outer_rear_6",
+    "room_coreLabCenterResearch_outer_side_-1_-0.5",
+    "room_coreLabCenterResearch_outer_side_-1_-14",
+    "room_coreLabCenterResearch_outer_side_-1_-18.5",
+    "room_coreLabCenterResearch_outer_side_-1_-23",
+    "room_coreLabCenterResearch_outer_side_-1_-27.5",
+    "room_coreLabCenterResearch_outer_side_-1_-32",
+    "room_coreLabCenterResearch_outer_side_-1_-5",
+    "room_coreLabCenterResearch_outer_side_-1_-9.5",
+    "room_coreLabCenterResearch_outer_side_-1_13",
+    "room_coreLabCenterResearch_outer_side_-1_17.5",
+    "room_coreLabCenterResearch_outer_side_-1_22",
+    "room_coreLabCenterResearch_outer_side_-1_26.5",
+    "room_coreLabCenterResearch_outer_side_-1_31",
+    "room_coreLabCenterResearch_outer_side_-1_4",
+    "room_coreLabCenterResearch_outer_side_-1_8.5",
+    "room_coreLabCenterResearch_outer_side_1_-0.5",
+    "room_coreLabCenterResearch_outer_side_1_-14",
+    "room_coreLabCenterResearch_outer_side_1_-18.5",
+    "room_coreLabCenterResearch_outer_side_1_-23",
+    "room_coreLabCenterResearch_outer_side_1_-27.5",
+    "room_coreLabCenterResearch_outer_side_1_-32",
+    "room_coreLabCenterResearch_outer_side_1_-5",
+    "room_coreLabCenterResearch_outer_side_1_-9.5",
+    "room_coreLabCenterResearch_outer_side_1_13",
+    "room_coreLabCenterResearch_outer_side_1_17.5",
+    "room_coreLabCenterResearch_outer_side_1_22",
+    "room_coreLabCenterResearch_outer_side_1_26.5",
+    "room_coreLabCenterResearch_outer_side_1_31",
+    "room_coreLabCenterResearch_outer_side_1_4",
+    "room_coreLabCenterResearch_outer_side_1_8.5",
+    "room_coreLabCenterResearch_west_research",
+    "room_coreLabCenterResearch_west_research_floor_-25_-11.25",
+    "room_coreLabCenterResearch_west_research_floor_-25_-8.75",
+    "room_coreLabCenterResearch_west_research_roof",
+    "room_coreLabCenterResearch_work_cross_-10_-23",
+    "room_coreLabCenterResearch_work_cross_-15_-23",
+    "room_coreLabCenterResearch_work_cross_-20_-23",
+    "room_coreLabCenterResearch_work_cross_-5_-23",
+    "room_coreLabCenterResearch_work_cross_0_-23",
+    "room_coreLabCenterResearch_work_cross_10_-23",
+    "room_coreLabCenterResearch_work_cross_15_-23",
+    "room_coreLabCenterResearch_work_cross_20_-23",
+    "room_coreLabCenterResearch_work_cross_5_-23"
+  ],
+  "replacements": [
+    {
+      "id": "east_shaft",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "blocksMovement": true
+    },
+    {
+      "id": "emergency_lift",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "blocksMovement": true
+    },
+    {
+      "id": "shell_e",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "shell_w",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "shell_n",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "wing_divider",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "bench_e",
+      "prefab": "SM_Prop_Workbench_01"
+    },
+    {
+      "id": "bench_w",
+      "prefab": "SM_Prop_Workbench_01"
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_coreLabCenterResearch_west_research",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "x": -25,
+      "z": -10,
+      "tags": [
+        "camera-cutaway",
+        "camera-cutaway-renderer:FrontPost-1"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_west_research_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -25,
+      "z": -10,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_east_research",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "x": 25,
+      "z": -10,
+      "tags": [
+        "camera-cutaway",
+        "camera-cutaway-renderer:FrontPost-1"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_east_research_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": 25,
+      "z": -10,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_approach_0_3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 3,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_approach_5_3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 5,
+      "z": 3,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 6,
+      "z": 3,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_5.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 6,
+      "z": 5.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_8",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 6,
+      "z": 8,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_10.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 6,
+      "z": 10.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_side_6_13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 6,
+      "z": 13,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_departure_0_13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 13,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_divider_departure_5_13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 5,
+      "z": 13,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_coreLabCenterResearch_chamber_shell",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ResearchVaultShell.prefab",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "role": "structure",
+      "name": "Объект Ноль: герметичные исследовательские крылья",
+      "tags": [
+        "interior-shell",
+        "underground",
+        "room-kit",
+        "research-bay-wings",
+        "camera-cutaway",
+        "camera-cutaway-renderer:Research wing -1 side -1",
+        "camera-cutaway-renderer:Research wing -1 entry return -1",
+        "camera-cutaway-renderer:Research wing -1 side 1",
+        "camera-cutaway-renderer:Research wing -1 entry return 1",
+        "camera-cutaway-renderer:Research wing -1 vented header",
+        "camera-cutaway-renderer:Research wing 1 side -1",
+        "camera-cutaway-renderer:Research wing 1 entry return -1",
+        "camera-cutaway-renderer:Research wing 1 side 1",
+        "camera-cutaway-renderer:Research wing 1 entry return 1",
+        "camera-cutaway-renderer:Research wing 1 vented header"
+      ],
+      "blocksMovement": true
+    },
+    {
+      "id": "room_coreLabCenterResearch_chamber_roof",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ResearchVaultRoof.prefab",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "role": "roof",
+      "name": "Объект Ноль: герметичные исследовательские крылья — перекрытие",
+      "tags": [
+        "roof-cutaway",
+        "interior-ceiling",
+        "room-kit"
+      ],
+      "blocksMovement": false
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "research",
+      "x": 25,
+      "z": -10
+    }
+  ]
+}

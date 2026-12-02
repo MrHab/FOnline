@@ -146,7 +146,7 @@ async function rejoin(role) {
     const opened = await h.socketAck(accounts.progression.socket, 'openWorldContainer', { id: box.id });
     assert(opened.ok && opened.container.loot.length > 0, 'the cache opens full: ' + JSON.stringify(opened).slice(0, 200));
     const taken = await h.socketAck(accounts.progression.socket, 'lootWorldContainer', { id: box.id, mode: 'all' });
-    assert(taken.ok, 'the cache is looted: ' + JSON.stringify(taken).slice(0, 200));
+    assert(taken.ok && taken.removed && taken.items.length > 0, 'the personal cache is fully claimed: ' + JSON.stringify(taken).slice(0, 200));
     const awake = (await health()).locationRealities;
     h.closeSocket(accounts.progression);
     let asleep = awake;
@@ -157,10 +157,14 @@ async function rejoin(role) {
     assert(asleep < awake, `the empty zone falls asleep (${awake} → ${asleep} rooms)`);
     await h.connectAndJoin(accounts.progression);
     assert.equal(accounts.progression.join.roomId, quiet.id, 'the zone wakes up for the returning player');
+    assert(!(accounts.progression.join.worldState?.containers || []).some(row => row.defId === cache.id),
+      'the claimed cache is still hidden when the zone wakes up');
     const reopened = await h.socketAck(accounts.progression.socket, 'openWorldContainer', { id: box.id });
-    assert(reopened.ok && reopened.container.empty === true && reopened.container.loot.length === 0,
-      'a looted cache stays empty after the zone slept: ' + JSON.stringify(reopened).slice(0, 400));
-    console.log(`PASS an empty zone sleeps (${awake} → ${asleep} rooms) and wakes with the looted cache still empty`);
+    assert(!reopened.ok && /Контейнер не найден/.test(reopened.error),
+      'a claimed cache still rejects its old ID after the zone slept: ' + JSON.stringify(reopened).slice(0, 400));
+    const replay = await h.socketAck(accounts.progression.socket, 'lootWorldContainer', { id: box.id, mode: 'all' });
+    assert(!replay.ok && !replay.items?.length, 'the same cache cannot grant a second reward');
+    console.log(`PASS an empty zone sleeps (${awake} → ${asleep} rooms) and the claimed cache stays unavailable`);
   } finally {
     for (const account of Object.values(accounts)) h.closeSocket(account);
     await h.stopServer();

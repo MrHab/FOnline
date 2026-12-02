@@ -126,7 +126,10 @@ function mergeBirthArtifacts(room = {}, births = []) {
 }
 
 function detectorProfile(player = {}, catalog = {}) {
-  return artifactIndexes(catalog).detectors[String(player.equipment?.detector || '')] || null;
+  const detector = artifactIndexes(catalog).detectors[String(player.equipment?.detector || '')];
+  if (!detector) return null;
+  const scale = 1 + calculateArtifactEffects(player, catalog).detectorRangePct;
+  return { ...detector, signalRange: Number(detector.signalRange || 0) * scale, revealRange: Number(detector.revealRange || 0) * scale };
 }
 
 function publicArtifactsForPlayer(room = {}, player = {}, catalog = {}, now = Date.now()) {

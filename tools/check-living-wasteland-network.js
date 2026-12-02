@@ -40,6 +40,10 @@ economy.worldModel.dangerEcology = true;
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'kromka-living-wasteland-'));
 fs.writeFileSync(path.join(scratch, 'economy.json'), JSON.stringify(economy));
 process.env.KROMKA_ECONOMY_FILE = path.join(scratch, 'economy.json');
+// The legacy traveller scenario has a fixed group cap and scripted route;
+// authored hunting sites are covered by the separate open-world A-Life check.
+fs.writeFileSync(path.join(scratch, 'open-world-alife.json'), JSON.stringify({ huntingGrounds: [], outposts: [] }));
+process.env.KROMKA_OPEN_WORLD_ALIFE_FILE = path.join(scratch, 'open-world-alife.json');
 fs.writeFileSync(path.join(scratch, 'danger-ecology.json'), JSON.stringify({
   tickSeconds: 1,
   maxGroups: 60,
@@ -56,6 +60,7 @@ fs.writeFileSync(path.join(scratch, 'danger-ecology.json'), JSON.stringify({
       habitat: { pve: 1, pvp: 1, pvpFullDrop: 1 }, perceptionCells: 0, aggression: 1, fleeAt: 0.9 },
     { id: 'test_caravan', name: 'Караван', kind: 'traveller', faction: 'tract_league',
       members: [
+        { type: 'caravaneer', role: 'merchant', name: 'Караванщик', min: 1, max: 1, equipment: { weapon: 'pistol', armor: 'leather' } },
         { type: 'caravan_guard', role: 'guard', name: 'Охранник каравана', min: 3, max: 3, equipment: { weapon: 'rifle', armor: 'ballisticVest' } },
         { type: 'porter', role: 'civilian', name: 'Носильщик', min: 1, max: 1, equipment: { backpack: 'backpack' } }
       ],
@@ -132,6 +137,7 @@ function watch(account) {
 
   const far = Date.now() + 3600000;
   const now = Date.now();
+  const travelGrace = Math.max(30000, Number(process.env.COMBAT_RUNTIME_WAIT_MS || 30000) + 30000);
   const members = (type, count, name, maxHp) => Array.from({ length: count }, (_, i) => ({ id: `m${i + 1}`, type, spec: 0, name, hp: maxHp, maxHp }));
   const resting = (id, speciesId, zone, list) => ({
     id, speciesId, lairId: '', sx: zone.col, sy: zone.row, members: list, state: 'rest', target: null,
@@ -141,10 +147,15 @@ function watch(account) {
   const caravan = {
     id: 'caravan', speciesId: 'test_caravan', lairId: '', sx: road.col, sy: road.row, state: 'travel', target: null,
     members: [
-      ...members('caravan_guard', 3, 'Охранник каравана', 55).map(row => ({ ...row, spec: 0 })),
-      { id: 'm4', type: 'porter', spec: 1, name: 'Носильщик', hp: 55, maxHp: 55 }
+      { id: 'm1', type: 'caravaneer', spec: 0, name: 'Караванщик', hp: 55, maxHp: 55 },
+      { id: 'm2', type: 'caravan_guard', spec: 1, name: 'Охранник каравана', hp: 55, maxHp: 55 },
+      { id: 'm3', type: 'caravan_guard', spec: 1, name: 'Охранник каравана', hp: 55, maxHp: 55 },
+      { id: 'm4', type: 'porter', spec: 2, name: 'Носильщик', hp: 55, maxHp: 55 }
     ],
-    restUntil: 0, nextStepAt: now + 20000, shakenUntil: 0, size0: 4, bornAt: 0,
+    // Keep progress near the gate through a cold start. In the loaded scene
+    // the group advances when its last member physically passes the gate.
+    restUntil: 0, stepStartedAt: now - 9 * travelGrace, nextStepAt: now + travelGrace,
+    shakenUntil: 0, size0: 4, bornAt: 0,
     home: 'settlement', dest: '', routeIndex: 1, fleeing: false,
     route: [keys, road, next, beyond].map(zone => ({ sx: zone.col, sy: zone.row }))
   };
@@ -159,39 +170,6 @@ function watch(account) {
 
   await h.startServer();
   try {
-    // --- дозоры тракта ------------------------------------------------------------------------------
-    await waitFor('every city sends out its road patrol', async () => {
-      const summary = (await devGet(`/api/dev/danger-ecology?sx=${road.col}&sy=${road.row}&radius=0`)).summary;
-      return summary.bySpecies.test_patrol?.groups === cities.length;
-    });
-    console.log(`PASS every one of ${cities.length} cities has its road patrol at once`);
-
-    // --- патрули мира симуляции --------------------------------------------------------------------
-    const wasteland = await devGet('/api/wasteland');
-    const simPatrols = (wasteland.sim?.parties || []).filter(party => party.kind === 'patrol' && party.state !== 'destroyed');
-    const followers = await waitFor('the patrols of world parties walk the zones', async () => {
-      const view = await devGet(`/api/dev/danger-ecology?sx=${road.col}&sy=${road.row}&radius=40`);
-      const rows = view.near.filter(row => row.speciesId === 'test_follow');
-      return rows.length && rows.length === view.summary.bySpecies.test_follow?.groups ? rows : null;
-    });
-    for (const row of followers) {
-      assert(row.home.startsWith('sim_'), 'a patrol belongs to its party: ' + row.home);
-      assert(['old_klim', 'scrap_union', 'relay_order'].includes(row.faction), 'and carries the faction of its party: ' + row.faction);
-      assert(row.title, 'and its name');
-      assert(row.goal, 'and walks where its party goes');
-    }
-    if (simPatrols.length) assert.equal(followers.length, simPatrols.length, 'every living patrol party has its group');
-    console.log(`PASS ${followers.length} patrols of world parties walk the zones: ${followers.map(row => row.title).join(', ')}`);
-
-    // --- стычка без игроков -------------------------------------------------------------------------
-    const clash = await waitFor('the band and the pack clash in a zone without players', async () => {
-      const band = await groupNear('band', field, 0);
-      const pack = await groupNear('pack', field, 0);
-      const lost = (4 - (band?.members.length || 0)) + (3 - (pack?.members.length || 0));
-      return lost > 0 ? { band, pack, lost } : null;
-    });
-    console.log(`PASS raiders and gari clash in ${field.title} without players: ${clash.lost} fallen`);
-
     // --- караван через зону с игроком ------------------------------------------------------------------
     await h.connectAndJoin(accounts.untargeted);
     await h.connectAndJoin(accounts.harvest);
@@ -210,9 +188,17 @@ function watch(account) {
       assert(Math.hypot(actor.x - gatePoint.x, actor.z - gatePoint.z) < Math.hypot(entry.x - gatePoint.x, entry.z - gatePoint.z) - 100,
         `a caravan near the end of its crossing stands close to the north gate: ${actor.x},${actor.z}`);
     }
-    const people = [...onRoad.enemies.values()].filter(row => !row.dead && row.faction === 'tract_league');
-    assert(people.length >= 4 && people.every(row => row.hostileToPlayer === false), 'caravan people are not hostile to the player: '
+    const people = await waitFor('the caravan arrives in the player snapshot', () => {
+      const actors = [...onRoad.enemies.values()].filter(row => !row.dead && row.faction === 'tract_league');
+      return actors.length >= 4 ? actors : null;
+    });
+    assert(people.every(row => row.hostileToPlayer === false), 'caravan people are not hostile to the player: '
       + JSON.stringify(people.map(row => [row.name, row.hostileToPlayer])));
+    const merchant = people.find(row => row.role === 'merchant');
+    assert(merchant?.tradeOpen && merchant.traderStock.some(row => row.id === 'ammo9')
+      && merchant.traderStock.some(row => row.id === 'medkit')
+      && merchant.traderStock.some(row => row.id === 'antibiotics')
+      && merchant.traderStock.some(row => row.id === 'repairKit'), 'travelling caravan merchant offers consumables');
     let lastSeen = null;
     await waitFor('the caravan walks out through the north gate', async () => {
       const row = await groupNear('caravan', road, 1);
@@ -241,6 +227,48 @@ function watch(account) {
     console.log(`PASS a caravan walks through ${road.title} to its north gate, leaves only there, and enters ${next.title} from the south with a notice`);
 
     // --- место стычки ---------------------------------------------------------------------------------
+    // --- дозоры тракта ------------------------------------------------------------------------------
+    await waitFor('every city sends out its road patrol', async () => {
+      const summary = (await devGet(`/api/dev/danger-ecology?sx=${road.col}&sy=${road.row}&radius=0`)).summary;
+      return summary.bySpecies.test_patrol?.groups === cities.length;
+    });
+    console.log(`PASS every one of ${cities.length} cities has its road patrol at once`);
+
+    // --- патрули мира симуляции --------------------------------------------------------------------
+    const wasteland = await devGet('/api/wasteland');
+    assert.deepEqual(wasteland.sim?.parties, [], 'NPC parties stay private in the public map feed');
+    const worldFile = path.join(h.DATA_DIR, 'wasteland-sim.json');
+    const patrolByHome = await waitFor('live patrols are persisted in the isolated simulation', () => {
+      if (!fs.existsSync(worldFile)) return null;
+      const { parties } = JSON.parse(fs.readFileSync(worldFile, 'utf8'));
+      const patrols = Object.values(parties || {}).filter(party => party.kind === 'patrol' && party.state !== 'destroyed');
+      return patrols.length ? new Map(patrols.map(party =>
+        [`sim_${party.id}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64), party])) : null;
+    }, 35000);
+    const followers = await waitFor('the patrols of world parties walk the zones', async () => {
+      const view = await devGet(`/api/dev/danger-ecology?sx=${road.col}&sy=${road.row}&radius=40`);
+      const rows = view.near.filter(row => row.speciesId === 'test_follow');
+      return rows.length && rows.length === view.summary.bySpecies.test_follow?.groups ? rows : null;
+    });
+    for (const row of followers) {
+      const party = patrolByHome.get(row.home);
+      assert(party, 'a patrol belongs to its party: ' + row.home);
+      assert.equal(row.faction, party.faction, 'a patrol carries the current faction of its party');
+      assert(row.title, 'and its name');
+      assert(row.goal, 'and walks where its party goes');
+    }
+    assert.equal(followers.length, patrolByHome.size, 'every living patrol party has its group');
+    console.log(`PASS ${followers.length} patrols of world parties walk the zones: ${followers.map(row => row.title).join(', ')}`);
+
+    // --- стычка без игроков -------------------------------------------------------------------------
+    const clash = await waitFor('the band and the pack clash in a zone without players', async () => {
+      const band = await groupNear('band', field, 0);
+      const pack = await groupNear('pack', field, 0);
+      const lost = (4 - (band?.members.length || 0)) + (3 - (pack?.members.length || 0));
+      return lost > 0 ? { band, pack, lost } : null;
+    });
+    console.log(`PASS raiders and gari clash in ${field.title} without players: ${clash.lost} fallen`);
+
     await h.connectAndJoin(accounts.trade);
     const battle = watch(accounts.trade);
     assert.equal(accounts.trade.join.roomId, field.id);

@@ -17,7 +17,7 @@ const h = require('./check-combat-runtime');
 const accounts = {};
 
 const DAY = 24 * 3600000;
-const qty = (self, id) => (self?.inventory || []).filter(row => row.id === id).reduce((sum, row) => sum + row.qty, 0);
+const qty = require('./lib/authoritative-quantity');
 // Створ — город-сектор: аукционер стоит в банке, где его поставил конструктор.
 const sluice = require('./lib/zone-walk').cityDefinition('sluiceCity');
 const auctioneer = (sluice.objects || []).find(object => (object.entity || {}).service === 'auction');
@@ -44,21 +44,20 @@ const postJson = (route, body) => new Promise((resolve, reject) => {
   const saves = JSON.parse(fs.readFileSync(savesPath));
   const userId = role => users.users[accounts[role].login].id;
   const stateFor = role => saves.characters[userId(role)][accounts[role].characterId].state;
-  // Аукционер стоит в проходе между модулем и КПП: подход — с востока и запада,
-  // точка внутри стены сервер при входе переносит прочь от стойки.
+  // Точки подхода находятся в свободном проходе перед стойкой банка.
   const nearAuctioneer = (role, dx, items) => {
     const state = stateFor(role);
     state.currentLocationId = 'sluiceCity';
     state.serverLocationContext = { locationId: 'sluiceCity' };
     Object.assign(state.inventory, items);
-    state.player = { ...(state.player || {}), x: Number(auctioneer.position.x) + dx, z: Number(auctioneer.position.z) };
+    state.player = { ...(state.player || {}), x: Number(auctioneer.position.x) + dx, z: Number(auctioneer.position.z) - 2 };
   };
   // У продавца 340 сини на счёте и полная стопка кассет в рюкзаке —
   // наследие старых сохранений.
   // Марок у него больше прежнего предела стопки в рюкзаке (200 000).
-  nearAuctioneer('trade', -2, { silver: 199000, blue: 60 });
+  nearAuctioneer('trade', 0, { silver: 199000, blue: 60 });
   saves.accounts = { [userId('trade')]: { sin: 340, ledger: [{ at: 1, delta: 340, reason: 'grant' }] } };
-  nearAuctioneer('harvest', 2, { silver: 5000 });
+  nearAuctioneer('harvest', 0, { silver: 5000 });
   // Третий далеко от аукционера.
   stateFor('target').inventory.silver = 100;
   fs.writeFileSync(savesPath, JSON.stringify(saves));
@@ -86,7 +85,8 @@ const postJson = (route, body) => new Promise((resolve, reject) => {
     // --- синь не продаётся на аукционе ------------------------------------------
     const blocked = await send('trade', 'auctionAction', { action: 'sell', itemId: 'blue', qty: 1, price: 10, durationHours: 24, requestId: 'a-sell-blue' }, false);
     assert.match(blocked.error, /обменник/i);
-    await send('harvest', 'auctionAction', { action: 'buy', itemId: 'blue', qty: 1, price: 10, durationHours: 24, requestId: 'a-buy-blue' }, false);
+    const blockedBuy = await send('harvest', 'auctionAction', { action: 'buy', itemId: 'blue', qty: 1, price: 10, durationHours: 24, requestId: 'a-buy-blue' }, false);
+    assert.match(blockedBuy.error, /обменник/i);
     const plainTax = await send('trade', 'auctionAction', { action: 'state' });
     assert.equal(plainTax.auction.taxPct, 0.08, 'no premium, full tax');
     console.log('PASS sin is not an auction lot');

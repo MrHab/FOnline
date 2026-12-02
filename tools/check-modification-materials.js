@@ -1,11 +1,9 @@
 'use strict';
 // Материалы модификаций оружия должны быть добываемы игроком.
 //
-// Каталог модификаций требует scrap, weaponParts, electronics и wood. Из них
-// weaponParts не добывался ни одним способом: ни узла добычи, ни рецепта у
-// игрока, ни лута, ни торговца — пятнадцать модификаций из двадцати нельзя
-// было собрать в принципе. Рецепты экономики поселений (data/economy-recipes)
-// работают только у НПС и игроку недоступны, поэтому в счёт не идут.
+// Используем тот же развёрнутый каталог, что сервер: переработка руды в
+// металлические слитки добавляется из семейств и тиров. Одних исходных
+// полевых рецептов недостаточно. Рецепты экономики НПС не считаются источником.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -13,28 +11,25 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
 
-const server = read('server.js');
-const fieldRecipes = JSON.parse(read('data', 'kromka', 'field-recipes.json'));
+const { recipeCatalog } = require('../src/server/kromka-tiers').readTieredCatalogs(path.join(ROOT, 'data'));
 const loot = read('data', 'loot-tables.json');
 const traders = read('data', 'traders.json');
 
 // --- Что требуют модификации ---
-const catalog = /const SERVER_WEAPON_MODIFICATION_CATALOG = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(server);
-assert(catalog, 'каталог модификаций не найден');
+const catalog = JSON.parse(read('data', 'generated', 'kromka', 'weapon-modifications.json'));
 const required = new Map();
-for (const match of catalog[1].matchAll(/cost: \{([^}]*)\}/g)) {
-  for (const pair of match[1].split(',')) {
-    const key = pair.split(':')[0].trim();
-    if (key) required.set(key, (required.get(key) || 0) + 1);
-  }
+for (const mod of catalog.modifications) {
+  for (const key of Object.keys(mod.cost || {})) required.set(key, (required.get(key) || 0) + 1);
 }
 assert(required.size > 0, 'у модификаций не осталось стоимости — проверьте каталог');
 
 // --- Что игрок может получить ---
-// Рецепты игрока — полевой каталог Кромки (data/kromka/field-recipes.json).
-const recipes = Array.isArray(fieldRecipes.recipes) ? fieldRecipes.recipes : [];
+// Рецепты игрока после генерации переработки и вариантов по тирам.
+const recipes = recipeCatalog.recipes;
 assert(recipes.length > 0, 'список рецептов игрока не найден');
 const crafted = new Set(recipes.map(row => row?.output?.id).filter(Boolean));
+assert(recipes.some(row => row.output.id === 'metalBar' && row.station === 'tool_bench'
+  && row.inputs.ore === 2 && row.output.qty === 1), 'у игрока нет переработки руды в металлический слиток');
 
 const harvested = new Set();
 const locationsDir = path.join(ROOT, 'data', 'locations');

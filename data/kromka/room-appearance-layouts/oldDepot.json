@@ -1,0 +1,1323 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "oldDepot",
+  "theme": "Арсенал №6: рейдовый склад на заброшенной военной ветке; специальное щебёночное железнодорожное основание и дренаж",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_oldDepot_armoured_checkpoint",
+    "room_oldDepot_arsenal_walk_0_-1.5",
+    "room_oldDepot_arsenal_walk_0_-11.5",
+    "room_oldDepot_arsenal_walk_0_-14",
+    "room_oldDepot_arsenal_walk_0_-16.5",
+    "room_oldDepot_arsenal_walk_0_-19",
+    "room_oldDepot_arsenal_walk_0_-21.5",
+    "room_oldDepot_arsenal_walk_0_-24",
+    "room_oldDepot_arsenal_walk_0_-4",
+    "room_oldDepot_arsenal_walk_0_-6.5",
+    "room_oldDepot_arsenal_walk_0_-9",
+    "room_oldDepot_arsenal_walk_0_1",
+    "room_oldDepot_arsenal_walk_0_11",
+    "room_oldDepot_arsenal_walk_0_13.5",
+    "room_oldDepot_arsenal_walk_0_16",
+    "room_oldDepot_arsenal_walk_0_18.5",
+    "room_oldDepot_arsenal_walk_0_21",
+    "room_oldDepot_arsenal_walk_0_23.5",
+    "room_oldDepot_arsenal_walk_0_26",
+    "room_oldDepot_arsenal_walk_0_28.5",
+    "room_oldDepot_arsenal_walk_0_3.5",
+    "room_oldDepot_arsenal_walk_0_6",
+    "room_oldDepot_arsenal_walk_0_8.5",
+    "room_oldDepot_branch_buffer",
+    "room_oldDepot_bunker_back",
+    "room_oldDepot_military_freight",
+    "room_oldDepot_military_track_-18",
+    "room_oldDepot_military_track_-6",
+    "room_oldDepot_military_track_18",
+    "room_oldDepot_military_track_6",
+    "room_oldDepot_outer_rear_-14",
+    "room_oldDepot_outer_rear_-18.5",
+    "room_oldDepot_outer_rear_-23",
+    "room_oldDepot_outer_rear_-27.5",
+    "room_oldDepot_outer_rear_-32",
+    "room_oldDepot_outer_rear_-9.5",
+    "room_oldDepot_outer_rear_13",
+    "room_oldDepot_outer_rear_17.5",
+    "room_oldDepot_outer_rear_22",
+    "room_oldDepot_outer_rear_26.5",
+    "room_oldDepot_outer_rear_31",
+    "room_oldDepot_outer_rear_8.5",
+    "room_oldDepot_outer_side_-1_-0.5",
+    "room_oldDepot_outer_side_-1_-14",
+    "room_oldDepot_outer_side_-1_-18.5",
+    "room_oldDepot_outer_side_-1_-23",
+    "room_oldDepot_outer_side_-1_-27.5",
+    "room_oldDepot_outer_side_-1_-32",
+    "room_oldDepot_outer_side_-1_-5",
+    "room_oldDepot_outer_side_-1_-9.5",
+    "room_oldDepot_outer_side_-1_13",
+    "room_oldDepot_outer_side_-1_17.5",
+    "room_oldDepot_outer_side_-1_22",
+    "room_oldDepot_outer_side_-1_26.5",
+    "room_oldDepot_outer_side_-1_31",
+    "room_oldDepot_outer_side_-1_4",
+    "room_oldDepot_outer_side_-1_8.5",
+    "room_oldDepot_outer_side_1_-0.5",
+    "room_oldDepot_outer_side_1_-14",
+    "room_oldDepot_outer_side_1_-18.5",
+    "room_oldDepot_outer_side_1_-23",
+    "room_oldDepot_outer_side_1_-27.5",
+    "room_oldDepot_outer_side_1_-32",
+    "room_oldDepot_outer_side_1_-5",
+    "room_oldDepot_outer_side_1_-9.5",
+    "room_oldDepot_outer_side_1_13",
+    "room_oldDepot_outer_side_1_17.5",
+    "room_oldDepot_outer_side_1_22",
+    "room_oldDepot_outer_side_1_26.5",
+    "room_oldDepot_outer_side_1_31",
+    "room_oldDepot_outer_side_1_4",
+    "room_oldDepot_outer_side_1_8.5",
+    "room_oldDepot_repair_store",
+    "room_oldDepot_repair_store_floor_24_11.25",
+    "room_oldDepot_repair_store_floor_24_8.75",
+    "room_oldDepot_repair_store_roof",
+    "room_oldDepot_transport_bed_military_track_-18",
+    "room_oldDepot_transport_bed_military_track_-6",
+    "room_oldDepot_transport_bed_military_track_18",
+    "room_oldDepot_transport_bed_military_track_6",
+    "room_oldDepot_weapon_store",
+    "room_oldDepot_weapon_store_floor_-18_11.25",
+    "room_oldDepot_weapon_store_floor_-18_8.75",
+    "room_oldDepot_weapon_store_roof"
+  ],
+  "replacements": [
+    {
+      "id": "depot_armory_01",
+      "prefab": "SM_Prop_Workbench_01"
+    },
+    {
+      "id": "depot_electronics_01",
+      "prefab": "SM_Prop_Workbench_01"
+    },
+    {
+      "id": "depot_barrels_01",
+      "prefab": "SM_Prop_Crate_Large_01"
+    },
+    {
+      "id": "depot_scrap_01",
+      "prefab": "SM_Prop_Skip_Large_01"
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_oldDepot_outer_side_-1_-32",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -32,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-27.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -27.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-23",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -23,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-18.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -18.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -14,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -9.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": -0.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 4,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 8.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 13,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 17.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_22",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 22,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_26.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 26.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_-1_31",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -34,
+      "z": 31,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-32",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -32,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-27.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -27.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-23",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -23,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-18.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -18.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -14,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -9.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": -0.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 4,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 8.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 13,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 17.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_22",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 22,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_26.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 26.5,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_side_1_31",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 34,
+      "z": 31,
+      "rotY": 90
+    },
+    {
+      "id": "room_oldDepot_outer_rear_-32",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -32,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_-27.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -27.5,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_-23",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_-18.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -18.5,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -14,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -9.5,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 8.5,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 13,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 17.5,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_22",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 22,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_26.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26.5,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_outer_rear_31",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 31,
+      "z": 34
+    },
+    {
+      "id": "room_oldDepot_weapon_store",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceSupplyBay.prefab",
+      "x": -18,
+      "z": 10
+    },
+    {
+      "id": "room_oldDepot_repair_store",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceSupplyBay.prefab",
+      "x": 24,
+      "z": 10
+    },
+    {
+      "id": "room_oldDepot_repair_store_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": 24,
+      "z": 10,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_oldDepot_repair_store_floor_24_8.75",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 24,
+      "z": 8.75,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_repair_store_floor_24_11.25",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 24,
+      "z": 11.25,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_military_track_-18",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -26,
+      "z": -18,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_oldDepot_military_track_-6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -26,
+      "z": -6,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_oldDepot_military_track_6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -26,
+      "z": 6,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_oldDepot_military_track_18",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -26,
+      "z": 18,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "room_oldDepot_military_freight",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_FreightMilitaryCar.prefab",
+      "x": -26,
+      "z": -10
+    },
+    {
+      "id": "room_oldDepot_branch_buffer",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailBufferStop.prefab",
+      "x": -26,
+      "z": 23,
+      "rotY": 180
+    },
+    {
+      "id": "room_oldDepot_armoured_checkpoint",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": 24
+    },
+    {
+      "id": "room_oldDepot_bunker_back",
+      "prefab": "SM_Prop_Shipping_Container_Damaged_01",
+      "x": 24,
+      "z": 24
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-24",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -24,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-21.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -21.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-19",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -19,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-16.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -16.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-14",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -14,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-11.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -11.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-9",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -9,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-6.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -6.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-4",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -4,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_-1.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -1.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_1",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 1,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_3.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 3.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 6,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 8.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 11,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 13.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 16,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_18.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 18.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_21",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 21,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_23.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 23.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_26",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 26,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_arsenal_walk_0_28.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 28.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_oldDepot_transport_bed_military_track_-18",
+      "prefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "x": -26,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "blocksMovement": false,
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room"
+      ]
+    },
+    {
+      "id": "room_oldDepot_transport_bed_military_track_-6",
+      "prefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "x": -26,
+      "z": -6,
+      "y": 0,
+      "rotY": 0,
+      "blocksMovement": false,
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room"
+      ]
+    },
+    {
+      "id": "room_oldDepot_transport_bed_military_track_6",
+      "prefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "x": -26,
+      "z": 6,
+      "y": 0,
+      "rotY": 0,
+      "blocksMovement": false,
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room"
+      ]
+    },
+    {
+      "id": "room_oldDepot_transport_bed_military_track_18",
+      "prefab": "Assets/Art/Kromka/RailRooms/Kromka_RailFoundation12.prefab",
+      "x": -26,
+      "z": 18,
+      "y": 0,
+      "rotY": 0,
+      "blocksMovement": false,
+      "tags": [
+        "rail-foundation",
+        "ballast",
+        "rail-room"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_west_6.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22.95,
+      "z": 6.5,
+      "rotY": 90,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_west_11.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22.95,
+      "z": 11.5,
+      "rotY": 90,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_west_16.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -22.95,
+      "z": 16.5,
+      "rotY": 90,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_east_11.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10.65,
+      "z": 11.5,
+      "rotY": 90,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_east_16.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10.65,
+      "z": 16.5,
+      "rotY": 90,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_rear_-10.6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10.6,
+      "z": 21.5,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_rear_-15.6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -15.6,
+      "z": 21.5,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_rear_short",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x1_01",
+      "x": -20.6,
+      "z": 21.5,
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_roof_-19.9_8.6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -19.9,
+      "z": 8.6,
+      "y": 3.105,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway",
+        "military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_roof_-19.9_13.8",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -19.9,
+      "z": 13.8,
+      "y": 3.105,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway",
+        "military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_roof_-19.9_19",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -19.9,
+      "z": 19,
+      "y": 3.105,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway",
+        "military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_roof_-13.7_8.6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -13.7,
+      "z": 8.6,
+      "y": 3.105,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway",
+        "military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_roof_-13.7_13.8",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -13.7,
+      "z": 13.8,
+      "y": 3.105,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway",
+        "military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_roof_-13.7_19",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -13.7,
+      "z": 19,
+      "y": 3.105,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway",
+        "military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 6,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 6,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 6,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 8.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 8.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 8.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 11,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 11,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 11,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 13.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 13.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 13.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 16,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 16,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 16,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_18.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 18.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_18.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 18.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_18.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 18.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-18_21",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -18,
+      "z": 21,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-13_21",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -13,
+      "z": 21,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_floor_-10.5_21",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_01",
+      "x": -10.5,
+      "z": 21,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron",
+        "military-storage"
+      ],
+      "material": "Assets/Art/Kromka/RailRooms/RailRoom_AgedTunnelConcrete.mat"
+    },
+    {
+      "id": "room_oldDepot_warehouse_sealed_crate_-21_16.5",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -21,
+      "z": 16.5,
+      "tags": [
+        "sealed-military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_sealed_crate_-21_19.4",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -21,
+      "z": 19.4,
+      "tags": [
+        "sealed-military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_sealed_crate_-17.5_16.5",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -17.5,
+      "z": 16.5,
+      "tags": [
+        "sealed-military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_sealed_crate_-17.5_19.4",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -17.5,
+      "z": 19.4,
+      "tags": [
+        "sealed-military-storage"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_loading_crate_-21",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -21,
+      "z": 3.2,
+      "tags": [
+        "freight-handling"
+      ]
+    },
+    {
+      "id": "room_oldDepot_warehouse_loading_crate_-17.5",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -17.5,
+      "z": 3.2,
+      "tags": [
+        "freight-handling"
+      ]
+    },
+    {
+      "id": "room_oldDepot_repair_workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 24,
+      "z": 9,
+      "tags": [
+        "repair-workshop"
+      ]
+    },
+    {
+      "id": "room_oldDepot_repair_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 30,
+      "z": 11,
+      "tags": [
+        "repair-workshop"
+      ]
+    },
+    {
+      "id": "room_oldDepot_repair_spares",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 27.5,
+      "z": 6.5,
+      "tags": [
+        "repair-workshop"
+      ]
+    }
+  ],
+  "cables": [],
+  "viewpoints": [
+    {
+      "label": "armory",
+      "x": -24,
+      "z": 10
+    },
+    {
+      "label": "military_branch",
+      "x": -26,
+      "z": -10
+    },
+    {
+      "label": "transport_ballast",
+      "x": -26,
+      "z": -18
+    },
+    {
+      "label": "repair",
+      "x": 24,
+      "z": 9
+    }
+  ],
+  "terrainFoundations": [
+    {
+      "id": "military_warehouse_apron",
+      "x": -16.75,
+      "z": 14.5,
+      "halfX": 6.4,
+      "halfZ": 9,
+      "height": 0,
+      "blend": 0.6,
+      "rotationY": 0
+    }
+  ]
+}

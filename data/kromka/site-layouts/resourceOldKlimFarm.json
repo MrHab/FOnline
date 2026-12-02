@@ -1,0 +1,706 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceOldKlimFarm",
+  "site": {
+    "id": "resourceOldKlimFarm",
+    "zone": "z_08_09",
+    "name": "Ферма «Дальний ряд»",
+    "kind": "resource",
+    "safe": true,
+    "center": {
+      "x": -64,
+      "z": 32
+    },
+    "size": {
+      "x": 88,
+      "z": 64
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -38
+  },
+  "objects": [
+    {
+      "id": "crop_row_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -34,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -28.8,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -23.6,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_3",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -18.4,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_4",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -13.2,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_5",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -8,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": -2.799999999999997,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_7",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": 2.3999999999999986,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_8",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": 7.600000000000001,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_9",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": 12.800000000000004,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_10",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": 18,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "crop_row_11",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CropRow.prefab",
+      "x": 23.200000000000003,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Восстановленная длинная грядка",
+      "tags": [
+        "crop",
+        "farm",
+        "cultivated"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "irrigation_tank",
+      "prefab": "SM_Bld_WaterTank_01",
+      "x": 33,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Бак поливальщиков"
+    },
+    {
+      "id": "farmhouse",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": -30,
+      "z": -20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Жилой двор поливальщиков"
+    },
+    {
+      "id": "seed_store",
+      "prefab": "SM_Prop_Shipping_Container_01",
+      "x": -18,
+      "z": -20,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухой склад семян"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": -7,
+      "z": -20,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": -5.2,
+      "z": -20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "cultivation_supplies_0",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 5,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Хозяйственные запасы"
+    },
+    {
+      "id": "cultivation_supplies_1",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 9,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Хозяйственные запасы"
+    },
+    {
+      "id": "cultivation_supplies_2",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 13,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Хозяйственные запасы"
+    },
+    {
+      "id": "cultivation_supplies_3",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 17,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Хозяйственные запасы"
+    },
+    {
+      "id": "cultivation_supplies_4",
+      "prefab": "SM_Prop_BarrelStack_01",
+      "x": 21,
+      "z": -22,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Хозяйственные запасы"
+    },
+    {
+      "id": "corral_north_0",
+      "prefab": "SM_Prop_Fence_White_Straight_01",
+      "x": 25,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда хозяйственного загона"
+    },
+    {
+      "id": "corral_north_1",
+      "prefab": "SM_Prop_Fence_White_Straight_01",
+      "x": 27.5,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда хозяйственного загона"
+    },
+    {
+      "id": "corral_north_2",
+      "prefab": "SM_Prop_Fence_White_Straight_01",
+      "x": 30,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда хозяйственного загона"
+    },
+    {
+      "id": "corral_north_3",
+      "prefab": "SM_Prop_Fence_White_Straight_01",
+      "x": 32.5,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда хозяйственного загона"
+    },
+    {
+      "id": "corral_north_4",
+      "prefab": "SM_Prop_Fence_White_Straight_01",
+      "x": 35,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда хозяйственного загона"
+    },
+    {
+      "id": "corral_north_5",
+      "prefab": "SM_Prop_Fence_White_Straight_01",
+      "x": 37.5,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда хозяйственного загона"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 28,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ларь у бака"
+    },
+    {
+      "id": "container_visual_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -7,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Короб поливальщиков"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "farm_water_crate",
+      "name": "Ларь у бака",
+      "tier": "survival",
+      "tx": 15,
+      "tz": 23,
+      "x": 28,
+      "y": 0.1,
+      "z": -18,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "culinaryHerbs",
+          "qty": 10
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    },
+    {
+      "id": "farm_irrigation_box",
+      "name": "Короб поливальщиков",
+      "tier": "survival",
+      "tx": 29,
+      "tz": 24,
+      "x": -7,
+      "y": 0.1,
+      "z": -18,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "food",
+          "qty": 6
+        },
+        {
+          "id": "wood",
+          "qty": 2
+        }
+      ],
+      "visual": "container_visual_1",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 97.93058766289519
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -24,
+      "distance": 26
+    }
+  ],
+  "notes": "Ферма Дальний ряд: длинные восстановленные грядки, полив от бака, хозяйственный двор, хранение семян и загон; прежний безопасный островок сохранён.",
+  "cables": [
+    {
+      "id": "irrigation_0",
+      "points": [
+        {
+          "x": -34,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -34,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_1",
+      "points": [
+        {
+          "x": -28.8,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -28.8,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_2",
+      "points": [
+        {
+          "x": -23.6,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -23.6,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_3",
+      "points": [
+        {
+          "x": -18.4,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -18.4,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_4",
+      "points": [
+        {
+          "x": -13.2,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -13.2,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_5",
+      "points": [
+        {
+          "x": -8,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -8,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_6",
+      "points": [
+        {
+          "x": -2.799999999999997,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": -2.799999999999997,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_7",
+      "points": [
+        {
+          "x": 2.3999999999999986,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": 2.3999999999999986,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_8",
+      "points": [
+        {
+          "x": 7.600000000000001,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": 7.600000000000001,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_9",
+      "points": [
+        {
+          "x": 12.800000000000004,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": 12.800000000000004,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_10",
+      "points": [
+        {
+          "x": 18,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": 18,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_11",
+      "points": [
+        {
+          "x": 23.200000000000003,
+          "y": 0.05,
+          "z": -4
+        },
+        {
+          "x": 23.200000000000003,
+          "y": 0.05,
+          "z": 18
+        }
+      ]
+    },
+    {
+      "id": "irrigation_main",
+      "points": [
+        {
+          "x": 33,
+          "y": 0.5,
+          "z": -18
+        },
+        {
+          "x": 33,
+          "y": 0.5,
+          "z": -4
+        },
+        {
+          "x": -34,
+          "y": 0.1,
+          "z": -4
+        },
+        {
+          "x": -34,
+          "y": 0.05,
+          "z": 0
+        }
+      ]
+    }
+  ]
+}

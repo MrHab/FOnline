@@ -17,8 +17,6 @@ const factions = JSON.parse(read('data/kromka/factions.json'));
 const economy = JSON.parse(read('data/kromka/economy.json'));
 const items = JSON.parse(read('data/kromka/items.json'));
 const server = read('server.js');
-const pipboy = read('unity-client/Assets/Scripts/Game/RoaPipboy.cs');
-const pipboyCanvas = read('unity-client/Assets/Scripts/Game/RoaPipboyCanvas.cs');
 const interaction = read('unity-client/Assets/Scripts/Game/RoaInteraction.cs');
 
 assert.deepStrictEqual(factions.factions.map(row => row.id), KROMKA_FACTION_IDS,
@@ -39,10 +37,6 @@ assert.strictEqual(items.items.find(row => row.id === 'blue')?.stackLimit, 60,
   'the authoritative item catalog must enforce the strategic resource stack limit');
 assert(server.includes('const SERVER_ITEM_STACK_LIMITS = KROMKA_ITEM_INDEXES.stackLimits;'),
   'server must read strategic resource stack limits from the authoritative item catalog');
-assert(pipboy.includes('public static bool IsJoinableFaction(string id)\n        {\n            return false;'), 'Unity must reject permanent faction joining');
-assert(pipboyCanvas.includes('Независимый наёмник'), 'Unity faction page must identify the player as an independent mercenary');
-assert(pipboyCanvas.includes('КОНТРАКТ АКТИВЕН'), 'Unity faction page must expose temporary contract state');
-assert(pipboyCanvas.includes('Тайна:'), 'Unity faction page must expose discovered-secret state');
 assert(interaction.includes('Joinable = false'), 'job boards must not offer permanent faction joining');
 
 assert.strictEqual(canonicalKromkaFactionId('old_klim'), 'uprava');

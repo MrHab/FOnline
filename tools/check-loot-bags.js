@@ -72,4 +72,26 @@ assert.equal(bags.restoreLootBag(saved, { now: backpack.expiresAt + 1, isItem })
 assert.equal(bags.restoreLootBag({ ...saved, loot: [{ id: 'ghost', qty: 1 }] }, { now, isItem }), null, 'unknown items are not restored');
 console.log('PASS a saved backpack survives a restart with its deadline and instances');
 
+// Voluntary drops merge only into this character's nearby, unexpired drop bag.
+const dropBag = bags.buildLootBag({
+  id: 'bag_drop_p1', kind: 'backpack', ownerName: 'Вера', x: 4, z: 8,
+  rows: [{ id: 'food', qty: 2 }], now,
+  source: { type: 'drop', id: 'character_p1' }, isItem
+});
+const otherBag = { ...dropBag, id: 'bag_drop_p2', sourceId: 'character_p2', x: 3.9 };
+assert.equal(bags.nearbyPlayerDropBag([otherBag, backpack, dropBag], 'character_p1', { x: 6.5, z: 8 }, now), dropBag);
+assert.equal(bags.nearbyPlayerDropBag([dropBag], 'character_p1', { x: 7.01, z: 8 }, now), null);
+assert.equal(bags.nearbyPlayerDropBag([dropBag], 'character_p2', { x: 4, z: 8 }, now), null);
+assert.equal(bags.nearbyPlayerDropBag([dropBag], 'character_p1', { x: 4, z: 8 }, dropBag.expiresAt), null);
+assert(bags.appendPlayerDrop(dropBag, 'food', 4, [], now + 1000));
+assert(bags.appendPlayerDrop(dropBag, 'pistol', 1, [{ id: 'ui_pistol_3', loaded: 3 }], now + 2000));
+assert.deepEqual(dropBag.loot, [{ id: 'food', qty: 6 }, { id: 'pistol', qty: 1 }]);
+assert.deepEqual(dropBag.itemRuntimeRecords.pistol, [{ id: 'ui_pistol_3', loaded: 3 }]);
+assert.equal(dropBag.expiresAt, now + 2000 + bags.LOOT_BAG_KINDS.backpack.ttlMs);
+const restoredDrop = bags.restoreLootBag(bags.persistedLootBag(dropBag), { now: now + 3000, isItem });
+assert.deepEqual(restoredDrop.loot, dropBag.loot);
+assert.deepEqual(restoredDrop.itemRuntimeRecords, dropBag.itemRuntimeRecords);
+assert.equal(restoredDrop.sourceId, 'character_p1');
+console.log('PASS nearby voluntary drops from one character merge, keep instances and survive persistence');
+
 console.log('Loot bags OK: merged rows, sack and backpack, a step from the body, lifetime and emptying, instances, persistence.');

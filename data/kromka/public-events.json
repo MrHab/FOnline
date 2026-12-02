@@ -15,6 +15,10 @@
     "chestOpenDelayMs": [45000, 60000],
     "zoneRadius": 9
   },
+  "raiderBaseSites": [
+    { "id": "raider_base_cups", "zoneId": "z_07_05", "initialDelayMs": 60000, "respawnMs": 900000 },
+    { "id": "raider_base_cascade", "zoneId": "z_10_05", "initialDelayMs": 360000, "respawnMs": 900000 }
+  ],
   "templates": [
     {
       "id": "raider_base",
@@ -40,7 +44,7 @@
       "text": "Налётчики укрепились на разбитом тракте. Кто первым доберётся до их схрона — тот и заберёт добычу.",
       "locationId": "randomRuinedRoad",
       "encounterId": "raider_ambush",
-      "weight": 5,
+      "weight": 0,
       "chest": {
         "name": "Схрон налётчиков",
         "loot": [
@@ -152,7 +156,7 @@
         "loot": [
           { "id": "silver", "qty": 70 },
           { "id": "alloyPlate", "qty": 2 },
-          { "id": "scrap", "qty": 8 },
+          { "id": "ore", "qty": 8 },
           { "id": "medicine", "qty": 1 }
         ]
       }

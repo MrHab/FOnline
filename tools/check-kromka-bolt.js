@@ -30,6 +30,9 @@ assert(hit.ok && hit.hit && hit.anomaly.id === 'yard-chime', 'One ordinary bolt 
 assert.strictEqual(hit.anomaly.dischargedUntil, 7000, 'Ordinary discharge must use the authored type duration');
 assert.strictEqual(system.snapshot('r1', 'yard', 2000).fields[0].active, false,
   'Discharge state must be shared for the room');
+assert.equal(system.snapshot('r1', 'yard', 6999).fields[0].coreOwnerId, 'p1');
+assert.equal(system.snapshot('other-room', 'yard', 2000).fields[0].coreOwnerId, undefined);
+assert.equal(system.snapshot('r1', 'yard', 7000).fields[0].coreOwnerId, undefined);
 assert.strictEqual(system.evaluatePlayer({ roomId: 'r1', locationId: 'yard', playerId: 'p2', x: 5, z: 0, now: 2500 }), null,
   'A discharged anomaly must not damage another player');
 
@@ -80,6 +83,8 @@ const permanentHit = system.throwBolt({ roomId: 'story-room', locationId: 'story
   from: { x: 0, z: 0 }, target: { x: 10, z: 0 }, now: 8000 });
 assert(permanentHit.ok && permanentHit.hit && permanentHit.anomaly.permanentlyDischarged === true,
   'A story-only permanent anomaly must record its one-time discharge');
+assert.equal(system.snapshot('story-room', 'story', 8001).fields[0].coreOwnerId, undefined,
+  'A permanent story discharge must not offer a quest core.');
 const permanentSnapshot = system.snapshot('story-room', 'story', 8000 + 24 * 60 * 60 * 1000).fields[0];
 assert.strictEqual(permanentSnapshot.active, false, 'A permanently discharged story anomaly reactivated');
 assert.strictEqual(permanentSnapshot.permanentlyDischarged, true,

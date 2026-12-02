@@ -17,10 +17,31 @@ function resolveEphemeralRoomIdleTtlMs(options = {}) {
   );
 }
 
+// An intro is owned by one authenticated character. Only its authoritative
+// unfinished save may recreate it; a stale regular encounter remains expired.
+function ownedOnboardingIntroContext(options = {}) {
+  const characterId = options.characterId;
+  if (typeof characterId !== 'string' || !/^[a-zA-Z0-9_-]{3,64}$/.test(characterId)
+    || options.locationId !== 'randomRuinedRoad'
+    || options.roomId !== `randomRuinedRoad#intro_${characterId}`.slice(0, 96)
+    || options.encounterId !== 'kromka_caravan_twelve_ambush') return false;
+  const onboarding = options.onboarding;
+  if (!onboarding || onboarding.phase !== 'firstMission'
+    || onboarding.tutorialCompleted !== true || onboarding.missionCompleted === true
+    || onboarding.completedMissionSteps?.includes?.('keys')) return false;
+  const questState = options.questState;
+  if (questState?.completed?.campaign_prologue_twelfth
+    || questState?.rewardClaims?.includes?.('quest:campaign_prologue_twelfth')) return false;
+  return !['onboarding:completion', 'kromkaQuest:campaign_prologue_twelfth']
+    .some(key => Number(options.settlements?.[key]?.sequence || 0) >= 1);
+}
+
 function temporaryRoomContextIsResumable(options = {}) {
   if (options.temporaryLocation !== true) return true;
   if (!String(options.roomId || '')) return false;
   const worldZoneId = String(options.worldZoneId || '');
+  if (String(options.roomId).startsWith('randomRuinedRoad#intro_'))
+    return !worldZoneId && ownedOnboardingIntroContext({ ...options.onboardingIntro, roomId: options.roomId });
   if (worldZoneId) return !!options.activeWorldZone;
   return options.roomExists === true;
 }
@@ -55,5 +76,6 @@ function pruneIdleRooms(rooms, options = {}) {
 module.exports = {
   pruneIdleRooms,
   resolveEphemeralRoomIdleTtlMs,
+  ownedOnboardingIntroContext,
   temporaryRoomContextIsResumable
 };

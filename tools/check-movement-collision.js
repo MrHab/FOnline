@@ -138,9 +138,8 @@ assert.strictEqual(settlementLocation.worldRevision, 'kromka-1',
   'active settlement collision must come from the Kromka revision');
 assert.strictEqual(settlementLocation.runtimeMode, 'unity-authored',
   'active settlement collision must be exported from Unity');
-// Стена банка, ориентир площади и лачуга квартала: преграды города, разложенного
-// в свою сцену, — их экспорт и пишет в данные.
-for (const id of ['bank_w0', 'market_crate_0', 'home_0']) {
+// Экспорт фиксирует стену банка и лачугу квартала как реальные преграды.
+for (const id of ['bank_w0', 'home_0']) {
   const entry = settlementLocation.objects.find(row => row?.id === id);
   assert(entry && entry.collision === 'solid'
     && Number(entry.footprint?.x) > 0 && Number(entry.footprint?.z) > 0
@@ -153,6 +152,9 @@ assert(!settlementLocation.objects.some(row => /^oldKlim/.test(String(row?.model
 // module the server itself calls, so these are tests of its behaviour.
 const collision = createLocationCollision({ tile: 2 });
 const serverPolicyRuntime = collision.locationObjectBlocksMovement;
+const marketCrate = settlementLocation.objects.find(row => row?.id === 'market_crate_0');
+assert(marketCrate && !serverPolicyRuntime(marketCrate) && marketCrate.vision?.blocks === false,
+  'The authored market prop must leave the pedestrian space open');
 const near = (actual, expected, label) => assert(Math.abs(actual - expected) < 1e-6, `${label}: ${actual} instead of ${expected}`);
 {
   // A retired GLB key must not bring its old model bounds back: the footprint decides.

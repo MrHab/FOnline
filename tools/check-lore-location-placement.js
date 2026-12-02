@@ -9,6 +9,8 @@ const seed = read('data/kromka/world-layout.seed.json');
 const lore = read('data/kromka/locations.json');
 const review = read('docs/art/reviews/global-map-lore-placement-2026-09-13.json');
 const nodes = new Map(map.nodes.map(n => [n.id, n]));
+const retiredCoreBases = new Set(['coreBaseArtels', 'coreBaseContour', 'coreBaseLeague', 'coreBaseUprava']);
+const reviewedSites = review.locations.filter(row => !retiredCoreBases.has(row.id));
 const at = id => { assert(nodes.has(id), `Missing authored site ${id}`); return nodes.get(id); };
 function inPolygon(p, vertices) {
   let inside = false;
@@ -27,8 +29,8 @@ function distance(p, points) {
 }
 const route = id => { const r = seed.routes.find(r => r.id === id); assert(r, `Missing route ${id}`); return r.points; };
 assert(nodes.size >= 39, "existing lore nodes must be preserved");
-assert.deepEqual(review.locations.map(r => r.id).sort(), [...nodes.keys()].sort());
-assert(new Set(review.locations.map(r => r.id)).size >= 39, "reviewed placements must stay unique");
+assert.deepEqual(reviewedSites.map(r => r.id).sort(), [...nodes.keys()].sort());
+assert(new Set(reviewedSites.map(r => r.id)).size >= 39, "reviewed placements must stay unique");
 for (const node of map.nodes) {
   const definition = lore.locations.find(l => l.id === node.id);
   assert(definition, `${node.id}: missing lore`);
@@ -65,8 +67,18 @@ assert(distance(at('caravanCamp'),route('fuel_ramp_access')) < 12, 'Crossroads m
 for (const id of ['resourceTireDepot','clanDepotBypass'])
   assert(distance(at(id),route('tract_main')) < 12, `${id}: disconnected from the Tract`);
 assert(distance(at('resourceOilPump'),route('fuel_ramp_access')) < 1, 'Fuel yard entrance disconnected');
-for (const id of ['balanceBunker','clanFortZero'])
-  assert(distance(at(id),route('zero_admin_access')) < 1, `${id}: southern entrance disconnected`);
+for (const id of ['balanceBunker','clanFortZero']) {
+  // A room marker sits inside its yard. Check the actual authored exterior
+  // door, where the southern access road must meet the playable entrance.
+  const file=`data/kromka/facility-layouts/${id}.json`;
+  let entrance=at(id);
+  if(fs.existsSync(path.join(root,file))) {
+    const layout=read(file),definition=read(`data/zones/authored/${layout.zone}.json`);
+    const zone=read('data/kromka/zone-graph.json').zones.find(z=>z.id===layout.zone);
+    entrance={x:zone.col*20+10+layout.entrance.x/definition.map.width*20,y:zone.row*20+10-layout.entrance.z/definition.map.depth*20};
+  }
+  assert(distance(entrance,route('zero_admin_access')) < 1, `${id}: southern entrance disconnected`);
+}
 for (const id of ['fuel_ramp_access','zero_admin_access']) {
   const p = route(id)[0];
   assert(distance({x:p[0],y:p[1]},route('zero_service_line')) < .01, `${id}: access road has no trunk junction`);

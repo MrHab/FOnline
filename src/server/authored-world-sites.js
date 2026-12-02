@@ -2,6 +2,42 @@
 
 const loreNames = new Map(require('../../data/kromka/locations.json').locations
   .map(location => [location.id, location.displayName]));
+const { isDeepStrictEqual } = require('node:util');
+
+function hasActualMoney(value) {
+  if (!value || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some(hasActualMoney);
+  if ((value.id === 'silver' || value.itemId === 'silver') && Number(value.qty ?? value.count ?? 0) !== 0) return true;
+  if (Object.hasOwn(value, 'silver') && Number(value.silver) !== 0) return true;
+  if (Object.hasOwn(value, 'caps') && Number(value.caps) !== 0) return true;
+  return Object.values(value).some(hasActualMoney);
+}
+
+function withoutMonetaryIdentities(value) {
+  if (Array.isArray(value)) return value.map(withoutMonetaryIdentities);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => !['monetaryWalletEpoch', 'monetaryEpochs', 'monetaryEpoch'].includes(key))
+    .map(([key, row]) => [key, withoutMonetaryIdentities(row)]));
+}
+
+function preserveArchiveGeneration(target, id, row) {
+  const previous = target[id];
+  if (!previous) { target[id] = row; return; }
+  if (previous === row || isDeepStrictEqual(previous, row)) return;
+  // Empty authored defaults can be imported again on restart. An identical
+  // empty record is no new holding; don't grow the archive on every boot.
+  if (!hasActualMoney(row) && Object.values(target).some(saved => saved?.id === row.id
+    && !hasActualMoney(saved) && isDeepStrictEqual(withoutMonetaryIdentities(saved), withoutMonetaryIdentities(row)))) return;
+  const epoch = row.monetaryEpochs?.treasury || row.monetaryEpochs?.inventory || row.monetaryEpochs?.cargo;
+  const oldEpoch = previous.monetaryEpochs?.treasury || previous.monetaryEpochs?.inventory || previous.monetaryEpochs?.cargo;
+  if (epoch && epoch === oldEpoch) { target[id] = row; return; }
+  // Preserve original IDs inside records. The archive key distinguishes
+  // generations when a retired authored ID is reused later.
+  let generation = 1;
+  while (target[`${id}#retired_${generation}`]) generation++;
+  target[`${id}#retired_${generation}`] = row;
+}
 
 // Spatial authority belongs to Unity. The procedural generator remains available
 // only to legacy-map fixtures; a missing flag must never revive it in Kromka.
@@ -45,7 +81,7 @@ function archiveUnplacedWorldSites(state, map) {
   };
   const refs = new Set();
   for (const [id, site] of removed) {
-    archive.sites[id] = site;
+    preserveArchiveGeneration(archive.sites, id, site);
     refs.add(id);
     if (site.locationId) refs.add(site.locationId);
     delete state.sites[id];
@@ -63,7 +99,7 @@ function archiveUnplacedWorldSites(state, map) {
     archive[key] ||= {};
     for (const [id, row] of Object.entries(state[key] || {})) {
       if (!referencesRetired(row)) continue;
-      archive[key][id] = row;
+      preserveArchiveGeneration(archive[key], id, row);
       if (key === 'parties') refs.add(id);
       delete state[key][id];
     }

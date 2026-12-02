@@ -50,21 +50,37 @@ function filesUnder(relPath) {
 }
 
 function stringLiterals(source) {
-  return source.match(/@?"(?:\\.|""|[^"\\])*"|'(?:\\.|[^'\\])*'/gsu) || [];
+  // Consume comments before quoted values so an apostrophe in a comment cannot
+  // make unrelated identifiers and compatibility regexes look like UI text.
+  const tokens = source.matchAll(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|@?"(?:\\.|""|[^"\\])*"|'(?:\\.|[^'\\])*'/gsu);
+  return Array.from(tokens)
+    .filter(([value]) => !value.startsWith('//') && !value.startsWith('/*'))
+    .map(token => ({ value: token[0], start: token.index }));
 }
 
 function inspect(relPath, source, literalsOnly) {
-  const haystacks = literalsOnly ? stringLiterals(source) : [source];
+  const haystacks = literalsOnly ? stringLiterals(source) : [{ value: source, start: 0 }];
   const failures = [];
-  for (const value of haystacks) {
+  for (const { value, start } of haystacks) {
     for (const rule of forbidden) {
       const match = value.match(rule.pattern);
       if (!match) continue;
-      const offset = source.indexOf(value) + Math.max(0, value.indexOf(match[0]));
+      const offset = start + match.index;
       const lineStart = source.lastIndexOf('\n', Math.max(0, offset - 1)) + 1;
       const lineEnd = source.indexOf('\n', offset);
       const sourceLine = source.slice(lineStart, lineEnd < 0 ? source.length : lineEnd);
       if (rule.label === 'старое имя фракции' && sourceLine.includes('.Replace(')) continue;
+      // Only the input value of the save migration table may use retired names.
+      if (rule.label === 'старое имя фракции'
+          && relPath === path.join('src', 'server', 'wasteland-localization.js')
+          && /^\s*\[\s*$/u.test(source.slice(lineStart, start))
+          && source.slice(start + value.length, lineEnd).trimStart().startsWith(',')) continue;
+      if (relPath === path.join('unity-client', 'Assets', 'Scripts', 'Game', 'RoaRoofCutaway.VisibleArea.cs')
+          && /shaderName !=\s*$/u.test(source.slice(lineStart, start))
+          && ['"Realm of Ashes/Dam Road River"', '"Realm of Ashes/Kromka Global Water"'].includes(value)) continue;
+      if (relPath === path.join('unity-client', 'Assets', 'Scripts', 'Game', 'RoaCombatFx.Artifacts.cs')
+          && /Particles\(fx,\s*$/u.test(source.slice(lineStart, start))
+          && value === '"Hot ember fallout"') continue;
       const line = source.slice(0, Math.max(0, offset)).split(/\r?\n/u).length;
       failures.push(`${relPath}:${line}: ${rule.label}: ${match[0]}`);
     }

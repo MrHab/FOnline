@@ -1,0 +1,420 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "vectorLab",
+  "zone": "z_14_07",
+  "width": 50,
+  "depth": 44,
+  "center": {
+    "x": 29,
+    "z": 18
+  },
+  "entrance": {
+    "x": 29,
+    "z": 0
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_vectorLab_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -18,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": -14,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": -9.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": -5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": -0.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": 4,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": 8.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": 13,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_-23_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -23,
+      "z": 17.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_-14",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": -14,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_-9.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": -9.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_-5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": -5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_-0.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": -0.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_4",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": 4,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_8.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": 8.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_13",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": 13,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_wall_23_17.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 23,
+      "z": 17.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_-21",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -21,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_-16.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -16.5,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_-12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -12,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_-7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -7.5,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_-3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -3,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 1.5,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 6,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 10.5,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 15,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_rear_wall_19.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 19.5,
+      "z": 20
+    },
+    {
+      "id": "facility_vectorLab_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 18,
+      "z": -2
+    },
+    {
+      "id": "facility_vectorLab_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 18,
+      "z": -7
+    },
+    {
+      "id": "facility_vectorLab_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 20,
+      "z": 7
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -16,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -13.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -11,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-8.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -8.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-6",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -6,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-3.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -3.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_-1",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -1,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_1.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 1.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_4",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 4,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_6.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 6.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_9",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 9,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_11.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 11.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_14",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 14,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_service_walk_16.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 16.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_vectorLab_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_DecontaminationGallery.prefab",
+      "x": -16,
+      "z": 5,
+      "role": "landmark"
+    },
+    {
+      "id": "facility_vectorLab_sealed_entry_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_DecontaminationRoof.prefab",
+      "x": -16,
+      "z": 5,
+      "y": 2.85,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "facility_vectorLab_isolated_lab",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceLabBay.prefab",
+      "x": -16,
+      "z": -14
+    },
+    {
+      "id": "facility_vectorLab_isolated_lab_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -16,
+      "z": -14,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "facility_vectorLab_lab_link",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceCorridor.prefab",
+      "x": -16,
+      "z": -8.7
+    },
+    {
+      "id": "facility_vectorLab_lab_link_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceCorridorRoof.prefab",
+      "x": -16,
+      "z": -8.7,
+      "y": 2.8,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "id": "power_feed",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 18,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 15,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 15,
+          "y": 0.06,
+          "z": 17
+        },
+        {
+          "x": -16,
+          "y": 0.06,
+          "z": 17
+        },
+        {
+          "x": -16,
+          "y": 0.06,
+          "z": 5
+        }
+      ]
+    }
+  ],
+  "pipes": [],
+  "earthworks": []
+}

@@ -1,5 +1,6 @@
 'use strict';
 
+const { clanModuleEffects } = require('./kromka-clans');
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 function clean(value = '', max = 80) {
@@ -67,7 +68,7 @@ function fractionalUnits(baseQty = 0, pct = 0, previousCredit = 0) {
   return { units, credit: Number((exact - units).toFixed(6)) };
 }
 
-function previewClanCraftBenefit(profile = {}, runtime = {}, recipeId = '', requirements = {}, output = {}) {
+function previewClanCraftBenefit(profile = {}, runtime = {}, recipeId = '', requirements = {}, output = {}, options = {}) {
   const benefit = profile?.benefit && typeof profile.benefit === 'object' ? profile.benefit : {};
   const recipe = clean(recipeId, 64);
   const nextRequirements = positiveRows(requirements);
@@ -96,7 +97,7 @@ function previewClanCraftBenefit(profile = {}, runtime = {}, recipeId = '', requ
 
   discount('oil', benefit.clanStationFuelCostPct);
   discount('chemicals', benefit.filterCostPct, new Set(['reagentcraft', 'medicinecraft', 'hazmatsuitcraft']));
-  discount('water', benefit.productionWaterCostPct);
+  discount('culinaryHerbs', benefit.productionHerbCostPct);
 
   const outputBonus = (rawPct, allowedOutputs) => {
     const pct = Math.max(0, Number(rawPct || 0));
@@ -110,9 +111,12 @@ function previewClanCraftBenefit(profile = {}, runtime = {}, recipeId = '', requ
     }
   };
 
-  outputBonus(benefit.processedOreOutputPct, new Set(['weaponParts']));
-  outputBonus(benefit.reagentOutputPct, new Set(['chemicals']));
-  outputBonus(benefit.medicalRawOutputPct, new Set(['medicine']));
+  // A paid workshop upgrade uses the same persisted fractional credits as the
+  // territory bonus. One additive rate avoids compounding either effect.
+  const workshopBonus = Number((clanModuleEffects(runtime, options).productionMultiplier - 1).toFixed(6));
+  outputBonus(Number(benefit.processedOreOutputPct || 0) + workshopBonus, new Set(['weaponParts']));
+  outputBonus(Number(benefit.reagentOutputPct || 0) + workshopBonus, new Set(['chemicals']));
+  outputBonus(Number(benefit.medicalRawOutputPct || 0) + workshopBonus, new Set(['medicine']));
 
   return {
     requirements: nextRequirements,

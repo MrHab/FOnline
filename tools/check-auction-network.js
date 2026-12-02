@@ -4,9 +4,9 @@
 // Сетевая проверка рынков и сервисов столиц на настоящем сервере (изолированный
 // DATA_DIR). Экономика v3: у каждой столицы своя книга — ордер одной столицы
 // не виден в другой; налог 8% и сбор 2,5%; прежняя общая книга переезжает на
-// полки владельцев; членство во фракции ничего не решает. Торгуют только
-// торговцы-люди: аукционер «Покажи товары» не предлагает и торговать
-// отказывается. Ремонтник чинит снаряжение за марки, а медик и он сам
+// полки владельцев; членство во фракции ничего не решает. Городские NPC
+// предоставляют свои услуги, обычный обмен товарами у них закрыт.
+// Ремонтник чинит снаряжение за марки, а медик и он сам
 // работают только рядом с собой.
 
 const fs = require('node:fs');
@@ -16,17 +16,19 @@ const h = require('./check-combat-runtime');
 const zoneWalk = require('./lib/zone-walk');
 const itemCatalog = require('../data/kromka/items.json');
 const accounts = {};
+// У системного продавца уже есть доступные патроны 9 мм. Берём стопку без стартовой заявки,
+// чтобы все исполнения и точки графика принадлежали участникам проверяемых сделок.
+const tradedAmmo = 'energyCell';
 
-const qty = (self, id) => (self.inventory || []).filter(row => row.id === id).reduce((sum, row) => sum + row.qty, 0);
+const qty = require('./lib/authoritative-quantity');
 
 // Сервисы расставлены tools/build-capital-services.js. Столицы — города-секторы:
-// их собирает конструктор, поэтому координаты сервисов берутся у него, а базы
-// Сердцевины остаются авторскими сценами.
+// их собирает конструктор, поэтому координаты сервисов берутся у него.
 const cityDefinition = require('./lib/zone-walk').cityDefinition;
 const locations = {
   sluiceCity: cityDefinition('sluiceCity'),
   scrapTown: cityDefinition('scrapTown'),
-  coreBaseUprava: JSON.parse(JSON.stringify(require('../data/locations/coreBaseUprava.json')))
+  secondHaven: cityDefinition('secondHaven')
 };
 const servicePosition = (locationId, service) => {
   const row = (locations[locationId].objects || []).find(object => (object.entity || {}).service === service);
@@ -51,16 +53,16 @@ const servicePosition = (locationId, service) => {
   sellerState.serverLocationContext = { locationId: 'sluiceCity' };
   sellerState.territoryFaction = noFaction();
   sellerState.inventory.silver = 3000;
-  sellerState.inventory.ammo9 = 60;
-  sellerState.inventory.scrap = 10;
+  sellerState.inventory[tradedAmmo] = 60;
+  sellerState.inventory.cloth = 10;
   sellerState.inventory.leather = 1;
   sellerState.player = {
     ...(sellerState.player || {}),
     // Состояния предметов сервер читает из state.player.itemConditions — они
     // приоритетнее одноимённого поля уровнем выше.
     itemConditions: { ...(sellerState.player?.itemConditions || {}), leather: 40 },
-    x: sluiceAuction.x + 1.5,
-    z: sluiceAuction.z + 1.5
+    x: sluiceAuction.x + 7,
+    z: sluiceAuction.z - 2
   };
 
   // Покупатель в той же столице.
@@ -80,14 +82,14 @@ const servicePosition = (locationId, service) => {
   buyerState.inventory.silver = 3000;
   buyerState.player = { ...(buyerState.player || {}), x: scrapAuction.x, z: scrapAuction.z - 2 };
 
-  // Третий — на базе Сердцевины: туда пускают только по контракту фракции.
-  const coreAuction = servicePosition('coreBaseUprava', 'auction');
+  // Третий — в пятом фракционном городе: книги городов независимы.
+  const havenAuction = servicePosition('secondHaven', 'auction');
   const coreState = stateFor('untargeted');
-  coreState.currentLocationId = 'coreBaseUprava';
-  coreState.serverLocationContext = { locationId: 'coreBaseUprava' };
-  coreState.territoryFaction = membership('uprava');
+  coreState.currentLocationId = 'secondHaven';
+  coreState.serverLocationContext = { locationId: 'secondHaven' };
+  coreState.territoryFaction = membership('seconds');
   coreState.inventory.silver = 3000;
-  coreState.player = { ...(coreState.player || {}), x: coreAuction.x, z: coreAuction.z - 2 };
+  coreState.player = { ...(coreState.player || {}), x: havenAuction.x, z: havenAuction.z - 2 };
 
   // Прежняя общая книга: у продавца стоит ордер на 5 патронов и 9 марок на полке.
   const now = Date.now();
@@ -96,7 +98,7 @@ const servicePosition = (locationId, service) => {
     counter: 1,
     orders: {
       lot_1: {
-        id: 'lot_1', side: 'sell', itemId: 'ammo9', category: 'ammo', qty: 5, filled: 0, price: 7,
+        id: 'lot_1', side: 'sell', itemId: tradedAmmo, category: 'ammo', qty: 5, filled: 0, price: 7,
         ownerCharacterId: accounts.trade.characterId, ownerName: 'Продавец', records: [],
         createdAt: now - 1000, durationMs: 24 * 3600000, expiresAt: now + 24 * 3600000
       }
@@ -108,6 +110,7 @@ const servicePosition = (locationId, service) => {
   fs.writeFileSync(savesPath, JSON.stringify(saves));
 
   await h.startServer();
+  assert.equal((await h.request('/health')).statusCode, 200);
   for (const role of ['trade', 'harvest', 'target', 'untargeted']) await h.connectAndJoin(accounts[role]);
 
   const send = async (role, event, data, ok = true) => {
@@ -118,16 +121,28 @@ const servicePosition = (locationId, service) => {
   const market = (role, data, ok = true) => send(role, 'auctionAction', data, ok);
   // Сервисный NPC встаёт на свободный тайл рядом со своей точкой, а в городе это
   // может быть и несколько шагов в сторону: подходим к тому, кого видим.
+  const positions = new Map();
+  const currentActors = async role => (await send(role, 'requestWorldState', { reason: 'capital-services' })).state.enemies;
   const walkToService = async (role, service) => {
-    const actor = (accounts[role].join.worldState?.enemies || []).find(row => String(row?.service || '') === service);
+    const actor = (await currentActors(role)).find(row => !row.dead && row.service === service);
     assert(actor, `${role}: рядом нет NPC сервиса ${service}`);
-    const state = { x: Number(accounts[role].join.x), z: Number(accounts[role].join.z) };
-    // Через площадь: напрямик путь упирается в дома и заборы участков.
-    await zoneWalk.driveTo(h, accounts[role], state, 1, 1, 300);
-    assert(await zoneWalk.driveTo(h, accounts[role], state, Number(actor.x) + 1.4, Number(actor.z) + 1.4, 460),
+    const state = positions.get(role) || { x: Number(accounts[role].join.x), z: Number(accounts[role].join.z) };
+    const from = { ...state };
+    // Услуга доступна в радиусе и при видимости NPC. Фиксированный тайл за его спиной может быть в стене.
+    if (service === 'repair') {
+      // Ящики стоят перед верстаком. Заходим к нему через свободный проход южнее.
+      assert(await zoneWalk.driveTo(h, accounts[role], state, Number(actor.x), Number(actor.z) - 3, 200),
+        `${role}: проход вдоль мастерской недоступен: ${JSON.stringify(state)}`);
+    }
+    assert(await zoneWalk.driveTo(h, accounts[role], state, Number(actor.x), Number(actor.z), 460, 2.8),
       `${role} дошёл до сервиса ${service}: ` + JSON.stringify(state));
+    positions.set(role, state);
+    console.log('Service approach', JSON.stringify({ role, service, actorId: actor.id,
+      actor: { x: actor.x, z: actor.z }, from, arrived: state }));
     return state;
   };
+  const distant = await market('trade', { action: 'state' }, false);
+  assert.match(distant.error, /Аукционер должен быть рядом/);
   for (const role of ['trade', 'harvest', 'target', 'untargeted']) await walkToService(role, 'auction');
 
   // --- рынок столицы открыт без членства во фракции ---------------------
@@ -139,9 +154,10 @@ const servicePosition = (locationId, service) => {
   assert.deepEqual(opened.auction.durationChoicesHours, [24, 72, 168, 720]);
   assert(!('factionId' in opened.auction), 'снимок рынка не привязан к фракции');
   // Переезд общей книги: ордер снят, товар и марки ждут на полке.
-  assert.equal(opened.auction.orders.length, 0, 'ордера общей книги сняты');
+  assert(!opened.auction.orders.some(row => row.id === 'lot_1' || row.mine), 'ордера прежней общей книги сняты');
+  assert(!opened.auction.orders.some(row => row.itemId === tradedAmmo), 'тестовая стопка ещё не выставлена');
   assert.equal(opened.auction.shelf.silver, 9, 'марки общей полки переехали');
-  assert.deepEqual(opened.auction.shelf.items.map(row => [row.itemId, row.qty]), [['ammo9', 5]],
+  assert.deepEqual(opened.auction.shelf.items.map(row => [row.itemId, row.qty]), [[tradedAmmo, 5]],
     'выставленные патроны вернулись на полку');
   const availableItemIds = new Set(opened.auction.items.map(row => row.itemId));
   const newEquipment = itemCatalog.items.filter(row => row.id.startsWith('polygon')
@@ -155,10 +171,10 @@ const servicePosition = (locationId, service) => {
   const wornSale = await market('trade', { action: 'sell', itemId: 'leather', qty: 1, price: 100, requestId: 'worn-sale' }, false);
   assert(/отремонтируйте/.test(wornSale.error));
   assert.equal(qty(wornSale.self, 'leather'), 1, 'Rejected worn equipment stays with its owner.');
-  const listed = await market('trade', { action: 'sell', itemId: 'ammo9', qty: 20, price: 10, durationHours: 720, requestId: 'sell-1' });
+  const listed = await market('trade', { action: 'sell', itemId: tradedAmmo, qty: 20, price: 10, durationHours: 720, requestId: 'sell-1' });
   assert.equal(listed.restingQty, 20);
   assert.equal(listed.setupFee, 5, 'сбор 2,5% от 200');
-  assert.equal(qty(listed.self, 'ammo9'), 40, 'выставленная пачка уходит из рюкзака');
+  assert.equal(qty(listed.self, tradedAmmo), 40, 'выставленная пачка уходит из рюкзака');
   const orderId = listed.orderId;
 
   const fromScrapTown = await market('target', { action: 'state' });
@@ -166,40 +182,40 @@ const servicePosition = (locationId, service) => {
   assert(!fromScrapTown.auction.orders.some(row => row.id === orderId),
     'ордер «Створа» не виден в «Раздолье»: ' + JSON.stringify(fromScrapTown.auction.orders).slice(0, 300));
   await market('target', { action: 'buyNow', orderId, qty: 5, requestId: 'buynow-far' }, false);
-  const fromCoreBase = await market('untargeted', { action: 'state' });
-  assert(!fromCoreBase.auction.orders.some(row => row.id === orderId), 'и у аукционера базы Сердцевины его нет');
+  const fromHaven = await market('untargeted', { action: 'state' });
+  assert(!fromHaven.auction.orders.some(row => row.id === orderId), 'и у аукционера Мелового двора его нет');
 
   // --- сделка в своей столице -----------------------------------------------
-  const ammoBefore = qty(accounts.harvest.join.self, 'ammo9');
+  const ammoBefore = qty(accounts.harvest.join.self, tradedAmmo);
   const bought = await market('harvest', { action: 'buyNow', orderId, qty: 5, requestId: 'buynow-1' });
   assert.equal(bought.cost, 50);
   assert.equal(bought.tax, 4, 'налог 8% с 50');
-  assert.equal(qty(bought.self, 'ammo9'), ammoBefore + 5);
+  assert.equal(qty(bought.self, tradedAmmo), ammoBefore + 5);
   const sellerBook = await market('trade', { action: 'state' });
   assert.equal(sellerBook.auction.shelf.silver, 9 + 46, 'выручка продавца ждёт его на полке: цена минус налог');
   assert.equal(sellerBook.auction.orders.find(row => row.id === orderId).qty, 15, 'в книге остался остаток ордера');
 
-  const crossing = await market('harvest', { action: 'buy', itemId: 'ammo9', qty: 15, price: 12, durationHours: 24, requestId: 'buy-1' });
+  const crossing = await market('harvest', { action: 'buy', itemId: tradedAmmo, qty: 15, price: 12, durationHours: 24, requestId: 'buy-1' });
   assert.equal(crossing.boughtQty, 15, 'встречный ордер забирает остаток продавца');
   assert.equal(crossing.spent, 150, 'исполнение идёт по цене того ордера, что стоял в книге');
   const afterCrossing = await market('trade', { action: 'state' });
-  assert.equal(afterCrossing.auction.orders.length, 0, 'исполненный ордер уходит из книги');
+  assert(!afterCrossing.auction.orders.some(row => row.id === orderId), 'исполненный ордер уходит из книги');
   assert.equal(afterCrossing.auction.shelf.silver, 9 + 46 + 138, 'вторая выручка тоже на полке');
 
   const claimed = await market('trade', { action: 'claim', requestId: 'claim-1' });
   assert.equal(claimed.claimedSilver, 193);
-  assert.equal(qty(claimed.self, 'ammo9'), 45, 'возвращённые патроны общей книги забраны');
+  assert.equal(qty(claimed.self, tradedAmmo), 45, 'возвращённые патроны общей книги забраны');
 
   // Editing reserves and receipts is authoritative and idempotent over Socket.IO.
-  const history = await market('trade', { action: 'state', itemId: 'ammo9' });
+  const history = await market('trade', { action: 'state', itemId: tradedAmmo });
   assert.equal(history.auction.history[0].qty, 20);
   assert.equal(history.auction.history[0].average, 10);
   assert(history.auction.historySeries.some(row => row.qty === 20 && row.average === 10),
     'The item card receives chart points from completed local trades.');
   assert(history.auction.items.some(row => row.sellQty === 0 && row.buyQty === 0), 'Unlisted catalogue items can be selected.');
   assert(history.auction.activity.some(row => row.kind === 'sold'));
-  assert.equal((await market('target', { action: 'state', itemId: 'ammo9' })).auction.history[0].qty, 0);
-  const rest = await market('trade', { action: 'sell', itemId: 'ammo9', qty: 10, price: 20, requestId: 'edit-list' });
+  assert.equal((await market('target', { action: 'state', itemId: tradedAmmo })).auction.history[0].qty, 0);
+  const rest = await market('trade', { action: 'sell', itemId: tradedAmmo, qty: 10, price: 20, requestId: 'edit-list' });
   await market('harvest', { action: 'update', orderId: rest.orderId, qty: 5, price: 10, requestId: 'edit-other' }, false);
   await market('trade', { action: 'update', orderId: rest.orderId, qty: 11, price: 10, requestId: 'edit-extra' }, false);
   const editRequest = { action: 'update', orderId: rest.orderId, qty: 6, price: 15, expectedPrice: 20, expectedQty: 10, requestId: 'edit-own' };
@@ -215,51 +231,51 @@ const servicePosition = (locationId, service) => {
   assert(/изменилась/.test(stale.error), 'A confirmation at an old price must not execute at the edited price.');
   const legacyQuote = await market('harvest', { action: 'buyNow', orderId: rest.orderId, qty: 1, requestId: 'legacy-price' }, false);
   assert(/Обновите игру/.test(legacyQuote.error), 'Old clients cannot silently accept a new price after an edit.');
-  const demand = await market('harvest', { action: 'buy', itemId: 'ammo9', qty: 4, price: 10, requestId: 'edit-demand' });
+  const demand = await market('harvest', { action: 'buy', itemId: tradedAmmo, qty: 4, price: 10, requestId: 'edit-demand' });
   const fill = await market('harvest', { action: 'update', orderId: demand.orderId, qty: 4, price: 20, requestId: 'edit-cross' });
   assert.equal(fill.restingQty, 0);
   assert.equal(fill.balanceDelta, 40 - 60 - 2);
   assert.equal(fill.auction.shelf.items.reduce((sum, row) => sum + row.qty, 0), 4);
   await market('trade', { action: 'cancel', orderId: rest.orderId, requestId: 'edit-cleanup' });
 
-  const shelfOffer = await market('trade', { action: 'sell', itemId: 'ammo9', qty: 2, price: 25, requestId: 'shelf-offer' });
-  const buyerBeforeShelf = qty(demand.self, 'ammo9');
+  const shelfOffer = await market('trade', { action: 'sell', itemId: tradedAmmo, qty: 2, price: 25, requestId: 'shelf-offer' });
+  const buyerBeforeShelf = qty(demand.self, tradedAmmo);
   const shelfBuy = await market('harvest', { action: 'buyNow', orderId: shelfOffer.orderId,
     qty: 2, deliverToInventory: false, requestId: 'shelf-buy' });
   assert.equal(shelfBuy.shelved, 2, 'The chosen delivery destination is returned in the receipt.');
-  assert.equal(qty(shelfBuy.self, 'ammo9'), buyerBeforeShelf, 'Buying to the shelf does not add weight to the backpack.');
-  assert(shelfBuy.auction.shelf.items.some(row => row.itemId === 'ammo9' && row.qty === 2 && row.reason === 'bought'));
+  assert.equal(qty(shelfBuy.self, tradedAmmo), buyerBeforeShelf, 'Buying to the shelf does not add weight to the backpack.');
+  assert(shelfBuy.auction.shelf.items.some(row => row.itemId === tradedAmmo && row.qty === 2 && row.reason === 'bought'));
 
   // Several real Socket.IO trades at distinct prices must collapse into the
   // current hourly chart point by quantity-weighted price, including a trade
   // initiated from each side of the book.
   const variedTrades = [];
   for (const [price, amount] of [[14, 3], [22, 2]]) {
-    const offer = await market('trade', { action: 'sell', itemId: 'ammo9', qty: amount,
+    const offer = await market('trade', { action: 'sell', itemId: tradedAmmo, qty: amount,
       price, requestId: `chart-sell-${price}` });
     const purchase = await market('harvest', { action: 'buyNow', orderId: offer.orderId,
       qty: amount, expectedPrice: price, requestId: `chart-buy-${price}` });
     assert.equal(purchase.cost, price * amount);
     variedTrades.push({ direction: 'buyNow', price, qty: amount, cost: purchase.cost });
   }
-  const buyOffer = await market('trade', { action: 'buy', itemId: 'ammo9', qty: 4,
+  const buyOffer = await market('trade', { action: 'buy', itemId: tradedAmmo, qty: 4,
     price: 9, requestId: 'chart-buy-order' });
   assert.equal(buyOffer.restingQty, 4);
   const sale = await market('harvest', { action: 'sellNow', orderId: buyOffer.orderId,
     qty: 4, expectedPrice: 9, requestId: 'chart-sell-now' });
   assert.equal(sale.price, 9);
   variedTrades.push({ direction: 'sellNow', price: 9, qty: 4, proceeds: sale.proceeds });
-  const scrapOffer = await market('trade', { action: 'sell', itemId: 'scrap', qty: 4,
-    price: 7, requestId: 'chart-scrap-sell' });
-  await market('harvest', { action: 'buyNow', orderId: scrapOffer.orderId,
-    qty: 2, expectedPrice: 7, requestId: 'chart-scrap-buy' });
-  const scrapCross = await market('harvest', { action: 'buy', itemId: 'scrap', qty: 2,
-    price: 8, requestId: 'chart-scrap-cross' });
-  assert.equal(scrapCross.boughtQty, 2);
-  const scrapChart = (await market('harvest', { action: 'state', itemId: 'scrap' })).auction;
-  assert.equal(scrapChart.history[0].qty, 4);
-  assert.equal(scrapChart.history[0].average, 7);
-  const chartState = (await market('harvest', { action: 'state', itemId: 'ammo9' })).auction;
+  const clothOffer = await market('trade', { action: 'sell', itemId: 'cloth', qty: 4,
+    price: 7, requestId: 'chart-cloth-sell' });
+  await market('harvest', { action: 'buyNow', orderId: clothOffer.orderId,
+    qty: 2, expectedPrice: 7, requestId: 'chart-cloth-buy' });
+  const clothCross = await market('harvest', { action: 'buy', itemId: 'cloth', qty: 2,
+    price: 8, requestId: 'chart-cloth-cross' });
+  assert.equal(clothCross.boughtQty, 2);
+  const clothChart = (await market('harvest', { action: 'state', itemId: 'cloth' })).auction;
+  assert.equal(clothChart.history[0].qty, 4);
+  assert.equal(clothChart.history[0].average, 7);
+  const chartState = (await market('harvest', { action: 'state', itemId: tradedAmmo })).auction;
   assert.equal(chartState.history[0].qty, 35);
   assert.equal(chartState.history[0].average, 12.34,
     'The visible chart price is weighted by the quantity at all executed prices.');
@@ -269,24 +285,24 @@ const servicePosition = (locationId, service) => {
     const capturePath = path.resolve(process.env.ROA_MARKET_CAPTURE);
     fs.mkdirSync(path.dirname(capturePath), { recursive: true });
     fs.writeFileSync(capturePath, JSON.stringify({
-      market: chartState.marketName, itemId: 'ammo9', trades: [
+      market: chartState.marketName, itemId: tradedAmmo, trades: [
         { direction: 'buyNow', price: 10, qty: 5 },
         { direction: 'buyOrderCross', price: 10, qty: 15 },
         { direction: 'buyOrderCross', price: 15, qty: 4 },
         { direction: 'buyNow', price: 25, qty: 2 },
         ...variedTrades
       ], history: chartState.history, historySeries: chartState.historySeries,
-      otherItem: { itemId: 'scrap', history: scrapChart.history, historySeries: scrapChart.historySeries }
+      otherItem: { itemId: 'cloth', history: clothChart.history, historySeries: clothChart.historySeries }
     }, null, 2));
   }
 
-  // --- торгуют только торговцы-люди -----------------------------------------
-  const scrapActors = accounts.target.join.worldState?.enemies || [];
-  const merchant = scrapActors.find(row => row.role === 'merchant' && row.tradeOpen === true);
+  // --- городские NPC сохраняют диалоги и услуги при закрытом обычном обмене ---
+  const scrapActors = await currentActors('target');
   const questMerchant = scrapActors.find(row => row.role === 'merchant'
     && Array.isArray(row.traderQuests) && row.traderQuests.length > 0);
   const auctioneer = scrapActors.find(row => row.service === 'auction');
-  assert(merchant?.tradeOpen === true, 'торговец столицы торгует: ' + JSON.stringify(merchant && { name: merchant.name, tradeOpen: merchant.tradeOpen }));
+  assert(!scrapActors.some(row => row.role === 'merchant' && row.traderProfile === 'artifactOutfitter'),
+    'при отключённой торговле NPC обычный городской продавец не появляется');
   assert(questMerchant && questMerchant.canDialogue === true && questMerchant.tradeOpen === false,
     'квестовый торговец ведёт только диалог и не открывает рынок');
   assert(auctioneer && auctioneer.tradeOpen === false, 'аукционер «Покажи товары» не предлагает');
@@ -330,7 +346,7 @@ const servicePosition = (locationId, service) => {
   await send('target', 'baseServiceAction', { service: 'repair', action: 'state' }, false);
   await send('trade', 'baseServiceAction', { service: 'tinker', action: 'state' }, false);
 
-  console.log('Capital services network OK: a book per capital without faction membership, 8% tax and 2.5% fee, the shared book moved onto owner shelves, fills at the resting price, only human traders trade, repairman restores gear for marks, and every service needs its own NPC nearby.');
+  console.log('Capital services network OK: separate capital books, migrated shelves, fills and fees, ordinary NPC trade closed, paid repair and proximity checks.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   Object.values(accounts).forEach(h.closeSocket);
   await h.stopServer();

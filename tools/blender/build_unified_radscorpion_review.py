@@ -1256,6 +1256,7 @@ def add_actions(armature: bpy.types.Object) -> None:
 def lock_action_ground_contact(
     armature: bpy.types.Object,
     mesh_object: bpy.types.Object,
+    action_names=None,
 ) -> dict[str, dict[str, float | int]]:
     """Keep at least one authored stance surface exactly 1 mm above ground.
 
@@ -1272,7 +1273,7 @@ def lock_action_ground_contact(
     original_location = armature.location.copy()
     results: dict[str, dict[str, float | int]] = {}
 
-    for action_name in REQUIRED_ACTIONS:
+    for action_name in REQUIRED_ACTIONS if action_names is None else action_names:
         action = bpy.data.actions[action_name]
         armature.animation_data.action = action
         for curve in tuple(action.fcurves):

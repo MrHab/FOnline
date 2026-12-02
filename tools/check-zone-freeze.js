@@ -11,15 +11,19 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createZoneRuntime, frozenZoneProblems } = require('../src/server/zone-runtime');
-const { zoneOfPlace, zoneRecipe } = require('../src/server/zone-graph');
+const { zoneRecipe } = require('../src/server/zone-graph');
 const { loadZoneCatalog } = require('../src/server/zone-chunks');
 const { buildZone } = require('../src/server/zone-builder');
 
 const root = path.resolve(__dirname, '..');
 const graph = JSON.parse(fs.readFileSync(path.join(root, 'data', 'kromka', 'zone-graph.json'), 'utf8'));
 const catalog = loadZoneCatalog(path.join(root, 'data', 'zones'));
-// Ключи занимают свой сектор целиком, конструктор их не собирает: берём соседнюю зону.
-const home = graph.zones.find(zone => zone.id === zoneOfPlace(graph, 'settlement').edges.north.to);
+// Use a real dungeon portal: nearby sectors can have no places, while integrated
+// sites intentionally have no separate arrival entry to remove in this fixture.
+const home = graph.zones.find(zone => !zone.city && zone.edges?.north?.to
+  && zoneRecipe(graph, zone.id).places.some(place => !place.site && !place.hidden));
+assert(home, 'The freeze fixture needs an actual portal place and a northern neighbour');
+const portalPlace = zoneRecipe(graph, home.id).places.find(place => !place.site && !place.hidden);
 
 // Временный каталог зон с тем же набором и кусками и одной закреплённой зоной.
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'kromka-zone-freeze-'));
@@ -56,7 +60,7 @@ try {
   broken.transitions = broken.transitions.filter(row => row.direction !== 'north');
   const problems = frozenZoneProblems(graph, broken);
   assert(problems.some(text => /north gate/.test(text)), 'a missing gate is caught: ' + problems.join('; '));
-  const place = home.places[0].locationId;
+  const place = portalPlace.locationId;
   delete broken[`entryFromPlace_${place}`.slice(0, 32)];
   assert(frozenZoneProblems(graph, broken).some(text => new RegExp('exit point from ' + place).test(text)), 'a missing place exit is caught');
   fs.writeFileSync(path.join(scratch, 'authored', `${home.id}.json`), JSON.stringify(broken));

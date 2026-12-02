@@ -1,0 +1,189 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "personalBase",
+  "theme": "Личное убежище: служебная зона и свободные строительные ячейки",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_personalBase_departure_store",
+    "room_personalBase_service_power",
+    "room_personalBase_shelter_roof",
+    "room_personalBase_terminal_approach_-8_-11",
+    "room_personalBase_terminal_approach_-8_-13.5",
+    "room_personalBase_terminal_approach_-8_-16",
+    "room_personalBase_utilities_cable_channel"
+  ],
+  "replacements": [
+    {
+      "id": "base_service_shelter",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceSupplyBay.prefab",
+      "splitShell": true,
+      "blocksMovement": false,
+      "visualOffset": {
+        "z": -5
+      }
+    },
+    {
+      "id": "base_terminal",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailSignal.prefab"
+    },
+    {
+      "id": "base_exit",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab"
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_personalBase_shelter_shell",
+      "model": "wastelandShack",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceSupplyBay.prefab",
+      "x": -8,
+      "z": -19,
+      "role": "structure",
+      "blocksMovement": true,
+      "tags": [
+        "base-fixed",
+        "shelter"
+      ]
+    },
+    {
+      "id": "room_personalBase_shelter_roof",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "x": -8,
+      "z": -19,
+      "y": 2.9,
+      "role": "roof",
+      "blocksMovement": false,
+      "tags": [
+        "roof-cutaway"
+      ]
+    },
+    {
+      "id": "room_personalBase_service_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": -23,
+      "z": -14
+    },
+    {
+      "id": "room_personalBase_departure_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 7.8,
+      "z": -21.1
+    },
+    {
+      "id": "room_personalBase_gate_shoulder",
+      "prefab": "SM_Prop_Barrier_Concrete_01",
+      "x": 6.6,
+      "z": -23,
+      "rotY": 90
+    },
+    {
+      "id": "room_personalBase_gate_road_sign",
+      "prefab": "SM_Prop_Sign_Stop_01",
+      "x": 5.1,
+      "z": -20.7,
+      "rotY": 207
+    },
+    {
+      "id": "room_personalBase_bay_workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": -4.4,
+      "z": -18.8,
+      "rotY": 90
+    },
+    {
+      "id": "room_personalBase_bay_battery_stand",
+      "prefab": "SM_Prop_CarBattery_Table",
+      "x": -6.6,
+      "z": -22.1
+    },
+    {
+      "id": "room_personalBase_bay_spare_tires",
+      "prefab": "SM_Prop_Tire_Pile_02",
+      "x": -4.25,
+      "z": -20.9,
+      "rotY": -11
+    },
+    {
+      "id": "room_personalBase_terminal_approach_-8_-16",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -8,
+      "z": -16,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_personalBase_terminal_approach_-8_-13.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -8,
+      "z": -13.5,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    },
+    {
+      "id": "room_personalBase_terminal_approach_-8_-11",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": -8,
+      "z": -11,
+      "y": -0.24,
+      "blocksMovement": false,
+      "tags": [
+        "service-apron"
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "id": "service_feed",
+      "radius": 0.05,
+      "points": [
+        {
+          "x": -23,
+          "y": 0.05,
+          "z": -14
+        },
+        {
+          "x": -23,
+          "y": 0.05,
+          "z": -24
+        },
+        {
+          "x": -8,
+          "y": 0.05,
+          "z": -24
+        },
+        {
+          "x": -8,
+          "y": 0.05,
+          "z": -21.3
+        }
+      ]
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "services",
+      "x": -8,
+      "z": -19
+    }
+  ],
+  "markerOnly": [
+    "personalBase-build-socket-0-0",
+    "personalBase-build-socket-0-1",
+    "personalBase-build-socket-0-2",
+    "personalBase-build-socket-1-0",
+    "personalBase-build-socket-1-1",
+    "personalBase-build-socket-1-2",
+    "personalBase-build-socket-2-0",
+    "personalBase-build-socket-2-1",
+    "personalBase-build-socket-2-2",
+    "personalBase-build-socket-3-0",
+    "personalBase-build-socket-3-1",
+    "personalBase-build-socket-3-2"
+  ]
+}

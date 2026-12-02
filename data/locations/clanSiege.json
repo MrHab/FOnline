@@ -43,248 +43,922 @@
       "model": "concreteWall",
       "name": "Северный периметр",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": 26
+        "x": 0.0,
+        "y": 0.0,
+        "z": 26.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 9,
-        "y": 1,
-        "z": 1
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege",
         "defender-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": true
+      },
+      "role": "wall",
+      "footprint": {
+        "x": 50.08,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -23.785,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -21.275,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -18.765,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -16.255,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -13.745,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -11.235,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -8.725,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -6.215,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 6.215,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 8.725,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 11.235,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 13.745,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 16.255,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 18.765,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 21.275,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 23.785,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "wall_w",
       "model": "concreteWall",
       "name": "Западный периметр",
       "position": {
-        "x": -26,
-        "y": 0,
-        "z": 10
+        "x": -26.0,
+        "y": 0.0,
+        "z": 10.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1,
-        "y": 1,
-        "z": 6
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege",
         "defender-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": true
+      },
+      "role": "wall",
+      "footprint": {
+        "x": 15.077,
+        "z": 28.355
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": -5.54
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": -3.03
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": -0.52
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.99
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 4.5
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 7.01
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 9.52
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 12.03
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 14.54
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 14.0,
+            "z": -12.0
+          },
+          "size": {
+            "x": 2.065,
+            "z": 0.171
+          },
+          "rotationY": 0.489
+        },
+        {
+          "center": {
+            "x": 12.0,
+            "z": 4.0
+          },
+          "size": {
+            "x": 2.065,
+            "z": 0.171
+          },
+          "rotationY": -0.349
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "wall_e",
       "model": "concreteWall",
       "name": "Восточный периметр",
       "position": {
-        "x": 26,
-        "y": 0,
-        "z": 10
+        "x": 26.0,
+        "y": 0.0,
+        "z": 10.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1,
-        "y": 1,
-        "z": 6
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege",
         "defender-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": true
+      },
+      "role": "wall",
+      "footprint": {
+        "x": 15.077,
+        "z": 28.355
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": -5.54
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": -3.03
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": -0.52
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.99
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 4.5
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 7.01
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 9.52
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 12.03
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 0.0,
+            "z": 14.54
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -14.0,
+            "z": -12.0
+          },
+          "size": {
+            "x": 2.065,
+            "z": 0.171
+          },
+          "rotationY": -0.489
+        },
+        {
+          "center": {
+            "x": -12.0,
+            "z": 4.0
+          },
+          "size": {
+            "x": 2.065,
+            "z": 0.171
+          },
+          "rotationY": 0.349
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "relay_a",
       "model": "utilityPole",
       "name": "Внешний передатчик А",
       "position": {
-        "x": -17,
-        "y": 0,
-        "z": -13
+        "x": -17.0,
+        "y": 0.0,
+        "z": -13.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege-objective",
         "relay_a",
         "attacker-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": false
+      },
+      "role": "objective",
+      "footprint": {
+        "x": 1.179,
+        "z": 0.2
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.179,
+            "z": 0.157
+          }
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "relay_b",
       "model": "utilityPole",
       "name": "Внешний передатчик Б",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": -9
+        "x": 0.0,
+        "y": 0.0,
+        "z": -9.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege-objective",
         "relay_b",
         "attacker-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": false
+      },
+      "role": "objective",
+      "footprint": {
+        "x": 1.179,
+        "z": 0.2
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.179,
+            "z": 0.157
+          }
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "relay_c",
       "model": "utilityPole",
       "name": "Внешний передатчик В",
       "position": {
-        "x": 17,
-        "y": 0,
-        "z": -13
+        "x": 17.0,
+        "y": 0.0,
+        "z": -13.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege-objective",
         "relay_c",
         "attacker-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": false
+      },
+      "role": "objective",
+      "footprint": {
+        "x": 1.179,
+        "z": 0.2
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.179,
+            "z": 0.157
+          }
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "siege_gate",
       "model": "cargoStack",
       "name": "Синхронные ворота",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": 3
+        "x": 0.0,
+        "y": 0.0,
+        "z": 3.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 2.4,
-        "y": 1.4,
-        "z": 1
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege-objective",
         "gate",
         "defender-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": true
+      },
+      "role": "wall",
+      "footprint": {
+        "x": 50.08,
+        "z": 0.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -23.785,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -21.275,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -18.765,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -16.255,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -13.745,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -11.235,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -8.725,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -6.215,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 6.215,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 8.725,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 11.235,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 13.745,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 16.255,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 18.765,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 21.275,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 23.785,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "command_core",
       "model": "relayAntenna",
       "name": "Командное ядро",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": 19
+        "x": 0.0,
+        "y": 0.0,
+        "z": 19.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1.8,
-        "y": 1.8,
-        "z": 1.8
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
-      "collision": "none",
+      "collision": "solid",
       "tags": [
         "siege-objective",
         "core",
         "defender-zone"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": false
+      },
+      "role": "objective",
+      "footprint": {
+        "x": 0.704,
+        "z": 0.2
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.704,
+            "z": 0.157
+          }
+        }
+      ],
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "attacker_rally",
       "model": "watchPost",
       "name": "Сбор атакующих",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": -30
+        "x": 0.0,
+        "y": 0.0,
+        "z": -30.0
       },
       "rotation": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
       "collision": "none",
       "tags": [
@@ -293,27 +967,34 @@
         "respawn"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": false
+      },
+      "role": "rally",
+      "footprint": {
+        "x": 27.418,
+        "z": 22.59
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     },
     {
       "id": "defender_rally",
       "model": "watchPost",
       "name": "Сбор защитников",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": 31
+        "x": 0.0,
+        "y": 0.0,
+        "z": 31.0
       },
       "rotation": {
-        "x": 0,
-        "y": 180,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
       },
       "scale": {
-        "x": 1.2,
-        "y": 1.2,
-        "z": 1.2
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
       },
       "collision": "none",
       "tags": [
@@ -322,8 +1003,15 @@
         "respawn"
       ],
       "vision": {
-        "mode": "block"
-      }
+        "blocks": false
+      },
+      "role": "rally",
+      "footprint": {
+        "x": 27.418,
+        "z": 22.59
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
     }
   ],
   "ambient": {
@@ -332,5 +1020,7 @@
     "lightColor": "#e0bc82",
     "lightIntensity": 0.75
   },
-  "lore": "Изолированный контур Каскада открывается только зарегистрированным составам. Командное ядро не интересуется героизмом — только временем окна и двумя совпавшими печатями."
+  "lore": "Изолированный контур Каскада открывается только зарегистрированным составам. Командное ядро не интересуется героизмом — только временем окна и двумя совпавшими печатями.",
+  "unityScene": "Assets/Scenes/Kromka/Locations/clanSiege.unity",
+  "runtimeMode": "unity-authored"
 }

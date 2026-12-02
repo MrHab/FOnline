@@ -12,6 +12,7 @@ const LOOT_BAG_KINDS = Object.freeze({
 });
 // Контейнер лежит в шаге от тела: у ног остаются тело и туша со шкурой.
 const LOOT_BAG_OFFSET_M = 0.85;
+const PLAYER_DROP_MERGE_RADIUS_M = 3;
 
 function lootBagKind(kind) {
   return Object.prototype.hasOwnProperty.call(LOOT_BAG_KINDS, kind) ? kind : 'sack';
@@ -86,6 +87,7 @@ function buildLootBag({ id, kind, ownerName = '', x, z, tx, tz, rows, records = 
     sourceFaction: String(source.faction || '').slice(0, 32),
     killerId: String(source.killerId || '').slice(0, 96),
     traderBalance: source.traderBalance === true,
+    rewardMarketSettled: source.rewardMarketSettled === true,
     createdAt: now,
     expiresAt: now + LOOT_BAG_KINDS[bagKind].ttlMs
   };
@@ -94,6 +96,32 @@ function buildLootBag({ id, kind, ownerName = '', x, z, tx, tz, rows, records = 
 /** Пора ли убрать контейнер: истёк срок или в нём ничего не осталось. */
 function lootBagSpent(bag, now = Date.now()) {
   return !bag || now >= Number(bag.expiresAt || 0) || !mergeLootRows(bag.loot).length;
+}
+
+/** Only living bags from this character's voluntary drops may receive another drop. */
+function nearbyPlayerDropBag(bags, characterId, point, now = Date.now()) {
+  if (!characterId || !point) return null;
+  let nearest = null;
+  let bestDistance = PLAYER_DROP_MERGE_RADIUS_M;
+  for (const bag of bags || []) {
+    if (bag?.sourceType !== 'drop' || bag.sourceId !== characterId || lootBagSpent(bag, now)) continue;
+    const distance = Math.hypot(Number(bag.x) - Number(point.x), Number(bag.z) - Number(point.z));
+    if (distance <= bestDistance) { nearest = bag; bestDistance = distance; }
+  }
+  return nearest;
+}
+
+/** Add a validated inventory removal to a bag without losing individual item records. */
+function appendPlayerDrop(bag, itemId, qty, records = [], now = Date.now()) {
+  if (!bag || !itemId || !Number.isSafeInteger(qty) || qty <= 0) return false;
+  bag.loot = mergeLootRows([...(bag.loot || []), { id: itemId, qty }]);
+  const validRecords = (Array.isArray(records) ? records : []).filter(Boolean).slice(0, qty);
+  if (validRecords.length) {
+    if (!bag.itemRuntimeRecords) bag.itemRuntimeRecords = {};
+    bag.itemRuntimeRecords[itemId] = [...(bag.itemRuntimeRecords[itemId] || []), ...validRecords];
+  }
+  bag.expiresAt = now + LOOT_BAG_KINDS.backpack.ttlMs;
+  return true;
 }
 
 /** Забрать записи экземпляров для qty взятых единиц itemId (их больше в контейнере нет). */
@@ -130,6 +158,10 @@ function restoreLootBag(raw = {}, { now = Date.now(), isItem = () => true, sanit
   });
   if (!bag || !createdAt) return null;
   bag.name = String(raw?.name || bag.name).slice(0, 80);
+  bag.rewardMarketSettled = raw.rewardMarketSettled === true;
+  bag.blackMarketLoot = raw.blackMarketLoot || null;
+  if (raw.npcCurrencySource && typeof raw.npcCurrencySource === 'object')
+    bag.npcCurrencySource = { ...raw.npcCurrencySource };
   bag.expiresAt = Math.min(bag.expiresAt, Math.floor(Number(raw?.expiresAt || bag.expiresAt)));
   return lootBagSpent(bag, now) ? null : bag;
 }
@@ -151,6 +183,9 @@ function persistedLootBag(bag = {}) {
     sourceFaction: bag.sourceFaction || '',
     killerId: bag.killerId || '',
     traderBalance: bag.traderBalance === true,
+    rewardMarketSettled: bag.rewardMarketSettled === true,
+    blackMarketLoot: bag.blackMarketLoot || null,
+    ...(bag.npcCurrencySource ? { npcCurrencySource: { ...bag.npcCurrencySource } } : {}),
     createdAt: bag.createdAt,
     expiresAt: bag.expiresAt
   };
@@ -159,12 +194,15 @@ function persistedLootBag(bag = {}) {
 module.exports = {
   LOOT_BAG_KINDS,
   LOOT_BAG_OFFSET_M,
+  PLAYER_DROP_MERGE_RADIUS_M,
   lootBagKind,
   mergeLootRows,
   lootBagName,
   lootBagPoint,
   buildLootBag,
   lootBagSpent,
+  nearbyPlayerDropBag,
+  appendPlayerDrop,
   takeLootBagRecords,
   restoreLootBag,
   persistedLootBag

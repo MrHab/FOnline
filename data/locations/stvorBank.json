@@ -1,0 +1,910 @@
+{
+  "schema": "realm.location.v1",
+  "version": 1,
+  "id": "stvorBank",
+  "name": "Банк Створа",
+  "seed": 327317814,
+  "kind": "interior",
+  "safe": true,
+  "pvpMode": "peaceful",
+  "enemyCap": 0,
+  "spawnCount": 0,
+  "allowGlobalMapExit": false,
+  "runtimeMode": "unity-authored",
+  "macroRegion": "northern_sluices",
+  "ground": {
+    "preset": "wet_concrete"
+  },
+  "map": {
+    "width": 15,
+    "depth": 20,
+    "origin": "center"
+  },
+  "grid": {
+    "step": 2
+  },
+  "spawn": {
+    "x": 0.0,
+    "y": 0.1,
+    "z": -6.0,
+    "tx": 3.25,
+    "tz": 1.5
+  },
+  "entryFromStvor": {
+    "x": 0.0,
+    "y": 0.1,
+    "z": -6.0,
+    "tx": 3.25,
+    "tz": 1.5
+  },
+  "entryFromWorld": {
+    "x": 0.0,
+    "y": 0.1,
+    "z": -6.0,
+    "tx": 3.25,
+    "tz": 1.5
+  },
+  "transitions": [
+    {
+      "x": 0.0,
+      "y": 0.1,
+      "z": -8.0,
+      "tx": 3.25,
+      "tz": 0.5,
+      "id": "stvor_bank_exit",
+      "type": "location",
+      "label": "Выход в Створ",
+      "to": "sluiceCity",
+      "entryKey": "entryFromBank",
+      "radius": 1.5,
+      "auto": false
+    }
+  ],
+  "objects": [
+    {
+      "id": "bank_archive_-1",
+      "name": "Архив банковских документов",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": -6.75,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.635,
+        "z": 1.813
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.635,
+            "z": 1.813
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank_archive_2",
+      "name": "Архив банковских документов",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": -6.75,
+        "y": 0.0,
+        "z": 3.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.635,
+        "z": 1.813
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.635,
+            "z": 1.813
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank_archive_5",
+      "name": "Архив банковских документов",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": -6.75,
+        "y": 0.0,
+        "z": 6.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.635,
+        "z": 1.813
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.635,
+            "z": 1.813
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank_registry",
+      "name": "Стол учёта банковских ячеек",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": -4.5,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.867,
+        "z": 1.958
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.867,
+            "z": 1.958
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank_registry_chair",
+      "name": "Стул служащего",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": -5.7,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.693,
+        "z": 0.541
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.693,
+            "z": 0.541
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank_waiting_-2",
+      "name": "Место ожидания",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 5.9,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.693,
+        "z": 0.541
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.693,
+            "z": 0.541
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank_waiting_-4",
+      "name": "Место ожидания",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 5.9,
+        "y": 0.0,
+        "z": -1.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 0.693,
+        "z": 0.541
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.693,
+            "z": 0.541
+          }
+        }
+      ]
+    },
+    {
+      "id": "stvor_bank_engineering",
+      "name": "Освещение и инженерные линии банка",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "none",
+      "vision": {
+        "blocks": false
+      }
+    },
+    {
+      "id": "stvor_bank_exit_door",
+      "name": "Дверь банковского подъёмника",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank"
+      ],
+      "collision": "none",
+      "vision": {
+        "blocks": false
+      }
+    },
+    {
+      "id": "stvor_bank_floor",
+      "name": "Бетонный пол банка",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank",
+        "keep-visible-surface"
+      ],
+      "collision": "none",
+      "vision": {
+        "blocks": false
+      }
+    },
+    {
+      "id": "stvor_bank_roof",
+      "name": "Перекрытие подземного банка",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank",
+        "roof",
+        "roof-cutaway",
+        "interior-ceiling"
+      ],
+      "collision": "none",
+      "vision": {
+        "blocks": false
+      }
+    },
+    {
+      "id": "stvor_bank_shell",
+      "name": "Двойные бетонные стены бункера",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank",
+        "camera-cutaway",
+        "camera-cutaway-renderer:SM_Bld_Bunker_Wall_Concrete_x1_01"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "footprint": {
+        "x": 15.25,
+        "z": 20.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -7.5,
+            "z": -8.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": -8.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": -6.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": -6.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": -3.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": -3.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": -1.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": -1.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": 1.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": 1.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": 3.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": 3.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": 6.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": 6.25
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -7.5,
+            "z": 8.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": 7.5,
+            "z": 8.75
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          },
+          "rotationY": -1.571
+        },
+        {
+          "center": {
+            "x": -6.25,
+            "z": -10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -6.25,
+            "z": 10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -3.75,
+            "z": -10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -3.75,
+            "z": 10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -1.25,
+            "z": -10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": -1.25,
+            "z": 10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 1.25,
+            "z": -10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 1.25,
+            "z": 10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 3.75,
+            "z": -10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 3.75,
+            "z": 10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 6.25,
+            "z": -10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 6.25,
+            "z": 10.0
+          },
+          "size": {
+            "x": 2.51,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "stvor_bank_vault",
+      "name": "Личное хранилище Управы",
+      "model": "cargoStack",
+      "unityAuthored": true,
+      "playerCollision": "solid",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 7.8
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "tags": [
+        "city-kit",
+        "stvor-bank",
+        "interactive",
+        "personal-storage",
+        "vault"
+      ],
+      "collision": "solid",
+      "vision": {
+        "blocks": true
+      },
+      "interactive": {
+        "kind": "container",
+        "role": "storage",
+        "containerType": "storage",
+        "storageFaction": "uprava"
+      },
+      "footprint": {
+        "x": 5.32,
+        "z": 0.65
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.0,
+            "z": 1.57
+          },
+          "size": {
+            "x": 5.32,
+            "z": 0.65
+          }
+        }
+      ]
+    }
+  ],
+  "containers": [],
+  "unityScene": "Assets/Scenes/Kromka/Locations/stvorBank.unity",
+  "worldRevision": "kromka-1",
+  "indoor": true,
+  "underground": true,
+  "ambientProfile": "automated-command-bunker",
+  "visualProfile": {
+    "id": "stvor-bank-interior",
+    "sunIntensityScale": 0.2,
+    "fillIntensityScale": 0.4,
+    "hemiIntensityScale": 0.45,
+    "skyDay": "#17232b",
+    "skyNight": "#17232b",
+    "fogDensityDay": 0,
+    "fogDensityNight": 0,
+    "groundDay": "#a0a7a1",
+    "groundDayMix": 0,
+    "groundNight": "#a0a7a1",
+    "postTint": "#edf2f1",
+    "postContrast": 6,
+    "postSaturation": -6
+  }
+}

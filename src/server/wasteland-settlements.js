@@ -20,7 +20,7 @@ function lifeConfig(config = {}) {
   const defaults = config.settlementDefaults || {};
   return {
     consumptionPer100PerDay: {
-      water: 8,
+      culinaryHerbs: 16,
       food: 6,
       medicine: 1,
       ...(defaults.consumptionPer100PerDay || {})

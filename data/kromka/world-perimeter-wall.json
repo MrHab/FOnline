@@ -1,0 +1,3368 @@
+{
+  "schema": "roa.worldPerimeterWall.v1",
+  "graphSHA256": "aaf9c9384e2595f9e15fab2b6eff9edd707ec9b135c418117d190bc77d039f4f",
+  "framesSHA256": "01b310b09b57692c8bff8c9824c960e8ed1b60f6a0c991637b96944e41c02114",
+  "panel": {
+    "prefab": "SM_Prop_Wall_Quarantine_Bottom_02",
+    "length": 5,
+    "height": 5.03021574,
+    "thickness": 1.13409662,
+    "inset": 3.59295169
+  },
+  "columns": "SM_Prop_Wall_Quarantine_Column_Short_01",
+  "wire": "SM_Prop_Wall_Quarantine_BarbedWire_01",
+  "closed": true,
+  "lines": [
+    {
+      "id": "z_05_01_north",
+      "zoneId": "z_05_01",
+      "locationId": "z_05_01",
+      "side": "north",
+      "originalA": [
+        100,
+        20
+      ],
+      "originalB": [
+        120,
+        20
+      ],
+      "a": [
+        100.224559481,
+        20.224559481
+      ],
+      "b": [
+        120,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_06_01_north",
+      "zoneId": "z_06_01",
+      "locationId": "z_06_01",
+      "side": "north",
+      "originalA": [
+        120,
+        20
+      ],
+      "originalB": [
+        140,
+        20
+      ],
+      "a": [
+        120,
+        20.224559481
+      ],
+      "b": [
+        140,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_07_01_north",
+      "zoneId": "z_07_01",
+      "locationId": "z_07_01",
+      "side": "north",
+      "originalA": [
+        140,
+        20
+      ],
+      "originalB": [
+        160,
+        20
+      ],
+      "a": [
+        140,
+        20.224559481
+      ],
+      "b": [
+        160,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_08_01_north",
+      "zoneId": "z_08_01",
+      "locationId": "z_08_01",
+      "side": "north",
+      "originalA": [
+        160,
+        20
+      ],
+      "originalB": [
+        180,
+        20
+      ],
+      "a": [
+        160,
+        20.224559481
+      ],
+      "b": [
+        180,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_09_01_north",
+      "zoneId": "z_09_01",
+      "locationId": "z_09_01",
+      "side": "north",
+      "originalA": [
+        180,
+        20
+      ],
+      "originalB": [
+        200,
+        20
+      ],
+      "a": [
+        180,
+        20.224559481
+      ],
+      "b": [
+        200.224559481,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_10_00_west",
+      "zoneId": "z_10_00",
+      "locationId": "z_10_00",
+      "side": "west",
+      "originalA": [
+        200,
+        20
+      ],
+      "originalB": [
+        200,
+        0
+      ],
+      "a": [
+        200.224559481,
+        20.224559481
+      ],
+      "b": [
+        200.224559481,
+        0.224559481
+      ]
+    },
+    {
+      "id": "z_10_00_north",
+      "zoneId": "z_10_00",
+      "locationId": "z_10_00",
+      "side": "north",
+      "originalA": [
+        200,
+        0
+      ],
+      "originalB": [
+        220,
+        0
+      ],
+      "a": [
+        200.224559481,
+        0.224559481
+      ],
+      "b": [
+        219.775440519,
+        0.224559481
+      ]
+    },
+    {
+      "id": "z_10_00_east",
+      "zoneId": "z_10_00",
+      "locationId": "z_10_00",
+      "side": "east",
+      "originalA": [
+        220,
+        0
+      ],
+      "originalB": [
+        220,
+        20
+      ],
+      "a": [
+        219.775440519,
+        0.224559481
+      ],
+      "b": [
+        219.775440519,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_11_01_north",
+      "zoneId": "z_11_01",
+      "locationId": "z_11_01",
+      "side": "north",
+      "originalA": [
+        220,
+        20
+      ],
+      "originalB": [
+        240,
+        20
+      ],
+      "a": [
+        219.775440519,
+        20.224559481
+      ],
+      "b": [
+        240,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_12_01_north",
+      "zoneId": "z_12_01",
+      "locationId": "z_12_01",
+      "side": "north",
+      "originalA": [
+        240,
+        20
+      ],
+      "originalB": [
+        260,
+        20
+      ],
+      "a": [
+        240,
+        20.224559481
+      ],
+      "b": [
+        260,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_13_01_north",
+      "zoneId": "z_13_01",
+      "locationId": "z_13_01",
+      "side": "north",
+      "originalA": [
+        260,
+        20
+      ],
+      "originalB": [
+        280,
+        20
+      ],
+      "a": [
+        260,
+        20.224559481
+      ],
+      "b": [
+        280,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_14_01_north",
+      "zoneId": "z_14_01",
+      "locationId": "z_14_01",
+      "side": "north",
+      "originalA": [
+        280,
+        20
+      ],
+      "originalB": [
+        300,
+        20
+      ],
+      "a": [
+        280,
+        20.224559481
+      ],
+      "b": [
+        299.775440519,
+        20.224559481
+      ]
+    },
+    {
+      "id": "z_14_01_east",
+      "zoneId": "z_14_01",
+      "locationId": "z_14_01",
+      "side": "east",
+      "originalA": [
+        300,
+        20
+      ],
+      "originalB": [
+        300,
+        40
+      ],
+      "a": [
+        299.775440519,
+        20.224559481
+      ],
+      "b": [
+        299.775440519,
+        40.224559481
+      ]
+    },
+    {
+      "id": "z_15_02_north",
+      "zoneId": "z_15_02",
+      "locationId": "z_15_02",
+      "side": "north",
+      "originalA": [
+        300,
+        40
+      ],
+      "originalB": [
+        320,
+        40
+      ],
+      "a": [
+        299.775440519,
+        40.224559481
+      ],
+      "b": [
+        319.775440519,
+        40.224559481
+      ]
+    },
+    {
+      "id": "z_15_02_east",
+      "zoneId": "z_15_02",
+      "locationId": "z_15_02",
+      "side": "east",
+      "originalA": [
+        320,
+        40
+      ],
+      "originalB": [
+        320,
+        60
+      ],
+      "a": [
+        319.775440519,
+        40.224559481
+      ],
+      "b": [
+        319.775440519,
+        60.224559481
+      ]
+    },
+    {
+      "id": "z_16_03_north",
+      "zoneId": "z_16_03",
+      "locationId": "z_16_03",
+      "side": "north",
+      "originalA": [
+        320,
+        60
+      ],
+      "originalB": [
+        340,
+        60
+      ],
+      "a": [
+        319.775440519,
+        60.224559481
+      ],
+      "b": [
+        339.775440519,
+        60.224559481
+      ]
+    },
+    {
+      "id": "z_16_03_east",
+      "zoneId": "z_16_03",
+      "locationId": "z_16_03",
+      "side": "east",
+      "originalA": [
+        340,
+        60
+      ],
+      "originalB": [
+        340,
+        80
+      ],
+      "a": [
+        339.775440519,
+        60.224559481
+      ],
+      "b": [
+        339.775440519,
+        80.224559481
+      ]
+    },
+    {
+      "id": "z_17_04_north",
+      "zoneId": "z_17_04",
+      "locationId": "z_17_04",
+      "side": "north",
+      "originalA": [
+        340,
+        80
+      ],
+      "originalB": [
+        360,
+        80
+      ],
+      "a": [
+        339.775440519,
+        80.224559481
+      ],
+      "b": [
+        359.775440519,
+        80.224559481
+      ]
+    },
+    {
+      "id": "z_17_04_east",
+      "zoneId": "z_17_04",
+      "locationId": "z_17_04",
+      "side": "east",
+      "originalA": [
+        360,
+        80
+      ],
+      "originalB": [
+        360,
+        100
+      ],
+      "a": [
+        359.775440519,
+        80.224559481
+      ],
+      "b": [
+        359.775440519,
+        100
+      ]
+    },
+    {
+      "id": "z_17_05_east",
+      "zoneId": "z_17_05",
+      "locationId": "z_17_05",
+      "side": "east",
+      "originalA": [
+        360,
+        100
+      ],
+      "originalB": [
+        360,
+        120
+      ],
+      "a": [
+        359.775440519,
+        100
+      ],
+      "b": [
+        359.775440519,
+        120
+      ]
+    },
+    {
+      "id": "z_17_06_east",
+      "zoneId": "z_17_06",
+      "locationId": "z_17_06",
+      "side": "east",
+      "originalA": [
+        360,
+        120
+      ],
+      "originalB": [
+        360,
+        140
+      ],
+      "a": [
+        359.775440519,
+        120
+      ],
+      "b": [
+        359.775440519,
+        140
+      ]
+    },
+    {
+      "id": "z_17_07_east",
+      "zoneId": "z_17_07",
+      "locationId": "z_17_07",
+      "side": "east",
+      "originalA": [
+        360,
+        140
+      ],
+      "originalB": [
+        360,
+        160
+      ],
+      "a": [
+        359.775440519,
+        140
+      ],
+      "b": [
+        359.775440519,
+        160
+      ]
+    },
+    {
+      "id": "z_17_08_east",
+      "zoneId": "z_17_08",
+      "locationId": "z_17_08",
+      "side": "east",
+      "originalA": [
+        360,
+        160
+      ],
+      "originalB": [
+        360,
+        180
+      ],
+      "a": [
+        359.775440519,
+        160
+      ],
+      "b": [
+        359.775440519,
+        180
+      ]
+    },
+    {
+      "id": "z_17_09_east",
+      "zoneId": "z_17_09",
+      "locationId": "z_17_09",
+      "side": "east",
+      "originalA": [
+        360,
+        180
+      ],
+      "originalB": [
+        360,
+        200
+      ],
+      "a": [
+        359.775440519,
+        180
+      ],
+      "b": [
+        359.775440519,
+        199.775440519
+      ]
+    },
+    {
+      "id": "z_17_09_south",
+      "zoneId": "z_17_09",
+      "locationId": "z_17_09",
+      "side": "south",
+      "originalA": [
+        360,
+        200
+      ],
+      "originalB": [
+        340,
+        200
+      ],
+      "a": [
+        359.775440519,
+        199.775440519
+      ],
+      "b": [
+        339.775440519,
+        199.775440519
+      ]
+    },
+    {
+      "id": "z_16_10_east",
+      "zoneId": "z_16_10",
+      "locationId": "z_16_10",
+      "side": "east",
+      "originalA": [
+        340,
+        200
+      ],
+      "originalB": [
+        340,
+        220
+      ],
+      "a": [
+        339.775440519,
+        199.775440519
+      ],
+      "b": [
+        339.775440519,
+        220
+      ]
+    },
+    {
+      "id": "z_16_11_east",
+      "zoneId": "z_16_11",
+      "locationId": "z_16_11",
+      "side": "east",
+      "originalA": [
+        340,
+        220
+      ],
+      "originalB": [
+        340,
+        240
+      ],
+      "a": [
+        339.775440519,
+        220
+      ],
+      "b": [
+        339.775440519,
+        239.775440519
+      ]
+    },
+    {
+      "id": "z_16_11_south",
+      "zoneId": "z_16_11",
+      "locationId": "z_16_11",
+      "side": "south",
+      "originalA": [
+        340,
+        240
+      ],
+      "originalB": [
+        320,
+        240
+      ],
+      "a": [
+        339.775440519,
+        239.775440519
+      ],
+      "b": [
+        319.775440519,
+        239.775440519
+      ]
+    },
+    {
+      "id": "z_15_12_east",
+      "zoneId": "z_15_12",
+      "locationId": "z_15_12",
+      "side": "east",
+      "originalA": [
+        320,
+        240
+      ],
+      "originalB": [
+        320,
+        260
+      ],
+      "a": [
+        319.775440519,
+        239.775440519
+      ],
+      "b": [
+        319.775440519,
+        259.775440519
+      ]
+    },
+    {
+      "id": "z_15_12_south",
+      "zoneId": "z_15_12",
+      "locationId": "z_15_12",
+      "side": "south",
+      "originalA": [
+        320,
+        260
+      ],
+      "originalB": [
+        300,
+        260
+      ],
+      "a": [
+        319.775440519,
+        259.775440519
+      ],
+      "b": [
+        300,
+        259.775440519
+      ]
+    },
+    {
+      "id": "z_14_12_south",
+      "zoneId": "z_14_12",
+      "locationId": "z_14_12",
+      "side": "south",
+      "originalA": [
+        300,
+        260
+      ],
+      "originalB": [
+        280,
+        260
+      ],
+      "a": [
+        300,
+        259.775440519
+      ],
+      "b": [
+        279.775440519,
+        259.775440519
+      ]
+    },
+    {
+      "id": "z_13_13_east",
+      "zoneId": "z_13_13",
+      "locationId": "z_13_13",
+      "side": "east",
+      "originalA": [
+        280,
+        260
+      ],
+      "originalB": [
+        280,
+        280
+      ],
+      "a": [
+        279.775440519,
+        259.775440519
+      ],
+      "b": [
+        279.775440519,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_13_13_south",
+      "zoneId": "z_13_13",
+      "locationId": "z_13_13",
+      "side": "south",
+      "originalA": [
+        280,
+        280
+      ],
+      "originalB": [
+        260,
+        280
+      ],
+      "a": [
+        279.775440519,
+        279.775440519
+      ],
+      "b": [
+        260,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_12_13_south",
+      "zoneId": "z_12_13",
+      "locationId": "z_12_13",
+      "side": "south",
+      "originalA": [
+        260,
+        280
+      ],
+      "originalB": [
+        240,
+        280
+      ],
+      "a": [
+        260,
+        279.775440519
+      ],
+      "b": [
+        240,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_11_13_south",
+      "zoneId": "z_11_13",
+      "locationId": "z_11_13",
+      "side": "south",
+      "originalA": [
+        240,
+        280
+      ],
+      "originalB": [
+        220,
+        280
+      ],
+      "a": [
+        240,
+        279.775440519
+      ],
+      "b": [
+        219.775440519,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_10_14_east",
+      "zoneId": "z_10_14",
+      "locationId": "z_10_14",
+      "side": "east",
+      "originalA": [
+        220,
+        280
+      ],
+      "originalB": [
+        220,
+        300
+      ],
+      "a": [
+        219.775440519,
+        279.775440519
+      ],
+      "b": [
+        219.775440519,
+        299.775440519
+      ]
+    },
+    {
+      "id": "z_10_14_south",
+      "zoneId": "z_10_14",
+      "locationId": "z_10_14",
+      "side": "south",
+      "originalA": [
+        220,
+        300
+      ],
+      "originalB": [
+        200,
+        300
+      ],
+      "a": [
+        219.775440519,
+        299.775440519
+      ],
+      "b": [
+        200,
+        299.775440519
+      ]
+    },
+    {
+      "id": "z_09_14_south",
+      "zoneId": "z_09_14",
+      "locationId": "z_09_14",
+      "side": "south",
+      "originalA": [
+        200,
+        300
+      ],
+      "originalB": [
+        180,
+        300
+      ],
+      "a": [
+        200,
+        299.775440519
+      ],
+      "b": [
+        180,
+        299.775440519
+      ]
+    },
+    {
+      "id": "z_08_14_south",
+      "zoneId": "z_08_14",
+      "locationId": "z_08_14",
+      "side": "south",
+      "originalA": [
+        180,
+        300
+      ],
+      "originalB": [
+        160,
+        300
+      ],
+      "a": [
+        180,
+        299.775440519
+      ],
+      "b": [
+        160.224559481,
+        299.775440519
+      ]
+    },
+    {
+      "id": "z_08_14_west",
+      "zoneId": "z_08_14",
+      "locationId": "z_08_14",
+      "side": "west",
+      "originalA": [
+        160,
+        300
+      ],
+      "originalB": [
+        160,
+        280
+      ],
+      "a": [
+        160.224559481,
+        299.775440519
+      ],
+      "b": [
+        160.224559481,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_07_13_south",
+      "zoneId": "z_07_13",
+      "locationId": "z_07_13",
+      "side": "south",
+      "originalA": [
+        160,
+        280
+      ],
+      "originalB": [
+        140,
+        280
+      ],
+      "a": [
+        160.224559481,
+        279.775440519
+      ],
+      "b": [
+        140,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_06_13_south",
+      "zoneId": "z_06_13",
+      "locationId": "z_06_13",
+      "side": "south",
+      "originalA": [
+        140,
+        280
+      ],
+      "originalB": [
+        120,
+        280
+      ],
+      "a": [
+        140,
+        279.775440519
+      ],
+      "b": [
+        120,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_05_13_south",
+      "zoneId": "z_05_13",
+      "locationId": "z_05_13",
+      "side": "south",
+      "originalA": [
+        120,
+        280
+      ],
+      "originalB": [
+        100,
+        280
+      ],
+      "a": [
+        120,
+        279.775440519
+      ],
+      "b": [
+        100,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_04_13_south",
+      "zoneId": "z_04_13",
+      "locationId": "z_04_13",
+      "side": "south",
+      "originalA": [
+        100,
+        280
+      ],
+      "originalB": [
+        80,
+        280
+      ],
+      "a": [
+        100,
+        279.775440519
+      ],
+      "b": [
+        80.224559481,
+        279.775440519
+      ]
+    },
+    {
+      "id": "z_04_13_west",
+      "zoneId": "z_04_13",
+      "locationId": "z_04_13",
+      "side": "west",
+      "originalA": [
+        80,
+        280
+      ],
+      "originalB": [
+        80,
+        260
+      ],
+      "a": [
+        80.224559481,
+        279.775440519
+      ],
+      "b": [
+        80.224559481,
+        259.775440519
+      ]
+    },
+    {
+      "id": "z_03_12_south",
+      "zoneId": "z_03_12",
+      "locationId": "z_03_12",
+      "side": "south",
+      "originalA": [
+        80,
+        260
+      ],
+      "originalB": [
+        60,
+        260
+      ],
+      "a": [
+        80.224559481,
+        259.775440519
+      ],
+      "b": [
+        60,
+        259.775440519
+      ]
+    },
+    {
+      "id": "z_02_12_south",
+      "zoneId": "z_02_12",
+      "locationId": "z_02_12",
+      "side": "south",
+      "originalA": [
+        60,
+        260
+      ],
+      "originalB": [
+        40,
+        260
+      ],
+      "a": [
+        60,
+        259.775440519
+      ],
+      "b": [
+        40.224559481,
+        259.775440519
+      ]
+    },
+    {
+      "id": "z_02_12_west",
+      "zoneId": "z_02_12",
+      "locationId": "z_02_12",
+      "side": "west",
+      "originalA": [
+        40,
+        260
+      ],
+      "originalB": [
+        40,
+        240
+      ],
+      "a": [
+        40.224559481,
+        259.775440519
+      ],
+      "b": [
+        40.224559481,
+        240
+      ]
+    },
+    {
+      "id": "z_02_11_west",
+      "zoneId": "z_02_11",
+      "locationId": "z_02_11",
+      "side": "west",
+      "originalA": [
+        40,
+        240
+      ],
+      "originalB": [
+        40,
+        220
+      ],
+      "a": [
+        40.224559481,
+        240
+      ],
+      "b": [
+        40.224559481,
+        220
+      ]
+    },
+    {
+      "id": "z_02_10_west",
+      "zoneId": "z_02_10",
+      "locationId": "z_02_10",
+      "side": "west",
+      "originalA": [
+        40,
+        220
+      ],
+      "originalB": [
+        40,
+        200
+      ],
+      "a": [
+        40.224559481,
+        220
+      ],
+      "b": [
+        40.224559481,
+        199.775440519
+      ]
+    },
+    {
+      "id": "z_01_09_south",
+      "zoneId": "z_01_09",
+      "locationId": "z_01_09",
+      "side": "south",
+      "originalA": [
+        40,
+        200
+      ],
+      "originalB": [
+        20,
+        200
+      ],
+      "a": [
+        40.224559481,
+        199.775440519
+      ],
+      "b": [
+        20.224559481,
+        199.775440519
+      ]
+    },
+    {
+      "id": "z_01_09_west",
+      "zoneId": "z_01_09",
+      "locationId": "z_01_09",
+      "side": "west",
+      "originalA": [
+        20,
+        200
+      ],
+      "originalB": [
+        20,
+        180
+      ],
+      "a": [
+        20.224559481,
+        199.775440519
+      ],
+      "b": [
+        20.224559481,
+        180
+      ]
+    },
+    {
+      "id": "z_01_08_west",
+      "zoneId": "z_01_08",
+      "locationId": "z_01_08",
+      "side": "west",
+      "originalA": [
+        20,
+        180
+      ],
+      "originalB": [
+        20,
+        160
+      ],
+      "a": [
+        20.224559481,
+        180
+      ],
+      "b": [
+        20.224559481,
+        160
+      ]
+    },
+    {
+      "id": "z_01_07_west",
+      "zoneId": "z_01_07",
+      "locationId": "z_01_07",
+      "side": "west",
+      "originalA": [
+        20,
+        160
+      ],
+      "originalB": [
+        20,
+        140
+      ],
+      "a": [
+        20.224559481,
+        160
+      ],
+      "b": [
+        20.224559481,
+        140
+      ]
+    },
+    {
+      "id": "z_01_06_west",
+      "zoneId": "z_01_06",
+      "locationId": "z_01_06",
+      "side": "west",
+      "originalA": [
+        20,
+        140
+      ],
+      "originalB": [
+        20,
+        120
+      ],
+      "a": [
+        20.224559481,
+        140
+      ],
+      "b": [
+        20.224559481,
+        120
+      ]
+    },
+    {
+      "id": "z_01_05_west",
+      "zoneId": "z_01_05",
+      "locationId": "z_01_05",
+      "side": "west",
+      "originalA": [
+        20,
+        120
+      ],
+      "originalB": [
+        20,
+        100
+      ],
+      "a": [
+        20.224559481,
+        120
+      ],
+      "b": [
+        20.224559481,
+        100.224559481
+      ]
+    },
+    {
+      "id": "z_01_05_north",
+      "zoneId": "z_01_05",
+      "locationId": "z_01_05",
+      "side": "north",
+      "originalA": [
+        20,
+        100
+      ],
+      "originalB": [
+        40,
+        100
+      ],
+      "a": [
+        20.224559481,
+        100.224559481
+      ],
+      "b": [
+        40.224559481,
+        100.224559481
+      ]
+    },
+    {
+      "id": "z_02_04_west",
+      "zoneId": "z_02_04",
+      "locationId": "z_02_04",
+      "side": "west",
+      "originalA": [
+        40,
+        100
+      ],
+      "originalB": [
+        40,
+        80
+      ],
+      "a": [
+        40.224559481,
+        100.224559481
+      ],
+      "b": [
+        40.224559481,
+        80
+      ]
+    },
+    {
+      "id": "z_02_03_west",
+      "zoneId": "z_02_03",
+      "locationId": "z_02_03",
+      "side": "west",
+      "originalA": [
+        40,
+        80
+      ],
+      "originalB": [
+        40,
+        60
+      ],
+      "a": [
+        40.224559481,
+        80
+      ],
+      "b": [
+        40.224559481,
+        60.224559481
+      ]
+    },
+    {
+      "id": "z_02_03_north",
+      "zoneId": "z_02_03",
+      "locationId": "z_02_03",
+      "side": "north",
+      "originalA": [
+        40,
+        60
+      ],
+      "originalB": [
+        60,
+        60
+      ],
+      "a": [
+        40.224559481,
+        60.224559481
+      ],
+      "b": [
+        60.224559481,
+        60.224559481
+      ]
+    },
+    {
+      "id": "z_03_02_west",
+      "zoneId": "z_03_02",
+      "locationId": "z_03_02",
+      "side": "west",
+      "originalA": [
+        60,
+        60
+      ],
+      "originalB": [
+        60,
+        40
+      ],
+      "a": [
+        60.224559481,
+        60.224559481
+      ],
+      "b": [
+        60.224559481,
+        40.224559481
+      ]
+    },
+    {
+      "id": "z_03_02_north",
+      "zoneId": "z_03_02",
+      "locationId": "z_03_02",
+      "side": "north",
+      "originalA": [
+        60,
+        40
+      ],
+      "originalB": [
+        80,
+        40
+      ],
+      "a": [
+        60.224559481,
+        40.224559481
+      ],
+      "b": [
+        80,
+        40.224559481
+      ]
+    },
+    {
+      "id": "z_04_02_north",
+      "zoneId": "z_04_02",
+      "locationId": "z_04_02",
+      "side": "north",
+      "originalA": [
+        80,
+        40
+      ],
+      "originalB": [
+        100,
+        40
+      ],
+      "a": [
+        80,
+        40.224559481
+      ],
+      "b": [
+        100.224559481,
+        40.224559481
+      ]
+    },
+    {
+      "id": "z_05_01_west",
+      "zoneId": "z_05_01",
+      "locationId": "z_05_01",
+      "side": "west",
+      "originalA": [
+        100,
+        40
+      ],
+      "originalB": [
+        100,
+        20
+      ],
+      "a": [
+        100.224559481,
+        40.224559481
+      ],
+      "b": [
+        100.224559481,
+        20.224559481
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "zoneId": "z_10_00",
+      "locationId": "z_10_00",
+      "mapMinX": 200,
+      "mapMinY": 0,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.64477,
+      "sections": [
+        {
+          "edgeId": "z_10_00_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_10_00_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 156.974096614,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_10_00_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_05_01",
+      "locationId": "z_05_01",
+      "mapMinX": 100,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.35668,
+      "sections": [
+        {
+          "edgeId": "z_05_01_north",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_06_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_05_01_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_06_01",
+      "locationId": "z_06_01",
+      "mapMinX": 120,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.30773,
+      "sections": [
+        {
+          "edgeId": "z_05_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_06_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_07_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_07_01",
+      "locationId": "z_07_01",
+      "mapMinX": 140,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.2986,
+      "sections": [
+        {
+          "edgeId": "z_06_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_07_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_08_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_08_01",
+      "locationId": "z_08_01",
+      "mapMinX": 160,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.41375,
+      "sections": [
+        {
+          "edgeId": "z_07_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_08_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_09_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_09_01",
+      "locationId": "z_09_01",
+      "mapMinX": 180,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.687,
+      "sections": [
+        {
+          "edgeId": "z_08_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_09_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_10_01",
+      "locationId": "z_10_01",
+      "mapMinX": 200,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.81803,
+      "sections": [
+        {
+          "edgeId": "z_09_01_north",
+          "nativeOwner": false,
+          "x": -157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_10_00_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_10_00_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_11_01_north",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_11_01",
+      "locationId": "z_11_01",
+      "mapMinX": 220,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.59099,
+      "sections": [
+        {
+          "edgeId": "z_11_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_12_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_12_01",
+      "locationId": "z_12_01",
+      "mapMinX": 240,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.70033,
+      "sections": [
+        {
+          "edgeId": "z_11_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_12_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_13_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_13_01",
+      "locationId": "z_13_01",
+      "mapMinX": 260,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.68391,
+      "sections": [
+        {
+          "edgeId": "z_12_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_13_01_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_14_01_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_14_01",
+      "locationId": "z_14_01",
+      "mapMinX": 280,
+      "mapMinY": 20,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.05771,
+      "sections": [
+        {
+          "edgeId": "z_13_01_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_14_01_north",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_14_01_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_03_02",
+      "locationId": "z_03_02",
+      "mapMinX": 60,
+      "mapMinY": 40,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.33698,
+      "sections": [
+        {
+          "edgeId": "z_03_02_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_03_02_north",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_04_02_north",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_04_02",
+      "locationId": "z_04_02",
+      "mapMinX": 80,
+      "mapMinY": 40,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.3369,
+      "sections": [
+        {
+          "edgeId": "z_03_02_north",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": 156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_04_02_north",
+          "nativeOwner": true,
+          "x": 0,
+          "z": 156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_05_02",
+      "locationId": "z_05_02",
+      "mapMinX": 100,
+      "mapMinY": 40,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.29074,
+      "sections": [
+        {
+          "edgeId": "z_04_02_north",
+          "nativeOwner": false,
+          "x": -157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_05_01_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_14_02",
+      "locationId": "z_14_02",
+      "mapMinX": 280,
+      "mapMinY": 40,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.03375,
+      "sections": [
+        {
+          "edgeId": "z_14_01_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_15_02_north",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_15_02",
+      "locationId": "z_15_02",
+      "mapMinX": 300,
+      "mapMinY": 40,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.17354,
+      "sections": [
+        {
+          "edgeId": "z_15_02_north",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_15_02_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_03",
+      "locationId": "z_02_03",
+      "mapMinX": 40,
+      "mapMinY": 60,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.2591,
+      "sections": [
+        {
+          "edgeId": "z_02_04_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_02_03_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_02_03_north",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_03_03",
+      "locationId": "z_03_03",
+      "mapMinX": 60,
+      "mapMinY": 60,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.26594,
+      "sections": [
+        {
+          "edgeId": "z_02_03_north",
+          "nativeOwner": false,
+          "x": -157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_03_02_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_15_03",
+      "locationId": "z_15_03",
+      "mapMinX": 300,
+      "mapMinY": 60,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.00495,
+      "sections": [
+        {
+          "edgeId": "z_15_02_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_16_03_north",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_16_03",
+      "locationId": "z_16_03",
+      "mapMinX": 320,
+      "mapMinY": 60,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.28754,
+      "sections": [
+        {
+          "edgeId": "z_16_03_north",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_16_03_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_04",
+      "locationId": "z_02_04",
+      "mapMinX": 40,
+      "mapMinY": 80,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.17424,
+      "sections": [
+        {
+          "edgeId": "z_02_04_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_02_03_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_16_04",
+      "locationId": "z_16_04",
+      "mapMinX": 320,
+      "mapMinY": 80,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.41271,
+      "sections": [
+        {
+          "edgeId": "z_16_03_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_17_04_north",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_17_04",
+      "locationId": "z_17_04",
+      "mapMinX": 340,
+      "mapMinY": 80,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.26212,
+      "sections": [
+        {
+          "edgeId": "z_17_04_north",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_17_04_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_17_05_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_01_05",
+      "locationId": "z_01_05",
+      "mapMinX": 20,
+      "mapMinY": 100,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.07267,
+      "sections": [
+        {
+          "edgeId": "z_01_06_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_01_05_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": -1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_01_05_north",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": 156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_05",
+      "locationId": "z_02_05",
+      "mapMinX": 40,
+      "mapMinY": 100,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.03983,
+      "sections": [
+        {
+          "edgeId": "z_01_05_north",
+          "nativeOwner": false,
+          "x": -157.919999997,
+          "z": 156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_02_04_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_17_05",
+      "locationId": "z_17_05",
+      "mapMinX": 340,
+      "mapMinY": 100,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.31305,
+      "sections": [
+        {
+          "edgeId": "z_17_04_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_17_05_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_17_06_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_01_06",
+      "locationId": "z_01_06",
+      "mapMinX": 20,
+      "mapMinY": 120,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.08114,
+      "sections": [
+        {
+          "edgeId": "z_01_07_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_01_06_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_01_05_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_17_06",
+      "locationId": "z_17_06",
+      "mapMinX": 340,
+      "mapMinY": 120,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.35805,
+      "sections": [
+        {
+          "edgeId": "z_17_05_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_17_06_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_17_07_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_01_07",
+      "locationId": "z_01_07",
+      "mapMinX": 20,
+      "mapMinY": 140,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.1643,
+      "sections": [
+        {
+          "edgeId": "z_01_08_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_01_07_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_01_06_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_17_07",
+      "locationId": "z_17_07",
+      "mapMinX": 340,
+      "mapMinY": 140,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.41505,
+      "sections": [
+        {
+          "edgeId": "z_17_06_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_17_07_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_17_08_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_01_08",
+      "locationId": "z_01_08",
+      "mapMinX": 20,
+      "mapMinY": 160,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.05433,
+      "sections": [
+        {
+          "edgeId": "z_01_09_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_01_08_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_01_07_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_17_08",
+      "locationId": "z_17_08",
+      "mapMinX": 340,
+      "mapMinY": 160,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.47502,
+      "sections": [
+        {
+          "edgeId": "z_17_07_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_17_08_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_17_09_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_01_09",
+      "locationId": "z_01_09",
+      "mapMinX": 20,
+      "mapMinY": 180,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.0304,
+      "sections": [
+        {
+          "edgeId": "z_01_09_south",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_01_09_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_01_08_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_09",
+      "locationId": "z_02_09",
+      "mapMinX": 40,
+      "mapMinY": 180,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.21217,
+      "sections": [
+        {
+          "edgeId": "z_02_10_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_01_09_south",
+          "nativeOwner": false,
+          "x": -157.919999997,
+          "z": -156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_16_09",
+      "locationId": "z_16_09",
+      "mapMinX": 320,
+      "mapMinY": 180,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.694,
+      "sections": [
+        {
+          "edgeId": "z_17_09_south",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": -156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_16_10_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_17_09",
+      "locationId": "z_17_09",
+      "mapMinX": 340,
+      "mapMinY": 180,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.57001,
+      "sections": [
+        {
+          "edgeId": "z_17_08_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_17_09_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_17_09_south",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_10",
+      "locationId": "z_02_10",
+      "mapMinX": 40,
+      "mapMinY": 200,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.14609,
+      "sections": [
+        {
+          "edgeId": "z_02_11_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_02_10_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        }
+      ]
+    },
+    {
+      "zoneId": "z_16_10",
+      "locationId": "z_16_10",
+      "mapMinX": 320,
+      "mapMinY": 200,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.77692,
+      "sections": [
+        {
+          "edgeId": "z_16_10_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_16_11_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_11",
+      "locationId": "z_02_11",
+      "mapMinX": 40,
+      "mapMinY": 220,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": -0.0305,
+      "sections": [
+        {
+          "edgeId": "z_02_12_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_02_11_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 0,
+          "halfX": 0.56704831,
+          "halfZ": 160
+        },
+        {
+          "edgeId": "z_02_10_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_15_11",
+      "locationId": "z_15_11",
+      "mapMinX": 300,
+      "mapMinY": 220,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.76377,
+      "sections": [
+        {
+          "edgeId": "z_16_11_south",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": -156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_15_12_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_16_11",
+      "locationId": "z_16_11",
+      "mapMinX": 320,
+      "mapMinY": 220,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.86426,
+      "sections": [
+        {
+          "edgeId": "z_16_10_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        },
+        {
+          "edgeId": "z_16_11_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_16_11_south",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_02_12",
+      "locationId": "z_02_12",
+      "mapMinX": 40,
+      "mapMinY": 240,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.07241,
+      "sections": [
+        {
+          "edgeId": "z_03_12_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_02_12_south",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_02_12_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_02_11_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": 159.716475845,
+          "halfX": 0.56704831,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_03_12",
+      "locationId": "z_03_12",
+      "mapMinX": 60,
+      "mapMinY": 240,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.15459,
+      "sections": [
+        {
+          "edgeId": "z_03_12_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_02_12_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_04_12",
+      "locationId": "z_04_12",
+      "mapMinX": 80,
+      "mapMinY": 240,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.32506,
+      "sections": [
+        {
+          "edgeId": "z_04_13_west",
+          "nativeOwner": false,
+          "x": -156.407048304,
+          "z": -157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        },
+        {
+          "edgeId": "z_03_12_south",
+          "nativeOwner": false,
+          "x": -157.919999997,
+          "z": -156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_13_12",
+      "locationId": "z_13_12",
+      "mapMinX": 260,
+      "mapMinY": 240,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.61025,
+      "sections": [
+        {
+          "edgeId": "z_14_12_south",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": -156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_13_13_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_14_12",
+      "locationId": "z_14_12",
+      "mapMinX": 280,
+      "mapMinY": 240,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.72622,
+      "sections": [
+        {
+          "edgeId": "z_15_12_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_14_12_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_15_12",
+      "locationId": "z_15_12",
+      "mapMinX": 300,
+      "mapMinY": 240,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.87918,
+      "sections": [
+        {
+          "edgeId": "z_15_12_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_15_12_south",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_14_12_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_04_13",
+      "locationId": "z_04_13",
+      "mapMinX": 80,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.53929,
+      "sections": [
+        {
+          "edgeId": "z_05_13_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_04_13_south",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_04_13_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_05_13",
+      "locationId": "z_05_13",
+      "mapMinX": 100,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.51559,
+      "sections": [
+        {
+          "edgeId": "z_06_13_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_05_13_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_04_13_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_06_13",
+      "locationId": "z_06_13",
+      "mapMinX": 120,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.46381,
+      "sections": [
+        {
+          "edgeId": "z_07_13_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_06_13_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_05_13_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_07_13",
+      "locationId": "z_07_13",
+      "mapMinX": 140,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.43911,
+      "sections": [
+        {
+          "edgeId": "z_07_13_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_06_13_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_08_13",
+      "locationId": "sluiceCity",
+      "mapMinX": 160,
+      "mapMinY": 260,
+      "width": 160,
+      "depth": 160,
+      "gain": 80,
+      "datum": 0.51961,
+      "sections": [
+        {
+          "edgeId": "z_08_14_west",
+          "nativeOwner": false,
+          "x": -78.203524152,
+          "z": -78.959999999,
+          "halfX": 0.283524155,
+          "halfZ": 1.040000001
+        },
+        {
+          "edgeId": "z_07_13_south",
+          "nativeOwner": false,
+          "x": -78.959999999,
+          "z": -78.203524152,
+          "halfX": 1.040000001,
+          "halfZ": 0.283524155
+        }
+      ]
+    },
+    {
+      "zoneId": "z_10_13",
+      "locationId": "z_10_13",
+      "mapMinX": 200,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.30125,
+      "sections": [
+        {
+          "edgeId": "z_11_13_south",
+          "nativeOwner": false,
+          "x": 157.919999997,
+          "z": -156.407048304,
+          "halfX": 2.080000003,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_10_14_east",
+          "nativeOwner": false,
+          "x": 156.407048304,
+          "z": -157.919999997,
+          "halfX": 0.56704831,
+          "halfZ": 2.080000003
+        }
+      ]
+    },
+    {
+      "zoneId": "z_11_13",
+      "locationId": "z_11_13",
+      "mapMinX": 220,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.30125,
+      "sections": [
+        {
+          "edgeId": "z_12_13_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_11_13_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_12_13",
+      "locationId": "z_12_13",
+      "mapMinX": 240,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.67361,
+      "sections": [
+        {
+          "edgeId": "z_13_13_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_12_13_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_11_13_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_13_13",
+      "locationId": "z_13_13",
+      "mapMinX": 260,
+      "mapMinY": 260,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.75072,
+      "sections": [
+        {
+          "edgeId": "z_13_13_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_13_13_south",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_12_13_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_08_14",
+      "locationId": "z_08_14",
+      "mapMinX": 160,
+      "mapMinY": 280,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.49634,
+      "sections": [
+        {
+          "edgeId": "z_09_14_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_08_14_south",
+          "nativeOwner": true,
+          "x": 1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_08_14_west",
+          "nativeOwner": true,
+          "x": -156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        }
+      ]
+    },
+    {
+      "zoneId": "z_09_14",
+      "locationId": "z_09_14",
+      "mapMinX": 180,
+      "mapMinY": 280,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.30125,
+      "sections": [
+        {
+          "edgeId": "z_10_14_south",
+          "nativeOwner": false,
+          "x": 159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_09_14_south",
+          "nativeOwner": true,
+          "x": 0,
+          "z": -156.407048304,
+          "halfX": 160,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_08_14_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    },
+    {
+      "zoneId": "z_10_14",
+      "locationId": "z_10_14",
+      "mapMinX": 200,
+      "mapMinY": 280,
+      "width": 320,
+      "depth": 320,
+      "gain": 160,
+      "datum": 0.30125,
+      "sections": [
+        {
+          "edgeId": "z_10_14_east",
+          "nativeOwner": true,
+          "x": 156.407048304,
+          "z": 1.512951693,
+          "halfX": 0.56704831,
+          "halfZ": 158.487048307
+        },
+        {
+          "edgeId": "z_10_14_south",
+          "nativeOwner": true,
+          "x": -1.512951693,
+          "z": -156.407048304,
+          "halfX": 158.487048307,
+          "halfZ": 0.56704831
+        },
+        {
+          "edgeId": "z_09_14_south",
+          "nativeOwner": false,
+          "x": -159.716475845,
+          "z": -156.407048304,
+          "halfX": 0.283524155,
+          "halfZ": 0.56704831
+        }
+      ]
+    }
+  ],
+  "contentSHA256": "a8d44021539d9c74b64ce9f12a3fb4060ac2a3e907bdccbac2c9d66929ccd34a"
+}

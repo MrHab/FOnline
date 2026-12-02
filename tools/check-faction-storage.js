@@ -48,6 +48,7 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext([
+  functionSource(server, 'serverCanonicalFactionStorageId'),
   functionSource(server, 'serverStorageFactionKey'),
   functionSource(server, 'serverPlayerStorageFaction'),
   functionSource(server, 'ensureServerFactionStorages'),
@@ -75,6 +76,12 @@ assert.deepStrictEqual(Array.from(canonical.uprava), [{ id: 'water', qty: 1 }]);
 assert.deepStrictEqual(Array.from(canonical.free_artels), [{ id: 'ammo9', qty: 4 }]);
 assert.deepStrictEqual(Array.from(canonical.contour), [{ id: 'electronics', qty: 2 }]);
 assert.deepStrictEqual(Array.from(canonical.tract_league), [{ id: 'food', qty: 6 }]);
+const combined = context.serverFactionStoragesFromState({ factionStorages: {
+  old_klim: { wood: 2 }, uprava: { wood: 3 }, unsupported: { wood: 99 }
+} });
+assert.deepStrictEqual(Array.from(combined.uprava), [{ id: 'wood', qty: 3 }, { id: 'wood', qty: 2 }],
+  'Canonical storage must keep its original priority before the legacy alias');
+assert.equal(Object.hasOwn(combined, 'unsupported'), false);
 
 const player = { storage: [{ id: 'scrap', qty: 5 }] };
 context.ensureServerFactionStorages(player);

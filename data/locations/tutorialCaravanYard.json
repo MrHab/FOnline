@@ -28,375 +28,83 @@
   "spawn": {
     "tx": 19,
     "tz": 6,
-    "x": 0.0,
+    "x": 0,
     "y": 0.1,
-    "z": -26.0,
-    "rotationY": 0.0
+    "z": -26,
+    "rotationY": 0
   },
   "entryFromWorld": {
     "tx": 19,
     "tz": 6,
-    "x": 0.0,
+    "x": 0,
     "y": 0.1,
-    "z": -26.0,
-    "rotationY": 0.0
+    "z": -26,
+    "rotationY": 0
   },
   "worldZones": [],
-  "containers": [
-    {
-      "id": "yard_supply",
-      "name": "Ящик снаряжения Глеба",
-      "tx": 11,
-      "tz": 19,
-      "tier": "basic",
-      "locked": false,
-      "loot": []
-    }
-  ],
+  "containers": [],
   "objects": [
     {
-      "id": "training-chime-01",
-      "model": "chime",
-      "name": "Anomaly training-chime-01",
+      "id": "yard_casualty_shurik",
+      "model": "wastelandSettler",
+      "name": "Грузчик Шурик",
       "position": {
-        "x": 8.0,
-        "y": 0.08,
-        "z": 0.0
+        "x": 10,
+        "y": 0,
+        "z": 12
       },
       "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
+        "x": 0,
+        "y": 3.399,
+        "z": 0
       },
       "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "anomaly",
-      "tags": [
-        "visible-hazard",
-        "bolt-discharge"
-      ],
-      "footprint": {
-        "x": 0.2,
-        "z": 0.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "yard_caravan_truck",
-      "model": "carWreck",
-      "name": "Тягач «Двенадцатого»",
-      "position": {
-        "x": 12.0,
-        "y": 0.0,
-        "z": 23.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 3.14,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "tags": [
-        "tutorial",
-        "caravan",
-        "landmark"
-      ],
-      "vision": {
-        "blocks": false
-      },
-      "role": "tutorial",
-      "footprint": {
-        "x": 2.666,
-        "z": 4.853
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "yard_casualty_cot",
-      "model": "cotBed",
-      "name": "Койка грузчика Шурика",
-      "position": {
-        "x": 14.0,
-        "y": 0.0,
-        "z": 12.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.57,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "tutorial",
-      "tags": [
-        "tutorial",
-        "cot"
-      ],
-      "footprint": {
-        "x": 2.001,
-        "z": 0.981
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "yard_cover_a",
-      "model": "tutorialRoadBarrier",
-      "name": "Учебное укрытие",
-      "position": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 14.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
+        "x": 1,
+        "y": 1,
+        "z": 1
       },
       "collision": "solid",
-      "role": "tutorial",
       "tags": [
-        "tutorial",
-        "quest-required"
+        "npc",
+        "living",
+        "friendly",
+        "unique",
+        "quest_giver",
+        "onboarding"
       ],
       "footprint": {
-        "x": 3.2,
-        "z": 0.8
+        "x": 2,
+        "z": 2
       },
-      "vision": {
-        "blocks": true
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "collisionParts": [
-        {
-          "center": {
-            "x": 0.0,
-            "z": 0.0
-          },
-          "size": {
-            "x": 3.2,
-            "z": 0.8
-          }
+      "entity": {
+        "kind": "npc",
+        "spawnedBy": "onboarding",
+        "npcId": "yard_casualty_shurik",
+        "role": "civilian",
+        "faction": "neutral",
+        "hostileToPlayer": false,
+        "canDialogue": true,
+        "stationary": true,
+        "appearance": {
+          "schema": "realm.character-appearance.v1",
+          "sex": "female",
+          "hairId": "tied_back",
+          "skinToneId": "skin_03",
+          "hairColorId": "hair_03"
+        },
+        "equipment": {
+          "weapon": "fists",
+          "armor": "leather",
+          "helmet": "",
+          "boots": "boots",
+          "backpack": ""
         }
-      ]
-    },
-    {
-      "id": "yard_gate_left",
-      "model": "roadblockBarricade",
-      "name": "Левая створка отправки",
-      "position": {
-        "x": -5.0,
-        "y": 0.0,
-        "z": 25.0
       },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.57,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "tags": [
-        "tutorial",
-        "departure-gate"
-      ],
       "vision": {
-        "blocks": false
-      },
-      "role": "tutorial",
-      "footprint": {
-        "x": 0.36,
-        "z": 0.55
+        "mode": "none"
       },
       "unityAuthored": true,
       "worldRevision": "kromka-1"
-    },
-    {
-      "id": "yard_gate_right",
-      "model": "roadblockBarricade",
-      "name": "Правая створка отправки",
-      "position": {
-        "x": 5.0,
-        "y": 0.0,
-        "z": 25.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 1.57,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "tags": [
-        "tutorial",
-        "departure-gate"
-      ],
-      "vision": {
-        "blocks": false
-      },
-      "role": "tutorial",
-      "footprint": {
-        "x": 0.36,
-        "z": 0.55
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "yard_ore",
-      "model": "oreOutcrop",
-      "name": "Учебная залежь руды",
-      "position": {
-        "x": 21.0,
-        "y": 0.0,
-        "z": 7.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "tutorial",
-      "tags": [
-        "tutorial",
-        "resource",
-        "ore"
-      ],
-      "footprint": {
-        "x": 1.85,
-        "z": 1.64
-      },
-      "vision": {
-        "mode": "cover"
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "resourceType": "ore",
-      "hp": 100,
-      "maxHp": 100
-    },
-    {
-      "id": "yard_repair_bench",
-      "model": "craftStationRepair",
-      "name": "Ремонтный верстак",
-      "position": {
-        "x": 17.0,
-        "y": 0.0,
-        "z": 5.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "tutorial",
-      "tags": [
-        "tutorial",
-        "quest-required"
-      ],
-      "footprint": {
-        "x": 2.4,
-        "z": 1.2
-      },
-      "vision": {
-        "blocks": false
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "craftingStation": "repair_bench",
-      "craftingStations": [
-        "repair_bench"
-      ],
-      "interactive": {
-        "kind": "craftingStation",
-        "station": "repair_bench"
-      }
-    },
-    {
-      "id": "yard_wood",
-      "model": "deadwood",
-      "name": "Древесина для заготовки",
-      "position": {
-        "x": 23.0,
-        "y": 0.0,
-        "z": -1.0
-      },
-      "rotation": {
-        "x": 0.0,
-        "y": 0.0,
-        "z": 0.0
-      },
-      "scale": {
-        "x": 1.0,
-        "y": 1.0,
-        "z": 1.0
-      },
-      "collision": "none",
-      "role": "tutorial",
-      "tags": [
-        "tutorial",
-        "resource",
-        "wood"
-      ],
-      "footprint": {
-        "x": 2.4,
-        "z": 0.68
-      },
-      "vision": {
-        "mode": "cover"
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1",
-      "resourceType": "wood",
-      "hp": 100,
-      "maxHp": 100
     },
     {
       "id": "yard_contract_clerk",
@@ -461,17 +169,17 @@
       "worldRevision": "kromka-1"
     },
     {
-      "id": "yard_versta_guide",
+      "id": "yard_dispatcher",
       "model": "wastelandSettler",
-      "name": "Ирена «Верста» Белова",
+      "name": "Старший колонны Мирон",
       "position": {
-        "x": -12,
+        "x": 0,
         "y": 0,
-        "z": -10
+        "z": 24
       },
       "rotation": {
         "x": 0,
-        "y": 2.498,
+        "y": 3.142,
         "z": 0
       },
       "scale": {
@@ -495,7 +203,69 @@
       "entity": {
         "kind": "npc",
         "spawnedBy": "onboarding",
-        "npcId": "yard_versta_guide",
+        "npcId": "yard_dispatcher",
+        "role": "civilian",
+        "faction": "neutral",
+        "hostileToPlayer": false,
+        "canDialogue": true,
+        "stationary": true,
+        "appearance": {
+          "schema": "realm.character-appearance.v1",
+          "sex": "female",
+          "hairId": "shaved",
+          "skinToneId": "skin_03",
+          "hairColorId": "hair_04"
+        },
+        "equipment": {
+          "weapon": "fists",
+          "armor": "leather",
+          "helmet": "",
+          "boots": "boots",
+          "backpack": ""
+        }
+      },
+      "vision": {
+        "mode": "none"
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "yard_mechanic",
+      "model": "wastelandSettler",
+      "name": "Механик Влас",
+      "position": {
+        "x": 15,
+        "y": 0,
+        "z": 2
+      },
+      "rotation": {
+        "x": 0,
+        "y": 3.633,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "tags": [
+        "npc",
+        "living",
+        "friendly",
+        "unique",
+        "quest_giver",
+        "onboarding"
+      ],
+      "footprint": {
+        "x": 2,
+        "z": 2
+      },
+      "entity": {
+        "kind": "npc",
+        "spawnedBy": "onboarding",
+        "npcId": "yard_mechanic",
         "role": "civilian",
         "faction": "neutral",
         "hostileToPlayer": false,
@@ -506,7 +276,7 @@
           "sex": "male",
           "hairId": "short_crop",
           "skinToneId": "skin_03",
-          "hairColorId": "hair_02"
+          "hairColorId": "hair_07"
         },
         "equipment": {
           "weapon": "fists",
@@ -647,17 +417,17 @@
       "worldRevision": "kromka-1"
     },
     {
-      "id": "yard_casualty_shurik",
+      "id": "yard_versta_guide",
       "model": "wastelandSettler",
-      "name": "Грузчик Шурик",
+      "name": "Ирена «Верста» Белова",
       "position": {
-        "x": 10,
+        "x": -12,
         "y": 0,
-        "z": 12
+        "z": -10
       },
       "rotation": {
         "x": 0,
-        "y": 3.399,
+        "y": 2.498,
         "z": 0
       },
       "scale": {
@@ -681,69 +451,7 @@
       "entity": {
         "kind": "npc",
         "spawnedBy": "onboarding",
-        "npcId": "yard_casualty_shurik",
-        "role": "civilian",
-        "faction": "neutral",
-        "hostileToPlayer": false,
-        "canDialogue": true,
-        "stationary": true,
-        "appearance": {
-          "schema": "realm.character-appearance.v1",
-          "sex": "female",
-          "hairId": "tied_back",
-          "skinToneId": "skin_03",
-          "hairColorId": "hair_03"
-        },
-        "equipment": {
-          "weapon": "fists",
-          "armor": "leather",
-          "helmet": "",
-          "boots": "boots",
-          "backpack": ""
-        }
-      },
-      "vision": {
-        "mode": "none"
-      },
-      "unityAuthored": true,
-      "worldRevision": "kromka-1"
-    },
-    {
-      "id": "yard_mechanic",
-      "model": "wastelandSettler",
-      "name": "Механик Влас",
-      "position": {
-        "x": 15,
-        "y": 0,
-        "z": 2
-      },
-      "rotation": {
-        "x": 0,
-        "y": 3.633,
-        "z": 0
-      },
-      "scale": {
-        "x": 1,
-        "y": 1,
-        "z": 1
-      },
-      "collision": "solid",
-      "tags": [
-        "npc",
-        "living",
-        "friendly",
-        "unique",
-        "quest_giver",
-        "onboarding"
-      ],
-      "footprint": {
-        "x": 2,
-        "z": 2
-      },
-      "entity": {
-        "kind": "npc",
-        "spawnedBy": "onboarding",
-        "npcId": "yard_mechanic",
+        "npcId": "yard_versta_guide",
         "role": "civilian",
         "faction": "neutral",
         "hostileToPlayer": false,
@@ -754,7 +462,7 @@
           "sex": "male",
           "hairId": "short_crop",
           "skinToneId": "skin_03",
-          "hairColorId": "hair_07"
+          "hairColorId": "hair_02"
         },
         "equipment": {
           "weapon": "fists",
@@ -771,17 +479,1537 @@
       "worldRevision": "kromka-1"
     },
     {
-      "id": "yard_dispatcher",
-      "model": "wastelandSettler",
-      "name": "Старший колонны Мирон",
+      "id": "room_tutorialCaravanYard_caravan_crates",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Crate_Large_01",
+      "name": "room_tutorialCaravanYard_caravan_crates",
       "position": {
-        "x": 0,
+        "x": 20,
         "y": 0,
         "z": 24
       },
       "rotation": {
         "x": 0,
-        "y": 3.142,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 1,
+        "z": 1.5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -0.006,
+            "z": 0.003
+          },
+          "size": {
+            "x": 1,
+            "z": 1.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_caravan_power",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Prop_Generator_01",
+      "name": "room_tutorialCaravanYard_caravan_power",
+      "position": {
+        "x": 25,
+        "y": 0,
+        "z": 25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 0.75,
+        "z": 1
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0,
+            "z": -0.02
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_mechanic_shelter",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Junk_Shelter_04",
+      "name": "room_tutorialCaravanYard_mechanic_shelter",
+      "position": {
+        "x": 26,
+        "y": 0,
+        "z": 18
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 3.25,
+        "z": 5.25
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0.546,
+            "z": 0.025
+          },
+          "size": {
+            "x": 2,
+            "z": 5.25
+          }
+        },
+        {
+          "center": {
+            "x": -1.079,
+            "z": -1.1
+          },
+          "size": {
+            "x": 1.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -1.079,
+            "z": 0.9
+          },
+          "size": {
+            "x": 1.25,
+            "z": 0.5
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceMedicalBay.prefab",
+      "name": "room_tutorialCaravanYard_medical_training",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": 12
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6,
+        "z": 5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 1.625,
+            "z": 0.625
+          },
+          "size": {
+            "x": 1.25,
+            "z": 2.25
+          }
+        },
+        {
+          "center": {
+            "x": -1.625,
+            "z": 1.875
+          },
+          "size": {
+            "x": 0.75,
+            "z": 1.25
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": -2.375,
+            "z": 2.375
+          },
+          "size": {
+            "x": 0.75,
+            "z": 0.25
+          }
+        },
+        {
+          "center": {
+            "x": 0.75,
+            "z": 2.375
+          },
+          "size": {
+            "x": 4,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training_floor_14_10.75",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_medical_training_floor_14_10.75",
+      "position": {
+        "x": 14,
+        "y": -0.24,
+        "z": 10.75
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training_floor_14_13.25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_medical_training_floor_14_13.25",
+      "position": {
+        "x": 14,
+        "y": -0.24,
+        "z": 13.25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_medical_training_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "name": "room_tutorialCaravanYard_medical_training_roof",
+      "position": {
+        "x": 14,
+        "y": 2.9,
+        "z": 12
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.2,
+        "z": 5.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceSupplyBay.prefab",
+      "name": "room_tutorialCaravanYard_service_training",
+      "position": {
+        "x": -23,
+        "y": 0,
+        "z": 6
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "role": "structure",
+      "tags": [
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6,
+        "z": 5
+      },
+      "collisionParts": [
+        {
+          "center": {
+            "x": -2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0,
+            "z": 1.25
+          },
+          "size": {
+            "x": 5.5,
+            "z": 1
+          }
+        },
+        {
+          "center": {
+            "x": -1.875,
+            "z": 2.125
+          },
+          "size": {
+            "x": 1.75,
+            "z": 0.75
+          }
+        },
+        {
+          "center": {
+            "x": 1.875,
+            "z": 2.125
+          },
+          "size": {
+            "x": 1.75,
+            "z": 0.75
+          }
+        },
+        {
+          "center": {
+            "x": -2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 2.875,
+            "z": 2.25
+          },
+          "size": {
+            "x": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "center": {
+            "x": 0,
+            "z": 2.375
+          },
+          "size": {
+            "x": 2,
+            "z": 0.25
+          }
+        }
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training_floor_-23_4.75",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_service_training_floor_-23_4.75",
+      "position": {
+        "x": -23,
+        "y": -0.24,
+        "z": 4.75
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training_floor_-23_7.25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_service_training_floor_-23_7.25",
+      "position": {
+        "x": -23,
+        "y": -0.24,
+        "z": 7.25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_service_training_roof",
+      "model": "cargoStack",
+      "nativePrefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceBayRoof.prefab",
+      "name": "room_tutorialCaravanYard_service_training_roof",
+      "position": {
+        "x": -23,
+        "y": 2.9,
+        "z": 6
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "roof",
+      "tags": [
+        "roof-cutaway",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 6.2,
+        "z": 5.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-10",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-10",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -10
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-12.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-12.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -12.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-15",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-15",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -15
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-17.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-17.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -17.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-2.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-2.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-20",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-20",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -20
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-22.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-22.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -22.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-25",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_-7.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_-7.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": -7.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_0",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_0",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_10",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_10",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 10
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_12.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_12.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 12.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_15",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_15",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 15
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_17.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_17.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 17.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_2.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_2.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_20",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_20",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 20
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_22.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_22.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 22.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_25",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_25",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "room_tutorialCaravanYard_tutorial_walk_0_7.5",
+      "model": "cargoStack",
+      "nativePrefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "name": "room_tutorialCaravanYard_tutorial_walk_0_7.5",
+      "position": {
+        "x": 0,
+        "y": -0.24,
+        "z": 7.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "structure",
+      "tags": [
+        "service-apron",
+        "room-kit"
+      ],
+      "footprint": {
+        "x": 5,
+        "z": 2.5
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "training-chime-01",
+      "model": "chime",
+      "name": "Anomaly training-chime-01",
+      "position": {
+        "x": 8,
+        "y": 0.08,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "anomaly",
+      "tags": [
+        "visible-hazard",
+        "bolt-discharge"
+      ],
+      "footprint": {
+        "x": 0.2,
+        "z": 0.2
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "yard_caravan_truck",
+      "model": "carWreck",
+      "name": "Тягач «Двенадцатого»",
+      "position": {
+        "x": 12,
+        "y": 0,
+        "z": 23
+      },
+      "rotation": {
+        "x": 0,
+        "y": 3.14,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "tags": [
+        "tutorial",
+        "caravan",
+        "landmark"
+      ],
+      "vision": {
+        "blocks": false
+      },
+      "role": "tutorial",
+      "footprint": {
+        "x": 2.666,
+        "z": 4.853
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "yard_casualty_cot",
+      "model": "cotBed",
+      "name": "Койка грузчика Шурика",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": 12
+      },
+      "rotation": {
+        "x": 0,
+        "y": 1.57,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "tutorial",
+      "tags": [
+        "tutorial",
+        "cot"
+      ],
+      "footprint": {
+        "x": 2.001,
+        "z": 0.981
+      },
+      "vision": {
+        "blocks": false
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1"
+    },
+    {
+      "id": "yard_cover_a",
+      "model": "tutorialRoadBarrier",
+      "name": "Учебное укрытие",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 14
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "role": "tutorial",
+      "tags": [
+        "tutorial",
+        "quest-required"
+      ],
+      "footprint": {
+        "x": 3.2,
+        "z": 0.8
+      },
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 3.2,
+            "z": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "yard_gate_left",
+      "model": "roadblockBarricade",
+      "name": "Левая створка отправки",
+      "position": {
+        "x": -5,
+        "y": 0,
+        "z": 25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 1.57,
         "z": 0
       },
       "scale": {
@@ -791,46 +2019,202 @@
       },
       "collision": "solid",
       "tags": [
-        "npc",
-        "living",
-        "friendly",
-        "unique",
-        "quest_giver",
-        "onboarding"
+        "tutorial",
+        "departure-gate"
       ],
-      "footprint": {
-        "x": 2,
-        "z": 2
-      },
-      "entity": {
-        "kind": "npc",
-        "spawnedBy": "onboarding",
-        "npcId": "yard_dispatcher",
-        "role": "civilian",
-        "faction": "neutral",
-        "hostileToPlayer": false,
-        "canDialogue": true,
-        "stationary": true,
-        "appearance": {
-          "schema": "realm.character-appearance.v1",
-          "sex": "female",
-          "hairId": "shaved",
-          "skinToneId": "skin_03",
-          "hairColorId": "hair_04"
-        },
-        "equipment": {
-          "weapon": "fists",
-          "armor": "leather",
-          "helmet": "",
-          "boots": "boots",
-          "backpack": ""
-        }
-      },
       "vision": {
-        "mode": "none"
+        "blocks": true
+      },
+      "role": "tutorial",
+      "footprint": {
+        "x": 0.254,
+        "z": 5.25
       },
       "unityAuthored": true,
-      "worldRevision": "kromka-1"
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "yard_gate_right",
+      "model": "roadblockBarricade",
+      "name": "Правая створка отправки",
+      "position": {
+        "x": 5,
+        "y": 0,
+        "z": 25
+      },
+      "rotation": {
+        "x": 0,
+        "y": 1.57,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "solid",
+      "tags": [
+        "tutorial",
+        "departure-gate"
+      ],
+      "vision": {
+        "blocks": true
+      },
+      "role": "tutorial",
+      "footprint": {
+        "x": 0.254,
+        "z": 5.25
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "nativePrefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "collisionParts": [
+        {
+          "center": {
+            "x": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 5.25,
+            "z": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "yard_ore",
+      "model": "oreOutcrop",
+      "name": "Учебная залежь руды",
+      "position": {
+        "x": 21,
+        "y": 0,
+        "z": 7
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "tutorial",
+      "tags": [
+        "tutorial",
+        "resource",
+        "ore"
+      ],
+      "footprint": {
+        "x": 1.85,
+        "z": 1.64
+      },
+      "vision": {
+        "mode": "cover"
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "resourceType": "ore",
+      "hp": 100,
+      "maxHp": 100
+    },
+    {
+      "id": "yard_repair_bench",
+      "model": "craftStationTools",
+      "name": "Ремонтный верстак",
+      "position": {
+        "x": 17,
+        "y": 0,
+        "z": 5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "tutorial",
+      "tags": [
+        "tutorial",
+        "quest-required"
+      ],
+      "footprint": {
+        "x": 2.25,
+        "z": 1.25
+      },
+      "vision": {
+        "blocks": true
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "craftingStation": "tool_bench",
+      "craftingStations": [
+        "tool_bench"
+      ],
+      "interactive": {
+        "kind": "craftingStation",
+        "station": "tool_bench"
+      },
+      "nativePrefab": "SM_Prop_Workbench_01"
+    },
+    {
+      "id": "yard_wood",
+      "model": "deadwood",
+      "name": "Древесина для заготовки",
+      "position": {
+        "x": 23,
+        "y": 0,
+        "z": -1
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "collision": "none",
+      "role": "tutorial",
+      "tags": [
+        "tutorial",
+        "resource",
+        "wood"
+      ],
+      "footprint": {
+        "x": 2.4,
+        "z": 0.68
+      },
+      "vision": {
+        "mode": "cover"
+      },
+      "unityAuthored": true,
+      "worldRevision": "kromka-1",
+      "resourceType": "wood",
+      "hp": 100,
+      "maxHp": 100
     }
   ],
   "visualProfile": {
@@ -851,64 +2235,149 @@
   "macroRegion": "off_map",
   "kromkaVisualProfile": "mercenary-departure-yard-v1",
   "ambientProfile": "working-caravan-depot",
-  "anomalyDensity": 0.0,
+  "anomalyDensity": 0,
   "unityScene": "Assets/Scenes/Kromka/Locations/tutorialCaravanYard.unity",
   "respawn": {
     "tx": 19,
     "tz": 6,
-    "x": 0.0,
+    "x": 0,
     "y": 0.1,
-    "z": -26.0,
-    "rotationY": 0.0
+    "z": -26,
+    "rotationY": 0
   },
   "entry": {
     "tx": 19,
     "tz": 6,
-    "x": 0.0,
+    "x": 0,
     "y": 0.1,
-    "z": -26.0,
-    "rotationY": 0.0
+    "z": -26,
+    "rotationY": 0
   },
   "entryFromWasteland": {
     "tx": 19,
     "tz": 6,
-    "x": 0.0,
+    "x": 0,
     "y": 0.1,
-    "z": -26.0,
-    "rotationY": 0.0
+    "z": -26,
+    "rotationY": 0
   },
   "migrationArrival": {
     "tx": 19,
     "tz": 6,
-    "x": 0.0,
+    "x": 0,
     "y": 0.1,
-    "z": -26.0,
-    "rotationY": 0.0
+    "z": -26,
+    "rotationY": 0
   },
   "unitySpawns": [
     {
       "id": "tutorial-contract-desk",
       "kind": "MigrationArrival",
       "targetLocationId": "",
-      "radius": 3.0,
+      "radius": 3,
       "position": {
-        "x": 0.0,
+        "x": 0,
         "y": 0.1,
-        "z": -26.0
+        "z": -26
       },
-      "rotationY": 0.0
+      "rotationY": 0
     },
     {
       "id": "tutorialCaravanYard-arrival",
       "kind": "PlayerArrival",
       "targetLocationId": "",
-      "radius": 2.0,
+      "radius": 2,
       "position": {
-        "x": 0.0,
+        "x": 0,
         "y": 0.1,
-        "z": -26.0
+        "z": -26
       },
-      "rotationY": 0.0
+      "rotationY": 0
+    },
+    {
+      "id": "yard_casualty_shurik",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": 10,
+        "y": 0,
+        "z": 12
+      },
+      "rotationY": 3.399
+    },
+    {
+      "id": "yard_contract_clerk",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -20
+      },
+      "rotationY": 3.142
+    },
+    {
+      "id": "yard_dispatcher",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 24
+      },
+      "rotationY": 3.142
+    },
+    {
+      "id": "yard_mechanic",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": 15,
+        "y": 0,
+        "z": 2
+      },
+      "rotationY": 3.633
+    },
+    {
+      "id": "yard_quartermaster",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": -12,
+        "y": 0,
+        "z": 2
+      },
+      "rotationY": 2.737
+    },
+    {
+      "id": "yard_range_instructor",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": -14,
+        "y": 0,
+        "z": 14
+      },
+      "rotationY": 2.805
+    },
+    {
+      "id": "yard_versta_guide",
+      "kind": "Npc",
+      "targetLocationId": "",
+      "radius": 0.5,
+      "position": {
+        "x": -12,
+        "y": 0,
+        "z": -10
+      },
+      "rotationY": 2.498
     }
-  ]
+  ],
+  "roomAppearanceTheme": "Сборный двор №12: караван, учебные посты и ремонтный двор"
 }

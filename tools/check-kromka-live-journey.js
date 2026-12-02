@@ -7,17 +7,20 @@ const { io: createSocketClient } = require('socket.io-client');
 const { createLocationCollision, circleBlockerPenalty } = require('../src/server/location-collision');
 const { locationObjectBlockers } = createLocationCollision({ tile: 2 });
 
-const port = Number(process.env.KROMKA_QA_PORT || 3000);
+let port = Number(process.env.KROMKA_QA_PORT || 3000);
 const login = String(process.env.KROMKA_QA_LOGIN || '');
 const password = String(process.env.KROMKA_QA_PASSWORD || '');
 const deviceId = String(process.env.KROMKA_QA_DEVICE || 'kromka_live_journey_device');
 const clientInstanceId = String(process.env.KROMKA_QA_CLIENT || 'kromka_live_journey_client');
 const characterId = String(process.env.KROMKA_QA_CHARACTER || 'qa_campaign_journey');
 const journeyScope = String(process.env.KROMKA_QA_SCOPE || 'all');
-const characterName = String(process.env.KROMKA_QA_NAME || 'Путник Испытатель');
+const checkWitnessFunding = ['aktov_funding', 'aktov_payment'].includes(journeyScope);
+const storyAcceptance = ['story_acceptance', 'quest_unlock_acceptance'].includes(journeyScope);
+const characterName = String(process.env.KROMKA_QA_NAME || 'Путник');
 const onboarding = require('../data/kromka/onboarding.json');
 const questCatalog = require('../data/kromka/quests.json');
 const npcCatalog = require('../data/kromka/npcs.json');
+const zoneSites = require('../src/server/zone-sites');
 const kromkaLocationCatalog = require('../data/kromka/locations.json');
 const zoneGraph = require('../data/kromka/zone-graph.json');
 // Город занимает свой сектор целиком, остальные места стоят внутри зоны.
@@ -57,6 +60,20 @@ const ack = (socket, event, payload = {}, timeoutMs = 8000) => new Promise((reso
 function assertOk(result, label) {
   assert(result?.ok, `${label}: ${result?.error || JSON.stringify(result)}`);
   return result;
+}
+
+function ipc(operation, payload = {}) {
+  return new Promise((resolve, reject) => {
+    assert(process.send, 'This scope requires the isolated local orchestrator.');
+    const id = `${Date.now()}_${Math.random()}`;
+    const timer = setTimeout(() => { process.off('message', receive); reject(new Error(`Journey ${operation} IPC timed out`)); }, 45000);
+    const receive = message => {
+      if (message?.id !== id) return;
+      clearTimeout(timer); process.off('message', receive);
+      if (message.error) reject(new Error(message.error)); else resolve(message.result);
+    };
+    process.on('message', receive); process.send({ id, operation, ...payload });
+  });
 }
 
 function questRow(self, questId) {
@@ -130,14 +147,15 @@ async function connect() {
   assert(keysZone, `The arrival place ${onboarding.arrivalLocationId} stands in no world zone.`);
   const list = await request('/api/characters', { headers });
   assert.equal(list.status, 200, 'Could not list QA characters.');
-  if ((list.json.characters || []).some(row => row.id === characterId)) {
+  if (checkWitnessFunding) assert.equal(list.json.characters.length, 0, 'Witness funding starts on a new account');
+  if (!storyAcceptance && (list.json.characters || []).some(row => row.id === characterId)) {
     const removed = await request(`/api/characters/${encodeURIComponent(characterId)}`, {
       method: 'DELETE', headers, json: { confirmCharacterId: characterId }
     });
     assert.equal(removed.status, 200, `Could not reset QA character: ${JSON.stringify(removed.json)}`);
   }
 
-  const socket = await connect();
+  let socket = await connect();
   let self = null;
   let sequence = 1;
   let enemies = [];
@@ -145,7 +163,9 @@ async function connect() {
   let currentLocationId = '';
   let worldMap = [];
   let latestWorldTransfer = null;
+  let anomalies = [];
   const navigationBlocks = new Map();
+  const listen = () => {
   socket.on('authoritativePlayerState', payload => { if (payload) self = payload; });
   socket.on('enemySnapshot', payload => {
     if (Array.isArray(payload?.enemies)) enemies = payload.enemies;
@@ -153,16 +173,23 @@ async function connect() {
   socket.on('worldContainersSnapshot', payload => { if (Array.isArray(payload?.containers)) containers = payload.containers; });
   socket.on('worldState', payload => {
     if (Array.isArray(payload?.map)) worldMap = payload.map;
+    if (Array.isArray(payload?.anomalies?.fields)) anomalies = payload.anomalies.fields;
   });
+  socket.on('anomalyState', payload => { if (Array.isArray(payload?.fields)) anomalies = payload.fields; });
   socket.on('serverWorldTransfer', payload => {
     latestWorldTransfer = payload || null;
     if (Array.isArray(payload?.worldState?.map)) worldMap = payload.worldState.map;
+    if (Array.isArray(payload?.worldState?.anomalies?.fields)) anomalies = payload.worldState.anomalies.fields;
     if (payload?.locationId) currentLocationId = payload.locationId;
   });
+  };
+  listen();
 
   const update = result => {
     if (result?.self) self = result.self;
     if (Array.isArray(result?.worldState?.map)) worldMap = result.worldState.map;
+    if (Array.isArray(result?.worldState?.enemies)) enemies = result.worldState.enemies;
+    if (Array.isArray(result?.worldState?.anomalies?.fields)) anomalies = result.worldState.anomalies.fields;
     if (result?.locationId) currentLocationId = result.locationId;
     else if (result?.self?.locationId) currentLocationId = result.self.locationId;
     return result;
@@ -292,12 +319,26 @@ async function connect() {
     traits: ['trainedEye', 'scavengerStart'], taggedSkills: ['lightWeapons', 'stealth']
   }), 'create and join QA character');
   update(joined);
-  assert.equal((self.inventory || []).length, 0, 'New character started with equipment instead of collecting it');
-  assert.equal(self.equipment.weapon, 'fists');
+  const fundingSteps = [];
+  const recordBalance = step => {
+    if (!checkWitnessFunding) return;
+    const marks = self?.account?.marks;
+    assert(Number.isSafeInteger(marks) && marks >= 0, 'Missing authoritative account marks');
+    fundingSteps.push({ step, locationId: self.locationId, marks });
+    console.log('FUNDING ' + JSON.stringify(fundingSteps.at(-1)));
+  };
+  recordBalance('fresh-join');
+  if (checkWitnessFunding) assert.equal(self.account.marks, 0);
+  if (!storyAcceptance) {
+    assert.equal((self.inventory || []).length, 0, 'New character started with equipment instead of collecting it');
+    assert.equal(self.equipment.weapon, 'fists');
+  }
   currentLocationId = joined.locationId;
   assert.equal(self?.name, characterName, 'Unicode QA character name was corrupted.');
   console.log(`CHARACTER ${characterName} (${characterId}) created in ${currentLocationId}`);
+  if (journeyScope === 'story_bootstrap') { socket.close(); return; }
 
+  if (!storyAcceptance) {
   // Из обучения и пролога в мир не выйти: край закрыт, а прямой запрос в зону Ключей отклоняется.
   const tutorialExit = await ack(socket, 'changeLocation', { locationId: keysZone.id });
   assert.equal(tutorialExit.ok, false, 'Tutorial yard let the player walk out into a world zone.');
@@ -371,6 +412,7 @@ async function connect() {
     if (step.requirements?.length) await performOnboardingAction(step, '', true);
     await practice(step);
     await performOnboardingAction(step);
+    recordBalance(step.id);
     if (step.id === 'equipment') {
       const evidence = JSON.stringify(self.kromkaOnboarding.evidence);
       socket.disconnect();
@@ -413,11 +455,34 @@ async function connect() {
     } else {
       await performOnboardingAction(step, step.choices?.[0]?.id || '');
     }
+    recordBalance(step.id);
   }
   assert.equal(currentLocationId, onboarding.arrivalLocationId, 'First mission did not arrive in Keys.');
   assert.equal(self.kromkaOnboarding?.phase, 'complete', 'Onboarding state did not complete.');
   assert(questRow(self, 'campaign_prologue_twelfth')?.status === 'completed', 'Campaign prologue was not recorded.');
   console.log('FIRST MISSION complete; Keys reached and prologue recorded');
+  if (checkWitnessFunding) {
+    const base = assertOk(await ack(socket, 'requestPersonalBaseState', {}), 'fresh shelter in Keys').state;
+    const offer = base.catalog.rightsQuest.outcomes.find(row => row.id === 'witness');
+    assert.deepEqual(offer.cost, { silver: 40 });
+    assert.equal(base.rights.granted, false);
+    assert(self.account.marks >= offer.cost.silver, 'Earned wallet cannot pay witness');
+    await ipc('evidence', { summary: { fundingSteps, witnessCost: offer.cost.silver } });
+    if (journeyScope === 'aktov_payment') {
+      const payment = await require('./lib/aktov-witness-journey').pay({
+        socket, ack, self, price:offer.cost.silver, reconnect:async () => {
+          await delay(650);
+          const nextSocket = await connect();
+          const nextJoin = await ack(nextSocket, 'join', {token, deviceId, clientInstanceId, characterId,
+            name:characterName, deviceType:'desktop', controlType:'keyboard_mouse'});
+          return {socket:nextSocket, join:nextJoin};
+        }
+      });
+      await ipc('evidence', {summary:{payment}});
+    }
+    socket.close();
+    return;
+  }
 
   // Первый выход в мир зон: Ключи занимают сектор целиком, портал в проёме их
   // северных ворот ведёт прямо в соседний сектор, а портал у его края — обратно.
@@ -454,6 +519,7 @@ async function connect() {
     console.log('ONBOARDING JOURNEY PASSED: departure, private ambush and arrival at Keys');
     socket.close();
     return;
+  }
   }
 
   const waitForNpc = async npcId => {
@@ -545,12 +611,24 @@ async function connect() {
     await ack(socket, 'npcDialogueFocus', { enemyId: actor.id, active: false });
     return result;
   };
-  const useQuestObject = async (locationId, objectId, expectedObjective, expectedPartial = false) => {
+  const useQuestObject = async (locationId, objectId, expectedObjective, expectedPartial = false, claimedLocationId = '') => {
     assert.equal(currentLocationId, locationId, `${objectId}: wrong location.`);
-    const row = ((await definitionOf(locationId)).objects || []).find(object => object.id === objectId);
+    const location = await definitionOf(locationId);
+    let row = (location.objects || []).find(object => object.id === objectId);
+    if (!row && location.site?.zone) {
+      const host = await definitionOf(location.site.zone);
+      const site = zoneSites.normalizeSites(host.sites).find(candidate => candidate.id === locationId);
+      row = (host.objects || []).find(object => object.id === objectId);
+      assert(site && row?.site === locationId && row.tags?.includes(`site-${locationId}`)
+        && zoneSites.siteContains(site, row.position?.x, row.position?.z),
+      `${objectId}: physical quest object is outside its integrated site.`);
+    }
     assert(row?.position, `${objectId}: the location does not carry the quest object.`);
     await moveNear(Number(row.position.x), Number(row.position.z), 2.5, `quest object ${objectId}`);
-    const result = assertOk(await ack(socket, 'kromkaQuestObjectInteract', { objectId }), `use ${objectId}`);
+    const result = assertOk(await ack(socket, 'kromkaQuestObjectInteract', {
+      objectId,
+      ...(claimedLocationId ? { locationId: claimedLocationId } : {})
+    }), `use ${objectId}`);
     update(result);
     const progress = (result.questProgress || []).find(entry => entry.objective === expectedObjective);
     assert(progress, `${objectId} did not advance ${expectedObjective}.`);
@@ -608,14 +686,28 @@ async function connect() {
         await useQuestObject(String(binding.locationId), String(targets[index]), objectiveId, index < required - 1);
       }
     } else if (binding.type === 'anomaly') {
-      const location = (kromkaLocationCatalog.locations || []).find(row => (row.anomalyFields || [])
-        .some(field => (binding.anomalyTypes || []).includes(String(field.type || ''))));
-      const field = (location?.anomalyFields || []).find(row => (binding.anomalyTypes || []).includes(String(row.type || '')));
-      assert(location && field, `${questId}/${objectiveId}: authored anomaly condition is missing.`);
+      const matchesField = field => !field.training && !field.permanentDischarge && (binding.anomalyTypes || []).includes(field.type);
+      const location = (kromkaLocationCatalog.locations || []).find(row => (row.anomalyFields || []).some(matchesField));
+      const authoredField = (location?.anomalyFields || []).find(matchesField);
+      assert(location && authoredField, `${questId}/${objectiveId}: authored anomaly condition is missing.`);
       await travelTo(String(location.id));
-      await moveNear(Number(field.x), Number(field.z), 3, `${objectiveId} anomaly`);
-      const bolt = assertOk(await ack(socket, 'throwBolt', { x: field.x, z: field.z }), `${objectiveId} bolt`);
-      assert(bolt.hit, `${questId}/${objectiveId}: bolt did not hit the authored anomaly.`);
+      // Integrated sites live in their host sector. The server snapshot carries
+      // their current world coordinates, including terrain/editor placement.
+      const field = anomalies.find(row => row.id === authoredField.id);
+      assert(field, `${questId}/${objectiveId}: current authoritative anomaly ${authoredField.id} is missing.`);
+      const extracting = binding.action === 'extract_core';
+      const range = extracting ? 4 : Math.min(7, Number(field.radius || 3) + 1.2);
+      await moveNear(Number(field.x), Number(field.z), range, `${objectiveId} anomaly`);
+      const extract = () => ack(socket, 'kromkaQuestObjectInteract', { objectId: 'chime-core:' + field.id, roomId: self.roomId });
+      const collected = extracting && field.coreOwnerId === self.id && (await extract()).ok;
+      if (!collected) {
+        const wait = Number(field.dischargedUntil || 0) - Date.now();
+        if (wait > 0) await delay(wait + 50);
+        const bolt = assertOk(await ack(socket, 'throwBolt', { x: field.x, z: field.z }), `${objectiveId} bolt`);
+        assert(bolt.hit, `${questId}/${objectiveId}: bolt did not hit the authored anomaly.`);
+        assert.equal(bolt.anomaly?.id, field.id, `${questId}/${objectiveId}: bolt hit a different anomaly.`);
+        if (extracting) assertOk(await extract(), `${objectiveId} core extraction`);
+      }
       await refresh();
     } else {
       assert.fail(`${questId}/${objectiveId}: live journey cannot perform condition type ${binding.type}.`);
@@ -632,6 +724,28 @@ async function connect() {
     assert.equal(baseState.state?.rights?.outcomeId, 'official', 'Personal-base rights did not preserve the selected quest outcome.');
     console.log('PERSONAL BASE unlocked by Aktov quest and confirmed through authoritative state');
   };
+
+  if (storyAcceptance) {
+    const restart = async label => {
+      socket.close();
+      const result = await ipc('restart', { label });
+      port = result.port; enemies = []; anomalies = []; sequence = 1;
+      socket = await connect(); listen();
+      update(assertOk(await ack(socket, 'join', { token, deviceId, clientInstanceId, characterId,
+        name: characterName, deviceType: 'desktop', controlType: 'keyboard_mouse' }), `rejoin ${label}`));
+      return result;
+    };
+    await require('./lib/kromka-story-acceptance')({
+      scope: journeyScope, catalog: questCatalog, characterId, questRow,
+      unlockOverflow: journeyScope === 'quest_unlock_acceptance' && process.env.KROMKA_QA_UNLOCK_OVERFLOW === '1',
+      self: () => self, locationId: () => currentLocationId, anomalies: () => anomalies,
+      actors: () => enemies, call: async (event, payload) => update(await ack(socket, event, payload)),
+      refresh, travelTo, arriveForQuest, startQuest, openNpcDialogue, talkTo, useQuestObject,
+      moveNear, completeConditionedObjective, definitionOf, questGiverNpc, restart, ipc,
+      snapshot: questId => ipc('snapshot', { questId }), resumeEvidence: await ipc('resumeEvidence')
+    });
+    socket.close(); return;
+  }
 
   if (journeyScope === 'aktov_base') {
     const quest = (questCatalog.personalQuests || []).find(row => row.id === 'personal_aktov_air_rights');
@@ -672,10 +786,26 @@ async function connect() {
     await refresh();
     assert.equal(questRow(self, questId)?.currentObjective, 'reach_damaged_post', 'Rejected dialogue changed quest progress.');
 
+    const outside = assertOk(await ack(socket, 'qaTravel', { to: 'z_13_10', x: 0, z: 80 }),
+      'travel to the relay host outside its site');
+    update(outside);
+    assert.equal(outside.self?.zone?.site, null, 'The outside-site check landed inside relayOutpost.');
+    assert.equal((await ack(socket, 'kromkaQuestObjectInteract', {
+      objectId: 'relay_outpost_antenna', locationId: 'relayOutpost'
+    })).ok, false, 'A claimed client location allowed remote quest interaction.');
+    assert.equal(questRow(self, questId)?.currentObjective, 'reach_damaged_post',
+      'Remote quest interaction advanced the active objective.');
+    currentLocationId = 'z_13_10';
     await travelTo('relayOutpost');
     assert.equal(questRow(self, questId)?.currentObjective, 'recover_measurement_block', 'Arrival at the damaged post did not confirm the first condition.');
-    await useQuestObject('relayOutpost', 'relay_outpost_antenna', 'recover_measurement_block');
+    assert.equal((await ack(socket, 'kromkaQuestObjectInteract', {
+      objectId: 'relay_outpost_antenna_fake', locationId: 'relayOutpost'
+    })).ok, false, 'A substituted quest-object ID was accepted.');
+    await useQuestObject('relayOutpost', 'relay_outpost_antenna', 'recover_measurement_block', false, 'settlement');
     assert.equal(questRow(self, questId)?.currentObjective, 'return_to_menshova', 'Measurement block interaction did not confirm the second condition.');
+    assert.equal((await ack(socket, 'kromkaQuestObjectInteract', {
+      objectId: 'relay_outpost_antenna', locationId: 'relayOutpost'
+    })).ok, false, 'An inactive objective accepted the relay antenna twice.');
     await travelTo('settlement');
     await talkTo('rada_menshova', 'return_to_menshova');
     assert.equal(questRow(self, questId)?.status, 'turnin', 'Return dialogue did not unlock the quest turn-in.');

@@ -99,7 +99,7 @@ function normalizeTemplate(input = {}) {
     // Механики сценария: опоры (генератор щита, рация, гнёзда), обозначенный
     // удар и опасная земля. Без них событие было бы обычной пачкой врагов.
     mechanics: normalizeScenarioTemplate(input?.mechanics),
-    weight: Math.max(0, Number(input?.weight || 1)),
+    weight: Math.max(0, Number(input?.weight ?? 1)),
     chest: {
       name: String(chest.name || 'Тайник события').slice(0, 96),
       loot: (Array.isArray(chest.loot) ? chest.loot : [])
@@ -111,11 +111,17 @@ function normalizeTemplate(input = {}) {
 
 function normalizePublicEventCatalog(raw = {}) {
   const templates = (Array.isArray(raw?.templates) ? raw.templates : []).map(normalizeTemplate).filter(Boolean);
+  const raiderBaseSites = (Array.isArray(raw?.raiderBaseSites) ? raw.raiderBaseSites : [])
+    .map(row => ({ id: cleanId(row?.id), zoneId: cleanId(row?.zoneId),
+      initialDelayMs: Math.max(0, Math.floor(Number(row?.initialDelayMs || 0))),
+      respawnMs: Math.max(60000, Math.floor(Number(row?.respawnMs || 900000))) }))
+    .filter(row => row.id && row.zoneId);
   return {
     schema: String(raw?.schema || 'kromka.public-events.v1'),
     version: Math.max(1, Math.floor(Number(raw?.version || 1))),
     rules: normalizePublicEventRules(raw?.rules),
     templates,
+    raiderBaseSites,
     byId: Object.fromEntries(templates.map(row => [row.id, row]))
   };
 }
@@ -129,6 +135,7 @@ function sanitizeEvent(input = {}) {
   const status = ['active', 'warning', 'expired'].includes(statusRaw) ? statusRaw : 'active';
   return {
     id,
+    siteId: cleanId(input?.siteId),
     templateId,
     kind: String(input?.kind || '') === 'raiderBase' ? 'raiderBase' : 'monsterLair',
     displayName: String(input?.displayName || templateId).slice(0, 96),
@@ -147,6 +154,13 @@ function sanitizeEvent(input = {}) {
     cleared: input?.cleared === true,
     claimGraceGivenAt: Math.max(0, Math.floor(Number(input?.claimGraceGivenAt || 0))),
     clearedAt: Math.max(0, Math.floor(Number(input?.clearedAt || 0))),
+    // Server-recorded damage remains after bodies are removed and across a
+    // restart. The chest opener is not the owner of completion currency.
+    rewardContributions: Object.fromEntries(Object.entries(input?.rewardContributions || {})
+      .filter(([id, value]) => cleanId(id, 96) === id && Number.isFinite(Number(value))
+        && Number(value) > 0 && Number(value) <= Number.MAX_SAFE_INTEGER)
+      .map(([id, value]) => [id, Number(value)])),
+    balanceRewardEventId: cleanId(input?.balanceRewardEventId, 64),
     danger: clamp(Math.floor(Number(input?.danger ?? 3)), 1, 5),
     // Состояние мини-босса и уже объявленного сундука переживают перезапуск:
     // иначе после рестарта награда исчезала, а босс появлялся заново.
@@ -187,6 +201,9 @@ function normalizePublicEventStore(input = {}) {
     lastSpawnAt: Math.max(0, Math.floor(Number(src.lastSpawnAt || 0))),
     startedAt: Math.max(0, Math.floor(Number(src.startedAt || 0))),
     counter: Math.max(0, Math.floor(Number(src.counter || 0))),
+    raiderBaseNextAt: Object.fromEntries(Object.entries(src.raiderBaseNextAt || {})
+      .map(([id, at]) => [cleanId(id), Math.max(0, Math.floor(Number(at || 0)))])
+      .filter(([id, at]) => id && at)),
     events
   };
 }
@@ -234,8 +251,8 @@ function createPublicEvent(template = {}, options = {}) {
   });
 }
 
-// Появление новых событий: не больше maxActive, не чаще spawnIntervalMs,
-// первое — через initialSpawnDelayMs после старта сервера.
+// Появление случайных событий: не больше maxActive вместе с действующими базами,
+// не чаще spawnIntervalMs. Закреплённые базы имеют собственное расписание ниже.
 function spawnDuePublicEvents(store = {}, catalog = {}, now = Date.now(), options = {}) {
   const rules = catalog.rules || DEFAULT_RULES;
   const random = typeof options.random === 'function' ? options.random : Math.random;
@@ -249,7 +266,10 @@ function spawnDuePublicEvents(store = {}, catalog = {}, now = Date.now(), option
     : Number(store.startedAt) + rules.initialSpawnDelayMs;
   if (Number(now) < readyAt) return created;
   const exclude = new Set(active.map(row => row.templateId));
-  const template = pickTemplate(catalog, random, exclude);
+  const pool = catalog.raiderBaseSites?.length
+    ? { ...catalog, templates: (catalog.templates || []).filter(row => row.kind !== 'raiderBase') }
+    : catalog;
+  const template = pickTemplate(pool, random, exclude);
   if (!template) return created;
   store.counter = Number(store.counter || 0) + 1;
   const event = createPublicEvent(template, {
@@ -260,6 +280,45 @@ function spawnDuePublicEvents(store = {}, catalog = {}, now = Date.now(), option
   store.events[event.id] = event;
   store.lastSpawnAt = Number(now);
   created.push(event);
+  return created;
+}
+
+function raiderBaseNextAt(store = {}, catalog = {}, site = {}, now = Date.now()) {
+  const saved = Number(store.raiderBaseNextAt?.[site.id] || 0);
+  const previous = Object.values(store.events || {}).filter(event => event.siteId === site.id)
+    .sort((a, b) => Number(b.expiresAt || 0) - Number(a.expiresAt || 0))[0];
+  if (previous) return Math.max(saved, Number(previous.expiresAt || now) + site.respawnMs);
+  if (saved > 0) return saved;
+  return Number(store.startedAt || now) + site.initialDelayMs;
+}
+
+function spawnDueRaiderBases(store = {}, catalog = {}, now = Date.now(), options = {}) {
+  if (!store.startedAt) store.startedAt = Number(now);
+  store.raiderBaseNextAt ||= {};
+  const template = (catalog.templates || []).find(row => row.kind === 'raiderBase');
+  if (!template) return [];
+  const pointForSite = typeof options.pointForSite === 'function' ? options.pointForSite : () => null;
+  const random = typeof options.random === 'function' ? options.random : Math.random;
+  const created = [];
+  for (const site of catalog.raiderBaseSites || []) {
+    const active = Object.values(store.events || {}).some(event => event.siteId === site.id && event.status !== 'expired');
+    if (active) continue;
+    const readyAt = raiderBaseNextAt(store, catalog, site, now);
+    if (Number(now) < readyAt) continue;
+    const point = pointForSite(site);
+    if (!point) continue;
+    store.counter = Number(store.counter || 0) + 1;
+    const event = createPublicEvent(template, {
+      now, random, rules: catalog.rules || DEFAULT_RULES, point,
+      id: `pubev_${template.id}_${store.counter}`
+    });
+    if (!event) continue;
+    event.siteId = site.id;
+    event.roomId = site.zoneId;
+    store.events[event.id] = event;
+    store.raiderBaseNextAt[site.id] = event.expiresAt + site.respawnMs;
+    created.push(event);
+  }
   return created;
 }
 
@@ -561,6 +620,8 @@ module.exports = {
   publicEventZone,
   publicEvents,
   purgeExpiredPublicEvents,
+  raiderBaseNextAt,
   spawnDuePublicEvents,
+  spawnDueRaiderBases,
   tickPublicEvent
 };

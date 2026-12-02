@@ -60,6 +60,7 @@ function fixture(mode = 'pvp') {
     SERVER_ALWAYS_HOSTILE_FACTION_GROUPS: new Set(['raiders', 'wild']),
     SERVER_WILD_FACTION_GROUPS: new Set(['wild']), SERVER_DEFAULT_FACTION_RELATIONS: {},
     WASTELAND_SIM: { state: () => ({}) },
+    dangerEcologyState: { groups: new Map() },
     actorIsExplicitlyHostileToPlayer: actor => !!actor.explicitlyHostile,
     sanitizeServerSocialState: state => ({ friends: state.friends || [], clan: state.clan || {} }),
     serverWorldPartyAttachmentForPlayer: player => player.attachment || null,
@@ -69,6 +70,7 @@ function fixture(mode = 'pvp') {
     serverWorldBossDamageAfterShield: (room, enemy, damage) => damage,
     serverLabDamageModifier: (room, enemy, damage) => damage,
     serverNpcIsKromkaOnboardingProtected: npc => !!npc?.storyProtected,
+    serverNpcIsNaturalCreature: npc => npc?.creatureTypeId === 'lantern',
     serverPlayerHasProtectedClanRally: player => !!player.rallyProtected,
     ensureRoomWorld: () => {}, syncServerActionProgressionPlayer: () => {},
     serverActiveWeaponId: () => weapon.id, serverActiveWeaponSlot: () => 'weapon',
@@ -126,7 +128,7 @@ function fixture(mode = 'pvp') {
     'serverPvpBlockLabel', 'serverNpcBlockLabel',
     // Учёт попаданий по токену, безопасное чтение здоровья и лимит косметических
     // событий: обработчики боя зовут их напрямую, заглушки здесь не годятся.
-    'serverMarkAttackTargetHit', 'serverCurrentHp', 'serverAllowCosmeticRelay',
+    'serverMarkAttackTargetHit', 'serverCurrentHp', 'serverAllowCosmeticRelay', 'serverNoteRewardDamage',
     'serverEmitPlayerVehicle', 'serverDismountVehicle', 'serverVehicleHitDismount',
     // Безопасный островок места в зоне (zone-sites.js): по месту стоящего, не по комнате.
     'serverRoomSites', 'serverPlayerSite', 'serverPlayerSafeSite', 'serverSafeSiteBlockLabel'
@@ -171,6 +173,7 @@ for (const mode of ['peaceful', 'pvp', 'pvpFullDrop']) {
       `${mode} ${weaponId}: a protected NPC must be explained, not silently unhurt`);
     assert.equal(f.enemy.hp, 100);
     assert.equal(f.enemy.hostileToPlayer, false);
+    assert.equal(f.enemy.rewardContributions, undefined, 'Protected hits must not earn reward contribution');
   }
   assert.equal(f.spends(), allies.length + 4, 'Protected shots must spend their ordinary attack resources');
   assert.equal(f.damageEffects.length, 0, 'Protected hits must never injure, stagger or aggro their targets');
@@ -235,6 +238,9 @@ for (const capital of ['settlement', 'scrapTown', 'relayStation', 'caravanCamp',
   assert.equal(f.enemy.hp, 100);
   assert.equal(f.target.hp, 100);
   assert(foe.hp < 100 && opponent.hp < 100, 'Hostile targets must still take splash damage');
+  assert.equal(f.enemy.rewardContributions, undefined, 'Protected splash must not earn reward contribution');
+  assert.equal(foe.rewardContributions[f.p.characterId].damage, 100 - foe.hp,
+    'Hostile splash must record exactly its actual damage for rewards');
   assert(f.damageEffects.every(id => id === foe.id || id === opponent.id));
   assert.equal(f.spends(), 1);
 }
@@ -243,6 +249,14 @@ for (const capital of ['settlement', 'scrapTown', 'relayStation', 'caravanCamp',
   const f = fixture();
   assert(!f.context.serverPlayersAllied(f.p, f.target), 'Unrelated independent players must not become allies');
   assert(f.context.serverPlayerCanDamagePlayer(f.p, f.target, f.room));
+  f.enemy.creatureTypeId = 'lantern'; f.enemy.faction = 'fonarniki';
+  assert(f.context.serverPlayerCanDamageNpc(f.p, f.enemy, f.room),
+    'Peaceful wildlife can be hunted before it turns hostile');
+  f.room.loc.sites = normalizeSites([{ id: 'shelter', name: 'Shelter', safe: true, x: 0, z: 0, halfX: 2, halfZ: 2 }]);
+  assert(!f.context.serverPlayerCanDamageNpc(f.p, f.enemy, f.room),
+    'A shooter inside a safe site cannot hunt wildlife');
+  delete f.room.loc.sites;
+  delete f.enemy.creatureTypeId;
   f.enemy.faction = 'raiders'; f.enemy.hostileToPlayer = true;
   assert(f.context.serverPlayerCanDamageNpc(f.p, f.enemy, f.room));
   f.p.worldFactionId = f.enemy.faction = 'uprava';

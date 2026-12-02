@@ -241,7 +241,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: 'neutral',
-      stockpile: { scrap: 12, ammoParts: 4, silver: 16 },
+      stockpile: { ore: 12, silver: 16 , wood: 4 },
       danger: 1.6,
       security: 18,
       note: 'Старый грузовик у дороги. Вокруг еще можно найти лом, детали и следы недавних мародеров.'
@@ -253,7 +253,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomAshGrove',
       owner: 'caravans',
-      stockpile: { water: 8, medicine: 2, silver: 22 },
+      stockpile: { culinaryHerbs: 16, medicine: 2, silver: 22 },
       danger: 1.1,
       security: 34,
       note: 'Временный привал вольных караванщиков. Здесь встречаются торговцы, охрана и случайные путники.'
@@ -265,7 +265,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomAshGrove',
       owner: 'old_klim',
-      stockpile: { water: 5, medicine: 1, ammoParts: 3, silver: 12 },
+      stockpile: { culinaryHerbs: 10, medicine: 1, silver: 12 , wood: 3 },
       danger: 1.2,
       security: 38,
       note: 'Малый дозор Управы держит огонь и дорожный знак. Тут можно переждать путь, но место видно издалека.'
@@ -277,7 +277,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomAshGrove',
       owner: group === 'old_klim' ? 'old_klim' : 'caravans',
-      stockpile: { medicine: 4, water: 4, silver: 10 },
+      stockpile: { medicine: 4, culinaryHerbs: 8, silver: 10 },
       danger: 1,
       security: 28,
       note: 'Брезентовый пункт первой помощи у старой тропы. Его ставят там, где караваны чаще всего теряют людей.'
@@ -289,7 +289,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: group === 'scrap_union' ? 'scrap_union' : 'neutral',
-      stockpile: { scrap: 18, ammoParts: 5, silver: 10 },
+      stockpile: { ore: 18, silver: 10 , wood: 5 },
       danger: 1.8,
       security: 20,
       note: 'Спрятанная куча полезного хлама. За ней могут следить сборщики или мародеры.'
@@ -301,8 +301,8 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'resource',
       locationId: 'randomDryBasin',
       owner: group === 'scrap_union' ? 'scrap_union' : 'neutral',
-      output: { ore: 4, scrap: 2 },
-      stockpile: { ore: 12, scrap: 7, silver: 9 },
+      output: { ore: 6 },
+      stockpile: { ore: 19, silver: 9 },
       danger: 2,
       security: 20,
       workforce: 10,
@@ -315,7 +315,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: group === 'relay_order' ? 'relay_order' : 'neutral',
-      stockpile: { electronics: 6, chemicals: 3, scrap: 8, silver: 12 },
+      stockpile: { electronics: 6, chemicals: 3, ore: 8, silver: 12 },
       danger: 2.2,
       security: 22,
       note: 'Обломки старого технического узла. Электроника здесь ценная, но место часто привлекает охотников за деталями.'
@@ -339,7 +339,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: 'neutral',
-      stockpile: { electronics: 5, chemicals: 3, scrap: 6, silver: 8 },
+      stockpile: { electronics: 5, chemicals: 3, ore: 6, silver: 8 },
       danger: 2.7,
       security: 10,
       note: 'Из земли торчит ржавая вентиляция довоенного убежища. Внутрь не пройти, но вокруг много снятых панелей и проводки.'
@@ -351,8 +351,8 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'resource',
       locationId: 'randomDryBasin',
       owner: group === 'old_klim' ? 'old_klim' : 'neutral',
-      output: { water: 6, chemicals: 1 },
-      stockpile: { water: 16, chemicals: 3, silver: 8 },
+      output: { culinaryHerbs: 12, chemicals: 1 },
+      stockpile: { culinaryHerbs: 32, chemicals: 3, silver: 8 },
       danger: 1.4,
       security: 24,
       workforce: 12,
@@ -365,8 +365,8 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'resource',
       locationId: 'randomDryBasin',
       owner: group === 'mutants' || group === 'wild' ? 'neutral' : group,
-      output: { ore: 5, scrap: 2 },
-      stockpile: { ore: 14, scrap: 6, silver: 7 },
+      output: { ore: 7 },
+      stockpile: { ore: 20, silver: 7 },
       danger: 2.5,
       security: 16,
       workforce: 10,
@@ -379,7 +379,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomAshGrove',
       owner: 'neutral',
-      stockpile: { food: 3, water: 3, scrap: 8, silver: 6 },
+      stockpile: { food: 3, culinaryHerbs: 6, ore: 8, silver: 6 },
       danger: 1.9,
       security: 14,
       note: 'Остатки маленького хутора на краю старых земель Клима. В погребах еще попадаются припасы, если их не забрали раньше.'
@@ -391,7 +391,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: 'neutral',
-      stockpile: { electronics: 3, ammoParts: 6, medicine: 1, silver: 32 },
+      stockpile: { electronics: 3, medicine: 1, silver: 32 , wood: 6 },
       danger: 2.8,
       security: 10,
       note: 'Тайный груз у старой дороги. Караванщики не признают его своим, а рейдеры слишком часто знают, где искать.'
@@ -403,7 +403,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: 'raiders',
-      stockpile: { ammoParts: 8, scrap: 8, medicine: 1, silver: 28 },
+      stockpile: { ore: 8, medicine: 1, silver: 28 , wood: 8 },
       danger: 3.4,
       security: 12,
       note: 'Место, где рейдеры прячут добычу перед перегоном к базе. Рядом почти всегда есть следы засады.'
@@ -427,7 +427,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: 'wild',
-      stockpile: { medicine: 2, chemicals: 4, scrap: 5, silver: 9 },
+      stockpile: { medicine: 2, chemicals: 4, ore: 5, silver: 9 },
       danger: 3.2,
       security: 7,
       note: 'Пустые стены звенят от ветра и чужих шагов. Такие руины часто занимают одичавшие и падальщики.'
@@ -439,7 +439,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomDryBasin',
       owner: 'wild',
-      stockpile: { chemicals: 5, medicine: 1, scrap: 4, silver: 7 },
+      stockpile: { chemicals: 5, medicine: 1, ore: 4, silver: 7 },
       danger: 3.6,
       security: 5,
       note: 'Свежие провалы в сухой земле ведут к туннелям мутировавших муравьев. Надолго здесь не задерживаются.'
@@ -451,7 +451,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomDryBasin',
       owner: 'mutants',
-      stockpile: { ammoParts: 4, scrap: 14, chemicals: 2, silver: 12 },
+      stockpile: { ore: 14, chemicals: 2, silver: 12 , wood: 4 },
       danger: 4,
       security: 6,
       note: 'Грубые знаки на камнях предупреждают, что сюда заходят супермутанты. Ценное обычно лежит рядом с опасностью.'
@@ -463,7 +463,7 @@ function districtInterestVariantPool(terrain = '', owner = 'neutral') {
       type: 'pointOfInterest',
       locationId: 'randomRuinedRoad',
       owner: 'neutral',
-      stockpile: { medicine: 1, water: 2, silver: 18 },
+      stockpile: { medicine: 1, culinaryHerbs: 4, silver: 18 },
       danger: 1.3,
       security: 18,
       note: 'Самодельный знак у обочины: имена пропавших караванщиков, жестянки от воды и старые гильзы вместо цветов.'

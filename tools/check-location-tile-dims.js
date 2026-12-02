@@ -63,6 +63,7 @@ const rooms = new Map([
   ['settlement', { id: 'settlement', locationId: 'settlement' }]
 ]);
 const context = vm.createContext({
+  roomGeometryCache: new (require('../src/server/room-geometry-cache').RoomGeometryCache)(),
   LOCATIONS,
   rooms,
   fs,
@@ -81,7 +82,7 @@ for (const name of [
   'normalizeLocationId', 'readJson', 'validateZoneLocationDefinition',
   'locationTileDims', 'roomTileDims', 'roomWorldExtent', 'playerWorldExtent',
   'tileToWorld', 'worldToTile', 'inBounds', 'locationWorldToTilePoint',
-  'normalizedLocationPlayableBounds', 'serverClosedLocationMovementBounds',
+  'normalizedLocationPlayableBounds', 'computeLocationPlayableBounds', 'serverClosedLocationMovementBounds',
   'serverZoneGateCrossing', 'serverZoneEdgeSides'
 ]) vm.runInContext(functionSource(name), context);
 // Граф зон — тот же, что сервер читает на старте: какие локации зоны, какие города.

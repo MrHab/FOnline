@@ -1,6 +1,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { readTieredCatalogs } = require('../src/server/kromka-tiers');
 const { createWastelandSimulation } = require('../src/server/wasteland-sim');
 const { normalizeWorldTask } = require('../src/server/wasteland-world-tasks');
 
@@ -32,7 +33,7 @@ function listFiles(dirRel, matcher = () => true) {
 }
 
 function itemIdsFromCatalog() {
-  const catalog = readJson('data/kromka/items.json', { items: [] });
+  const catalog = readTieredCatalogs(path.join(ROOT, 'data')).itemCatalog;
   const ids = new Set(['silver']);
   for (const item of Array.isArray(catalog?.items) ? catalog.items : []) {
     const id = String(item?.id || '').trim();

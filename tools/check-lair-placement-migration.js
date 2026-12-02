@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),eco=require('../src/server/danger-ecology');
+const config=eco.normalizeEcologyConfig({...require('../data/kromka/danger-ecology.json'),stationaryLairs:true});
+const old={id:'placement_probe',speciesId:'gari_pack',sx:6,sy:10,mode:'pvpFullDrop',tier:3,tx:20,tz:20,x:-119,z:-119};
+const next={...old,speciesId:'mourner_flock',tx:100,tz:100,x:41,z:41,yawDegrees:90};
+let state=eco.emptyEcologyState('old'),now=100000;
+const ctx={modeAt:()=>old.mode,occupied:()=>false,occupiedCells:[],createMember:()=>({maxHp:100})};
+eco.resetLairs(state,eco.buildLairs(config,[old],'old'),'old');
+eco.tickEcology(state,config,ctx,now,()=>.5);
+const group=[...state.groups.values()].find(g=>g.lairId===old.id);assert(group);group.members[0].hp=37;
+const newLairs=()=>eco.buildLairs(config,[next],'new');
+eco.resetLairs(state,newLairs(),'new',{stagePlacement:true});
+for(let i=0;i<2;i++){
+ state=eco.normalizeEcologyState(eco.serializeEcologyState(state),config);
+ assert.equal(state.groups.get(group.id).members[0].hp,37);
+ assert.deepEqual([state.lairs.get(old.id).x,state.lairs.get(old.id).speciesId],[-119,'gari_pack']);
+ assert.equal(state.lairs.get(old.id).pendingPlacement.yawDegrees,90);
+}
+for(const member of [...state.groups.get(group.id).members])eco.memberKilled(state,config,group.id,member.id,now+1);
+let lair=state.lairs.get(old.id);lair.loot=[{id:'ore',qty:3}];const deadline=lair.refillAt;
+eco.tickEcology(state,config,ctx,deadline-1,()=>.5);assert.equal(lair.x,-119);assert.deepEqual(lair.loot,[{id:'ore',qty:3}]);
+eco.tickEcology(state,config,ctx,deadline,()=>.5);
+assert.equal(lair.x,41);assert.equal(lair.yawDegrees,90);assert.equal(lair.speciesId,'mourner_flock');
+assert.equal([...state.groups.values()].filter(g=>g.lairId===old.id).length,1);
+const disabled={...next,enabled:false};eco.resetLairs(state,eco.buildLairs(config,[disabled],'disabled'),'disabled',{stagePlacement:true});
+const current=[...state.groups.values()].find(g=>g.lairId===old.id);
+for(const member of [...current.members])eco.memberKilled(state,config,current.id,member.id,deadline+1);
+lair=state.lairs.get(old.id);lair.loot=[{id:'ore',qty:2}];const retirement=eco.tickEcology(state,config,ctx,lair.refillAt,()=>.5);
+assert.equal(retirement.filter(event=>event.type==='lairRetired'&&event.lairId===old.id).length,1);
+assert.equal(lair.enabled,false);assert.deepEqual(lair.loot,[{id:'ore',qty:2}]);assert.equal(state.groups.size,0);
+console.log('PASS deferred native lair placement: live HP, two restarts, exact refill, single new group, disabled spawn and unclaimed loot');

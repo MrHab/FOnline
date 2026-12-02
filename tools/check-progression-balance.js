@@ -4,6 +4,8 @@ const { normalizeItemCatalog, itemCatalogIndexes } = require('../src/server/krom
 const { loadWorldEconomy } = require('../src/server/world-economy');
 const { harvestBonusChance } = require('../src/server/harvest-bonus');
 const { buildTutorialSupplies } = require('../src/server/starting-loadout');
+const culinary = require('../src/server/culinary');
+const { readTieredCatalogs } = require('../src/server/kromka-tiers');
 
 const root = path.resolve(__dirname, '..');
 const progressionCatalog = JSON.parse(fs.readFileSync(
@@ -11,6 +13,7 @@ const progressionCatalog = JSON.parse(fs.readFileSync(
 ));
 const itemCatalog = JSON.parse(fs.readFileSync(path.join(root, 'data', 'kromka', 'items.json'), 'utf8'));
 const traderData = JSON.parse(fs.readFileSync(path.join(root, 'data', 'traders.json'), 'utf8'));
+const { culinaryConfig } = readTieredCatalogs(path.join(root, 'data'));
 
 function read(relPath) {
   return fs.readFileSync(path.join(root, relPath), 'utf8');
@@ -64,13 +67,15 @@ function serverTradePricing(source, itemIndexes, worldEconomy) {
     SERVER_ITEM_CATEGORIES: itemIndexes.categories,
     SERVER_ITEM_IDS: new Set(Object.keys(itemIndexes.byId)),
     WORLD_ECONOMY: worldEconomy,
+    culinary, KROMKA_CULINARY_CATALOG: culinaryConfig,
     serverSkillNorm: (p, id) => id === 'barter' ? skillNorm(p.barter) : 0,
     serverTalentLevel: (p, id) => id === 'merchant' ? Number(p.merchant || 0) : 0,
     serverStatValue: (p, key) => key === 'cha' ? Number(p.cha || 5) : 5,
-    serverHasTrait: (p, id) => id === 'traderStart' && p.traderTrait === true,
+    serverHasTrait: (p, id) => p.traits?.includes(id) || false,
     serverResidentTradePct: p => clamp(p.resident, 0, 0.2),
     // Окно торговли личного торговца: без симуляции узла, полка — его стопки.
     ensureServerFriendlyNpcSocialState: () => true,
+    serverRefreshNpcRetailWallet: () => {},
     serverRefreshPersonalNpcTradeStock: actor => actor.traderStock,
     serverNpcInventoryCaps: () => 500,
     WASTELAND_SIM: {}
@@ -153,10 +158,10 @@ function crouchDetectionMultiplier({ stealth = 20, ghost = 0 }) {
 // - никакая скупка не дороже самой дешёвой покупки того же предмета в мире — ни у
 //   того же торговца, ни у другого, ни на колебаниях рынка узла, ни на чужой
 //   перепродаже, ни через второго персонажа с другим навыком;
-// - Влияние, «Барыга», Бартер, «Торговец» и житель не удешевляют продажу и не
+// - Влияние, Бартер, «Торговец» и житель не удешевляют продажу и не
 //   дорожат покупку, а скупка новичка остаётся ниже потолка — навыку есть куда расти;
 // - оружие и броню торговцы не покупают: их скупает только Чёрный рынок.
-const serverSource = read('server.js');
+const serverSource = read('server.js').replace(/\r\n/g, '\n');
 const itemIndexes = itemCatalogIndexes(normalizeItemCatalog(itemCatalog));
 const worldEconomy = loadWorldEconomy(path.join(root, 'data', 'kromka', 'economy.json'));
 const pricing = serverTradePricing(serverSource, itemIndexes, worldEconomy);
@@ -181,8 +186,11 @@ const tradeMarkets = [
 if (tradeMarkets.filter(market => market.stock.length).length < 4) fail('Trader profiles have no stock to audit for arbitrage');
 
 {
-  const window = pricing.serverNpcTradeMarket({ personalTrade: true, traderStock: [], traderBuyInterests: ['weapons', 'armor', 'aid'] });
-  if (JSON.stringify(window.refusedCategories) !== JSON.stringify(refusedCategories) || JSON.stringify(window.buyInterests) !== '["aid"]') {
+  const interests = ['weapons', 'armor', 'aid'];
+  const expectedInterests = interests.filter(category => !refusedCategories.includes(category));
+  const window = pricing.serverNpcTradeMarket({ personalTrade: true, traderStock: [], traderBuyInterests: interests });
+  if (JSON.stringify(window.refusedCategories) !== JSON.stringify(refusedCategories)
+    || JSON.stringify(window.buyInterests) !== JSON.stringify(expectedInterests)) {
     fail('The trade window must name the refused categories and drop them from the trader interests', window);
   }
 }
@@ -190,7 +198,7 @@ if (tradeMarkets.filter(market => market.stock.length).length < 4) fail('Trader 
 // Сборки перебираются смешанным основанием: шаг по одной оси — соседняя сборка,
 // у которой ровно одна характеристика выше.
 const tradeAxes = [['cha', [1, 5, 10, 13, 15]], ['barter', [20, 50, 80, 100]], ['merchant', [0, 1, 2, 3]],
-  ['traderTrait', [false, true]], ['resident', [0, 0.08, 0.2]]];
+  ['resident', [0, 0.08, 0.2]]];
 const tradeBuilds = tradeAxes.reduce((builds, [axis, values]) =>
   builds.flatMap(build => values.map(value => ({ ...build, [axis]: value }))), [{}]);
 const axisSteps = tradeAxes.map(([axis, values], index) => ({
@@ -198,9 +206,9 @@ const axisSteps = tradeAxes.map(([axis, values], index) => ({
   size: values.length,
   stride: tradeAxes.slice(index + 1).reduce((product, [, next]) => product * next.length, 1)
 }));
-const cheapSeller = { cha: 1, barter: 20, merchant: 0, traderTrait: false, resident: 0 };
-const maxDiscountBuyer = { cha: 15, barter: 100, merchant: 3, traderTrait: true, resident: 0.2 };
-const novice = { cha: 5, barter: 20, merchant: 0, traderTrait: false, resident: 0 };
+const cheapSeller = { cha: 1, barter: 20, merchant: 0, resident: 0 };
+const maxDiscountBuyer = { cha: 15, barter: 100, merchant: 3, resident: 0.2 };
+const novice = { cha: 5, barter: 20, merchant: 0, resident: 0 };
 
 const arbitrage = [];
 const inversions = [];
@@ -273,49 +281,15 @@ for (const id of tradeItemIds) {
 // насколько набор с ней отличается от набора без неё.
 const startingSupplies = traits => Object.fromEntries(buildTutorialSupplies({ traits }).map(row => [row.id, row.qty]));
 
-// «Барыга»: описание называет ровно то, что делает сервер, — как «Падальщик» в
-// check-loot-perks.js. Надбавка — разница настоящих цен скупки с чертой и без неё,
-// марки — разница настоящих наборов снабжения.
+// На дорогом товаре вне запаса полки видна любая процентная надбавка.
 {
-  const text = progressionCatalog.startTraits.items.find(row => row.id === 'traderStart').description;
-  const indifferent = { stock: [], buyInterests: [], refusedCategories };
-  const sells = (prices, id, traderTrait) => prices.serverTradeSellPrice(id, indifferent, { ...novice, traderTrait });
-  // Процент меряется на вещи такой цены, что округления до целой марки не видно.
   const dear = serverTradePricing(serverSource,
     { basePrices: { probe: 1e6 }, categories: { probe: 'misc' }, byId: { probe: {} } }, worldEconomy);
-  const sellPct = Math.round((sells(dear, 'probe', true) / sells(dear, 'probe', false) - 1) * 1000) / 10;
-  if (!(sellPct > 0) || !text.includes(`+${String(sellPct).replace('.', ',')}% к цене продажи`)) {
-    fail(`traderStart adds +${sellPct}% to the NPC sell price and must say so: ${text}`);
+  const quote = traits => dear.serverTradeSellPrice('probe', { stock: [], refusedCategories: [] }, { ...novice, traits });
+  const base = quote([]);
+  if (base <= 0 || quote(['porterStart']) !== base || quote(['traderStart']) !== base) {
+    fail('The porter and legacy trader traits must leave the sale price unchanged');
   }
-  // На вещах каталога надбавка та же с точностью до марки: цена скупки целая.
-  for (const id of tradeItemIds) {
-    if (refusedCategories.includes(itemIndexes.categories[id])) continue;
-    const plain = sells(pricing, id, false);
-    const gain = sells(pricing, id, true) - plain;
-    if (Math.abs(gain - plain * sellPct / 100) > 1) {
-      fail(`traderStart promises +${sellPct}% to the sell price, but a novice sells ${id} for ${plain} without the trait and for ${plain + gain} with it`);
-    }
-  }
-  const withTrait = startingSupplies(['traderStart']);
-  const without = startingSupplies([]);
-  const extra = id => Number(withTrait[id] || 0) - Number(without[id] || 0);
-  const marks = extra('silver');
-  if (!(marks > 0) || !new RegExp(`\\+${marks} мар(?:ка|ки|ок) на старте`).test(text)) {
-    fail(`traderStart starts with ${marks} extra marks and must say so: ${text}`);
-  }
-  const otherItems = Object.keys({ ...withTrait, ...without }).filter(id => id !== 'silver' && extra(id) !== 0);
-  if (otherItems.length) fail(`traderStart changes the starting supplies beyond marks (${otherItems.join(', ')}), so its description must name them: ${text}`);
-  // Обещанная вещь ищется по точному названию из каталога предметов.
-  for (const [id, item] of Object.entries(itemIndexes.byId)) {
-    if (!item.name || extra(id) > 0) continue;
-    const name = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, 'iu').test(text)) {
-      fail(`traderStart promises «${item.name}», but the starting supplies have no extra ${id}: ${text}`);
-    }
-  }
-  const numbers = (text.match(/\d+(?:[.,]\d+)?/g) || []).map(number => Number(number.replace(',', '.')));
-  const stray = numbers.filter(number => number !== sellPct && number !== marks);
-  if (stray.length) fail(`traderStart names ${stray.join(', ')}, a number the server does not apply: ${text}`);
 }
 
 const lockLow = securityLockChance({ skill: 20, agi: 5, luck: 5, quickHands: 0, difficulty: 'hard' });

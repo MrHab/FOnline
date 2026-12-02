@@ -4,7 +4,8 @@
 // edits, admin grants, evidence injection or direct quest progress are used.
 const assert = require('assert');
 module.exports = function practicalSteps({ call, state, actors, containers, moveNear, movementFrame, refresh, delay }) {
-  const qty = id => (state().inventory || []).filter(row => row.id === id).reduce((n, row) => n + row.qty, 0);
+  const authoritativeQty = require('./lib/authoritative-quantity');
+  const qty = id => authoritativeQty(state(), id);
   const fact = key => Number(state().kromkaOnboarding?.evidence?.[key] || 0);
   const ok = (result, label) => { assert(result?.ok, `${label}: ${JSON.stringify(result)}`); return result; };
   const action = async (event, payload) => {
@@ -26,27 +27,23 @@ module.exports = function practicalSteps({ call, state, actors, containers, move
   const reload = () => action('reloadWeapon', { weapon: 'pistol' });
   return async function practice(step) {
     if (step.id === 'equipment') {
-      const crate = containers().find(row => row.defId === 'yard_supply');
-      assert(crate, 'Supply crate beside Gleb is missing');
+      assert(!containers().some(row => row.defId === 'yard_supply'), 'Tutorial still creates a free loot crate');
       const gleb = actors().find(row => row.kromkaOnboardingNpcId === step.npcId);
-      assert(Math.hypot(crate.x - gleb.x, crate.z - gleb.z) <= 4, 'Supplies are not beside the quest giver');
-      // A refused grab proves something only from out of reach. The server allows
-      // 3.2 m, and the blocked turn-in at Gleb leaves the character about 3.3 m
-      // from the crate, so step back towards the previous lesson first.
+      assert(gleb, 'Gleb is missing');
       const guide = actors().find(row => row.kromkaOnboardingNpcId === 'yard_versta_guide');
       assert(guide, 'Inspection guide is missing');
-      await moveNear(guide.x, guide.z, 3, 'out of reach of the supply crate');
-      assert(Math.hypot(state().x - crate.x, state().z - crate.z) > 6, 'Character did not step out of reach of the supply crate');
-      assert.equal((await call('lootWorldContainer', { id: crate.id, mode: 'all' })).ok, false, 'Remote looting was accepted');
-      await moveNear(crate.x, crate.z, 2, 'supply crate');
-      const opened = ok(await call('openWorldContainer', { id: crate.id }), 'open supply crate');
-      assert(opened.container.loot.some(row => row.id === 'pistol'), 'No issued pistol');
-      ok(await call('lootWorldContainer', { id: crate.id, mode: 'all' }), 'take real equipment');
+      await moveNear(guide.x, guide.z, 3, 'out of reach of Gleb');
+      assert.equal((await call('npcDialogueFocus', { enemyId: gleb.id, active: true })).ok, false, 'Remote supply conversation was accepted');
+      await moveNear(gleb.x, gleb.z, 2, 'supply officer Gleb');
+      ok(await call('npcDialogueFocus', { enemyId: gleb.id, active: true }), 'Gleb issues the real kit');
       assert.equal(fact('suppliesTaken'), 1);
       assert.equal(qty('pistol'), 1);
       assert.equal(qty('ammo9'), 24);
-      const reopened = ok(await call('openWorldContainer', { id: crate.id }), 'reopen crate');
-      assert.equal(reopened.container.loot.length, 0, 'Crate duplicated supplies');
+      const marks = qty('silver');
+      ok(await call('npcDialogueFocus', { enemyId: gleb.id, active: true }), 'reopen Gleb conversation');
+      assert.equal(qty('pistol'), 1, 'Conversation duplicated the pistol');
+      assert.equal(qty('ammo9'), 24, 'Conversation duplicated practice ammunition');
+      assert.equal(qty('silver'), marks, 'Conversation duplicated starter marks');
       await equip('pistol'); await equip('leather', 'armor'); await equip('boots', 'boots');
       assert.equal(fact('equipmentWorn'), 1);
     } else if (step.id === 'reload') {
@@ -96,7 +93,7 @@ module.exports = function practicalSteps({ call, state, actors, containers, move
       for (const [id, tool, x, z, key] of [['yard_ore', 'pickaxe', 21, 7, 'oreGathered'], ['yard_wood', 'axe', 23, -1, 'woodGathered']]) {
         await moveNear(x, z, 2, id);
         // Сбор как в Albion: без начатого сбора цикл не засчитывается, а
-        // инструмент из ящика только ускоряет — держать его в руках не нужно.
+        // инструмент от Глеба только ускоряет — держать его в руках не нужно.
         assert.equal((await call('harvestResource', { id })).ok, false, 'A gather cycle counted before gathering started');
         assert(qty(tool) > 0, `The tutorial supplies carry no ${tool}`);
         const started = await action('startGather', { id });
@@ -112,7 +109,7 @@ module.exports = function practicalSteps({ call, state, actors, containers, move
     } else if (step.id === 'craft_repair') {
       await moveNear(17, 5, 2.5, 'repair bench');
       const before = { ore: qty('ore'), wood: qty('wood'), silver: qty('silver') };
-      const crafted = await action('craftingStationUsed', { recipeId: 'repairkitcraft', station: 'repair_bench',
+      const crafted = await action('craftingStationUsed', { recipeId: 'repairkitcraft', station: 'tool_bench',
         stationObjectId: 'yard_repair_bench', locationId: 'tutorialCaravanYard', fee: 1 });
       assert.equal(crafted.output.id, 'repairKit');
       assert.equal(qty('ore'), before.ore - 2); assert.equal(qty('wood'), before.wood - 2);

@@ -1,0 +1,870 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceTireDepot",
+  "site": {
+    "id": "resourceTireDepot",
+    "zone": "z_04_07",
+    "name": "Полимерный склад",
+    "kind": "resource",
+    "safe": false,
+    "center": {
+      "x": -114,
+      "z": -16
+    },
+    "size": {
+      "x": 68,
+      "z": 56
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -34
+  },
+  "objects": [
+    {
+      "id": "repair_canopy",
+      "prefab": "SM_Bld_AutoRepair_01",
+      "x": -13,
+      "z": 8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Крытый ремонтный двор"
+    },
+    {
+      "id": "dry_warehouse",
+      "prefab": "SM_Bld_Industrial_Medium_01",
+      "x": 15,
+      "z": 10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухой склад резины и парусины"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": -13,
+      "z": -8,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": -11.2,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "original_4",
+      "prefab": "SM_Prop_Tire_Pile_03",
+      "x": -26,
+      "z": -17,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "resourceTireDepot-rubber-bale-0 EDITABLE",
+      "stableId": "resourceTireDepot-rubber-bale-0",
+      "sourceObjectId": "resourceTireDepot-rubber-bale-0",
+      "tags": [
+        "rubber",
+        "polymer",
+        "resource"
+      ],
+      "serverMetadata": {
+        "model": "rubber_bale",
+        "name": "resourceTireDepot-rubber-bale-0 EDITABLE",
+        "role": "cover",
+        "tags": [
+          "rubber",
+          "polymer",
+          "resource"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_5",
+      "prefab": "SM_Prop_Tire_Pile_03",
+      "x": -18,
+      "z": -17,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "resourceTireDepot-rubber-bale-1 EDITABLE",
+      "stableId": "resourceTireDepot-rubber-bale-1",
+      "sourceObjectId": "resourceTireDepot-rubber-bale-1",
+      "tags": [
+        "rubber",
+        "polymer",
+        "resource"
+      ],
+      "serverMetadata": {
+        "model": "rubber_bale",
+        "name": "resourceTireDepot-rubber-bale-1 EDITABLE",
+        "role": "cover",
+        "tags": [
+          "rubber",
+          "polymer",
+          "resource"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_6",
+      "prefab": "SM_Prop_Tire_Pile_03",
+      "x": -10,
+      "z": -17,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "resourceTireDepot-rubber-bale-2 EDITABLE",
+      "stableId": "resourceTireDepot-rubber-bale-2",
+      "sourceObjectId": "resourceTireDepot-rubber-bale-2",
+      "tags": [
+        "rubber",
+        "polymer",
+        "resource"
+      ],
+      "serverMetadata": {
+        "model": "rubber_bale",
+        "name": "resourceTireDepot-rubber-bale-2 EDITABLE",
+        "role": "cover",
+        "tags": [
+          "rubber",
+          "polymer",
+          "resource"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_7",
+      "prefab": "SM_Prop_Tire_Pile_03",
+      "x": -26,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "resourceTireDepot-rubber-bale-3 EDITABLE",
+      "stableId": "resourceTireDepot-rubber-bale-3",
+      "sourceObjectId": "resourceTireDepot-rubber-bale-3",
+      "tags": [
+        "rubber",
+        "polymer",
+        "resource"
+      ],
+      "serverMetadata": {
+        "model": "rubber_bale",
+        "name": "resourceTireDepot-rubber-bale-3 EDITABLE",
+        "role": "cover",
+        "tags": [
+          "rubber",
+          "polymer",
+          "resource"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_8",
+      "prefab": "SM_Prop_Tire_Pile_03",
+      "x": -18,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "resourceTireDepot-rubber-bale-4 EDITABLE",
+      "stableId": "resourceTireDepot-rubber-bale-4",
+      "sourceObjectId": "resourceTireDepot-rubber-bale-4",
+      "tags": [
+        "rubber",
+        "polymer",
+        "resource"
+      ],
+      "serverMetadata": {
+        "model": "rubber_bale",
+        "name": "resourceTireDepot-rubber-bale-4 EDITABLE",
+        "role": "cover",
+        "tags": [
+          "rubber",
+          "polymer",
+          "resource"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_9",
+      "prefab": "SM_Prop_Tire_Pile_03",
+      "x": -10,
+      "z": -10,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Старые покрышки",
+      "stableId": "tire_depot_01",
+      "sourceObjectId": "tire_depot_01",
+      "tags": [
+        "resource",
+        "oil"
+      ],
+      "serverMetadata": {
+        "model": "tireStack",
+        "name": "Старые покрышки",
+        "tags": [
+          "resource",
+          "oil"
+        ],
+        "resourceType": "oil",
+        "hp": 6,
+        "maxHp": 6,
+        "role": "scenery",
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "textile_bale_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 8,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_1",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 12,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 16,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_3",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 20,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_4",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 8,
+      "z": -15,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_5",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 12,
+      "z": -15,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_6",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 16,
+      "z": -15,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_7",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 20,
+      "z": -15,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_8",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 8,
+      "z": -12,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_9",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 12,
+      "z": -12,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_10",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 16,
+      "z": -12,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "textile_bale_11",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_TextileBale.prefab",
+      "x": 20,
+      "z": -12,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухая парусина и фильтровальная ткань"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 9,
+      "z": -21,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Складской ящик"
+    },
+    {
+      "id": "container_visual_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -8,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Короб у верстака"
+    },
+    {
+      "id": "cloth_canopy_0_0",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 8,
+      "z": -18,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_0_1",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 8,
+      "z": -14,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_1_0",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 12.3,
+      "z": -18,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_1_1",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 12.3,
+      "z": -14,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_2_0",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 16.6,
+      "z": -18,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_2_1",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 16.6,
+      "z": -14,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_3_0",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 20.9,
+      "z": -18,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "cloth_canopy_3_1",
+      "prefab": "SM_Bld_Tarp_Generic_04",
+      "x": 20.9,
+      "z": -14,
+      "y": 2.6,
+      "rotY": 0,
+      "centered": true,
+      "role": "roof",
+      "name": "Сухой навес хранения парусины",
+      "tags": [
+        "roof-cutaway",
+        "textile",
+        "storage"
+      ],
+      "collision": "none"
+    },
+    {
+      "id": "canopy_post_0_south",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 5.66,
+      "z": -20.165,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_0_north",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 5.66,
+      "z": -11.835,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_1_south",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 9.96,
+      "z": -20.165,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_1_north",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 9.96,
+      "z": -11.835,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_2_south",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 14.26,
+      "z": -20.165,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_2_north",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 14.26,
+      "z": -11.835,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_3_south",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 18.56,
+      "z": -20.165,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_3_north",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 18.56,
+      "z": -11.835,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_4_south",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 22.86,
+      "z": -20.165,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    },
+    {
+      "id": "canopy_post_4_north",
+      "prefab": "SM_Prop_Wood_Pole_02",
+      "x": 22.86,
+      "z": -11.835,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Опора сухого склада"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "tiredepot_cargo_crate",
+      "name": "Складской ящик",
+      "tier": "tools",
+      "tx": 7,
+      "tz": 14,
+      "x": 9,
+      "y": 0.1,
+      "z": -21,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 4
+        },
+        {
+          "id": "oil",
+          "qty": 1
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    },
+    {
+      "id": "tiredepot_bench_box",
+      "name": "Короб у верстака",
+      "tier": "basic",
+      "tx": 25,
+      "tz": 12,
+      "x": -8,
+      "y": 0.1,
+      "z": -8,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 3
+        },
+        {
+          "id": "weaponParts",
+          "qty": 1
+        },
+        {
+          "id": "wood",
+          "qty": 1
+        }
+      ],
+      "visual": "container_visual_1",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 79.28177596396287
+    },
+    {
+      "label": "repair-storage",
+      "x": 0,
+      "z": -8,
+      "distance": 40
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -20,
+      "distance": 26
+    },
+    {
+      "label": "cloth-storage",
+      "x": 14,
+      "z": -15,
+      "distance": 30
+    }
+  ],
+  "notes": "Полимерный склад у тракта: шинный и текстильный склад, сухие тюки парусины, навес ремонта караванов и проезд под погрузку. Старый tire_depot_01 сохраняет механический тип oil.",
+  "cables": [
+    {
+      "id": "canopy_frame_long_-20.165",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 5.66,
+          "y": 2.6,
+          "z": -20.165
+        },
+        {
+          "x": 23.24,
+          "y": 2.6,
+          "z": -20.165
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_long_-16",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 5.66,
+          "y": 2.6,
+          "z": -16
+        },
+        {
+          "x": 23.24,
+          "y": 2.6,
+          "z": -16
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_long_-11.835",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 5.66,
+          "y": 2.6,
+          "z": -11.835
+        },
+        {
+          "x": 23.24,
+          "y": 2.6,
+          "z": -11.835
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_cross_0",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 5.66,
+          "y": 2.6,
+          "z": -20.165
+        },
+        {
+          "x": 5.66,
+          "y": 2.6,
+          "z": -11.835
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_cross_1",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 9.96,
+          "y": 2.6,
+          "z": -20.165
+        },
+        {
+          "x": 9.96,
+          "y": 2.6,
+          "z": -11.835
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_cross_2",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 14.26,
+          "y": 2.6,
+          "z": -20.165
+        },
+        {
+          "x": 14.26,
+          "y": 2.6,
+          "z": -11.835
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_cross_3",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 18.56,
+          "y": 2.6,
+          "z": -20.165
+        },
+        {
+          "x": 18.56,
+          "y": 2.6,
+          "z": -11.835
+        }
+      ]
+    },
+    {
+      "id": "canopy_frame_cross_4",
+      "radius": 0.07,
+      "points": [
+        {
+          "x": 22.86,
+          "y": 2.6,
+          "z": -20.165
+        },
+        {
+          "x": 22.86,
+          "y": 2.6,
+          "z": -11.835
+        }
+      ]
+    }
+  ]
+}

@@ -396,11 +396,11 @@
     {
       "id": "klimAmmoWorks",
       "x": 143,
-      "z": 258
+      "z": 256.25
     },
     {
       "id": "resourceKlimQuarry",
-      "x": 112,
+      "x": 103,
       "z": 250
     },
     {
@@ -410,8 +410,8 @@
     },
     {
       "id": "clanHydroNode2",
-      "x": 230,
-      "z": 210
+      "x": 222.4375,
+      "z": 217.875
     },
     {
       "id": "settlement",
@@ -420,13 +420,13 @@
     },
     {
       "id": "roadOutpost",
-      "x": 201,
-      "z": 217
+      "x": 204.875,
+      "z": 216.625
     },
     {
       "id": "resourceDryWaterPump",
-      "x": 211,
-      "z": 231
+      "x": 205.875,
+      "z": 227.375
     },
     {
       "id": "resourceOldKlimFarm",
@@ -436,7 +436,7 @@
     {
       "id": "clanFilterT6",
       "x": 213,
-      "z": 182
+      "z": 182.1875
     },
     {
       "id": "scrapTown",
@@ -445,17 +445,17 @@
     },
     {
       "id": "scrapOutpost",
-      "x": 133,
-      "z": 205
+      "x": 133.5,
+      "z": 207
     },
     {
       "id": "scrapFoundry",
       "x": 52,
-      "z": 236
+      "z": 237
     },
     {
       "id": "resourceIronMine",
-      "x": 58,
+      "x": 56.875,
       "z": 252
     },
     {
@@ -465,18 +465,18 @@
     },
     {
       "id": "antHive",
-      "x": 42,
-      "z": 174
+      "x": 43.125,
+      "z": 173.3125
     },
     {
       "id": "clanOreExchange",
-      "x": 170,
-      "z": 170
+      "x": 173.5,
+      "z": 170.75
     },
     {
       "id": "clanFactoryCycle",
-      "x": 150,
-      "z": 210
+      "x": 151.875,
+      "z": 208.875
     },
     {
       "id": "caravanCamp",
@@ -486,27 +486,27 @@
     {
       "id": "oldDepot",
       "x": 147,
-      "z": 166
+      "z": 165.125
     },
     {
       "id": "resourceTireDepot",
-      "x": 82,
+      "x": 82.875,
       "z": 151
     },
     {
       "id": "clanDepotBypass",
       "x": 255,
-      "z": 143
+      "z": 142.375
     },
     {
       "id": "resourceSiliconRidge",
       "x": 274,
-      "z": 139
+      "z": 137.5
     },
     {
       "id": "geckoCanyon",
-      "x": 332,
-      "z": 83
+      "x": 333.5625,
+      "z": 85.1875
     },
     {
       "id": "secondHaven",
@@ -515,8 +515,8 @@
     },
     {
       "id": "clanChalkSluice",
-      "x": 290,
-      "z": 130
+      "x": 291.9375,
+      "z": 129
     },
     {
       "id": "relayStation",
@@ -526,7 +526,7 @@
     {
       "id": "relayOutpost",
       "x": 270,
-      "z": 200
+      "z": 202.375
     },
     {
       "id": "relayWorkshop",
@@ -541,22 +541,22 @@
     {
       "id": "mutantCrater",
       "x": 315,
-      "z": 143
+      "z": 142.1875
     },
     {
       "id": "vectorLab",
-      "x": 290,
-      "z": 150
+      "x": 291.8125,
+      "z": 148.875
     },
     {
       "id": "clanRelayEast",
-      "x": 250,
-      "z": 190
+      "x": 253.5625,
+      "z": 190.875
     },
     {
       "id": "resourceChemSpring",
-      "x": 158,
-      "z": 82
+      "x": 157.375,
+      "z": 82.5
     },
     {
       "id": "resourceOilPump",
@@ -565,53 +565,33 @@
     },
     {
       "id": "radscorpionNest",
-      "x": 286,
-      "z": 34
+      "x": 286.125,
+      "z": 33.125
     },
     {
       "id": "balanceBunker",
       "x": 247,
-      "z": 49
+      "z": 47.875
     },
     {
       "id": "cascadeRegenerator",
       "x": 205,
-      "z": 65
+      "z": 63.5
     },
     {
       "id": "clanFortZero",
-      "x": 218,
-      "z": 44
+      "x": 216.375,
+      "z": 42.75
     },
     {
       "id": "wasteland",
-      "x": 78,
-      "z": 65
+      "x": 77,
+      "z": 63.75
     },
     {
       "id": "coreZone",
-      "x": 190,
-      "z": 150
-    },
-    {
-      "id": "coreBaseUprava",
-      "x": 190,
-      "z": 182
-    },
-    {
-      "id": "coreBaseArtels",
-      "x": 158,
-      "z": 150
-    },
-    {
-      "id": "coreBaseContour",
-      "x": 222,
-      "z": 150
-    },
-    {
-      "id": "coreBaseLeague",
-      "x": 210,
-      "z": 127
+      "x": 191.875,
+      "z": 149.125
     }
   ],
   "routes": [
@@ -927,8 +907,49 @@
         [
           218,
           44
+        ],
+        [
+          216.375,
+          44
         ]
-      ]
+      ],
+      "facilityAccess": {
+        "locationId": "clanFortZero",
+        "sourcePoints": [
+          [
+            304,
+            54
+          ],
+          [
+            291,
+            48
+          ],
+          [
+            274,
+            46
+          ],
+          [
+            260,
+            48
+          ],
+          [
+            247,
+            49
+          ],
+          [
+            245,
+            37
+          ],
+          [
+            232,
+            32
+          ],
+          [
+            218,
+            44
+          ]
+        ]
+      }
     }
   ],
   "migration": [

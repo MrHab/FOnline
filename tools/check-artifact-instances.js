@@ -82,19 +82,19 @@ assert(t5.effects.speedPct > t1.effects.speedPct, 'Tier five benefit exceeds tie
 assert(Math.abs(t5.effects.resistances.electric) < Math.abs(t1.effects.resistances.electric), 'Tier five drawback is lighter than tier one.');
 assert.equal(t5.primary.key, 'speedPct');
 assert.equal(t5.drawback[0].key, 'resistances.electric');
-// Спред пользы ограничен: ±15% вокруг масштаба тира (на базовом тире вида масштаб = 1).
+// Т1 составляет 0,8 от табличной базы Т2, затем применяется seed-спред ±15%.
 for (const seed of ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8']) {
   const props = inst.instanceProperties(record(1, seed), catalog);
-  assert(props.benefitMul >= 0.85 - 1e-9 && props.benefitMul <= 1.15 + 1e-9, `benefit multiplier out of range: ${props.benefitMul}`);
+  assert(props.benefitMul >= 0.68 - 1e-9 && props.benefitMul <= 0.92 + 1e-9, `benefit multiplier out of range: ${props.benefitMul}`);
   assert(props.drawbackMul >= 0.85 - 1e-9 && props.drawbackMul <= 1.15 + 1e-9, `drawback multiplier out of range: ${props.drawbackMul}`);
 }
-// Полярность: у Молчуна отрицательный шум — польза и растёт по модулю с тиром.
+// Новый полезный пассив Молчуна масштабируется, цена остаётся по старой шкале.
 const husherT1 = inst.instanceProperties({ typeId: 'husher', tier: 2, seed: 'h', stabilized: true }, catalog);
 const husherT5 = inst.instanceProperties({ typeId: 'husher', tier: 5, seed: 'h', stabilized: true }, catalog);
-assert(husherT5.effects.movementNoisePct < husherT1.effects.movementNoisePct, 'Negative-is-benefit keys scale as benefits.');
-assert(Math.abs(husherT5.effects.hearingRangePct) < Math.abs(husherT1.effects.hearingRangePct), 'Hearing drawback shrinks with tier.');
+assert(husherT5.effects.resistances.anomalous > husherT1.effects.resistances.anomalous, 'Anomalous resistance scales as benefit.');
+assert(Math.abs(husherT5.effects.maxApPct) < Math.abs(husherT1.effects.maxApPct), 'AP drawback shrinks with tier.');
 const dropT5 = inst.instanceProperties({ typeId: 'drop', tier: 5, seed: 'd', stabilized: true }, catalog);
-assert(dropT5.effects.waterUsePct < 0.30 && dropT5.effects.regenDelaySeconds < 6, 'Positive-is-cost keys shrink with tier.');
+assert(dropT5.effects.bleedingDurationPct < -0.20 && dropT5.effects.regenDelaySeconds < 6, 'Bleeding benefit grows and delay drawback shrinks with tier.');
 assert.equal(inst.instanceProperties({ typeId: 'dew', tier: 3, seed: 'x', stabilized: true }, catalog).effects.foodHealingDisabled, true, 'Boolean flags survive.');
 
 // --- миграция старых записей ------------------------------------------------
@@ -275,13 +275,29 @@ for (const beltRow of catalog.belts) {
   assert(Number(item.basePrice) > 0, `belt ${beltRow.itemId} must have a price: without it the belt cannot be traded`);
   assert(recipes[beltRow.itemId], `belt ${beltRow.itemId} must be craftable, otherwise the artifact loop never closes`);
 }
-assert(soldItemIds.has('artifactBelt2'), 'The smallest belt is sold, so a fresh mercenary can start the artifact loop.');
+const cityIds = ['sluiceCity', 'scrapTown', 'relayStation', 'caravanCamp', 'secondHaven'];
+const cityArtifactGear = ['artifactBelt2', 'artifactBelt3', 'artifactDetectorMk1', 'artifactDetectorMk2'];
+for (const cityId of cityIds) {
+  const city = JSON.parse(read(`data/locations/${cityId}.json`));
+  const merchant = city.objects.find(row => row.entity?.role === 'merchant'
+    && row.entity?.traderProfile === 'artifactOutfitter');
+  if (cityId === 'sluiceCity') {
+    assert(!merchant, 'Stvor has no separate artifact equipment supplier');
+    continue;
+  }
+  assert(merchant && merchant.entity.stationary && merchant.entity.canDialogue,
+    `${cityId} must have an accessible artifact equipment merchant`);
+  const stockIds = new Set((traderProfiles[merchant.entity.traderProfile]?.stock || []).map(row => row.id));
+  for (const itemId of cityArtifactGear) {
+    assert(stockIds.has(itemId), `${cityId} must sell ${itemId} after the Core bases retire`);
+  }
+}
 for (const detector of catalog.detectors) {
   const item = itemById[detector.itemId];
   assert(item && Number(item.basePrice) > 0, `detector ${detector.itemId} must have a price`);
   assert(recipes[detector.itemId], `detector ${detector.itemId} must be craftable`);
 }
-assert(soldItemIds.has('artifactDetectorMk1'), 'The first detector is sold at a faction base.');
+assert(soldItemIds.has('artifactDetectorMk1'), 'The first detector must be sold to start artifact exploration.');
 // Старшие ступени тянут лабораторные компоненты: у лабораторий есть спрос.
 assert(Object.keys(recipes.artifactBelt4.inputs).some(id => ['alloyPlate', 'circuitModule', 'spectrumSample', 'bioReagent'].includes(id)),
   'The largest belt consumes laboratory components.');

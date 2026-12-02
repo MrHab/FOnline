@@ -42,7 +42,7 @@ const MODE_BUDGET = Object.freeze({
   pvpBlack: { lairs: 3, anomalies: 3, containers: 5, loot: 2.6 }
 });
 // В тайниках зон только материалы: оружие, броню и инструменты делают игроки.
-const LOOT_MATERIALS = Object.freeze(['scrap', 'chemicals', 'electronics', 'medicine', 'ammoParts', 'weaponParts', 'ore', 'wood']);
+const LOOT_MATERIALS = Object.freeze(['ore', 'chemicals', 'electronics', 'medicine', 'wood', 'weaponParts', 'ore', 'wood']);
 const ANOMALY_TYPES = Object.freeze(['sink', 'dew', 'glass', 'chime', 'seam', 'pull', 'carousel', 'mute']);
 
 function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
@@ -239,12 +239,17 @@ function containerRow(rng, recipe, id, tile, tierHint) {
   const locked = danger ? rng.chance(0.7) : recipe.mode === 'pvp' && rng.chance(0.35);
   const lockDifficulty = recipe.difficulty >= 4 ? 'hard' : recipe.difficulty >= 2 ? 'medium' : 'easy';
   const scale = MODE_BUDGET[recipe.mode].loot * (locked ? 1.5 : 1);
-  const loot = rng.shuffle(LOOT_MATERIALS).slice(0, locked ? 3 : 2).sort()
+  const draws = rng.shuffle(LOOT_MATERIALS).slice(0, locked ? 3 : 2).sort()
     .map(itemId => ({ id: itemId, qty: Math.max(1, Math.round((2 + rng.int(0, 3)) * scale)) }));
+  // Repeated entries retain their draw weight; normalize only the final stacks.
+  const quantities = new Map();
+  for (const row of draws) quantities.set(row.id, (quantities.get(row.id) || 0) + row.qty);
+  const loot = [...quantities].map(([id, qty]) => ({ id, qty }));
   if (locked && danger) loot.push({ id: 'silver', qty: Math.round((8 + rng.int(0, 8)) * recipe.difficulty) });
   const point = worldOf(tile);
   return {
     id, name: 'Тайник', tier: tierHint || (danger ? 'rare' : recipe.mode === 'pvp' ? 'wasteland' : 'basic'),
+    kind: 'explorationCache', hidden: true, discoveryRadius: 2.6,
     tx: tile.tx, tz: tile.tz, x: point.x, y: 0.1, z: point.z, rotationY: 0,
     locked, ...(locked ? { lockDifficulty } : {}), loot
   };

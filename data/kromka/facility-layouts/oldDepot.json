@@ -1,0 +1,362 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "oldDepot",
+  "zone": "z_07_08",
+  "width": 56,
+  "depth": 36,
+  "center": {
+    "x": -48,
+    "z": 78
+  },
+  "entrance": {
+    "x": -48,
+    "z": 64
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_oldDepot_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "x": 0,
+      "z": -14,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_oldDepot_wall_-26_-10",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": -10,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_-26_-5.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": -5.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_-26_-1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": -1,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_-26_3.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 3.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_-26_8",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 8,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_-26_12.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -26,
+      "z": 12.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_26_-10",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": -10,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_26_-5.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": -5.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_26_-1",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": -1,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_26_3.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 3.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_26_8",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 8,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_wall_26_12.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 26,
+      "z": 12.5,
+      "rotY": 90
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_-24",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -24,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_-19.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -19.5,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_-15",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -15,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_-10.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -10.5,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_-6",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -6,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_-1.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": -1.5,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_3",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 3,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_7.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 7.5,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_12",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 12,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_16.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 16.5,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_21",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 21,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_rear_wall_25.5",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01",
+      "x": 25.5,
+      "z": 16
+    },
+    {
+      "id": "facility_oldDepot_service_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 21,
+      "z": -2
+    },
+    {
+      "id": "facility_oldDepot_power",
+      "prefab": "SM_Prop_Generator_01",
+      "x": 21,
+      "z": -7
+    },
+    {
+      "id": "facility_oldDepot_freight_store",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 23,
+      "z": 7
+    },
+    {
+      "id": "facility_oldDepot_service_walk_-12",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -12,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_-9.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -9.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_-7",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -7,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_-4.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -4.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_-2",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": -2,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_0.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 0.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_3",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 3,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_5.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 5.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_8",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 8,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_10.5",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 10.5,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_service_walk_13",
+      "prefab": "SM_Bld_Bunker_Floor_Stone_x2_01",
+      "x": 0,
+      "z": 13,
+      "y": -0.24,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_purpose",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CommandBastion.prefab",
+      "x": -19,
+      "z": 5,
+      "role": "landmark"
+    },
+    {
+      "id": "facility_oldDepot_freight_track_-10",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -11,
+      "z": -10,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_freight_track_2",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceRail.prefab",
+      "x": -11,
+      "z": 2,
+      "y": -0.25,
+      "blocksMovement": false
+    },
+    {
+      "id": "facility_oldDepot_arsenal_freight",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_FreightMilitaryCar.prefab",
+      "x": -11,
+      "z": 3
+    },
+    {
+      "id": "facility_oldDepot_branch_buffer",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_RailBufferStop.prefab",
+      "x": -11,
+      "z": 10,
+      "rotY": 180
+    },
+    {
+      "id": "facility_oldDepot_guard_at_gate",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CommandBastion.prefab",
+      "x": 0,
+      "z": -10.6
+    }
+  ],
+  "cables": [
+    {
+      "id": "checkpoint_power",
+      "radius": 0.06,
+      "points": [
+        {
+          "x": 21,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 21,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 4.8,
+          "y": 0.06,
+          "z": -7
+        },
+        {
+          "x": 4.8,
+          "y": 0.06,
+          "z": -10.6
+        }
+      ]
+    }
+  ],
+  "pipes": [],
+  "earthworks": []
+}

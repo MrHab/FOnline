@@ -56,7 +56,10 @@ function createAnomalySystem(options = {}) {
 
   function authoredFields(locationId = '') {
     const location = locationById.get(safeId(locationId));
-    const rows = Array.isArray(location?.anomalyFields) ? location.anomalyFields : [];
+    const runtimeFields = typeof options.fieldsForLocation === 'function'
+      ? options.fieldsForLocation(safeId(locationId)) : null;
+    const rows = Array.isArray(runtimeFields) ? runtimeFields
+      : Array.isArray(location?.anomalyFields) ? location.anomalyFields : [];
     return rows.map(row => {
       const type = typeById.get(safeId(row?.type));
       if (!type) return null;
@@ -66,6 +69,8 @@ function createAnomalySystem(options = {}) {
         displayName: String(type.displayName || type.id || '').slice(0, 80),
         damageType: type.damageType === 'chemical' ? 'toxic' : safeId(type.damageType || 'anomalous'),
         damagePerSecond: Math.max(0, finite(type.damagePerSecond, 0)),
+        tier: Math.max(1, Math.min(5, Math.floor(finite(row.tier, row.tierRange?.[1] || location?.difficulty || 1)))),
+        tierRange: Array.isArray(row.tierRange) ? row.tierRange.slice(0, 2) : undefined,
         dischargeMs: Math.max(500, finite(row.dischargeMs, type.dischargeMs || 4000)),
         statusEffect: String(type.statusEffect || '').trim().slice(0, 80),
         visualProfile: safeId(row.visualProfile || type.visualProfile || ''),
@@ -103,6 +108,7 @@ function createAnomalySystem(options = {}) {
         const state = stateFor(roomId, field);
         return {
           ...field,
+          ...(state.coreOwnerId && now < state.dischargedUntil ? { coreOwnerId: state.coreOwnerId } : {}),
           active: state.permanentlyDischarged !== true && now >= Number(state.dischargedUntil || 0),
           dischargedUntil: Number(state.dischargedUntil || 0),
           permanentlyDischarged: state.permanentlyDischarged === true,
@@ -152,6 +158,8 @@ function createAnomalySystem(options = {}) {
     let anomaly = null;
     if (hit) {
       const state = stateFor(roomId, hit.field);
+      state.coreOwnerId = hit.field.type === 'chime' && !hit.field.training && !hit.field.permanentDischarge
+        ? playerId : '';
       state.lastTriggeredAt = now;
       state.permanentlyDischarged = hit.field.permanentDischarge === true;
       state.dischargedUntil = state.permanentlyDischarged
@@ -193,13 +201,20 @@ function createAnomalySystem(options = {}) {
     const x = finite(request.x ?? request.player?.x, NaN);
     const z = finite(request.z ?? request.player?.z, NaN);
     if (!roomId || !locationId || !playerId || !Number.isFinite(x) || !Number.isFinite(z)) return null;
-    const field = authoredFields(locationId)
-      .filter(row => {
-        const state = stateFor(roomId, row);
-        return state.permanentlyDischarged !== true && now >= Number(state.dischargedUntil || 0);
-      })
-      .filter(row => Math.hypot(x - row.x, z - row.z) <= row.radius)
-      .sort((left, right) => right.damagePerSecond - left.damagePerSecond)[0];
+    // A server tick can share its authored geometry across occupants. Active
+    // discharge/exposure state is still read separately at each hit decision.
+    let contacts;
+    for (const row of request.authoredFields || authoredFields(locationId)) {
+      // Distant fields cannot hit. Read live discharge state only for contacts;
+      // do not allocate per-player arrays in the usual no-contact case.
+      if (!(Math.hypot(x - row.x, z - row.z) <= row.radius)) continue;
+      const state = stateFor(roomId, row);
+      if (state.permanentlyDischarged === true || !(now >= Number(state.dischargedUntil || 0))) continue;
+      (contacts || (contacts = [])).push(row);
+    }
+    // Keep stable authored order for equal damage, including prepared field rows.
+    if (contacts?.length > 1) contacts.sort((left, right) => right.damagePerSecond - left.damagePerSecond);
+    const field = contacts?.[0];
     if (!field) {
       // Keep the previous damage tick: stepping out and back in within a frame
       // must not repeatedly grant a fresh 500 ms hit at the boundary.

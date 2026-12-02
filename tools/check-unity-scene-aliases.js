@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {sceneAliases,synchronize}=require('./sync-unity-site-scenes');
+const root=path.resolve(__dirname,'..');
+const graph=JSON.parse(fs.readFileSync(path.join(root,'data/kromka/zone-graph.json')));
+const definitions=new Map(fs.readdirSync(path.join(root,'data/locations')).filter(f=>f.endsWith('.json')).map(f=>{
+  const row=JSON.parse(fs.readFileSync(path.join(root,'data/locations',f)));return [row.id,row];
+}));
+const aliases=sceneAliases(graph,definitions);
+const sites=graph.zones.flatMap(z=>(z.places||[]).filter(p=>p.site).map(p=>({id:p.locationId,host:z.city||z.id})));
+for(const site of sites)assert.equal(aliases.get(site.id),site.host);
+for(const zone of graph.zones.filter(z=>z.city))assert.equal(aliases.get(zone.id),zone.city);
+assert.equal(aliases.size,sites.length+graph.zones.filter(z=>z.city).length);
+assert.equal(aliases.has('clanSiege'),false,'Private arena must retain its own scene');
+assert.equal(aliases.has('geckoCanyon'),false,'Closed facility must retain its own scene');
+const fixture={zones:[{id:'z_01_02',city:'city',places:[{site:true,locationId:'site'}]}]};
+const source=new Map([['site',{runtimeMode:'zone-site',site:{zone:'z_01_02'}}]]);
+assert.deepEqual([...sceneAliases(fixture,source)],[['site','city'],['z_01_02','city']]);
+assert.throws(()=>sceneAliases(fixture,new Map([['site',{runtimeMode:'zone-site',site:{zone:'z_02_02'}}]])),/host differs/);
+assert.throws(()=>sceneAliases(fixture,new Map([['site',{runtimeMode:'room',site:{zone:'z_01_02'}}]])),/sector runtime/);
+assert.throws(()=>sceneAliases({zones:[...fixture.zones,...fixture.zones]},source),/Duplicate/);
+if(!process.argv.includes('--logic-only'))synchronize(root,{check:true});
+console.log('Scene alias contract PASS:',sites.length,'integrated sites,',graph.zones.filter(z=>z.city).length,'city sectors; closed rooms and private arena preserved.');

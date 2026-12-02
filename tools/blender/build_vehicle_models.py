@@ -38,11 +38,11 @@ STEER_AXIS = Vector((0.0, 0.34, 0.88)).normalized()
 # Anchors. The donor's +X becomes the rider's left once glTFast mirrors X into
 # Unity; the client still sorts the pair by side, so a mirror cannot cross arms.
 STEER_MARKERS = {
-    'grip_l': (0.945, -0.44, 0.99),
-    'grip_r': (-0.945, -0.44, 0.99),
+    'grip_l': (0.75, -0.10, 1.19),
+    'grip_r': (-0.75, -0.10, 1.19),
 }
 BODY_MARKERS = {
-    'seat': (0.0, 0.30, 0.39),
+    'seat': (0.0, 0.70, 0.39),
     'peg_l': (0.40, -0.15, -0.80),
     'peg_r': (-0.40, -0.15, -0.80),
     'exhaust_l': (0.47, 2.78, -0.50),

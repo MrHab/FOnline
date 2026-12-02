@@ -88,6 +88,7 @@ function createBossState(def = {}, nodes = [], rules = DEFAULT_RULES, now = Date
 function bossReward(state = {}) {
   if (!state.reward || typeof state.reward !== 'object') state.reward = { unlockedAt: 0, claimed: [] };
   if (!Array.isArray(state.reward.claimed)) state.reward.claimed = [];
+  if (!state.reward.contents || typeof state.reward.contents !== 'object') state.reward.contents = {};
   return state.reward;
 }
 
@@ -122,7 +123,8 @@ function persistedBossState(state = {}) {
     kills: Math.max(0, Math.floor(Number(state?.kills || 0))),
     reward: {
       unlockedAt: Math.max(0, Math.floor(Number(reward.unlockedAt || 0))),
-      claimed: reward.claimed.map(id => cleanId(id, 64)).filter(Boolean)
+      claimed: reward.claimed.map(id => cleanId(id, 64)).filter(Boolean),
+      contents: JSON.parse(JSON.stringify(reward.contents))
     }
   };
 }
@@ -142,6 +144,7 @@ function applyPersistedBossState(state = {}, persisted = null, now = Date.now())
     reward.unlockedAt = Math.max(0, Math.floor(Number(persisted.reward?.unlockedAt || 0)));
     reward.claimed = (Array.isArray(persisted.reward?.claimed) ? persisted.reward.claimed : [])
       .map(id => cleanId(id, 64)).filter(Boolean);
+    reward.contents = JSON.parse(JSON.stringify(persisted.reward?.contents || {}));
   }
   return state;
 }

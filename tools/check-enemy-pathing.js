@@ -71,10 +71,48 @@ function grid(w, h, walls = []) {
   for (let x = 40; x <= 60; x++) { walls.push([x, 40]); walls.push([x, 60]); }
   for (let z = 40; z <= 60; z++) { walls.push([40, z]); walls.push([60, z]); }
   const room = grid(160, 160, walls);
-  const sealed = findGridPath({ isOpen: room.isOpen, toWorld: toWorldFor({ w: 160, h: 160 }), startTx: 10, startTz: 10, goalTx: 50, goalTz: 50 });
+  let tileQueries = 0, edgeQueries = 0;
+  const sealed = findGridPath({ isOpen: (x, z) => { tileQueries++; return room.isOpen(x, z); },
+    isStepOpen: () => { edgeQueries++; return true; },
+    toWorld: toWorldFor({ w: 160, h: 160 }), startTx: 10, startTz: 10, goalTx: 50, goalTz: 50 });
   assert.equal(sealed, null, 'a sealed goal is unreachable');
+  assert(tileQueries < 3500 && edgeQueries < 2000,
+    'an unreachable goal repeats expensive geometry checks for discarded routes');
   const far = findGridPath({ isOpen: grid(160, 160).isOpen, toWorld: toWorldFor({ w: 160, h: 160 }), startTx: 2, startTz: 2, goalTx: 157, goalTz: 157, maxIterations: 50 });
   assert.equal(far, null, 'the iteration cap ends the search');
 }
 
-console.log('Enemy pathing OK: waypoints use the room\'s own grid (160×160 verified), detours, corner rule, snapping and the iteration cap.');
+// Both tile centres beside this real z_10_06 blocker are clear, but crossing
+// their shared edge would hit it. A* must route around the swept body instead.
+{
+  const { circleBlockerPenalty } = require('../src/server/location-collision');
+  const { segmentIntersectsRotatedBlocker } = require('../src/server/enemy-ai');
+  const dims = { w: 160, h: 160 };
+  const toWorld = toWorldFor(dims);
+  const blocker = { x: -129.96940723384387, z: 26.995822242919377,
+    halfX: 0.41308, halfZ: 0.40986, rotationY: -1.872 };
+  const isOpen = (tx, tz) => {
+    const p = toWorld(tx, tz);
+    return tx >= 0 && tz >= 0 && tx < 160 && tz < 160
+      && circleBlockerPenalty(p.x, p.z, 0.32, blocker) === 0;
+  };
+  const isStepOpen = (ax, az, bx, bz) => {
+    const a = toWorld(ax, az), b = toWorld(bx, bz);
+    return !segmentIntersectsRotatedBlocker(a.x, a.z, b.x, b.z, blocker, 0.32,
+      { startPadding: 0, endPadding: 0 });
+  };
+  assert(isOpen(15, 93) && isOpen(14, 93), 'both real adjacent centres are open');
+  assert(!isStepOpen(15, 93, 14, 93), 'the real inter-centre body sweep is blocked');
+  const original = findGridPath({ isOpen, toWorld, startTx: 15, startTz: 93, goalTx: 4, goalTz: 88 });
+  assert(!isStepOpen(15, 93, original[0].tx, original[0].tz), 'centre-only search reproduces the blocked first edge');
+  const path = findGridPath({ isOpen, isStepOpen, toWorld, startTx: 15, startTz: 93, goalTx: 4, goalTz: 88 });
+  assert(path?.length, 'a real body-clear detour exists');
+  let previous = { tx: 15, tz: 93 };
+  for (const step of path) {
+    assert(isStepOpen(previous.tx, previous.tz, step.tx, step.tz), 'every returned edge clears the body sweep');
+    previous = step;
+  }
+  assert.deepEqual([previous.tx, previous.tz], [4, 88], 'the detour reaches the same exit');
+}
+
+console.log('Enemy pathing OK: room grid, detours, corner rule, snapping, iteration cap and swept authored obstacles.');

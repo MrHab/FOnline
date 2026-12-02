@@ -28,7 +28,6 @@ const MOVES = {
   settlement: { x: 210, y: 150, region: 'middle_vein' },        // z_10_07 — центр
   // Места, что стояли в новых секторах городов: город занимает сектор целиком.
   resourceOilPump: { x: 168, y: 34, region: 'zero_basin' },     // z_08_01 (библия, 6)
-  coreBaseLeague: { x: 210, y: 127, region: 'tract_isthmus' },  // z_10_06, рядом с Ключами
   // Клановые базы — только в красных зонах (библия, 4.3), внутри — чёрная локация.
   clanHydroNode2: { x: 230, y: 210, region: 'middle_vein' },     // z_11_10
   clanOreExchange: { x: 170, y: 170, region: 'middle_vein' },    // z_08_08

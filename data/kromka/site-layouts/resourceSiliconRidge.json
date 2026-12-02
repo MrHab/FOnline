@@ -1,0 +1,405 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceSiliconRidge",
+  "site": {
+    "id": "resourceSiliconRidge",
+    "zone": "z_13_06",
+    "name": "Керамический уступ",
+    "kind": "resource",
+    "safe": false,
+    "center": {
+      "x": 64,
+      "z": -120
+    },
+    "size": {
+      "x": 68,
+      "z": 56
+    },
+    "rotationY": 180
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -34
+  },
+  "objects": [
+    {
+      "id": "original_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CeramicFace.prefab",
+      "x": 0,
+      "z": 18,
+      "y": -0.22222,
+      "rotY": 0,
+      "centered": true,
+      "role": "landmark",
+      "name": "resourceSiliconRidge-cut-face EDITABLE",
+      "stableId": "resourceSiliconRidge-cut-face",
+      "sourceObjectId": "resourceSiliconRidge-cut-face",
+      "tags": [
+        "quarry",
+        "resource",
+        "top-readable"
+      ],
+      "serverMetadata": {
+        "model": "quarry_face",
+        "name": "resourceSiliconRidge-cut-face EDITABLE",
+        "role": "landmark",
+        "tags": [
+          "quarry",
+          "resource",
+          "top-readable"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_1",
+      "prefab": "SM_Env_Rock_01",
+      "x": -11,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Кремниевая жила",
+      "stableId": "silicon_ore_01",
+      "sourceObjectId": "silicon_ore_01",
+      "tags": [
+        "resource",
+        "ore"
+      ],
+      "serverMetadata": {
+        "model": "oreOutcrop",
+        "name": "Кремниевая жила",
+        "tags": [
+          "resource",
+          "ore"
+        ],
+        "resourceType": "ore",
+        "hp": 6,
+        "maxHp": 6,
+        "role": "scenery",
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "conveyor",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_OreConveyor.prefab",
+      "x": -18,
+      "z": 3,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Подача дроблёного заполнителя к бункеру",
+      "tags": [
+        "industrial",
+        "conveyor"
+      ]
+    },
+    {
+      "id": "dispatch_hut",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 22,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Учёт погрузки и сменный инструмент"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 10,
+      "z": -28,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 11.8,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "shift_shelter",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": -13,
+      "z": -29,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Бытовой участок смены"
+    },
+    {
+      "id": "spoil_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 19,
+      "y": 0,
+      "rotY": 31,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 24,
+      "y": 0,
+      "rotY": 62,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 24,
+      "y": 0,
+      "rotY": 93,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 29,
+      "y": 0,
+      "rotY": 124,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 29,
+      "y": 0,
+      "rotY": 155,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "graded_aggregate_0",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 13,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_1",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 16,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_2",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 19,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_3",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 22,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_4",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 13,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_5",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 16,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_6",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 19,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_7",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 22,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "aggregate_receiver",
+      "prefab": "SM_Prop_Skip_Large_01",
+      "x": -18,
+      "z": -6,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Приёмный бункер под выпуском конвейера"
+    },
+    {
+      "id": "receiver_stock_0",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -15,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_1",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -12,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_2",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -9,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_3",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -6,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "loading_osyp",
+      "prefab": "SM_Env_Rock_02",
+      "x": -18,
+      "z": 14,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Каменная осыпь забоя у загрузочного бункера"
+    }
+  ],
+  "npcs": [],
+  "containers": [],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 79.28177596396287
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -20,
+      "distance": 26
+    }
+  ],
+  "notes": "Керамический уступ на границе Меловой низи и Стеколья: светлый минеральный срез, уступы, сортировка и вывоз сырья для фильтров и электроники.",
+  "earthworks": [
+    {
+      "id": "cut_floor",
+      "x": 0,
+      "z": -1,
+      "halfX": 24,
+      "halfZ": 18,
+      "shape": "rectangle",
+      "height": -3,
+      "blend": 6
+    }
+  ],
+  "loadingContactRevision": 1
+}

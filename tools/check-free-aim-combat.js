@@ -22,10 +22,20 @@ async function main() {
       ...raider, id, name, position: { x, y: 0, z },
       entity: { ...raider.entity, npcId: id, stationary: true, atk: 0, hp: 200 }
     });
+    const lantern = {
+      ...actor('free_aim_lantern', 'Peaceful lantern', 4, -17),
+      model: 'kromkaLantern', tags: ['npc', 'animal'],
+      entity: {
+        kind: 'npc', npcId: 'free_aim_lantern', creatureTypeId: 'lantern',
+        role: 'animal', faction: 'fonarniki', hostileToPlayer: false,
+        stationary: true, hp: 200, atk: 4
+      }
+    };
     location.objects.push(
       actor('free_aim_front', 'Front interceptor', 0, -17),
       actor('free_aim_rear', 'Rear intended target', 0, -12),
-      actor('free_aim_fog', 'Unselected fog target', 7, -17)
+      actor('free_aim_fog', 'Unselected fog target', 7, -17),
+      lantern
     );
     fs.writeFileSync(locationFile, JSON.stringify(location));
     const usersFile = path.join(harness.DATA_DIR, 'users.json');
@@ -48,6 +58,11 @@ async function main() {
     await harness.startServer();
     const shooter = accounts.cadence;
     await harness.connectAndJoin(shooter);
+    const lanternAtJoin = (shooter.join.worldState?.enemies || shooter.join.enemies || [])
+      .find(row => row.name === 'Peaceful lantern');
+    assert(lanternAtJoin && lanternAtJoin.creatureTypeId === 'lantern'
+      && lanternAtJoin.hostileToPlayer === false,
+      'The peaceful lantern did not spawn in the combat arena', lanternAtJoin || null);
     const base = {
       weapon: 'laserPistol', mode: 'single',
       x: Number(shooter.join.x), z: Number(shooter.join.z),
@@ -69,6 +84,22 @@ async function main() {
       'Free aim could not resolve an NPC without selecting it', blind);
     assert(Number(blind.combat?.loaded) === Number(intercepted.combat?.loaded) - 1,
       'Blind shot did not spend exactly one round', { intercepted, blind });
+    let hunted = false;
+    for (let shot = 0; shot < 5 && !hunted; shot++) {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      const result = await fire(Number(lanternAtJoin.x), Number(lanternAtJoin.z));
+      assert(result.ok && result.enemy?.name === 'Peaceful lantern' && !result.protected,
+        'A peaceful lantern was treated as an invulnerable protected NPC', {
+          ok: result.ok, error: result.error, protected: result.protected,
+          protectedReason: result.protectedReason,
+          enemy: result.enemy && {
+            id: result.enemy.id, name: result.enemy.name, hp: result.enemy.hp,
+            creatureTypeId: result.enemy.creatureTypeId, role: result.enemy.role
+          }
+        });
+      hunted = Number(result.enemy.hp) < Number(lanternAtJoin.hp);
+    }
+    assert(hunted, 'A valid shot did not wound the peaceful lantern');
     harness.closeSocket(shooter);
     await harness.connectAndJoin(meleeAccount);
     const melee = await harness.socketAck(meleeAccount.socket, 'combatAttack', {
@@ -80,17 +111,41 @@ async function main() {
     assert(melee.ok && melee.enemy?.name === 'Unselected fog target',
       'Free melee swing did not resolve an unselected NPC', melee);
     await harness.connectAndJoin(coneAccount);
+    // Authored NPCs can be relocated to safe ground at spawn. Aim between
+    // their authoritative positions rather than the original template point,
+    // which can put one of the live actors outside the shotgun's cone.
+    const coneTargets = (coneAccount.join.worldState?.enemies || coneAccount.join.enemies || [])
+      .filter(row => ['Front interceptor', 'Rear intended target'].includes(row.name));
+    assert(coneTargets.length === 2 && coneTargets.every(row => Number(row.hp) > 0),
+      'Both live shotgun targets must be present', coneTargets.map(row => ({
+        name: row.name, x: row.x, z: row.z, hp: row.hp
+      })));
+    const coneAim = {
+      x: (Number(coneTargets[0].x) + Number(coneTargets[1].x)) / 2,
+      z: (Number(coneTargets[0].z) + Number(coneTargets[1].z)) / 2
+    };
     const cone = await harness.socketAck(coneAccount.socket, 'combatAttack', {
       weapon: 'shotgun', mode: 'single',
       x: Number(coneAccount.join.x), z: Number(coneAccount.join.z),
-      targetX: 0, targetZ: -12,
+      targetX: coneAim.x, targetZ: coneAim.z,
       attackToken: `free_aim_cone_${Date.now()}`
     });
     const coneNames = new Set((cone.enemyResults || []).map(row => row.enemy?.name));
     assert(cone.ok && coneNames.has('Front interceptor') && coneNames.has('Rear intended target'),
-      'Shotgun cone omitted unselected NPCs', cone);
+      'Shotgun cone omitted unselected NPCs', {
+        ok: cone.ok, error: cone.error, loaded: cone.combat?.loaded,
+        origin: { x: coneAccount.join.x, z: coneAccount.join.z },
+        aim: coneAim,
+        enemiesAtJoin: (coneAccount.join.worldState?.enemies || coneAccount.join.enemies || [])
+          .filter(row => ['Front interceptor', 'Rear intended target'].includes(row.name))
+          .map(row => ({ name: row.name, x: row.x, z: row.z, hp: row.hp })),
+        results: (cone.enemyResults || []).map(row => ({
+          name: row.enemy?.name, x: row.enemy?.x, z: row.enemy?.z,
+          ok: row.ok, error: row.error
+        }))
+      });
     assert(Number(cone.combat?.loaded) === 2, 'Shotgun cone spent more than one shell', cone);
-    console.log('Free aim combat OK: first NPC intercepted a shot, unselected NPC resolved in fog for ranged and melee attacks, shotgun cone hit both NPCs and spent one shell.');
+    console.log('Free aim combat OK: first NPC intercepted a shot, unselected NPC resolved in fog for ranged and melee attacks, a peaceful lantern took damage, shotgun cone hit both NPCs and spent one shell.');
   } finally {
     for (const account of Object.values(accounts)) harness.closeSocket(account);
     await harness.stopServer();

@@ -1,0 +1,1173 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "klimAmmoWorks",
+  "site": {
+    "id": "klimAmmoWorks",
+    "zone": "z_07_12",
+    "name": "Патронный двор «Створ-2»",
+    "kind": "production",
+    "safe": false,
+    "center": {
+      "x": -112,
+      "z": -100
+    },
+    "size": {
+      "x": 76,
+      "z": 64
+    },
+    "rotationY": 180
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -38
+  },
+  "objects": [
+    {
+      "id": "production_hall",
+      "prefab": "SM_Bld_Industrial_Large_01",
+      "x": 0,
+      "z": 20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Патронная линия Створ-2",
+      "tags": [
+        "industrial",
+        "production"
+      ]
+    },
+    {
+      "id": "raw_warehouse",
+      "prefab": "SM_Bld_Industrial_Medium_01",
+      "x": -22,
+      "z": -7,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Склад гильз и полуфабрикатов"
+    },
+    {
+      "id": "accounting",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 22,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Пост учётчика и терминал Створ-2"
+    },
+    {
+      "id": "dispatch",
+      "prefab": "SM_Prop_Shipping_Container_01",
+      "x": 24,
+      "z": 2,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Закрытый склад отгрузки"
+    },
+    {
+      "id": "inspection_bench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 7,
+      "z": 6,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Рабочее место мастера"
+    },
+    {
+      "id": "inspection_tool",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 8.8,
+      "z": 6,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент участка"
+    },
+    {
+      "id": "reject_bench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 17,
+      "z": 6,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Рабочее место мастера"
+    },
+    {
+      "id": "reject_tool",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 18.8,
+      "z": 6,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент участка"
+    },
+    {
+      "id": "packed_0",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -15,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Упакованные патронные партии"
+    },
+    {
+      "id": "packed_1",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -11.8,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Упакованные патронные партии"
+    },
+    {
+      "id": "packed_2",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -8.6,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Упакованные патронные партии"
+    },
+    {
+      "id": "packed_3",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -5.399999999999999,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Упакованные патронные партии"
+    },
+    {
+      "id": "packed_4",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -2.1999999999999993,
+      "z": 9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Упакованные патронные партии"
+    },
+    {
+      "id": "raw_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -30,
+      "z": -20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Входное сырьё"
+    },
+    {
+      "id": "raw_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -27,
+      "z": -20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Входное сырьё"
+    },
+    {
+      "id": "raw_2",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -24,
+      "z": -20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Входное сырьё"
+    },
+    {
+      "id": "raw_3",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -21,
+      "z": -20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Входное сырьё"
+    },
+    {
+      "id": "guard_cover_-11",
+      "prefab": "SM_Prop_Sandbag_Wall_01",
+      "x": -11,
+      "z": -25,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Укрытие охраны въезда"
+    },
+    {
+      "id": "guard_cover_11",
+      "prefab": "SM_Prop_Sandbag_Wall_01",
+      "x": 11,
+      "z": -25,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Укрытие охраны въезда"
+    },
+    {
+      "id": "perimeter_0",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -34.03,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_1",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -30.09,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_2",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -26.15,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_3",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -22.21,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_4",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -18.27,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_5",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -14.33,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_6",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -10.39,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_7",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 9.31,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_8",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 13.25,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_9",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 17.19,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_10",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 21.13,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_11",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 25.07,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_12",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.01,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_13",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 32.95,
+      "z": -30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_14",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -34.03,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_15",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -30.09,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_16",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -26.15,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_17",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -22.21,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_18",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -18.27,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_19",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -14.33,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_20",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -10.39,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_21",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -6.45,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_22",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -2.51,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_23",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 1.43,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_24",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 5.37,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_25",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 9.31,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_26",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 13.25,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_27",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 17.19,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_28",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 21.13,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_29",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 25.07,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_30",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 29.01,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_31",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 32.95,
+      "z": 30,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ограда эксплуатационного двора"
+    },
+    {
+      "id": "perimeter_32",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -28.03,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_33",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -24.09,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_34",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -20.15,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_35",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -16.21,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_36",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -12.27,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_37",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -8.33,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_38",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -4.39,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_39",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": -0.45,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_40",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 3.49,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_41",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 7.43,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_42",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 11.37,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_43",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 15.31,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_44",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 19.25,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_45",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 23.19,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_46",
+      "prefab": "SM_Prop_Fence_01",
+      "x": -36,
+      "z": 27.13,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_47",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -28.03,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_48",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -24.09,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_49",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -20.15,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_50",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -16.21,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_51",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -12.27,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_52",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -8.33,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_53",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -4.39,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_54",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": -0.45,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_55",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 3.49,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_56",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 7.43,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_57",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 11.37,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_58",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 15.31,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_59",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 19.25,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_60",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 23.19,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "perimeter_61",
+      "prefab": "SM_Prop_Fence_01",
+      "x": 36,
+      "z": 27.13,
+      "y": 0,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Боковая ограда двора"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_01",
+      "x": -13,
+      "z": 8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ящик с патронной линии"
+    },
+    {
+      "id": "container_visual_1",
+      "prefab": "SM_Prop_Crate_01",
+      "x": 17,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Сейф учётчика двора"
+    },
+    {
+      "id": "container_visual_2",
+      "prefab": "SM_Prop_Crate_01",
+      "x": 17,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Короб с браком"
+    },
+    {
+      "id": "finished_ammo_0",
+      "prefab": "SM_Prop_Ammo_Box_01",
+      "x": -15,
+      "z": 9,
+      "y": 0.82,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Готовые патроны на транспортной таре",
+      "collision": "none"
+    },
+    {
+      "id": "finished_ammo_1",
+      "prefab": "SM_Prop_Ammo_Box_01",
+      "x": -11.8,
+      "z": 9,
+      "y": 0.82,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Готовые патроны на транспортной таре",
+      "collision": "none"
+    },
+    {
+      "id": "finished_ammo_2",
+      "prefab": "SM_Prop_Ammo_Box_01",
+      "x": -8.6,
+      "z": 9,
+      "y": 0.82,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Готовые патроны на транспортной таре",
+      "collision": "none"
+    },
+    {
+      "id": "finished_ammo_3",
+      "prefab": "SM_Prop_Ammo_Box_01",
+      "x": -5.399999999999999,
+      "z": 9,
+      "y": 0.82,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Готовые патроны на транспортной таре",
+      "collision": "none"
+    },
+    {
+      "id": "finished_ammo_4",
+      "prefab": "SM_Prop_Ammo_Box_01",
+      "x": -2.1999999999999993,
+      "z": 9,
+      "y": 0.82,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Готовые патроны на транспортной таре",
+      "collision": "none"
+    },
+    {
+      "id": "ammunition_check",
+      "prefab": "SM_Prop_Ammo_Box_Open_01",
+      "x": 7,
+      "z": 6,
+      "y": 0.94,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Проверка и упаковка патронов",
+      "collision": "none"
+    },
+    {
+      "id": "ammunition_pack",
+      "prefab": "SM_Prop_Ammo_Box_Belt_01",
+      "x": 17,
+      "z": 6,
+      "y": 0.94,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Проверка и упаковка патронов",
+      "collision": "none"
+    },
+    {
+      "id": "reject_metal",
+      "prefab": "SM_Prop_Ammo_Box_Open_01",
+      "x": 17,
+      "z": 3,
+      "y": 0.82,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отдельный короб патронного брака",
+      "collision": "none"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "ammoyard_line_crate",
+      "name": "Ящик с патронной линии",
+      "tier": "ammo",
+      "tx": 20,
+      "tz": 23,
+      "x": -13,
+      "y": 0.1,
+      "z": 8,
+      "rotationY": 0,
+      "locked": true,
+      "lockDifficulty": "medium",
+      "loot": [
+        {
+          "id": "wood",
+          "qty": 12
+        },
+        {
+          "id": "chemicals",
+          "qty": 3
+        },
+        {
+          "id": "ore",
+          "qty": 3
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    },
+    {
+      "id": "ammoyard_staff_safe",
+      "name": "Сейф учётчика двора",
+      "tier": "rare",
+      "tx": 24,
+      "tz": 12,
+      "x": 17,
+      "y": 0.1,
+      "z": -18,
+      "rotationY": 0,
+      "locked": true,
+      "terminalLocked": true,
+      "terminalUnlocksLock": true,
+      "terminalName": "Терминал учёта «Створ-2»",
+      "lockDifficulty": "hard",
+      "terminalDifficulty": "medium",
+      "loot": [
+        {
+          "id": "silver",
+          "qty": 30
+        },
+        {
+          "id": "weaponParts",
+          "qty": 4
+        },
+        {
+          "id": "wood",
+          "qty": 10
+        },
+        {
+          "id": "electronics",
+          "qty": 2
+        }
+      ],
+      "visual": "container_visual_1",
+      "rotY": 0
+    },
+    {
+      "id": "ammoyard_reject_box",
+      "name": "Короб с браком",
+      "tier": "tools",
+      "tx": 22,
+      "tz": 21,
+      "x": 17,
+      "y": 0.1,
+      "z": 3,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "wood",
+          "qty": 6
+        },
+        {
+          "id": "ore",
+          "qty": 3
+        }
+      ],
+      "visual": "container_visual_2",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 49.4
+    },
+    {
+      "label": "production",
+      "x": 7,
+      "z": 2,
+      "distance": 24
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -24,
+      "distance": 23
+    },
+    {
+      "label": "accounting",
+      "x": 18,
+      "z": -17,
+      "distance": 23
+    }
+  ],
+  "notes": "Северные затворы; двор Створа: склад сырья, патронная линия, отдельный учёт и склад готовых партий. Проход от южного въезда к линии и северной отгрузке; сейф учётчика сохраняет терминал Створ-2."
+}

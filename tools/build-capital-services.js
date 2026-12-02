@@ -2,7 +2,7 @@
 'use strict';
 
 // Сервисы столиц: аукционер, медик и ремонтник стоят в каждой столице фракции —
-// и в поселениях пустоши, и на базах Сердцевины. Книга ордеров одна на всех
+// в поселениях пустоши. Книга ордеров одна на всех
 // аукционеров, поэтому торговать можно там, где застал вечер.
 //
 // Инструмент идемпотентен: существующий NPC сервиса не трогает, недостающего
@@ -23,11 +23,7 @@ const CAPITALS = {
   scrapTown: 'free_artels',
   relayStation: 'contour',
   caravanCamp: 'tract_league',
-  secondHaven: 'seconds',
-  coreBaseUprava: 'uprava',
-  coreBaseArtels: 'free_artels',
-  coreBaseContour: 'contour',
-  coreBaseLeague: 'tract_league'
+  secondHaven: 'seconds'
 };
 
 const SERVICES = [

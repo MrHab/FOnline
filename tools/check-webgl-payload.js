@@ -41,11 +41,6 @@ assert(/ExpectedRuntimeCount\s*=\s*3\b/.test(probe), 'проба каталог�
 const enemies = read('unity-client/Assets/Scripts/Game/RoaEnemies.cs');
 assert(enemies.includes('LoadModelGuarded(enemy, url)'),
   'твари в комнате грузятся по URL — этот путь и держит их модели вне сборки');
-const cinematic = read('unity-client/Assets/Scripts/Game/RoaCaravanAmbushStage.cs');
-assert(cinematic.includes('brahminImport = new GltfImport()') && cinematic.includes('RoaModelUrl.Lite('),
-  'караванная кат-сцена обязана уметь грузить брамина по URL, а не падать без префаба');
-assert(!cinematic.includes('The bundled brahmin prefab is missing.'),
-  'жёсткого требования префаба брамина быть не должно');
 
 // --- бюджет текстур -------------------------------------------------------------------
 const budget = read('unity-client/Assets/Editor/RoaWebGlTextureBudget.cs');
@@ -60,4 +55,4 @@ const build = read('unity-client/Assets/Editor/RoaWebGlBuild.cs');
 assert(build.includes('RoaWebGlTextureBudget.OverBudgetCount()') && build.includes('"textureBudget"'),
   'чек сборки обязан записывать бюджет текстур и число нарушителей');
 
-console.log('WebGL payload OK: Resources держит только персонажей, твари и брамин кат-сцены грузятся по URL, бюджет текстур закреплён постпроцессором и виден в чеке сборки.');
+console.log('WebGL payload OK: Resources держит только персонажей, твари грузятся по URL, бюджет текстур закреплён постпроцессором и виден в чеке сборки.');

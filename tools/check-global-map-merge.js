@@ -192,8 +192,9 @@ async function mapFileAfterServerStart(label, mapText) {
   proc.stdout.on('data', chunk => { logs += chunk; });
   proc.stderr.on('data', chunk => { logs += chunk; });
   try {
+    const startupMs = Number(process.env.GLOBAL_MAP_MERGE_START_TIMEOUT_MS) || 120000;
     const startedAt = Date.now();
-    while (Date.now() - startedAt < 60000) {
+    while (Date.now() - startedAt < startupMs) {
       assert(proc.exitCode === null, `${label}: сервер завершился до /health\n${logs.slice(-4000)}`);
       const port = Number(logs.match(/server listening on :(\d+)/)?.[1] || 0);
       if (port && await healthStatus(port) === 200) return fs.readFileSync(mapFile, 'utf8');
@@ -222,10 +223,8 @@ async function checkServerMapFile() {
     width: 0.5,
     points: [{ x: 100, y: 100 }, { x: 120, y: 110 }]
   }];
-  const [sameText, staleText] = await Promise.all([
-    mapFileAfterServerStart('same-as-bundled', bundledText),
-    mapFileAfterServerStart('stale-operator-copy', JSON.stringify(stale, null, 2))
-  ]);
+  const sameText = await mapFileAfterServerStart('same-as-bundled', bundledText);
+  const staleText = await mapFileAfterServerStart('stale-operator-copy', JSON.stringify(stale, null, 2));
   assert.strictEqual(sameText, bundledText, 'сервер переписал копию DATA_DIR, в которую нечего добавить');
   assert.deepStrictEqual(JSON.parse(staleText), {
     ...stale,

@@ -7,6 +7,28 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const h = require('./check-combat-runtime');
+const { readTieredCatalogs } = require('../src/server/kromka-tiers');
+const { normalizeVehicleCatalog, vehicleForItem, vehicleCarryKg } = require('../src/server/vehicles');
+const { itemCatalog } = readTieredCatalogs(path.join(__dirname, '..', 'data'));
+const itemsById = new Map(itemCatalog.items.map(item => [item.id, item]));
+const vehicleCatalog = normalizeVehicleCatalog(require('../data/kromka/vehicles.json'), itemCatalog);
+const truckCarryKg = vehicleCarryKg(vehicleForItem(vehicleCatalog, 'armyTruckT4'));
+// The removed legacy id `scrap` is not cargo: the server correctly discards unknown items.
+const cargoItem = itemCatalog.items.find(item => item.family === 'metal'
+  && item.materialKind === 'refined' && item.tier === 1);
+assert(cargoItem?.weight > 0 && truckCarryKg > 0, 'Authored cargo and T4 truck capacity are required');
+const cargoQty = Math.ceil((truckCarryKg / 2) / cargoItem.weight);
+assert(cargoQty > 0 && cargoQty <= cargoItem.stackLimit, 'Cargo fixture must fit the authored stack limit');
+
+function inventoryWeight(self) {
+  const weightOf = id => {
+    if (!id || id === 'fists') return 0;
+    assert(itemsById.has(id), `Unknown authoritative item in weight precondition: ${id}`);
+    return Number(itemsById.get(id).weight);
+  };
+  return (self.inventory || []).reduce((sum, row) => sum + weightOf(row.id) * row.qty, 0)
+    + Object.values(self.equipment || {}).reduce((sum, id) => sum + weightOf(id), 0);
+}
 const accounts = {};
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -25,15 +47,27 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
   const users = JSON.parse(fs.readFileSync(path.join(h.DATA_DIR, 'users.json')));
   const savesPath = path.join(h.DATA_DIR, 'saves.json');
   const saves = JSON.parse(fs.readFileSync(savesPath));
-  for (const role of ['trade', 'target']) {
+  for (const role of ['trade', 'target', 'cadence']) {
     const account = accounts[role];
     const state = saves.characters[users.users[account.login].id][account.characterId].state;
-    state.currentLocationId = 'solarArray';
-    state.serverLocationContext = { locationId: 'solarArray' };
-    Object.assign(state.player, { x: 4, z: 3 });
+    state.currentLocationId = 'coreZone';
+    state.serverLocationContext = { locationId: 'coreZone' };
+    // SolarArray is now an integrated sector site: its legacy local room migrates on join.
+    // The canonical shared Core chime keeps observer events and the same production electric hit.
+    state.territoryFaction = { version: 1, factionId: 'uprava', joinedAt: Date.now(), changeAllowedAt: 0, history: [] };
+    Object.assign(state.player, { x: 0, z: -32 });
     if (role === 'trade') state.inventory = { ...(state.inventory || {}), motorcycle: 1 };
-    // Второму игроку — грузовик T4 и 90 лома (126 кг): с надетым грузовиком это помещается, без него — перегруз.
-    if (role === 'target') state.inventory = { ...(state.inventory || {}), armyTruckT4: 1, motorcycle: 1, scrap: 90 };
+    if (role === 'cadence') {
+      state.inventory = { ...(state.inventory || {}), motorcycle: 1, pistol: 1, ammo9: 8 };
+      state.equipment = { ...(state.equipment || {}), weapon: 'pistol' };
+      state.itemRuntime = { ...(state.itemRuntime || {}),
+        pistol: { baseId: 'pistol', condition: 100, loaded: 3, createdAt: Date.now() } };
+    }
+    // Canonical metal cargo occupies half of the authored T4 truck's extra capacity.
+    // The live preconditions below prove it is present, too heavy on foot and fits the truck.
+    if (role === 'target') state.inventory = {
+      ...(state.inventory || {}), armyTruckT4: 1, motorcycle: 1, [cargoItem.id]: cargoQty
+    };
   }
   fs.writeFileSync(savesPath, JSON.stringify(saves)); // Isolated disposable DATA_DIR only.
   await h.startServer(); // Includes /health.
@@ -87,13 +121,17 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
   assert(riderInJoin?.vehicle?.itemId === 'motorcycle', `late joiner must see the rider mounted: ${JSON.stringify(riderInJoin)}`);
 
   // Стартер: слезть можно сразу, а снова сесть — только после паузы.
-  const off = await h.socketAck(rider.socket, 'vehicleAction', { action: 'dismount' });
+  // Queue both requests on the same socket. Socket.IO preserves their order,
+  // so the cooldown is tested without depending on round-trip or observer lag.
+  const offPending = h.socketAck(rider.socket, 'vehicleAction', { action: 'dismount' });
+  const tooSoonPending = h.socketAck(rider.socket, 'vehicleAction', { action: 'mount' });
+  const off = await offPending;
   assert(off.ok && !off.mounted && off.self.vehicle === null, JSON.stringify(off));
-  await waitFor(observerEvents, row => row.id === rider.join.self.id && !row.vehicle && row.reason === 'request',
-    'observer sees the requested dismount');
-  const tooSoon = await h.socketAck(rider.socket, 'vehicleAction', { action: 'mount' });
+  const tooSoon = await tooSoonPending;
   assert.equal(tooSoon.ok, false);
   assert.match(tooSoon.error, /Не так часто/);
+  await waitFor(observerEvents, row => row.id === rider.join.self.id && !row.vehicle && row.reason === 'request',
+    'observer sees the requested dismount');
   await delay(750);
   const again = await h.socketAck(rider.socket, 'vehicleAction', { action: 'mount' });
   assert(again.ok && again.mounted, JSON.stringify(again));
@@ -120,7 +158,8 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
   await delay(750);
   const ride = await h.socketAck(rider.socket, 'vehicleAction', { action: 'mount' });
   assert(ride.ok && ride.mounted, JSON.stringify(ride));
-  const chime = rider.join.worldState.anomalies.fields.find(field => field.type === 'chime');
+  assert.equal(rider.join.worldState.anomalies.locationId, 'coreZone', 'Fixture stays in the canonical authored room');
+  const chime = rider.join.worldState.anomalies.fields.find(field => field.id === 'core-center-chime' && field.type === 'chime');
   assert(chime?.active, 'The test needs the charged chime field');
   let seq = 1000;
   let position = { x: Number(ride.self.x), z: Number(ride.self.z) };
@@ -153,7 +192,7 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
   assert.equal(status.self.vehicle, null, 'After the hit the rider walks');
 
   // Грузовик (второй игрок): свой тир, своя управляемость, а кузов держит груз,
-  // только пока игрок за рулём. Пешком с грузовиком в слоте лом (126 кг) — перегруз.
+  // только пока игрок за рулём. Пешком с грузовиком в слоте металл — перегруз.
   const driver = observer;
   const truck = await h.socketAck(driver.socket, 'equipmentAction', {
     requestId: 'vehicle-check-truck',
@@ -162,6 +201,19 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
     expectedRevision: driver.join.self.equipmentRevision
   });
   assert(truck.ok && truck.self.equipmentRuntime.vehicle === 'armyTruckT4', JSON.stringify(truck));
+  assert.equal((truck.self.inventory || []).find(row => row.id === cargoItem.id)?.qty, cargoQty,
+    'The authoritative bag must retain all seeded cargo before testing dismount');
+  assert.equal(truck.self.special.str, 5, 'The fixture uses the documented base carrying formula at STR 5');
+  assert.equal(Number(truck.self.talentRanks?.specialStr || 0), 0, 'No hidden strength talent in this fixture');
+  const footCapacity = 30 + truck.self.special.str * 8
+    + (truck.self.equipment.backpack === 'backpack' ? 20 : 0)
+    + Number(truck.self.artifactEffects.carryKg || 0);
+  const cargoWeight = inventoryWeight(truck.self);
+  assert(cargoWeight > footCapacity, `Fixture is not overloaded on foot: ${cargoWeight}/${footCapacity}`);
+  assert(cargoWeight <= footCapacity + truckCarryKg,
+    `Fixture exceeds mounted capacity: ${cargoWeight}/${footCapacity + truckCarryKg}`);
+  console.log(`Vehicle cargo preconditions: ${cargoItem.id} x ${cargoQty}, unit ${cargoItem.weight} kg, `
+    + `total ${cargoWeight.toFixed(1)} kg, on foot ${footCapacity.toFixed(1)} kg, mounted ${(footCapacity + truckCarryKg).toFixed(1)} kg.`);
   const cab = await h.socketAck(driver.socket, 'vehicleAction', { action: 'mount' });
   assert(cab.ok && cab.vehicle.itemId === 'armyTruckT4' && cab.vehicle.kind === 'truck', JSON.stringify(cab));
   assert(cab.vehicle.speed < mount.vehicle.speed + 1 && cab.vehicle.turnFullDeg < mount.vehicle.turnFullDeg,
@@ -170,7 +222,7 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
   // Выйти с полным кузовом нельзя: груз пешком не унести.
   const leave = await h.socketAck(driver.socket, 'vehicleAction', { action: 'dismount' });
   assert.equal(leave.ok, false, `a loaded driver must not leave the cab: ${JSON.stringify({ ok: leave.ok, error: leave.error })}`);
-  assert.match(leave.error, /Груз не унести пешком: 1\d\d\.\d\/\d+\.\d кг/);
+  assert(leave.error.startsWith(`Груз не унести пешком: ${cargoWeight.toFixed(1)}/${footCapacity.toFixed(1)} кг`), leave.error);
   assert.equal(leave.self.vehicle?.itemId, 'armyTruckT4', 'the driver stays at the wheel');
   // Снять или сменить транспорт за рулём — тоже выйти.
   for (const [requestId, itemRuntimeId] of [['vehicle-check-truck-off', ''], ['vehicle-check-truck-swap', 'motorcycle']]) {
@@ -182,8 +234,28 @@ async function waitFor(list, predicate, label, timeoutMs = 4000) {
     assert.equal(refused.self.equipmentRuntime.vehicle, 'armyTruckT4', 'the truck stays worn');
     assert.equal(refused.self.vehicle?.itemId, 'armyTruckT4', 'and the driver stays at the wheel');
   }
+  await h.connectAndJoin(accounts.cadence);
+  const shooter = accounts.cadence;
+  const shooterEquip = await h.socketAck(shooter.socket, 'equipmentAction', {
+    requestId: 'vehicle-check-combat-equip', slot: 'vehicle', itemRuntimeId: 'motorcycle',
+    expectedRevision: shooter.join.self.equipmentRevision
+  });
+  assert(shooterEquip.ok, JSON.stringify(shooterEquip));
+  const shot = await h.socketAck(shooter.socket, 'combatAttack', {
+    attackToken: 'vehicle-check-combat-shot', weapon: 'pistol', mode: 'single'
+  });
+  assert(shot.ok && !shot.reused, `the server must accept a real shot: ${JSON.stringify(shot)}`);
+  const combatMount = await h.socketAck(shooter.socket, 'vehicleAction', { action: 'mount' });
+  assert.equal(combatMount.ok, false, 'a shooter cannot call a vehicle for ten seconds');
+  assert.match(combatMount.error, /В бою.*10 с/);
+  h.closeSocket(shooter);
+  await delay(200);
+  await h.connectAndJoin(shooter);
+  const afterReconnect = await h.socketAck(shooter.socket, 'vehicleAction', { action: 'mount' });
+  assert.equal(afterReconnect.ok, false, 'rejoining must not clear the active combat lock');
+  assert.match(afterReconnect.error, /В бою.*\d+ с/);
   console.log(`Vehicle network OK: /health, equip into the vehicle slot, mount/cooldown/dismount events, late join, `
-    + `no attacks from the saddle, unequip and ${knocked.reason} dismount, truck handling and hull, cargo carried only at the wheel.`);
+    + `no attacks from the saddle, accepted shot and reconnect combat lock, unequip and ${knocked.reason} dismount, truck handling and hull, cargo carried only at the wheel.`);
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   Object.values(accounts).forEach(h.closeSocket);
   await h.stopServer();

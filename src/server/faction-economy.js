@@ -46,7 +46,7 @@ function normalizeRecipeCatalog(raw = DEFAULT_RECIPE_DATA) {
 }
 
 function defaultShelfPriority(id = '', target = 1) {
-  if (['water', 'food', 'stim', 'medkit', 'ammo9', 'ammo556', 'shotgunShell', 'energyCell'].includes(id)) return 90;
+  if (['culinaryHerbs', 'food', 'stim', 'medkit', 'ammo9', 'ammo556', 'shotgunShell', 'energyCell'].includes(id)) return 90;
   if (['repairKit', 'antibiotics', 'doctorBag', 'napalm', 'rocketAmmo'].includes(id)) return 78;
   if (['pistol', 'rifle', 'shotgun', 'leather', 'helmet', 'boots', 'backpack'].includes(id)) return 70;
   if (target <= 1) return 58;

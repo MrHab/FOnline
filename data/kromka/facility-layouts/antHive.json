@@ -1,0 +1,274 @@
+{
+  "schema": "roa.facilityExterior.v1",
+  "id": "antHive",
+  "zone": "z_02_08",
+  "width": 36,
+  "depth": 30,
+  "center": {
+    "x": -110,
+    "z": -53
+  },
+  "entrance": {
+    "x": -110,
+    "z": -67
+  },
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md; original location identity, clan/raid/private/faction room rules retained.",
+  "additions": [
+    {
+      "id": "facility_antHive_physical_door",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CableTunnelPortal.prefab",
+      "x": 0,
+      "z": -11,
+      "tags": [
+        "facility-door",
+        "room-entry"
+      ]
+    },
+    {
+      "id": "facility_antHive_vent_-11",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CableTunnelPortal.prefab",
+      "x": -11,
+      "z": 7,
+      "rotY": -20
+    },
+    {
+      "id": "facility_antHive_vent_11",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_CableTunnelPortal.prefab",
+      "x": 11,
+      "z": 7,
+      "rotY": 20
+    },
+    {
+      "id": "facility_antHive_buried_cable_debris_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -12,
+      "z": 3,
+      "rotY": 0
+    },
+    {
+      "id": "facility_antHive_buried_cable_debris_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -11.1,
+      "z": 3.35,
+      "rotY": 23
+    },
+    {
+      "id": "facility_antHive_buried_cable_debris_2",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -10.2,
+      "z": 3.7,
+      "rotY": 46
+    },
+    {
+      "id": "facility_antHive_buried_cable_debris_3",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -9.3,
+      "z": 4.05,
+      "rotY": 69
+    },
+    {
+      "id": "facility_antHive_buried_cable_debris_4",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -8.4,
+      "z": 4.4,
+      "rotY": 92
+    },
+    {
+      "id": "facility_antHive_eroded_edge_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -15,
+      "z": -6,
+      "rotY": 0
+    },
+    {
+      "id": "facility_antHive_eroded_edge_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": 15,
+      "z": -6,
+      "rotY": 37
+    },
+    {
+      "id": "facility_antHive_eroded_edge_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -15,
+      "z": 1,
+      "rotY": 74
+    },
+    {
+      "id": "facility_antHive_eroded_edge_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": 15,
+      "z": 1,
+      "rotY": 111
+    },
+    {
+      "id": "facility_antHive_eroded_edge_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -15,
+      "z": 8,
+      "rotY": 148
+    },
+    {
+      "id": "facility_antHive_eroded_edge_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": 15,
+      "z": 8,
+      "rotY": 185
+    }
+  ],
+  "cables": [],
+  "pipes": [],
+  "earthworks": [
+    {
+      "id": "900_entry",
+      "x": 0,
+      "z": -11,
+      "halfX": 3,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "010_den",
+      "x": 0,
+      "z": 3,
+      "halfX": 7,
+      "halfZ": 7,
+      "height": -1.2,
+      "blend": 8,
+      "shape": "ellipse"
+    },
+    {
+      "id": "850_door_earth_cover",
+      "x": 0,
+      "z": -7,
+      "halfX": 4.4,
+      "halfZ": 3.6,
+      "height": 3.35,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 0,
+        "z": -11,
+        "ignoreAfterRoads": true
+      },
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "960_door_threshold",
+      "x": 0,
+      "z": -12,
+      "halfX": 3.2,
+      "halfZ": 1.4,
+      "height": 0,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 0,
+        "z": -11,
+        "ignoreAfterRoads": true
+      },
+      "blend": 3,
+      "shape": "rectangle",
+      "afterRoads": true
+    },
+    {
+      "id": "800_vent_-11",
+      "x": -11,
+      "z": 7,
+      "halfX": 3,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "850_vent_-11_earth_cover",
+      "x": -12.368080573302676,
+      "z": 10.758770483143634,
+      "halfX": 4.4,
+      "halfZ": 3.6,
+      "height": 3.35,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": -11,
+        "z": 7,
+        "ignoreAfterRoads": true
+      },
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "960_vent_-11_threshold",
+      "x": -10.65797985667433,
+      "z": 6.060307379214091,
+      "halfX": 3.2,
+      "halfZ": 1.4,
+      "height": 0,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": -11,
+        "z": 7,
+        "ignoreAfterRoads": true
+      },
+      "blend": 1,
+      "shape": "rectangle",
+      "afterRoads": true
+    },
+    {
+      "id": "800_vent_11",
+      "x": 11,
+      "z": 7,
+      "halfX": 3,
+      "halfZ": 2,
+      "height": 0,
+      "heightMode": "existing",
+      "blend": 4,
+      "shape": "rectangle"
+    },
+    {
+      "id": "850_vent_11_earth_cover",
+      "x": 12.368080573302676,
+      "z": 10.758770483143634,
+      "halfX": 4.4,
+      "halfZ": 3.6,
+      "height": 3.35,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 11,
+        "z": 7,
+        "ignoreAfterRoads": true
+      },
+      "blend": 6,
+      "shape": "ellipse",
+      "afterRoads": true
+    },
+    {
+      "id": "960_vent_11_threshold",
+      "x": 10.65797985667433,
+      "z": 6.060307379214091,
+      "halfX": 3.2,
+      "halfZ": 1.4,
+      "height": 0,
+      "heightMode": "existing",
+      "heightAnchor": {
+        "x": 11,
+        "z": 7,
+        "ignoreAfterRoads": true
+      },
+      "blend": 1,
+      "shape": "rectangle",
+      "afterRoads": true
+    }
+  ],
+  "foundationMode": "natural",
+  "terrainSegments": 256,
+  "doorway": {
+    "x": -110,
+    "z": -64
+  }
+}

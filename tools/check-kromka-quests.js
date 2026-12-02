@@ -3,6 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const zoneSites = require('../src/server/zone-sites');
 const { advanceQuest, allQuests, chooseQuestOutcome, initialQuestState, objectiveEventMatches, publicQuestJournal, recordQuestObjectiveProgress, repeatableReward, sanitizeQuestState, startQuest, turnInQuest } = require('../src/server/kromka-quests');
 const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/kromka/quests.json'), 'utf8'));
 const npcCatalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/kromka/npcs.json'), 'utf8'));
@@ -74,6 +75,19 @@ assert(!objectiveEventMatches(catalog.objectiveBindings.compare_incompatible_sea
 }), 'The wrong NPC must not satisfy a dialogue condition.');
 
 const authoredObjectiveIds = new Set(allQuests(catalog).flatMap(quest => quest.objectives || []));
+const ironId = 'side_iron_argument';
+const coreBinding = catalog.objectiveBindings.recover_magnetic_core;
+assert(objectiveEventMatches(coreBinding, { source: 'quest_object', anomalyType: 'chime' }));
+assert(!objectiveEventMatches(coreBinding, { source: 'npc_dialogue', actorId: 'avenir_key' }));
+assert(!objectiveEventMatches(coreBinding, { source: 'artifact_pickup', itemId: 'artifactThunderer' }));
+assert(!objectiveEventMatches(coreBinding, { source: 'bolt_discharge', anomalyType: 'chime' }));
+assert(!objectiveEventMatches(coreBinding, { source: 'quest_object', anomalyType: 'pull' }));
+const oldCoreStep = sanitizeQuestState({ version: 3, active: { [ironId]: { objectiveIndex: 2 } } }, catalog);
+assert.equal(publicQuestJournal(oldCoreStep, catalog).mechanic.find(row => row.id === ironId).currentObjective, 'recover_magnetic_core');
+const oldTurnIn = { version: 3, active: { [ironId]: { objectiveIndex: 3, awaitingTurnIn: true } } };
+const grandfathered = turnInQuest(oldTurnIn, ironId, catalog);
+assert.equal(grandfathered.reward.unlock, 'magnetic_bolt');
+assert(!turnInQuest(grandfathered.state, ironId, catalog).ok, 'Historical completion cannot pay twice.');
 for (const objectiveId of authoredObjectiveIds) {
   const binding = catalog.objectiveBindings?.[objectiveId];
   if (['dialogue', 'allies'].includes(String(binding.type || ''))) {
@@ -91,9 +105,27 @@ for (const objectiveId of authoredObjectiveIds) {
     assert(binding.locationId, `${objectiveId}: object binding needs a location.`);
     assert((binding.objectIds || []).length >= Number(binding.required || 1), `${objectiveId}: not enough bound objects.`);
     const location = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../data/locations/${binding.locationId}.json`), 'utf8'));
+    // Integrated sites keep their physical authored objects in the host sector.
+    // The site tag proves this is the same location's object, not a coincident ID.
+    const hostZone = location.site?.zone
+      ? JSON.parse(fs.readFileSync(path.resolve(__dirname, `../data/zones/authored/${location.site.zone}.json`), 'utf8'))
+      : null;
+    const site = hostZone && zoneSites.normalizeSites(hostZone.sites).find(row => row.id === binding.locationId);
+    if (hostZone) assert(site, `${binding.locationId}: integrated site is absent from its host sector.`);
     for (const objectId of binding.objectIds || []) {
-      const row = (location.objects || []).find(object => String(object.id || '') === objectId);
-      assert(row, `${objectiveId}: authored object ${objectId} is absent from ${binding.locationId}.`);
+      const archived = (location.objects || []).filter(object => String(object.id || '') === objectId);
+      const physical = (hostZone?.objects || []).filter(object => String(object.id || '') === objectId);
+      if (hostZone) assert(archived.length === 0 && physical.length === 1,
+        `${objectiveId}: integrated object ${objectId} must exist only in its host sector.`);
+      assert(archived.length + physical.length === 1,
+        `${objectiveId}: authored object ${objectId} must exist exactly once in ${binding.locationId} or its host sector.`);
+      const row = archived[0] || physical[0];
+      if (physical.length) {
+        assert(row.site === binding.locationId && row.tags?.includes(`site-${binding.locationId}`),
+          `${objectId}: physical quest object does not belong to ${binding.locationId}.`);
+        assert(zoneSites.siteContains(site, row.position?.x, row.position?.z),
+          `${objectId}: physical quest object lies outside its integrated site.`);
+      }
       assert.equal(String(row.interactive?.questObjective || ''), objectiveId, `${objectId}: wrong quest objective binding.`);
     }
   }
@@ -166,8 +198,11 @@ for (const quest of catalog.campaign) {
     campaignState = campaignResult.state;
   }
   assert(campaignState.completed[quest.id], `${quest.id}: stage did not complete.`);
+  const completedRow = publicQuestJournal(campaignState, catalog).campaign.find(row => row.id === quest.id);
+  const selected = quest.outcomes?.[0];
+  const selectedLabel = typeof selected === 'string' ? catalog.outcomeLabels[selected] : selected?.label;
+  assert.strictEqual(completedRow.outcomeLabel, selectedLabel || '', `${quest.id}: completed journal outcome label differs from the chosen outcome.`);
   if (quest.giverNpcId || quest.npcId) {
-    const completedRow = publicQuestJournal(campaignState, catalog).campaign.find(row => row.id === quest.id);
     assert.equal(completedRow.dialogue, catalog.questDialogues[quest.id].after,
       `${quest.id}: completed dialogue did not reach the player journal.`);
   }
@@ -231,6 +266,8 @@ result = startQuest(state, 'uprava_ration_unit', catalog, { reputation: { uprava
 for (const objective of catalog.factionQuests[0].objectives) state = advanceQuest(state, 'uprava_ration_unit', { action: objective, authoritative: true }, catalog, 5).state;
 result = chooseQuestOutcome(state, 'uprava_ration_unit', 'replace_report', catalog, 6);
 assert(result.completed && result.outcomeTag === 'uprava_ration_unit:replace_report');
+const rationRow = publicQuestJournal(result.state, catalog).factions.uprava.find(row => row.id === 'uprava_ration_unit');
+assert.strictEqual(rationRow.outcomeLabel, catalog.outcomeLabels.replace_report, 'Journal must show the authored label for the chosen ration outcome.');
 assert(result.reward && !chooseQuestOutcome(result.state, 'uprava_ration_unit', 'replace_report', catalog, 7).ok, 'Outcome and unique reward resolve once.');
 
 const repeat1 = repeatableReward(result.state, 'escort_supplies', catalog);
@@ -274,9 +311,9 @@ assert(reachable >= 9,
 
 // Опыт обязан доехать до персонажа, а не остаться числом в каталоге.
 const serverSource = fs.readFileSync(path.resolve(__dirname, '../server.js'), 'utf8');
-assert(serverSource.includes('const questXp = Math.max(0, Math.floor(Number(reward.xp || 0)));')
-  && serverSource.includes('serverGrantXp(player, questXp)'),
-  'server.js не начисляет опыт за задание');
+// Reward execution is checked against the real server functions, including
+// premium, stock, overflow and replay, without matching an implementation line.
+require('./check-quest-reward-market');
 
 assert(Number(repeat1.reward.xp || 0) > 0 && Number(repeat2.reward.xp || 0) < Number(repeat1.reward.xp),
   'Повторяемый контракт обязан платить опытом по затухающей кривой');

@@ -7,11 +7,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const sectorTerrain = require('../src/server/sector-terrain');
+const { MovementBatchContext } = require('../src/server/movement-batch-context');
 const { readTieredCatalogs, buildTieredCatalogs } = require('../src/server/kromka-tiers');
 const {
   normalizeVehicleCatalog,
   vehicleForItem,
   vehicleMountRefusal,
+  vehicleCombatRemainingMs,
   vehicleToggleRefusal,
   publicMountedVehicle,
   mountedVehicleState,
@@ -142,6 +145,13 @@ assert(!('tierRange' in items.items.find(item => item.id === 'motorcycle')), 'ti
 const now = 1_000_000;
 const ready = { vehicle: motorcycle, inRoom: true, lastToggleAt: 0, now };
 assert.equal(vehicleMountRefusal(ready), '', 'a conscious rider with a worn motorcycle may mount');
+assert.equal(vehicleCombatRemainingMs({ ...ready, lastAttackAt: now - 1 }), 9999);
+assert.match(vehicleMountRefusal({ ...ready, lastAttackAt: now - 1 }), /В бою.*10 с/);
+assert.equal(vehicleCombatRemainingMs({ ...ready, lastAttackAt: now - 10_000 }), 0);
+assert.equal(vehicleMountRefusal({ ...ready, lastAttackAt: now - 10_000 }), '', 'mount allowed at the exact ten-second boundary');
+assert.equal(vehicleCombatRemainingMs({ ...ready, lastAttackAt: now - 9000, lastDamageAt: now - 2000 }), 8000,
+  'incoming damage extends the combat lock');
+assert.equal(vehicleCombatRemainingMs({ ...ready, lastAttackAt: 'invalid', lastDamageAt: now - 500 }), 9500);
 assert.match(vehicleMountRefusal({ ...ready, vehicle: null }), /слот «Транспорт»/);
 assert.match(vehicleMountRefusal({ ...ready, downed: true }), /Без сознания/);
 assert.match(vehicleMountRefusal({ ...ready, dead: true }), /Без сознания/);
@@ -174,11 +184,28 @@ function functionSource(name) {
 }
 // Комната «wall» — стена по x = 5 (всё, что заходит за неё, упирается).
 const WALL_X = 5;
+// Real batch preparation/context; only the fixture's fixed wall geometry is synthetic.
+// No speculative worker result is supplied, so ordinary collision checks remain authoritative.
+const movementBatchContext = new MovementBatchContext();
+const movementIo = { movementBatchRunning: false, movementGeometry: null };
+const wallLocation = { id: 'wall', version: 1, seed: 1, objects: [],
+  playableBounds: { minX: -140, minZ: -140, width: 280, height: 280 } };
+const wallRoom = { id: 'wall', locationId: 'wall', tileDims: { w: 140, h: 140 },
+  map: [], environmentVersion: 1, staticCollisionKey: 'wall', staticCollisionObjects: [] };
 const context = vm.createContext({
   PLAYER_SPEED: 7,
   PLAYER_COLLISION_RADIUS: 0.48,
   clamp: (value, min, max) => Math.max(min, Math.min(max, Number(value))),
-  rooms: new Map([['wall', { id: 'wall' }]]),
+  rooms: new Map([['wall', wallRoom]]),
+  io: movementIo,
+  movementBatchContext,
+  LOCATIONS: { wall: wallLocation, settlement: wallLocation },
+  normalizeLocationId: id => id,
+  roomTileDims: room => room.tileDims,
+  normalizedLocationPlayableBounds: location => ({ ...location.playableBounds }),
+  roomStaticCollisionObjects: room => room.staticCollisionObjects,
+  sectorTerrain,
+  roomLocation: () => wallLocation,
   playerWorldExtent: () => 140,
   isArtifactStunned: () => false,
   serverArtifactEffects: () => ({ speedPct: 0 }),
@@ -192,6 +219,7 @@ const context = vm.createContext({
   vehicleHullCircles
 });
 vm.runInContext(`${functionSource('clampPlayerVelocity')}\n${functionSource('serverVehicleHullPenalty')}\n`
+  + `${functionSource('prepareMovementRoom')}\n`
   + `${functionSource('serverApplyMovementProposal')}\n`
   + 'this.api = { clampPlayerVelocity, serverApplyMovementProposal };', context);
 const { clampPlayerVelocity, serverApplyMovementProposal } = context.api;
@@ -242,6 +270,41 @@ const stuck = driver({ x: WALL_X - noseAhead + 0.3 });
 serverApplyMovementProposal(stuck, { x: stuck.x - 0.5, z: 0, angle: Math.PI / 2 }, 1150);
 assert(stuck.x < WALL_X - noseAhead, 'a hull pressed into the wall backs out');
 
+// The same movement/hull decisions must hold inside the network movement batch.
+// Exercise actual prepareMovementRoom, cache reuse, invalidation and end-of-slice cleanup.
+const batchCases = [
+  [() => driver({ x: nearWall }), { x: nearWall + 1, z: 0, angle: Math.PI / 2 }],
+  [() => driver({ x: nearWall }), { x: nearWall + 0.4, z: 0, angle: Math.PI / 2 }],
+  [() => actor({ roomId: 'wall', x: nearWall }), { x: nearWall + 1, z: 0 }],
+  [() => driver({ x: -3, angle: 0 }), { x: -3, z: 0.5, angle: -Math.PI / 2 }],
+  [() => actor({ roomId: 'wall' }), { x: 40, z: 0 }]
+];
+const movementResult = ([createPlayer, proposal]) => {
+  const player = createPlayer();
+  const result = serverApplyMovementProposal(player, proposal, 1150);
+  return JSON.parse(JSON.stringify({ result, x: player.x, z: player.z,
+    lastMovementProposalAt: player.lastMovementProposalAt }));
+};
+const unbatchedResults = batchCases.map(movementResult);
+assert.equal(wallRoom.movementContext, undefined, 'ordinary proposals do not attach a batch context');
+movementBatchContext.begin();
+movementIo.movementBatchRunning = true;
+try {
+  assert.deepEqual(batchCases.map(movementResult), unbatchedResults,
+    'batch preparation must preserve actual vehicle/walker collision and movement-budget decisions');
+  assert.equal(wallRoom.movementContext.read().locationId, 'wall', 'batch uses the actual room location');
+  assert.equal(movementBatchContext.metrics().prepared, 1, 'one unchanged room is prepared once per batch');
+  assert(movementBatchContext.metrics().reused >= batchCases.length, 'successive proposals reuse room preparation');
+  wallRoom.environmentVersion += 1;
+  assert.deepEqual(movementResult(batchCases[0]), unbatchedResults[0], 'changed room still stops the truck at the wall');
+  assert.equal(movementBatchContext.metrics().invalidated, 1, 'a live environment change invalidates preparation');
+  assert.equal(movementBatchContext.metrics().prepared, 2, 'changed room geometry is prepared again');
+} finally {
+  movementIo.movementBatchRunning = false;
+  movementBatchContext.end();
+}
+assert.equal(wallRoom.movementContext, undefined, 'batch end removes the room context');
+
 // Грузоподъёмность — те самые функции из server.js: транспорт прибавляет свой
 // carryKg, только пока игрок за рулём; надетый в слот, но пешком — ничего.
 const carryContext = vm.createContext({
@@ -253,10 +316,15 @@ const carryContext = vm.createContext({
   vehicleForItem,
   vehicleCarryKg
 });
-vm.runInContext(`${functionSource('serverCarryCapacity')}\n${functionSource('serverMountedVehicleDefinition')}\n`
+vm.runInContext(`${functionSource('serverHasTrait')}\n${functionSource('serverCarryCapacity')}\n${functionSource('serverMountedVehicleDefinition')}\n`
   + `${functionSource('serverOnFootOverload')}\n`
   + 'this.carry = serverCarryCapacity; this.overload = serverOnFootOverload;', carryContext);
 const walkingCapacity = carryContext.carry({ equipment: {} });
+for (const traits of [['porterStart'], ['traderStart'], ['porterStart', 'traderStart']]) {
+  assert.equal(carryContext.carry({ traits }), walkingCapacity + 8, 'The porter carry bonus must apply exactly once');
+  assert.equal(carryContext.carry({ traits, equipment: { backpack: 'backpack' } }), walkingCapacity + 28,
+    'The porter bonus must stack with a backpack');
+}
 for (const row of catalog.vehicles) {
   assert.equal(carryContext.carry({ equipment: { vehicle: row.itemId } }), walkingCapacity,
     `${row.itemId} worn on foot must not carry anything`);
@@ -270,4 +338,4 @@ assert.equal(carryContext.overload({ ...loadedCab, weight: walkingCapacity }), n
 
 console.log(`Vehicles OK: ${catalog.vehicles.length} vehicle(s) in 4 groups, motorcycle ${motorcycle.speed} m/s, tier ladder, `
   + 'hull chains, hull vs wall on move and turn, mount refusals, public state with handling, carry at the wheel only '
-  + 'and the saddle movement budget.');
+  + 'and the saddle movement budget; real batch preparation/reuse/invalidation preserves movement decisions.');

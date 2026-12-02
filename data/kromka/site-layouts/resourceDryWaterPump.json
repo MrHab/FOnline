@@ -1,0 +1,472 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceDryWaterPump",
+  "site": {
+    "id": "resourceDryWaterPump",
+    "zone": "z_10_11",
+    "name": "Водозабор «Сухой»",
+    "kind": "resource",
+    "safe": false,
+    "center": {
+      "x": -66,
+      "z": 42
+    },
+    "size": {
+      "x": 64,
+      "z": 56
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4,
+    "points": [
+      {
+        "x": -86,
+        "z": 53,
+        "r": 4
+      }
+    ]
+  },
+  "approach": {
+    "x": 0,
+    "z": -34
+  },
+  "objects": [
+    {
+      "id": "pump_house",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": -23,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Насосная резервной ветви"
+    },
+    {
+      "id": "reservoir",
+      "prefab": "SM_Bld_WaterTank_01",
+      "x": 18,
+      "z": 12,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Резервуар очищенной воды"
+    },
+    {
+      "id": "filter_0",
+      "prefab": "SM_Prop_Barrel_Water_01",
+      "x": -3,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Фильтровальная колонна"
+    },
+    {
+      "id": "filter_1",
+      "prefab": "SM_Prop_Barrel_Water_01",
+      "x": 0.20000000000000018,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Фильтровальная колонна"
+    },
+    {
+      "id": "filter_2",
+      "prefab": "SM_Prop_Barrel_Water_01",
+      "x": 3.4000000000000004,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Фильтровальная колонна"
+    },
+    {
+      "id": "filter_3",
+      "prefab": "SM_Prop_Barrel_Water_01",
+      "x": 6.600000000000001,
+      "z": 3,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Фильтровальная колонна"
+    },
+    {
+      "id": "filter_valve_0",
+      "prefab": "SM_Prop_Pipe_Valve_01",
+      "x": -3,
+      "z": 1.5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Кран фильтровального узла"
+    },
+    {
+      "id": "filter_valve_1",
+      "prefab": "SM_Prop_Pipe_Valve_01",
+      "x": 0.20000000000000018,
+      "z": 1.5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Кран фильтровального узла"
+    },
+    {
+      "id": "filter_valve_2",
+      "prefab": "SM_Prop_Pipe_Valve_01",
+      "x": 3.4000000000000004,
+      "z": 1.5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Кран фильтровального узла"
+    },
+    {
+      "id": "filter_valve_3",
+      "prefab": "SM_Prop_Pipe_Valve_01",
+      "x": 6.600000000000001,
+      "z": 1.5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Кран фильтровального узла"
+    },
+    {
+      "id": "outlet_pipe_0",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": 1,
+      "z": -13,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Выходная магистраль"
+    },
+    {
+      "id": "outlet_pipe_1",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": 7.5,
+      "z": -13,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Выходная магистраль"
+    },
+    {
+      "id": "outlet_pipe_2",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": 14,
+      "z": -13,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Выходная магистраль"
+    },
+    {
+      "id": "broken_pipe",
+      "prefab": "SM_Prop_Pipes_Rusted_02",
+      "x": 24,
+      "z": -13,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Разорванный конец резервной линии"
+    },
+    {
+      "id": "intake_housing",
+      "prefab": "SM_Env_StormCanal_Pipe_End_01",
+      "x": -91,
+      "z": 53,
+      "y": -1,
+      "rotY": 90,
+      "centered": true,
+      "role": "structure",
+      "name": "Водоприёмник ветви Каскада",
+      "tags": [
+        "water",
+        "water-intake",
+        "canal"
+      ]
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": -9,
+      "z": -18,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": -7.2,
+      "z": -18,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -7,
+      "z": -19,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ящик водозабора"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "drypump_cargo_crate",
+      "name": "Ящик водозабора",
+      "tier": "survival",
+      "tx": 8,
+      "tz": 10,
+      "x": -7,
+      "y": 0.1,
+      "z": -19,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "culinaryHerbs",
+          "qty": 6
+        },
+        {
+          "id": "ore",
+          "qty": 2
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 76.53704985168949
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -20,
+      "distance": 26
+    },
+    {
+      "label": "river-intake",
+      "x": -86,
+      "z": 53,
+      "distance": 35
+    }
+  ],
+  "notes": "Повреждённая резервная ветвь Каскада: забор воды, насосная, четыре фильтра, резервуар и видимый разрыв выходной магистрали. Рабочий обход по сухой стороне.",
+  "cables": [
+    {
+      "id": "filter_supply",
+      "points": [
+        {
+          "x": -19,
+          "y": 0.6,
+          "z": 19
+        },
+        {
+          "x": -10,
+          "y": 0.6,
+          "z": 19
+        },
+        {
+          "x": -10,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": -3,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": 7,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": 12,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": 12,
+          "y": 0.6,
+          "z": 12
+        },
+        {
+          "x": 14,
+          "y": 0.6,
+          "z": 12
+        }
+      ],
+      "radius": 0.18
+    },
+    {
+      "id": "reservoir_outlet",
+      "radius": 0.18,
+      "points": [
+        {
+          "x": 18,
+          "y": 0.6,
+          "z": 8
+        },
+        {
+          "x": 18,
+          "y": 0.6,
+          "z": 5
+        },
+        {
+          "x": 20,
+          "y": 0.6,
+          "z": 5
+        },
+        {
+          "x": 20,
+          "y": 0.6,
+          "z": -13
+        },
+        {
+          "x": 17,
+          "y": 0.6,
+          "z": -13
+        }
+      ]
+    },
+    {
+      "id": "filter_valve_link_0",
+      "radius": 0.18,
+      "points": [
+        {
+          "x": -3,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": -3,
+          "y": 0.6,
+          "z": 1.5
+        }
+      ]
+    },
+    {
+      "id": "filter_valve_link_1",
+      "radius": 0.18,
+      "points": [
+        {
+          "x": 0.20000000000000018,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": 0.20000000000000018,
+          "y": 0.6,
+          "z": 1.5
+        }
+      ]
+    },
+    {
+      "id": "filter_valve_link_2",
+      "radius": 0.18,
+      "points": [
+        {
+          "x": 3.4000000000000004,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": 3.4000000000000004,
+          "y": 0.6,
+          "z": 1.5
+        }
+      ]
+    },
+    {
+      "id": "filter_valve_link_3",
+      "radius": 0.18,
+      "points": [
+        {
+          "x": 6.600000000000001,
+          "y": 0.6,
+          "z": 3
+        },
+        {
+          "x": 6.600000000000001,
+          "y": 0.6,
+          "z": 1.5
+        }
+      ]
+    }
+  ],
+  "pipes": [
+    {
+      "id": "river_intake",
+      "followGround": true,
+      "radius": 0.24,
+      "points": [
+        {
+          "x": -91,
+          "z": 53,
+          "y": 0.14,
+          "waterLevel": true
+        },
+        {
+          "x": -86,
+          "z": 53,
+          "y": 0.5
+        },
+        {
+          "x": -73,
+          "z": 47,
+          "y": 0.5
+        },
+        {
+          "x": -48,
+          "z": 32,
+          "y": 0.5
+        },
+        {
+          "x": -26.82,
+          "z": 19,
+          "y": 0.6
+        }
+      ]
+    }
+  ],
+  "foundationWaterBlend": 8
+}

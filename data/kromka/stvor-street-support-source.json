@@ -1,0 +1,56 @@
+{
+  "schema": "roa.authoredStvorSavedGroundSource.v1",
+  "ownerLocationId": "sluiceCity",
+  "ownerZoneId": "z_08_13",
+  "scene": {
+    "path": "unity-client/Assets/Scenes/Kromka/Locations/sluiceCity.unity",
+    "sha256": "3ec95238072b3b976ef91c7096c7fde38881fea1a6c1ff0ef868d3fbcfd0e250"
+  },
+  "meshAsset": {
+    "path": "unity-client/Assets/Art/Kromka/StvorStreetProfiles/Geometry.asset",
+    "sha256": "36dc036eb2a6acea70413b203a2bbcfea64077b305893cabe6807293b55c717c"
+  },
+  "profileResource": {
+    "path": "unity-client/Assets/Resources/RealmOfAshes/RuntimeSectors/sluiceCity.json",
+    "sha256": "f19554f20df36de424626a74ab2e19667357f73e6e0391b8882c78bb43aab88a"
+  },
+  "meshReference": "{fileID: -7643491988249754887, guid: 5eaaeb2d470c350439949399fdcfdf40, type: 2}",
+  "meshIdentity": "5eaaeb2d470c350439949399fdcfdf40:-7643491988249754887",
+  "frameBits": [
+    1065353216,
+    0,
+    0,
+    0,
+    0,
+    1065353216,
+    0,
+    0,
+    0,
+    0,
+    1065353216,
+    0,
+    0,
+    0,
+    0,
+    1065353216
+  ],
+  "fullNativeGroundFingerprint": "e72ef73a1520439289c249ccb67fbf507408ed1f6a26199cfbabddc1be5bee4e",
+  "vertexCount": 192699,
+  "indexCount": 409899,
+  "dataInputFiles": {
+    "layout": "data/kromka/stvor-infrastructure-layout.json",
+    "parking": "data/kromka/stvor-warehouse-parking.json",
+    "definition": "data/locations/sluiceCity.json"
+  },
+  "unchangedGroundContinuation": {
+    "kind": "EXACT_UNCHANGED_GROUND_TWO_BANK_FACADE_COLLIDERS",
+    "receiptSHA256": "52deaf670ce6a970f964796c8042fb3578e5998738df82654cadc9ae8c8e253f",
+    "priorGroundSHA256": "e236dff47fe5f6cf5748bc3db99816047bf568a919a1f00f22ecc92544a358af",
+    "priorRecipeSHA256": "79614d14d272136d90b4172442428cc331d056d85ffa40cd541b693062de599e",
+    "previousPublication": {
+      "groundSHA256": "fac82c8478383ee07fd19fc9e39434c06c445745754731ab2a9a7138f9c37f8c",
+      "sourceSHA256": "2bd7121fadf77cfd3128f5e1e1b466280b309d0f0d2487d999ae6f038f584ea1",
+      "receiptSHA256": "51c878276d9f5bf1f0bd436cac8418072c2c4f1a08b75ca6b060a0674005a1f0"
+    }
+  }
+}

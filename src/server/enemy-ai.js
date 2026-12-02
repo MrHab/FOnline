@@ -226,7 +226,7 @@ function segmentIntersectsRotatedBlocker(fromX, fromZ, toX, toZ, blocker, radius
 
 function npcAttackTelegraph(actor = {}, weapon = {}, options = {}) {
   if (actor.dead || String(actor.aiState || "") !== "attack") return null;
-  const targetId = String(actor.targetId || "").slice(0, 96);
+  const targetId = String(actor.creatureWindup?.targetId || actor.targetId || actor.factionTargetId || "").slice(0, 96);
   if (!targetId) return null;
 
   const ranged = !!weapon.ammoType;
@@ -385,7 +385,7 @@ function npcMeleeFormationSlot(index, count, contactRadius, attackRange, seed = 
 /**
  * Preserve melee engagement slots while the set of attackers changes.  A
  * sorted-per-frame index makes every remaining NPC choose a different point
- * whenever somebody joins, dies or retreats; the resulting crossovers are
+ * whenever somebody joins, dies or leaves combat; the resulting crossovers are
  * especially visible at point-blank range.  Existing valid reservations keep
  * their index and only a newcomer receives the lowest free one.
  */

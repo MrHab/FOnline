@@ -42,9 +42,16 @@ function operationStatusForPhase(phase = '') {
   return 'active';
 }
 
+function hasWorldOperation(input) {
+  return input && typeof input === 'object' && (input.id || input.kind || input.schema || input.assignment?.assigneeId);
+}
+
+function isWorldOperationActive(input) {
+  return Boolean(hasWorldOperation(input)) && !WORLD_OPERATION_TERMINAL_PHASES.has(String(input.phase || ''));
+}
+
 function normalizeWorldOperation(input = {}, worldHour = 0) {
-  if (!input || typeof input !== 'object') return null;
-  if (!input.id && !input.kind && !input.schema && !input.assignment?.assigneeId) return null;
+  if (!hasWorldOperation(input)) return null;
   const createdHour = finiteHour(input.createdHour, worldHour);
   const phase = WORLD_OPERATION_PHASES.has(String(input.phase || ''))
     ? String(input.phase)
@@ -264,6 +271,7 @@ function normalizeWorldTask(input = {}, worldHour = 0) {
     createdHour,
     expiresHour,
     completedHour: Number.isFinite(Number(input.completedHour)) ? Number(input.completedHour) : 0,
+    completedAt: Math.max(0, Math.floor(Number(input.completedAt || 0))),
     priority: clamp(input.priority ?? 1, 0, 5),
     reward: {
       xp: Math.max(0, Math.floor(Number(reward.xp || 0))),
@@ -278,6 +286,7 @@ module.exports = {
   WORLD_OPERATION_SCHEMA,
   createPatrolOperation,
   createSupplyOperation,
+  isWorldOperationActive,
   normalizeWorldOperation,
   transitionWorldOperation,
   worldOperationStage,

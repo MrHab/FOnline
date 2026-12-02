@@ -1,0 +1,531 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceIronMine",
+  "site": {
+    "id": "resourceIronMine",
+    "zone": "z_02_12",
+    "name": "Шахта «Три смены»",
+    "kind": "resource",
+    "safe": false,
+    "center": {
+      "x": 110,
+      "z": -32
+    },
+    "size": {
+      "x": 76,
+      "z": 68
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -40
+  },
+  "objects": [
+    {
+      "id": "original_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_OreFace.prefab",
+      "x": 0,
+      "z": 18,
+      "y": -0.22222,
+      "rotY": 0,
+      "centered": true,
+      "role": "landmark",
+      "name": "resourceIronMine-cut-face EDITABLE",
+      "stableId": "resourceIronMine-cut-face",
+      "sourceObjectId": "resourceIronMine-cut-face",
+      "tags": [
+        "quarry",
+        "resource",
+        "top-readable"
+      ],
+      "serverMetadata": {
+        "model": "quarry_face",
+        "name": "resourceIronMine-cut-face EDITABLE",
+        "role": "landmark",
+        "tags": [
+          "quarry",
+          "resource",
+          "top-readable"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_1",
+      "prefab": "SM_Env_Rock_01",
+      "x": -11,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Рудная жила",
+      "stableId": "iron_ore_01",
+      "sourceObjectId": "iron_ore_01",
+      "tags": [
+        "resource",
+        "ore"
+      ],
+      "serverMetadata": {
+        "model": "oreOutcrop",
+        "name": "Рудная жила",
+        "tags": [
+          "resource",
+          "ore"
+        ],
+        "resourceType": "ore",
+        "hp": 6,
+        "maxHp": 6,
+        "role": "scenery",
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "original_2",
+      "prefab": "SM_Env_Rock_01",
+      "x": 11,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Рудная жила",
+      "stableId": "iron_ore_02",
+      "sourceObjectId": "iron_ore_02",
+      "tags": [
+        "resource",
+        "ore"
+      ],
+      "serverMetadata": {
+        "model": "oreOutcrop",
+        "name": "Рудная жила",
+        "tags": [
+          "resource",
+          "ore"
+        ],
+        "resourceType": "ore",
+        "hp": 5,
+        "maxHp": 5,
+        "role": "scenery",
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "headframe",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_MineHeadframe.prefab",
+      "x": 0,
+      "z": -4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Старый копёр и подъёмный канат",
+      "tags": [
+        "mine",
+        "hoist",
+        "industrial"
+      ]
+    },
+    {
+      "id": "conveyor",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_OreConveyor.prefab",
+      "x": -18,
+      "z": 3,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Конвейер выгрузки руды",
+      "tags": [
+        "industrial",
+        "conveyor"
+      ]
+    },
+    {
+      "id": "dispatch_hut",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 22,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Учёт погрузки и сменный инструмент"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 10,
+      "z": -28,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 11.8,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "shift_shelter",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": -13,
+      "z": -29,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Бытовой участок смены"
+    },
+    {
+      "id": "spoil_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 19,
+      "y": 0,
+      "rotY": 31,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 24,
+      "y": 0,
+      "rotY": 62,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 24,
+      "y": 0,
+      "rotY": 93,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 29,
+      "y": 0,
+      "rotY": 124,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 29,
+      "y": 0,
+      "rotY": 155,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "graded_aggregate_0",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 13,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_1",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 16,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_2",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 19,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_3",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 22,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_4",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 13,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_5",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 16,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_6",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 19,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_7",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 22,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 17,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ящик третьей смены"
+    },
+    {
+      "id": "container_visual_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 9,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Короб у конвейера"
+    },
+    {
+      "id": "aggregate_receiver",
+      "prefab": "SM_Prop_Skip_Large_01",
+      "x": -18,
+      "z": -6,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Приёмный бункер под выпуском конвейера"
+    },
+    {
+      "id": "receiver_stock_0",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -15,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_1",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -12,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_2",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -9,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_3",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -6,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "loading_osyp",
+      "prefab": "SM_Env_Rock_02",
+      "x": -18,
+      "z": 14,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Каменная осыпь забоя у загрузочного бункера"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "mine_shift_crate",
+      "name": "Ящик третьей смены",
+      "tier": "tools",
+      "tx": 13,
+      "tz": 10,
+      "x": 17,
+      "y": 0.1,
+      "z": -28,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 1
+        },
+        {
+          "id": "ore",
+          "qty": 4
+        },
+        {
+          "id": "culinaryHerbs",
+          "qty": 2
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    },
+    {
+      "id": "mine_conveyor_box",
+      "name": "Короб у конвейера",
+      "tier": "basic",
+      "tx": 28,
+      "tz": 13,
+      "x": 9,
+      "y": 0.1,
+      "z": -28,
+      "rotationY": 0,
+      "locked": true,
+      "lockDifficulty": "easy",
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 10
+        },
+        {
+          "id": "weaponParts",
+          "qty": 2
+        },
+        {
+          "id": "silver",
+          "qty": 12
+        }
+      ],
+      "visual": "container_visual_1",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 91.78235124467012
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -26,
+      "distance": 26
+    }
+  ],
+  "notes": "Шахта Три смены: геологический фронт, шахтный ворот и настоящий копёр с подъёмным канатом, выгрузка на конвейер, площадка смены и приём руды.",
+  "earthworks": [
+    {
+      "id": "cut_floor",
+      "x": 0,
+      "z": -1,
+      "halfX": 24,
+      "halfZ": 18,
+      "shape": "rectangle",
+      "height": -3,
+      "blend": 6
+    }
+  ],
+  "loadingContactRevision": 1
+}

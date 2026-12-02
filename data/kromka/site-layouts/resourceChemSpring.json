@@ -1,0 +1,345 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceChemSpring",
+  "site": {
+    "id": "resourceChemSpring",
+    "zone": "z_07_04",
+    "name": "Сток 4-Б",
+    "kind": "resource",
+    "safe": false,
+    "center": {
+      "x": 118,
+      "z": 120
+    },
+    "size": {
+      "x": 60,
+      "z": 56
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -34
+  },
+  "objects": [
+    {
+      "id": "drain_pipe",
+      "prefab": "SM_Env_StormCanal_Pipe_End_01",
+      "x": -16,
+      "z": 15,
+      "y": -1,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Сливная труба загрязнённого дренажа",
+      "tags": [
+        "water",
+        "water-intake",
+        "canal"
+      ]
+    },
+    {
+      "id": "waste_line_0",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -10,
+      "z": 20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ветвь загрязнённого дренажа"
+    },
+    {
+      "id": "waste_line_1",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": -3.5,
+      "z": 20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ветвь загрязнённого дренажа"
+    },
+    {
+      "id": "waste_line_2",
+      "prefab": "SM_Prop_Pipes_Rusted_01",
+      "x": 3,
+      "z": 20,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Ветвь загрязнённого дренажа"
+    },
+    {
+      "id": "reagent_0",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 7,
+      "z": -4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "reagent_1",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 11,
+      "z": -4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "reagent_2",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 15,
+      "z": -4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "reagent_3",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 7,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "reagent_4",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 11,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "reagent_5",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 15,
+      "z": 0,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "reagent_6",
+      "prefab": "SM_Prop_Barrel_Warning_01",
+      "x": 7,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Реагенты обслуживающего участка"
+    },
+    {
+      "id": "filter_remnant",
+      "prefab": "SM_Prop_Pipes_Valves_01",
+      "x": -2,
+      "z": 16,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Остаток фильтровального узла"
+    },
+    {
+      "id": "sampling_shelter",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": 15,
+      "z": -17,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Сухое место отбора проб"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 4,
+      "z": -17,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 5.8,
+      "z": -17,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 14,
+      "z": -4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ящик с реактивами"
+    },
+    {
+      "id": "container_visual_1",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": -13,
+      "z": -13,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Короб у сливной трубы"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "chemspring_barrel_crate",
+      "name": "Ящик с реактивами",
+      "tier": "medical",
+      "tx": 21,
+      "tz": 15,
+      "x": 14,
+      "y": 0.1,
+      "z": -4,
+      "rotationY": 0,
+      "locked": true,
+      "lockDifficulty": "medium",
+      "loot": [
+        {
+          "id": "chemicals",
+          "qty": 6
+        },
+        {
+          "id": "medicine",
+          "qty": 3
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    },
+    {
+      "id": "chemspring_drain_box",
+      "name": "Короб у сливной трубы",
+      "tier": "wasteland",
+      "tx": 28,
+      "tz": 21,
+      "x": -13,
+      "y": 0.1,
+      "z": -13,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "chemicals",
+          "qty": 3
+        },
+        {
+          "id": "ore",
+          "qty": 3
+        }
+      ],
+      "visual": "container_visual_1",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 73.8658243032595
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -20,
+      "distance": 26
+    }
+  ],
+  "notes": "Сток 4-Б: загрязнённый дренаж в низине, сливная труба, отстойник, остатки фильтра и реагенты; ящики на сухой обслуживающей стороне.",
+  "earthworks": [
+    {
+      "id": "drain_basin",
+      "x": -14,
+      "z": 8,
+      "halfX": 8,
+      "halfZ": 6,
+      "shape": "ellipse",
+      "height": -1.2,
+      "blend": 7
+    }
+  ],
+  "water": [
+    {
+      "id": "settling_pond",
+      "surfaceFilm": {
+        "x": -16, "z": 15, "halfX": 9, "halfZ": 11,
+        "color": [0.22, 0.23, 0.10, 0.78]
+      },
+      "x": -14,
+      "z": 8,
+      "halfX": 20,
+      "halfZ": 16,
+      "height": -0.45
+    }
+  ],
+  "cables": [],
+  "pipes": [
+    {
+      "id": "waste_outfall_link",
+      "radius": 0.18,
+      "points": [
+        {
+          "x": -10,
+          "y": 0.65,
+          "z": 20
+        },
+        {
+          "x": -16,
+          "y": 0.65,
+          "z": 20
+        },
+        {
+          "x": -16,
+          "y": 0.14,
+          "z": 15,
+          "waterLevel": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,31 @@
 'use strict';
+const { canonicalStation } = require('./retired-repair-station');
 
 const { usesAuthoredWorldSites, authoredNodeForSite, authoredSiteName, isPlacedWorldSite,
   archiveUnplacedWorldSites } = require('./authored-world-sites');
 
 const path = require('path');
+const { createHash } = require('node:crypto');
+const worldRetirementBase = require('./world-money-retirement');
+const worldItemFlows = require('./world-item-flows');
+const worldRetirement = { ...worldRetirementBase, snapshotOwners(state) {
+  const before = worldRetirementBase.snapshotOwners(state);
+  Object.defineProperty(before, 'goods', { value: snapshotWorldGoodsOwners(state, { retainActors: true }) });
+  Object.defineProperty(before, 'itemMetrics', { value: state.itemFlowMetrics });
+  Object.defineProperty(before, 'itemReceipts', { value: state.itemFlowReceipts });
+  Object.defineProperty(before, 'itemHoldings', { value: state.itemRetirementHoldings });
+  Object.defineProperty(before, 'itemHighwater', { value: state.itemFlowHighwater });
+  Object.defineProperty(before, 'itemLatest', { value: state.itemFlowLatest });
+  return before;
+} };
+const npcBagCurrency = require('./npc-loot-bag-currency');
+const worldSiteItemOpening = require('./world-site-item-opening');
 const {
   infrastructureSegmentIsLand,
   planInfrastructureRoute,
   pointToSegmentDistance
 } = require('./global-infrastructure');
+const { planWorldPartyRoadRoute } = require('./world-party-road-route');
 const {
   WORLD_PARTY_REWARD_INTEGRITY_VERSION,
   isWorldPartyTask,
@@ -34,8 +51,7 @@ const {
   compactStockpile,
   emptyStockpile,
   stockpileSummary,
-  stockpileTotal,
-  takeStockpile
+  stockpileTotal
 } = require('./wasteland-stockpile');
 const {
   FACTION_CAPITAL_SITES,
@@ -74,7 +90,7 @@ const {
 const { localizeLegacyWorldText } = require('./wasteland-localization');
 const {
   createPatrolOperation,
-  normalizeWorldOperation,
+  normalizeWorldOperation, isWorldOperationActive,
   normalizeWorldTask,
   transitionWorldOperation,
   worldOperationStage
@@ -116,7 +132,7 @@ const {
 const {
   normalizeMarketStockRows,
   normalizeRecipeCatalog,
-  normalizeRetailMarket,
+  normalizeRetailMarket: normalizeBaseRetailMarket,
   normalizeTraderPlanRows,
   normalizeTraderProfiles,
   retailMarketKey
@@ -142,6 +158,70 @@ const {
 
 const SCHEMA = 'realm.wastelandSim.v2';
 const VERSION = 2;
+const BATTLE_WALLET_SEEDS = new WeakMap();
+// Enumerable symbols survive object spread in actor builders, while JSON
+// snapshots never persist seed provenance as permission to mint on restart.
+const BATTLE_WALLET_SEED = Symbol('worldWalletSeed');
+const actorWalletSeed = actor => actor && (BATTLE_WALLET_SEEDS.get(actor) || actor[BATTLE_WALLET_SEED]);
+function markActorWalletSeed(actor, seed) {
+  BATTLE_WALLET_SEEDS.set(actor, seed);
+  actor[BATTLE_WALLET_SEED] = seed;
+}
+const MONETARY_FIELDS = ['issued', 'burned', 'transferred'];
+
+function normalizeRetailMarket(input = {}, fallbackKey = '') {
+  const value = normalizeBaseRetailMarket(input, fallbackKey);
+  if (input.caps != null) value.caps = worldMoney(input.caps, 'saved retail cash');
+  if (worldRetirement.validEpoch(input.monetaryEpoch)) value.monetaryEpoch = input.monetaryEpoch;
+  return value;
+}
+
+function worldMoney(value = 0, label = 'world currency') {
+  const amount = Number(value);
+  if (!Number.isSafeInteger(amount) || amount < 0) throw new RangeError(`Invalid ${label}`);
+  return amount;
+}
+
+function worldMoneySum(left, right) {
+  const sum = BigInt(worldMoney(left)) + BigInt(worldMoney(right));
+  if (sum > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('World currency exceeds the safe integer range');
+  return Number(sum);
+}
+
+function normalizeNpcLootBagId(value) {
+  if (value == null || value === '') return undefined;
+  if (typeof value !== 'string' || value.length > 256 || /[\u0000-\u001f\u007f]/u.test(value))
+    throw new TypeError('Invalid saved NPC loot bag identity');
+  return value;
+}
+
+function normalizeWorldMonetaryMetrics(input = {}) {
+  const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  return { ...source, ...Object.fromEntries(MONETARY_FIELDS.map(field =>
+    [field, worldMoney(source[field] ?? 0, `world monetary ${field}`)])) };
+}
+
+function nextWorldMonetaryMetrics(state, delta = {}) {
+  const metrics = normalizeWorldMonetaryMetrics(state.monetaryMetrics);
+  for (const field of MONETARY_FIELDS) metrics[field] = worldMoneySum(metrics[field], delta[field] ?? 0);
+  return metrics;
+}
+
+function worldInventorySilver(inventory = []) {
+  let total = 0;
+  for (const row of Array.isArray(inventory) ? inventory : []) {
+    if ((row?.id || row?.itemId) === 'silver') total = worldMoneySum(total, worldMoney(row.qty ?? row.count ?? 0));
+  }
+  return total;
+}
+
+function worldMonetaryDiagnostic(state, code, details = {}) {
+  state.monetaryDiagnostics ||= [];
+  const row = { code, ...details };
+  // A repeating restoration discrepancy is one unresolved fact, not a log per tick.
+  if (!state.monetaryDiagnostics.some(previous => JSON.stringify(previous) === JSON.stringify(row)))
+    state.monetaryDiagnostics.push(row);
+}
 const DEFAULT_GAME_DAY_REAL_MS = 60 * 60 * 1000;
 const MAX_EVENT_COUNT = 90;
 const MAX_WORLD_TASK_COUNT = 80;
@@ -216,7 +296,7 @@ const REPLACEMENT_CONVOY_DELAY_HOURS = 6;
 const SURPLUS_TRADE_COOLDOWN_HOURS = 24;
 const RESOURCE_EXPORT_COOLDOWN_HOURS = 7;
 const FIXED_LAIR_RESPAWN_HOURS = 24;
-const WORLD_INFRASTRUCTURE_LAYOUT_VERSION = 2;
+const WORLD_INFRASTRUCTURE_LAYOUT_VERSION = 3;
 const WORLD_PARTY_AUTONOMY_VERSION = 1;
 const PARTY_DECISION_MIN_HOURS = 0.6;
 const PARTY_DECISION_MAX_HOURS = 2.2;
@@ -284,7 +364,6 @@ function worldPartyVisualRadiusPoints(party = {}) {
   else if (faction === 'mutants') radius = 7;
   else if (/radscorpion|scorpion/.test(speciesText)) radius = 7.2;
   else if (/gecko/.test(speciesText)) radius = 6.8;
-  else if (/brahmin/.test(speciesText)) radius = 7.4;
   else if (/ant/.test(speciesText)) radius = 6;
   else if (/wolf/.test(speciesText)) radius = 6.4;
   return clamp(radius, 5.2, 8.8);
@@ -396,13 +475,13 @@ function defaultFactions() {
     },
     scrap_union: {
       id: 'scrap_union',
-      name: 'Союз Свалочного поста',
+      name: 'Вольные артели',
       color: '#d7a95e',
       relations: { old_klim: 35, caravans: 55, relay_order: 25, raiders: -95, mutants: -75, wild: -50, neutral: 20 }
     },
     relay_order: {
       id: 'relay_order',
-      name: 'Техники Ретранслятора',
+      name: 'Контур',
       color: '#7fcfff',
       relations: { old_klim: 55, caravans: 55, scrap_union: 25, raiders: -90, mutants: -80, wild: -45, neutral: 25 }
     },
@@ -454,15 +533,15 @@ function defaultSites(globalMap = {}) {
       capitalFaction: 'old_klim',
       locationId: 'settlement',
       traderProfiles: ['oldKlim', 'guardKlimPatrol'],
-      productionCapabilities: ['ammo_bench', 'weapon_bench', 'tool_bench', 'repair_bench', 'chem_station'],
-      stockpile: { ...emptyStockpile(), silver: 520, water: 18, scrap: 14, ore: 7, medicine: 5, ammoParts: 8 },
+      productionCapabilities: ['ammo_bench', 'weapon_bench', 'tool_bench', 'tool_bench', 'chem_station'],
+      stockpile: { ...emptyStockpile(), silver: 520, culinaryHerbs: 36, ore: 21, medicine: 5, wood: 8 },
       security: 62,
       prosperity: 40
     },
     scrapTown: {
       id: 'scrapTown',
       type: 'settlement',
-      name: 'Свалочный пост',
+      name: 'Раздолье',
       x: scrapTown.x,
       y: scrapTown.y,
       owner: 'scrap_union',
@@ -471,8 +550,8 @@ function defaultSites(globalMap = {}) {
       capitalFaction: 'scrap_union',
       locationId: 'scrapTown',
       traderProfiles: ['scrap'],
-      productionCapabilities: ['ammo_bench', 'weapon_bench', 'tool_bench', 'repair_bench', 'chem_station'],
-      stockpile: { ...emptyStockpile(), silver: 420, scrap: 42, ore: 12, ammoParts: 10 },
+      productionCapabilities: ['ammo_bench', 'weapon_bench', 'tool_bench', 'tool_bench', 'chem_station'],
+      stockpile: { ...emptyStockpile(), silver: 420, ore: 54, wood: 10 },
       security: 38,
       prosperity: 32,
       workers: [
@@ -484,7 +563,7 @@ function defaultSites(globalMap = {}) {
     relayStation: {
       id: 'relayStation',
       type: 'settlement',
-      name: 'Станция Ретранслятор',
+      name: 'Контур-3',
       x: relayStation.x,
       y: relayStation.y,
       owner: 'relay_order',
@@ -493,7 +572,7 @@ function defaultSites(globalMap = {}) {
       capitalFaction: 'relay_order',
       locationId: 'relayStation',
       traderProfiles: ['relay'],
-      productionCapabilities: ['ammo_bench', 'energy_bench', 'weapon_bench', 'tool_bench', 'repair_bench', 'chem_station'],
+      productionCapabilities: ['ammo_bench', 'energy_bench', 'weapon_bench', 'tool_bench', 'tool_bench', 'chem_station'],
       stockpile: { ...emptyStockpile(), silver: 460, electronics: 28, chemicals: 12, medicine: 4 },
       security: 45,
       prosperity: 36,
@@ -515,8 +594,8 @@ function defaultSites(globalMap = {}) {
       capitalFaction: 'caravans',
       locationId: 'caravanCamp',
       traderProfiles: ['caravan'],
-      productionCapabilities: ['ammo_bench', 'tool_bench', 'repair_bench'],
-      stockpile: { ...emptyStockpile(), silver: 480, water: 14, food: 16, scrap: 8, medicine: 4, ammoParts: 6 },
+      productionCapabilities: ['ammo_bench', 'tool_bench', 'tool_bench'],
+      stockpile: { ...emptyStockpile(), silver: 480, culinaryHerbs: 28, food: 16, ore: 8, medicine: 4, wood: 6 },
       security: 44,
       prosperity: 34,
       workers: [
@@ -536,7 +615,7 @@ function defaultSites(globalMap = {}) {
       capital: true,
       capitalFaction: 'uprava',
       locationId: 'sluiceCity',
-      stockpile: { ...emptyStockpile(), silver: 360, water: 18, food: 12, blue: 18 },
+      stockpile: { ...emptyStockpile(), silver: 360, culinaryHerbs: 36, food: 12, blue: 18 },
       security: 64,
       prosperity: 42
     },
@@ -551,7 +630,7 @@ function defaultSites(globalMap = {}) {
       capital: true,
       capitalFaction: 'seconds',
       locationId: 'secondHaven',
-      stockpile: { ...emptyStockpile(), silver: 260, water: 12, food: 8, medicine: 10, blue: 4 },
+      stockpile: { ...emptyStockpile(), silver: 260, culinaryHerbs: 24, food: 8, medicine: 10, blue: 4 },
       security: 48,
       prosperity: 28
     },
@@ -581,8 +660,8 @@ function defaultSites(globalMap = {}) {
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Ресурсная точка Вольных артелей у столицы. Добыча: лом, детали патронов, а между грудами — водосборы и грядки на насыпном грунте. Кормит литейную и патронные караваны.',
-      output: { scrap: 16, ammoParts: 5, water: 9, food: 6 },
-      stockpile: { ...emptyStockpile(), silver: 70, scrap: 30, ammoParts: 8, water: 16, food: 12 },
+      output: { ore: 16, culinaryHerbs: 18, food: 6 , wood: 5 },
+      stockpile: { ...emptyStockpile(), silver: 70, ore: 30, culinaryHerbs: 32, food: 12 , wood: 8 },
       danger: 2,
       resourceRichness: 78,
       workforce: 46
@@ -597,8 +676,8 @@ function defaultSites(globalMap = {}) {
       locationId: 'resourceDryWaterPump',
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Сухая насосная станция с редкими рабочими колодцами. Даёт воду и немного химикатов.',
-      output: { water: 18, chemicals: 3 },
-      stockpile: { ...emptyStockpile(), silver: 80, water: 30, chemicals: 5 },
+      output: { culinaryHerbs: 36, chemicals: 3 },
+      stockpile: { ...emptyStockpile(), silver: 80, culinaryHerbs: 60, chemicals: 5 },
       danger: 1,
       resourceRichness: 66,
       workforce: 56
@@ -613,8 +692,8 @@ function defaultSites(globalMap = {}) {
       locationId: 'resourceOldKlimFarm',
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
       note: 'Ресурсная точка Управы у столицы. Добыча: еда, вода, медикаменты и древесина с изгородей и сада. Внутри есть огород, травы и бак с водой.',
-      output: { food: 10, water: 6, medicine: 2, wood: 6 },
-      stockpile: { ...emptyStockpile(), silver: 70, food: 26, water: 18, medicine: 6, wood: 14 },
+      output: { food: 10, culinaryHerbs: 12, medicine: 2, wood: 6 },
+      stockpile: { ...emptyStockpile(), silver: 70, food: 26, culinaryHerbs: 36, medicine: 6, wood: 14 },
       danger: 1,
       resourceRichness: 66,
       workforce: 48,
@@ -632,8 +711,8 @@ function defaultSites(globalMap = {}) {
       pvpMode: 'pvpFullDrop',
       locationId: 'resourceIronMine',
       note: 'Заброшенная шахта с опасными штольнями. Основной источник руды и металлического лома.',
-      output: { ore: 20, scrap: 4 },
-      stockpile: { ...emptyStockpile(), silver: 90, ore: 36, scrap: 7 },
+      output: { ore: 24 },
+      stockpile: { ...emptyStockpile(), silver: 90, ore: 43 },
       danger: 3,
       resourceRichness: 88,
       workforce: 34
@@ -648,12 +727,12 @@ function defaultSites(globalMap = {}) {
       locationId: 'resourceOilPump',
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Старая нефтяная качалка среди ржавых цистерн. Здесь можно добывать нефть, резать цистерны на лом и снимать брус со старых креплений вышки.',
-      // Единственный источник лома и дерева у Ретранслятора. При восьми и
+      // Единственный источник лома и дерева у Контура. При восьми и
       // четырёх за цикл фракция не собирала ни инструментов, ни ремкомплектов:
-      // весь лом съедали патроны. Свалочный союз с тридцатью за цикл первенства
+      // весь лом съедали патроны. Вольные артели с тридцатью за цикл первенства
       // при этом не теряет.
-      output: { oil: 14, scrap: 14, wood: 7 },
-      stockpile: { ...emptyStockpile(), silver: 95, oil: 24, scrap: 18, wood: 10 },
+      output: { oil: 14, ore: 14, wood: 7 },
+      stockpile: { ...emptyStockpile(), silver: 95, oil: 24, ore: 18, wood: 10 },
       danger: 3.5,
       resourceRichness: 72,
       workforce: 30
@@ -666,9 +745,9 @@ function defaultSites(globalMap = {}) {
       owner: 'relay_order',
       pvpMode: 'pvp',
       locationId: 'resourceChemSpring',
-      note: 'Минеральный химический источник в северных техпустошах. Ретранслятор поставил здесь фильтры и теплицу на подогретой воде. Сюда ходят патрули и дикие твари.',
-      output: { chemicals: 16, water: 13, food: 7 },
-      stockpile: { ...emptyStockpile(), silver: 85, chemicals: 26, water: 20, food: 12 },
+      note: 'Минеральный химический источник в северных техпустошах. Контур поставил здесь фильтры и теплицу на подогретой воде. Сюда ходят патрули и дикие твари.',
+      output: { chemicals: 16, culinaryHerbs: 26, food: 7 },
+      stockpile: { ...emptyStockpile(), silver: 85, chemicals: 26, culinaryHerbs: 40, food: 12 },
       danger: 2,
       resourceRichness: 70,
       workforce: 34
@@ -682,10 +761,10 @@ function defaultSites(globalMap = {}) {
       pvpMode: 'pvp',
       locationId: 'resourceKlimQuarry',
       note: 'Южная каменоломня Управы. Камень, руда и вытащенный из породы металл идут на ремонт застав и дорог.',
-      // Единственный источник лома у Старого Клима: девяти за цикл не хватало
+      // Единственный источник лома у Управы: девяти за цикл не хватало
       // даже патронному заводу, и до станции инструментов не доходило ничего.
-      output: { ore: 12, scrap: 15 },
-      stockpile: { ...emptyStockpile(), silver: 75, ore: 24, scrap: 20 },
+      output: { ore: 27 },
+      stockpile: { ...emptyStockpile(), silver: 75, ore: 44 },
       danger: 2,
       resourceRichness: 68,
       workforce: 42
@@ -699,7 +778,7 @@ function defaultSites(globalMap = {}) {
       pvpMode: 'pvp',
       locationId: 'resourceSiliconRidge',
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
-      note: 'Ресурсная точка Ретранслятора у столицы. Добыча: электроника, химикаты. Сюда ходят техники за платами и реагентами.',
+      note: 'Ресурсная точка Контура у столицы. Добыча: электроника, химикаты. Сюда ходят техники за платами и реагентами.',
       output: { electronics: 10, chemicals: 4 },
       stockpile: { ...emptyStockpile(), silver: 90, electronics: 18, chemicals: 7 },
       danger: 2.5,
@@ -715,8 +794,8 @@ function defaultSites(globalMap = {}) {
       pvpMode: 'pvp',
       locationId: 'resourceTireDepot',
       note: 'Южный склад старых покрышек и дорожного хлама. Вольные артели собирают здесь резину, лом, топливо и доски от поддонов.',
-      output: { scrap: 10, oil: 5, wood: 5 },
-      stockpile: { ...emptyStockpile(), silver: 80, scrap: 22, oil: 8, wood: 12 },
+      output: { ore: 10, oil: 5, wood: 5 },
+      stockpile: { ...emptyStockpile(), silver: 80, ore: 22, oil: 8, wood: 12 },
       danger: 2,
       resourceRichness: 64,
       workforce: 36
@@ -730,7 +809,7 @@ function defaultSites(globalMap = {}) {
       pvpMode: 'pvpFullDrop',
       locationId: 'mutantCrater',
       note: 'Опасный кратер в центральной пустоши. Бродячие супермутанты возвращаются сюда после вылазок.',
-      stockpile: { ...emptyStockpile(), silver: 45, ammoParts: 8, scrap: 12 },
+      stockpile: { ...emptyStockpile(), silver: 45, ore: 12 , wood: 8 },
       danger: 5,
       resourceRichness: 20,
       workforce: 0
@@ -788,7 +867,7 @@ function defaultSites(globalMap = {}) {
       roadOutpost: true,
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Застава 17 Управы. Дозоры контролируют путь между ресурсными точками.',
-      stockpile: { ...emptyStockpile(), silver: 140, water: 6, ammoParts: 4 },
+      stockpile: { ...emptyStockpile(), silver: 140, culinaryHerbs: 12, wood: 4 },
       security: 55,
       production: { ammo9: 18, stim: 2 },
       productionCapabilities: ['ammo_bench', 'chem_station'],
@@ -809,11 +888,11 @@ function defaultSites(globalMap = {}) {
       roadOutpost: true,
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Передовой пост Вольных артелей у старой трассы. Охраняет караваны лома, рудник и литейную.',
-      stockpile: { ...emptyStockpile(), silver: 130, scrap: 12, ammoParts: 8, water: 5 },
+      stockpile: { ...emptyStockpile(), silver: 130, ore: 12, culinaryHerbs: 10 , wood: 8 },
       security: 46,
       prosperity: 24,
-      production: { ammoParts: 6, repairKit: 1 },
-      productionCapabilities: ['ammo_bench', 'tool_bench', 'repair_bench'],
+      production: { repairKit: 1 , wood: 6 },
+      productionCapabilities: ['ammo_bench', 'tool_bench', 'tool_bench'],
       workers: [
         { role: 'guard', label: 'ополчение Вольных артелей', count: 5 },
         { role: 'quartermaster', label: 'снабженец', count: 1 },
@@ -823,21 +902,21 @@ function defaultSites(globalMap = {}) {
     relayOutpost: {
       id: 'relayOutpost',
       type: 'outpost',
-      name: 'Узел охраны Ретранслятора',
+      name: 'Узел охраны Контура',
       ...globalMapCellCenter({ x: 705, y: 405 }, globalMap),
       owner: 'relay_order',
       pvpMode: 'pvp',
       locationId: 'relayOutpost',
       roadOutpost: true,
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
-      note: 'Малый охранный узел техников Ретранслятора. Контролирует подходы к станции, нефтяной качалке и техмастерской.',
-      stockpile: { ...emptyStockpile(), silver: 150, electronics: 10, energyCell: 12, napalm: 8, water: 4 },
+      note: 'Малый охранный узел техников Контура. Контролирует подходы к станции, нефтяной качалке и техмастерской.',
+      stockpile: { ...emptyStockpile(), silver: 150, electronics: 10, energyCell: 12, napalm: 8, culinaryHerbs: 8 },
       security: 50,
       prosperity: 26,
       production: { energyCell: 4, napalm: 2, electronics: 2 },
-      productionCapabilities: ['energy_bench', 'chem_station', 'repair_bench'],
+      productionCapabilities: ['energy_bench', 'chem_station', 'tool_bench'],
       workers: [
-        { role: 'guard', label: 'охранники Ретранслятора', count: 4 },
+        { role: 'guard', label: 'охранники Контура', count: 4 },
         { role: 'quartermaster', label: 'интендант узла', count: 1 },
         { role: 'mechanic', label: 'техник связи', count: 1 }
       ]
@@ -853,11 +932,11 @@ function defaultSites(globalMap = {}) {
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Производственная точка Управы у столицы. Производит патроны 9 мм и .223. Станки: патронный, оружейный, ремонтный.',
-      stockpile: { ...emptyStockpile(), silver: 180, scrap: 20, ore: 12, ammoParts: 18 },
+      stockpile: { ...emptyStockpile(), silver: 180, ore: 32, wood: 18 },
       security: 48,
       prosperity: 28,
       production: { ammo9: 28, ammo556: 12 },
-      productionCapabilities: ['ammo_bench', 'weapon_bench', 'repair_bench'],
+      productionCapabilities: ['ammo_bench', 'weapon_bench', 'tool_bench'],
       workers: [
         { role: 'craftsman', label: 'оружейники', count: 4 },
         { role: 'guard', label: 'караульные', count: 3 }
@@ -866,18 +945,18 @@ function defaultSites(globalMap = {}) {
     scrapFoundry: {
       id: 'scrapFoundry',
       type: 'production',
-      name: 'Литейная Свалочного поста',
+      name: 'Литейная Раздолья',
       ...globalMapCellCenter({ x: 615, y: 765 }, globalMap),
       owner: 'scrap_union',
       pvpMode: 'pvp',
       locationId: 'scrapFoundry',
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
       note: 'Производственная точка Вольных артелей у столицы. Производит оружейные и патронные детали. Станки: оружейный, патронный, ремонтный, инструментальный.',
-      stockpile: { ...emptyStockpile(), silver: 170, scrap: 52, ore: 18, ammoParts: 8 },
+      stockpile: { ...emptyStockpile(), silver: 170, ore: 70, wood: 8 },
       security: 42,
       prosperity: 34,
-      production: { weaponParts: 2, ammoParts: 12 },
-      productionCapabilities: ['weapon_bench', 'ammo_bench', 'tool_bench', 'repair_bench'],
+      production: { weaponParts: 2, wood: 12 },
+      productionCapabilities: ['weapon_bench', 'ammo_bench', 'tool_bench', 'tool_bench'],
       workers: [
         { role: 'worker', label: 'литейщики', count: 7 },
         { role: 'mechanic', label: 'механики пресса', count: 2 },
@@ -887,18 +966,18 @@ function defaultSites(globalMap = {}) {
     relayWorkshop: {
       id: 'relayWorkshop',
       type: 'production',
-      name: 'Техмастерская Ретранслятора',
+      name: 'Техмастерская Контура',
       ...globalMapCellCenter({ x: 795, y: 285 }, globalMap),
       owner: 'relay_order',
       pvpMode: 'pvp',
       locationId: 'relayWorkshop',
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
-      note: 'Производственная точка Ретранслятора у столицы. Производит: электронику, энергоячейки, напалм, ремкомплекты. Станки: энергетический, ремонтный, химический.',
-      stockpile: { ...emptyStockpile(), silver: 190, electronics: 24, chemicals: 14, oil: 10, napalm: 12, scrap: 12 },
+      note: 'Производственная точка Контура у столицы. Производит: электронику, энергоячейки, напалм, ремкомплекты. Станки: энергетический, ремонтный, химический.',
+      stockpile: { ...emptyStockpile(), silver: 190, electronics: 24, chemicals: 14, oil: 10, napalm: 12, ore: 12 },
       security: 46,
       prosperity: 38,
       production: { electronics: 4, energyCell: 10, napalm: 6, repairKit: 1 },
-      productionCapabilities: ['energy_bench', 'chem_station', 'repair_bench'],
+      productionCapabilities: ['energy_bench', 'chem_station', 'tool_bench'],
       workers: [
         { role: 'mechanic', label: 'техники', count: 6 },
         { role: 'trader', label: 'кладовщик', count: 1 },
@@ -908,19 +987,19 @@ function defaultSites(globalMap = {}) {
     solarArray: {
       id: 'solarArray',
       type: 'production',
-      name: 'Солнечная станция Ретранслятора',
+      name: 'Солнечная станция Контура',
       ...globalMapCellCenter({ x: 585, y: 225 }, globalMap),
       owner: 'relay_order',
       pvpMode: 'pvp',
       locationId: 'solarArray',
       nearCapitalLayoutVersion: NEAR_CAPITAL_SITE_LAYOUT_VERSION,
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
-      note: 'Производственная точка Ретранслятора у столицы. Производит: энергоячейки, электронику. Станки: энергетический, ремонтный.',
-      stockpile: { ...emptyStockpile(), silver: 130, electronics: 18, energyCell: 42, scrap: 8 },
+      note: 'Производственная точка Контура у столицы. Производит: энергоячейки, электронику. Станки: энергетический, ремонтный.',
+      stockpile: { ...emptyStockpile(), silver: 130, electronics: 18, energyCell: 42, ore: 8 },
       security: 46,
       prosperity: 36,
       production: { energyCell: 16, electronics: 2 },
-      productionCapabilities: ['energy_bench', 'repair_bench'],
+      productionCapabilities: ['energy_bench', 'tool_bench'],
       workers: [
         { role: 'mechanic', label: 'энергетики', count: 4 },
         { role: 'guard', label: 'охрана станции', count: 2 }
@@ -936,7 +1015,7 @@ function defaultSites(globalMap = {}) {
       locationId: 'oldDepot',
       roadLayoutVersion: ROAD_SITE_LAYOUT_VERSION,
       note: 'Старый военный склад, занятый рейдерами. Опасное место с шансом найти боеприпасы и электронику.',
-      stockpile: { ...emptyStockpile(), silver: 110, ammoParts: 28, electronics: 8, medicine: 3 },
+      stockpile: { ...emptyStockpile(), silver: 110, electronics: 8, medicine: 3 , wood: 28 },
       danger: 4,
       resourceRichness: 38,
       workforce: 10,
@@ -967,17 +1046,17 @@ function defaultSites(globalMap = {}) {
   };
 }
 
-function defaultParties() {
-  return {
+function defaultParties(patrolConfig = {}) {
+  const parties = {
     klim_road_patrol: {
       id: 'klim_road_patrol',
       name: 'Дозор Управы',
       kind: 'patrol',
-      faction: 'old_klim',
+      faction: 'uprava',
       state: 'moving',
-      homeSiteId: 'settlement',
-      destinationSiteId: 'roadOutpost',
-      route: ['roadOutpost', 'oldKlimFarm', 'klimAmmoWorks', 'scrapFields', 'settlement', 'dryWaterPump', 'oilPump', 'settlement'],
+      homeSiteId: 'sluiceCity',
+      destinationSiteId: 'klimAmmoWorks',
+      route: [],
       routeIndex: 0,
       x: 260,
       y: 600,
@@ -989,13 +1068,13 @@ function defaultParties() {
     },
     scrap_militia_patrol: {
       id: 'scrap_militia_patrol',
-      name: 'Ополчение Свалочного поста',
+      name: 'Ополчение Вольных артелей',
       kind: 'patrol',
       faction: 'scrap_union',
       state: 'moving',
       homeSiteId: 'scrapTown',
-      destinationSiteId: 'scrapFoundry',
-      route: ['scrapOutpost', 'scrapFoundry', 'scrapFields', 'scrapTown', 'ironMine', 'scrapOutpost', 'scrapTown'],
+      destinationSiteId: 'scrapFields',
+      route: [],
       routeIndex: 0,
       x: 555,
       y: 645,
@@ -1007,13 +1086,13 @@ function defaultParties() {
     },
     relay_guard_patrol: {
       id: 'relay_guard_patrol',
-      name: 'Охрана Ретранслятора',
+      name: 'Охрана Контура',
       kind: 'patrol',
       faction: 'relay_order',
       state: 'moving',
       homeSiteId: 'relayStation',
       destinationSiteId: 'relayWorkshop',
-      route: ['relayOutpost', 'relayWorkshop', 'solarArray', 'relayStation', 'siliconRidge', 'oilPump', 'relayOutpost', 'relayStation'],
+      route: [],
       routeIndex: 0,
       x: 675,
       y: 315,
@@ -1024,11 +1103,20 @@ function defaultParties() {
       cargo: {}
     }
   };
+  for (const [id, authored] of Object.entries(patrolConfig.routes || {})) {
+    const party = parties[id];
+    if (!party || party.kind !== 'patrol' || !authored || typeof authored !== 'object') continue;
+    party.homeSiteId = safeId(authored.homeSiteId || party.homeSiteId, party.homeSiteId);
+    party.faction = safeId(authored.faction || party.faction, party.faction);
+    party.route = Array.isArray(authored.stops) ? authored.stops.map(stop => safeId(stop, '')).filter(Boolean) : [];
+    party.destinationSiteId = party.route[0] || party.homeSiteId;
+  }
+  return parties;
 }
 
 function normalizeSiteWorker(input = {}, index = 0) {
   const role = safeId(input.role || input.kind || `worker_${index + 1}`, `worker_${index + 1}`);
-  const label = String(input.label || input.name || role).trim().slice(0, 64) || role;
+  const label = localizeLegacyWorldText(input.label || input.name || role).trim().slice(0, 64) || role;
   const count = clamp(Math.round(Number(input.count || input.qty || 1)), 1, 99);
   const worker = { role, label, count };
   if (input.id) worker.id = safeId(input.id, `${role}_${index + 1}`);
@@ -1107,28 +1195,28 @@ function siteSupportWorkerLabel(role = '', faction = '') {
     if (group === 'caravans') return 'наёмная охрана караванов';
     if (group === 'old_klim') return 'охрана Управы';
     if (group === 'scrap_union') return 'ополчение Вольных артелей';
-    if (group === 'relay_order') return 'охрана Ретранслятора';
+    if (group === 'relay_order') return 'охрана Контура';
     return 'охрана';
   }
   if (key === 'craftsman') {
-    if (group === 'relay_order') return 'техники Ретранслятора';
+    if (group === 'relay_order') return 'техники Контура';
     if (group === 'scrap_union') return 'мастера Вольных артелей';
     return 'мастера';
   }
   if (key === 'mechanic') {
-    if (group === 'relay_order') return 'техники Ретранслятора';
+    if (group === 'relay_order') return 'техники Контура';
     return 'механики';
   }
   if (key === 'hauler') return 'грузчики снабжения';
   if (key === 'scavenger') {
     if (group === 'scrap_union') return 'сборщики Вольных артелей';
-    if (group === 'relay_order') return 'поисковая группа Ретранслятора';
+    if (group === 'relay_order') return 'поисковая группа Контура';
     return 'разведчики Управы';
   }
   if (group === 'caravans') return 'обозники вольных караванов';
   if (group === 'old_klim') return 'поселенцы Управы';
   if (group === 'scrap_union') return 'рабочие Вольных артелей';
-  if (group === 'relay_order') return 'техники Ретранслятора';
+  if (group === 'relay_order') return 'техники Контура';
   return 'рабочие';
 }
 
@@ -1149,13 +1237,157 @@ function desiredSiteSupportPlan(site = {}, faction = '') {
   }));
 }
 
+function worldGoodsRows(source = {}) {
+  const totals = new Map();
+  const rows = Array.isArray(source) ? source : Object.entries(source || {}).map(([id, qty]) => ({ id, qty }));
+  for (const row of rows) {
+    const id = row?.id || row?.itemId;
+    if (!id || id === 'silver') continue;
+    const qty = worldItemFlows.quantity(row.qty ?? row.count ?? 0);
+    if (qty !== '0') totals.set(id, worldItemFlows.add(totals.get(id) || '0', qty));
+  }
+  return [...totals].map(([id, qty]) => ({ id, qty }));
+}
+
+function worldActorGoodsSource(actor = {}) {
+  return actor.dead && actor.corpseLootPrepared && Array.isArray(actor.loot) ? actor.loot : actor.inventory || [];
+}
+
+function snapshotWorldGoodsOwners(state, { retainActors = false } = {}) {
+  const owners = new Map();
+  for (const row of worldRetirementBase.descriptors(state, { includeRaw: false })) {
+    const source = row.ownerKind === 'siteTreasury' || row.ownerKind === 'partyCargo' ? row.owner
+      : row.ownerKind === 'retail' ? row.owner.stock || []
+        : row.ownerKind === 'actor' ? worldActorGoodsSource(row.owner) : row.owner.inventory || [];
+    const next = { ...row, goods: worldGoodsRows(source),
+      actor: retainActors && row.ownerKind === 'actor' ? {
+        inventory: clone(row.owner.inventory || []), loot: clone(row.owner.loot || []),
+        corpseLootPrepared: !!row.owner.corpseLootPrepared, dead: !!row.owner.dead,
+        looted: !!row.owner.looted, lootBagId: row.owner.lootBagId
+      } : null };
+    const previous = owners.get(row.epoch);
+    if (!previous || row.priority > previous.priority) owners.set(row.epoch, next);
+  }
+  return owners;
+}
+
+function nextWorldItemMetrics(state, input) {
+  return worldItemFlows.record(state.itemFlowMetrics, input).state;
+}
+
+function syncWorldSiteFractionalOpening(state) {
+  const source = state.siteItemOpening;
+  const imported = state.itemFlowMetrics.bySource.site_fractional_opening || {};
+  for (const id of new Set([...Object.keys(source.fractionalHead || {}), ...Object.keys(imported)]))
+    if (worldItemFlows.quantity(source.fractionalHead?.[id] || '0') !== (imported[id]?.opening || '0'))
+      throw new Error('World site fractional opening source head does not match its exact counter');
+  const { rows, head } = worldSiteItemOpening.fractionalDelta(source);
+  let metrics = nextWorldItemMetrics(state, { source: 'site_fractional_opening', opening: rows });
+  const affectedItems = Object.keys(source.unresolvedItems || {}).sort();
+  if (affectedItems.length) metrics = worldItemFlows.diagnostic(metrics,
+    worldSiteItemOpening.LEGACY_FRACTION_REASON, { sourceVersion: 1, affectedItems });
+  state.itemFlowMetrics = metrics;
+  state.siteItemOpening = { ...source, fractionalHead: head };
+}
+
+function normalizeWorldItemReceipts(state) {
+  const receipts = {}, latest = {}, highwater = { ...(state.itemFlowHighwater || {}) };
+  const canonical = snapshotWorldGoodsOwners(state);
+  for (const [epoch, sequence] of Object.entries(highwater)) if (!worldRetirement.validEpoch(epoch)
+    || !Number.isSafeInteger(sequence) || sequence < 0) throw new Error('Invalid world item proof highwater');
+  for (const [eventId, raw] of Object.entries(state.itemFlowReceipts || {})) {
+    if (!raw || raw.version !== 1 || raw.reason !== 'server_accounted' || raw.eventId !== eventId
+      || !worldRetirement.validEpoch(raw.walletEpoch)) throw new Error('Invalid saved world item proof receipt');
+    const sequence = raw.sequence == null ? 0 : raw.sequence;
+    if (!Number.isSafeInteger(sequence) || sequence < 0) throw new Error('Invalid saved item proof sequence');
+    const row = { ...raw, sequence }, previousId = latest[row.walletEpoch];
+    highwater[row.walletEpoch] = Math.max(highwater[row.walletEpoch] || 0, sequence);
+    if (previousId && receipts[previousId].sequence > sequence) continue;
+    if (previousId) delete receipts[previousId];
+    const owner = canonical.get(row.walletEpoch);
+    if (!sequence && owner && worldGoodsChangeItems(owner.goods, row.next).length)
+      state.itemFlowMetrics = worldItemFlows.diagnostic(state.itemFlowMetrics, 'legacy_item_proof_unverified',
+        { actorId: row.actorId, epoch: row.walletEpoch, affectedItems: worldGoodsChangeItems(owner.goods, row.next) });
+    if (!owner && !state.itemRetirementHoldings?.[row.walletEpoch]) continue;
+    Object.defineProperty(receipts, eventId, { value: row, enumerable: true, writable: true, configurable: true });
+    latest[row.walletEpoch] = eventId;
+  }
+  state.itemFlowReceipts = receipts; state.itemFlowHighwater = highwater; state.itemFlowLatest = latest;
+}
+
+function worldGoodsChangeItems(previous, next) {
+  const left = new Map(worldGoodsRows(previous).map(row => [row.id, row.qty]));
+  const right = new Map(worldGoodsRows(next).map(row => [row.id, row.qty]));
+  return [...new Set([...left.keys(), ...right.keys()])]
+    .filter(id => (left.get(id) || '0') !== (right.get(id) || '0'));
+}
+
+function finishWorldItemRetirement(state, before, policy, reason, live = []) {
+  if (!before?.goods) return;
+  const current = snapshotWorldGoodsOwners(state), destroyed = [];
+  let metrics = state.itemFlowMetrics;
+  const holdings = { ...(state.itemRetirementHoldings || {}) };
+  let held = false;
+  for (const [epoch, previous] of before.goods) {
+    const survivor = current.get(epoch);
+    if (survivor) {
+      if (reason === 'world_state_compatibility') {
+        const amounts = new Map(survivor.goods.map(row => [row.id, row.qty]));
+        const missing = previous.goods.flatMap(row => {
+          try { const qty = worldItemFlows.subtract(row.qty, amounts.get(row.id) || '0'); return qty === '0' ? [] : [{ id: row.id, qty }]; }
+          catch { return []; }
+        });
+        if (missing.length) {
+          const key = `${epoch}:normalization`;
+          holdings[key] = { ownerKind: previous.ownerKind, ownerId: previous.ownerId,
+            status: 'frozen', policy: 'freeze', reason, goods: [ ...(holdings[key]?.goods || []), ...missing ],
+            itemRuntimeRecords: clone(previous.owner.itemRuntimeRecords || {}) };
+          held = true;
+        }
+      }
+      if (previous.ownerKind === 'actor' && previous.priority > survivor.priority && previous.actor) {
+        // Closing the scene hands its actual final goods to the saved roster.
+        // A stale roster is a mirror, not another set of equipment or loot.
+        for (const row of worldRetirementBase.descriptors(state, { includeRaw: false })) if (row.epoch === epoch && row.ownerKind === 'actor') {
+          row.owner.inventory = [...(row.owner.inventory || []).filter(item => item.id === 'silver'),
+            ...previous.actor.inventory.filter(item => item.id !== 'silver').map(item => ({ ...item }))];
+          row.owner.loot = [...(row.owner.loot || []).filter(item => item.id === 'silver'),
+            ...previous.actor.loot.filter(item => item.id !== 'silver').map(item => ({ ...item }))];
+          for (const field of ['corpseLootPrepared', 'dead', 'looted', 'lootBagId']) row.owner[field] = previous.actor[field];
+        }
+      }
+      continue;
+    }
+    const observed = previous.ownerKind === 'actor' && live.some(actor => String(actor.actorId || actor.id || '') === previous.ownerId
+      && (actor.monetaryWalletEpoch || actor.walletEpoch) === epoch);
+    if (!previous.goods.length && !observed) continue;
+    if (observed || policy === 'freeze') {
+      if (!Object.hasOwn(holdings, epoch)) {
+        holdings[epoch] = { ownerKind: previous.ownerKind, ownerId: previous.ownerId,
+          status: observed ? 'awaitingLiveRelease' : 'frozen', policy, reason,
+          goods: clone(previous.goods), ...(previous.actor ? { ...previous.actor,
+            inventory: previous.actor.inventory.filter(row => (row.id || row.itemId) !== 'silver'),
+            loot: previous.actor.loot.filter(row => (row.id || row.itemId) !== 'silver') } : { inventory: clone(previous.goods) }),
+          inventoryVersion: previous.owner.inventoryVersion || 0,
+          itemRuntimeRecords: clone(previous.owner.itemRuntimeRecords || {}) };
+        held = true;
+      }
+      continue;
+    }
+    destroyed.push(...previous.goods);
+  }
+  state.itemFlowMetrics = worldItemFlows.record(metrics, { source: reason,
+    destroyed }).state;
+  if (held) state.itemRetirementHoldings = holdings;
+}
+
 function supportRoleKitOptions(role = '', faction = '') {
   const key = String(role || '').toLowerCase();
   const group = factionGroup(faction || '');
   if (key === 'guard') {
     const rifleKit = {
-      cost: { water: 1, food: 1, medicine: 1, weaponParts: 1, ammo556: 12 },
-      cargo: { water: 1, food: 1, medicine: 1, ammo556: 6 },
+      cost: { culinaryHerbs: 2, food: 1, medicine: 1, weaponParts: 1, ammo556: 12 },
+      cargo: { culinaryHerbs: 2, food: 1, medicine: 1, ammo556: 6 },
       equipment: {
         weapon: group === 'relay_order' ? 'laserPistol' : 'rifle',
         armor: group === 'scrap_union' ? 'leather' : 'ballisticVest',
@@ -1163,13 +1395,13 @@ function supportRoleKitOptions(role = '', faction = '') {
       }
     };
     const pistolKit = {
-      cost: { water: 1, food: 1, medicine: 1, weaponParts: 1, ammo9: 18 },
-      cargo: { water: 1, food: 1, medicine: 1, ammo9: 8 },
+      cost: { culinaryHerbs: 2, food: 1, medicine: 1, weaponParts: 1, ammo9: 18 },
+      cargo: { culinaryHerbs: 2, food: 1, medicine: 1, ammo9: 8 },
       equipment: { weapon: 'pistol', armor: 'leather', helmet: group === 'old_klim' ? 'helmet' : null }
     };
     const improvisedKit = {
-      cost: { medicine: 1, ammoParts: 2 },
-      cargo: { medicine: 1, ammoParts: 1 },
+      cost: { medicine: 1, wood: 2 },
+      cargo: { medicine: 1, wood: 1 },
       equipment: { weapon: 'pistol', armor: 'leather' }
     };
     const energyKit = {
@@ -1183,23 +1415,23 @@ function supportRoleKitOptions(role = '', faction = '') {
   }
   if (key === 'craftsman' || key === 'mechanic') {
     return [
-      { cost: { water: 1, scrap: 2 }, cargo: { water: 1, scrap: 1 }, equipment: { weapon: 'knife' } },
+      { cost: { culinaryHerbs: 2, ore: 2 }, cargo: { culinaryHerbs: 2, ore: 1 }, equipment: { weapon: 'knife' } },
       { cost: { electronics: 1 }, cargo: { electronics: 1 }, equipment: { weapon: 'knife' } },
       { cost: { chemicals: 1, oil: 1 }, cargo: { chemicals: 1 }, equipment: { weapon: 'knife' } }
     ];
   }
   if (key === 'hauler') {
     return [
-      { cost: { water: 1, food: 1 }, cargo: { water: 1, food: 1 }, equipment: {} },
-      { cost: { water: 1 }, cargo: { water: 1 }, equipment: {} },
-      { cost: { scrap: 1 }, cargo: { scrap: 1 }, equipment: {} }
+      { cost: { culinaryHerbs: 2, food: 1 }, cargo: { culinaryHerbs: 2, food: 1 }, equipment: {} },
+      { cost: { culinaryHerbs: 2 }, cargo: { culinaryHerbs: 2 }, equipment: {} },
+      { cost: { ore: 1 }, cargo: { ore: 1 }, equipment: {} }
     ];
   }
   return [
-    { cost: { water: 1, food: 1 }, cargo: { water: 1, food: 1 }, equipment: { weapon: 'pickaxe' } },
-    { cost: { water: 1 }, cargo: { water: 1 }, equipment: { weapon: 'pickaxe' } },
+    { cost: { culinaryHerbs: 2, food: 1 }, cargo: { culinaryHerbs: 2, food: 1 }, equipment: { weapon: 'pickaxe' } },
+    { cost: { culinaryHerbs: 2 }, cargo: { culinaryHerbs: 2 }, equipment: { weapon: 'pickaxe' } },
     { cost: { food: 1 }, cargo: { food: 1 }, equipment: { weapon: 'pickaxe' } },
-    { cost: { scrap: 1 }, cargo: { scrap: 1 }, equipment: { weapon: 'pickaxe' } }
+    { cost: { ore: 1 }, cargo: { ore: 1 }, equipment: { weapon: 'pickaxe' } }
   ];
 }
 
@@ -1221,7 +1453,8 @@ function buildSiteSupportDispatch(state = {}, site = {}, faction = '') {
   if (!capital || !isTerritorialWorldFaction(factionId)) {
     return { ok: false, reason: 'no_capital', capitalId, workers: [], crew: 0 };
   }
-  const stock = capital.stockpile || (capital.stockpile = emptyStockpile());
+  const originalStock = capital.stockpile || emptyStockpile();
+  const stock = { ...originalStock };
   const plan = desiredSiteSupportPlan(site, factionId);
   const workersByRole = new Map();
   const totalCost = {};
@@ -1233,7 +1466,7 @@ function buildSiteSupportDispatch(state = {}, site = {}, faction = '') {
     for (let i = 0; i < Number(row.count || 0); i++) {
       const kit = chooseSupportRoleKit(stock, row.role, factionId);
       if (!kit) break;
-      takeStockpile(stock, kit.cost);
+      worldItemFlows.takePreserving(stock, kit.cost);
       addStockpile(totalCost, kit.cost);
       addStockpile(cargo, kit.cargo || {});
       const key = row.role;
@@ -1250,6 +1483,11 @@ function buildSiteSupportDispatch(state = {}, site = {}, faction = '') {
     }
   }
 
+  const spent = worldGoodsRows(totalCost).map(row => ({ id: row.id,
+    qty: worldItemFlows.subtract(row.qty, String(cargo[row.id] || 0)) })).filter(row => row.qty !== '0');
+  const itemMetrics = nextWorldItemMetrics(state, { source: 'support_kit_inputs', systemConsumed: spent });
+  capital.stockpile = stock;
+  state.itemFlowMetrics = itemMetrics;
   const workers = [...workersByRole.values()].map((worker, index) => normalizeSiteWorker({
     ...worker,
     id: `support_${safeId(site.id || 'site')}_${safeId(worker.role || 'worker')}_${index + 1}`,
@@ -1282,8 +1520,40 @@ function dispatchSiteSupportFromCapital(state = {}, site = {}, faction = '', opt
   const existingId = safeId(site.supportDispatch?.partyId || '', '');
   const existingParty = existingId ? state.parties[existingId] : null;
   if (existingParty && !existingParty.destroyed && existingParty.state !== 'destroyed') {
+    if (existingParty.kind !== 'support' || existingParty.supportSiteId !== site.id
+      || factionGroup(existingParty.faction) !== factionId) {
+      worldMonetaryDiagnostic(state, 'support_party_owner_collision', { partyId: existingId, siteId: site.id });
+      return { ok: false, reason: 'support_party_owner_collision' };
+    }
     return { ok: true, reason: 'already_in_transit', party: existingParty, dispatch: site.supportDispatch };
   }
+  const partyId = derivedWorldSceneId('support', site.id, factionId, Math.floor(Number(state.worldHour || 0) * 10));
+  const replaced = state.parties[partyId];
+  if (replaced && (replaced.kind !== 'support' || replaced.supportSiteId !== site.id
+    || factionGroup(replaced.faction) !== factionId)) {
+    worldMonetaryDiagnostic(state, 'support_party_owner_collision', { partyId, siteId: site.id });
+    return { ok: false, reason: 'support_party_owner_collision' };
+  }
+  if (replaced && !replaced.destroyed && replaced.state !== 'destroyed') {
+    // An intact same-generation owner may predate the site dispatch pointer.
+    // Restoring that pointer must not consume another kit or replace its purse.
+    site.supportDispatch = {
+      status: 'moving', partyId, sourceSiteId: replaced.homeSiteId, faction: factionId,
+      createdHour: replaced.createdHour, crew: replaced.members,
+      workers: (replaced.supportWorkers || []).map(worker => ({ role: worker.role, label: worker.label, count: worker.count })),
+      cargo: replaced.cargo || {}, cost: replaced.supportCost || {}
+    };
+    return { ok: true, reason: 'already_in_transit', party: replaced, dispatch: site.supportDispatch };
+  }
+  if (replaced && (state.worldZones || []).some(zone => zone?.partyId === partyId || zone?.threatPartyId === partyId
+    || zone?.details?.partyId === partyId || zone?.details?.threatPartyId === partyId
+    || (zone?.details?.joinedPartyIds || []).includes(partyId))) {
+    // Its scene is still the physical generation's owner. Do not let a new
+    // same-ID support crew inherit those live actors as starting templates.
+    worldMonetaryDiagnostic(state, 'support_party_generation_still_owned', { partyId, siteId: site.id });
+    return { ok: false, reason: 'support_party_generation_still_owned' };
+  }
+  const monetaryBefore = replaced ? worldRetirement.snapshotOwners(state) : null;
   const built = buildSiteSupportDispatch(state, site, factionId);
   if (!built.ok) {
     site.workers = [];
@@ -1300,7 +1570,6 @@ function dispatchSiteSupportFromCapital(state = {}, site = {}, faction = '', opt
     };
     return built;
   }
-  const partyId = safeId(`support_${site.id}_${factionId}_${Math.floor(Number(state.worldHour || 0) * 10)}`, `support_${site.id}_${Date.now()}`);
   const party = {
     id: partyId,
     name: `Подкрепление: ${site.name || site.id}`,
@@ -1329,6 +1598,18 @@ function dispatchSiteSupportFromCapital(state = {}, site = {}, faction = '', opt
     reason: String(opts.reason || 'site_support').slice(0, 48)
   };
   state.parties[partyId] = party;
+  if (monetaryBefore) {
+    try {
+      worldRetirement.retireMissingOwners(state, monetaryBefore, { policy: 'freeze',
+        reason: 'support_party_generation_replacement', live: opts.liveMonetaryActors || [] });
+      finishWorldItemRetirement(state, monetaryBefore, 'freeze', 'support_party_generation_replacement', opts.liveMonetaryActors || []);
+    } catch (error) {
+      monetaryBefore.restore();
+      state.itemFlowMetrics = monetaryBefore.itemMetrics;
+      state.itemRetirementHoldings = monetaryBefore.itemHoldings;
+      throw error;
+    }
+  }
   site.workers = [];
   site.workSummary = '';
   site.supportDispatch = {
@@ -1362,7 +1643,7 @@ function siteHasLegacyClaimScavengers(site = {}, defaults = {}) {
   return (ownerChanged || wasCleared) && role === 'scavenger' && Math.round(Number(row.count || 0)) <= 2 && !row.real;
 }
 
-function normalizeWorldZone(input = {}, worldHour = 0, globalMap = {}) {
+function normalizeWorldZone(input = {}, worldHour = 0, globalMap = {}, options = {}) {
   if (!input || typeof input !== 'object') return null;
   const kind = safeId(input.kind || 'event', 'event');
   const id = safeId(input.id || `${kind}_${Math.floor(Number(worldHour || 0) * 10)}`, `${kind}_${Math.floor(Number(worldHour || 0) * 10)}`);
@@ -1374,10 +1655,20 @@ function normalizeWorldZone(input = {}, worldHour = 0, globalMap = {}) {
   const status = ['active', 'looted', 'resolved', 'expired'].includes(statusRaw) ? statusRaw : 'active';
   const createdHour = Number.isFinite(Number(input.createdHour)) ? Number(input.createdHour) : Number(worldHour || 0);
   const details = input.details && typeof input.details === 'object' ? clone(input.details) : {};
-  if (details.simBattle) {
+  if (details.simBattle || details.partyEncounter || details.onsiteParty) {
     details.actors = Array.isArray(details.actors)
-      ? details.actors.map((actor, index) => normalizeBattleActor(actor, index, worldHour)).filter(Boolean)
+      ? details.actors.map((actor, index) => {
+          const normalized = normalizeBattleActor(actor, index, worldHour, options);
+          const seed = actorWalletSeed(input.details?.actors?.[index]);
+          if (normalized && seed && !options.restoring) markActorWalletSeed(normalized, seed);
+          return normalized;
+        }).filter(Boolean)
       : [];
+    if (options.restoring && options.monetaryState
+      && recordBattleActorIdentityCollision(options.monetaryState, details.actors, { zoneId: id }))
+      details.monetaryActorIdentityUnresolved = true;
+  }
+  if (details.simBattle) {
     details.battleState = String(details.battleState || 'active').slice(0, 32);
     details.lastBattleHour = Number.isFinite(Number(details.lastBattleHour)) ? Number(details.lastBattleHour) : createdHour;
   }
@@ -1411,7 +1702,46 @@ function normalizeWorldZone(input = {}, worldHour = 0, globalMap = {}) {
   };
 }
 
-function normalizeBattleActor(input = {}, index = 0, worldHour = 0) {
+// Keep existing short factory identities. Long parents need reserved suffix
+// space: clipping the whole string discards the member slot and aliases purses.
+function derivedBattleActorId(parentId, role = '', slot = '', discriminator = '') {
+  const parent = safeId(parentId, 'actor');
+  const parts = [role, discriminator, slot].filter(value => value !== '' && value != null);
+  const suffix = parts.map(value => String(value).replace(/[^a-zA-Z0-9_-]/g, '_')).join('_');
+  const full = `${parent}_${suffix}`;
+  if (full.length <= 64) return full;
+  const roleLabel = safeId(role || 'member', 'member').slice(0, 24);
+  const slotLabel = slot !== '' && slot != null ? `_${safeId(slot, '0').slice(0, 8)}` : '';
+  const tail = `${roleLabel}${slotLabel}`;
+  const digest = createHash('sha256').update(JSON.stringify([parent, role, slot, discriminator])).digest('hex').slice(0, 24);
+  const prefixLength = Math.max(0, 64 - digest.length - tail.length - 2);
+  return `${parent.slice(0, prefixLength)}_${digest}_${tail}`;
+}
+
+function derivedWorldSceneId(kind, ...parts) {
+  const full = `${kind}_${parts.map(String).join('_')}`;
+  if (full.length <= 64) return safeId(full, kind);
+  const digest = createHash('sha256').update(JSON.stringify(parts.map(String))).digest('hex').slice(0, 40);
+  return `${safeId(kind, 'scene').slice(0, 20)}_${digest}`;
+}
+
+function duplicateBattleActorIds(actors = []) {
+  const seen = new Set(), duplicates = new Set();
+  for (const actor of actors) {
+    const id = String(actor?.id || '');
+    if (id && seen.has(id)) duplicates.add(id);
+    if (id) seen.add(id);
+  }
+  return [...duplicates];
+}
+
+function recordBattleActorIdentityCollision(state, actors, details = {}) {
+  const ids = duplicateBattleActorIds(actors);
+  for (const actorId of ids) worldMonetaryDiagnostic(state, 'duplicate_world_actor_identity', { ...details, actorId });
+  return ids.length > 0;
+}
+
+function normalizeBattleActor(input = {}, index = 0, worldHour = 0, options = {}) {
   if (!input || typeof input !== 'object') return null;
   const side = String(input.side || 'attacker').toLowerCase() === 'defender' ? 'defender' : 'attacker';
   const id = safeId(input.id || `${side}_${index}`, `${side}_${index}`);
@@ -1419,6 +1749,7 @@ function normalizeBattleActor(input = {}, index = 0, worldHour = 0) {
   const dead = !!input.dead || Number(input.hp || 0) <= 0;
   let actor = {
     id,
+    sourcePartyId: safeId(input.sourcePartyId || '', ''),
     side,
     name: String(input.name || (side === 'defender' ? 'Охранник каравана' : 'Налетчик')).slice(0, 96),
     faction: safeId(input.faction || (side === 'defender' ? 'caravans' : 'raiders'), side === 'defender' ? 'caravans' : 'raiders'),
@@ -1435,13 +1766,33 @@ function normalizeBattleActor(input = {}, index = 0, worldHour = 0) {
     speed: clamp(input.speed ?? 1.8, 0.1, 6),
     equipment: input.equipment && typeof input.equipment === 'object' ? clone(input.equipment) : {},
     inventory: Array.isArray(input.inventory)
-      ? input.inventory.slice(0, 160).map(row => ({
+      ? [...input.inventory.filter(row => (row?.id || row?.itemId) === 'silver'),
+        ...input.inventory.filter(row => (row?.id || row?.itemId) !== 'silver').slice(0, 160)].map(row => ({
         id: safeId(row?.id || row?.itemId || '', ''),
-        qty: clamp(Math.floor(Number(row?.qty ?? row?.count ?? 0)), 0, 9999)
+        qty: (row?.id || row?.itemId) === 'silver'
+          ? worldMoney(row?.qty ?? row?.count ?? 0)
+          : clamp(Math.floor(Number(row?.qty ?? row?.count ?? 0)), 0, 9999)
       })).filter(row => row.id && row.qty > 0)
       : undefined,
     inventoryVersion: Math.max(0, Math.floor(Number(input.inventoryVersion || 0))),
-    loot: Array.isArray(input.loot) ? input.loot.slice(0, 24).map(row => ({ ...row })) : [],
+    itemRuntimeRecords: input.itemRuntimeRecords && typeof input.itemRuntimeRecords === 'object'
+      && !Array.isArray(input.itemRuntimeRecords) ? clone(input.itemRuntimeRecords) : {},
+    blackMarketLoot: input.blackMarketLoot && typeof input.blackMarketLoot === 'object'
+      ? clone(input.blackMarketLoot) : null,
+    monetaryWalletEpoch: worldRetirement.validEpoch(input.monetaryWalletEpoch) ? input.monetaryWalletEpoch : undefined,
+    monetaryBurnProof: input.monetaryBurnProof && typeof input.monetaryBurnProof === 'object'
+      ? clone(input.monetaryBurnProof) : undefined,
+    itemFlowProof: input.itemFlowProof && typeof input.itemFlowProof === 'object'
+      ? clone(input.itemFlowProof) : undefined,
+    legacyNaturalRetirement: input.legacyNaturalRetirement && typeof input.legacyNaturalRetirement === 'object'
+      ? clone(input.legacyNaturalRetirement) : undefined,
+    loot: Array.isArray(input.loot)
+      ? [...input.loot.filter(row => (row?.id || row?.itemId) === 'silver'),
+        ...input.loot.filter(row => (row?.id || row?.itemId) !== 'silver').slice(0, 24)].map(row => ({ ...row })) : [],
+    looted: !!input.looted,
+    corpseLootPrepared: !!input.corpseLootPrepared,
+    rewardMarketSettled: !!input.rewardMarketSettled,
+    lootBagId: normalizeNpcLootBagId(input.lootBagId),
     hostileToPlayer: input.hostileToPlayer,
     canDialogue: input.canDialogue,
     stationary: input.stationary,
@@ -1452,22 +1803,44 @@ function normalizeBattleActor(input = {}, index = 0, worldHour = 0) {
     diedHour: dead ? (Number.isFinite(Number(input.diedHour)) ? Number(input.diedHour) : Number(worldHour || 0)) : 0
   };
   actor = normalizeBattleActorIdentity(actor, index);
+  const naturalCreature = factionGroup(actor.faction || '') === 'wild';
+  const scalar = input.caps ?? input.traderCaps;
+  const hasSavedScalar = scalar !== undefined && scalar !== null;
+  if (hasSavedScalar) worldMoney(scalar, 'saved actor currency');
+  const previousSilver = worldInventorySilver(actor.inventory);
+  if (naturalCreature && previousSilver > 0 && options.restoring && options.monetaryState) {
+    // This real legacy purse is frozen by normalization's removed-owner plan;
+    // a natural creature's executable zero purse has a different generation.
+    actor.monetaryWalletEpoch = worldRetirement.allocateEpoch(options.monetaryState);
+  }
+  if (options.restoring && options.monetaryState && !naturalCreature && !hasSavedScalar
+    && previousSilver === 0 && actor.inventoryVersion < NPC_CAPS_INVENTORY_VERSION)
+    worldMonetaryDiagnostic(options.monetaryState, 'legacy_actor_wallet_unproven', { actorId: actor.id });
   const wallet = materializeNpcCapsInventory({
     id: actor.id,
     role: actor.role,
     faction: actor.faction,
     inventory: actor.inventory,
-    inventoryVersion: actor.inventoryVersion,
+    // A missing legacy wallet is unknown, not permission to seed fresh money on every restore.
+    inventoryVersion: options.restoring && !hasSavedScalar && previousSilver === 0
+      ? Math.max(actor.inventoryVersion, NPC_CAPS_INVENTORY_VERSION) : actor.inventoryVersion,
     caps: input.caps,
     traderCaps: input.traderCaps
   }, {
     seed: actor.id,
     role: actor.role,
     faction: actor.faction,
-    naturalCreature: factionGroup(actor.faction || '') === 'wild'
+    naturalCreature
   });
   actor.inventory = wallet.inventory;
   actor.inventoryVersion = wallet.inventoryVersion;
+  if (!options.restoring) {
+    const seed = actorWalletSeed(input);
+    const newSilver = worldInventorySilver(actor.inventory);
+    if (seed) markActorWalletSeed(actor, seed);
+    else if (!naturalCreature && !hasSavedScalar && previousSilver === 0 && newSilver > 0)
+      markActorWalletSeed(actor, { amount: newSilver, kind: 'battle_actor_seed' });
+  }
   return actor;
 }
 
@@ -1621,9 +1994,9 @@ function normalizeBattleActorIdentity(actor = {}, index = 0) {
   return actor;
 }
 
-function defaultState(globalMap = {}) {
+function defaultState(globalMap = {}, worldSimulationConfig = {}) {
   const sites = defaultSites(globalMap);
-  const parties = defaultParties();
+  const parties = defaultParties(worldSimulationConfig.patrols);
   for (const party of Object.values(parties)) {
     const home = sites[party.homeSiteId] || sites.settlement;
     party.x = Number(home?.x || party.x || 0);
@@ -1645,6 +2018,9 @@ function defaultState(globalMap = {}) {
     worldZones: [],
     liveRegions: {},
     cargoLedger: {},
+    monetaryMetrics: normalizeWorldMonetaryMetrics(),
+    monetaryDiagnostics: [],
+    monetaryBurnReceipts: {},
     refugeeFlows: {
       version: 1,
       sequence: 0,
@@ -1703,11 +2079,15 @@ function isFixedLairWorldTaskRecord(task = {}) {
     || zoneId.startsWith('lair_'));
 }
 
-function normalizeState(input, globalMap = {}) {
-  const base = defaultState(globalMap);
+function normalizeState(input, globalMap = {}, worldSimulationConfig = {}) {
+  const base = defaultState(globalMap, worldSimulationConfig);
   const src = input && typeof input === 'object' ? input : {};
   const targetWorldRevision = String(globalMap?.worldRevision || 'legacy');
   const migratingWorldRevision = String(src.worldRevision || 'legacy') !== targetWorldRevision;
+  const persisted = !!input && typeof input === 'object'
+    && (Object.hasOwn(src, 'schema') || Object.hasOwn(src, 'sites') || Object.hasOwn(src, 'worldHour'));
+  const siteDefaults = persisted ? Object.fromEntries(Object.entries(base.sites).map(([id, site]) =>
+    [id, { ...site, stockpile: { ...site.stockpile, silver: 0 } }])) : base.sites;
   const state = {
     ...base,
     ...src,
@@ -1715,7 +2095,7 @@ function normalizeState(input, globalMap = {}) {
     version: VERSION,
     worldRevision: targetWorldRevision,
     factions: { ...base.factions, ...(src.factions && typeof src.factions === 'object' ? src.factions : {}) },
-    sites: { ...base.sites, ...(src.sites && typeof src.sites === 'object' ? src.sites : {}) },
+    sites: { ...siteDefaults, ...(src.sites && typeof src.sites === 'object' ? src.sites : {}) },
     parties: { ...base.parties, ...(src.parties && typeof src.parties === 'object' ? src.parties : {}) },
     events: Array.isArray(src.events) ? src.events.slice(0, MAX_EVENT_COUNT).map(event => (
       event && typeof event === 'object'
@@ -1724,19 +2104,45 @@ function normalizeState(input, globalMap = {}) {
     )) : [],
     worldTasks: Array.isArray(src.worldTasks) ? src.worldTasks : [],
     worldTaskHistory: Array.isArray(src.worldTaskHistory) ? src.worldTaskHistory : [],
-    worldZones: Array.isArray(src.worldZones) ? src.worldZones.slice(0, MAX_WORLD_ZONE_COUNT) : [],
+    worldZones: Array.isArray(src.worldZones) ? src.worldZones : [],
     liveRegions: normalizeLiveRegions(src.liveRegions),
     cargoLedger: src.cargoLedger && typeof src.cargoLedger === 'object' ? src.cargoLedger : {},
+    monetaryMetrics: normalizeWorldMonetaryMetrics(src.monetaryMetrics),
+    itemFlowMetrics: worldItemFlows.normalize(src.itemFlowMetrics),
+    itemFlowReceipts: clone(src.itemFlowReceipts || {}),
+    itemFlowHighwater: clone(src.itemFlowHighwater || {}),
+    itemFlowLatest: clone(src.itemFlowLatest || {}),
+    itemRetirementReceipts: clone(src.itemRetirementReceipts || {}),
+    itemRetirementHoldings: clone(src.itemRetirementHoldings || {}),
+    monetaryDiagnostics: Array.isArray(src.monetaryDiagnostics) ? clone(src.monetaryDiagnostics) : [],
+    monetaryBurnReceipts: src.monetaryBurnReceipts && typeof src.monetaryBurnReceipts === 'object'
+      && !Array.isArray(src.monetaryBurnReceipts) ? clone(src.monetaryBurnReceipts) : {},
+    npcLootBagTransfers: clone(npcBagCurrency.normalizeReceipts(src.npcLootBagTransfers)),
+    monetaryLifecycle: Object.hasOwn(src, 'monetaryLifecycle') ? clone(src.monetaryLifecycle) : undefined,
     refugeeFlows: normalizeRefugeeState(src.refugeeFlows || base.refugeeFlows),
     anomalyCycle: src.anomalyCycle && typeof src.anomalyCycle === 'object'
       ? { ...base.anomalyCycle, ...src.anomalyCycle }
       : base.anomalyCycle,
     stats: { ...base.stats, ...(src.stats && typeof src.stats === 'object' ? src.stats : {}) }
   };
+  // Adopt every actual saved owner before presentation caps or compatibility
+  // filters can remove it. Missing authored defaults have zero treasury.
+  const monetaryBeforeNormalization = worldRetirement.snapshotOwners(state);
+  const legacySiteOpeningItems = src.siteItemOpening?.version === 1
+    ? [...new Set(Object.entries(state.sites).filter(([id]) => src.siteItemOpening.seenSites?.[id])
+      .flatMap(([, site]) => Object.keys(site.stockpile || {}).filter(id => id !== 'silver')))] : [];
+  if (!src.itemFlowMetrics) {
+    // Site whole units use the unchanged legacy opening adapter; their exact
+    // residual is imported below, once, beside the other physical owners.
+    const opening = [...monetaryBeforeNormalization.goods.values()]
+      .filter(row => row.ownerKind !== 'siteTreasury').flatMap(row => row.goods);
+    for (const holding of Object.values(state.itemRetirementHoldings)) opening.push(...worldGoodsRows(holding.goods || []));
+    state.itemFlowMetrics = nextWorldItemMetrics(state, { source: 'existing_world_goods', opening });
+  }
   archiveUnplacedWorldSites(state, globalMap);
   for (const [id, faction] of Object.entries(state.factions)) {
     const defaults = base.factions[id] || {};
-    const currentName = String(faction?.name || '').trim();
+    const currentName = localizeLegacyWorldText(faction?.name || '').trim();
     faction.id = safeId(faction?.id || id, id);
     faction.name = (!currentName || currentName === LEGACY_FACTION_NAMES[id])
       ? String(defaults.name || currentName || id).slice(0, 96)
@@ -1757,7 +2163,7 @@ function normalizeState(input, globalMap = {}) {
     site.id = safeId(site.id || id, id);
     site.type = String(site.type || 'pointOfInterest').slice(0, 32);
     if (defaults.type === 'production' && site.type === 'outpost') site.type = 'production';
-    const currentName = String(site.name || '').trim();
+    const currentName = localizeLegacyWorldText(site.name || '').trim();
     site.name = (!currentName || currentName === LEGACY_SITE_NAMES[id])
       ? String(defaults.name || currentName || id).slice(0, 96)
       : currentName.slice(0, 96);
@@ -1813,8 +2219,8 @@ function normalizeState(input, globalMap = {}) {
       site.locationId = safeId(site.locationId || defaults.locationId || '', '');
       site.templateLocationId = safeId(site.templateLocationId || defaults.templateLocationId || '', '');
     }
-    site.note = String(site.note || defaults.note || '').slice(0, 240);
-    site.description = String(site.description || defaults.description || site.note || defaults.note || '').slice(0, 480);
+    site.note = localizeLegacyWorldText(site.note || defaults.note || '').slice(0, 240);
+    site.description = localizeLegacyWorldText(site.description || defaults.description || site.note || defaults.note || '').slice(0, 480);
     const authoredNode = mapNode(globalMap, site.locationId || site.id)
       || mapNode(globalMap, site.id);
     const normalizedPoint = authoredNode
@@ -1911,8 +2317,8 @@ function normalizeState(input, globalMap = {}) {
     site.productionCapabilities = (Array.isArray(site.productionCapabilities) && site.productionCapabilities.length
       ? site.productionCapabilities
       : (Array.isArray(defaults.productionCapabilities) ? defaults.productionCapabilities : []))
-      .map(value => safeId(value, ''))
-      .filter(Boolean)
+      .map(value => canonicalStation(safeId(value, '')))
+      .filter((value, index, rows) => value && rows.indexOf(value) === index)
       .slice(0, 12);
     site.productionQueue = (Array.isArray(site.productionQueue) ? site.productionQueue : [])
       .map((row, index) => ({
@@ -1932,6 +2338,8 @@ function normalizeState(input, globalMap = {}) {
     site.retailMarkets = Object.fromEntries(Object.entries(site.retailMarkets && typeof site.retailMarkets === 'object' ? site.retailMarkets : {})
       .map(([key, market]) => {
         const normalized = normalizeRetailMarket(market, key);
+        normalized.monetaryEpoch = market.monetaryEpoch;
+        normalized.caps = worldMoney(market.caps ?? 0, 'saved retail cash');
         return normalized.key ? [normalized.key, normalized] : null;
       })
       .filter(Boolean)
@@ -1996,7 +2404,7 @@ function normalizeState(input, globalMap = {}) {
   for (const [id, party] of Object.entries(state.parties)) {
     const defaults = base.parties[id] || {};
     party.id = safeId(party.id || id, id);
-    const currentName = String(party.name || '').trim();
+    const currentName = localizeLegacyWorldText(party.name || '').trim();
     party.name = (!currentName || currentName === LEGACY_PARTY_NAMES[id])
       ? String(defaults.name || currentName || id).slice(0, 96)
       : currentName.slice(0, 96);
@@ -2060,8 +2468,27 @@ function normalizeState(input, globalMap = {}) {
       }
     }
     party.routeIndex = Math.max(0, Math.floor(Number(party.routeIndex || 0)));
+    let patrolTerritoryMigrated = false;
+    const patrolRouteVersion = Math.max(1, Math.floor(Number(worldSimulationConfig.patrols?.routeVersion || 1)));
+    if (defaults.kind === 'patrol' && Number(party.patrolTerritoryVersion || 0) < patrolRouteVersion) {
+      // Legacy saved routes crossed the world and could belong to another capital.
+      party.faction = defaults.faction;
+      party.homeSiteId = defaults.homeSiteId;
+      party.route = defaults.route.filter(siteId => !!state.sites[siteId]);
+      party.routeIndex = 0;
+      if (!party.assignment?.lockDestination) {
+        party.destinationSiteId = defaults.homeSiteId;
+        party.targetPartyId = '';
+        party.nextDecisionHour = 0;
+        party.infrastructureLayoutVersion = 0;
+      }
+      party.patrolTerritoryVersion = patrolRouteVersion;
+      patrolTerritoryMigrated = true;
+    }
     const autonomyVersion = Math.max(0, Math.floor(Number(party.autonomyVersion || 0)));
-    const refreshAutonomy = autonomyVersion < WORLD_PARTY_AUTONOMY_VERSION;
+    const legacyRetreat = String(party.decisionKind || '') === 'retreat';
+    const refreshAutonomy = autonomyVersion < WORLD_PARTY_AUTONOMY_VERSION || legacyRetreat || patrolTerritoryMigrated;
+    if (legacyRetreat) party.destinationSiteId = '';
     party.targetPartyId = refreshAutonomy ? '' : safeId(party.targetPartyId || '', '');
     party.decisionKind = refreshAutonomy ? '' : safeId(party.decisionKind || '', '');
     party.decisionReason = refreshAutonomy ? '' : safeId(party.decisionReason || '', '');
@@ -2077,9 +2504,9 @@ function normalizeState(input, globalMap = {}) {
       .sort((left, right) => right[1] - left[1])
       .slice(0, 24));
     const infrastructureLayoutVersion = Math.max(0, Math.floor(Number(party.infrastructureLayoutVersion || 0)));
-    const refreshInfrastructureRoute = infrastructureLayoutVersion < WORLD_INFRASTRUCTURE_LAYOUT_VERSION;
+    const refreshInfrastructureRoute = infrastructureLayoutVersion < WORLD_INFRASTRUCTURE_LAYOUT_VERSION || legacyRetreat;
     party.infrastructureRoutePoints = (refreshInfrastructureRoute ? [] : (Array.isArray(party.infrastructureRoutePoints) ? party.infrastructureRoutePoints : []))
-      .slice(0, 160)
+      .slice(0, 2048)
       .map(point => ({ x: Number(point?.x), y: Number(point?.y) }))
       .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
     party.infrastructureRouteIndex = refreshInfrastructureRoute
@@ -2091,6 +2518,10 @@ function normalizeState(input, globalMap = {}) {
     party.infrastructureAvoidanceSignature = refreshInfrastructureRoute
       ? ''
       : String(party.infrastructureAvoidanceSignature || '').slice(0, 480);
+    party.infrastructureDestinationX = refreshInfrastructureRoute || !Number.isFinite(Number(party.infrastructureDestinationX))
+      ? null : Number(party.infrastructureDestinationX);
+    party.infrastructureDestinationY = refreshInfrastructureRoute || !Number.isFinite(Number(party.infrastructureDestinationY))
+      ? null : Number(party.infrastructureDestinationY);
     party.infrastructureLayoutVersion = WORLD_INFRASTRUCTURE_LAYOUT_VERSION;
     party.cargo = party.cargo && typeof party.cargo === 'object' ? party.cargo : {};
     party.cargoCapacity = clamp(party.cargoCapacity || defaults.cargoCapacity || 0, 0, 1000);
@@ -2104,9 +2535,13 @@ function normalizeState(input, globalMap = {}) {
       ? party.inventory
       : (Array.isArray(defaults.inventory) ? clone(defaults.inventory) : []);
     party.actorSnapshots = (Array.isArray(party.actorSnapshots) ? party.actorSnapshots : [])
-      .slice(0, 16)
-      .map((actor, index) => normalizeBattleActor(actor, index, state.worldHour))
+      .map((actor, index) => normalizeBattleActor(actor, index, state.worldHour, { restoring: true, monetaryState: state }))
       .filter(actor => actor && !actor.dead && Number(actor.hp || 0) > 0);
+    if (recordBattleActorIdentityCollision(state, party.actorSnapshots, { partyId: party.id }))
+      party.monetaryActorIdentityUnresolved = true;
+    // Older nonempty snapshots already represent actual surviving NPCs; the
+    // missing version marker is not permission to fill their missing slots.
+    party.actorRosterVersion = Number(party.actorRosterVersion || 0) === 1 || party.actorSnapshots.length ? 1 : 0;
     party.engagedZoneId = safeId(party.engagedZoneId || '', '');
     party.engagedUntilHour = Number.isFinite(Number(party.engagedUntilHour)) ? Number(party.engagedUntilHour) : 0;
     party.onsiteZoneId = safeId(party.onsiteZoneId || '', '');
@@ -2162,7 +2597,7 @@ function normalizeState(input, globalMap = {}) {
     .slice(0, MAX_WORLD_TASK_HISTORY_COUNT);
   pruneInvalidWorldPartyPlayerMembers(state);
   state.worldZones = state.worldZones
-    .map(zone => normalizeWorldZone(zone, state.worldHour, globalMap))
+    .map(zone => normalizeWorldZone(zone, state.worldHour, globalMap, { restoring: true, monetaryState: state }))
     .filter(zone => {
       if (!zone) return false;
       if (isFixedLairWorldZoneRecord(zone)) return false;
@@ -2171,14 +2606,30 @@ function normalizeState(input, globalMap = {}) {
       return !(isCapitalProtectedSite(site || { id: siteId }) && (zone.sourceType === 'site_conflict' || zone.details?.siteConflict));
     })
     .slice(0, MAX_WORLD_ZONE_COUNT);
+  worldRetirement.retireMissingOwners(state, monetaryBeforeNormalization,
+    { policy: 'freeze', reason: 'world_state_compatibility' });
+  finishWorldItemRetirement(state, monetaryBeforeNormalization, 'freeze', 'world_state_compatibility');
+  normalizeWorldItemReceipts(state);
+  state.siteItemOpening = worldSiteItemOpening.capture(src.siteItemOpening, state.sites,
+    { legacyFractionsKnown: !src.itemFlowMetrics, legacyItems: legacySiteOpeningItems });
+  syncWorldSiteFractionalOpening(state);
   return state;
 }
 
 function createWastelandSimulation(options = {}) {
+  let rewardSettlementHandler = null;
   const stateFile = options.stateFile || path.join(options.dataDir || process.cwd(), 'wasteland-sim.json');
+  if (options.persistSnapshot != null && (typeof options.persistSnapshot !== 'function'
+    || options.persistSnapshot.constructor?.name === 'AsyncFunction'))
+    throw new TypeError('persistSnapshot must be a synchronous persistence function');
+  const persistSnapshot = options.persistSnapshot || (snapshot => { writeJsonAtomic(stateFile, snapshot); return true; });
   const gameDayRealMs = Math.max(60000, Number(options.gameDayRealMs || DEFAULT_GAME_DAY_REAL_MS));
   const saveIntervalMs = Math.max(3000, Number(options.saveIntervalMs || 15000));
   const getGlobalMap = typeof options.getGlobalMap === 'function' ? options.getGlobalMap : () => ({});
+  if (options.getLiveMonetaryActors != null && (typeof options.getLiveMonetaryActors !== 'function'
+    || options.getLiveMonetaryActors.constructor?.name === 'AsyncFunction'))
+    throw new TypeError('getLiveMonetaryActors must be synchronous');
+  const getLiveMonetaryActors = options.getLiveMonetaryActors || (() => []);
   const configuredPublicSiteIds = options.publicSiteIds instanceof Set
     ? [...options.publicSiteIds]
     : Array.isArray(options.publicSiteIds)
@@ -2202,8 +2653,10 @@ function createWastelandSimulation(options = {}) {
   const worldSimulationConfig = options.worldSimulationConfig && typeof options.worldSimulationConfig === 'object'
     ? clone(options.worldSimulationConfig)
     : readJson(options.worldSimulationFile || path.join(process.cwd(), 'data', 'kromka', 'world-simulation.json'), {});
+  const patrolHomeRadiusKm = clamp(Number(worldSimulationConfig.patrols?.homeRadiusKm || 65), 20, 150);
   const anomalyLocations = Array.isArray(options.anomalyLocations) ? clone(options.anomalyLocations) : [];
-  let state =normalizeState(readJson(stateFile, defaultState(getGlobalMap())), getGlobalMap());
+  let state = normalizeState(readJson(stateFile, defaultState(getGlobalMap(), worldSimulationConfig)),
+    getGlobalMap(), worldSimulationConfig);
   state.cargoLedger = pruneCargoLedger(state.cargoLedger || {});
   state.refugeeFlows = normalizeRefugeeState(state.refugeeFlows || {}, worldSimulationConfig);
   for (const site of Object.values(state.sites || {})) {
@@ -2213,7 +2666,773 @@ function createWastelandSimulation(options = {}) {
   }
   let dirty = false;
   let lastSaveAt = 0;
+  let deferredPersistenceDepth = 0;
+  let deferredPersistenceSequence = 0;
   let partyMovementTracks = new Map();
+
+  function liveMonetaryActors() {
+    const snapshots = getLiveMonetaryActors();
+    if (!Array.isArray(snapshots)) throw new TypeError('getLiveMonetaryActors must return an array synchronously');
+    return snapshots;
+  }
+
+  function finishMonetaryRetirement(before, policy, reason) {
+    try {
+      const live = liveMonetaryActors();
+      if (worldRetirement.retireMissingOwners(state, before, { policy, reason, live })) dirty = true;
+      const previous = state.itemFlowMetrics;
+      finishWorldItemRetirement(state, before, policy, reason, live);
+      if (previous !== state.itemFlowMetrics) dirty = true;
+    } catch (error) {
+      before.restore?.(); state.itemFlowMetrics = before.itemMetrics;
+      state.itemFlowReceipts = before.itemReceipts; state.itemRetirementHoldings = before.itemHoldings;
+      state.itemFlowHighwater = before.itemHighwater; state.itemFlowLatest = before.itemLatest;
+      dirty = true; throw error;
+    }
+  }
+
+  function settleRetiringMonetaryOwners() {
+    const itemChanged = settleRetiringItemOwners();
+    const changed = worldRetirement.settleRetiringOwners(state, liveMonetaryActors()) || itemChanged;
+    if (changed) { dirty = true; save(true); }
+    return changed;
+  }
+
+  function syncRetiringMonetaryActors(snapshots = []) {
+    const itemChanged = syncRetiringItemActors(snapshots);
+    const rows = [], holdings = worldRetirement.lifecycle(state).holdings;
+    for (const snapshot of snapshots) {
+      const epoch = snapshot?.monetaryWalletEpoch || snapshot?.walletEpoch;
+      const holding = holdings[epoch];
+      const actorId = String(snapshot?.actorId || snapshot?.id || '');
+      if (!holding || holding.status !== 'awaitingLiveRelease' || holding.ownerKind !== 'actor'
+        || holding.ownerId !== actorId) continue;
+      const items = state.itemRetirementHoldings[epoch] || {};
+      rows.push({ holding, previous: { ...items, id: actorId, monetaryWalletEpoch: epoch,
+        inventory: [...(items.inventory || []), ...(holding.silver ? [{ id: 'silver', qty: holding.silver }] : [])],
+        inventoryVersion: holding.inventoryVersion || 1 }, next: {
+        ...snapshot, id: actorId, monetaryWalletEpoch: epoch,
+        inventory: clone(snapshot.inventory || []), inventoryVersion: snapshot.inventoryVersion || 1
+      } });
+    }
+    if (!rows.length) return itemChanged;
+    return withActorMonetarySync(rows.map(row => row.next), () => {
+      const plan = prepareActorSnapshotMonetary(rows.map(row => row.previous), rows.map(row => row.next));
+      for (const row of rows) {
+        row.holding.silver = worldInventorySilver(row.next.inventory);
+        row.holding.inventoryVersion = row.next.inventoryVersion;
+      }
+      commitActorSnapshotMonetary(plan);
+      dirty = true; save(false); return true;
+    });
+  }
+
+  function syncRetiringItemActors(snapshots = []) {
+    const holdings = { ...(state.itemRetirementHoldings || {}) };
+    let itemMetrics = state.itemFlowMetrics, itemReceipts = state.itemFlowReceipts;
+    let itemHighwater = state.itemFlowHighwater, itemLatest = state.itemFlowLatest;
+    let changed = false;
+    for (const snapshot of snapshots) {
+      const epoch = snapshot?.monetaryWalletEpoch || snapshot?.walletEpoch;
+      const holding = holdings[epoch];
+      if (!holding || holding.ownerKind !== 'actor' || holding.status !== 'awaitingLiveRelease'
+        || holding.ownerId !== String(snapshot.actorId || snapshot.id || '')
+        || !Array.isArray(snapshot.inventory)
+        || !Number.isSafeInteger(snapshot.inventoryVersion) || snapshot.inventoryVersion < holding.inventoryVersion) continue;
+      const next = { ...holding, inventory: clone(snapshot.inventory.filter(row => (row.id || row.itemId) !== 'silver')),
+        inventoryVersion: snapshot.inventoryVersion, loot: clone((snapshot.loot || []).filter(row => (row.id || row.itemId) !== 'silver')),
+        dead: !!snapshot.dead, corpseLootPrepared: !!snapshot.corpseLootPrepared, looted: !!snapshot.looted,
+        lootBagId: snapshot.lootBagId, itemRuntimeRecords: clone(snapshot.itemRuntimeRecords || {}),
+        itemFlowProof: snapshot.itemFlowProof || holding.itemFlowProof };
+      next.goods = worldGoodsRows(worldActorGoodsSource(next));
+      const plan = prepareActorSnapshotItems([{ ...holding, id: holding.ownerId, monetaryWalletEpoch: epoch }],
+        [{ ...next, id: holding.ownerId, monetaryWalletEpoch: epoch }], { itemMetrics, itemReceipts, itemHighwater, itemLatest });
+      itemMetrics = plan.itemMetrics; itemReceipts = plan.itemReceipts;
+      itemHighwater = plan.itemHighwater; itemLatest = plan.itemLatest;
+      if (plan.itemsChanged) changed = true;
+      if (JSON.stringify(next) !== JSON.stringify(holding)) { holdings[epoch] = next; changed = true; }
+    }
+    if (changed) {
+      state.itemRetirementHoldings = holdings; state.itemFlowMetrics = itemMetrics;
+      state.itemFlowReceipts = itemReceipts; dirty = true;
+      state.itemFlowHighwater = itemHighwater; state.itemFlowLatest = itemLatest;
+    }
+    return changed;
+  }
+
+  function settleRetiringItemOwners() {
+    const live = liveMonetaryActors(), holdings = { ...(state.itemRetirementHoldings || {}) };
+    let metrics = state.itemFlowMetrics, changed = false;
+    for (const [epoch, holding] of Object.entries(holdings)) {
+      if (holding.status !== 'awaitingLiveRelease'
+        || live.some(actor => String(actor.actorId || actor.id || '') === holding.ownerId
+          && (actor.monetaryWalletEpoch || actor.walletEpoch) === epoch)) continue;
+      if (holding.policy === 'freeze') holdings[epoch] = { ...holding, status: 'frozen' };
+      else {
+        metrics = worldItemFlows.record(metrics, { source: 'retired_live_actor_release', destroyed: holding.goods || [] }).state;
+        delete holdings[epoch];
+      }
+      changed = true;
+    }
+    if (changed) { state.itemFlowMetrics = metrics; state.itemRetirementHoldings = holdings; dirty = true; }
+    return changed;
+  }
+
+  function syncNpcCorpseActor(input = {}) {
+    const reject = error => ({ ok: false, changed: false, error });
+    const actorId = String(input.actorId || ''), epoch = input.monetaryWalletEpoch, snapshot = input.actor;
+    if (!actorId || !worldRetirement.validEpoch(epoch) || !snapshot || typeof snapshot !== 'object'
+      || snapshot.dead !== true || snapshot.hp !== 0 || !Array.isArray(snapshot.inventory)
+      || !Number.isSafeInteger(snapshot.inventoryVersion) || snapshot.inventoryVersion < NPC_CAPS_INVENTORY_VERSION
+      || snapshot.actorId && snapshot.actorId !== actorId
+      || snapshot.id && snapshot.id !== actorId
+      || snapshot.monetaryWalletEpoch && snapshot.monetaryWalletEpoch !== epoch
+      || snapshot.walletEpoch && snapshot.walletEpoch !== epoch)
+      return reject('npc_corpse_snapshot_invalid');
+    if (state.monetaryLifecycle.disposed[epoch] || state.monetaryLifecycle.holdings[epoch]?.status === 'frozen')
+      return reject('npc_corpse_generation_retired');
+    const aliases = worldRetirement.descriptors(state, { includeHoldings: true }).filter(row => row.epoch === epoch);
+    if (!aliases.length || aliases.some(row => row.ownerKind !== 'actor' || row.ownerId !== actorId || row.amount === null))
+      return reject('npc_corpse_owner_unknown');
+    const priority = Math.max(...aliases.map(row => row.priority));
+    const canonical = aliases.filter(row => row.priority === priority), owner = canonical[0];
+    if (canonical.some(row => row.amount !== owner.amount)) return reject('npc_corpse_alias_conflict');
+    const dropped = aliases.some(row => row.owner.lootBagId
+      || row.owner.looted === true && row.owner.corpseLootPrepared === true
+        && !(row.owner.inventory || []).length && !(row.owner.loot || []).length);
+    if (dropped && (snapshot.inventory.length || (snapshot.loot || []).length))
+      return reject('npc_corpse_already_dropped_nonempty');
+    if (aliases.some(row => Number(row.owner.inventoryVersion || 0) > snapshot.inventoryVersion))
+      return reject('npc_corpse_version_stale');
+    if (canonical.every(row => row.branch === 'holding')) {
+      const observed = liveMonetaryActors().filter(row => String(row?.actorId || row?.id || '') === actorId
+        && (row?.monetaryWalletEpoch || row?.walletEpoch) === epoch);
+      if (observed.length !== 1 || observed[0].dead !== true)
+        return reject('npc_corpse_live_death_unproven');
+    }
+    const retainedItems = owner.branch === 'holding' ? state.itemRetirementHoldings[epoch] || {} : {};
+    const previous = { ...owner.owner, ...retainedItems, id: actorId, monetaryWalletEpoch: epoch,
+      inventory: owner.branch === 'holding' ? [...(retainedItems.inventory || []),
+        ...(owner.amount ? [{ id: 'silver', qty: owner.amount }] : [])] : owner.owner.inventory };
+    let next;
+    try {
+      if (snapshot.inventory.some(row => (row?.id || row?.itemId) === 'silver'
+        && (!Number.isSafeInteger(row.qty ?? row.count) || (row.qty ?? row.count) < 0)))
+        return reject('npc_corpse_inventory_invalid');
+      next = normalizeBattleActor({ ...previous, ...snapshot, id: actorId, monetaryWalletEpoch: epoch,
+        sourcePartyId: previous.sourcePartyId || snapshot.sourcePartyId,
+        monetaryBurnProof: snapshot.monetaryBurnProof ?? previous.monetaryBurnProof,
+        ...actorCorpseSnapshotFields(previous, snapshot, true)
+      }, 0, state.worldHour, { restoring: true });
+    } catch { return reject('npc_corpse_inventory_invalid'); }
+    const nextCash = worldInventorySilver(next.inventory), proof = next.monetaryBurnProof;
+    if (!proof && nextCash !== owner.amount) return reject('npc_corpse_cash_change_without_proof');
+    if (proof && monetaryBurnReceipt(proof.id) && owner.amount !== 0)
+      return reject('npc_corpse_burn_replay_with_cash');
+    const previousDiagnostics = state.monetaryDiagnostics, diagnosticsLength = previousDiagnostics?.length || 0;
+    const plan = prepareActorSnapshotMonetary([previous], [next]);
+    if (proof) {
+      const receipt = plan.receipts[proof.id];
+      if (!receipt || receipt.actorId !== actorId || receipt.walletEpoch !== epoch
+        || receipt.silver !== proof.silver || receipt.reason !== proof.reason
+        || proof.walletEpoch && proof.walletEpoch !== epoch || worldInventorySilver(next.inventory) !== 0) {
+        if (previousDiagnostics) { previousDiagnostics.length = diagnosticsLength; state.monetaryDiagnostics = previousDiagnostics; }
+        else delete state.monetaryDiagnostics;
+        return reject('npc_corpse_burn_proof_unaccepted');
+      }
+    }
+    const actorFields = ['hp', 'maxHp', 'dead', 'diedHour', 'inventory', 'inventoryVersion', 'monetaryBurnProof', 'itemFlowProof', 'legacyNaturalRetirement',
+      'loot', 'looted', 'corpseLootPrepared', 'rewardMarketSettled', 'lootBagId', 'itemRuntimeRecords', 'blackMarketLoot'];
+    const changed = plan.metrics.burned !== state.monetaryMetrics.burned
+      || aliases.some(row => row.branch === 'holding'
+        ? row.amount !== nextCash || row.owner.inventoryVersion !== next.inventoryVersion
+        : actorFields.some(field => JSON.stringify(row.owner[field]) !== JSON.stringify(next[field])));
+    if (!changed) return { ok: true, changed: false };
+    const fields = [...actorFields, 'silver'];
+    const original = aliases.map(row => ({ row, values: fields.map(field => ({
+      field, present: Object.hasOwn(row.owner, field), value: row.owner[field]
+    })) }));
+    const oldMetrics = state.monetaryMetrics, oldReceipts = state.monetaryBurnReceipts, previousDirty = dirty;
+    const oldItemMetrics = state.itemFlowMetrics, oldItemReceipts = state.itemFlowReceipts;
+    const oldItemHighwater = state.itemFlowHighwater, oldItemLatest = state.itemFlowLatest;
+    try {
+      commitActorSnapshotMonetary(plan);
+      for (const row of aliases) {
+        if (row.branch === 'holding') {
+          row.owner.silver = worldInventorySilver(next.inventory);
+          row.owner.inventoryVersion = next.inventoryVersion;
+        } else for (const field of actorFields) {
+          if (next[field] === undefined) delete row.owner[field];
+          else row.owner[field] = clone(next[field]);
+        }
+      }
+      dirty = true; save(true);
+      return { ok: true, changed: true };
+    } catch (error) {
+      for (const entry of original) for (const value of entry.values) {
+        if (value.present) entry.row.owner[value.field] = value.value;
+        else delete entry.row.owner[value.field];
+      }
+      state.monetaryMetrics = oldMetrics; state.monetaryBurnReceipts = oldReceipts; dirty = previousDirty;
+      state.itemFlowMetrics = oldItemMetrics;
+      state.itemFlowReceipts = oldItemReceipts;
+      state.itemFlowHighwater = oldItemHighwater; state.itemFlowLatest = oldItemLatest;
+      throw error;
+    }
+  }
+
+  // Only the trusted server's one-way corpse -> player loot bag operation
+  // calls this. There is no NPC looter, recipient or general transfer API.
+  function finishNpcLootBagDrop(input = {}) {
+    const reject = error => ({ ok: false, changed: false, error });
+    const actorId = String(input.actorId || ''), epoch = input.monetaryWalletEpoch;
+    let lootBagId;
+    try { lootBagId = normalizeNpcLootBagId(input.lootBagId); }
+    catch { return reject('npc_loot_bag_identity_invalid'); }
+    if (!actorId || !worldRetirement.validEpoch(epoch)
+      || !Number.isSafeInteger(input.silverBefore) || input.silverBefore < 0)
+      return reject('npc_loot_bag_snapshot_invalid');
+    const life = state.monetaryLifecycle;
+    const receipt = lootBagId && input.silverBefore > 0 && input.roomId !== undefined ? {
+      version: 1, actorId, bagId: lootBagId, roomId: input.roomId,
+      silver: input.silverBefore, createdAt: input.createdAt
+    } : null;
+    if (receipt) {
+      try { npcBagCurrency.normalizeReceipts({ [epoch]: receipt }); }
+      catch { return reject('npc_loot_bag_transfer_receipt_invalid'); }
+      const previousReceipt = state.npcLootBagTransfers[epoch];
+      if (previousReceipt && JSON.stringify(previousReceipt) !== JSON.stringify(receipt))
+        return reject('npc_loot_bag_transfer_receipt_conflict');
+    }
+    if (life.disposed[epoch] || life.holdings[epoch]?.status === 'frozen')
+      return reject('npc_loot_bag_generation_retired');
+    const aliases = worldRetirement.descriptors(state, { includeHoldings: true }).filter(row => row.epoch === epoch);
+    if (!aliases.length || aliases.some(row => row.ownerKind !== 'actor' || row.ownerId !== actorId || row.amount === null))
+      return reject('npc_loot_bag_owner_unknown');
+    const priority = Math.max(...aliases.map(row => row.priority));
+    const canonical = aliases.filter(row => row.priority === priority);
+    const observed = canonical.every(row => row.branch === 'holding')
+      ? liveMonetaryActors().filter(row => String(row?.actorId || row?.id || '') === actorId
+        && (row?.monetaryWalletEpoch || row?.walletEpoch) === epoch) : null;
+    if (observed ? observed.length !== 1 || observed[0].dead !== true
+      : canonical.some(row => row.owner.dead !== true)) return reject('npc_loot_bag_actor_not_dead');
+    for (const row of aliases) {
+      const proof = row.owner.monetaryBurnProof;
+      if (!proof) continue;
+      const receipt = validMonetaryBurnProof(proof) && monetaryBurnReceipt(proof.id);
+      if (!receipt || receipt.actorId !== actorId || receipt.walletEpoch !== epoch
+        || proof.walletEpoch && proof.walletEpoch !== epoch || receipt.silver !== proof.silver
+        || receipt.reason !== proof.reason || row.amount !== 0)
+        return reject('npc_loot_bag_pending_burn_proof');
+    }
+    const bagIds = new Set(aliases.map(row => row.owner.lootBagId).filter(Boolean));
+    if (bagIds.size) {
+      if (bagIds.size !== 1 || !bagIds.has(lootBagId)) return reject('npc_loot_bag_already_dropped');
+      if (aliases.some(row => row.amount !== 0 || (row.owner.loot || []).length
+        || row.owner.looted !== true || row.owner.corpseLootPrepared !== true))
+        return reject('npc_loot_bag_receipt_conflict');
+      return { ok: true, changed: false };
+    }
+    if (canonical.some(row => row.amount !== input.silverBefore)
+      || observed && worldRetirement.inventoryAmount(observed[0].inventory) !== input.silverBefore)
+      return reject('npc_loot_bag_previous_amount_mismatch');
+    if (!lootBagId) {
+      const empty = owner => Array.isArray(owner.inventory) && owner.inventory.length === 0
+        && Array.isArray(owner.loot) && owner.loot.length === 0;
+      if (input.silverBefore !== 0 || (observed ? !empty(observed[0]) : canonical.some(row => !empty(row.owner))))
+        return reject('npc_loot_bag_empty_terminal_invalid');
+      if (aliases.every(row => row.amount === 0 && !(row.owner.inventory || []).length
+        && !(row.owner.loot || []).length && row.owner.looted === true && row.owner.corpseLootPrepared === true))
+        return { ok: true, changed: false };
+    }
+    const fields = ['inventory', 'inventoryVersion', 'silver', 'loot', 'looted', 'corpseLootPrepared', 'lootBagId',
+      'itemRuntimeRecords', 'blackMarketLoot'];
+    const previousReceipts = state.npcLootBagTransfers;
+    const previousItemHoldings = state.itemRetirementHoldings;
+    const previousDirty = dirty;
+    const previous = aliases.map(row => ({ row, values: fields.map(field => ({
+      field, present: Object.hasOwn(row.owner, field), value: row.owner[field]
+    })) }));
+    try {
+      for (const row of aliases) {
+        if (row.branch === 'holding') row.owner.silver = 0;
+        else row.owner.inventory = [];
+        row.owner.inventoryVersion = Math.max(Number(row.owner.inventoryVersion || 0), NPC_CAPS_INVENTORY_VERSION);
+        row.owner.loot = [];
+        row.owner.itemRuntimeRecords = {};
+        row.owner.blackMarketLoot = null;
+        row.owner.looted = true;
+        row.owner.corpseLootPrepared = true;
+        if (lootBagId) row.owner.lootBagId = lootBagId;
+        else delete row.owner.lootBagId;
+      }
+      if (receipt) state.npcLootBagTransfers = { ...previousReceipts, [epoch]: receipt };
+      if (Object.hasOwn(state.itemRetirementHoldings || {}, epoch)) {
+        state.itemRetirementHoldings = { ...state.itemRetirementHoldings };
+        delete state.itemRetirementHoldings[epoch];
+      }
+      dirty = true; save(true);
+      return { ok: true, changed: true };
+    } catch (error) {
+      for (const entry of previous) for (const value of entry.values) {
+        if (value.present) entry.row.owner[value.field] = value.value;
+        else delete entry.row.owner[value.field];
+      }
+      dirty = previousDirty;
+      state.npcLootBagTransfers = previousReceipts;
+      state.itemRetirementHoldings = previousItemHoldings;
+      throw error;
+    }
+  }
+
+  function canonicalActorWallets() {
+    const wallets = new Map();
+    const ownsAcceptedItems = actor => {
+      const receipt = state.itemFlowReceipts?.[state.itemFlowLatest?.[actor.monetaryWalletEpoch]];
+      return !!receipt && receipt.actorId === actor.id
+        && receipt.walletEpoch === actor.monetaryWalletEpoch
+        && actor.itemFlowProof?.eventId === receipt.eventId
+        && !worldGoodsChangeItems(worldActorGoodsSource(actor), receipt.next).length;
+    };
+    const collect = (actor, priority) => {
+      const id = String(actor?.id || '');
+      if (!id || !Array.isArray(actor.inventory)) return;
+      const previous = wallets.get(id);
+      if (previous && (previous.ambiguous
+        || previous.actor.monetaryWalletEpoch !== actor.monetaryWalletEpoch)) {
+        wallets.set(id, { ...previous, ambiguous: true });
+      } else if (!previous || priority > previous.priority
+        // A site conflict and an onsite party may mirror the same generation.
+        // At equal priority retain the owner matching its accepted goods receipt,
+        // rather than whichever stale zone happens to appear first in the array.
+        || priority === previous.priority && ownsAcceptedItems(actor) && !ownsAcceptedItems(previous.actor))
+        wallets.set(id, { actor, priority });
+    };
+    for (const party of Object.values(state.parties || {}))
+      for (const actor of party.actorSnapshots || []) collect(actor, 5);
+    for (const zone of state.worldZones || []) {
+      if (zone?.status !== 'active') continue;
+      for (const actor of zone.details?.actors || []) collect(actor, 10);
+    }
+    return wallets;
+  }
+
+  function partyActorIdentityUnresolved(party) {
+    if (!party) return false;
+    if (recordBattleActorIdentityCollision(state, party.actorSnapshots || [], { partyId: party.id })) {
+      party.monetaryActorIdentityUnresolved = true;
+      dirty = true;
+    }
+    return !!party.monetaryActorIdentityUnresolved;
+  }
+
+  function zoneActorIdentityUnresolved(zone) {
+    if (!zone) return false;
+    if (recordBattleActorIdentityCollision(state, zone.details?.actors || [], { zoneId: zone.id })) {
+      zone.details.monetaryActorIdentityUnresolved = true;
+      dirty = true;
+    }
+    return !!zone.details?.monetaryActorIdentityUnresolved;
+  }
+
+  function prepareActorWallets(actors = [], seedActors = actors) {
+    // Validate before adopting epochs or inserting a new scene. Two actual
+    // bodies cannot share an ID even when their monetary generations differ.
+    if (recordBattleActorIdentityCollision(state, actors)) {
+      const error = new Error('Duplicate world actor identity');
+      error.code = 'world_actor_identity_collision';
+      throw error;
+    }
+    worldRetirement.adoptOwnerEpochs(state);
+    const canonical = canonicalActorWallets();
+    const seeds = new Map((Array.isArray(seedActors) ? seedActors : []).map(actor =>
+      [String(actor?.id || ''), actorWalletSeed(actor)]));
+    let issued = 0;
+    const seen = new Set();
+    for (const actor of actors) {
+      if (!actor) continue;
+      if (actor.monetaryWalletEpoch && (state.monetaryLifecycle.disposed[actor.monetaryWalletEpoch]
+        || state.monetaryLifecycle.holdings[actor.monetaryWalletEpoch]?.status === 'frozen')) {
+        worldMonetaryDiagnostic(state, 'retired_wallet_epoch_reappeared', { actorId: actor.id });
+        throw new Error('A retired wallet generation cannot be reactivated');
+      }
+      const retained = state.monetaryLifecycle.holdings[actor.monetaryWalletEpoch];
+      if (retained && retained.silver !== worldInventorySilver(actor.inventory)) {
+        worldMonetaryDiagnostic(state, 'retiring_wallet_alias_conflict', { actorId: actor.id });
+        throw new Error('A retiring wallet must be synchronized before reactivation');
+      }
+      const id = String(actor.id || ''), seed = actorWalletSeed(actor) || seeds.get(id);
+      if (!seed) continue;
+      if (canonical.get(id)?.ambiguous) {
+        worldMonetaryDiagnostic(state, 'ambiguous_world_actor_identity', { actorId: id });
+        const error = new Error('Ambiguous saved world actor identity');
+        error.code = 'world_actor_identity_unresolved';
+        throw error;
+      }
+      const candidate = canonical.get(id)?.actor;
+      const previous = candidate && (actor.monetaryWalletEpoch
+        ? actor.monetaryWalletEpoch === candidate.monetaryWalletEpoch : !candidate.dead) ? candidate : null;
+      if (previous) {
+        // A generated template for the same living party member is a mirror of
+        // its existing purse. It cannot replace spent money with starting cash.
+        actor.inventory = clone(previous.inventory);
+        actor.inventoryVersion = previous.inventoryVersion;
+        actor.monetaryWalletEpoch = previous.monetaryWalletEpoch;
+        BATTLE_WALLET_SEEDS.delete(actor);
+        delete actor[BATTLE_WALLET_SEED];
+      } else {
+        if (!worldRetirement.validEpoch(actor.monetaryWalletEpoch))
+          actor.monetaryWalletEpoch = worldRetirement.allocateEpoch(state);
+        if (!seen.has(actor.monetaryWalletEpoch)) {
+          issued = worldMoneySum(issued, worldInventorySilver(actor.inventory));
+          seen.add(actor.monetaryWalletEpoch);
+        }
+      }
+      if (!worldRetirement.validEpoch(actor.monetaryWalletEpoch))
+        actor.monetaryWalletEpoch = worldRetirement.allocateEpoch(state);
+    }
+    for (const actor of actors) if (actor && !worldRetirement.validEpoch(actor.monetaryWalletEpoch)) {
+      const previous = canonical.get(String(actor.id || ''))?.actor;
+      actor.monetaryWalletEpoch = previous && !previous.dead
+        ? previous.monetaryWalletEpoch : worldRetirement.allocateEpoch(state);
+    }
+    const itemPlan = prepareActorSnapshotItems([...canonical.values()].map(row => row.actor), actors);
+    state.itemFlowMetrics = itemPlan.itemMetrics;
+    state.itemFlowReceipts = itemPlan.itemReceipts;
+    state.itemFlowHighwater = itemPlan.itemHighwater; state.itemFlowLatest = itemPlan.itemLatest;
+    return nextWorldMonetaryMetrics(state, { issued });
+  }
+
+  function commitZoneActors(zone, actors) {
+    const before = worldRetirement.snapshotOwners(state);
+    const metrics = prepareActorWallets(actors);
+    zone.details.actors = actors;
+    state.monetaryMetrics = metrics;
+    dirty = true;
+    finishMonetaryRetirement(before, 'burn', 'zone_actor_replacement');
+    return actors;
+  }
+
+  function takeWorldStockpile(stock, requested) {
+    const burn = Math.min(worldMoney(stock.silver ?? 0), worldMoney(requested.silver ?? 0));
+    const metrics = nextWorldMonetaryMetrics(state, { burned: burn });
+    const next = { ...stock }, taken = worldItemFlows.takePreserving(next, requested);
+    const items = nextWorldItemMetrics(state, { source: 'site_conflict_loss', destroyed: worldGoodsRows(taken) });
+    Object.assign(stock, next);
+    state.monetaryMetrics = metrics;
+    state.itemFlowMetrics = items;
+    return taken;
+  }
+
+  function deleteWorldParty(id, policy = 'burn', reason = 'party_disposal') {
+    const party = state.parties[id];
+    if (!party) return false;
+    const before = worldRetirement.snapshotOwners(state);
+    delete state.parties[id];
+    finishMonetaryRetirement(before, policy, reason);
+    dirty = true;
+    return true;
+  }
+
+  function monetaryBurnReceipt(id) {
+    return typeof id === 'string' && Object.hasOwn(state.monetaryBurnReceipts, id)
+      ? clone(state.monetaryBurnReceipts[id]) : null;
+  }
+
+  function validMonetaryBurnProof(proof) {
+    return proof && typeof proof === 'object' && !Array.isArray(proof)
+      && typeof proof.id === 'string' && proof.id.length > 0 && proof.id.length <= 256
+      && !/[\u0000-\u001f\u007f]/u.test(proof.id)
+      && Number.isSafeInteger(proof.silver) && proof.silver > 0
+      && (proof.walletEpoch == null || worldRetirement.validEpoch(proof.walletEpoch))
+      && proof.reason === 'reward_conversion';
+  }
+
+  function keepActorSilver(actor, previous) {
+    actor.inventory = [ ...(actor.inventory || []).filter(row => row.id !== 'silver'),
+      ...(previous.inventory || []).filter(row => row.id === 'silver').map(row => ({ ...row })) ];
+  }
+
+  function itemFlowReceipt(id) {
+    return typeof id === 'string' && Object.hasOwn(state.itemFlowReceipts, id)
+      ? clone(state.itemFlowReceipts[id]) : null;
+  }
+
+  function latestItemFlowReceipt(epoch) {
+    return itemFlowReceipt(state.itemFlowLatest[epoch]);
+  }
+
+  function itemRetirementReceipt(sourceId) {
+    return typeof sourceId === 'string' && Object.hasOwn(state.itemRetirementReceipts, sourceId)
+      ? clone(state.itemRetirementReceipts[sourceId]) : null;
+  }
+
+  function freezeNaturalCreatureRemovedGoods(input = {}) {
+    const reject = error => ({ ok: false, changed: false, error });
+    const actorId = input.actorId, epoch = input.walletEpoch, sourceId = input.sourceId;
+    if (typeof actorId !== 'string' || !worldRetirement.validEpoch(epoch) || typeof sourceId !== 'string'
+      || !sourceId.length || sourceId.length > 256 || /[\u0000-\u001f\u007f]/u.test(sourceId)
+      || !Array.isArray(input.previous) || !Array.isArray(input.remaining)
+      || [...input.previous, ...input.remaining].some(row => (row?.id || row?.itemId) === 'silver'))
+      return reject('natural_goods_identity_invalid');
+    const order = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    const silver = input.silver == null ? 0 : Number(input.silver);
+    if (!Number.isSafeInteger(silver) || silver < 0) return reject('natural_money_amount_invalid');
+    let previous, remaining, goods;
+    try {
+      previous = worldGoodsRows(input.previous).sort(order); remaining = worldGoodsRows(input.remaining).sort(order);
+      const next = new Map(remaining.map(row => [row.id, row.qty]));
+      for (const row of remaining) worldItemFlows.subtract(previous.find(old => old.id === row.id)?.qty || '0', row.qty);
+      goods = previous.map(row => ({ id: row.id, qty: worldItemFlows.subtract(row.qty, next.get(row.id) || '0') }))
+        .filter(row => row.qty !== '0');
+    } catch { return reject('natural_goods_quantity_invalid'); }
+    const receipt = { version: 1, actorId, walletEpoch: epoch, sourceId, previous, remaining, goods, silver };
+    const recorded = itemRetirementReceipt(sourceId);
+    if (recorded) return JSON.stringify({ ...recorded, silver: recorded.silver ?? 0, moneyHoldingEpoch: undefined })
+      === JSON.stringify(receipt)
+      ? { ok: true, changed: false, receipt: recorded } : reject('natural_goods_receipt_conflict');
+    const aliases = worldRetirementBase.descriptors(state).filter(row => row.ownerKind === 'actor'
+      && row.ownerId === actorId && row.epoch === epoch);
+    const priority = Math.max(...aliases.map(row => row.priority)), canonical = aliases.filter(row => row.priority === priority);
+    const knownHold = Object.entries(state.itemRetirementHoldings || {}).find(([key, hold]) =>
+      (key === epoch || key.startsWith(`${epoch}:`)) && hold.ownerId === actorId
+      && hold.status === 'frozen' && !worldGoodsChangeItems(hold.goods || [], goods).length);
+    if (!canonical.length && !knownHold) return reject('natural_goods_owner_unknown');
+    if (canonical.some(row => factionGroup(row.owner.faction || '') !== 'wild')) return reject('natural_goods_owner_not_natural');
+    let cash;
+    try {
+      const balances = canonical.map(row => worldInventorySilver(row.owner.inventory || []));
+      if (balances.some(value => value !== balances[0])) return reject('natural_money_alias_conflict');
+      cash = balances[0] ?? 0;
+    } catch { return reject('natural_money_amount_invalid'); }
+    if (cash !== silver) return reject('natural_money_previous_mismatch');
+    const signature = rows => JSON.stringify(worldGoodsRows(rows).sort(order));
+    const oldSignature = signature(previous), nextSignature = signature(remaining);
+    const physical = canonical.map(row => signature(worldActorGoodsSource(row.owner)));
+    if (physical.some(value => value !== physical[0])) return reject('natural_goods_alias_conflict');
+    const pending = canonical.some(row => {
+      const marker = row.owner.legacyNaturalRetirement;
+      return marker?.version === 1 && marker.source === 'legacy_natural_strip' && marker.sourceId === sourceId
+        && signature(marker.previous || []) === oldSignature && signature(marker.remaining || []) === nextSignature
+        && signature(marker.goods || []) === signature(goods);
+    });
+    if (physical.length && physical[0] !== oldSignature && !(physical[0] === nextSignature && (knownHold || pending)))
+      return reject('natural_goods_previous_mismatch');
+    const oldHoldings = state.itemRetirementHoldings, oldReceipts = state.itemRetirementReceipts,
+      oldLifecycle = clone(state.monetaryLifecycle), oldMonetaryMetrics = state.monetaryMetrics,
+      previousDirty = dirty;
+    const original = aliases.map(row => ({ row, inventory: row.owner.inventory, loot: row.owner.loot,
+      marker: row.owner.legacyNaturalRetirement }));
+    try {
+      const holdKey = `${epoch}:natural:${createHash('sha256').update(sourceId).digest('hex').slice(0, 32)}`;
+      if (!knownHold && Object.hasOwn(oldHoldings, holdKey)) return reject('natural_goods_hold_conflict');
+      if (!knownHold && goods.length) state.itemRetirementHoldings = { ...oldHoldings,
+        [holdKey]: { ownerKind: 'actor', ownerId: actorId, status: 'frozen', policy: 'freeze',
+          reason: 'legacy_natural_strip', sourceId, goods: clone(goods), itemRuntimeRecords: clone(input.itemRuntimeRecords || {}) } };
+      if (silver) {
+        const reserveEpoch = worldRetirement.allocateEpoch(state);
+        worldRetirement.lifecycle(state).holdings[reserveEpoch] = {
+          ownerKind: 'actor', ownerId: actorId, silver, status: 'frozen', policy: 'freeze',
+          reason: 'legacy_natural_strip', atHour: Number(state.worldHour || 0),
+          sourceEpoch: epoch, sourceId, inventoryVersion: canonical[0]?.owner.inventoryVersion || 0
+        };
+        receipt.moneyHoldingEpoch = reserveEpoch;
+        state.monetaryMetrics = nextWorldMonetaryMetrics(state, { transferred: silver });
+      }
+      for (const row of aliases) {
+        row.owner.inventory = clone(remaining);
+        if (row.owner.dead && row.owner.corpseLootPrepared) row.owner.loot = clone(remaining);
+        delete row.owner.legacyNaturalRetirement;
+      }
+      state.itemRetirementReceipts = { ...oldReceipts };
+      Object.defineProperty(state.itemRetirementReceipts, sourceId,
+        { value: receipt, enumerable: true, configurable: true, writable: true });
+      dirty = true; save(true); return { ok: true, changed: true, receipt: clone(receipt) };
+    } catch (error) {
+      for (const entry of original) {
+        entry.row.owner.inventory = entry.inventory; entry.row.owner.loot = entry.loot;
+        if (entry.marker === undefined) delete entry.row.owner.legacyNaturalRetirement;
+        else entry.row.owner.legacyNaturalRetirement = entry.marker;
+      }
+      state.itemRetirementHoldings = oldHoldings; state.itemRetirementReceipts = oldReceipts;
+      state.monetaryLifecycle = oldLifecycle; state.monetaryMetrics = oldMonetaryMetrics; dirty = previousDirty;
+      throw error;
+    }
+  }
+
+  function prepareActorSnapshotItems(previousActors, nextActors, baseline = {}) {
+    const previousById = new Map(previousActors.map(actor => [actor.id, actor]));
+    const itemReceipts = { ...(baseline.itemReceipts || state.itemFlowReceipts) };
+    const itemHighwater = { ...(baseline.itemHighwater || state.itemFlowHighwater) };
+    const itemLatest = { ...(baseline.itemLatest || state.itemFlowLatest) };
+    let itemMetrics = baseline.itemMetrics || state.itemFlowMetrics, itemsChanged = false;
+    const order = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    const signature = rows => JSON.stringify(worldGoodsRows(rows).sort(order));
+    for (const actor of nextActors) {
+      if (!actor) continue;
+      const marker = actor.legacyNaturalRetirement;
+      if (marker?.version === 1 && marker.source === 'legacy_natural_strip') {
+        const imported = freezeNaturalCreatureRemovedGoods({ actorId: actor.id, walletEpoch: actor.monetaryWalletEpoch,
+          previous: marker.previous, remaining: marker.remaining, sourceId: marker.sourceId,
+          itemRuntimeRecords: marker.itemRuntimeRecords, silver: marker.silver });
+        if (imported.ok) delete actor.legacyNaturalRetirement;
+        else {
+          const oldActor = previousById.get(actor.id);
+          const affectedItems = worldGoodsChangeItems(oldActor ? worldActorGoodsSource(oldActor) : [], worldActorGoodsSource(actor));
+          if (affectedItems.length) {
+            state.itemFlowMetrics = worldItemFlows.diagnostic(state.itemFlowMetrics, 'unproven_natural_goods_retirement',
+              { actorId: actor.id, epoch: actor.monetaryWalletEpoch, affectedItems }); dirty = true;
+            const error = new Error(`World natural creature goods retirement rejected: ${imported.error}`);
+            error.code = 'world_actor_natural_goods_invalid'; throw error;
+          }
+        }
+      }
+      const previous = previousById.get(actor.id), incoming = worldActorGoodsSource(actor);
+      const affectedItems = worldGoodsChangeItems(previous ? worldActorGoodsSource(previous) : [], incoming);
+      const proof = actor.itemFlowProof;
+      let accepted = false;
+      if (proof) {
+        try {
+          const valid = proof.version === 1 && proof.reason === 'server_accounted'
+            && Number.isSafeInteger(proof.sequence) && proof.sequence > 0
+            && proof.actorId === actor.id && proof.walletEpoch === actor.monetaryWalletEpoch
+            && (!previous || previous.monetaryWalletEpoch === actor.monetaryWalletEpoch)
+            && typeof proof.eventId === 'string' && proof.eventId.length > 0 && proof.eventId.length <= 256
+            && !/[\u0000-\u001f\u007f]/u.test(proof.eventId)
+            && worldRetirement.validEpoch(proof.walletEpoch)
+            && Array.isArray(proof.previous) && Array.isArray(proof.next)
+            && ![...proof.previous, ...proof.next].some(row => (row?.id || row?.itemId) === 'silver');
+          if (valid) {
+            const normalized = { version: 1, reason: 'server_accounted', eventId: proof.eventId,
+              sequence: proof.sequence,
+              actorId: actor.id, walletEpoch: actor.monetaryWalletEpoch,
+              previous: worldGoodsRows(proof.previous).sort(order),
+              next: worldGoodsRows(proof.next).sort(order) };
+            const old = previous ? signature(worldActorGoodsSource(previous)) : '[]';
+            const next = signature(incoming), stored = itemReceipts[proof.eventId];
+            const highwater = itemHighwater[actor.monetaryWalletEpoch] || 0;
+            accepted = next === signature(normalized.next) && (stored
+              ? JSON.stringify(stored) === JSON.stringify(normalized) && old === next && proof.sequence === highwater
+              : proof.sequence > highwater && old === signature(normalized.previous));
+            if (accepted && !stored) {
+              const oldId = itemLatest[actor.monetaryWalletEpoch];
+              if (oldId) delete itemReceipts[oldId];
+              Object.defineProperty(itemReceipts, proof.eventId,
+                { value: normalized, enumerable: true, writable: true, configurable: true });
+              itemHighwater[actor.monetaryWalletEpoch] = proof.sequence;
+              itemLatest[actor.monetaryWalletEpoch] = proof.eventId;
+              itemsChanged = true;
+            }
+          }
+        } catch { accepted = false; }
+      }
+      if (affectedItems.length && !accepted) itemMetrics = worldItemFlows.diagnostic(itemMetrics,
+        proof ? 'invalid_actor_goods_proof' : 'unproven_actor_goods_change', {
+          actorId: actor.id, epoch: actor.monetaryWalletEpoch, affectedItems
+        });
+      if (proof && affectedItems.length && !accepted) {
+        state.itemFlowMetrics = itemMetrics; dirty = true;
+        const error = new Error('World actor goods proof does not match its exact physical owners');
+        error.code = 'world_actor_item_proof_invalid';
+        throw error;
+      }
+    }
+    return { itemMetrics, itemReceipts, itemHighwater, itemLatest,
+      itemsChanged: itemsChanged || itemMetrics !== (baseline.itemMetrics || state.itemFlowMetrics) };
+  }
+
+  function prepareActorSnapshotMonetary(previousActors, nextActors) {
+    const previousById = new Map(previousActors.map(actor => [String(actor.id || ''), actor]));
+    const receipts = { ...state.monetaryBurnReceipts };
+    const cleared = new Map();
+    const items = prepareActorSnapshotItems(previousActors, nextActors);
+    let burned = 0;
+    for (const actor of nextActors) {
+      const proof = actor.monetaryBurnProof;
+      if (!proof) continue;
+      const previous = previousById.get(actor.id);
+      const diagnostic = code => {
+        worldMonetaryDiagnostic(state, code, { actorId: actor.id });
+        if (previous) keepActorSilver(actor, previous);
+      };
+      if (!validMonetaryBurnProof(proof)) { diagnostic('invalid_actor_burn_proof'); continue; }
+      const receipt = Object.hasOwn(receipts, proof.id) ? receipts[proof.id] : null;
+      if (receipt) {
+        if (receipt.actorId !== actor.id || receipt.silver !== proof.silver || receipt.reason !== proof.reason) {
+          diagnostic('actor_burn_receipt_conflict'); continue;
+        }
+        if (actor.monetaryWalletEpoch && receipt.walletEpoch !== actor.monetaryWalletEpoch
+          || proof.walletEpoch && proof.walletEpoch !== actor.monetaryWalletEpoch) {
+          diagnostic('actor_burn_receipt_epoch_conflict'); continue;
+        }
+        if (worldInventorySilver(actor.inventory) !== 0) {
+          diagnostic('actor_burn_replay_with_cash'); continue;
+        }
+        cleared.set(actor.id, proof);
+        continue;
+      }
+      if (!previous || worldInventorySilver(previous.inventory) !== proof.silver
+        || proof.walletEpoch && proof.walletEpoch !== previous.monetaryWalletEpoch
+        || actor.monetaryWalletEpoch && previous.monetaryWalletEpoch
+          && actor.monetaryWalletEpoch !== previous.monetaryWalletEpoch
+        || worldInventorySilver(actor.inventory) !== 0 || actor.inventoryVersion < NPC_CAPS_INVENTORY_VERSION) {
+        diagnostic('actor_burn_wallet_mismatch'); continue;
+      }
+      burned = worldMoneySum(burned, proof.silver);
+      Object.defineProperty(receipts, proof.id, { enumerable: true, writable: true, configurable: true,
+        value: { actorId: actor.id, walletEpoch: previous.monetaryWalletEpoch,
+          silver: proof.silver, reason: proof.reason } });
+      cleared.set(actor.id, proof);
+    }
+    return { metrics: nextWorldMonetaryMetrics(state, { burned }), receipts, cleared, ...items };
+  }
+
+  function commitActorSnapshotMonetary(plan) {
+    state.monetaryMetrics = plan.metrics;
+    state.itemFlowMetrics = plan.itemMetrics;
+    state.itemFlowReceipts = plan.itemReceipts;
+    state.itemFlowHighwater = plan.itemHighwater; state.itemFlowLatest = plan.itemLatest;
+    state.monetaryBurnReceipts = plan.receipts;
+    const clearAlias = actor => {
+      const proof = plan.cleared.get(actor?.id);
+      if (!proof) return;
+      const receipt = plan.receipts[proof.id];
+      if (actor.monetaryWalletEpoch && receipt?.walletEpoch !== actor.monetaryWalletEpoch) return;
+      const amount = worldInventorySilver(actor.inventory);
+      if (amount === proof.silver || amount === 0) {
+        actor.inventory = (actor.inventory || []).filter(row => row.id !== 'silver');
+        actor.inventoryVersion = Math.max(actor.inventoryVersion || 0, NPC_CAPS_INVENTORY_VERSION);
+        actor.monetaryBurnProof = clone(proof);
+      } else worldMonetaryDiagnostic(state, 'actor_burn_alias_conflict', { actorId: actor.id });
+    };
+    for (const party of Object.values(state.parties || {})) for (const actor of party.actorSnapshots || []) clearAlias(actor);
+    for (const zone of state.worldZones || []) for (const actor of zone.details?.actors || []) clearAlias(actor);
+    for (const [epoch, holding] of Object.entries(worldRetirement.lifecycle(state).holdings)) {
+      const proof = plan.cleared.get(holding.ownerId), receipt = proof && plan.receipts[proof.id];
+      if (receipt?.walletEpoch === epoch) holding.silver = 0;
+    }
+  }
+
+  function withActorMonetarySync(snapshots, mutate) {
+    const pending = (Array.isArray(snapshots) ? snapshots : []).some(actor =>
+      validMonetaryBurnProof(actor?.monetaryBurnProof) && !monetaryBurnReceipt(actor.monetaryBurnProof.id));
+    const previous = pending ? clone(state) : null;
+    const previousDirty = dirty;
+    const previousBurned = state.monetaryMetrics.burned;
+    try {
+      const result = mutate();
+      // Outside a joint root frame this saves the purse/receipt first. Inside
+      // that frame save only marks dirty; the root owns their common commit.
+      if (pending && state.monetaryMetrics.burned > previousBurned) save(true);
+      return result;
+    } catch (error) {
+      if (previous) {
+        for (const field of Object.keys(state)) if (!Object.hasOwn(previous, field)) delete state[field];
+        Object.assign(state, previous); dirty = previousDirty;
+      }
+      throw error;
+    }
+  }
 
   function taskLocationIdForSite(site = {}) {
     return safeId(site?.locationId || worldSiteLocationId(site?.id || ''), '');
@@ -2263,12 +3482,52 @@ function createWastelandSimulation(options = {}) {
 
   function save(force = false) {
     const now = Date.now();
+    if (force) dirty = true;
     if (!force && (!dirty || now - lastSaveAt < saveIntervalMs)) return false;
+    if (deferredPersistenceDepth > 0) {
+      if (!Number.isSafeInteger(deferredPersistenceSequence + 1))
+        throw new RangeError('Deferred persistence request sequence exceeds the safe integer range');
+      deferredPersistenceSequence += 1;
+      return false;
+    }
     state.cargoLedger = pruneCargoLedger(state.cargoLedger || {});
+    const previousUpdatedAt = state.updatedAt;
     state.updatedAt = now;
-    writeJsonAtomic(stateFile, state);
+    try {
+      if (persistSnapshot(state) !== true)
+        throw new TypeError('persistSnapshot must synchronously return true after accepting the snapshot');
+    }
+    catch (error) { state.updatedAt = previousUpdatedAt; throw error; }
+    acknowledgePersistenceSnapshot(state);
+    return true;
+  }
+
+  function withDeferredPersistence(fn) {
+    if (typeof fn !== 'function' || fn.constructor?.name === 'AsyncFunction')
+      throw new TypeError('withDeferredPersistence requires a synchronous function');
+    deferredPersistenceDepth += 1;
+    try {
+      const result = fn();
+      if (result && typeof result.then === 'function')
+        throw new TypeError('withDeferredPersistence cannot return an asynchronous result');
+      return result;
+    } finally {
+      deferredPersistenceDepth -= 1;
+    }
+  }
+
+  function persistenceSnapshot({ force = false } = {}) {
+    return dirty || force ? state : null;
+  }
+
+  function deferredPersistenceRequestSequence() {
+    return deferredPersistenceSequence;
+  }
+
+  function acknowledgePersistenceSnapshot(snapshot) {
+    if (snapshot !== state) throw new TypeError('Only the exact current world snapshot can be acknowledged');
     dirty = false;
-    lastSaveAt = now;
+    lastSaveAt = Date.now();
     return true;
   }
 
@@ -2492,8 +3751,7 @@ function createWastelandSimulation(options = {}) {
     const liveOperationTasks = [];
     const completedTasks = [];
     for (const row of historicalTasks) {
-      const operation = normalizeWorldOperation(row?.details?.operation || {}, state.worldHour);
-      if (operation?.status === 'active') liveOperationTasks.push(row);
+      if (isWorldOperationActive(row?.details?.operation)) liveOperationTasks.push(row);
       else completedTasks.push(row);
     }
     liveOperationTasks.sort((a, b) => Number(b.details?.operation?.updatedHour || b.completedHour || 0)
@@ -2614,6 +3872,7 @@ function createWastelandSimulation(options = {}) {
       ? nextStatus
       : 'completed';
     task.completedHour = Number(state.worldHour || 0);
+    task.completedAt = Date.now();
     applyWorldTaskReputationPolicy(task);
     const trustedGroupReward = task.status === 'completed' && isWorldPartyTask(task)
       ? {
@@ -2631,6 +3890,7 @@ function createWastelandSimulation(options = {}) {
       ...trustedGroupReward,
       ...(rewardFactionId ? { rewardFactionId } : {})
     };
+    if (task.status === 'completed' && rewardSettlementHandler) rewardSettlementHandler(task, state);
     const finalizedOperation = finalizeWorldTaskOperation(task, reason, task.details);
     if (!finalizedOperation && task.type === 'deliver_supplies') {
       detachFinishedSupplyRequestOperation(task, reason);
@@ -3036,8 +4296,10 @@ function createWastelandSimulation(options = {}) {
     const key = safeId(id, '');
     if (!key || !Array.isArray(state.worldZones)) return false;
     const before = state.worldZones.length;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     state.worldZones = state.worldZones.filter(row => !row || row.id !== key);
     if (state.worldZones.length === before) return false;
+    finishMonetaryRetirement(moneyBefore, 'burn', 'world_zone_removed');
     dirty = true;
     return true;
   }
@@ -3051,10 +4313,13 @@ function createWastelandSimulation(options = {}) {
   }
 
   function cleanupDeprecatedPartyMeetingZones() {
+    if (!(state.worldZones || []).some(isDeprecatedPartyMeetingZone)) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const before = Array.isArray(state.worldZones) ? state.worldZones.length : 0;
     state.worldZones = (Array.isArray(state.worldZones) ? state.worldZones : [])
       .filter(zone => !isDeprecatedPartyMeetingZone(zone));
     if (state.worldZones.length !== before) {
+      finishMonetaryRetirement(moneyBefore, 'freeze', 'deprecated_party_meeting');
       dirty = true;
       return true;
     }
@@ -3062,16 +4327,21 @@ function createWastelandSimulation(options = {}) {
   }
 
   function cleanupFinishedTransientWorldZones() {
+    if (!(state.worldZones || []).some(zone => !zone || !zone.details?.fixedLair
+      && ['resolved', 'expired'].includes(String(zone.status)))) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const before = Array.isArray(state.worldZones) ? state.worldZones.length : 0;
     state.worldZones = (Array.isArray(state.worldZones) ? state.worldZones : [])
       .filter(zone => {
         if (!zone || typeof zone !== 'object') return false;
+        if (zone.details?.monetaryPartyOwnershipUnresolved || zoneActorIdentityUnresolved(zone)) return true;
         if (zone.details?.fixedLair) return true;
         const status = String(zone.status || 'active');
         if (status !== 'resolved' && status !== 'expired') return true;
         return false;
       });
     if (state.worldZones.length !== before) {
+      finishMonetaryRetirement(moneyBefore, 'burn', 'finished_transient_zone');
       dirty = true;
       return true;
     }
@@ -3079,6 +4349,9 @@ function createWastelandSimulation(options = {}) {
   }
 
   function cleanupFixedLairWorldArtifacts() {
+    if (!(state.worldZones || []).some(isFixedLairWorldZoneRecord)
+      && !(state.worldTasks || []).some(isFixedLairWorldTaskRecord)) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const beforeZones = Array.isArray(state.worldZones) ? state.worldZones.length : 0;
     const beforeTasks = Array.isArray(state.worldTasks) ? state.worldTasks.length : 0;
     state.worldZones = (Array.isArray(state.worldZones) ? state.worldZones : [])
@@ -3086,6 +4359,7 @@ function createWastelandSimulation(options = {}) {
     state.worldTasks = (Array.isArray(state.worldTasks) ? state.worldTasks : [])
       .filter(task => !isFixedLairWorldTaskRecord(task));
     const changed = state.worldZones.length !== beforeZones || state.worldTasks.length !== beforeTasks;
+    if (changed) finishMonetaryRetirement(moneyBefore, 'freeze', 'fixed_lair_compatibility');
     if (changed) dirty = true;
     return changed;
   }
@@ -3171,6 +4445,7 @@ function createWastelandSimulation(options = {}) {
       return;
     }
     void hours;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const worldHour = Number(state.worldHour || 0);
     const siteCount = Object.keys(state.sites || {}).length;
     // Дешёвая проверка вместо всей работы: пока цикл не сменился и состав точек
@@ -3214,6 +4489,7 @@ function createWastelandSimulation(options = {}) {
     if (ensureUniqueWorldSiteLocationIds(state.sites)) dirty = true;
     districtInterestCache.applied = true;
     districtInterestCache.siteCount = Object.keys(state.sites || {}).length;
+    finishMonetaryRetirement(moneyBefore, 'burn', 'district_interest_expiry');
   }
 
   function normalizeSharedRealityWorldZoneRooms() {
@@ -3274,13 +4550,17 @@ function createWastelandSimulation(options = {}) {
   }
 
   function normalizePartyClashZones() {
+    if (!(state.worldZones || []).some(zone => zone?.status === 'active' && zone.sourceType === 'party_clash')) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     let changed = false;
     const now = Number(state.worldHour || 0);
     (Array.isArray(state.worldZones) ? state.worldZones : []).forEach(zone => {
       if (!zone || zone.status !== 'active' || zone.sourceType !== 'party_clash') return;
+      if (zoneActorIdentityUnresolved(zone)) return;
       const leftParty = state.parties[safeId(zone.partyId || zone.details?.partyId || '', '')] || null;
       const rightParty = state.parties[safeId(zone.threatPartyId || zone.details?.threatPartyId || '', '')] || null;
       if (!leftParty || !rightParty) return;
+      if (partyActorIdentityUnresolved(leftParty) || partyActorIdentityUnresolved(rightParty)) return;
       const site = partyClashSiteContext(leftParty, rightParty, zone);
       const distKm = pointDistanceKm(leftParty, rightParty, getGlobalMap());
       if (!site && distKm > PARTY_CLASH_ENGAGE_DISTANCE_KM) {
@@ -3317,6 +4597,8 @@ function createWastelandSimulation(options = {}) {
         zone.targetFaction = attackerParty.faction || '';
         zone.title = `Стычка у локации: ${site.name || site.id}`;
         zone.text = `${leftParty.name || leftParty.id} и ${rightParty.name || rightParty.id} сцепились у ${site.name || site.id}. Внутри локации идет живой бой.`;
+        const nextActors = buildPartyClashActors(leftParty, rightParty, site, zone.details?.actors || []);
+        const walletMetrics = prepareActorWallets(nextActors);
         zone.details = {
           ...(zone.details || {}),
           siteLinkedClash: true,
@@ -3329,12 +4611,13 @@ function createWastelandSimulation(options = {}) {
             [leftParty.id]: sides.left,
             [rightParty.id]: sides.right
           },
-          actors: buildPartyClashActors(leftParty, rightParty, site, zone.details?.actors || [])
+          actors: nextActors
         };
+        state.monetaryMetrics = walletMetrics;
         changed = true;
       }
     });
-    if (changed) dirty = true;
+    if (changed) { finishMonetaryRetirement(moneyBefore, 'freeze', 'party_clash_compatibility'); dirty = true; }
     return changed;
   }
 
@@ -3356,6 +4639,7 @@ function createWastelandSimulation(options = {}) {
       && (!Number(row.expiresHour || 0) || Number(row.expiresHour || 0) > now)
       && (row.details?.simBattle || row.details?.partyEncounter)
       && worldZoneReferencesParty(row, key)) || null;
+    if (zone && zoneActorIdentityUnresolved(zone)) return null;
     if (zone) ensureCaravanBattleMerchant(zone);
     if (zone) refreshSiteConflictZoneActors(zone);
     return zone;
@@ -3370,6 +4654,7 @@ function createWastelandSimulation(options = {}) {
       && (!Number(zone.expiresHour || 0) || Number(zone.expiresHour || 0) > now)
       && (zone.details?.simBattle || zone.details?.partyEncounter)
       && String(zone.roomId || stableWorldRoomId(worldZoneLocationId(zone), zone.id)) === key) || null;
+    if (zone && zoneActorIdentityUnresolved(zone)) return null;
     if (zone) ensureCaravanBattleMerchant(zone);
     if (zone) refreshSiteConflictZoneActors(zone);
     return zone;
@@ -3383,7 +4668,8 @@ function createWastelandSimulation(options = {}) {
     const actors = [];
     for (let i = 0; i < count; i++) {
       const base = {
-        id: `${threatParty.id || 'threat'}_${i}`,
+        id: derivedBattleActorId(threatParty.id || 'threat', '', i),
+        sourcePartyId: safeId(threatParty.id || '', ''),
         side: 'attacker',
         faction: threatParty.faction || threat.threatFaction || 'raiders',
         tx: 23 + (i % 4),
@@ -3446,8 +4732,8 @@ function createWastelandSimulation(options = {}) {
     const group = factionGroup(faction);
     if (role === 'merchant') return 'Караванщик';
     if (group === 'old_klim') return index === 0 ? 'Старший дозорный Управы' : 'Дозорный Управы';
-    if (group === 'scrap_union') return index === 0 ? 'Старший ополченец Свалочного поста' : 'Ополченец Свалочного поста';
-    if (group === 'relay_order') return index === 0 ? 'Старший техник-охранник' : 'Охранник ретранслятора';
+    if (group === 'scrap_union') return index === 0 ? 'Старший ополченец Вольных артелей' : 'Ополченец Вольных артелей';
+    if (group === 'relay_order') return index === 0 ? 'Старший техник-охранник Контура' : 'Охранник Контура';
     if (group === 'caravans') return index === 0 ? 'Старший охранник каравана' : 'Охранник каравана';
     if (group === 'mutants') return index === 0 ? 'Супермутант-вожак' : 'Супермутант';
     if (group === 'raiders') return index === 0 ? 'Рейдер-вожак' : 'Рейдер';
@@ -3471,15 +4757,13 @@ function createWastelandSimulation(options = {}) {
   function stockpileItemTradePrice(itemId = '') {
     const id = safeId(itemId || '');
     const prices = {
-      water: 6,
+      culinaryHerbs: 3,
       oil: 10,
       wood: 3,
       ore: 4,
-      scrap: 4,
       chemicals: 7,
       medicine: 12,
       electronics: 9,
-      ammoParts: 3,
       ammo9: 3,
       ammo556: 5,
       shotgunShell: 6,
@@ -3514,8 +4798,9 @@ function createWastelandSimulation(options = {}) {
     const traderStock = partyTraderStockRows(party);
     const interests = Array.isArray(party.preferredResources) ? party.preferredResources.slice(0, 12) : [];
     const maxHp = Math.max(1, Number(overrides.maxHp ?? overrides.hp ?? 54));
-    return {
-      id: `${partyId}_merchant`,
+    const actor = {
+      id: derivedBattleActorId(partyId, 'merchant'),
+      sourcePartyId: partyId,
       side: 'defender',
       name: 'Караванщик',
       typeName: 'Караванщик',
@@ -3542,14 +4827,29 @@ function createWastelandSimulation(options = {}) {
       inventoryVersion: NPC_CAPS_INVENTORY_VERSION,
       loot: traderStock.slice(0, 12).map(row => ({ id: row.id, qty: row.qty }))
     };
+    markActorWalletSeed(actor, { amount: worldInventorySilver(actor.inventory), kind: 'caravan_merchant_seed' });
+    return actor;
   }
 
   function ensureCaravanBattleMerchant(zone = null) {
     if (!zone || zone.status !== 'active' || !zone.details?.simBattle || String(zone.kind || '') !== 'caravan') return false;
+    if (zoneActorIdentityUnresolved(zone)) return false;
     const party = state.parties[safeId(zone.partyId || zone.details?.partyId || '', '')] || null;
     if (!party || String(party.kind || '').toLowerCase() !== 'caravan') return false;
-    const actors = Array.isArray(zone.details.actors) ? zone.details.actors : [];
-    const template = caravanMerchantActor(party, { stationary: false });
+    if (partyActorIdentityUnresolved(party)) return false;
+    const actors = Array.isArray(zone.details.actors) ? zone.details.actors.slice() : [];
+    const savedMerchant = (party.actorSnapshots || []).find(actor => actor?.role === 'merchant'
+      && !actor.dead && Number(actor.hp || 0) > 0);
+    const existingMerchant = actors.find(actor => actor && (actor.id === derivedBattleActorId(party.id, 'merchant')
+      || actor.id === safeId(`${party.id}_merchant`, '')
+      || actor.sourcePartyId === party.id && actor.role === 'merchant'));
+    // An authoritative surviving roster may have lost its merchant. Merely
+    // looking up the battle must not resurrect that actor or its starting cash.
+    if (!existingMerchant && party.actorRosterVersion === 1 && !savedMerchant) return false;
+    const template = savedMerchant
+      ? { ...savedMerchant, sourcePartyId: party.id, stationary: false }
+      : existingMerchant ? { ...existingMerchant, sourcePartyId: party.id, stationary: false }
+        : caravanMerchantActor(party, { stationary: false });
     const existingIndex = actors.findIndex(actor => actor && (actor.id === template.id || String(actor.role || '').toLowerCase() === 'merchant'));
     if (existingIndex >= 0) {
       const previous = actors[existingIndex] || {};
@@ -3564,12 +4864,16 @@ function createWastelandSimulation(options = {}) {
         inventory: Array.isArray(previous.inventory) ? previous.inventory : template.inventory,
         inventoryVersion: Array.isArray(previous.inventory)
           ? Math.max(0, Math.floor(Number(previous.inventoryVersion || 0)))
-          : Number(template.inventoryVersion || 0)
+          : Number(template.inventoryVersion || 0),
+        monetaryWalletEpoch: previous.monetaryWalletEpoch ?? template.monetaryWalletEpoch,
+        monetaryBurnProof: previous.monetaryBurnProof ?? template.monetaryBurnProof,
+        itemFlowProof: previous.itemFlowProof ?? template.itemFlowProof,
+        loot: previous.loot ?? template.loot
       }, existingIndex, state.worldHour);
     } else {
       actors.unshift(normalizeBattleActor(template, 0, state.worldHour));
     }
-    zone.details.actors = actors.map((actor, index) => normalizeBattleActor(actor, index, state.worldHour)).filter(Boolean);
+    commitZoneActors(zone, actors.map((actor, index) => normalizeBattleActor(actor, index, state.worldHour)).filter(Boolean));
     dirty = true;
     return true;
   }
@@ -3586,27 +4890,51 @@ function createWastelandSimulation(options = {}) {
       .map(actor => [safeId(actor?.id || '', ''), actor])
       .filter(([id, actor]) => id && actor && !actor.dead && Number(actor.hp || 0) > 0));
     if (!snapshots.size) return actors;
-    return actors.map(actor => {
+    const restored = actors.map(actor => {
       const snapshot = snapshots.get(safeId(actor?.id || '', ''));
       if (!snapshot) return actor;
       const maxHp = clamp(snapshot.maxHp ?? actor.maxHp ?? actor.hp ?? 40, 1, 400);
       return {
         ...actor,
+        sourcePartyId: party.id,
         hp: clamp(snapshot.hp ?? maxHp, 1, maxHp),
         maxHp,
         equipment: snapshot.equipment && typeof snapshot.equipment === 'object' ? clone(snapshot.equipment) : actor.equipment,
         inventory: Array.isArray(snapshot.inventory) ? snapshot.inventory.map(row => ({ ...row })) : actor.inventory,
-        inventoryVersion: Number(snapshot.inventoryVersion || actor.inventoryVersion || 0)
+        inventoryVersion: Number(snapshot.inventoryVersion || actor.inventoryVersion || 0),
+        monetaryWalletEpoch: snapshot.monetaryWalletEpoch || actor.monetaryWalletEpoch,
+        monetaryBurnProof: snapshot.monetaryBurnProof ?? actor.monetaryBurnProof,
+        itemFlowProof: snapshot.itemFlowProof ?? actor.itemFlowProof
       };
     });
+    const presentIds = new Set(restored.map(actor => safeId(actor.id || '', '')));
+    for (const [id, snapshot] of snapshots) if (!presentIds.has(id)) {
+      restored.push(normalizeBattleActor({ ...snapshot, sourcePartyId: party.id }, restored.length,
+        state.worldHour, { restoring: true }));
+    }
+    return restored;
   }
 
   function partyEncounterActors(party = {}) {
+    if (partyActorIdentityUnresolved(party)) return [];
     const kind = String(party.kind || '').toLowerCase();
     const faction = party.faction || 'caravans';
     const group = factionGroup(faction);
     const hostileParty = partyIsHostileEncounterParty(party);
-    const defaultMembers = Number(defaultParties()[party.id]?.members || 0);
+    if (party.actorRosterVersion === 1 || party.actorSnapshots?.length > 0) {
+      return (party.actorSnapshots || []).filter(actor => actor && !actor.dead && Number(actor.hp || 0) > 0)
+        .map((actor, index) => normalizeBattleActor({
+          ...actor,
+          sourcePartyId: party.id,
+          side: hostileParty ? 'attacker' : 'defender',
+          tx: 14 + (index % 4) * 2,
+          tz: 16 + Math.floor(index / 4) * 3,
+          hostileToPlayer: hostileParty,
+          canDialogue: !hostileParty,
+          stationary: kind === 'caravan' && actor.role === 'merchant'
+        }, index, state.worldHour, { restoring: true }));
+    }
+    const defaultMembers = Number(defaultParties(worldSimulationConfig.patrols)[party.id]?.members || 0);
     const rawMembers = Number(party.members || defaultMembers || (kind === 'patrol' ? 4 : 5));
     const minCount = hostileParty ? Math.max(3, Math.min(5, defaultMembers || 3)) : 2;
     const count = Math.max(minCount, Math.min(7, Math.round(rawMembers)));
@@ -3631,7 +4959,8 @@ function createWastelandSimulation(options = {}) {
     const guardCount = kind === 'caravan' ? Math.max(1, count - 1) : count;
     for (let i = 0; i < guardCount; i++) {
       actors.push({
-        id: `${party.id}_${kind === 'patrol' ? 'patrol' : 'guard'}_${i}`,
+        id: derivedBattleActorId(party.id, kind === 'patrol' ? 'patrol' : 'guard', i),
+        sourcePartyId: safeId(party.id || '', ''),
         side: 'defender',
         name: actorNameForFaction(faction, i, 'guard'),
         faction,
@@ -3647,6 +4976,28 @@ function createWastelandSimulation(options = {}) {
       });
     }
     return applyPartyActorSnapshots(party, actors);
+  }
+
+  function observedBattleActors(actors = []) {
+    if (actors.length <= MAX_BATTLE_ZONE_ACTORS) return actors;
+    const groups = new Map();
+    for (const actor of actors) {
+      const owner = JSON.stringify([actor.sourcePartyId ? 'party' : 'site', actor.sourcePartyId || '']);
+      if (!groups.has(owner)) groups.set(owner, []);
+      groups.get(owner).push(actor);
+    }
+    const selected = [];
+    // Every actual party gets admission before one large roster can fill the
+    // room. The remaining saved wallets stay owned by that party off screen.
+    for (let index = 0; selected.length < MAX_BATTLE_ZONE_ACTORS; index++) {
+      let added = false;
+      for (const group of groups.values()) {
+        if (group[index]) { selected.push(group[index]); added = true; }
+        if (selected.length === MAX_BATTLE_ZONE_ACTORS) break;
+      }
+      if (!added) break;
+    }
+    return selected;
   }
 
   function partyMeetingLocationId(party = {}) {
@@ -3675,10 +5026,11 @@ function createWastelandSimulation(options = {}) {
     const key = safeId(partyId, '');
     const party = key ? state.parties[key] : null;
     if (!party || party.destroyed || party.state === 'destroyed') return null;
+    if (partyActorIdentityUnresolved(party)) return null;
     const kind = String(party.kind || '').toLowerCase();
     const hostileParty = partyIsHostileEncounterParty(party);
     if (kind !== 'caravan' && kind !== 'patrol' && !hostileParty) return null;
-    const actors = partyEncounterActors(party)
+    const actors = observedBattleActors(partyEncounterActors(party))
       .map((actor, index) => normalizeBattleActor(actor, index, state.worldHour))
       .filter(Boolean);
     return {
@@ -3697,19 +5049,22 @@ function createWastelandSimulation(options = {}) {
   }
 
   function partyEncounterZoneId(party = {}) {
-    return safeId(`party_encounter_${party.id || 'party'}`, `party_encounter_${party.id || 'party'}`);
+    return derivedWorldSceneId('party_encounter', party.id || 'party');
   }
 
   function beginPartyEncounterZone(input = {}) {
     const partyId = safeId(input.partyId || input.worldPartyId || input.id || '', '');
     const party = partyId ? state.parties[partyId] : null;
     if (!party || party.destroyed || party.state === 'destroyed') return { ok: false, error: 'party_unavailable' };
+    if (partyActorIdentityUnresolved(party)) return { ok: false, error: 'party_actor_identity_unresolved' };
+    if ((state.worldZones || []).some(zone => (zone?.details?.monetaryPartyOwnershipUnresolved || zoneActorIdentityUnresolved(zone))
+      && worldZoneReferencesParty(zone, party.id))) return { ok: false, error: 'party_actor_ownership_unresolved' };
     const existing = activeBattleZoneForParty(party.id);
     if (existing) return { ok: true, zone: existing };
     const kind = String(party.kind || '').toLowerCase();
     const hostileParty = partyIsHostileEncounterParty(party);
     if (kind !== 'caravan' && kind !== 'patrol' && !hostileParty) return { ok: false, error: 'party_not_encounterable' };
-    const actors = partyEncounterActors(party)
+    const actors = observedBattleActors(partyEncounterActors(party))
       .map((actor, index) => normalizeBattleActor(actor, index, state.worldHour))
       .filter(Boolean);
     if (!actors.length) return { ok: false, error: 'party_has_no_actors' };
@@ -3764,7 +5119,29 @@ function createWastelandSimulation(options = {}) {
   }
 
   function mergeWorldZoneActorSnapshots(zone = {}, snapshots = []) {
+    return withActorMonetarySync(snapshots, () => mergeWorldZoneActorSnapshotsUnchecked(zone, snapshots));
+  }
+
+  function actorCorpseSnapshotFields(actor, snapshot, dead) {
+    return {
+      itemRuntimeRecords: actor.lootBagId ? {} : snapshot.itemRuntimeRecords
+        && typeof snapshot.itemRuntimeRecords === 'object' && !Array.isArray(snapshot.itemRuntimeRecords)
+        ? clone(snapshot.itemRuntimeRecords) : actor.itemRuntimeRecords,
+      blackMarketLoot: actor.lootBagId ? null : Object.hasOwn(snapshot, 'blackMarketLoot')
+        ? snapshot.blackMarketLoot == null ? null : clone(snapshot.blackMarketLoot) : actor.blackMarketLoot,
+      loot: !actor.lootBagId && dead && Array.isArray(snapshot.loot) ? clone(snapshot.loot) : actor.loot,
+      looted: !actor.lootBagId && dead && typeof snapshot.looted === 'boolean' ? snapshot.looted : actor.looted,
+      corpseLootPrepared: !actor.lootBagId && dead && typeof snapshot.corpseLootPrepared === 'boolean'
+        ? snapshot.corpseLootPrepared : actor.corpseLootPrepared,
+      rewardMarketSettled: actor.rewardMarketSettled === true ? true
+        : typeof snapshot.rewardMarketSettled === 'boolean' ? snapshot.rewardMarketSettled : actor.rewardMarketSettled,
+      lootBagId: actor.lootBagId || (dead ? normalizeNpcLootBagId(snapshot.lootBagId) : undefined)
+    };
+  }
+
+  function mergeWorldZoneActorSnapshotsUnchecked(zone = {}, snapshots = []) {
     if (!zone || !zone.details || !Array.isArray(zone.details.actors) || !Array.isArray(snapshots) || !snapshots.length) return false;
+    if (zoneActorIdentityUnresolved(zone)) return false;
     const byId = new Map();
     snapshots.forEach(row => {
       const id = safeId(row?.actorId || row?.worldBattleActorId || row?.id || '', '');
@@ -3772,9 +5149,15 @@ function createWastelandSimulation(options = {}) {
     });
     if (!byId.size) return false;
     let changed = false;
-    zone.details.actors = zone.details.actors.map((actor, index) => {
+    const previousActors = zone.details.actors;
+    const nextActors = previousActors.map((actor, index) => {
       const snapshot = byId.get(actor.id);
       if (!snapshot) return actor;
+      const snapshotEpoch = snapshot.monetaryWalletEpoch || snapshot.walletEpoch;
+      if (snapshotEpoch && actor.monetaryWalletEpoch && snapshotEpoch !== actor.monetaryWalletEpoch) {
+        worldMonetaryDiagnostic(state, 'actor_snapshot_epoch_conflict', { actorId: actor.id });
+        return actor;
+      }
       const maxHp = clamp(snapshot.maxHp ?? actor.maxHp ?? actor.hp ?? 40, 1, 400);
       const hp = clamp(snapshot.hp ?? actor.hp ?? maxHp, 0, maxHp);
       const dead = !!snapshot.dead || hp <= 0;
@@ -3784,6 +5167,10 @@ function createWastelandSimulation(options = {}) {
       const equipment = snapshot.equipment && typeof snapshot.equipment === 'object' ? clone(snapshot.equipment) : actor.equipment;
       const inventory = Array.isArray(snapshot.inventory) ? snapshot.inventory.map(row => ({ ...row })) : actor.inventory;
       const inventoryVersion = Math.max(0, Math.floor(Number(snapshot.inventoryVersion || actor.inventoryVersion || 0)));
+      const monetaryBurnProof = snapshot.monetaryBurnProof ?? actor.monetaryBurnProof;
+      const itemFlowProof = snapshot.itemFlowProof ?? actor.itemFlowProof;
+      const legacyNaturalRetirement = snapshot.legacyNaturalRetirement ?? actor.legacyNaturalRetirement;
+      const corpse = actorCorpseSnapshotFields(actor, snapshot, dead);
       if (Number(actor.maxHp || 0) !== maxHp
         || Number(actor.hp || 0) !== hp
         || !!actor.dead !== dead
@@ -3792,9 +5179,17 @@ function createWastelandSimulation(options = {}) {
         || Number(actor.tz || 0) !== Number(tz || 0)
         || JSON.stringify(actor.equipment || {}) !== JSON.stringify(equipment || {})
         || JSON.stringify(actor.inventory) !== JSON.stringify(inventory)
-        || Number(actor.inventoryVersion || 0) !== inventoryVersion) changed = true;
-      return normalizeBattleActor({ ...actor, maxHp, hp, dead, diedHour, tx, tz, equipment, inventory, inventoryVersion }, index, state.worldHour);
+        || Number(actor.inventoryVersion || 0) !== inventoryVersion
+        || JSON.stringify(actor.monetaryBurnProof) !== JSON.stringify(monetaryBurnProof)
+        || JSON.stringify(actor.itemFlowProof) !== JSON.stringify(itemFlowProof)
+        || JSON.stringify(actor.legacyNaturalRetirement) !== JSON.stringify(legacyNaturalRetirement)
+        || JSON.stringify(actorCorpseSnapshotFields(actor, {}, dead)) !== JSON.stringify(corpse)) changed = true;
+      return normalizeBattleActor({ ...actor, maxHp, hp, dead, diedHour, tx, tz, equipment, inventory,
+        inventoryVersion, monetaryBurnProof, itemFlowProof, legacyNaturalRetirement, ...corpse }, index, state.worldHour, { restoring: true });
     });
+    const monetaryPlan = prepareActorSnapshotMonetary(previousActors, nextActors);
+    zone.details.actors = nextActors;
+    commitActorSnapshotMonetary(monetaryPlan);
     if (changed) dirty = true;
     return changed;
   }
@@ -3802,7 +5197,7 @@ function createWastelandSimulation(options = {}) {
   function syncOnsitePartyActors(context = {}) {
     const zoneId = safeId(context.worldZoneId || context.zoneId || '', '');
     const zone = zoneId ? worldZoneById(zoneId) : null;
-    if (!zone || zone.status !== 'active' || !zone.details?.onsiteParty) return false;
+    if (!zone || zone.status !== 'active' || !(zone.details?.onsiteParty || zone.details?.partyEncounter)) return false;
     const changed = mergeWorldZoneActorSnapshots(zone, Array.isArray(context.actors) ? context.actors : []);
     if (changed) save(false);
     return changed;
@@ -3817,7 +5212,9 @@ function createWastelandSimulation(options = {}) {
     const zoneId = safeId(input.worldZoneId || input.zoneId || '', '');
     const zone = zoneId ? worldZoneById(zoneId) : activeBattleZoneForRoom(String(input.roomId || ''));
     if (!zone || zone.status !== 'active' || !zone.details?.partyEncounter) return { ok: false, error: 'party_encounter_not_active' };
+    if (zoneActorIdentityUnresolved(zone)) return { ok: false, error: 'party_actor_identity_unresolved' };
     mergeWorldZoneActorSnapshots(zone, input.actors || []);
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const party = state.parties[safeId(zone.partyId || zone.details?.partyId || '', '')] || null;
     const aliveActors = partyEncounterAliveActors(zone);
     const deadActors = (Array.isArray(zone.details?.actors) ? zone.details.actors : [])
@@ -3837,6 +5234,9 @@ function createWastelandSimulation(options = {}) {
     };
     if (party) {
       if (partyAlive) {
+        // Returning to the map keeps surviving personal purses. Opening the
+        // next encounter with this same party must not seed replacement cash.
+        preservePartySurvivorRoster(party, zone);
         if (deadActors.length > 0) {
           party.members = clamp(Number(party.members || 1) - deadActors.length, 1, 200);
           party.strength = clamp(Number(party.strength || 1) - deadActors.length * 4, 1, 500);
@@ -3856,6 +5256,7 @@ function createWastelandSimulation(options = {}) {
       reason: String(input.reason || '').slice(0, 64)
     });
     dirty = true;
+    finishMonetaryRetirement(moneyBefore, 'burn', 'party_encounter_departure');
     return { ok: true, zone, party: party ? publicParty(party) : null, partyAlive };
   }
 
@@ -3953,11 +5354,11 @@ function createWastelandSimulation(options = {}) {
     const previousById = new Map((Array.isArray(previousActors) ? previousActors : [])
       .map(actor => [String(actor?.id || ''), actor])
       .filter(([id]) => !!id));
-    return [
+    return observedBattleActors([
       ...siteDefenders,
       ...partyClashActorsForParty(leftParty, leftSide, counters),
       ...partyClashActorsForParty(rightParty, rightSide, counters)
-    ].map((actor, index) => {
+    ]).map((actor, index) => {
       const old = previousById.get(String(actor.id || ''));
       return normalizeBattleActor({
         ...actor,
@@ -3967,7 +5368,11 @@ function createWastelandSimulation(options = {}) {
         diedHour: old?.diedHour ?? actor.diedHour ?? 0,
         equipment: old?.equipment ?? actor.equipment,
         inventory: old?.inventory ?? actor.inventory,
-        inventoryVersion: old?.inventoryVersion ?? actor.inventoryVersion
+        inventoryVersion: old?.inventoryVersion ?? actor.inventoryVersion,
+        monetaryWalletEpoch: old?.monetaryWalletEpoch ?? actor.monetaryWalletEpoch,
+        monetaryBurnProof: old?.monetaryBurnProof ?? actor.monetaryBurnProof,
+        itemFlowProof: old?.itemFlowProof ?? actor.itemFlowProof,
+        ...actorCorpseSnapshotFields(actor, old || {}, !!old?.dead)
       }, index, state.worldHour);
     }).filter(Boolean);
   }
@@ -3975,9 +5380,12 @@ function createWastelandSimulation(options = {}) {
   function createPartyClashZone(leftParty = {}, rightParty = {}) {
     if (!leftParty || !rightParty || leftParty.destroyed || rightParty.destroyed) return null;
     if (leftParty.state === 'destroyed' || rightParty.state === 'destroyed') return null;
+    if (partyActorIdentityUnresolved(leftParty) || partyActorIdentityUnresolved(rightParty)) return null;
+    if ((state.worldZones || []).some(zone => (zone?.details?.monetaryPartyOwnershipUnresolved || zoneActorIdentityUnresolved(zone))
+      && (worldZoneReferencesParty(zone, leftParty.id) || worldZoneReferencesParty(zone, rightParty.id)))) return null;
     const existing = activeBattleZoneForParty(leftParty.id) || activeBattleZoneForParty(rightParty.id);
     if (existing) return existing;
-    const id = safeId(`party_clash_${leftParty.id}_${rightParty.id}_${Math.floor(Number(state.worldHour || 0) * 10)}`, `party_clash_${leftParty.id}_${rightParty.id}`);
+    const id = derivedWorldSceneId('party_clash', leftParty.id, rightParty.id, Math.floor(Number(state.worldHour || 0) * 10));
     const x = (Number(leftParty.x || 0) + Number(rightParty.x || 0)) / 2;
     const y = (Number(leftParty.y || 0) + Number(rightParty.y || 0)) / 2;
     const site = partyClashSiteContext(leftParty, rightParty, { x, y });
@@ -4000,11 +5408,11 @@ function createWastelandSimulation(options = {}) {
         };
       })
       : [];
-    const actors = [
+    const actors = observedBattleActors([
       ...siteDefenders,
       ...partyClashActorsForParty(leftParty, leftSide, counters),
       ...partyClashActorsForParty(rightParty, rightSide, counters)
-    ].map((actor, index) => normalizeBattleActor(actor, index, state.worldHour)).filter(Boolean);
+    ]).map((actor, index) => normalizeBattleActor(actor, index, state.worldHour)).filter(Boolean);
     const siteLinked = !!site;
     const locationId = siteLinked
       ? safeId(site.locationId || locationIdForWorldContact({ kind: 'battle', targetFaction: attackerParty.faction || '' }), 'randomAshGrove')
@@ -4076,7 +5484,7 @@ function createWastelandSimulation(options = {}) {
     const actors = [];
     for (let i = 0; i < count; i++) {
       actors.push({
-        id: `${site.id}_defender_${i}`,
+        id: derivedBattleActorId(site.id, 'defender', i),
         side: 'defender',
         name: actorNameForFaction(faction, i, 'guard'),
         faction,
@@ -4099,7 +5507,7 @@ function createWastelandSimulation(options = {}) {
       for (let i = 0; i < supportCount; i++) {
         const index = actors.length;
         actors.push({
-          id: `${site.id}_protector_${protector.id}_${i}`,
+          id: derivedBattleActorId(site.id, 'protector', i, protector.id),
           side: 'defender',
           name: actorNameForFaction(protectorFaction, i, 'guard'),
           faction: protectorFaction,
@@ -4124,7 +5532,7 @@ function createWastelandSimulation(options = {}) {
         const index = actors.length;
         const label = worker.label || role;
         actors.push({
-          id: `${site.id}_worker_${role}_${i}`,
+          id: derivedBattleActorId(site.id, `worker_${role}`, i),
           side: 'defender',
           name: `${site.name || site.id}: ${label}`,
           faction,
@@ -4157,7 +5565,7 @@ function createWastelandSimulation(options = {}) {
       for (let i = 0; i < count; i++) {
         const index = actors.length;
         actors.push({
-          id: `${site.id}_attacker_${rowIndex}_${i}`,
+          id: derivedBattleActorId(site.id, 'attacker', i, rowIndex),
           side: 'attacker',
           name: actorNameForFaction(faction, i, 'attacker'),
           faction,
@@ -4179,6 +5587,7 @@ function createWastelandSimulation(options = {}) {
 
   function refreshSiteConflictZoneActors(zone = {}) {
     if (!zone || zone.status !== 'active') return false;
+    if (zoneActorIdentityUnresolved(zone)) return false;
     if (zone.sourceType !== 'site_conflict' && !zone.details?.siteConflict) return false;
     const site = state.sites[safeId(zone.siteId || zone.details?.siteId || '', '')] || null;
     if (!site || !activeSiteConflict(site)) return false;
@@ -4200,13 +5609,19 @@ function createWastelandSimulation(options = {}) {
         equipment: old.equipment ?? actor.equipment,
         inventory: old.inventory ?? actor.inventory,
         inventoryVersion: old.inventoryVersion ?? actor.inventoryVersion,
+        monetaryWalletEpoch: old.monetaryWalletEpoch,
+        monetaryBurnProof: old.monetaryBurnProof,
+        itemFlowProof: old.itemFlowProof,
+        ...actorCorpseSnapshotFields(actor, old, !!old.dead),
         canDialogue: old.canDialogue ?? actor.canDialogue,
         stationary: old.stationary ?? actor.stationary
       }, index, state.worldHour);
     }).filter(Boolean);
+    const walletMetrics = prepareActorWallets(next);
     const oldSignature = previous.map(actor => `${actor.id}:${actor.faction}:${actor.side}:${actor.dead ? 1 : 0}:${Math.round(Number(actor.hp || 0))}:${Number(actor.inventoryVersion || 0)}:${JSON.stringify(actor.equipment || {})}:${JSON.stringify(actor.inventory || [])}`).join('|');
     const nextSignature = next.map(actor => `${actor.id}:${actor.faction}:${actor.side}:${actor.dead ? 1 : 0}:${Math.round(Number(actor.hp || 0))}:${Number(actor.inventoryVersion || 0)}:${JSON.stringify(actor.equipment || {})}:${JSON.stringify(actor.inventory || [])}`).join('|');
     if (oldSignature === nextSignature) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     zone.details = {
       ...(zone.details || {}),
       simBattle: true,
@@ -4217,12 +5632,79 @@ function createWastelandSimulation(options = {}) {
       conflict: siteConflictPublicSummary(site),
       actors: next
     };
+    state.monetaryMetrics = walletMetrics;
+    finishMonetaryRetirement(moneyBefore, 'burn', 'site_conflict_actor_replacement');
+    dirty = true;
+    return true;
+  }
+
+  function partyActorMembership(zone = {}) {
+    const parties = Object.values(state.parties || {}).filter(party => party && worldZoneReferencesParty(zone, party.id));
+    const legacyIds = new Map();
+    for (const party of parties) {
+      const ids = new Set();
+      const kind = String(party.kind || '').toLowerCase();
+      const hostileParty = partyIsHostileEncounterParty(party);
+      if (kind === 'caravan' && !hostileParty) {
+        ids.add(derivedBattleActorId(party.id, 'merchant'));
+        ids.add(safeId(`${party.id}_merchant`, ''));
+      }
+      // These are exact production factory IDs, not a faction/prefix guess.
+      // The current fresh factories admit at most8 actors. Larger returning
+      // rosters are associated by their saved exact ID and wallet epoch above.
+      for (let index = 0; index < 8; index++) {
+        ids.add(hostileParty ? derivedBattleActorId(party.id, '', index)
+          : derivedBattleActorId(party.id, kind === 'patrol' ? 'patrol' : 'guard', index));
+        ids.add(safeId(hostileParty ? `${party.id}_${index}`
+          : `${party.id}_${kind === 'patrol' ? 'patrol' : 'guard'}_${index}`, ''));
+      }
+      legacyIds.set(party.id, ids);
+    }
+    const membership = new Map();
+    for (const actor of zone.details?.actors || []) {
+      if (!actor) continue;
+      let candidates;
+      if (actor.sourcePartyId) candidates = parties.filter(party => party.id === actor.sourcePartyId);
+      else {
+        candidates = parties.filter(party => (party.actorSnapshots || []).some(saved => saved?.id === actor.id
+          && saved.monetaryWalletEpoch && saved.monetaryWalletEpoch === actor.monetaryWalletEpoch));
+        if (!candidates.length) candidates = parties.filter(party => legacyIds.get(party.id).has(actor.id));
+      }
+      if (candidates.length === 1) membership.set(actor, candidates[0].id);
+      else if (candidates.length > 1 || actor.sourcePartyId) {
+        worldMonetaryDiagnostic(state, 'ambiguous_actor_party_owner', { actorId: actor.id, zoneId: zone.id });
+        zone.details.monetaryPartyOwnershipUnresolved = true;
+        dirty = true;
+      }
+    }
+    return membership;
+  }
+
+  function preservePartySurvivorRoster(party = null, zone = null, membership = null) {
+    if (!party || !zone) return false;
+    if (partyActorIdentityUnresolved(party) || zoneActorIdentityUnresolved(zone)) return false;
+    const owners = membership || partyActorMembership(zone);
+    const participating = (zone.details?.actors || []).filter(actor => owners.get(actor) === party.id);
+    if (!participating.length) return false;
+    const identity = actor => JSON.stringify([actor.id, actor.monetaryWalletEpoch || '']);
+    const participatingKeys = new Set(participating.map(identity));
+    // A display cap can admit only part of an already materialized roster.
+    // Unobserved members keep their own existing purse and generation.
+    const remaining = (party.actorSnapshots || []).filter(actor => actor && !actor.dead && Number(actor.hp || 0) > 0
+      && !participatingKeys.has(identity(actor)));
+    const survivors = participating.filter(actor => !actor.dead && Number(actor.hp || 0) > 0);
+    const next = [...remaining, ...survivors].map((actor, index) => normalizeBattleActor({
+      ...actor, sourcePartyId: party.id, dead: false, diedHour: 0
+    }, index, state.worldHour, { restoring: true }));
+    party.actorSnapshots = next;
+    party.actorRosterVersion = 1;
     dirty = true;
     return true;
   }
 
   function releaseEngagedParty(party = null, zoneId = '') {
     if (!party || String(party.engagedZoneId || '') !== String(zoneId || '')) return false;
+    preservePartySurvivorRoster(party, (state.worldZones || []).find(zone => zone?.id === zoneId));
     party.state = String(party.kind || '') === 'caravan' || String(party.kind || '') === 'patrol' ? 'moving' : (String(party.kind || '') === 'monster' ? 'roaming' : 'hunting');
     delete party.engagedZoneId;
     delete party.engagedUntilHour;
@@ -4230,7 +5712,7 @@ function createWastelandSimulation(options = {}) {
   }
 
   function partyOnsiteZoneId(party = {}, site = {}) {
-    return safeId(`onsite_${party.id || 'party'}_${site.id || 'site'}`, `onsite_${party.id || 'party'}`);
+    return derivedWorldSceneId('onsite', party.id || 'party', site.id || 'site');
   }
 
   function partyCanEnterSiteInstance(party = {}, site = {}) {
@@ -4273,15 +5755,16 @@ function createWastelandSimulation(options = {}) {
         stationary: hostileVisit ? false : actor.stationary
       }, index, state.worldHour))
       .filter(Boolean);
-    if (!hostileVisit) return partyActors;
+    if (!hostileVisit) return observedBattleActors(partyActors);
     const defenders = siteDefenderActors(site)
       .map((actor, index) => normalizeBattleActor(actor, index, state.worldHour))
       .filter(Boolean);
-    return [...defenders, ...partyActors];
+    return observedBattleActors([...defenders, ...partyActors]);
   }
 
   function refreshOnsitePartyZoneActors(zone = null, party = null, site = null) {
     if (!zone || !zone.details?.onsiteParty || !party || !site) return false;
+    if (zoneActorIdentityUnresolved(zone) || partyActorIdentityUnresolved(party)) return false;
     const hostileVisit = partyOnsiteHostileVisit(party, site);
     const nextActors = partyOnsiteActors(party, site, hostileVisit);
     if (!nextActors.length) return false;
@@ -4298,10 +5781,15 @@ function createWastelandSimulation(options = {}) {
         equipment: old.equipment ?? actor.equipment,
         inventory: old.inventory ?? actor.inventory,
         inventoryVersion: old.inventoryVersion ?? actor.inventoryVersion,
+        monetaryWalletEpoch: old.monetaryWalletEpoch,
+        monetaryBurnProof: old.monetaryBurnProof,
+        itemFlowProof: old.itemFlowProof,
+        ...actorCorpseSnapshotFields(actor, old, !!old.dead),
         canDialogue: old.canDialogue ?? actor.canDialogue,
         stationary: old.stationary ?? actor.stationary
       }, index, state.worldHour);
     }).filter(Boolean);
+    const walletMetrics = prepareActorWallets(merged);
     const oldSignature = previous.map(actor => `${actor.id}:${actor.side}:${actor.faction}:${actor.role}:${actor.dead ? 1 : 0}:${Math.round(Number(actor.hp || 0))}:${Number(actor.inventoryVersion || 0)}:${JSON.stringify(actor.equipment || {})}:${JSON.stringify(actor.inventory || [])}`).join('|');
     const nextSignature = merged.map(actor => `${actor.id}:${actor.side}:${actor.faction}:${actor.role}:${actor.dead ? 1 : 0}:${Math.round(Number(actor.hp || 0))}:${Number(actor.inventoryVersion || 0)}:${JSON.stringify(actor.equipment || {})}:${JSON.stringify(actor.inventory || [])}`).join('|');
     const nextKind = hostileVisit ? 'raid' : 'visit';
@@ -4312,6 +5800,7 @@ function createWastelandSimulation(options = {}) {
       || !!zone.details.siteConflict !== hostileVisit
       || (hostileVisit && (zone.faction !== (site.owner || '') || zone.targetFaction !== (party.faction || '')));
     if (!changed) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     zone.kind = nextKind;
     zone.priority = hostileVisit ? Math.max(4, Number(zone.priority || 0)) : zone.priority;
     if (hostileVisit) {
@@ -4329,6 +5818,8 @@ function createWastelandSimulation(options = {}) {
       conflict: hostileVisit ? siteConflictPublicSummary(site) : zone.details?.conflict,
       actors: merged
     };
+    state.monetaryMetrics = walletMetrics;
+    finishMonetaryRetirement(moneyBefore, 'burn', 'onsite_actor_replacement');
     dirty = true;
     return true;
   }
@@ -4344,6 +5835,7 @@ function createWastelandSimulation(options = {}) {
   function releaseOnsiteParty(party = null, zoneId = '', reason = 'completed') {
     if (!party || String(party.onsiteZoneId || '') !== String(zoneId || '')) return false;
     const zone = worldZoneById(zoneId);
+    preservePartySurvivorRoster(party, zone);
     const site = state.sites[party.onsiteSiteId || zone?.siteId || party.lastSiteId || ''] || null;
     if (zone && zone.status === 'active') {
       zone.status = 'resolved';
@@ -4391,20 +5883,17 @@ function createWastelandSimulation(options = {}) {
     const zoneId = safeId(input.worldZoneId || input.zoneId || '', '');
     const zone = zoneId ? worldZoneById(zoneId) : null;
     if (!zone || zone.status !== 'active' || !zone.details?.onsiteParty) return { ok: false, error: 'onsite_party_not_active' };
+    if (zoneActorIdentityUnresolved(zone)) return { ok: false, error: 'party_actor_identity_unresolved' };
     const party = state.parties[safeId(zone.partyId || zone.details?.partyId || '', '')] || null;
     if (!party || String(party.onsiteZoneId || '') !== zone.id) return { ok: false, error: 'onsite_party_missing' };
     mergeWorldZoneActorSnapshots(zone, input.actors || []);
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const actors = Array.isArray(zone.details?.actors) ? zone.details.actors : [];
-    const partyActors = zone.details?.hostileOnsiteRaid
-      ? actors.filter(actor => actor && factionGroup(actor.faction || '') === factionGroup(party.faction || ''))
-      : actors;
+    const membership = partyActorMembership(zone);
+    const partyActors = actors.filter(actor => membership.get(actor) === party.id);
     const aliveActors = partyActors.filter(actor => actor && !actor.dead && Number(actor.hp || 0) > 0);
     const deadActors = partyActors.filter(actor => actor && (actor.dead || Number(actor.hp || 0) <= 0));
-    party.actorSnapshots = aliveActors.slice(0, 16).map((actor, index) => normalizeBattleActor({
-      ...actor,
-      dead: false,
-      diedHour: 0
-    }, index, state.worldHour)).filter(Boolean);
+    preservePartySurvivorRoster(party, zone, membership);
     if (!aliveActors.length) {
       zone.status = 'resolved';
       zone.resolvedHour = Number(state.worldHour || 0);
@@ -4423,6 +5912,7 @@ function createWastelandSimulation(options = {}) {
         zoneId: zone.id
       });
       dirty = true;
+      finishMonetaryRetirement(moneyBefore, 'burn', 'onsite_party_destroyed');
       return { ok: true, partyAlive: false, zone, party: publicParty(party) };
     }
     if (deadActors.length > 0) {
@@ -4431,6 +5921,7 @@ function createWastelandSimulation(options = {}) {
     }
     requestOnsitePartyDeparture(party, zone, input.reason || zone.details?.departureReason || 'physical_exit');
     releaseOnsiteParty(party, zone.id, input.reason || zone.details?.departureReason || 'physical_exit');
+    finishMonetaryRetirement(moneyBefore, 'burn', 'onsite_party_departure');
     addEvent('party_left_site', `${party.name || party.id} physically left ${zone.details?.siteName || zone.siteId || 'site'}.`, {
       partyId: party.id,
       siteId: zone.siteId || '',
@@ -4542,6 +6033,7 @@ function createWastelandSimulation(options = {}) {
   }
 
   function beginPartyOnsiteVisit(party = {}, site = {}, options = {}) {
+    if (partyActorIdentityUnresolved(party)) return null;
     if (!partyCanEnterSiteInstance(party, site)) return null;
     const locationId = safeId(site.locationId || '', '');
     if (!locationId) return null;
@@ -4685,7 +6177,7 @@ function createWastelandSimulation(options = {}) {
   function battleActors(zone = {}) {
     ensureCaravanBattleMerchant(zone);
     const actors = Array.isArray(zone.details?.actors) ? zone.details.actors : [];
-    zone.details.actors = actors.map((actor, index) => normalizeBattleActor(actor, index, state.worldHour)).filter(Boolean);
+    zone.details.actors = actors.map((actor, index) => normalizeBattleActor(actor, index, state.worldHour, { restoring: true })).filter(Boolean);
     return zone.details.actors;
   }
 
@@ -4734,6 +6226,12 @@ function createWastelandSimulation(options = {}) {
 
   function completeBattleZone(zone = {}, outcome = 'resolved', details = {}) {
     if (!zone || zone.status !== 'active') return false;
+    if (zoneActorIdentityUnresolved(zone)) return false;
+    const membership = partyActorMembership(zone);
+    for (const party of Object.values(state.parties || {})) {
+      if (party && !party.destroyed && worldZoneReferencesParty(zone, party.id))
+        preservePartySurvivorRoster(party, zone, membership);
+    }
     let party = zone.partyId ? state.parties[zone.partyId] : null;
     let threatParty = zone.threatPartyId ? state.parties[zone.threatPartyId] : null;
     zone.status = 'resolved';
@@ -4856,6 +6354,7 @@ function createWastelandSimulation(options = {}) {
 
   function maintainBattleZone(zone = {}, hours = 0) {
     if (!zone || zone.status !== 'active' || !zone.details?.simBattle) return false;
+    if (zoneActorIdentityUnresolved(zone)) return false;
     const actors = battleActors(zone);
     if (!battleSideAlive(actors, 'defender')) {
       return completeBattleZone(zone, defenderLostBattleOutcome(zone), {
@@ -4883,10 +6382,15 @@ function createWastelandSimulation(options = {}) {
   }
 
   function syncBattleZoneActors(context = {}) {
+    return withActorMonetarySync(context.actors, () => syncBattleZoneActorsUnchecked(context));
+  }
+
+  function syncBattleZoneActorsUnchecked(context = {}) {
     const zoneId = safeId(context.worldZoneId || context.zoneId || '', '');
     const roomId = String(context.roomId || '').replace(/[^a-zA-Z0-9_#-]/g, '').slice(0, 96);
     const zone = zoneId ? worldZoneById(zoneId) : activeBattleZoneForRoom(roomId);
     if (!zone || zone.status !== 'active' || !zone.details?.simBattle) return false;
+    if (zoneActorIdentityUnresolved(zone)) return false;
     const snapshots = Array.isArray(context.actors) ? context.actors : [];
     const byId = new Map();
     snapshots.forEach(row => {
@@ -4895,9 +6399,15 @@ function createWastelandSimulation(options = {}) {
     });
     if (!byId.size) return false;
     let changed = false;
-    const actors = battleActors(zone).map((actor, index) => {
+    const previousActors = battleActors(zone);
+    const actors = previousActors.map((actor, index) => {
       const snapshot = byId.get(actor.id);
       if (!snapshot) return actor;
+      const snapshotEpoch = snapshot.monetaryWalletEpoch || snapshot.walletEpoch;
+      if (snapshotEpoch && actor.monetaryWalletEpoch && snapshotEpoch !== actor.monetaryWalletEpoch) {
+        worldMonetaryDiagnostic(state, 'actor_snapshot_epoch_conflict', { actorId: actor.id });
+        return actor;
+      }
       const maxHp = clamp(snapshot.maxHp ?? actor.maxHp ?? actor.hp ?? 40, 1, 400);
       const hp = clamp(snapshot.hp ?? actor.hp ?? maxHp, 0, maxHp);
       const dead = !!snapshot.dead || hp <= 0;
@@ -4907,6 +6417,10 @@ function createWastelandSimulation(options = {}) {
       const equipment = snapshot.equipment && typeof snapshot.equipment === 'object' ? clone(snapshot.equipment) : actor.equipment;
       const inventory = Array.isArray(snapshot.inventory) ? snapshot.inventory.map(row => ({ ...row })) : actor.inventory;
       const inventoryVersion = Math.max(0, Math.floor(Number(snapshot.inventoryVersion || actor.inventoryVersion || 0)));
+      const monetaryBurnProof = snapshot.monetaryBurnProof ?? actor.monetaryBurnProof;
+      const itemFlowProof = snapshot.itemFlowProof ?? actor.itemFlowProof;
+      const legacyNaturalRetirement = snapshot.legacyNaturalRetirement ?? actor.legacyNaturalRetirement;
+      const corpse = actorCorpseSnapshotFields(actor, snapshot, dead);
       if (Number(actor.maxHp || 0) !== maxHp
         || Number(actor.hp || 0) !== hp
         || !!actor.dead !== dead
@@ -4915,7 +6429,11 @@ function createWastelandSimulation(options = {}) {
         || Number(actor.tz || 0) !== Number(tz || 0)
         || JSON.stringify(actor.equipment || {}) !== JSON.stringify(equipment || {})
         || JSON.stringify(actor.inventory) !== JSON.stringify(inventory)
-        || Number(actor.inventoryVersion || 0) !== inventoryVersion) {
+        || Number(actor.inventoryVersion || 0) !== inventoryVersion
+        || JSON.stringify(actor.monetaryBurnProof) !== JSON.stringify(monetaryBurnProof)
+        || JSON.stringify(actor.itemFlowProof) !== JSON.stringify(itemFlowProof)
+        || JSON.stringify(actor.legacyNaturalRetirement) !== JSON.stringify(legacyNaturalRetirement)
+        || JSON.stringify(actorCorpseSnapshotFields(actor, {}, dead)) !== JSON.stringify(corpse)) {
         changed = true;
       }
       return normalizeBattleActor({
@@ -4928,10 +6446,16 @@ function createWastelandSimulation(options = {}) {
         tz,
         equipment,
         inventory,
-        inventoryVersion
-      }, index, state.worldHour);
+        inventoryVersion,
+        monetaryBurnProof,
+        itemFlowProof,
+        legacyNaturalRetirement,
+        ...corpse
+      }, index, state.worldHour, { restoring: true });
     });
+    const monetaryPlan = prepareActorSnapshotMonetary(previousActors, actors);
     zone.details.actors = actors;
+    commitActorSnapshotMonetary(monetaryPlan);
     if (!zone.details.realTimeBattle || !zone.details.simulationDisabled) {
       zone.details.realTimeBattle = true;
       zone.details.simulationDisabled = true;
@@ -4958,6 +6482,32 @@ function createWastelandSimulation(options = {}) {
 
   function upsertWorldZone(input = {}) {
     const now = Number(state.worldHour || 0);
+    const existing = (state.worldZones || []).find(zone => zone?.id === safeId(input.id || '', ''));
+    if (existing) {
+      const owners = zone => [safeId(zone.partyId || zone.details?.partyId || '', ''),
+        safeId(zone.threatPartyId || zone.details?.threatPartyId || '', ''),
+        safeId(zone.siteId || zone.details?.siteId || '', '')];
+      const requested = owners(input), previous = owners(existing);
+      if ((requested[0] || requested[1] || previous[0] || previous[1])
+        && requested.some((value, index) => value !== previous[index])) {
+        worldMonetaryDiagnostic(state, 'world_scene_owner_collision', { zoneId: existing.id });
+        const error = new Error('A world scene identity belongs to another party or site');
+        error.code = 'world_scene_owner_collision';
+        throw error;
+      }
+    }
+    if (existing && zoneActorIdentityUnresolved(existing)) {
+      const error = new Error('Ambiguous saved world actor identity');
+      error.code = 'world_actor_identity_unresolved';
+      throw error;
+    }
+    // Refreshing an existing actorless PvE map marker cannot add, remove, or
+    // displace an inventory owner. Creation and actor-bearing zones still use
+    // the full retirement transaction, including capacity evictions.
+    const markerRefresh = existing?.kind === 'pveArea' && input.kind === 'pveArea'
+      && existing.sourceType === 'pve_area' && input.sourceType === 'pve_area'
+      && !existing.details?.actors?.length && !input.details?.actors?.length;
+    const moneyBefore = markerRefresh ? null : worldRetirement.snapshotOwners(state);
     const base = normalizeWorldZone({
       ...input,
       id: input.id || `${input.kind || 'zone'}_${Math.floor(now * 10)}`,
@@ -4965,6 +6515,8 @@ function createWastelandSimulation(options = {}) {
       expiresHour: input.expiresHour ?? (now + Math.max(8, Number(input.durationHours || 72)))
     }, now, getGlobalMap());
     if (!base) return null;
+    const walletMetrics = markerRefresh ? state.monetaryMetrics
+      : prepareActorWallets(base.details?.actors || [], input.details?.actors || []);
     base.encounterId = worldZoneEncounterId(base);
     base.locationId = worldZoneLocationId(base);
     base.roomId = String(worldZoneRoomId(base, base.id)).replace(/[^a-zA-Z0-9_#-]/g, '').slice(0, 96);
@@ -5007,6 +6559,8 @@ function createWastelandSimulation(options = {}) {
       state.worldZones = state.worldZones.slice(0, MAX_WORLD_ZONE_COUNT);
     }
     dirty = true;
+    state.monetaryMetrics = walletMetrics;
+    if (moneyBefore) finishMonetaryRetirement(moneyBefore, 'burn', 'world_zone_replacement_or_cap');
     return index >= 0 ? state.worldZones[index] : base;
   }
 
@@ -5041,11 +6595,14 @@ function createWastelandSimulation(options = {}) {
   }
 
   function updatePlayerAmbushInterceptions() {
+    if (!Array.isArray(state.worldZones)) state.worldZones = [];
+    if (!state.worldZones.some(zone => zone?.details?.playerAmbush === true)) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const before = Array.isArray(state.worldZones) ? state.worldZones.length : 0;
     state.worldZones = (Array.isArray(state.worldZones) ? state.worldZones : [])
       .filter(zone => zone?.details?.playerAmbush !== true);
     const removedAmbushes = state.worldZones.length !== before;
-    if (removedAmbushes) dirty = true;
+    if (removedAmbushes) { finishMonetaryRetirement(moneyBefore, 'freeze', 'deprecated_player_ambush'); dirty = true; }
     return removedAmbushes;
   }
 
@@ -5145,7 +6702,7 @@ function createWastelandSimulation(options = {}) {
     for (const [id, party] of Object.entries(state.parties || {})) {
       if (!party?.punitive) continue;
       if (Number(party.expiresHour || 0) > now && !party.destroyed && party.state !== 'destroyed') continue;
-      delete state.parties[id];
+      deleteWorldParty(id);
       dirty = true;
     }
   }
@@ -5289,6 +6846,8 @@ function createWastelandSimulation(options = {}) {
       activityKind,
       activityGrade: grade,
       rewardCharacterIds,
+      ...(data.rewardContributions && typeof data.rewardContributions === 'object'
+        ? { rewardContributions: clone(data.rewardContributions) } : {}),
       objectiveCurrent,
       participantCount: rewardCharacterIds.length,
       communityContribution: objectiveCurrent,
@@ -5395,7 +6954,8 @@ function createWastelandSimulation(options = {}) {
       const home = state.sites[party.homeSiteId || task.siteId || 'settlement'];
       if (!wasDestroyed) {
         const cargoLossShare = clamp(0.12 + priority * 0.04, 0.12, 0.36);
-        const cargo = compactStockpile(party.cargo || {});
+        worldMoney(party.cargo?.silver ?? 0, 'party cargo currency');
+        const cargo = { ...(party.cargo || {}) };
         const lostCargo = {};
         for (const [key, amount] of Object.entries(cargo)) {
           const lost = Math.floor(Number(amount || 0) * cargoLossShare);
@@ -5404,7 +6964,11 @@ function createWastelandSimulation(options = {}) {
             lostCargo[key] = lost;
           }
         }
-        party.cargo = compactStockpile(cargo);
+        const metrics = nextWorldMonetaryMetrics(state, { burned: worldMoney(lostCargo.silver ?? 0) });
+        const itemMetrics = nextWorldItemMetrics(state, { source: 'escort_failure', destroyed: worldGoodsRows(lostCargo) });
+        party.cargo = cargo;
+        state.monetaryMetrics = metrics;
+        state.itemFlowMetrics = itemMetrics;
         party.members = clamp(Number(party.members || 1) - (priority >= 4 ? 1 : 0), 1, 200);
         party.strength = clamp(Number(party.strength || 1) - (2 + priority * 2), 1, 500);
         party.threatSuppressedUntil = 0;
@@ -5479,6 +7043,7 @@ function createWastelandSimulation(options = {}) {
   }
 
   function expireWorldTasks() {
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const now = Number(state.worldHour || 0);
     for (const task of state.worldTasks) {
       if (!task || task.status !== 'active') continue;
@@ -5540,18 +7105,27 @@ function createWastelandSimulation(options = {}) {
     state.worldZones = (Array.isArray(state.worldZones) ? state.worldZones : [])
       .map(zone => {
         if (!zone || zone.status !== 'active') return zone;
+        if (zoneActorIdentityUnresolved(zone)) return zone;
         if (Number(zone.expiresHour || 0) > now) return zone;
+        const membership = partyActorMembership(zone);
+        for (const party of Object.values(state.parties || {})) {
+          if (!party || party.destroyed || !worldZoneReferencesParty(zone, party.id)) continue;
+          preservePartySurvivorRoster(party, zone, membership);
+          releaseEngagedParty(party, zone.id);
+        }
         return { ...zone, status: 'expired', resolvedHour: now };
       })
       .filter(zone => {
         if (!zone) return false;
         const details = zone.details && typeof zone.details === 'object' ? zone.details : {};
+        if (details.monetaryPartyOwnershipUnresolved || zoneActorIdentityUnresolved(zone)) return true;
         if (details.fixedLair) return zone.status === 'active' || zone.status === 'looted' || Number(zone.resolvedHour || 0) + 96 > now;
         return zone.status === 'active' || zone.status === 'looted';
       })
       .sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0) || Number(b.createdHour || 0) - Number(a.createdHour || 0))
       .slice(0, MAX_WORLD_ZONE_COUNT);
     cleanupWorldZonesForSingleReality();
+    finishMonetaryRetirement(moneyBefore, 'burn', 'world_zone_expiry');
   }
 
   function relation(a, b) {
@@ -5651,12 +7225,12 @@ function createWastelandSimulation(options = {}) {
   function partyLeaderPublicMember(party = {}) {
     const kind = String(party.kind || '').toLowerCase();
     if (kind === 'caravan') {
-      return { id: `${party.id || 'caravan'}_merchant`, name: 'Караванщик', role: 'Глава каравана', type: 'npc', leader: true };
+      return { id: derivedBattleActorId(party.id || 'caravan', 'merchant'), name: 'Караванщик', role: 'Глава каравана', type: 'npc', leader: true };
     }
     if (kind === 'patrol') {
-      return { id: `${party.id || 'patrol'}_leader`, name: 'Командир патруля', role: 'Глава отряда', type: 'npc', leader: true };
+      return { id: derivedBattleActorId(party.id || 'patrol', 'leader'), name: 'Командир патруля', role: 'Глава отряда', type: 'npc', leader: true };
     }
-    return { id: `${party.id || 'party'}_leader`, name: party.name || 'Лидер отряда', role: 'Глава отряда', type: 'npc', leader: true };
+    return { id: derivedBattleActorId(party.id || 'party', 'leader'), name: party.name || 'Лидер отряда', role: 'Глава отряда', type: 'npc', leader: true };
   }
 
   function partyNpcPublicMembers(party = {}) {
@@ -5665,7 +7239,7 @@ function createWastelandSimulation(options = {}) {
     const role = kind === 'caravan' ? 'Охрана каравана' : kind === 'patrol' ? 'Патрульный' : 'Участник отряда';
     const name = kind === 'caravan' ? 'Охранник каравана' : kind === 'patrol' ? 'Патрульный' : 'Боец отряда';
     return Array.from({ length: Math.min(12, count) }, (_, index) => ({
-      id: `${party.id || 'party'}_${kind === 'patrol' ? 'patrol' : 'guard'}_${index + 1}`,
+      id: derivedBattleActorId(party.id || 'party', kind === 'patrol' ? 'patrol' : 'guard', index + 1),
       name: index === 0 && kind === 'caravan' ? 'Старший охранник каравана' : name,
       role,
       type: 'npc',
@@ -5948,29 +7522,16 @@ function createWastelandSimulation(options = {}) {
       .sort((left, right) => Number(right.score || 0) - Number(left.score || 0))[0] || null;
   }
 
-  function partyRetreatDecision(party = {}, threat = null) {
-    const info = threat || partyThreatInfo(party);
-    if (!info?.threatPartyId || Number(info.threatDistanceKm || Infinity) > 30) return null;
-    if (Number(info.riskLevel || 0) < 62 || Number(info.threatPower || 0) <= partyPower(party) * 1.03) return null;
-    const home = state.sites[party.homeSiteId || ''];
-    const candidates = Object.values(state.sites || {})
-      .filter(site => site && site.locationId && isSettlementServiceSite(site) && partySiteRelationScore(party, site) >= 1)
-      .map(site => ({
-        site,
-        kind: 'retreat',
-        reason: 'stronger_hostile_nearby',
-        score: 400 + Number(site.security || 0) * 1.4 - pointDistanceKm(party, site, getGlobalMap()) * 2
-          + (home && site.id === home.id ? 45 : 0)
-      }));
-    const fallback = bestPartyDecision(candidates)?.site || home || null;
-    return fallback ? { site: fallback, kind: 'retreat', reason: 'stronger_hostile_nearby', score: 400 } : null;
-  }
-
   function patrolAutonomyDecisions(party = {}) {
     const globalMap = getGlobalMap();
+    const capital = state.sites[capitalSiteIdForFaction(party.faction || '')] || state.sites[party.homeSiteId] || null;
+    const nearby = target => party.punitive || !capital
+      || pointDistanceKm(capital, target, globalMap) <= patrolHomeRadiusKm;
+    const friendly = site => (party.faction === 'uprava' && factionGroup(site.owner) === 'old_klim')
+      || partySiteRelationScore(party, site) >= 1;
     const rows = [];
     Object.values(state.sites || {}).forEach(site => {
-      if (!site?.locationId || partySiteRelationScore(party, site) < 1) return;
+      if (!site?.locationId || !nearby(site) || !friendly(site)) return;
       const conflict = activeSiteConflict(site);
       const contested = isContestedWorldSite(site);
       rows.push({
@@ -5983,7 +7544,8 @@ function createWastelandSimulation(options = {}) {
       });
     });
     Object.values(state.parties || {}).forEach(target => {
-      if (!partyTargetIsAvailable(target) || target.id === party.id || !hostile(party.faction, target.faction)) return;
+      if (!partyTargetIsAvailable(target) || target.id === party.id || !nearby(target)
+        || !hostile(party.faction, target.faction)) return;
       const distance = pointDistanceKm(party, target, globalMap);
       if (distance > PARTY_DYNAMIC_HUNT_DISTANCE_KM) return;
       const ratio = partyPower(party) / Math.max(1, partyPower(target));
@@ -6091,27 +7653,16 @@ function createWastelandSimulation(options = {}) {
         score: 1000
       });
     }
-    const retreat = partyRetreatDecision(party);
     const kind = String(party.kind || '').toLowerCase();
-    if (retreat) {
-      if (kind === 'patrol') {
-        const currentPatrolMission = patrolWorldOperationForParty(party, true);
-        if (currentPatrolMission) {
-          settlePatrolWorldOperation(
-            currentPatrolMission.task,
-            currentPatrolMission.operation,
-            'cancelled',
-            'patrol_retreat',
-            { siteId: party.lastSiteId || '' }
-          );
-        }
-      }
-      return applyPartyDecision(party, retreat);
-    }
     let rows = [];
     if (kind === 'patrol') rows = patrolAutonomyDecisions(party);
     else if (kind === 'raider' || kind === 'monster' || partyIsHostileEncounterParty(party)) rows = hostileAutonomyDecisions(party);
     rows.push(...routePreferenceDecisions(party));
+    if (kind === 'patrol' && !party.punitive) {
+      const capital = state.sites[capitalSiteIdForFaction(party.faction || '')] || state.sites[party.homeSiteId] || null;
+      if (capital) rows = rows.filter(row => pointDistanceKm(capital,
+        row.site || row.targetParty || capital, getGlobalMap()) <= patrolHomeRadiusKm);
+    }
     if (avoidSiteId) rows = rows.filter(row => String(row?.site?.id || '') !== avoidSiteId);
     const home = state.sites[party.homeSiteId || ''] || state.sites[party.lastSiteId || ''] || state.sites.settlement || null;
     if (home && home.id !== avoidSiteId) rows.push({
@@ -6816,7 +8367,6 @@ function createWastelandSimulation(options = {}) {
   function ensurePatrolWorldOperation(party = {}, decision = {}, selectedTarget = null) {
     if (!party || party.destroyed || party.state === 'destroyed'
       || String(party.kind || '').toLowerCase() !== 'patrol') return null;
-    if (String(decision.kind || '') === 'retreat') return null;
     const targetParty = decision.targetParty && partyTargetIsAvailable(decision.targetParty)
       ? decision.targetParty
       : (selectedTarget?.kind && state.parties[selectedTarget.id] ? selectedTarget : null);
@@ -7287,9 +8837,17 @@ function createWastelandSimulation(options = {}) {
   }
 
   function fundWorldTaskCapsRewardFromSite(task = null, payerSite = null, playerCount = 1) {
+    if (options.sharedRewardMarket && task) {
+      task.details = { ...(task.details || {}), rewardFunding: 'shared_reward_market' };
+      return Math.max(0, Math.floor(Number(task.reward?.caps || 0)));
+    }
     if (!task || !payerSite) return 0;
     const reward = task.reward && typeof task.reward === 'object' ? task.reward : {};
     const requestedPerPlayer = Math.max(0, Math.floor(Number(reward.caps || 0)));
+    if (requestedPerPlayer > 0) {
+      worldMonetaryDiagnostic(state, 'legacy_task_cash_funding_rejected', { taskId: task.id || '' });
+      throw new Error('Legacy task cash funding requires an explicit escrow owner');
+    }
     const recipients = Math.max(1, Math.floor(Number(playerCount || 1)));
     if (requestedPerPlayer <= 0) return 0;
     const stock = payerSite.stockpile || (payerSite.stockpile = emptyStockpile());
@@ -7326,6 +8884,10 @@ function createWastelandSimulation(options = {}) {
   function completeSiteSupportArrival(party = {}, site = {}) {
     if (!party || !site || String(party.kind || '').toLowerCase() !== 'support') return false;
     if (safeId(party.supportSiteId || party.destinationSiteId || '', '') !== safeId(site.id || '', '')) return false;
+    if (state.parties[party.id] !== party) return false;
+    const cargoSilver = worldMoney(party.cargo?.silver ?? 0, 'support cargo currency');
+    worldMoneySum(worldMoney(site.stockpile?.silver ?? 0), cargoSilver);
+    const metrics = nextWorldMonetaryMetrics(state, { transferred: cargoSilver });
     const now = Number(state.worldHour || 0);
     const workers = Array.isArray(party.supportWorkers)
       ? party.supportWorkers.map((worker, index) => normalizeSiteWorker({
@@ -7373,7 +8935,10 @@ function createWastelandSimulation(options = {}) {
       crew: site.supportDispatch.crew,
       cargo: site.supportDispatch.cargo
     });
-    delete state.parties[party.id];
+    // Cargo was handed to the site above. Removing its old owner is not a loss.
+    if (party.cargo) party.cargo = {};
+    state.monetaryMetrics = metrics;
+    deleteWorldParty(party.id, 'burn', 'support_party_arrived');
     dirty = true;
     return true;
   }
@@ -7782,6 +9347,8 @@ function createWastelandSimulation(options = {}) {
     party.infrastructureRouteIndex = 1;
     party.infrastructureDestinationSiteId = '';
     party.infrastructureAvoidanceSignature = '';
+    party.infrastructureDestinationX = null;
+    party.infrastructureDestinationY = null;
     party.infrastructureLayoutVersion = WORLD_INFRASTRUCTURE_LAYOUT_VERSION;
   }
 
@@ -7795,24 +9362,37 @@ function createWastelandSimulation(options = {}) {
     const cached = Array.isArray(party.infrastructureRoutePoints) ? party.infrastructureRoutePoints : [];
     const cachedIndex = Math.max(1, Math.floor(Number(party.infrastructureRouteIndex || 1)));
     const cachedTarget = cached[cached.length - 1];
+    const kind = String(party.kind || '').toLowerCase();
+    const roadParty = (kind === 'caravan' || kind === 'patrol') && globalMap.sitePlacement === 'unity-authored';
     const targetMovedThreshold = destination.movingParty ? 5 : 0.5;
-    const targetMoved = !cachedTarget || Math.hypot(Number(cachedTarget.x || 0) - Number(destination.x || 0), Number(cachedTarget.y || 0) - Number(destination.y || 0)) > targetMovedThreshold;
+    const targetMoved = roadParty
+      ? party.infrastructureDestinationX == null || party.infrastructureDestinationY == null
+        || Math.hypot(Number(party.infrastructureDestinationX) - Number(destination.x || 0),
+          Number(party.infrastructureDestinationY) - Number(destination.y || 0)) > targetMovedThreshold
+      : !cachedTarget || Math.hypot(Number(cachedTarget.x || 0) - Number(destination.x || 0), Number(cachedTarget.y || 0) - Number(destination.y || 0)) > targetMovedThreshold;
     if (party.infrastructureDestinationSiteId === destinationId
       && party.infrastructureAvoidanceSignature === avoidanceSignature
       && cached.length >= 2 && cachedIndex < cached.length && !targetMoved) {
       return cached;
     }
-    const kind = String(party.kind || '').toLowerCase();
     const infrastructureBias = kind === 'monster' ? 1.28 : (kind === 'raider' ? 1.08 : 1);
-    const baseRoute = planInfrastructureRoute(globalMap, party, destination, { infrastructureBias });
-    const terrainRoute = (baseRoute.length < 2 || partyRouteCrossesAvoidance(baseRoute, avoidanceZones))
+    const baseRoute = roadParty
+      ? planWorldPartyRoadRoute(party, destination)
+      : planInfrastructureRoute(globalMap, party, destination, { infrastructureBias });
+    const terrainRoute = (!roadParty && (baseRoute.length < 2 || partyRouteCrossesAvoidance(baseRoute, avoidanceZones)))
       ? planPartyTerrainRoute(party, destination, avoidanceZones)
       : [];
     const route = terrainRoute.length >= 2 ? terrainRoute : baseRoute;
+    if (roadParty && route.length >= 2) {
+      party.x = route[0].x;
+      party.y = route[0].y;
+    }
     party.infrastructureRoutePoints = route;
     party.infrastructureRouteIndex = 1;
     party.infrastructureDestinationSiteId = destinationId;
     party.infrastructureAvoidanceSignature = avoidanceSignature;
+    party.infrastructureDestinationX = Number(destination.x || 0);
+    party.infrastructureDestinationY = Number(destination.y || 0);
     party.infrastructureLayoutVersion = WORLD_INFRASTRUCTURE_LAYOUT_VERSION;
     dirty = true;
     return route;
@@ -8199,6 +9779,7 @@ function createWastelandSimulation(options = {}) {
   function detachPartyOnsiteZoneForBattle(party = {}, battleZone = {}) {
     const onsiteZone = worldZoneById(party.onsiteZoneId || '');
     if (onsiteZone && onsiteZone.id !== battleZone.id && onsiteZone.status === 'active') {
+      preservePartySurvivorRoster(party, onsiteZone);
       onsiteZone.status = 'resolved';
       onsiteZone.resolvedHour = Number(state.worldHour || 0);
       onsiteZone.expiresHour = Number(state.worldHour || 0);
@@ -8213,6 +9794,7 @@ function createWastelandSimulation(options = {}) {
 
   function joinPartyToActiveBattle(party = {}, zone = {}) {
     if (!party || !zone || zone.status !== 'active' || !zone.details?.simBattle) return false;
+    if (partyActorIdentityUnresolved(party) || zoneActorIdentityUnresolved(zone)) return false;
     if (worldZoneReferencesParty(zone, party.id)) return false;
     const stateKey = String(party.state || '').toLowerCase();
     if (party.destroyed || stateKey === 'destroyed' || stateKey === 'engaged' || stateKey === 'recovering') return false;
@@ -8233,11 +9815,21 @@ function createWastelandSimulation(options = {}) {
     const presentActors = counters.defender + counters.attacker;
     const freeActorSlots = MAX_BATTLE_ZONE_ACTORS - presentActors;
     if (freeActorSlots <= 0) return false;
+    if (stateKey === 'onsite') {
+      const onsiteZone = (state.worldZones || []).find(row => row?.id === party.onsiteZoneId);
+      preservePartySurvivorRoster(party, onsiteZone);
+    }
     const actors = partyClashActorsForParty(party, side, counters)
       .map((actor, index) => normalizeBattleActor(actor, index + presentActors, state.worldHour))
       .filter(Boolean)
       .slice(0, freeActorSlots);
     if (!actors.length) return false;
+    if (recordBattleActorIdentityCollision(state, [...(zone.details?.actors || []), ...actors], { zoneId: zone.id })) {
+      const error = new Error('Duplicate world actor identity in joined battle');
+      error.code = 'world_actor_identity_collision';
+      throw error;
+    }
+    const monetaryMetrics = prepareActorWallets(actors);
     if (stateKey === 'onsite') detachPartyOnsiteZoneForBattle(party, zone);
     party.x = Number(contact.point.x || party.x || zone.x || 0);
     party.y = Number(contact.point.y || party.y || zone.y || 0);
@@ -8256,6 +9848,7 @@ function createWastelandSimulation(options = {}) {
       partySides: { ...(zone.details?.partySides || {}), [party.id]: side },
       actors: [...(Array.isArray(zone.details?.actors) ? zone.details.actors : []), ...actors]
     };
+    state.monetaryMetrics = monetaryMetrics;
     addEvent('party_joined_battle', `${party.name || party.id} вступил в уже идущий бой.`, {
       zoneId: zone.id,
       partyId: party.id,
@@ -8374,6 +9967,10 @@ function createWastelandSimulation(options = {}) {
     const qty = Math.max(0, Number(targetQty || 0));
     if (qty <= 0) return 0;
     const recipe = productionInputRecipe(itemId);
+    if (itemId === 'silver' || Number(recipe?.silver || 0) !== 0) {
+      worldMonetaryDiagnostic(state, 'currency_goods_operation_rejected', { operation: 'craft', itemId });
+      return 0;
+    }
     if (!recipe) return 0;
     let possible = qty;
     for (const [key, need] of Object.entries(recipe)) {
@@ -8381,23 +9978,42 @@ function createWastelandSimulation(options = {}) {
       if (perUnit <= 0) continue;
       possible = Math.min(possible, Math.max(0, Number(stock[key] || 0)) / perUnit);
     }
-    const produced = Math.max(0, Number(possible.toFixed(3)));
+    let produced = Math.max(0, Math.floor(possible * 1000) / 1000);
+    // Floating division may put the final thousandth just above its funding.
+    while (produced > 0 && Object.entries(recipe).some(([key, need]) => Number(need || 0) * produced > Number(stock[key] || 0)))
+      produced = Math.max(0, Number((produced - .001).toFixed(3)));
     if (produced <= 0) return 0;
+    const next = { ...stock }, consumed = [];
     for (const [key, need] of Object.entries(recipe)) {
-      stock[key] = Math.max(0, Number(stock[key] || 0) - Math.max(0, Number(need || 0)) * produced);
+      next[key] = Math.max(0, Number(stock[key] || 0) - Math.max(0, Number(need || 0)) * produced);
+      consumed.push({ id: key, qty: worldItemFlows.subtract(stock[key] || 0, next[key]) });
     }
-    stock[itemId] = Math.max(0, Number(stock[itemId] || 0) + produced);
+    const outputBefore = next[itemId] || 0;
+    next[itemId] = Math.max(0, Number(outputBefore) + produced);
+    const metrics = nextWorldItemMetrics(state, { source: 'site_craft', consumed,
+      crafted: [{ id: itemId, qty: worldItemFlows.subtract(next[itemId], outputBefore) }] });
+    Object.assign(stock, next);
+    state.itemFlowMetrics = metrics;
+    dirty = true;
     return produced;
   }
 
   function runSiteProduction(stock = {}, production = {}, cycles = 1, workerMul = 1) {
-    const produced = {};
-    const mul = Math.max(0, Number(cycles || 0) * Number(workerMul || 1));
-    for (const [itemId, amount] of Object.entries(production || {})) {
-      const targetQty = Math.max(0, Number(amount || 0) * mul);
-      const qty = craftIntoStockpile(stock, itemId, targetQty);
-      if (qty > 0) produced[itemId] = qty;
+    if (Object.keys(production || {}).some(id => id === 'silver'
+      || Number(productionInputRecipe(id)?.silver || 0) !== 0)) {
+      worldMonetaryDiagnostic(state, 'currency_goods_operation_rejected', { operation: 'production' });
+      return {};
     }
+    const produced = {}, working = { ...stock }, previousMetrics = state.itemFlowMetrics, previousDirty = dirty;
+    const mul = Math.max(0, Number(cycles || 0) * Number(workerMul || 1));
+    try {
+      for (const [itemId, amount] of Object.entries(production || {})) {
+        const targetQty = Math.max(0, Number(amount || 0) * mul);
+        const qty = craftIntoStockpile(working, itemId, targetQty);
+        if (qty > 0) produced[itemId] = qty;
+      }
+    } catch (error) { state.itemFlowMetrics = previousMetrics; dirty = previousDirty; throw error; }
+    Object.assign(stock, working);
     return produced;
   }
 
@@ -8413,6 +10029,10 @@ function createWastelandSimulation(options = {}) {
 
     if (kind === 'harvest' && isHarvestSite(site)) {
       const output = site.output && typeof site.output === 'object' ? site.output : {};
+      if (Number(output.silver || 0) !== 0) {
+        worldMonetaryDiagnostic(state, 'currency_goods_operation_rejected', { operation: 'harvest', siteId: site.id });
+        return { ok: false, error: 'currency_not_goods' };
+      }
       if (!Object.keys(output).length) return { ok: false, error: 'no_output' };
       const activity = resourceActivityPercent(site, now);
       const produced = {};
@@ -8422,7 +10042,12 @@ function createWastelandSimulation(options = {}) {
         if (qty > 0) produced[id] = Number(qty.toFixed(3));
       }
       if (!Object.keys(produced).length) return { ok: false, error: 'empty_output' };
-      addStockpile(stock, produced, 1);
+      const nextStock = { ...stock };
+      addStockpile(nextStock, produced, 1);
+      const metrics = nextWorldItemMetrics(state, { source: 'site_harvest', world: Object.keys(produced)
+        .map(id => ({ id, qty: worldItemFlows.subtract(nextStock[id], stock[id] || 0) })) });
+      Object.assign(stock, nextStock);
+      state.itemFlowMetrics = metrics;
       site.lastWarehouseDeposit = {
         kind: 'visible_harvest',
         cargo: compactStockpile(produced),
@@ -8480,37 +10105,36 @@ function createWastelandSimulation(options = {}) {
       const stock = site.stockpile || {};
       const production = site.production && typeof site.production === 'object' ? site.production : {};
       const lowStock = stockpileTotal(stock) < 24;
-      const missingCore = Number(stock.scrap || 0) < 8 || Number(stock.ore || 0) < 6 || Number(stock.ammoParts || 0) < 6;
+      const missingCore = Number(stock.ore || 0) < 14 || Number(stock.wood || 0) < 6;
       if (lowStock || missingCore || reason === 'stalled' || reason === 'low_stock') {
-        add('scrap', Math.max(4, 10 - Number(stock.scrap || 0)));
-        add('ore', Math.max(2, 8 - Number(stock.ore || 0)));
+        add('ore', Math.max(6, 18 - Number(stock.ore || 0)));
         if (production.energyCell || production.electronics || production.repairKit) {
           add('electronics', Math.max(2, 6 - Number(stock.electronics || 0)));
         }
-        if (production.ammo9 || production.ammo556 || production.ammoParts) {
-          add('ammoParts', Math.max(3, 8 - Number(stock.ammoParts || 0)));
+        if (production.ammo9 || production.ammo556 || production.wood) {
+          add('wood', Math.max(3, 8 - Number(stock.wood || 0)));
         }
       }
       if (security < 42 || Number(site.raidUntil || 0) > Number(state.worldHour || 0) || Math.abs(Number(site.controlPressure || 0)) > 6) {
-        add('ammoParts', 4);
+        add('wood', 4);
         add('medicine', 2);
       }
       return compactStockpile(demand);
     }
 
     if (activity < 30 || workforce < 38 || reason === 'stalled') {
-      add('water', 2 + Math.ceil(Math.max(0, 42 - workforce) / 12));
+      add('culinaryHerbs', 2 * (2 + Math.ceil(Math.max(0, 42 - workforce) / 12)));
       add('medicine', workforce < 28 ? 3 : 1);
       if (output.oil || output.chemicals) add('chemicals', 2);
-      else add('scrap', 3);
+      else add('ore', 3);
     }
     if (security < 42 || Number(site.raidUntil || 0) > Number(state.worldHour || 0) || Math.abs(Number(site.controlPressure || 0)) > 6) {
-      add('ammoParts', 3 + Math.ceil(Math.max(0, 45 - security) / 12));
+      add('wood', 3 + Math.ceil(Math.max(0, 45 - security) / 12));
       add('medicine', 2);
     }
     if (!Object.keys(demand).length && stockpileTotal(site.stockpile || {}) < 18) {
-      add('water', 2);
-      add('scrap', 2);
+      add('culinaryHerbs', 4);
+      add('ore', 2);
     }
     return compactStockpile(demand);
   }
@@ -8526,7 +10150,7 @@ function createWastelandSimulation(options = {}) {
       if (Number(site.raidUntil || 0) > Number(state.worldHour || 0)) return 'raid';
       if (security < 34 || Math.abs(Number(site.controlPressure || 0)) > 8) return 'security';
       if (workforce < 26 || activity < 35) return 'stalled';
-      if (stockpileTotal(stock) < 18 || Number(stock.scrap || 0) < 4) return 'low_stock';
+      if (stockpileTotal(stock) < 18 || Number(stock.ore || 0) < 4) return 'low_stock';
       return '';
     }
     if (Number(site.raidUntil || 0) > Number(state.worldHour || 0)) return 'raid';
@@ -8818,12 +10442,12 @@ function createWastelandSimulation(options = {}) {
       const loss = Math.floor(Number(amount || 0) * lossMul);
       if (loss > 0) lost[id] = loss;
     }
-    takeStockpile(site.stockpile || (site.stockpile = emptyStockpile()), lost);
+    takeWorldStockpile(site.stockpile || (site.stockpile = emptyStockpile()), lost);
     site.owner = newOwner;
     if (isTerritorialWorldFaction(newOwner)) {
       site.workers = [];
       site.workSummary = '';
-      dispatchSiteSupportFromCapital(state, site, newOwner, { reason: 'conflict_capture' });
+      dispatchSiteSupportFromCapital(state, site, newOwner, { reason: 'conflict_capture', liveMonetaryActors: liveMonetaryActors() });
     } else {
       site.workers = defaultSiteWorkers(site);
       site.workSummary = siteWorkSummary(site);
@@ -8950,7 +10574,7 @@ function createWastelandSimulation(options = {}) {
     if (isJoinableWorldFaction(newOwner)) {
       site.workers = [];
       site.workSummary = '';
-      dispatchSiteSupportFromCapital(state, site, newOwner, { reason: 'player_cleared_site' });
+      dispatchSiteSupportFromCapital(state, site, newOwner, { reason: 'player_cleared_site', liveMonetaryActors: liveMonetaryActors() });
     } else {
       site.workers = defaultSiteWorkers(site);
       site.workSummary = siteWorkSummary(site);
@@ -9003,7 +10627,7 @@ function createWastelandSimulation(options = {}) {
         const loss = Math.floor(Number(amount || 0) * pressureDamage);
         if (loss > 0) lost[id] = loss;
       }
-      takeStockpile(site.stockpile || (site.stockpile = emptyStockpile()), lost);
+      takeWorldStockpile(site.stockpile || (site.stockpile = emptyStockpile()), lost);
     }
     site.security = clamp(Number(site.security ?? siteDefaultSecurity(site)) + 3, 0, 100);
     site.danger = clamp(Number(site.danger || 0) - 0.18, 0, 5);
@@ -9254,7 +10878,7 @@ function createWastelandSimulation(options = {}) {
   }
 
   function reformDestroyedParties() {
-    const defaultsById = defaultParties();
+    const defaultsById = defaultParties(worldSimulationConfig.patrols);
     for (const party of Object.values(state.parties)) {
       if (!party || (!party.destroyed && !['destroyed', 'forming'].includes(String(party.state || '').toLowerCase()))) continue;
       const defaults = defaultsById[party.id] || {};
@@ -9292,7 +10916,17 @@ function createWastelandSimulation(options = {}) {
       party.y = Number(home?.y || defaults.y || party.y || 0);
       party.strength = clamp(defaults.strength || party.strength || 10, 1, 500);
       party.members = clamp(defaults.members || party.members || 1, 1, 200);
+      const retiringRoster = worldRetirement.snapshotOwners(state);
+      party.actorSnapshots = [];
+      party.actorRosterVersion = 0;
+      delete party.engagedZoneId;
+      delete party.engagedUntilHour;
+      finishMonetaryRetirement(retiringRoster, 'burn', 'party_reformed_roster');
+      const metrics = nextWorldMonetaryMetrics(state, { burned: worldMoney(party.cargo?.silver ?? 0) });
+      const itemMetrics = nextWorldItemMetrics(state, { source: 'party_reformed_cargo', destroyed: worldGoodsRows(party.cargo || {}) });
       party.cargo = {};
+      state.monetaryMetrics = metrics;
+      state.itemFlowMetrics = itemMetrics;
       party.route = Array.isArray(defaults.route) && defaults.route.length ? defaults.route.slice() : (Array.isArray(party.route) ? party.route : []);
       party.routeIndex = 0;
       clearPartyOnsiteState(party);
@@ -9321,13 +10955,18 @@ function createWastelandSimulation(options = {}) {
    * сопровождения истекают обычным путём, раз партии больше нет.
    */
   function retireWorldCaravans() {
+    if (!Object.values(state.parties || {}).some(party => String(party?.kind || '').toLowerCase() === 'caravan')
+      && !(state.worldZones || []).some(zone => zone?.partyId && !state.parties[zone.partyId]
+        && String(zone.kind || zone.type || '').includes('caravan'))
+      && !Object.keys(state.refugeeFlows?.active || {}).length) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     let changed = false;
     for (const party of Object.values(state.parties || {})) {
       if (!party || String(party.kind || '').toLowerCase() !== 'caravan') continue;
       if (stockpileTotal(party.cargo || {}) > 0 || party.cargoTransactionId) {
         settleCargoLoss(state.cargoLedger || (state.cargoLedger = {}), party, 'caravan_retired', state.worldHour);
       }
-      delete state.parties[party.id];
+      deleteWorldParty(party.id, 'freeze', 'retired_world_caravan');
       changed = true;
     }
     const before = Array.isArray(state.worldZones) ? state.worldZones.length : 0;
@@ -9339,7 +10978,7 @@ function createWastelandSimulation(options = {}) {
       state.refugeeFlows.active = {};
       changed = true;
     }
-    if (changed) dirty = true;
+    if (changed) { finishMonetaryRetirement(moneyBefore, 'freeze', 'retired_world_caravan_graph'); dirty = true; }
     return changed;
   }
 
@@ -9350,17 +10989,20 @@ function createWastelandSimulation(options = {}) {
    * и боями.
    */
   function retireHostileWorldParties() {
+    if (!Object.values(state.parties || {}).some(party => ['raider', 'monster'].includes(String(party?.kind || '').toLowerCase()))) return false;
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     const retired = new Set();
     for (const party of Object.values(state.parties || {})) {
       const kind = String(party?.kind || '').toLowerCase();
       if (!party || (kind !== 'raider' && kind !== 'monster')) continue;
       retired.add(party.id);
-      delete state.parties[party.id];
+      deleteWorldParty(party.id, 'freeze', 'retired_hostile_party');
     }
     if (!retired.size) return false;
     const refersToRetired = zone => [zone?.partyId, zone?.sourceId, zone?.threatPartyId, zone?.details?.partyId, zone?.details?.threatPartyId]
       .some(id => id && retired.has(String(id)));
     state.worldZones = (Array.isArray(state.worldZones) ? state.worldZones : []).filter(zone => !refersToRetired(zone));
+    finishMonetaryRetirement(moneyBefore, 'freeze', 'retired_hostile_party_graph');
     for (const party of Object.values(state.parties || {})) {
       if (party?.targetPartyId && retired.has(String(party.targetPartyId))) party.targetPartyId = '';
     }
@@ -9405,7 +11047,7 @@ function createWastelandSimulation(options = {}) {
     expireWorldTasks();
   }
 
-  function tick(now = Date.now(), opts = {}) {
+  function tick(now = Date.now(), opts = {}, batch = null) {
     const tickStartedAt = Date.now();
     const last = Number(state.lastTickAt || now);
     const elapsedMs = Math.max(0, Number(now || Date.now()) - last);
@@ -9418,7 +11060,11 @@ function createWastelandSimulation(options = {}) {
     const totalHours = Math.min(requestedHours, WORLD_SIM_MAX_STEP_HOURS * WORLD_SIM_MAX_CATCHUP_STEPS);
     const rawSteps = Math.max(1, Math.ceil(totalHours / WORLD_SIM_MAX_STEP_HOURS));
     const steps = Math.min(WORLD_SIM_MAX_CATCHUP_STEPS, rawSteps);
-    const stepHours = totalHours / steps;
+    const stepHours = batch?.stepHours ?? totalHours / steps;
+    if (batch && !batch.planned) {
+      batch.planned = steps;
+      batch.stepHours = stepHours;
+    }
     // Догон после простоя раскладывается по тикам, а не выполняется одним куском.
     // Раньше 360 шагов подряд занимали до двух минут, и всё это время сокеты,
     // движение и бой стояли: замер /health показывал wastelandTickMs 112 340.
@@ -9427,6 +11073,7 @@ function createWastelandSimulation(options = {}) {
     for (let i = 0; i < steps; i += 1) {
       tickWorldSimStep(stepHours);
       executedSteps += 1;
+      if (batch) break; // Commit this whole simulation step before admitting socket I/O.
       // Явный вызов с opts.hours (проверки, детерминированные прогоны) обязан
       // отработать целиком: его нельзя прерывать по времени.
       if (explicitHours || executedSteps >= steps) continue;
@@ -9440,6 +11087,10 @@ function createWastelandSimulation(options = {}) {
     // следующим тиком через сдвиг lastTickAt назад.
     const simulatedHours = stepHours * executedSteps;
     const deferredHours = Math.max(0, requestedHours - simulatedHours);
+    if (batch) {
+      batch.steps += executedSteps;
+      batch.hours += simulatedHours;
+    }
     state.lastTickAt = explicitHours || deferredHours <= 0
       ? now
       : Number(now || Date.now()) - deferredHours / 24 * gameDayRealMs;
@@ -9454,17 +11105,34 @@ function createWastelandSimulation(options = {}) {
       activeRefugeeGroups: Object.keys(state.refugeeFlows?.active || {}).length,
       arrivedRefugeeGroups: Array.isArray(state.refugeeFlows?.history) ? state.refugeeFlows.history.length : 0,
       activeCargoTransactions: Object.values(state.cargoLedger || {}).filter(row => row?.status === 'in_transit').length,
-      catchupSteps: executedSteps,
+      catchupSteps: batch?.steps ?? executedSteps,
       // Планировалось шагов против фактически выполненных: разница показывает,
       // что догон продолжится следующими тиками, а не завис.
-      plannedCatchupSteps: steps,
-      simulatedHours: Number(simulatedHours.toFixed(2)),
+      plannedCatchupSteps: batch?.planned ?? steps,
+      simulatedHours: Number((batch?.hours ?? simulatedHours).toFixed(2)),
       deferredHours: Number(deferredHours.toFixed(2)),
-      tickDurationMs: Math.max(0, Date.now() - tickStartedAt)
+      tickDurationMs: (batch?.workMs ?? 0) + Math.max(0, Date.now() - tickStartedAt)
     };
     dirty = true;
     save(false);
     return true;
+  }
+
+  async function tickInSlices(now, commitStep) {
+    const batch = { steps: 0, planned: 0, hours: 0, workMs: 0 };
+    do {
+      const started = Date.now();
+      if (!commitStep(() => tick(now, {}, batch))) break;
+      batch.workMs += Date.now() - started;
+      if (batch.steps >= batch.planned || batch.workMs + batch.workMs / batch.steps > WORLD_SIM_CATCHUP_BUDGET_MS) break;
+      const cursor = state.lastTickAt;
+      // Space catch-up work across the pulse. An immediate continuation can run
+      // before the network worker has forwarded requests received during a step.
+      const ioWindowMs = Math.min(50, Math.max(1, batch.workMs / batch.steps));
+      await new Promise(resolve => setTimeout(resolve, ioWindowMs));
+      if (state.lastTickAt !== cursor) break;
+    } while (true);
+    return batch.steps > 0;
   }
 
   function syncGlobalMap(globalMap = getGlobalMap()) {
@@ -9524,54 +11192,52 @@ function createWastelandSimulation(options = {}) {
   function traderItemSupplyKeys(itemId = '') {
     const id = safeId(itemId || '');
     const map = {
-      water: ['water'],
+      culinaryHerbs: ['culinaryHerbs'],
       oil: ['oil'],
       wood: ['wood'],
-      scrap: ['scrap'],
       ore: ['ore'],
       chemicals: ['chemicals'],
       medicine: ['medicine'],
       electronics: ['electronics'],
-      ammoParts: ['ammoParts'],
       food: ['food'],
       weaponParts: ['weaponParts'],
-      repairKit: ['repairKit', 'scrap', 'electronics'],
-      handPump: ['handPump', 'scrap', 'electronics'],
-      pickaxe: ['pickaxe', 'scrap'],
-      axe: ['axe', 'scrap', 'wood'],
-      ammo9: ['ammo9', 'ammoParts'],
-      ammo556: ['ammo556', 'ammoParts'],
-      shotgunShell: ['shotgunShell', 'ammoParts'],
-      rocketAmmo: ['rocketAmmo', 'ammoParts', 'electronics'],
+      repairKit: ['repairKit', 'ore', 'electronics'],
+      handPump: ['handPump', 'ore', 'electronics'],
+      pickaxe: ['pickaxe', 'ore'],
+      axe: ['axe', 'ore', 'wood'],
+      ammo9: ['ammo9', 'wood'],
+      ammo556: ['ammo556', 'wood'],
+      shotgunShell: ['shotgunShell', 'wood'],
+      rocketAmmo: ['rocketAmmo', 'wood', 'electronics'],
       napalm: ['napalm', 'oil', 'chemicals'],
-      pistol: ['scrap', 'ammoParts'],
-      rifle: ['weaponParts', 'scrap', 'ammoParts'],
-      assaultRifle: ['weaponParts', 'scrap', 'ammoParts'],
-      machineGun: ['weaponParts', 'scrap', 'ammoParts'],
-      shotgun: ['weaponParts', 'scrap', 'ammoParts'],
-      rocketLauncher: ['weaponParts', 'scrap', 'electronics'],
+      pistol: ['ore'],
+      rifle: ['weaponParts', 'ore'],
+      assaultRifle: ['weaponParts', 'ore'],
+      machineGun: ['weaponParts', 'ore'],
+      shotgun: ['weaponParts', 'ore'],
+      rocketLauncher: ['weaponParts', 'ore', 'electronics'],
       laserPistol: ['electronics'],
       plasmaRifle: ['electronics', 'chemicals'],
-      flamethrower: ['oil', 'scrap'],
+      flamethrower: ['oil', 'ore'],
       energyCell: ['energyCell', 'electronics'],
       stim: ['medicine'],
       medkit: ['medicine'],
       doctorBag: ['medicine', 'electronics'],
       antibiotics: ['medicine', 'chemicals'],
-      leather: ['scrap'],
-      metalArmor: ['scrap'],
-      ballisticVest: ['scrap', 'ammoParts'],
-      combatArmor: ['scrap', 'electronics'],
+      leather: ['ore'],
+      metalArmor: ['ore'],
+      ballisticVest: ['ore'],
+      combatArmor: ['ore', 'electronics'],
       hazmatSuit: ['chemicals'],
-      heavyArmor: ['scrap', 'electronics'],
+      heavyArmor: ['ore', 'electronics'],
       energySuit: ['electronics', 'chemicals'],
-      helmet: ['scrap'],
-      tacticalHelmet: ['scrap', 'electronics'],
-      assaultHelmet: ['scrap', 'electronics'],
-      boots: ['boots', 'scrap'],
-      scoutBoots: ['scoutBoots', 'scrap'],
-      reinforcedBoots: ['reinforcedBoots', 'scrap'],
-      backpack: ['backpack', 'scrap']
+      helmet: ['ore'],
+      tacticalHelmet: ['ore', 'electronics'],
+      assaultHelmet: ['ore', 'electronics'],
+      boots: ['boots', 'ore'],
+      scoutBoots: ['scoutBoots', 'ore'],
+      reinforcedBoots: ['reinforcedBoots', 'ore'],
+      backpack: ['backpack', 'ore']
     };
     return map[id] || [];
   }
@@ -9801,7 +11467,7 @@ function createWastelandSimulation(options = {}) {
 
   function traderStockUnitCost(itemId = '') {
     const id = safeId(itemId || '');
-    if (['water', 'oil', 'wood', 'scrap', 'ore'].includes(id)) return 1;
+    if (['culinaryHerbs', 'oil', 'wood', 'ore'].includes(id)) return 1;
     if (['ammo9', 'ammo556', 'shotgunShell', 'energyCell', 'napalm'].includes(id)) return 0.22;
     if (id === 'rocketAmmo') return 1.6;
     if (id === 'stim') return 0.65;
@@ -9830,7 +11496,7 @@ function createWastelandSimulation(options = {}) {
     return null;
   }
 
-  function consumeStockpileForTraderItem(stock = {}, itemId = '', qty = 0) {
+  function consumeStockpileForTraderItem(stock = {}, itemId = '', qty = 0, itemLegs = { consumed: [], crafted: [] }) {
     const id = safeId(itemId || '');
     let remaining = Math.max(0, Number(qty || 0));
     if (!id || remaining <= 0) return 0;
@@ -9850,11 +11516,16 @@ function createWastelandSimulation(options = {}) {
         if (perUnit <= 0) continue;
         craftable = Math.min(craftable, Math.max(0, Number(stock[key] || 0)) / perUnit);
       }
-      craftable = Math.max(0, Number(craftable.toFixed(3)));
+      craftable = Math.max(0, Math.floor(craftable * 1000) / 1000);
+      while (craftable > 0 && Object.entries(recipe).some(([key, need]) => Number(need || 0) * craftable > Number(stock[key] || 0)))
+        craftable = Math.max(0, Number((craftable - .001).toFixed(3)));
       if (craftable > 0) {
         for (const [key, need] of Object.entries(recipe)) {
+          const before = stock[key] || 0;
           stock[key] = Math.max(0, Number(stock[key] || 0) - Math.max(0, Number(need || 0)) * craftable);
+          itemLegs.consumed.push({ id: key, qty: worldItemFlows.subtract(before, stock[key]) });
         }
+        itemLegs.crafted.push({ id, qty: craftable });
         remaining -= craftable;
       }
     }
@@ -9867,22 +11538,33 @@ function createWastelandSimulation(options = {}) {
       if (needed <= 0) break;
       const take = Math.min(Math.max(0, Number(stock[key] || 0)), needed);
       if (take <= 0) continue;
+      const before = stock[key] || 0;
       stock[key] = Math.max(0, Number(stock[key] || 0) - take);
+      itemLegs.consumed.push({ id: key, qty: worldItemFlows.subtract(before, stock[key]) });
       needed -= take;
     }
+    itemLegs.crafted.push({ id, qty: Math.max(0, remaining - needed / Math.max(.001, unitCost)) });
     return Math.max(0, Number(qty || 0) - needed / Math.max(0.001, unitCost));
   }
 
   function consumeTraderStock(profileId = '', rows = [], context = {}) {
+    if (Array.isArray(rows) && rows.some(row => (row?.id || row?.itemId) === 'silver')) {
+      worldMonetaryDiagnostic(state, 'currency_goods_operation_rejected', { operation: 'consumeTraderStock' });
+      return { ok: false, consumed: 0, error: 'currency_not_goods' };
+    }
     const site = traderSite(profileId, context);
     const soldRows = mergeStockRows(rows);
     if (!site || !soldRows.length) return { ok: false, consumed: 0, siteId: site?.id || '' };
-    const stock = site.stockpile || (site.stockpile = emptyStockpile());
+    const stock = { ...(site.stockpile || emptyStockpile()) };
+    const itemLegs = { consumed: [], crafted: [] };
     let consumed = 0;
     for (const row of soldRows) {
-      consumed += consumeStockpileForTraderItem(stock, row.id, row.qty);
+      consumed += consumeStockpileForTraderItem(stock, row.id, row.qty, itemLegs);
     }
     if (consumed > 0) {
+      const metrics = nextWorldItemMetrics(state, { source: 'trader_craft', ...itemLegs });
+      site.stockpile = stock;
+      state.itemFlowMetrics = metrics;
       site.resourceActivity = resourceActivityPercent(site, state.worldHour);
       dirty = true;
       save(false);
@@ -9891,6 +11573,10 @@ function createWastelandSimulation(options = {}) {
   }
 
   function receiveTraderStock(profileId = '', rows = [], context = {}) {
+    if (Array.isArray(rows) && rows.some(row => (row?.id || row?.itemId) === 'silver')) {
+      worldMonetaryDiagnostic(state, 'currency_goods_operation_rejected', { operation: 'receiveTraderStock' });
+      return { ok: false, received: 0, error: 'currency_not_goods' };
+    }
     const site = traderSite(profileId, context);
     const boughtRows = mergeStockRows(rows);
     if (!site || !boughtRows.length) return { ok: false, received: 0, siteId: site?.id || '' };
@@ -9946,10 +11632,10 @@ function createWastelandSimulation(options = {}) {
     return site.retailDemand;
   }
 
-  function restockRetailMarket(site = {}, market = {}, force = false) {
+  function restockRetailMarket(site = {}, market = {}, force = false, extraTransferred = 0) {
     if (!site || !market?.key) return false;
     const now = Number(state.worldHour || 0);
-    const pile = site.stockpile || (site.stockpile = emptyStockpile());
+    const pile = { ...emptyStockpile(), ...(site.stockpile || {}) };
     const stock = normalizeMarketStockRows(market.stock || []);
     const plan = normalizeTraderPlanRows(market.plan || []);
     const urgent = plan.some(planRow => {
@@ -9978,35 +11664,43 @@ function createWastelandSimulation(options = {}) {
       if (row.qty > max) {
         const overflow = row.qty - max;
         row.qty = max;
-        pile[row.id] = Number((Number(pile[row.id] || 0) + overflow).toFixed(3));
+        pile[row.id] = Number(worldItemFlows.add(pile[row.id] || 0, overflow));
       }
       const needed = Math.max(0, target - row.qty);
       const moved = Math.min(needed, Math.max(0, Math.floor(Number(pile[row.id] || 0))));
       if (moved > 0) {
-        pile[row.id] = Math.max(0, Number(pile[row.id] || 0) - moved);
+        pile[row.id] = Number(worldItemFlows.subtract(pile[row.id] || 0, moved));
         row.qty += moved;
       }
     }
     const capsTarget = retailMarketCapsTarget(site, market, intel);
-    const capsNeeded = Math.max(0, capsTarget - Number(market.caps || 0));
-    const capsMoved = Math.min(capsNeeded, Math.max(0, Math.floor(Number(pile.silver || 0))));
+    const oldCaps = worldMoney(market.caps ?? 0, 'retail cash');
+    const oldSilver = worldMoney(pile.silver ?? 0, 'site treasury');
+    const capsNeeded = Math.max(0, capsTarget - oldCaps);
+    const capsMoved = Math.min(capsNeeded, oldSilver);
+    const nextCaps = worldMoneySum(oldCaps, capsMoved);
+    const metrics = nextWorldMonetaryMetrics(state, { transferred: worldMoneySum(capsMoved, extraTransferred) });
     if (capsMoved > 0) {
-      pile.silver = Math.max(0, Number(pile.silver || 0) - capsMoved);
-      market.caps = Math.max(0, Math.floor(Number(market.caps || 0) + capsMoved));
+      pile.silver = oldSilver - capsMoved;
     }
+    site.stockpile = pile;
+    market.caps = nextCaps;
     market.stock = normalizeMarketStockRows(stock);
     market.lastRestockHour = now;
     market.updatedHour = now;
+    state.monetaryMetrics = metrics;
     dirty = true;
     return true;
   }
 
   function ensureRetailMarket(site = {}, profileId = '', trade = {}, context = {}) {
     if (!site) return null;
-    site.retailMarkets = site.retailMarkets && typeof site.retailMarkets === 'object' ? site.retailMarkets : {};
+    const retailMarkets = site.retailMarkets && typeof site.retailMarkets === 'object' ? site.retailMarkets : {};
+    const workingSite = { ...site, stockpile: { ...emptyStockpile(), ...(site.stockpile || {}) } };
     const key = retailMarketKey(profileId, { ...context, siteId: site.id });
     const incomingPlan = normalizeTraderPlanRows(trade.stock || trade.plan || []);
-    let market = site.retailMarkets[key] ? normalizeRetailMarket(site.retailMarkets[key], key) : null;
+    if (retailMarkets[key]) worldMoney(retailMarkets[key].caps ?? 0, 'saved retail cash');
+    let market = retailMarkets[key] ? normalizeRetailMarket(retailMarkets[key], key) : null;
     if (!market) {
       market = normalizeRetailMarket({
         key,
@@ -10024,19 +11718,23 @@ function createWastelandSimulation(options = {}) {
     market.profileId = safeId(profileId || market.profileId || '', '');
     market.role = safeId(context.role || market.role || 'trader', 'trader');
     market.restockHours = clamp(trade.restockHours ?? context.restockHours ?? market.restockHours ?? 24, 1, 720);
-    market.baseCaps = Math.max(0, Math.floor(Number(trade.caps ?? market.baseCaps ?? 0)));
+    market.baseCaps = worldMoney(trade.caps ?? market.baseCaps ?? 0, 'retail cash target');
     if (market.bootstrapVersion < RETAIL_MARKET_BOOTSTRAP_VERSION) {
+      const refunded = worldMoney(market.caps ?? 0);
+      workingSite.stockpile.silver = worldMoneySum(worldMoney(workingSite.stockpile.silver ?? 0), refunded);
+      for (const row of worldGoodsRows(retailMarkets[key]?.stock || market.stock || []))
+        workingSite.stockpile[row.id] = Number(worldItemFlows.add(workingSite.stockpile[row.id] || 0, row.qty));
       market.stock = [];
       market.caps = 0;
       market.lastRestockHour = -999;
       market.bootstrapVersion = RETAIL_MARKET_BOOTSTRAP_VERSION;
       market.updatedHour = Number(state.worldHour || 0);
-      dirty = true;
-      restockRetailMarket(site, market, true);
+      restockRetailMarket(workingSite, market, true, refunded);
     } else {
-      restockRetailMarket(site, market, false);
+      restockRetailMarket(workingSite, market, false);
     }
-    site.retailMarkets[key] = market;
+    site.stockpile = workingSite.stockpile;
+    site.retailMarkets = { ...retailMarkets, [key]: market };
     refreshSiteRetailDemand(site);
     return market;
   }
@@ -10063,7 +11761,8 @@ function createWastelandSimulation(options = {}) {
       .filter(row => row.id !== 'silver' && row.qty > 0);
     const sells = mergeStockRows(trade.sells || trade.sellRows || [])
       .filter(row => row.id !== 'silver' && row.qty > 0);
-    const silverDelta = Math.round(Number(trade.silverDelta || 0));
+    const silverDelta = Number(trade.silverDelta ?? 0);
+    if (!Number.isSafeInteger(silverDelta)) throw new RangeError('Invalid retail monetary transfer');
     let marketKey = String(trade.marketKey || '').trim().replace(/[^a-zA-Z0-9_:-]/g, '').slice(0, 120);
     if (!marketKey) {
       const candidates = Object.entries(site.retailMarkets || {}).filter(([, rawMarket]) => {
@@ -10077,7 +11776,8 @@ function createWastelandSimulation(options = {}) {
       : null;
     if (storedMarket) {
       const nextStock = normalizeMarketStockRows(storedMarket.stock || []);
-      const nextCaps = Math.floor(Number(storedMarket.caps || 0)) + silverDelta;
+      const previousCaps = worldMoney(site.retailMarkets[marketKey].caps ?? 0, 'retail cash');
+      const nextCaps = previousCaps + silverDelta;
       if (nextCaps < 0) {
         return { ok: false, error: 'insufficient_site_silver', siteId: site.id, silver: storedMarket.caps };
       }
@@ -10098,6 +11798,9 @@ function createWastelandSimulation(options = {}) {
         }
         offer.qty += row.qty;
       }
+      worldMoney(nextCaps, 'retail cash');
+      const metrics = nextWorldMonetaryMetrics(state, { transferred: Math.abs(silverDelta) });
+      const previousSite = clone(site), previousMetrics = state.monetaryMetrics, previousDirty = dirty;
       storedMarket.stock = normalizeMarketStockRows(nextStock);
       storedMarket.caps = nextCaps;
       storedMarket.updatedHour = Number(state.worldHour || 0);
@@ -10118,21 +11821,28 @@ function createWastelandSimulation(options = {}) {
       refreshSiteRetailDemand(site);
       site.lastRetailTradeHour = Number(state.worldHour || 0);
       site.lastRetailTransaction = { playerId: String(trade.playerId || '').slice(0, 64), buys, sells, silverDelta, marketKey };
+      state.monetaryMetrics = metrics;
       dirty = true;
-      save(true);
+      try { save(true); }
+      catch (error) {
+        for (const field of Object.keys(site)) if (!Object.hasOwn(previousSite, field)) delete site[field];
+        Object.assign(site, previousSite); state.monetaryMetrics = previousMetrics; dirty = previousDirty;
+        throw error;
+      }
       return { ok: true, siteId: site.id, marketKey, stock: clone(storedMarket.stock), caps: storedMarket.caps, market: clone(storedMarket) };
     }
     const next = {
       ...emptyStockpile(),
       ...(site.stockpile && typeof site.stockpile === 'object' ? clone(site.stockpile) : {})
     };
-    const nextSilver = Math.floor(Number(next.silver || 0)) + silverDelta;
+    const nextSilver = worldMoney(next.silver ?? 0, 'site treasury') + silverDelta;
     if (nextSilver < 0) {
       return { ok: false, error: 'insufficient_site_silver', siteId: site.id, silver: Math.floor(Number(next.silver || 0)) };
     }
 
+    const itemLegs = { consumed: [], crafted: [] };
     for (const row of buys) {
-      const consumed = consumeStockpileForTraderItem(next, row.id, row.qty);
+      const consumed = consumeStockpileForTraderItem(next, row.id, row.qty, itemLegs);
       if (consumed + 0.0001 < row.qty) {
         return { ok: false, error: 'insufficient_site_stock', itemId: row.id, siteId: site.id };
       }
@@ -10140,7 +11850,11 @@ function createWastelandSimulation(options = {}) {
     for (const row of sells) {
       next[row.id] = Math.max(0, Number(next[row.id] || 0)) + Math.max(0, Number(row.qty || 0));
     }
-
+    worldMoney(nextSilver, 'site treasury');
+    const metrics = nextWorldMonetaryMetrics(state, { transferred: Math.abs(silverDelta) });
+    const itemMetrics = nextWorldItemMetrics(state, { source: 'retail_craft', ...itemLegs });
+    const previousSite = clone(site), previousMetrics = state.monetaryMetrics, previousDirty = dirty;
+    const previousItemMetrics = state.itemFlowMetrics;
     next.silver = nextSilver;
     site.stockpile = next;
     site.resourceActivity = resourceActivityPercent(site, state.worldHour);
@@ -10151,8 +11865,16 @@ function createWastelandSimulation(options = {}) {
       sells,
       silverDelta
     };
+    state.monetaryMetrics = metrics;
+    state.itemFlowMetrics = itemMetrics;
     dirty = true;
-    save(true);
+    try { save(true); }
+    catch (error) {
+      for (const field of Object.keys(site)) if (!Object.hasOwn(previousSite, field)) delete site[field];
+      Object.assign(site, previousSite); state.monetaryMetrics = previousMetrics;
+      state.itemFlowMetrics = previousItemMetrics; dirty = previousDirty;
+      throw error;
+    }
     return { ok: true, siteId: site.id, stockpile: clone(site.stockpile) };
   }
 
@@ -10176,8 +11898,20 @@ function createWastelandSimulation(options = {}) {
     const key = retailMarketKey(profileId, { ...context, siteId: site.id });
     const market = site.retailMarkets?.[key] ? normalizeRetailMarket(site.retailMarkets[key], key) : null;
     if (!market) return { ok: false, error: 'missing_market', marketKey: key };
-    if (Array.isArray(snapshot.stock)) market.stock = normalizeMarketStockRows(snapshot.stock);
-    if (Number.isFinite(Number(snapshot.caps))) market.caps = Math.max(0, Math.floor(Number(snapshot.caps)));
+    if (Array.isArray(snapshot.stock)) {
+      const stock = normalizeMarketStockRows(snapshot.stock);
+      const affectedItems = worldGoodsChangeItems(market.stock || [], stock);
+      if (affectedItems.length) state.itemFlowMetrics = worldItemFlows.diagnostic(state.itemFlowMetrics,
+        'unproven_retail_snapshot_change', { marketKey: key, siteId: site.id, affectedItems });
+      market.stock = stock;
+    }
+    if (snapshot.caps !== undefined && snapshot.caps !== null) {
+      const amount = worldMoney(snapshot.caps, 'retail snapshot cash');
+      if (amount !== market.caps) worldMonetaryDiagnostic(state, 'retail_snapshot_balance_changed', {
+        siteId: site.id, marketKey: key, previous: market.caps, current: amount
+      });
+      market.caps = amount;
+    }
     market.updatedHour = Number(state.worldHour || 0);
     site.retailMarkets[key] = market;
     refreshSiteRetailDemand(site);
@@ -10939,6 +12673,8 @@ function createWastelandSimulation(options = {}) {
   function publicWorldTaskDetails(task = {}) {
     const details = clone(task?.details || {});
     delete details.rewardMemberKeys;
+    delete details.rewardEconomy;
+    delete details.rewardContributions;
     delete details.arrivalTransferredPlayerIds;
     delete details.rewardPlayerIds;
     delete details.rewardCharacterIds;
@@ -11121,6 +12857,28 @@ function createWastelandSimulation(options = {}) {
     };
   }
 
+  function publicWorldClock() {
+    return {
+      worldHour: Number(Number(state.worldHour || 0).toFixed(2)),
+      gameDayRealMs,
+      updatedAt: state.updatedAt
+    };
+  }
+
+  function publicRecentEvents() {
+    return state.events.filter(publicRecordStaysInsideRelease).slice(0, 30).map(publicWorldEvent);
+  }
+
+  function publicTerminalState() {
+    return {
+      ...publicWorldClock(),
+      sites: Object.values(state.sites).filter(siteVisibleOnPublicGlobalMap).map(({ id, name }) => ({ id, name })),
+      parties: [], // NPC parties are hidden in the public world feed.
+      events: publicRecentEvents().map(({ id, type, title, text, hour }) => ({ id, type, title, text, hour })),
+      stats: { caravansArrived: state.stats.caravansArrived, caravansLost: state.stats.caravansLost }
+    };
+  }
+
   function publicState() {
     cleanupWorldZonesForSingleReality();
     const serverNow = Date.now();
@@ -11184,9 +12942,7 @@ function createWastelandSimulation(options = {}) {
       schema: state.schema,
       version: state.version,
       ...(locationRelease ? { locationRelease: clone(locationRelease) } : {}),
-      worldHour: Number(Number(state.worldHour || 0).toFixed(2)),
-      gameDayRealMs,
-      updatedAt: state.updatedAt,
+      ...publicWorldClock(),
       sampledAt: Math.min(serverNow, Math.max(0, Number(state.lastTickAt || serverNow))),
       serverNow,
       anomalyCycle: publicAnomalyCycle(state.anomalyCycle),
@@ -11317,7 +13073,7 @@ function createWastelandSimulation(options = {}) {
       territories: publicTerritories(),
       worldZones: [],
       worldContacts: [],
-      events: state.events.filter(publicRecordStaysInsideRelease).slice(0, 30).map(publicWorldEvent),
+      events: publicRecentEvents(),
       worldTasks: visibleTasks.map(publicWorldTask),
       worldActivities: activityTasks.slice(0, PUBLIC_LIVE_ACTIVITY_LIMIT).map(publicWorldTask),
       worldPulse: {
@@ -11389,6 +13145,7 @@ function createWastelandSimulation(options = {}) {
     Object.entries(input).forEach(([key, value]) => {
       const id = safeId(key, '');
       if (!id) return;
+      if (id === 'silver') { out[id] = worldMoney(value, 'explicit admin currency'); return; }
       const amount = Number(value || 0);
       if (Number.isFinite(amount) && amount >= 0) out[id] = Number(amount.toFixed(3));
     });
@@ -11447,8 +13204,8 @@ function createWastelandSimulation(options = {}) {
       output: parseStockpileObject(input.output || prev.output || {}),
       production: parseStockpileObject(input.production || prev.production || {}),
       productionCapabilities: Array.isArray(input.productionCapabilities)
-        ? input.productionCapabilities.map(row => safeId(row, '')).filter(Boolean).slice(0, 12)
-        : (Array.isArray(prev.productionCapabilities) ? prev.productionCapabilities : []),
+        ? input.productionCapabilities.map(row => canonicalStation(safeId(row, ''))).filter((value, index, rows) => value && rows.indexOf(value) === index).slice(0, 12)
+        : [...new Set((Array.isArray(prev.productionCapabilities) ? prev.productionCapabilities : []).map(canonicalStation))],
       productionQueue: Array.isArray(prev.productionQueue) ? prev.productionQueue : [],
       productionDemand: parseStockpileObject(prev.productionDemand || {}),
       retailDemand: parseStockpileObject(prev.retailDemand || {}),
@@ -11457,6 +13214,20 @@ function createWastelandSimulation(options = {}) {
         ? input.traderProfiles.map(row => safeId(row, '')).filter(Boolean).slice(0, 12)
         : (Array.isArray(prev.traderProfiles) ? prev.traderProfiles : [])
     };
+    const oldTreasury = worldMoney(prev.stockpile?.silver ?? 0, 'admin previous treasury');
+    const newTreasury = worldMoney(site.stockpile?.silver ?? 0, 'admin next treasury');
+    const monetaryMetrics = nextWorldMonetaryMetrics(state, {
+      issued: Math.max(0, newTreasury - oldTreasury), burned: Math.max(0, oldTreasury - newTreasury)
+    });
+    const opening = [], removed = [];
+    for (const sku of worldGoodsChangeItems(prev.stockpile || {}, site.stockpile)) {
+      const before = prev.stockpile?.[sku] || 0, after = site.stockpile[sku] || 0;
+      try { opening.push({ id: sku, qty: worldItemFlows.subtract(after, before) }); }
+      catch { removed.push({ id: sku, qty: worldItemFlows.subtract(before, after) }); }
+    }
+    const firstOpening = !state.siteItemOpening?.seenSites?.[id];
+    const itemMetrics = nextWorldItemMetrics(state, { source: 'admin_site_stock',
+      opening: firstOpening ? [] : opening, systemConsumed: removed });
     site.resourceRichness = clamp(input.resourceRichness ?? prev.resourceRichness ?? defaultResourceRichness(site), 0, 100);
     site.workforce = clamp(input.workforce ?? prev.workforce ?? (isHarvestSite(site) ? 45 : isProductionSite(site) ? 35 : 0), 0, 100);
     site.protectionLevel = clamp(input.protectionLevel ?? prev.protectionLevel ?? 0, 0, 100);
@@ -11469,6 +13240,13 @@ function createWastelandSimulation(options = {}) {
       : (prev.activeConflict && typeof prev.activeConflict === 'object' ? clone(prev.activeConflict) : null);
     site.resourceActivity = resourceActivityPercent(site, state.worldHour);
     state.sites[id] = site;
+    state.monetaryMetrics = monetaryMetrics;
+    state.itemFlowMetrics = itemMetrics;
+    if (firstOpening) {
+      state.siteItemOpening = worldSiteItemOpening.capture(state.siteItemOpening, { [id]: site });
+      syncWorldSiteFractionalOpening(state);
+    }
+    worldRetirement.adoptOwnerEpochs(state);
     ensureUniqueWorldSiteLocationIds(state.sites);
     dirty = true;
     addEvent('site_edited', `${site.name} обновлена на глобальной карте.`, {
@@ -11486,7 +13264,9 @@ function createWastelandSimulation(options = {}) {
     const key = safeId(id, '');
     const site = key ? state.sites[key] : null;
     if (!site || site.type === 'settlement') return publicState();
+    const moneyBefore = worldRetirement.snapshotOwners(state);
     delete state.sites[key];
+    finishMonetaryRetirement(moneyBefore, 'burn', 'site_deleted');
     dirty = true;
     addEvent('site_deleted', `${site.name || key} удалена с глобальной карты.`, { siteId: key });
     save(true);
@@ -11494,13 +13274,7 @@ function createWastelandSimulation(options = {}) {
   }
 
   function reset() {
-    state = defaultState(getGlobalMap());
-    Object.values(state.sites || {}).forEach(site => {
-      site.settlementLife = normalizeSettlementLife(site, worldSimulationConfig, state.worldHour);
-    });
-    dirty = true;
-    save(true);
-    return publicState();
+    throw new Error('World reset requires an explicit administrative monetary epoch; cumulative counters cannot be reset.');
   }
 
   syncGlobalMap(getGlobalMap());
@@ -11515,9 +13289,21 @@ function createWastelandSimulation(options = {}) {
 
   return {
     tick,
+    tickInSlices,
     save,
+    withDeferredPersistence,
+    persistenceSnapshot,
+    deferredPersistenceRequestSequence,
+    acknowledgePersistenceSnapshot,
     reset,
+    syncRetiringMonetaryActors,
+    syncNpcCorpseActor,
+    finishNpcLootBagDrop,
+    settleRetiringMonetaryOwners,
+    syncRetiringItemActors,
+    settleRetiringItemOwners,
     publicState,
+    publicTerminalState,
     publicWorldTasks,
     isWorldTaskInPublicRelease: worldTaskIsInPublicRelease,
     recordWorldTaskPlayerTransfer,
@@ -11533,6 +13319,11 @@ function createWastelandSimulation(options = {}) {
     performVisibleSiteWork,
     recordEncounterOutcome,
     syncBattleZoneActors,
+    monetaryBurnReceipt,
+    itemFlowReceipt,
+    latestItemFlowReceipt,
+    itemRetirementReceipt,
+    freezeNaturalCreatureRemovedGoods,
     syncOnsitePartyActors,
     completeOnsitePartyDeparture,
     beginPartyEncounterZone,
@@ -11545,6 +13336,7 @@ function createWastelandSimulation(options = {}) {
     activeBattleZoneForRoom,
     claimClearedSite,
     completeWorldTaskDelivery,
+    setRewardSettlementHandler: handler => { rewardSettlementHandler = typeof handler === 'function' ? handler : null; },
     completeWorldActivityTask,
     failWorldActivityTask,
     syncWorldActivityProgress,

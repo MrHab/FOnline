@@ -1,0 +1,471 @@
+{
+  "schema": "roa.siteLayout.v1",
+  "sourceLocation": "resourceKlimQuarry",
+  "site": {
+    "id": "resourceKlimQuarry",
+    "zone": "z_05_12",
+    "name": "Карьер Девятый",
+    "kind": "resource",
+    "safe": false,
+    "center": {
+      "x": -112,
+      "z": 0
+    },
+    "size": {
+      "x": 72,
+      "z": 68
+    },
+    "rotationY": 0
+  },
+  "clear": {
+    "margin": 4
+  },
+  "approach": {
+    "x": 0,
+    "z": -40
+  },
+  "objects": [
+    {
+      "id": "original_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_QuarryFace.prefab",
+      "x": 0,
+      "z": 18,
+      "y": -0.22222,
+      "rotY": 0,
+      "centered": true,
+      "role": "landmark",
+      "name": "resourceKlimQuarry-cut-face EDITABLE",
+      "stableId": "resourceKlimQuarry-cut-face",
+      "sourceObjectId": "resourceKlimQuarry-cut-face",
+      "tags": [
+        "quarry",
+        "resource",
+        "top-readable"
+      ],
+      "serverMetadata": {
+        "model": "quarry_face",
+        "name": "resourceKlimQuarry-cut-face EDITABLE",
+        "role": "landmark",
+        "tags": [
+          "quarry",
+          "resource",
+          "top-readable"
+        ],
+        "worldRevision": "kromka-1",
+        "hp": 1200,
+        "maxHp": 1200
+      }
+    },
+    {
+      "id": "original_1",
+      "prefab": "SM_Env_Rock_01",
+      "x": -11,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Рудная жила",
+      "stableId": "quarry_ore_01",
+      "sourceObjectId": "quarry_ore_01",
+      "tags": [
+        "resource",
+        "ore"
+      ],
+      "serverMetadata": {
+        "model": "oreOutcrop",
+        "name": "Рудная жила",
+        "tags": [
+          "resource",
+          "ore"
+        ],
+        "resourceType": "ore",
+        "hp": 7,
+        "maxHp": 7,
+        "role": "scenery",
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "original_2",
+      "prefab": "SM_Env_Rock_01",
+      "x": 11,
+      "z": 4,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "resource",
+      "name": "Каменная жила",
+      "stableId": "quarry_ore_02",
+      "sourceObjectId": "quarry_ore_02",
+      "tags": [
+        "resource",
+        "ore"
+      ],
+      "serverMetadata": {
+        "model": "oreOutcrop",
+        "name": "Каменная жила",
+        "tags": [
+          "resource",
+          "ore"
+        ],
+        "resourceType": "ore",
+        "hp": 6,
+        "maxHp": 6,
+        "role": "scenery",
+        "worldRevision": "kromka-1"
+      }
+    },
+    {
+      "id": "conveyor",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_OreConveyor.prefab",
+      "x": -18,
+      "z": 3,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Подача дроблёного заполнителя к бункеру",
+      "tags": [
+        "industrial",
+        "conveyor"
+      ]
+    },
+    {
+      "id": "dispatch_hut",
+      "prefab": "SM_Bld_Industrial_Small_01",
+      "x": 22,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Учёт погрузки и сменный инструмент"
+    },
+    {
+      "id": "workbench",
+      "prefab": "SM_Prop_Workbench_01",
+      "x": 10,
+      "z": -28,
+      "y": 0,
+      "rotY": 180,
+      "centered": true,
+      "role": "structure",
+      "name": "Стол обслуживающей смены"
+    },
+    {
+      "id": "toolbox",
+      "prefab": "SM_Prop_ToolBox_01",
+      "x": 11.8,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Инструмент смены"
+    },
+    {
+      "id": "shift_shelter",
+      "prefab": "SM_Bld_Junk_Shelter_04",
+      "x": -13,
+      "z": -29,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Бытовой участок смены"
+    },
+    {
+      "id": "spoil_0",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 19,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_1",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 19,
+      "y": 0,
+      "rotY": 31,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_2",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 24,
+      "y": 0,
+      "rotY": 62,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_3",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 24,
+      "y": 0,
+      "rotY": 93,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_4",
+      "prefab": "SM_Env_Rock_02",
+      "x": -28,
+      "z": 29,
+      "y": 0,
+      "rotY": 124,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "spoil_5",
+      "prefab": "SM_Env_Rock_02",
+      "x": -22,
+      "z": 29,
+      "y": 0,
+      "rotY": 155,
+      "centered": true,
+      "role": "scenery",
+      "name": "Раздельный отвал породы"
+    },
+    {
+      "id": "graded_aggregate_0",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 13,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_1",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 16,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_2",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 19,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_3",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 22,
+      "z": -8,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_4",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 13,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_5",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 16,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_6",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 19,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "graded_aggregate_7",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": 22,
+      "z": -5,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Отсортированное минеральное сырьё"
+    },
+    {
+      "id": "container_visual_0",
+      "prefab": "SM_Prop_Crate_Large_01",
+      "x": 17,
+      "z": -28,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "cover",
+      "name": "Ящик карьерного инструмента"
+    },
+    {
+      "id": "aggregate_receiver",
+      "prefab": "SM_Prop_Skip_Large_01",
+      "x": -18,
+      "z": -6,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Приёмный бункер под выпуском конвейера"
+    },
+    {
+      "id": "receiver_stock_0",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -15,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_1",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -12,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_2",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -9,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "receiver_stock_3",
+      "prefab": "SM_Env_Rubble_Pebbles_01",
+      "x": -6,
+      "z": -9,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "dressing",
+      "name": "Накопление выгруженного сырья"
+    },
+    {
+      "id": "loading_osyp",
+      "prefab": "SM_Env_Rock_02",
+      "x": -18,
+      "z": 14,
+      "y": 0,
+      "rotY": 0,
+      "centered": true,
+      "role": "structure",
+      "name": "Каменная осыпь забоя у загрузочного бункера"
+    }
+  ],
+  "npcs": [],
+  "containers": [
+    {
+      "id": "quarry_tool_crate",
+      "name": "Ящик карьерного инструмента",
+      "tier": "tools",
+      "tx": 8,
+      "tz": 10,
+      "x": 17,
+      "y": 0.1,
+      "z": -28,
+      "rotationY": 0,
+      "locked": false,
+      "loot": [
+        {
+          "id": "ore",
+          "qty": 5
+        },
+        {
+          "id": "ore",
+          "qty": 3
+        }
+      ],
+      "visual": "container_visual_0",
+      "rotY": 0
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "wide",
+      "x": 0,
+      "z": 0,
+      "distance": 89.13181250260763
+    },
+    {
+      "label": "operation",
+      "x": 0,
+      "z": 8,
+      "distance": 32
+    },
+    {
+      "label": "entry",
+      "x": 0,
+      "z": -26,
+      "distance": 26
+    }
+  ],
+  "notes": "Карьер Девятый, Северные затворы: открытый ступенчатый каменный вырез, нижний рабочий двор и подача заполнителя к бункеру для ремонта плотин. Механические типы добычи сохраняются.",
+  "earthworks": [
+    {
+      "id": "cut_floor",
+      "x": 0,
+      "z": -1,
+      "halfX": 24,
+      "halfZ": 18,
+      "shape": "rectangle",
+      "height": -3,
+      "blend": 6
+    }
+  ],
+  "loadingContactRevision": 1
+}

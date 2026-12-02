@@ -6,6 +6,7 @@ const { normalizeWorldTask } = require('../src/server/wasteland-world-tasks');
 const { createWastelandSimulation } = require('../src/server/wasteland-sim');
 const { normalizeRecipeCatalog, normalizeTraderProfiles } = require('../src/server/faction-economy');
 const { isRetiredEnvironmentModel } = require('../src/server/retired-environment-models');
+const { readTieredCatalogs } = require('../src/server/kromka-tiers');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -156,9 +157,8 @@ if (weightLimited.items.length !== 1
   || weightLimited.weightBlocked !== true) {
   errors.push('server loot limiter no longer enforces carry weight while applying stack limits');
 }
-const serverNpcQuestAction = functionBody(server, 'performServerNpcQuestAction');
-requireText('server npc quest caps', serverNpcQuestAction, 'const paidSilver = Math.min(requestedSilver, serverNpcInventoryCaps(actor));');
-requireText('server npc quest caps', serverNpcQuestAction, 'serverNpcSetInventoryCaps(actor, serverNpcInventoryCaps(actor) - paidSilver);');
+// Actual NPC quest rewards and the untouched trading wallet are covered by
+// check-quest-reward-market.js through the production quest/reward adapters.
 const legacyWorldTaskReward = normalizeWorldTask({ id: 'legacy_reward', reward: { silver: 37.9 } }, 0);
 if (legacyWorldTaskReward?.reward?.caps !== 37) {
   errors.push('world task rewards: legacy silver reward is not normalized into integer caps');
@@ -302,7 +302,7 @@ function locationAuthoredNpcRows(loc = {}) {
 }
 
 const defaultSitesList = defaultSiteRows();
-const harvestableSiteResources = new Set(['ore', 'wood', 'scrap', 'water', 'oil', 'chemicals', 'medicine', 'food', 'electronics', 'ammoParts', 'weaponParts']);
+const harvestableSiteResources = new Set(['ore', 'wood', 'culinaryHerbs', 'oil', 'chemicals', 'medicine', 'food', 'electronics', 'weaponParts']);
 
 for (const site of defaultSitesList) {
   if (site.type !== 'resource') continue;
@@ -385,7 +385,8 @@ for (const file of fs.readdirSync(locationDir).filter(name => name.endsWith('.js
     const ids = [...new Set([
       ...(Array.isArray(row.craftingStations) ? row.craftingStations : []),
       ...(Array.isArray(row.interactive?.craftingStations) ? row.interactive.craftingStations : []),
-      ...(Array.isArray(row.entity?.craftingStations) ? row.entity.craftingStations : [])
+      ...(Array.isArray(row.entity?.craftingStations) ? row.entity.craftingStations : []),
+      row.interactive?.station
     ].map(id => String(id || '').toLowerCase()).filter(Boolean))];
     if (ids.length !== 1) {
       errors.push(`location ${loc.id || file}: crafting station ${row.id || 'unknown'} must expose exactly one station type (${relPath})`);
@@ -393,8 +394,10 @@ for (const file of fs.readdirSync(locationDir).filter(name => name.endsWith('.js
     }
     const expected = craftingStationModels[ids[0]];
     const actualFile = path.basename(String(row.url || row.file || '')).toLowerCase();
-    const nativeStation = expected && isRetiredEnvironmentModel(expected.model);
-    if (!expected || row.model !== expected.model
+    const clanWorkshop = loc.clanBaseId && ids[0] === 'weapon_bench'
+      && row.interactive?.clanModule === 'field_workshop' && row.model === 'workshopBench';
+    const nativeStation = clanWorkshop || (expected && isRetiredEnvironmentModel(expected.model));
+    if (!expected || (!clanWorkshop && row.model !== expected.model)
       || (nativeStation ? (row.unityAuthored !== true || row.url || row.file) : actualFile !== expected.file)) {
       errors.push(`location ${loc.id || file}: crafting station ${row.id || 'unknown'} has the wrong dedicated model for ${ids[0]} (${relPath})`);
     }
@@ -414,7 +417,12 @@ for (const file of fs.readdirSync(locationDir).filter(name => name.endsWith('.js
   // Базы фракций Сердцевины — не столицы: одно личное хранилище для своей
   // фракции без обязательного набора станков.
   const baseStorageFaction = String(loc.territoryRole || '') === 'base' ? String(loc.factionAccess || '') : '';
-  if (!capitalStorageFaction && !baseStorageFaction && warehouseRows.length) {
+  if (loc.id === 'stvorBank') {
+    if (warehouseRows.length !== 1 || warehouseRows[0].id !== 'stvor_bank_vault'
+      || warehouseRows[0].interactive?.storageFaction !== 'uprava' || !loc.indoor) {
+      errors.push(`location ${loc.id}: missing the dedicated Uprava vault in the Stvor bank interior (${relPath})`);
+    }
+  } else if (!capitalStorageFaction && !baseStorageFaction && warehouseRows.length) {
     errors.push(`location ${loc.id || file}: storage is only allowed in faction capitals (${relPath})`);
   }
   if (baseStorageFaction) {
@@ -506,7 +514,9 @@ function checkPersistentFactionEconomy() {
   const recipes = normalizeRecipeCatalog(recipeData);
   const traders = normalizeTraderProfiles(traderData);
   const stationIds = new Set(Object.keys(craftingStationModels));
-  const rawResources = new Set(['water', 'oil', 'scrap', 'ore', 'wood', 'chemicals']);
+  const fieldRecipes = readTieredCatalogs(path.join(ROOT, 'data')).recipeCatalog.recipes;
+  const fieldOutputs = new Set(fieldRecipes.filter(row => row.output?.qty > 0).map(row => row.output.id));
+  const canSource = id => harvestableSiteResources.has(id) || !!recipes[id] || fieldOutputs.has(id);
 
   if (recipeData.schema !== 'realm.economyRecipes.v1' || Object.keys(recipes).length < 20) {
     errors.push('faction economy: authored recipe catalog is missing or unexpectedly small');
@@ -514,12 +524,12 @@ function checkPersistentFactionEconomy() {
   for (const recipe of Object.values(recipes)) {
     if (!stationIds.has(recipe.station)) errors.push(`faction economy recipe ${recipe.id}: unknown station ${recipe.station}`);
     for (const inputId of Object.keys(recipe.inputs || {})) {
-      if (!rawResources.has(inputId) && !recipes[inputId]) errors.push(`faction economy recipe ${recipe.id}: input ${inputId} cannot be produced or harvested`);
+      if (!canSource(inputId)) errors.push(`faction economy recipe ${recipe.id}: input ${inputId} cannot be produced or harvested`);
     }
   }
   for (const profile of Object.values(traders)) {
     for (const row of profile.stock) {
-      if (!rawResources.has(row.id) && !recipes[row.id]) errors.push(`faction trader ${profile.id}: ${row.id} has no production recipe`);
+      if (!canSource(row.id)) errors.push(`faction trader ${profile.id}: ${row.id} has no production recipe`);
       if (row.shelfMin > row.shelfTarget || row.shelfTarget > row.shelfMax) errors.push(`faction trader ${profile.id}: invalid shelf targets for ${row.id}`);
     }
   }

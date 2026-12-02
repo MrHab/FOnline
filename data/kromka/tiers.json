@@ -1,6 +1,10 @@
 {
   "schema": "kromka.tiers.v1",
   "version": 1,
+  "pricing": {
+    "recipeMarkup": 1.5,
+    "conditionedRecipeMarkup": 1.8
+  },
   "note": "Тиры мира: тир зоны равен её опасности (1–5), в зоне растут ресурсы и живут враги только её тира. Оружие, броня и инструменты существуют во всех пяти тирах: исходный id предмета — вариант его авторского тира, остальные получают суффикс T<n> (smgT1, oreT4). power — множитель урона и защиты, durability — стойкость к износу, price — множитель цены, modSlots — сколько слотов модификаций открыто, level — уровень профессии, с которого тир доступен в добыче, переработке и ремесле, xp — опыт профессии за единицу работы этого тира, color — цвет тира: экипировка и материалы помечены мазком краски этого цвета (текстура модели своя), над точками добычи — искры этого цвета.",
   "tiers": [
     {
@@ -160,6 +164,12 @@
         "kind": "craft",
         "line": "tools",
         "name": "Инструментальщик"
+      },
+      {
+        "id": "craftCooking",
+        "kind": "craft",
+        "line": "cooking",
+        "name": "Кулинария"
       }
     ]
   },
@@ -305,7 +315,7 @@
       "name": "Волокно",
       "resourceType": "fiber",
       "harvestTool": "fiber",
-      "refineStation": "repair_bench",
+      "refineStation": "tool_bench",
       "raw": {
         "weight": 0.6,
         "basePrice": 2,
@@ -374,7 +384,7 @@
       "name": "Шкуры",
       "resourceType": "hide",
       "harvestTool": "hide",
-      "refineStation": "repair_bench",
+      "refineStation": "tool_bench",
       "raw": {
         "weight": 1,
         "basePrice": 4,
@@ -535,7 +545,6 @@
     "secondHaven": 1,
     "relayStation": 1,
     "tutorialCaravanYard": 1,
-    "coreMarket": 1,
     "personalBase": 1,
     "coreLabAlloy": 5,
     "coreLabCenterReactor": 5,
@@ -546,11 +555,17 @@
     "coreLabSprout": 5
   },
   "enemies": {
-    "note": "Враг зоны тира N выше своего базового тира сильнее: здоровье растёт как power в степени hpExponent, урон и опыт — как power в степенях attackExponent и xpExponent; ниже базового тира вид не слабеет. tiers — в зонах каких тиров вид заводит логова (если в среде зоны таких нет, встаёт любой вид среды).",
+    "note": "tiers задаёт допустимые тиры самого вида, его трофеев и блюд; в зонах этих тиров вид заводит логова. Если вид поставлен вне своего диапазона, его фактический тир — наибольший допустимый не выше тира зоны, а ниже всего диапазона — минимальный допустимый. Крысы всегда T1. Здоровье растёт относительно baseTier как power в степени hpExponent, урон и опыт — в степенях attackExponent и xpExponent; ниже базового тира вид не слабеет.",
     "hpExponent": 1.6,
     "attackExponent": 1.2,
     "xpExponent": 2,
     "species": {
+      "rat": {
+        "baseTier": 1,
+        "tiers": [
+          1
+        ]
+      },
       "raider": {
         "baseTier": 1,
         "tiers": [
@@ -664,6 +679,6 @@
       9
     ],
     "moveToleranceM": 0.9,
-    "carcassMs": 180000
+    "carcassMs": 60000
   }
 }

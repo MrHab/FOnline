@@ -4,6 +4,7 @@
   "npcs": [
     {
       "id": "irena_versta_belova",
+      "appearance": { "sex": "female" },
       "questAliases": ["versta"],
       "displayName": "Ирена «Верста» Белова",
       "role": "Картограф каравана и первый проводник",
@@ -14,6 +15,7 @@
     },
     {
       "id": "marina_velskaya",
+      "appearance": { "sex": "female" },
       "questAliases": ["velskaya"],
       "displayName": "Марина Вельская",
       "role": "Комиссар Управы",
@@ -24,6 +26,7 @@
     },
     {
       "id": "nika_reznik",
+      "appearance": { "sex": "female" },
       "questAliases": ["reznik"],
       "displayName": "Ника Резник",
       "role": "Представитель Вольных артелей",
@@ -34,6 +37,7 @@
     },
     {
       "id": "timur_arsenyev",
+      "appearance": { "sex": "male" },
       "questAliases": ["arsenyev"],
       "displayName": "Тимур Арсеньев",
       "role": "Профессор и глава Контура",
@@ -44,6 +48,7 @@
     },
     {
       "id": "sofia_sych",
+      "appearance": { "sex": "female" },
       "questAliases": ["sych"],
       "displayName": "Софья Сыч",
       "role": "Глава Лиги Тракта",
@@ -54,6 +59,7 @@
     },
     {
       "id": "yara_koval",
+      "appearance": { "sex": "female" },
       "questAliases": ["koval"],
       "displayName": "Яра Коваль",
       "role": "Врач и лидер Вторых",
@@ -65,6 +71,7 @@
     },
     {
       "id": "nikolai_severov",
+      "appearance": { "sex": "male" },
       "questAliases": ["severov", "unknown_curator"],
       "displayName": "Николай Северов",
       "role": "Администратор Комитета преемственности",
@@ -76,6 +83,7 @@
     },
     {
       "id": "arkady_aktov",
+      "appearance": { "sex": "male" },
       "questAliases": ["aktov"],
       "displayName": "Аркадий Актов",
       "role": "Регистратор земли и баз",
@@ -86,6 +94,7 @@
     },
     {
       "id": "rada_menshova",
+      "appearance": { "sex": "female" },
       "questAliases": ["menshova"],
       "displayName": "Доктор Рада Меньшова",
       "role": "Врач и голос радио «Фон»",
@@ -96,6 +105,7 @@
     },
     {
       "id": "lev_kartsev",
+      "appearance": { "sex": "male" },
       "questAliases": ["kartsev"],
       "displayName": "Майор Лев Карцев",
       "role": "Полевой командир Управы",
@@ -106,6 +116,7 @@
     },
     {
       "id": "avenir_key",
+      "appearance": { "sex": "male" },
       "displayName": "Авенир Ключ",
       "role": "Механик по генераторам и аномальному инструменту",
       "factionId": null,

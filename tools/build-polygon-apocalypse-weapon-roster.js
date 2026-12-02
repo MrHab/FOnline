@@ -10,6 +10,8 @@ const prefabRoot = path.join(root, 'unity-client', 'Assets', 'Synty', 'PolygonAp
 const manifestPath = path.join(root, 'data', 'kromka', 'apocalypse-weapons.json');
 const itemsPath = path.join(root, 'data', 'kromka', 'items.json');
 const fieldRecipesPath = path.join(root, 'data', 'kromka', 'field-recipes.json');
+const physicalFile = path.join(root, 'data/generated/kromka/weapon-modifications.json');
+const physical = fs.existsSync(physicalFile) ? JSON.parse(fs.readFileSync(physicalFile, 'utf8')) : null;
 
 const existing = Object.freeze({
   SM_Wep_Pistol_01: 'pistol',
@@ -218,7 +220,11 @@ function build() {
         : Math.round(base.basePrice * (row.kind === 'mounted' ? 1.8 : 1.1)),
       hands: row.kind === 'throwable' ? 1 : base.hands,
       compatibleSlots: row.kind === 'throwable' ? ['weapon'] : base.compatibleSlots,
-      modificationSlots: row.kind === 'throwable' ? [] : base.modificationSlots,
+      modificationSlots: row.kind === 'throwable' ? [] : (() => {
+        if (!physical) return base.modificationSlots;
+        const profile = physical.weapons.find(p => p.id === row.itemId);
+        return profile ? physical.slots.map(s => s.id).filter(s => profile.slots[s]?.length) : base.modificationSlots;
+      })(),
       acquisition: ['craft', 'trade', 'loot'],
       description: weaponDescription(row),
       tier: weaponTier(row, base)

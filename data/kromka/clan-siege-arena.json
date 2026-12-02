@@ -1,0 +1,47 @@
+{
+  "schema": "roa.clanSiegeArena.v1",
+  "id": "clanSiege",
+  "width": 80,
+  "depth": 80,
+  "wallPrefab": "SM_Bld_Bunker_Wall_Concrete_x1_01",
+  "walls": [
+    { "id": "wall_n", "runs": [
+      { "axis": "x", "from": -26, "to": -4, "fixed": 26 },
+      { "axis": "x", "from": 4, "to": 26, "fixed": 26 }
+    ] },
+    { "id": "wall_w", "runs": [
+      { "axis": "z", "from": 3, "to": 26, "fixed": -26 }
+    ] },
+    { "id": "wall_e", "runs": [
+      { "axis": "z", "from": 3, "to": 26, "fixed": 26 }
+    ] },
+    { "id": "siege_gate", "runs": [
+      { "axis": "x", "from": -26, "to": -4, "fixed": 3 },
+      { "axis": "x", "from": 4, "to": 26, "fixed": 3 }
+    ] }
+  ],
+  "objectPrefabs": {
+    "relay_a": "SM_Prop_PowerBoxes_01",
+    "relay_b": "SM_Prop_PowerBoxes_01",
+    "relay_c": "SM_Prop_PowerBoxes_01",
+    "command_core": "SM_Prop_PowerBoxes_02",
+    "attacker_rally": "SM_Prop_Floodlights_01",
+    "defender_rally": "SM_Prop_Floodlights_01"
+  },
+  "coverPrefab": "SM_Prop_Barricade_Metal_01",
+  "cover": [
+    { "owner": "wall_w", "x": -12, "z": -2, "rotationY": 28 },
+    { "owner": "wall_e", "x": 12, "z": -2, "rotationY": -28 },
+    { "owner": "wall_w", "x": -14, "z": 14, "rotationY": -20 },
+    { "owner": "wall_e", "x": 14, "z": 14, "rotationY": 20 }
+  ],
+  "floodlightOffset": 13,
+  "palette": {
+    "soil": "#755f4c",
+    "concrete": "#74766d",
+    "track": "#373e3d",
+    "warning": "#c7a646",
+    "attacker": "#b66a46",
+    "defender": "#77968c"
+  }
+}

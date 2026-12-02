@@ -9,6 +9,14 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Bedframe_01.prefab"
     },
     {
+      "guid": "01e90d0e11799ac40891f62d8228e27d",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Crane_01.prefab"
+    },
+    {
+      "guid": "03217d2f531422d4fb57d9c08df4fcc0",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_RubbishBin_01.prefab"
+    },
+    {
       "guid": "03b617bb9ab64ad40b20fa78525fcf7f",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Powerpole_01.prefab"
     },
@@ -25,6 +33,14 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_SupplyPile_02.prefab"
     },
     {
+      "guid": "0621146cbfcf267478016410902add16",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_ShopCounter_01.prefab"
+    },
+    {
+      "guid": "09f6dcdf77c3c114e822909385b37310",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Floor_Stone_x2_01.prefab"
+    },
+    {
       "guid": "0afb193a74634d74182b4a6a6e9dc8fb",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/FX/Fx_Road_Flare_01.prefab"
     },
@@ -33,12 +49,36 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_StormCanal_Bridge_01.prefab"
     },
     {
+      "guid": "0cf59c8d766ba654a9893978551d04a3",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Tree_Large_01.prefab"
+    },
+    {
       "guid": "0d8974133bae69b4bb417ea8542855b1",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Rock_01.prefab"
     },
     {
+      "guid": "1033ef80459eaf841a495441afaca434",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Fence_01.prefab"
+    },
+    {
+      "guid": "11b6c5bc2c4fcbe499cfba9100a87524",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Hatch_Round_01.prefab"
+    },
+    {
+      "guid": "131667f2eefb9b249b180d8b167153db",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Lamp_01.prefab"
+    },
+    {
       "guid": "15302bd74a0fa344c8fee77ad7a46e50",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Trailer_01.prefab"
+    },
+    {
+      "guid": "15466794e3948614fb4b9ca8d4adf7d9",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Quarantine_Tent_03.prefab"
+    },
+    {
+      "guid": "17736e1bf3763af4c94e3404fa2f1245",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Tarp_Generic_04.prefab"
     },
     {
       "guid": "19791b5830f82344187d841faf6ac223",
@@ -69,12 +109,24 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Road_Barrier_01.prefab"
     },
     {
+      "guid": "2408b4ca4bb6ab146a27fc64a424e143",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Powerpole_Single_Line_01.prefab"
+    },
+    {
       "guid": "240ae9d003d73b845b5ece35219c2de9",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Sign_Military_01.prefab"
     },
     {
       "guid": "24fafb288dd79c64697b8bc01a50aeba",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_TrashPile_02.prefab"
+    },
+    {
+      "guid": "25b4c90ed403d7743b04c203d2476652",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Crate_Open_05.prefab"
+    },
+    {
+      "guid": "269bf7d72a67bbd4ba76c82a6f00785a",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pipes_Rusted_02.prefab"
     },
     {
       "guid": "2bc2a52c2b77dbc4a8c2058c5e0e0d89",
@@ -87,6 +139,10 @@
     {
       "guid": "2f076649d2f4b764fb20940474ccde13",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Trailer_02.prefab"
+    },
+    {
+      "guid": "3183cdcc476b897429c6b157dee15536",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Trailer_Aerial_03.prefab"
     },
     {
       "guid": "31b0f5421e075ad4abc0222da922caf7",
@@ -109,6 +165,10 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Workbench_01.prefab"
     },
     {
+      "guid": "36babcca30e1f78468bf6122f095d4c4",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Vehicles/SM_Veh_BigRig_Trailer_Tanker_01.prefab"
+    },
+    {
       "guid": "36f74d9c91369ee4cb733615548c6102",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Blackboard_01.prefab"
     },
@@ -117,24 +177,64 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Fence_Wood_Straight_01.prefab"
     },
     {
+      "guid": "3942d04f71c806e47869062034bb6e78",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_BarrelStack_02.prefab"
+    },
+    {
       "guid": "3a58129ae5b98e54194c0043f168413f",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Overgrowth_01.prefab"
+    },
+    {
+      "guid": "3c8cbdd59e10c2849ac414015c0736d9",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Sandbag_Wall_03.prefab"
+    },
+    {
+      "guid": "3d004b72f7b50e448a300b56635c9728",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Camp_Chair_01.prefab"
+    },
+    {
+      "guid": "3e0deed33663c2c44aeac6740cd3caea",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Bunker_WallPipe_01.prefab"
+    },
+    {
+      "guid": "3fbb28cc8fde27e4ebc5376841724d73",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Industrial_Large_01.prefab"
     },
     {
       "guid": "4059f27effe0a7f4bb2eafe347220053",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Construction_Blocks_03.prefab"
     },
     {
+      "guid": "434b7c6af8087404fa3d8e56c90dbf54",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pipes_Rusted_01.prefab"
+    },
+    {
       "guid": "43c5be087319b3f4dbba869a4752ee24",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_BurnPile_01.prefab"
+    },
+    {
+      "guid": "460021f9062a51b4c8ce90b5741f5775",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_WorkShelf_01.prefab"
     },
     {
       "guid": "46133089344458744b67372c6e18592d",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_WaterTank_01.prefab"
     },
     {
+      "guid": "46166b0089a8f4c4294c397bdb2e9eb9",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_StormCanal_Pipe_End_01.prefab"
+    },
+    {
+      "guid": "464f78a898f604d4aa6188472f930185",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Generator_01.prefab"
+    },
+    {
       "guid": "46811183dfd86f843b4fd9934f288d43",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrel_Water_01.prefab"
+    },
+    {
+      "guid": "4697b39c37e780e4aaf80be9374b774b",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_LightPole_Base_01.prefab"
     },
     {
       "guid": "46b7bcd01c72c9148b72bd322a02225c",
@@ -157,16 +257,24 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_StormCanal_Straight_02.prefab"
     },
     {
+      "guid": "49abcdc2b5ce9724687d5dd4009ae638",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_WaterTower_01.prefab"
+    },
+    {
+      "guid": "49b5f43cf5290f0458ba035f60626450",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Vehicles/SM_Veh_BigRig_Trailer_01.prefab"
+    },
+    {
       "guid": "4d7a1cef4b51c604a83e17a8a5dc96ed",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Road_Dirt_Straight_01.prefab"
     },
     {
-      "guid": "4f98bba6ef5b4c84ab8c9c3f26da531d",
-      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_StormCanal_Pipe_01.prefab"
+      "guid": "4e1c10c579a65bf42b3c8314218c543e",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Shipping_Container_Damaged_01.prefab"
     },
     {
-      "guid": "526a98456f094134ea335de6eac32587",
-      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Market_Medium_01.prefab"
+      "guid": "4fd3fd966a4c8a344836e1de87d78767",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrel_01.prefab"
     },
     {
       "guid": "526f9ce77fdabd04fa98664f6722c47f",
@@ -197,12 +305,36 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Sign_Quarantine_01.prefab"
     },
     {
+      "guid": "596a9558c4b57ad47a381634c2962ce5",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_PowerBoxes_02.prefab"
+    },
+    {
       "guid": "5ca6e11b99563d94a80d00a34d7e5ce1",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Rubble_Concrete_02.prefab"
     },
     {
+      "guid": "5e0fcd6279f918d45bf29d4934471087",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Junk_Shelter_06.prefab"
+    },
+    {
+      "guid": "5f0025e958817e446aaed10a1ff0902f",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Wall_Concrete_x1_01.prefab"
+    },
+    {
       "guid": "5f0a587201ef70a48836ebd1572c155b",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Radio_01.prefab"
+    },
+    {
+      "guid": "5f2b8e5dd7169af4aaf2a304c19fa563",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Roof_SolarPanel_01.prefab"
+    },
+    {
+      "guid": "623e9ef7ccd815743894b9a606359df2",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Wall_Concrete_Door_01.prefab"
+    },
+    {
+      "guid": "62c86b8ac6c1f6941b1761cb2ddf2964",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_Bottom_02.prefab"
     },
     {
       "guid": "633de4d29cd5385449f1201b286df687",
@@ -221,8 +353,20 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_WashingLine_03.prefab"
     },
     {
+      "guid": "684bfe2b1f62271498ed7c75f412de2c",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Tool_Bucket_01.prefab"
+    },
+    {
+      "guid": "6ab5e36b96200d54f9bfd6968bc577de",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Vehicles/SM_Veh_Car_Medium_01.prefab"
+    },
+    {
       "guid": "6b4d26e24efa892498cc8703f5fd44d6",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Junk_01.prefab"
+    },
+    {
+      "guid": "70bdd61fdd3576648a7d9a78df63adc8",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Tire_Pile_03.prefab"
     },
     {
       "guid": "70fb46fb4d63e3340b0f223f24a9af39",
@@ -241,16 +385,64 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrier_Plastic_02.prefab"
     },
     {
+      "guid": "73306e6085c5c734fb41aaba4ddd0001",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_BarbedWire_01.prefab"
+    },
+    {
+      "guid": "77c2e2e401f5ad04ea0f6853a3f3558d",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_AutoRepair_01.prefab"
+    },
+    {
       "guid": "77d08fb99f4943e48bd06fc41d6453b9",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_LightPole_Base_04.prefab"
+    },
+    {
+      "guid": "7969742ac77044a4dbc77a64adb9dd45",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Rubble_Pebbles_01.prefab"
+    },
+    {
+      "guid": "7abf822fb24a9e241b80a6e895a5da65",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Quarantine_Tent_02.prefab"
+    },
+    {
+      "guid": "7c5f95bf549ddfb43982f6c79702544d",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Ammo_Box_Open_01.prefab"
+    },
+    {
+      "guid": "7ca0d56687fb14d4ab57f9e1ab72d9c8",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_SmokeStack_01.prefab"
     },
     {
       "guid": "7cddecf69ef38c44f8baf578d2fe4a84",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Sandbag_Wall_01.prefab"
     },
     {
+      "guid": "7da3e520bf69604438cdb89fd39b3ba5",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Fence_White_Straight_01.prefab"
+    },
+    {
+      "guid": "7e955b4c1a70c434ea0f4cd9db9a54fa",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pipes_Valves_01.prefab"
+    },
+    {
+      "guid": "7ef0518b3086c3749b83424202f7075f",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pipe_Large_01.prefab"
+    },
+    {
+      "guid": "8102e2a8674aa224b9b87d9d7a60cc76",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Crate_Open_01.prefab"
+    },
+    {
       "guid": "81af3733691ff0c44af6e93f4a3c7414",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Sunshade_Round_03.prefab"
+    },
+    {
+      "guid": "855aa742b30e06d4598bd9cb0efad304",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Medical_Shelf_01.prefab"
+    },
+    {
+      "guid": "88c555fbe8aaae849acfbce9036c903b",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_Column_Short_02.prefab"
     },
     {
       "guid": "8a26db7d2f4a48bcb8bf29118f817e12",
@@ -263,6 +455,18 @@
     {
       "guid": "8d16041c0d131c94fa77f8401777777f",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Rock_02.prefab"
+    },
+    {
+      "guid": "8dbdf6585915f2644a44577e1ede2521",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pipe_Valve_01.prefab"
+    },
+    {
+      "guid": "8e578596767278f40861a66c5c586eb3",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_House_03.prefab"
+    },
+    {
+      "guid": "97c108eb85594464ab5827b157133991",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Light_Industrial_Wall_01.prefab"
     },
     {
       "guid": "97e64d2ab35bbe34d9a34e327dcaf5ea",
@@ -281,6 +485,10 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_TrashPile_01.prefab"
     },
     {
+      "guid": "9caa3a12ba5616940bc19c6783c58fa6",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Powerpole_Single_01.prefab"
+    },
+    {
       "guid": "9f3c9c8dbc8dab543a0a3c632669458d",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Crate_Open_03.prefab"
     },
@@ -297,6 +505,14 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Ammo_Box_01.prefab"
     },
     {
+      "guid": "a9069569af45ca648a7d7ba1d05fd98c",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Medical_IVStand_01.prefab"
+    },
+    {
+      "guid": "a962b80504c904c4d926fbb7f50cef74",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_MetalSheet_01.prefab"
+    },
+    {
       "guid": "a9ed394184d8bdb4c8fb252de32f39a0",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrel_Open_01.prefab"
     },
@@ -307,6 +523,14 @@
     {
       "guid": "aabc77bfc7bc75a4eb1af4f15e589355",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wire_02.prefab"
+    },
+    {
+      "guid": "ab50cff4705869c4bbe5c0b0709e4f59",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_Bottom_01.prefab"
+    },
+    {
+      "guid": "abbd1536cb09e484c861598fd2711b67",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Shelf_01_Combined.prefab"
     },
     {
       "guid": "ad32ea783bfd0904387b5cbf4f64727b",
@@ -333,20 +557,40 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_StormCanal_Divider_02.prefab"
     },
     {
+      "guid": "b6e1a4ce864593c46b880ce4aafbadac",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Bed_Hospital_01.prefab"
+    },
+    {
       "guid": "b6f461fb4bebb2543bf61e750d192f71",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Plank_Bench_01.prefab"
+    },
+    {
+      "guid": "b81ef2eef1905664796fb0294028dcac",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wood_Pole_02.prefab"
     },
     {
       "guid": "b8335f6ea6f85c24a9633b2edd8172af",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Vehicles/Attachments/SM_Veh_Attach_Plating_07.prefab"
     },
     {
+      "guid": "ba195a88cc542844e9be28b4f1d3f784",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Ammo_Box_Belt_01.prefab"
+    },
+    {
       "guid": "bbe356d7145491741875ac2cf1fcfb5a",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wheelbarrow_01.prefab"
     },
     {
+      "guid": "c0564d03ec55d13429dc1db10e1f0f41",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Shop_Shelf_01.prefab"
+    },
+    {
       "guid": "c0b87f43a49598f41978f75f0d3265d3",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Sign_MissingPapers_01.prefab"
+    },
+    {
+      "guid": "c2418ccb7814aa64d8e64256f6a7c25e",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Concrete_Floor_01.prefab"
     },
     {
       "guid": "c2e015eb07d4e454396023be398e5541",
@@ -357,6 +601,10 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Junk_Shelter_02.prefab"
     },
     {
+      "guid": "c5271e653fc34854b8aa14fbb1b768ee",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Bunker_RoofWire_01.prefab"
+    },
+    {
       "guid": "c6e2118821f0b1042af2c1ee257826fd",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Sandbag_Wall_02.prefab"
     },
@@ -365,32 +613,92 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Junk_Shelter_01.prefab"
     },
     {
+      "guid": "c988eb4e2578dd849a61402c03c5ee84",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Ceiling_Concrete_01.prefab"
+    },
+    {
+      "guid": "cae68fcdd41ff0347ac5e48710e162b7",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_Column_Short_03.prefab"
+    },
+    {
       "guid": "cc7ed2dda7c7cc34a9d7bf03e4cd067f",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Crate_Large_02.prefab"
+    },
+    {
+      "guid": "cd691f82a53984940afc9e1693468b55",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_BarrelStack_01_Tarp.prefab"
     },
     {
       "guid": "cf1ca93e39800834a9cd58abef9893d1",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Table_02.prefab"
     },
     {
+      "guid": "d01b9506ff8b9d5458068c0a9bec6a47",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Study_Desk_01.prefab"
+    },
+    {
+      "guid": "d0521494728afa040a7ee397dac54d07",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Quarantine_Tent_01.prefab"
+    },
+    {
+      "guid": "d17191aac136baf4388e8d209448c295",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrel_Warning_01.prefab"
+    },
+    {
+      "guid": "d4287851fb9b66e42b7d76bffc435029",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_CarBattery_Table.prefab"
+    },
+    {
       "guid": "d6354bbe70c01c6448dab2cac4f88072",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_Column_Short_01.prefab"
     },
     {
-      "guid": "d7ef0a4417e3c154bb14482f7b5e018b",
-      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Dirt_Flat_01.prefab"
+      "guid": "d6434865ece210b44b997e978bda66e8",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Quarantine_DomeTent_01.prefab"
+    },
+    {
+      "guid": "d78c61f0a8d2c0a4d881d40cf741639f",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Chair_Metal_01.prefab"
+    },
+    {
+      "guid": "db612fd44244f8841a97cbfe57c6d84b",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Wall_Quarantine_Gate_01.prefab"
+    },
+    {
+      "guid": "dbcab12f42b76414db49660110c4bca6",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Crate_Wall_01.prefab"
+    },
+    {
+      "guid": "dcf139750140ed645bc672374ec389f1",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Light_Flurecent_01.prefab"
+    },
+    {
+      "guid": "df102e7b9e27a2642a1f96342ca72baf",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pipe_Valve_02.prefab"
     },
     {
       "guid": "df14c0ff3590ffa4a8867adf8aa22e74",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Roadblock_01.prefab"
     },
     {
-      "guid": "e03c8f6e23f5f52458f31334315bf803",
-      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Road_Bare_01.prefab"
+      "guid": "df170dcae36ee024c81fa2300892e7e5",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Medical_Container_01.prefab"
     },
     {
-      "guid": "e82aba006731e6e488cc442f2256bb78",
-      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Rubble_Concrete_01.prefab"
+      "guid": "e26c904fc2ace3f478fb4b50f6340d53",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Floor_Stone_01.prefab"
+    },
+    {
+      "guid": "e461a86137d991d4e9a1a3b637ebe9e8",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Warehouse_Brick_01.prefab"
+    },
+    {
+      "guid": "e4a0a068c6b359d4c92d88b6b0693664",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Car_Wrecked_Stack_01.prefab"
+    },
+    {
+      "guid": "e4e0bcd2daa26844092ab3231558aa6b",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Junk_Shelter_04.prefab"
     },
     {
       "guid": "e863d4d57ba028145840454b209b783e",
@@ -401,8 +709,20 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_FirePit_01.prefab"
     },
     {
+      "guid": "ea4c9df57c4270e4d998edf3e65b0738",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Industrial_Medium_01.prefab"
+    },
+    {
+      "guid": "eb67fdfc52d32e14d9ba403ef1d8f46f",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Skip_Large_01.prefab"
+    },
+    {
       "guid": "ec2a27f3d025009419d833762d3255c9",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Bunker_Wall_Concrete_x2_01.prefab"
+    },
+    {
+      "guid": "ed34a7ccb0ee94f46b8cce884775af27",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrier_Concrete_Broken_02.prefab"
     },
     {
       "guid": "edf1aa1aae510c5418b811ad0687ff3e",
@@ -421,6 +741,14 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Container_01.prefab"
     },
     {
+      "guid": "f58e16dcf462d6249bbb763142ddd84e",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Pallet_01.prefab"
+    },
+    {
+      "guid": "f5b9d044c96a4b5428c97342203b91a1",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_WaterCooler_01.prefab"
+    },
+    {
       "guid": "f6433493c51db7a4c9ea72ac5084e6c6",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Car_Wrecked_01.prefab"
     },
@@ -429,12 +757,28 @@
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Environment/SM_Env_Road_01.prefab"
     },
     {
+      "guid": "fae614550b766604bb03f019f586c0a1",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_ToolBox_01.prefab"
+    },
+    {
       "guid": "fd5265e1bff79694782bf5c50669f524",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_VendingMachine_01.prefab"
     },
     {
+      "guid": "fd9e3e774951e1041a464d19b7072cd7",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Park_Table_01.prefab"
+    },
+    {
       "guid": "fea05091ba5f3f84786932dfdddc3b23",
       "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Barrier_Concrete_01.prefab"
+    },
+    {
+      "guid": "fee7f523a35b33e4ab4843538c0202a5",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Props/SM_Prop_Solar_Panel_01.prefab"
+    },
+    {
+      "guid": "fefb4994d6b6f2e4084e64622072b823",
+      "path": "unity-client/Assets/Synty/PolygonApocalypse/Prefabs/Buildings/SM_Bld_Military_Tent_02.prefab"
     },
     {
       "guid": "ffc021460e31bd444a0c04338d020c57",

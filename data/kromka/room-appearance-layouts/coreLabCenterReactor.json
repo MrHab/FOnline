@@ -1,0 +1,300 @@
+{
+  "schema": "roa.roomAppearance.v1",
+  "id": "coreLabCenterReactor",
+  "theme": "Объект Ноль: реакторный машинный зал",
+  "lore": "docs/KROMKA_GAME_BIBLE_AND_PATCH_PLAN.md §§6,14.8,16.5,18,23.3; original room, actor, boss, quest and transition rules retained.",
+  "remove": [
+    "room_coreLabCenterReactor_black_reservoir_-25",
+    "room_coreLabCenterReactor_black_reservoir_25",
+    "room_coreLabCenterReactor_main_walk_0_-1",
+    "room_coreLabCenterReactor_main_walk_0_-11",
+    "room_coreLabCenterReactor_main_walk_0_-13.5",
+    "room_coreLabCenterReactor_main_walk_0_-16",
+    "room_coreLabCenterReactor_main_walk_0_-18.5",
+    "room_coreLabCenterReactor_main_walk_0_-21",
+    "room_coreLabCenterReactor_main_walk_0_-23.5",
+    "room_coreLabCenterReactor_main_walk_0_-26",
+    "room_coreLabCenterReactor_main_walk_0_-28.5",
+    "room_coreLabCenterReactor_main_walk_0_-3.5",
+    "room_coreLabCenterReactor_main_walk_0_-31",
+    "room_coreLabCenterReactor_main_walk_0_-6",
+    "room_coreLabCenterReactor_main_walk_0_-8.5",
+    "room_coreLabCenterReactor_main_walk_0_1.5",
+    "room_coreLabCenterReactor_main_walk_0_11.5",
+    "room_coreLabCenterReactor_main_walk_0_14",
+    "room_coreLabCenterReactor_main_walk_0_16.5",
+    "room_coreLabCenterReactor_main_walk_0_19",
+    "room_coreLabCenterReactor_main_walk_0_21.5",
+    "room_coreLabCenterReactor_main_walk_0_24",
+    "room_coreLabCenterReactor_main_walk_0_26.5",
+    "room_coreLabCenterReactor_main_walk_0_29",
+    "room_coreLabCenterReactor_main_walk_0_4",
+    "room_coreLabCenterReactor_main_walk_0_6.5",
+    "room_coreLabCenterReactor_main_walk_0_9",
+    "room_coreLabCenterReactor_outer_rear_-12",
+    "room_coreLabCenterReactor_outer_rear_-16.5",
+    "room_coreLabCenterReactor_outer_rear_-21",
+    "room_coreLabCenterReactor_outer_rear_-25.5",
+    "room_coreLabCenterReactor_outer_rear_-30",
+    "room_coreLabCenterReactor_outer_rear_-7.5",
+    "room_coreLabCenterReactor_outer_rear_10.5",
+    "room_coreLabCenterReactor_outer_rear_15",
+    "room_coreLabCenterReactor_outer_rear_19.5",
+    "room_coreLabCenterReactor_outer_rear_24",
+    "room_coreLabCenterReactor_outer_rear_28.5",
+    "room_coreLabCenterReactor_outer_rear_6",
+    "room_coreLabCenterReactor_outer_side_-1_-0.5",
+    "room_coreLabCenterReactor_outer_side_-1_-14",
+    "room_coreLabCenterReactor_outer_side_-1_-18.5",
+    "room_coreLabCenterReactor_outer_side_-1_-23",
+    "room_coreLabCenterReactor_outer_side_-1_-27.5",
+    "room_coreLabCenterReactor_outer_side_-1_-32",
+    "room_coreLabCenterReactor_outer_side_-1_-5",
+    "room_coreLabCenterReactor_outer_side_-1_-9.5",
+    "room_coreLabCenterReactor_outer_side_-1_13",
+    "room_coreLabCenterReactor_outer_side_-1_17.5",
+    "room_coreLabCenterReactor_outer_side_-1_22",
+    "room_coreLabCenterReactor_outer_side_-1_26.5",
+    "room_coreLabCenterReactor_outer_side_-1_31",
+    "room_coreLabCenterReactor_outer_side_-1_4",
+    "room_coreLabCenterReactor_outer_side_-1_8.5",
+    "room_coreLabCenterReactor_outer_side_1_-0.5",
+    "room_coreLabCenterReactor_outer_side_1_-14",
+    "room_coreLabCenterReactor_outer_side_1_-18.5",
+    "room_coreLabCenterReactor_outer_side_1_-23",
+    "room_coreLabCenterReactor_outer_side_1_-27.5",
+    "room_coreLabCenterReactor_outer_side_1_-32",
+    "room_coreLabCenterReactor_outer_side_1_-5",
+    "room_coreLabCenterReactor_outer_side_1_-9.5",
+    "room_coreLabCenterReactor_outer_side_1_13",
+    "room_coreLabCenterReactor_outer_side_1_17.5",
+    "room_coreLabCenterReactor_outer_side_1_22",
+    "room_coreLabCenterReactor_outer_side_1_26.5",
+    "room_coreLabCenterReactor_outer_side_1_31",
+    "room_coreLabCenterReactor_outer_side_1_4",
+    "room_coreLabCenterReactor_outer_side_1_8.5",
+    "room_coreLabCenterReactor_pipe_support_-25_18",
+    "room_coreLabCenterReactor_pipe_support_-25_24",
+    "room_coreLabCenterReactor_pipe_support_25_18",
+    "room_coreLabCenterReactor_pipe_support_25_24",
+    "room_coreLabCenterReactor_rear_support_-12",
+    "room_coreLabCenterReactor_rear_support_0",
+    "room_coreLabCenterReactor_rear_support_12",
+    "room_coreLabCenterReactor_utilities_cable_channel",
+    "room_coreLabCenterReactor_work_cross_-10_-23",
+    "room_coreLabCenterReactor_work_cross_-15_-23",
+    "room_coreLabCenterReactor_work_cross_-20_-23",
+    "room_coreLabCenterReactor_work_cross_-5_-23",
+    "room_coreLabCenterReactor_work_cross_0_-23",
+    "room_coreLabCenterReactor_work_cross_10_-23",
+    "room_coreLabCenterReactor_work_cross_15_-23",
+    "room_coreLabCenterReactor_work_cross_20_-23",
+    "room_coreLabCenterReactor_work_cross_5_-23"
+  ],
+  "replacements": [
+    {
+      "id": "east_shaft",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_ServiceGateFrame.prefab",
+      "blocksMovement": true
+    },
+    {
+      "id": "shell_e",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "shell_w",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "shell_n",
+      "prefab": "SM_Bld_Bunker_Wall_Concrete_x2_01"
+    },
+    {
+      "id": "shield_node_ne",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorShieldPylon.prefab",
+      "blocksVision": false
+    },
+    {
+      "id": "shield_node_nw",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorShieldPylon.prefab",
+      "blocksVision": false
+    },
+    {
+      "id": "shield_node_se",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorShieldPylon.prefab",
+      "blocksVision": false
+    },
+    {
+      "id": "shield_node_sw",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorShieldPylon.prefab",
+      "blocksVision": false
+    },
+    {
+      "id": "reactor_core",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorProcessCore.prefab"
+    }
+  ],
+  "additions": [
+    {
+      "id": "room_coreLabCenterReactor_black_reservoir_-25",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_BlackWaterRing.prefab",
+      "x": -25,
+      "z": 12
+    },
+    {
+      "id": "room_coreLabCenterReactor_pipe_support_-25_18",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": -25,
+      "z": 18
+    },
+    {
+      "id": "room_coreLabCenterReactor_pipe_support_-25_24",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": -25,
+      "z": 24
+    },
+    {
+      "id": "room_coreLabCenterReactor_black_reservoir_25",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_BlackWaterRing.prefab",
+      "x": 25,
+      "z": 12
+    },
+    {
+      "id": "room_coreLabCenterReactor_pipe_support_25_18",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": 25,
+      "z": 18
+    },
+    {
+      "id": "room_coreLabCenterReactor_pipe_support_25_24",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": 25,
+      "z": 24
+    },
+    {
+      "id": "room_coreLabCenterReactor_rear_support_-12",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": -12,
+      "z": 27
+    },
+    {
+      "id": "room_coreLabCenterReactor_rear_support_0",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": 0,
+      "z": 27
+    },
+    {
+      "id": "room_coreLabCenterReactor_rear_support_12",
+      "prefab": "Assets/Art/Kromka/SiteInfrastructure/Kromka_PipeSupport3.prefab",
+      "x": 12,
+      "z": 27
+    },
+    {
+      "id": "room_coreLabCenterReactor_chamber_shell",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorVaultShell.prefab",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "role": "structure",
+      "name": "Объект Ноль: реакторный машинный зал",
+      "tags": [
+        "interior-shell",
+        "underground",
+        "room-kit",
+        "core-bowl-connections"
+      ],
+      "blocksMovement": true
+    },
+    {
+      "id": "room_coreLabCenterReactor_chamber_roof",
+      "prefab": "Assets/Art/Kromka/BunkerInteriors/Kromka_ReactorVaultRoof.prefab",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "role": "roof",
+      "name": "Объект Ноль: реакторный машинный зал — перекрытие",
+      "tags": [
+        "roof-cutaway",
+        "interior-ceiling",
+        "room-kit"
+      ],
+      "blocksMovement": false
+    }
+  ],
+  "cables": [
+    {
+      "id": "recirculation_-25",
+      "radius": 0.2,
+      "points": [
+        {
+          "x": -25,
+          "y": 0.8,
+          "z": 16.24
+        },
+        {
+          "x": -25,
+          "y": 3.3,
+          "z": 16.24
+        },
+        {
+          "x": -25,
+          "y": 3.3,
+          "z": 27
+        },
+        {
+          "x": 0,
+          "y": 3.3,
+          "z": 27
+        },
+        {
+          "x": 0,
+          "y": 3.3,
+          "z": 14.04
+        }
+      ]
+    },
+    {
+      "id": "recirculation_25",
+      "radius": 0.2,
+      "points": [
+        {
+          "x": 25,
+          "y": 0.8,
+          "z": 16.24
+        },
+        {
+          "x": 25,
+          "y": 3.3,
+          "z": 16.24
+        },
+        {
+          "x": 25,
+          "y": 3.3,
+          "z": 27
+        },
+        {
+          "x": 0,
+          "y": 3.3,
+          "z": 27
+        },
+        {
+          "x": 0,
+          "y": 3.3,
+          "z": 14.04
+        }
+      ]
+    }
+  ],
+  "viewpoints": [
+    {
+      "label": "regenerator",
+      "x": 0,
+      "z": 12
+    },
+    {
+      "label": "return_loop",
+      "x": 25,
+      "z": 12
+    }
+  ]
+}

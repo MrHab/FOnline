@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const {
   fieldRecipeCatalogIndexes,
-  itemCatalogIndexes
+  itemCatalogIndexes,
+  publicFieldRecipeCatalog
 } = require('../src/server/kromka-items');
 const { readTieredCatalogs, tierRow } = require('../src/server/kromka-tiers');
 
@@ -18,11 +19,17 @@ const json = relative => JSON.parse(read(relative));
 const tiered = readTieredCatalogs(path.join(ROOT, 'data'));
 const catalog = tiered.itemCatalog;
 const packWeapons = json('data/kromka/apocalypse-weapons.json').weapons;
+const physicalWeapons = json('data/generated/kromka/weapon-modifications.json').weapons;
 const throwableIds = new Set(packWeapons
   .filter(row => row.kind === 'throwable').map(row => row.itemId));
 const indexes = itemCatalogIndexes(catalog);
 const recipes = tiered.recipeCatalog;
 const recipeIndexes = fieldRecipeCatalogIndexes(recipes);
+const publicRecipes = publicFieldRecipeCatalog(recipes, { requiredStationTierOf: () => 1 });
+assert.strictEqual(publicRecipes.recipes.length, recipes.recipes.length,
+  'public field recipe catalog must expose each authored recipe');
+assert(publicRecipes.recipes.every(recipe => recipe.requiredStationTier === 1),
+  'public field recipe catalog must include server-computed station requirements');
 for (const weapon of packWeapons) {
   const item = indexes.byId[weapon.itemId];
   assert(item, `${weapon.itemId}: pack model has no playable item`);
@@ -77,8 +84,10 @@ for (const item of catalog.items) {
     // Слоты модификаций открываются тиром: младший вариант — не больше слотов своего тира.
     const group = throwableIds.has(item.tierGroup || item.id);
     const authored = indexes.byId[item.tierGroup || item.id];
+    const fixedModel = physicalWeapons.find(p => p.id === (item.variantOf || item.id));
+    const noMount = fixedModel && Object.keys(fixedModel.slots).length === 0;
     const open = item.tier < authored.tier ? tierRow(tiered.config, item.tier).modSlots : authored.modificationSlots.length;
-    assert(item.ammoType && (group
+    assert(item.ammoType && (group || noMount
       ? item.modificationSlots.length === 0
       : item.modificationSlots.length >= 1 && item.modificationSlots.length <= open),
       `${item.id}: runtime weapon lacks magazine/modification identity`);
@@ -116,7 +125,6 @@ for (const [profileId, profile] of Object.entries(traderCatalog.profiles || {}))
   'const SERVER_CRAFT_RECIPE_OUTPUTS = KROMKA_FIELD_RECIPE_INDEXES.outputs',
   'const SERVER_CRAFT_RECIPE_STATIONS = KROMKA_FIELD_RECIPE_INDEXES.stations',
   "app.get('/api/kromka/items'",
-  'publicFieldRecipeCatalog(KROMKA_FIELD_RECIPE_CATALOG)',
   "serverCatalogItemIdsForSlot('detector', true)",
   "serverCatalogItemIdsForSlot('artifactBelt', true)"
 ].forEach(contract => assert(server.includes(contract), `server item authority is missing: ${contract}`));

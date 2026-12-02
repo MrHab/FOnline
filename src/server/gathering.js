@@ -63,6 +63,7 @@ function beginGatherSession({ config, resource, player, roomId = '', tool = null
     roomId: String(roomId || ''),
     tier,
     toolId: helps ? String(tool.id || '') : '',
+    fieldKit: helps && !!tool.fieldKit,
     cycleMs,
     anchorX: Number(player.x || 0),
     anchorZ: Number(player.z || 0),
@@ -76,12 +77,16 @@ function beginGatherSession({ config, resource, player, roomId = '', tool = null
  * Можно ли засчитать очередной цикл. Отказ с stop: true завершает сессию:
  * игрок ушёл, его ранили или он собирает другой узел.
  */
-function checkGatherCycle(config, session, { resourceId, roomId = '', player, now, lastDamageAt = 0 }) {
+function checkGatherCycle(config, session, { resourceId, roomId = '', player, now, lastDamageAt = 0, toolAvailable = true, fieldKitAvailable = false }) {
   if (!session) return { ok: false, stop: true, error: 'Сначала начните сбор — кликните по ресурсу.' };
   if (String(resourceId) !== session.resourceId || String(roomId || '') !== session.roomId) return { ok: false, stop: true, error: 'Сбор идёт с другого ресурса.' };
   const moved = Math.hypot(Number(player.x || 0) - session.anchorX, Number(player.z || 0) - session.anchorZ);
   if (moved > config.gathering.moveToleranceM) return { ok: false, stop: true, reason: 'moved', error: 'Сбор прерван: вы отошли.' };
   if (Number(lastDamageAt || 0) > session.startedAt) return { ok: false, stop: true, reason: 'damaged', error: 'Сбор прерван: вас атаковали.' };
+  // Virtual expedition support must still be granted for this resource.
+  if (session.fieldKit && !fieldKitAvailable) return { ok: false, stop: true, reason: 'field_kit_missing', error: 'Сбор прерван: поддержка экспедиции больше недоступна. Начните сбор заново.' };
+  // The server checks the original speeding tool, not a replacement selected now.
+  if (session.toolId && !toolAvailable) return { ok: false, stop: true, reason: 'tool_missing', error: 'Сбор прерван: инструмента больше нет при себе. Начните сбор заново.' };
   if (now < session.readyAt - CYCLE_EARLY_MS) return { ok: false, stop: false, reason: 'early', error: 'Сбор ещё идёт.' };
   return { ok: true };
 }

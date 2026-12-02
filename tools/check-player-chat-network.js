@@ -25,7 +25,7 @@ async function register(role) {
     role, login, password, deviceId,
     clientInstanceId: `chat-client-${role}-${suffix}`,
     characterId: `c_chat_${role}_${suffix}`,
-    name: `Chat ${role}`, token: body.token
+    name: role, token: body.token
   };
   accounts.push(account);
   await h.connectAndJoin(account);
@@ -45,6 +45,8 @@ function nextMessage(socket) {
 (async () => {
   try {
     await h.startServer();
+    const health = await fetch(h.baseUrl() + '/health');
+    assert.equal(health.status, 200);
     const sender = await register('sender');
     const receiver = await register('receiver');
     const senderMessage = nextMessage(sender.socket);
@@ -63,7 +65,37 @@ function nextMessage(socket) {
     const invalid = await h.socketAck(sender.socket, 'playerChatSend',
       { channel: 'private', text: 'not a channel' });
     assert.equal(invalid.ok, false);
-    console.log('Player chat network: world delivery, sanitation and rejection passed.');
+    const created = await h.socketAck(sender.socket, 'chatCustomJoin',
+      { name: 'Северный рейд' });
+    assert.equal(created.ok, true, JSON.stringify(created));
+    assert.equal(created.id, 'custom:северный рейд');
+    assert.equal(created.created, true);
+    const outsider = await h.socketAck(receiver.socket, 'playerChatSend',
+      { channel: created.id, text: 'unjoined' });
+    assert.equal(outsider.ok, false);
+    const joined = await h.socketAck(receiver.socket, 'chatCustomJoin',
+      { name: 'северный рейд' });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+    assert.equal(joined.created, false);
+    await new Promise(resolve => setTimeout(resolve, 720));
+    const senderCustom = nextMessage(sender.socket);
+    const receiverCustom = nextMessage(receiver.socket);
+    const sent = await h.socketAck(sender.socket, 'playerChatSend',
+      { channel: created.id, text: 'Сбор у ворот' });
+    assert.equal(sent.ok, true, JSON.stringify(sent));
+    for (const message of await Promise.all([senderCustom, receiverCustom])) {
+      assert.equal(message.channel, created.id);
+      assert.equal(message.text, 'Сбор у ворот');
+    }
+    const left = await h.socketAck(receiver.socket, 'chatCustomLeave', { id: created.id });
+    assert.equal(left.ok, true);
+    const afterLeave = await h.socketAck(receiver.socket, 'playerChatSend',
+      { channel: created.id, text: 'unjoined again' });
+    assert.equal(afterLeave.ok, false);
+    const forgedSystem = await h.socketAck(sender.socket, 'playerChatSend',
+      { channel: 'system', text: 'fake system' });
+    assert.equal(forgedSystem.ok, false);
+    console.log('Player chat network: built-in and named channel delivery, membership and sanitation passed.');
   } finally {
     for (const account of accounts) h.closeSocket(account);
     await h.stopServer();

@@ -105,6 +105,13 @@ unity-client/Assets/Scripts/World/RoaSolvedAbutmentRetaining.cs -text
 unity-client/Assets/Scripts/World/RoaSolvedDryRoadRetaining.cs -text
 unity-client/Assets/Scripts/World/RoaSurveyedSoilGrading.cs -text
 
+# These producers hash the checked-in source bytes in the map build receipts.
+unity-client/Assets/Editor/RoaWorldMapCompactHeightIndexBaker.cs -text
+unity-client/Assets/Editor/RoaWorldMapHeightCatalogAuthoring.cs -text
+unity-client/Assets/Editor/RoaWorldMapPackedHeightAuthoring.cs -text
+unity-client/Assets/Scripts/Game/RoaWorldMapCompactHeightStorage.cs -text
+unity-client/Assets/Scripts/Game/RoaWorldMapPackedHeightIndex.cs -text
+
 # The verified Klyuchi ground bake binds these text inputs byte for byte.
 data/locations/settlement.json -text
 unity-client/Assets/Editor/RoaPreparedSettlementGroundBaker.Freshness.cs.meta -text

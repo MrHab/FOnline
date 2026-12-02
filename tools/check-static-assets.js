@@ -14,6 +14,10 @@ const unityScriptsDir = path.join(root, 'unity-client', 'Assets', 'Scripts');
 // входит и локально может отставать от исходников. Её страница проверяется по
 // исходному шаблону в unity-client/Assets/WebGLTemplates.
 const generatedUnityBuildDir = path.join(publicDir, 'unity');
+// RoaWebGlStagingBuild publishes this whole directory with the WebGL player.
+const generatedWorldMapDir = path.join(publicDir, 'assets', 'world-map');
+const generatedWorldMapManifest = path.join(generatedWorldMapDir, 'manifest.json');
+const worldMapNeedsBuild = !fs.existsSync(generatedWorldMapDir);
 const unityWebGlTemplatesDir = path.join(root, 'unity-client', 'Assets', 'WebGLTemplates');
 const checkedExtensions = new Set(['.html', '.css', '.js']);
 const manifestListKeys = new Set(['files', 'bundled_files']);
@@ -390,6 +394,7 @@ for (const file of [
     if (/^\/assets\/models-lite(\/|$)/.test(ref)) continue;
     serverRefCount += 1;
     const target = publicPathFor(ref, file);
+    if (worldMapNeedsBuild && target === generatedWorldMapManifest) continue;
     if (!target.startsWith(publicDir + path.sep) && target !== publicDir) {
       missing.push(`${path.relative(root, file)} -> ${ref} escapes public/`);
       continue;
@@ -419,6 +424,7 @@ for (const [file, refs] of unitySources) {
     if (/^\/assets\/models-lite(\/|$)/.test(ref)) continue;
     unityRefCount += 1;
     const target = publicPathFor(ref, file);
+    if (worldMapNeedsBuild && target === generatedWorldMapManifest) continue;
     if (!target.startsWith(publicDir + path.sep) && target !== publicDir) {
       missing.push(`${path.relative(root, file)} -> ${ref} escapes public/`);
       continue;
@@ -485,6 +491,21 @@ for (const file of manifestFiles()) {
     zoneMapCount += Object.keys(manifest.zones || {}).length;
     zoneMapIssues.push(...zoneMapProblems(manifest, path.dirname(file), mapLocationIds)
       .map(problem => `${path.relative(root, file)} -> ${problem}`));
+  }
+  if (file === generatedWorldMapManifest) {
+    const relative = path.relative(root, file);
+    if (!Array.isArray(manifest?.tiles) || !manifest.tiles.length) {
+      missing.push(`${relative} has no generated world map tiles`);
+      continue;
+    }
+    for (const tile of manifest.tiles) {
+      const bundle = tile?.bundle;
+      if (typeof bundle !== 'string' || !/^map-[0-9]+-[0-9]+-[a-f0-9]{32}\.bundle$/.test(bundle)) {
+        missing.push(`${relative} has an invalid world map bundle name: ${bundle}`);
+      } else if (!fs.statSync(path.join(generatedWorldMapDir, bundle), { throwIfNoEntry: false })?.isFile()) {
+        missing.push(`${relative} -> ${bundle}`);
+      }
+    }
   }
 }
 

@@ -11,6 +11,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const DEV_TOKEN = 'alife-caravan-robbery-check-0123456789';
+process.env.NODE_ENV = 'test';
 process.env.DEV_API_MODE = 'token';
 process.env.DEV_ADMIN_TOKEN = DEV_TOKEN;
 process.env.KROMKA_TEST_SKIP_ONBOARDING = '1';

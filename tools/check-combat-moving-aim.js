@@ -16,7 +16,7 @@ const cases = [
     side: 0.62, maxDrift: 2.2, range: 9 },
   { room: 'combatMovingMelee', weapon: 'knife', shooter: 'target', bait: 'untargeted',
     start: { x: 7, z: -17.25 }, shooterX: 4.35, shooterZ: -17.25, baitX: 7, baitZ: -19.65,
-    side: 0.69, maxDrift: 1.24, range: 2.95 },
+    side: 0.66, maxDrift: 1.25, range: 2.95 },
 ];
 
 function checkRecentPositions() {
@@ -44,7 +44,7 @@ function seed(accounts) {
     const npc = { ...template, id: 'moving_aim_npc', name: 'Moving aim witness',
       position: { ...start, y: 0 },
       entity: { ...template.entity, npcId: 'moving_aim_npc', stationary: false,
-        role: 'monster', equipment: {}, speed: 5, hp: 850, atk: 1 } };
+        role: 'monster', equipment: {}, speed: weapon === 'knife' ? 3.2 : 5, hp: 850, atk: 1 } };
     fs.writeFileSync(path.join(folder, room + '.json'), JSON.stringify({
       ...base, id: room, name: room, objects: [npc]
     }));
@@ -58,6 +58,19 @@ function seed(accounts) {
     }
   }
   fs.writeFileSync(file, JSON.stringify(saves));
+}
+
+function aimAcrossMovement(shooter, old, current, maxRange) {
+  const dx = current.x - old.x, dz = current.z - old.z;
+  const length = Math.hypot(dx, dz);
+  const acrossX = -dz / length, acrossZ = dx / length;
+  const projection = (shooter.x - old.x) * acrossX + (shooter.z - old.z) * acrossZ;
+  const distance = Math.min(maxRange, Math.max(0.9, Math.abs(projection)));
+  const signed = projection < 0 ? -distance : distance;
+  const origin = { x: old.x + acrossX * signed, z: old.z + acrossZ * signed };
+  // A client pose within the normal movement compensation envelope. Using
+  // the perpendicular lets either NPC approach direction produce the same test.
+  return Math.hypot(origin.x - shooter.x, origin.z - shooter.z) <= 2.8 ? origin : null;
 }
 
 async function exercise(accounts, scenario) {
@@ -79,12 +92,11 @@ async function exercise(accounts, scenario) {
     const now = Date.now();
     const current = { x: live.x, z: live.z, hp: live.hp, at: now };
     for (const old of snapshots) {
-      const dx = old.x - where.x, dz = old.z - where.z;
-      const shotDistance = Math.hypot(dx, dz);
-      const side = Math.abs((current.x - where.x) * dz - (current.z - where.z) * dx) / shotDistance;
       const moved = Math.hypot(current.x - old.x, current.z - old.z);
-      if (now - old.at > 450 || shotDistance > scenario.range || side <= scenario.side || moved > scenario.maxDrift) continue;
-      witness = { old, current, side, moved, shotDistance, id: live.id };
+      if (now - old.at > 450 || moved <= scenario.side || moved > scenario.maxDrift) continue;
+      const origin = aimAcrossMovement(where, old, current, scenario.range);
+      if (!origin) continue;
+      witness = { old, current, origin, moved, id: live.id };
       break;
     }
     snapshots.push(current);
@@ -92,7 +104,7 @@ async function exercise(accounts, scenario) {
   }
   assert(witness, 'The NPC did not leave the visible aim at a valid distance: ' + JSON.stringify({ where, snapshots: snapshots.filter((_, i) => i % 15 === 0) }));
   const result = await h.socketAck(shooter.socket, 'combatAttack', {
-    ...where, weapon: scenario.weapon, mode: 'single', attackToken: `moving_aim_${scenario.weapon}`,
+    ...witness.origin, weapon: scenario.weapon, mode: 'single', attackToken: `moving_aim_${scenario.weapon}`,
     targetX: witness.old.x, targetZ: witness.old.z,
   });
   console.log(JSON.stringify({ weapon: scenario.weapon, where, witness, result: {

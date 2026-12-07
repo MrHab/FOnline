@@ -41,6 +41,7 @@ const {
   resolveDamageMitigation,
   resolveWeaponDamage
 } = require('./src/server/kromka-combat-contract');
+const { rememberEnemyAimPose, recentEnemyAimPose } = require('./src/server/combat-aim-history');
 const {
   deathLootPolicy,
   persistedDeathState,
@@ -16101,6 +16102,32 @@ function serverFirstActorOnAttackRay(room, attacker, origin, dirX, dirZ, range, 
   return null;
 }
 
+// Resolve an aim close to a recent NPC position sent by the server. Only
+// try this after resolving live actors, so an intervening actor still takes priority.
+function serverEnemyOnRecentAttackAim(room, attacker, origin, aimX, aimZ, range, weapon) {
+  const dx = aimX - origin.x, dz = aimZ - origin.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 0.1) return null;
+  const now = Date.now();
+  let best = null;
+  for (const enemy of room.enemies?.values() || []) {
+    if (enemy.dead || Number(enemy.hp || 0) <= 0) continue;
+    const radius = Math.max(weapon.ammoType ? 0.5 : 0.65, enemyBodyRadius(enemy));
+    const point = recentEnemyAimPose(enemy, aimX, aimZ, radius, now);
+    if (!point) continue;
+    const fromX = point.x - origin.x, fromZ = point.z - origin.z;
+    if (Math.hypot(fromX, fromZ) > range || fromX * dx + fromZ * dz < length * 0.1) continue;
+    const offset = Math.hypot(point.x - aimX, point.z - aimZ);
+    if (best && offset >= best.offset) continue;
+    const target = serverCombatTargetPoint(enemy, { targetX: point.x, targetZ: point.z }, weapon, room);
+    const options = { shooterCrouching: !!attacker.crouching, targetCrouching: !!enemy.crouching };
+    if (!target.compensated || !serverLineOfFireClearFrom(room, origin.x, origin.z, enemy, options)
+      || !serverLineOfFireClearFrom(room, origin.x, origin.z, { ...enemy, x: point.x, z: point.z }, options)) continue;
+    best = { kind: 'enemy', actor: enemy, point, offset };
+  }
+  return best;
+}
+
 // Заявленная клиентом точка компенсации задержки обязана быть достижима от
 // авторитетной позиции по прямой. Без этой проверки хватало сдвига в пределах
 // допуска, чтобы объявить точку выстрела за стеной: линия огня считалась уже от
@@ -25236,6 +25263,7 @@ function publicEnemy(e, viewer = null) {
   const dirZ = Number(e.vz || 0);
   const dirLen = Math.hypot(dirX, dirZ);
   const movingState = !e.dead && aiState !== 'attack' && aiState !== 'dead' && dirLen > 0.01;
+  rememberEnemyAimPose(e, now);
   const stateFactor = aiState === 'idle' ? 0.28
     : aiState === 'return' ? 0.62
       : aiState === 'investigate' ? 0.72
@@ -25413,6 +25441,7 @@ function publicEnemyFrame(e, viewer = null, now = Date.now()) {
   const dirZ = Number(e.vz || 0);
   const dirLen = Math.hypot(dirX, dirZ);
   const moving = !e.dead && aiState !== 'attack' && aiState !== 'dead' && dirLen > 0.01;
+  rememberEnemyAimPose(e, now);
   const stateFactor = aiState === 'idle' ? 0.28
     : aiState === 'return' ? 0.62
       : aiState === 'investigate' ? 0.72
@@ -39437,26 +39466,30 @@ io.on('connection', (socket) => {
       const effectiveRange = Math.min(...attackPlan.entries.map(entry => (
         Math.max(0.4, Number(entry.weapon.range || 1) * Math.max(0.1, Number(entry.modeInfo?.rangeMul || 1))) + 0.85
       )));
-      const first = serverFirstActorOnAttackRay(room, p, origin, dirX, dirZ, effectiveRange, attackWeapon);
+      const first = serverFirstActorOnAttackRay(room, p, origin, dirX, dirZ, effectiveRange, attackWeapon)
+        || serverEnemyOnRecentAttackAim(room, p, origin, aimX, aimZ, effectiveRange, attackWeapon);
       const combatId = KROMKA_APOCALYPSE_WEAPON_COMBATS.get(attackWeapon.id) || attackWeapon.id;
       if (dirLength > 0.001 && ['shotgun', 'flamethrower'].includes(combatId)
         && first?.kind !== 'player') {
         const ux = dirX / dirLength, uz = dirZ / dirLength;
         const coneTargets = [...room.enemies.values()].filter(enemy => {
           if (enemy.dead || Number(enemy.hp || 0) <= 0) return false;
-          const dx = enemy.x - origin.x, dz = enemy.z - origin.z;
+          const pose = first?.actor === enemy ? first.point : null;
+          const target = pose ? { ...enemy, x: pose.x, z: pose.z } : enemy;
+          const dx = target.x - origin.x, dz = target.z - origin.z;
           const along = dx * ux + dz * uz;
           const side = Math.abs(dx * uz - dz * ux);
           const radius = Math.max(0.55 * Number(enemy.scale || 1) + 0.22, enemyBodyRadius(enemy));
           return along >= 0.2 && Math.hypot(dx, dz) <= effectiveRange
             && along <= Number(attackWeapon.range || 1) + radius
             && side <= serverConeWidthAtDistance(attackWeapon, along) + radius
-            && serverLineOfFireClearFrom(room, origin.x, origin.z, enemy, { shooterCrouching: !!p.crouching });
+            && serverLineOfFireClearFrom(room, origin.x, origin.z, target, { shooterCrouching: !!p.crouching });
         }).sort((a, b) => Math.hypot(a.x - origin.x, a.z - origin.z) - Math.hypot(b.x - origin.x, b.z - origin.z)).slice(0, 12);
         if (coneTargets.length) {
           const results = [];
           for (const enemy of coneTargets) {
-            handleEnemyHit({ ...data, enemyId: enemy.id, targetX: enemy.x, targetZ: enemy.z,
+            const pose = first?.actor === enemy ? first.point ?? enemy : enemy;
+            handleEnemyHit({ ...data, enemyId: enemy.id, targetX: pose.x, targetZ: pose.z,
               shotDirX: ux, shotDirZ: uz, multiTarget: true }, result => results.push(result));
           }
           if (typeof ack === 'function') ack({ ...results[results.length - 1],
@@ -39468,8 +39501,9 @@ io.on('connection', (socket) => {
         }
       }
       if (first) {
+        const pose = first.point || first.actor;
         const forwarded = { ...data,
-          targetX: Number(first.actor.x), targetZ: Number(first.actor.z),
+          targetX: Number(pose.x), targetZ: Number(pose.z),
           shotDirX: dirX, shotDirZ: dirZ
         };
         if (first.kind === 'enemy') return handleEnemyHit({ ...forwarded, enemyId: first.actor.id }, ack);

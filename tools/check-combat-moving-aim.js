@@ -8,11 +8,15 @@ const { setTimeout: delay } = require('node:timers/promises');
 const h = require('./check-combat-runtime');
 const { rememberEnemyAimPose, recentEnemyAimPose } = require('../src/server/combat-aim-history');
 
+// The nearer player draws the NPC across the attacker's aim. Leave time for
+// the attack request before the 500 ms history window closes.
 const cases = [
   { room: 'combatMovingRanged', weapon: 'laserPistol', shooter: 'cadence', bait: 'persistence',
-    start: { x: 0.2, z: -17.8 }, shooterZ: -22, baitX: 5.5, side: 0.62, maxDrift: 2.2, range: 9 },
+    start: { x: 0.2, z: -17.8 }, shooterX: 5.5, shooterZ: -17.8, baitX: 0, baitZ: -22,
+    side: 0.62, maxDrift: 2.2, range: 9 },
   { room: 'combatMovingMelee', weapon: 'knife', shooter: 'target', bait: 'untargeted',
-    start: { x: 7, z: -17.25 }, shooterX: 5, shooterZ: -17, baitX: 11, side: 0.69, maxDrift: 1.24, range: 2.95 },
+    start: { x: 7, z: -17.25 }, shooterX: 4.35, shooterZ: -17.25, baitX: 7, baitZ: -19.65,
+    side: 0.69, maxDrift: 1.24, range: 2.95 },
 ];
 
 function checkRecentPositions() {
@@ -44,7 +48,7 @@ function seed(accounts) {
     fs.writeFileSync(path.join(folder, room + '.json'), JSON.stringify({
       ...base, id: room, name: room, objects: [npc]
     }));
-    for (const [which, x, z] of [[shooter, scenario.shooterX ?? 0, shooterZ], [bait, baitX, start.z]]) {
+    for (const [which, x, z] of [[shooter, scenario.shooterX ?? 0, shooterZ], [bait, baitX, scenario.baitZ]]) {
       const account = accounts[which];
       const state = saves.characters[users.users[account.login].id][account.characterId].state;
       state.currentLocationId = room;
@@ -79,7 +83,7 @@ async function exercise(accounts, scenario) {
       const shotDistance = Math.hypot(dx, dz);
       const side = Math.abs((current.x - where.x) * dz - (current.z - where.z) * dx) / shotDistance;
       const moved = Math.hypot(current.x - old.x, current.z - old.z);
-      if (now - old.at > 410 || shotDistance > scenario.range || side <= scenario.side || moved > scenario.maxDrift) continue;
+      if (now - old.at > 450 || shotDistance > scenario.range || side <= scenario.side || moved > scenario.maxDrift) continue;
       witness = { old, current, side, moved, shotDistance, id: live.id };
       break;
     }

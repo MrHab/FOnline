@@ -219,9 +219,9 @@ namespace RealmOfAshes.EditorTools
                 {
                     // Замах (фаза ~0.3) и контакт удара или бросок (фаза ~0.6).
                     rig.View.PlayAttack(SwingSeconds);
-                    await Frames(rig, Vector3.zero, 6);
+                    await Frames(rig, Vector3.zero, 6, item.Name);
                     Shoot(sheet, 2, rig, metrics, "windup");
-                    await Frames(rig, Vector3.zero, 5);
+                    await Frames(rig, Vector3.zero, 5, item.Name);
                     Shoot(sheet, 3, rig, metrics, "contact");
                 }
                 await Frames(rig, Vector3.zero, 45);
@@ -279,8 +279,9 @@ namespace RealmOfAshes.EditorTools
 
         // Игровое время — ровно 1/30 с на кадр (captureDeltaTime), поэтому шаги
         // считаются кадрами, а не секундами реального времени.
-        private static async Task Frames(Rig rig, Vector3 velocity, int frames)
+        private static async Task Frames(Rig rig, Vector3 velocity, int frames, string swing = null)
         {
+            var skin = swing != null && !_referenceSource ? rig.View.GetComponent<RoaApocalypseCharacterSkin>() : null;
             for (int i = 0; i < frames; i++)
             {
                 rig.View.transform.localRotation = Quaternion.identity;
@@ -288,6 +289,11 @@ namespace RealmOfAshes.EditorTools
                 rig.View.SetAim(rig.View.transform.position + Vector3.forward * 6f + Vector3.up * 1.2f, true);
                 int start = Time.frameCount;
                 while (Time.frameCount == start) await Task.Yield();
+                if (skin != null && skin.HoldArchetype == "TwoHand"
+                    && (!(skin.HoldMissPrimary >= 0f && skin.HoldMissPrimary <= 0.015f)
+                        || !(skin.HoldMissSupport >= 0f && skin.HoldMissSupport <= 0.015f)))
+                    throw new InvalidOperationException($"{swing} at {rig.View.HeldWeapon.DebugAttackPhase:F3}: "
+                        + $"grip error {skin.HoldMissPrimary:F4}/{skin.HoldMissSupport:F4} m");
             }
         }
 

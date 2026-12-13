@@ -1567,6 +1567,7 @@ namespace RealmOfAshes.Game
 
             // У части существ клипы свои, а часть моделей — статичный меш.
             enemy.Animation = model.GetComponentInChildren<Animation>();
+            RoaCreatureLegBend.Bind(modelKey, model.transform, enemy.Animation);
             enemy.CorpseGrounding = model.AddComponent<RoaCorpseGrounding>();
             var deathProfile=RoaHybridRagdoll.ForModel(modelKey);
             if(deathProfile!=null)enemy.CorpseGrounding.ConfigureHybrid(deathProfile.id);

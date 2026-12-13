@@ -351,7 +351,11 @@ namespace RealmOfAshes.Game
                                 part.joint.angularYZDrive=new JointDrive{positionSpring=.3f*elastic*passive,positionDamper=.15f*passive,maximumForce=.6f*passive};
                             }
                         }
-                    int substeps=_profile.id=="rat" || _profile.id=="dustling"?4:
+                    // При затяжном падении Рыхляка контакт задней лапы со склоном
+                    // может раскачивать сустав у предела сгибания. Уточняем только
+                    // финальную фазу, сохраняя обычную стоимость коротких падений.
+                    bool refineHock = _profile.id=="rykhlyak" && _simulated>_profile.maximumSeconds;
+                    int substeps=_profile.id=="rat" || _profile.id=="dustling" || refineHock?4:
                         _profile.id!="human" && _profile.id!="gari"?2:1;
                     for(int substep=0;substep<substeps;substep++)_physics.Simulate(StepSeconds/substeps);
                     _simulated += StepSeconds; _accumulator -= StepSeconds;

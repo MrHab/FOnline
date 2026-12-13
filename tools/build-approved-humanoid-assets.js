@@ -244,8 +244,53 @@ function encodeGlb(json, chunks) {
   return Buffer.concat([header, ...bodies]);
 }
 
+// The captured run starts on a straight (in crouch, inverted) knee. Its last
+// key is a different pose. Reconstruct the join from the adjacent good samples
+// on either side, keeping the authored period, rig and all interior keys.
+function closeHumanoidGaits(json, bin) {
+  const running = new Set(['run', 'crouch_run']);
+  const processed = new Set();
+  for (const clip of json.animations) {
+    if (!running.has(clip.name) && clip.name !== 'walk') continue;
+    for (const channel of clip.channels) {
+      const sampler = clip.samplers[channel.sampler];
+      const accessor = json.accessors[sampler.output];
+      if (accessor.count <= 2 || channel.target.path === 'scale') continue;
+      // Run and crouch_run share some of the upper body tracks.
+      if (processed.has(sampler.output)) continue;
+      processed.add(sampler.output);
+      const rotation = channel.target.path === 'rotation';
+      const width = rotation ? 4 : 3;
+      if (accessor.componentType !== 5126 || accessor.type !== 'VEC' + width
+          || sampler.interpolation !== 'LINEAR' || accessor.count < 4) {
+        throw new Error(`Unexpected gait curve in ${clip.name}: ${sampler.output}`);
+      }
+      const view = json.bufferViews[accessor.bufferView];
+      const stride = view.byteStride || width * 4;
+      const start = (view.byteOffset || 0) + (accessor.byteOffset || 0);
+      const end = start + stride * (accessor.count - 1);
+      const readKey = offset => Array.from({ length: width }, (_, i) => bin.readFloatLE(offset + 4 * i));
+      // Walking has two valid end poses. Split their small mismatch equally.
+      const inset = running.has(clip.name) ? stride : 0;
+      const left = readKey(end - inset);
+      const right = readKey(start + inset);
+      const flip = rotation && left.reduce((dot, v, i) => dot + v * right[i], 0) < 0;
+      const middle = right.map((v, i) => (v + (flip ? -left[i] : left[i])) * 0.5);
+      const length = rotation ? Math.hypot(...middle) : 1;
+      for (let i = 0; i < width; i++) {
+        const value = middle[i] / length;
+        bin.writeFloatLE(value, start + i * 4);
+        bin.writeFloatLE(flip ? -value : value, end + i * 4);
+      }
+    }
+  }
+}
+
 function makeRuntimeGlb(source, destination, metadata = {}) {
   const { json, chunks } = parseGlb(source);
+  if (metadata.runtimeAssetId === 'npc_humanoid_animations') {
+    closeHumanoidGaits(json, chunks.find(chunk => chunk.type === 0x004E4942).body);
+  }
   json.asset = json.asset || { version: '2.0' };
   json.asset.extras = {
     ...(json.asset.extras || {}),

@@ -212,9 +212,57 @@ namespace RealmOfAshes.EditorTools
             return rows.FindAll(row => wanted.Contains(row.Name.Trim()));
         }
 
+        // Catch blends stranded at their sampled weights when a remote actor
+        // switches between Unity playback and the manual LOD clock.
+        private static async Task CheckLodBlends()
+        {
+            var host = new GameObject("LOD blend check");
+            var animation = host.AddComponent<Animation>();
+            animation.cullingType = AnimationCullingType.AlwaysAnimate;
+            var clips = new AnimationClip[3];
+            try
+            {
+                for (int i = 0; i < clips.Length; i++)
+                {
+                    var clip = clips[i] = new AnimationClip { legacy = true, wrapMode = WrapMode.Loop };
+                    clip.SetCurve("", typeof(Transform), "localPosition.x", AnimationCurve.Linear(0, i, 2, i));
+                    animation.AddClip(clip, "pose" + i);
+                }
+                var upper = animation["pose2"];
+                upper.layer = 1;
+                animation.Play("pose0");
+                animation.Play("pose2");
+                var clock = new RoaNativeAnimationClock(animation, 0);
+                clock.SetManual(true, "pose0", 0, "pose2");
+                clock.Advance(.4);
+                if (upper.weight < .99f) throw new InvalidOperationException("Lost active upper pose on entering far LOD");
+                clock.CrossFade("pose1", .2f, .4);
+                clock.Blend("pose2", 0, .2f, .4);
+                clock.SetManual(false, "pose1", .48);
+                if (Mathf.Abs(animation["pose1"].weight - .4f) > .01f || Mathf.Abs(upper.weight - .6f) > .01f)
+                    throw new InvalidOperationException("LOD handoff snapped to a different pose");
+                float deadline = Time.time + .35f;
+                while (Time.time < deadline) await Task.Yield();
+                if (animation["pose0"].weight > .001f || animation["pose1"].weight < .999f || upper.weight > .001f)
+                    throw new InvalidOperationException("Unfinished far-to-near animation blend");
+                animation.Play("pose2");
+                animation.Blend("pose2", 0, .2f);
+                clock.SetManual(true, "pose1", 1);
+                clock.Advance(1.4);
+                if (upper.enabled && upper.weight > .001f)
+                    throw new InvalidOperationException("Upper pose stayed active on entering far LOD");
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(host);
+                foreach (var clip in clips) if (clip != null) UnityEngine.Object.Destroy(clip);
+            }
+        }
+
         public static async Task RunAsync()
         {
             if (!Application.isPlaying) throw new InvalidOperationException("Animation review needs Play Mode.");
+            await CheckLodBlends();
             Directory.CreateDirectory(OutDir);
             Rig oldRig = await MakeRig("Old", true, new Vector3(-20f, 0f, 0f));
             Rig newRig = await MakeRig("New", false, new Vector3(20f, 0f, 0f));

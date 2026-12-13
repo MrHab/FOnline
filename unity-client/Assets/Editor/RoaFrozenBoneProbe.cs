@@ -46,9 +46,7 @@ namespace RealmOfAshes.EditorTools
                 Check(load.IsCompleted && !load.IsFaulted && view.Ready,
                     "тело male_medium не загрузилось синхронно из каталога префабов");
 
-                Transform thigh = null;
-                foreach (Transform node in view.GetComponentsInChildren<Transform>(true))
-                    if (node.name == "thigh_l") { thigh = node; break; }
+                Transform thigh = RoaBoneSpace.Find(view.transform, "thigh_l");
                 Check(thigh != null, "thigh_l не найдена");
 
                 Animation animation = view.GetComponentInChildren<Animation>(true);
@@ -106,9 +104,7 @@ namespace RealmOfAshes.EditorTools
                 // поза таза даёт -0.025 рад, присед добавляет +0.03 рад: сравнение с
                 // idle ошибочно меряло их сумму (~0.29 градуса). Контроль — тот же
                 // задний ход без приседа, а не другой клип/случайная IdleLife-фаза.
-                Transform pelvis = null;
-                foreach (Transform node in view.GetComponentsInChildren<Transform>(true))
-                    if (node.name == "pelvis") { pelvis = node; break; }
+                Transform pelvis = RoaBoneSpace.Find(view.transform, "pelvis");
                 Check(pelvis != null, "pelvis не найден");
                 AnimationState frozenBackward = animation["crouch_run_back"];
                 Check(frozenBackward != null, "Native crouch_run_back-клип недоступен");

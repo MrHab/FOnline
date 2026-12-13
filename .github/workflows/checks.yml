@@ -17,7 +17,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  suites:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [gameplay, zones, sites, simulation]
     runs-on: ubuntu-latest
     timeout-minutes: 75
 
@@ -39,11 +43,20 @@ jobs:
       - name: Generate client model variants
         run: npm run build:models-lite
 
-      - name: Run project checks
-        run: npm run check
+      - name: Run release checks
+        env:
+          CHECK_GROUP_INDEX: ${{ strategy.job-index }}
+          CHECK_GROUP_COUNT: ${{ strategy.job-total }}
+        run: npm run check:release -- --group ${{ matrix.group }}
 
-      - name: Check network transports and stat snapshots
-        run: |
-          npm run check:network-io
-          npm run check:player-frame-binary
-          node tools/check-special-stat-snapshot.js
+  # Preserve the existing required status and reject skipped or cancelled suites.
+  check:
+    if: always()
+    needs: suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every group to pass
+        env:
+          RESULT: ${{ needs.suites.result }}
+        run: test "$RESULT" = success

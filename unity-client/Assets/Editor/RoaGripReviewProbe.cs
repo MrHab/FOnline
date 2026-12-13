@@ -184,6 +184,8 @@ namespace RealmOfAshes.EditorTools
             await Frames(rig, Vector3.zero, 20);
             var report = new StringBuilder("{\n");
             List<Case> cases = Selected();
+            if (!_referenceSource && cases.Exists(item => item.Name == "spade"))
+                await VerifySpawnGrip();
             for (int c = 0; c < cases.Count; c++)
             {
                 Case item = cases[c];
@@ -219,9 +221,9 @@ namespace RealmOfAshes.EditorTools
                 {
                     // Замах (фаза ~0.3) и контакт удара или бросок (фаза ~0.6).
                     rig.View.PlayAttack(SwingSeconds);
-                    await Frames(rig, Vector3.zero, 6);
+                    await Frames(rig, Vector3.zero, 6, item.Name);
                     Shoot(sheet, 2, rig, metrics, "windup");
-                    await Frames(rig, Vector3.zero, 5);
+                    await Frames(rig, Vector3.zero, 5, item.Name);
                     Shoot(sheet, 3, rig, metrics, "contact");
                 }
                 await Frames(rig, Vector3.zero, 45);
@@ -234,6 +236,41 @@ namespace RealmOfAshes.EditorTools
             }
             report.Append("  \"columns\": \"right side, front, game camera, right hand outside, right hand inside, left hand outside, left hand inside\"\n}\n");
             File.WriteAllText(Path.Combine(OutDir, "report.json"), report.ToString());
+        }
+
+        private static async Task VerifySpawnGrip()
+        {
+            // Mirror CreateLocalPlayer, including the half-height offset and the
+            // asynchronous equip that can finish before the player becomes active.
+            var player = new GameObject("GripReviewPlayer");
+            try
+            {
+                player.SetActive(false);
+                var presentation = new GameObject("NetworkPresentation");
+                presentation.transform.SetParent(player.transform, false);
+                var model = new GameObject("View");
+                model.transform.SetParent(presentation.transform, false);
+                model.transform.localPosition = Vector3.down * (RoaGameBootstrap.PlayerHeight * 0.5f);
+                var view = model.AddComponent<RoaCharacterView>();
+                await view.Load(Server, new JObject { ["sex"] = "male" });
+                await view.EquipWeapon(Server, "pickaxe");
+                player.SetActive(true);
+                view.SetOffscreenPresentation(true);
+                await Frames(new Rig { View = view }, Vector3.zero, 12);
+                var skin = view.GetComponent<RoaApocalypseCharacterSkin>();
+                if (!view.WeaponReady || skin == null || !skin.NativeAnimation ||
+                    skin.HoldArchetype != "TwoHand" || view.HeldWeapon.DebugAttackPhase >= 0f)
+                    throw new InvalidOperationException("Missing idle two-handed grip on spawn.");
+                foreach (bool left in new[] { false, true })
+                {
+                    Transform hand = skin.VisibleHand(left);
+                    if (hand == null) throw new InvalidOperationException("Missing hand on spawn.");
+                    float y = model.transform.InverseTransformPoint(hand.position).y;
+                    if (!(y > 0.55f && y < 1.30f))
+                        throw new InvalidOperationException($"Unexpected resting wrist height after inactive equip: {y:F3} m");
+                }
+            }
+            finally { UnityEngine.Object.Destroy(player); }
         }
 
         private static async Task<Rig> MakeRig()
@@ -279,8 +316,9 @@ namespace RealmOfAshes.EditorTools
 
         // Игровое время — ровно 1/30 с на кадр (captureDeltaTime), поэтому шаги
         // считаются кадрами, а не секундами реального времени.
-        private static async Task Frames(Rig rig, Vector3 velocity, int frames)
+        private static async Task Frames(Rig rig, Vector3 velocity, int frames, string swing = null)
         {
+            var skin = swing != null && !_referenceSource ? rig.View.GetComponent<RoaApocalypseCharacterSkin>() : null;
             for (int i = 0; i < frames; i++)
             {
                 rig.View.transform.localRotation = Quaternion.identity;
@@ -288,6 +326,11 @@ namespace RealmOfAshes.EditorTools
                 rig.View.SetAim(rig.View.transform.position + Vector3.forward * 6f + Vector3.up * 1.2f, true);
                 int start = Time.frameCount;
                 while (Time.frameCount == start) await Task.Yield();
+                if (skin != null && skin.HoldArchetype == "TwoHand"
+                    && (!(skin.HoldMissPrimary >= 0f && skin.HoldMissPrimary <= 0.015f)
+                        || !(skin.HoldMissSupport >= 0f && skin.HoldMissSupport <= 0.015f)))
+                    throw new InvalidOperationException($"{swing} at {rig.View.HeldWeapon.DebugAttackPhase:F3}: "
+                        + $"grip error {skin.HoldMissPrimary:F4}/{skin.HoldMissSupport:F4} m");
             }
         }
 

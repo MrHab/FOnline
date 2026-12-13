@@ -36,8 +36,8 @@ const MELEE_WEAPONS = Object.freeze({
     roll: 0.12,
     poses: {
       idle: { primary: [-0.22, 1.18, 0.22], direction: [0.95, 0.29, 0.08] },
-      windup: { primary: [-0.31, 1.47, 0.05], direction: [0.76, 0.64, -0.08] },
-      strike: { primary: [-0.22, 1.04, 0.53], direction: [0.98, 0.14, 0.03] }
+      windup: { primary: [-0.26, 1.64, -0.02], direction: [0.32, 0.80, -0.50] },
+      strike: { primary: [-0.10, 1.08, 0.30], direction: [0.14, -0.30, 0.94] }
     }
   },
   axe: {
@@ -46,8 +46,8 @@ const MELEE_WEAPONS = Object.freeze({
     roll: 0.24,
     poses: {
       idle: { primary: [-0.21, 1.18, 0.23], direction: [0.95, 0.29, 0.08] },
-      windup: { primary: [-0.30, 1.46, 0.06], direction: [0.76, 0.64, -0.08] },
-      strike: { primary: [-0.21, 1.05, 0.52], direction: [0.98, 0.14, 0.03] }
+      windup: { primary: [-0.26, 1.64, -0.02], direction: [0.32, 0.80, -0.50] },
+      strike: { primary: [-0.10, 1.08, 0.30], direction: [0.14, -0.30, 0.94] }
     }
   },
   handPump: {

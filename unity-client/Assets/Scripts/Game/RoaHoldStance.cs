@@ -682,13 +682,12 @@ namespace RealmOfAshes.Game
             RoaHoldPose follow = default;
             // Удар сверху: замах над правым плечом, контакт — вперёд-вниз, боёк на уровне
             // пояса, древко наклонено вниз на 30°.
-            // Замах над головой: обе кисти выше головы, боёк за спиной свисает вниз, нижняя
-            // кисть впереди над лбом — руки не заходят в грудь и плечо.
-            // Ключ выше цели на ~15 см: грудь в замахе прогибается назад и опускает стойку.
+            // На вершине дуги кисти впереди и чуть правее головы. Это оставляет
+            // место для обоих предплечий, когда грудь отклоняется назад.
             // Короткий хват (труба, ключ): нижняя кисть ближе к верхней — вся пара выносится
             // вперёд, чтобы предплечье не легло на лоб.
             float shortGrip = Mathf.Clamp01((0.4f - hold.Spacing) / 0.2f) * 0.12f;
-            RoaHoldPose chopWindup = P(new Vector3(0.12f, 2.0f, 0.1f + shortGrip), new Vector3(0.05f, -0.35f, -0.94f), new Vector3(0f, 0.94f, -0.35f));
+            RoaHoldPose chopWindup = P(new Vector3(0.17f, 1.86f, 0.27f + shortGrip), new Vector3(0.05f, -0.35f, -0.94f), new Vector3(0f, 0.94f, -0.35f));
             // Наклон древка на контакте — чтобы боёк пришёл на уровень пояса (~0.95 м)
             // при любой длине: у лома и лопаты меньше, у короткого топора больше.
             // Кисти на контакте сошлись у торца: до бойка — почти вся длина древка.
@@ -868,7 +867,7 @@ namespace RealmOfAshes.Game
                 float longGrip = Mathf.Max(0f, hold.Spacing - 0.3f);
                 // Лезвие остаётся лицом вперёд, как в стойке: топор поворачивается целиком
                 // в плоскости замаха, а не проворачивается вокруг топорища.
-                RoaHoldPose lift = P(new Vector3(0.32f, 1.52f + longGrip * 0.4f, 0.46f + longGrip * 1.5f), new Vector3(0.18f, 0.94f, 0.2f), new Vector3(0f, -0.2f, 0.98f));
+                RoaHoldPose lift = P(new Vector3(0.32f, 1.52f + longGrip * 0.4f, 0.46f + longGrip * 1.2f), new Vector3(0.18f, 0.94f, 0.2f), new Vector3(0f, -0.2f, 0.98f));
                 lift.Spine = windup.Spine * 0.5f;
                 // Над головой кисти впереди лба: нижняя — на 20 см перед лицом, не в нём.
                 RoaHoldPose over = P(new Vector3(0.12f, 1.86f, 0.4f), new Vector3(0.05f, 0.9f, 0.43f), new Vector3(0f, -0.43f, 0.9f));
@@ -930,19 +929,22 @@ namespace RealmOfAshes.Game
         }
 
         /// <summary>
-        /// Скольжение верхней руки по древку, м (+ к бойку): на замахе рука уходит к
-        /// бойку, к удару съезжает вниз к нижней. Бита и клинок держатся без скольжения.
+        /// Скольжение верхней руки по древку, м (+ к бойку). При подъёме длинной
+        /// рукояти кисти сближаются заранее. Бита и клинок держатся без скольжения.
         /// </summary>
         public static float TopHandSlide(RoaHold hold, float phase)
         {
             if (hold.Kind != RoaHoldKind.TwoHand || hold.Spacing < 0.15f || phase < 0f) return 0f;
             float close = hold.Spacing - 0.08f;
-            if (phase < 0.34f) return 0.06f * Smooth(phase / 0.34f);
+            // С разведёнными кистями на вершине дуги нижняя рука переразгибается,
+            // особенно на длинной лопате. Сохраняем исходный хват в стойке.
+            float raised = Mathf.Min(0.06f, 0.23f - hold.Spacing);
+            if (phase < 0.34f) return raised * Smooth(phase / 0.34f);
             // Кисти сходятся к моменту «над головой»: сползающая по древку верхняя рука
             // тянет его вниз, а нижняя не проходит у самого лица.
             float together = 0.34f + (RoaMeleeGrip.StrikeContactPhase - 0.34f) * 0.4f;
             if (phase < together)
-                return Mathf.Lerp(0.06f, -close, Smooth((phase - 0.34f) / (together - 0.34f)));
+                return Mathf.Lerp(raised, -close, Smooth((phase - 0.34f) / (together - 0.34f)));
             if (phase < RoaMeleeGrip.StrikeContactPhase) return -close;
             return Mathf.Lerp(-close, 0f, Smooth((phase - RoaMeleeGrip.StrikeContactPhase) / (1f - RoaMeleeGrip.StrikeContactPhase)));
         }

@@ -1318,6 +1318,19 @@ namespace RealmOfAshes.Game
                 // Левый локоть под цевьём — внутрь, к оружию; правый — вниз и чуть наружу.
                 : transform.right * (left ? (target.Fingers == RoaFingerPose.Cradle ? 0.45f : 0.15f) : 0.32f)
                     + Vector3.down - transform.forward * 0.12f;
+            // На замахе отводим локти от головы. Проекция на плоскость сгиба
+            // оставляет заданную точку кисти и длины обеих костей неизменными.
+            if (HoldArchetype == "TwoHand" && shoulder != null && _visibleHead != null)
+            {
+                Vector3 centre = _visibleHead.position + transform.up * 0.13f + transform.forward * 0.06f;
+                float raised = Mathf.InverseLerp(-0.30f, -0.06f, wrist.y - centre.y);
+                if (raised > 0f)
+                {
+                    Vector3 away = Vector3.ProjectOnPlane(shoulder.position - centre, wrist - shoulder.position);
+                    if (away.sqrMagnitude > 0.0001f)
+                        bend = Vector3.Slerp(bend, away.normalized, raised);
+                }
+            }
             // A single native rig has no preceding hidden-arm IK pass to move
             // the clavicle. Include it when the two-link shoulder chain cannot
             // reach the support grip, then refine the elbow anatomically.

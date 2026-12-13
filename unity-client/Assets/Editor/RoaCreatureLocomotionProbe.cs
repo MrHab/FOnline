@@ -107,9 +107,11 @@ namespace RealmOfAshes.EditorTools
                     string[] footNames=metadata["species"][id]["feet"].Values<string>().ToArray();
                     var bones=visual.GetComponentsInChildren<Transform>(true);
                     Transform[] feet=footNames.Select(n=>bones.First(b=>Normalize(b.name)==n)).ToArray();
+                    var bend = RoaCreatureLegBend.Bind(modelKey, visual.transform, animation);
+                    if (id == "burned" || id == "lantern" || id == "rat") Require(bend != null, id + ": leg rig not found");
                     foreach(string name in new[] {"walk","run"})
                     {
-                        var measured=Measure(animation,name,feet);
+                        var measured=Measure(animation,name,feet,bend,id);
                         float native=measured.Value<float>("speed");
                         Require(Mathf.Abs(native/gait.Speed(name)-1f)<.05f,id+"/"+name+": Unity support foot differs from GLB calibration");
                         measured["clip"]=name;((JArray)row["gaits"]).Add(measured);
@@ -224,12 +226,40 @@ namespace RealmOfAshes.EditorTools
             }
         }
 
-        static JObject Measure(Animation animation,string clip,Transform[] feet)
+        static JObject Measure(Animation animation,string clip,Transform[] feet,RoaCreatureLegBend bend,string id)
         {
             animation.Stop();foreach(AnimationState s in animation) {s.enabled=false;s.weight=0f;}
             var state=animation[clip];state.enabled=true;state.weight=1f;state.speed=0f;state.wrapMode=WrapMode.ClampForever;
             const int N=600;var poses=new Vector3[N+1][];
-            for(int i=0;i<=N;i++) {state.time=state.length*i/N;animation.Sample();poses[i]=feet.Select(f=>f.position).ToArray();}
+            float minBefore = 0, minAfter = 0, maxDrift = 0;
+            bool rat = id == "rat";
+            var legs = feet.Where(f => id == "burned" || f.name.StartsWith(rat ? "Back" : "Front")).ToArray();
+            float Clearance(Transform foot)
+            {
+                if (rat) return bend.transform.InverseTransformPoint(foot.TransformPoint(0f, .102f, .006f)).y;
+                Transform knee = foot.parent, hip = knee.parent;
+                Vector3 side = Vector3.ProjectOnPlane(knee.position - hip.position, foot.position - hip.position);
+                return Vector3.Dot(side, bend.transform.forward) * (id == "burned" ? 1f : -1f);
+            }
+            for(int i=0;i<=N;i++)
+            {
+                state.time=state.length*i/N;animation.Sample();
+                if (bend != null && (!rat || clip == "run"))
+                {
+                    Require(legs.Length == 2, id + ": expected two corrected legs");
+                    foreach (var foot in legs) minBefore = Mathf.Min(minBefore, Clearance(foot));
+                    Vector3 a = legs[0].position, b = legs[1].position;
+                    bend.Apply();
+                    maxDrift = Mathf.Max(maxDrift, Vector3.Distance(a, legs[0].position), Vector3.Distance(b, legs[1].position));
+                    foreach (var foot in legs) minAfter = Mathf.Min(minAfter, Clearance(foot));
+                }
+                poses[i]=feet.Select(f=>f.position).ToArray();
+            }
+            if (bend != null && (!rat || clip == "run"))
+            {
+                Debug.Log($"[LEG BEND] {id}/{clip}: min {minBefore:F5} -> {minAfter:F5} m, foot drift {maxDrift:F6} m");
+                Require(minAfter >= -.001f && maxDrift < .001f, id + "/" + clip + ": invalid joint or foot contact");
+            }
             var speeds=new List<float>();float gap=0;
             for(int foot=0;foot<feet.Length;foot++)
             {

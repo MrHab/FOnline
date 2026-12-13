@@ -80,9 +80,8 @@ async function main() {
   );
   const character = await load(CHARACTER_FILE);
   const donor = await load(RUNTIME_FILE);
-  const clips = new Map();
-  for (const clip of character.animations || []) clips.set(clip.name, clip);
-  for (const clip of donor.animations || []) if (!clips.has(clip.name)) clips.set(clip.name, clip);
+  // RoaCharacterView replaces the body's embedded clips with the shared library.
+  const clips = new Map(donor.animations.map(clip => [clip.name, clip]));
 
   const root = character.scene;
   const mixer = new THREE.AnimationMixer(root);
@@ -100,14 +99,30 @@ async function main() {
 
     mixer.stopAllAction();
     const action = mixer.clipAction(clip, root);
+    // A looping mixer wraps t=duration to frame zero and hides broken seams.
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
     action.reset();
     action.play();
 
     const N = 240;
     const samples = [];
+    const legs = ['thigh_l', 'calf_l', 'thigh_r', 'calf_r'].map(bone => root.getObjectByName(bone));
+    const first = [];
+    const last = [];
     for (let i = 0; i <= N; i++) {
       mixer.setTime(clip.duration * i / N);
       root.updateMatrixWorld(true);
+      for (const [index, bone] of legs.entries()) {
+        if (i === 0) first[index] = bone.quaternion.clone();
+        if (i > 0) {
+          const angle = last[index].angleTo(bone.quaternion) * 180 / Math.PI;
+          assert(angle < 6, `${name}/${bone.name}: jump of ${angle.toFixed(2)}° at ${i}/${N}`);
+        }
+        last[index] = bone.quaternion.clone();
+        if (i === N) assert(first[index].angleTo(last[index]) < 0.005,
+          `${name}/${bone.name}: leg rotation discontinuity at loop boundary`);
+      }
       samples.push({
         l: footL.getWorldPosition(new THREE.Vector3()),
         r: footR.getWorldPosition(new THREE.Vector3()),

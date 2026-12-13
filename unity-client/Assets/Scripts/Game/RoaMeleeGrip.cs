@@ -121,7 +121,7 @@ namespace RealmOfAshes.Game
                     // Рубящий удар сверху: рукоять над правым плечом, головка вверх и
                     // назад — затем вперёд и вниз, до пояса, с наклоном корпуса.
                     Windup = new Stance { Primary = V(-0.26f, 1.64f, -0.02f), Direction = V(0.32f, 0.80f, -0.50f) },
-                    Strike = new Stance { Primary = V(-0.10f, 1.00f, 0.56f), Direction = V(0.14f, -0.30f, 0.94f) },
+                    Strike = new Stance { Primary = V(-0.10f, 1.08f, 0.30f), Direction = V(0.14f, -0.30f, 0.94f) },
                     SpineWindup = V(0.16f, -0.34f, -0.12f),
                     SpineStrike = V(-0.30f, 0.30f, 0.10f)
                 }
@@ -136,7 +136,7 @@ namespace RealmOfAshes.Game
                     Idle = new Stance { Primary = V(-0.21f, 1.18f, 0.23f), Direction = V(0.95f, 0.29f, 0.08f) },
                     // Рубящий удар сверху, как у кирки.
                     Windup = new Stance { Primary = V(-0.26f, 1.64f, -0.02f), Direction = V(0.32f, 0.80f, -0.50f) },
-                    Strike = new Stance { Primary = V(-0.10f, 1.00f, 0.56f), Direction = V(0.14f, -0.30f, 0.94f) },
+                    Strike = new Stance { Primary = V(-0.10f, 1.08f, 0.30f), Direction = V(0.14f, -0.30f, 0.94f) },
                     SpineWindup = V(0.16f, -0.34f, -0.12f),
                     SpineStrike = V(-0.30f, 0.30f, 0.10f)
                 }

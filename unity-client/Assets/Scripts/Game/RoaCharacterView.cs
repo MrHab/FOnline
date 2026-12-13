@@ -1967,8 +1967,11 @@ namespace RealmOfAshes.Game
             if(_nativeAnimationClock!=null)
             {
                 double now=Time.timeAsDouble;
-                _nativeAnimationClock.SetManual(!_offscreenPresentation && !_dead && !_riding
-                    && _presentationTier!=RoaActorPresentationTier.Near,_currentClip,now);
+                bool manual = !_offscreenPresentation && !_dead && !_riding
+                    && _presentationTier != RoaActorPresentationTier.Near;
+                if (_nativeAnimationClock.Manual != manual)
+                    _nativeAnimationClock.SetManual(manual, _currentClip, now,
+                        _upperAttack ? _attackClip + UpperSuffix : null);
                 NativePoseSampleFrame=_nativeAnimationClock.Sample(now,RemotePoseInterval,
                     _presentationTier==RoaActorPresentationTier.Hidden)?Time.frameCount:-1;
             }
@@ -2620,8 +2623,7 @@ namespace RealmOfAshes.Game
             AnimationState state = _animation[_currentClip];
             if (state == null) return;
 
-            float baseRate = _currentClip == "walk" ? 1.05f : 1f;
-            state.speed = baseRate * _playbackRate * _strideSyncRate;
+            state.speed = _playbackRate * _strideSyncRate;
         }
 
         private float StrideSyncTarget(string clip, bool moving, float speed)
@@ -2684,7 +2686,8 @@ namespace RealmOfAshes.Game
 
             string previous = _currentClip;
             float phase = 0f;
-            bool preservePhase = IsCyclicLocomotion(previous) && IsCyclicLocomotion(clip);
+            bool preservePhase = (IsCyclicLocomotion(previous) && IsCyclicLocomotion(clip))
+                || (IsStrafeClip(previous) && IsStrafeClip(clip));
             AnimationState previousState = !string.IsNullOrEmpty(previous) ? _animation[previous] : null;
             if (preservePhase && previousState != null)
                 phase = SyncedLocomotionPhase(previous, clip, previousState.normalizedTime);
@@ -2723,6 +2726,13 @@ namespace RealmOfAshes.Game
 
         private static float LocomotionPhaseOffset(string clip)
         {
+            // Фаза опоры по разности высот левой и правой стопы. Боковые
+            // клипы зеркальны и синхронизируются только внутри своей группы.
+            if (clip == "crouch_walk") return 0.10f;
+            if (clip == "crouch_walk_back") return 1f / 3f;
+            if (clip == "strafe_right") return 0.5f;
+            if (clip == "strafe_run_left") return 0.38f;
+            if (clip == "strafe_run_right") return 0.88f;
             // Ход назад укорочен и идёт в фазе с шагом назад — без сдвига.
             return clip == "run" || clip == "crouch_run" || clip == "crouch_run_back"
                 ? FastGaitPhaseOffset : 0f;
@@ -2732,6 +2742,7 @@ namespace RealmOfAshes.Game
         {
             return clip == "walk" || clip == "run"
                 || clip == "walk_back" || clip == "run_back"
+                || clip == "crouch_walk" || clip == "crouch_walk_back"
                 || clip == "crouch_run" || clip == "crouch_run_back";
         }
 

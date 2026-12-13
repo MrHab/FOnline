@@ -106,7 +106,15 @@ async function rejoin(role) {
   placeInZone('target', home.id, { x: gatePoint.x, z: homeDef.map.depth / 2 - 3 });
   placeInZone('progression', quiet.id, world(cache));
 
-  await h.startServer();
+  const nodeOptions = process.env.NODE_OPTIONS;
+  const observer = require.resolve('./lib/observe-zone-pruning.cjs').replace(/\\/g, '/');
+  try {
+    process.env.NODE_OPTIONS = `${nodeOptions || ''} --require="${observer}"`.trim();
+    await h.startServer();
+  } finally {
+    if (nodeOptions === undefined) delete process.env.NODE_OPTIONS;
+    else process.env.NODE_OPTIONS = nodeOptions;
+  }
   try {
     // --- каналы ------------------------------------------------------------------------------
     await h.connectAndJoin(accounts.untargeted);
@@ -148,13 +156,14 @@ async function rejoin(role) {
     const taken = await h.socketAck(accounts.progression.socket, 'lootWorldContainer', { id: box.id, mode: 'all' });
     assert(taken.ok && taken.removed && taken.items.length > 0, 'the personal cache is fully claimed: ' + JSON.stringify(taken).slice(0, 200));
     const awake = (await health()).locationRealities;
+    // Соседние комнаты могут открываться и закрываться в тот же тик.
+    // Проверяем удаление именно этой комнаты после выхода последнего игрока.
+    const offset = h.serverLogs().length;
+    const slept = () => h.serverLogs().slice(offset).includes(`[room-pruned] ${JSON.stringify(quiet.id)}`);
     h.closeSocket(accounts.progression);
-    let asleep = awake;
-    for (let i = 0; i < 40 && asleep >= awake; i += 1) {
-      await delay(250);
-      asleep = (await health()).locationRealities;
-    }
-    assert(asleep < awake, `the empty zone falls asleep (${awake} → ${asleep} rooms)`);
+    for (let i = 0; i < 40 && !slept(); i += 1) await delay(250);
+    const asleep = (await health()).locationRealities;
+    assert(slept(), `the empty zone ${quiet.id} falls asleep (${awake} → ${asleep} rooms)`);
     await h.connectAndJoin(accounts.progression);
     assert.equal(accounts.progression.join.roomId, quiet.id, 'the zone wakes up for the returning player');
     assert(!(accounts.progression.join.worldState?.containers || []).some(row => row.defId === cache.id),

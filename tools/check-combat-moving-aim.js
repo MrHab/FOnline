@@ -44,7 +44,9 @@ function seed(accounts) {
     const npc = { ...template, id: 'moving_aim_npc', name: 'Moving aim witness',
       position: { ...start, y: 0 },
       entity: { ...template.entity, npcId: 'moving_aim_npc', stationary: false,
-        role: 'monster', equipment: {}, speed: weapon === 'knife' ? 3.2 : 5, hp: 850, atk: 1 } };
+        // Leave enough travel within 450 ms even if the NPC changes target.
+        // The slow fixture could stop one step short of the lateral threshold.
+        role: 'monster', equipment: {}, speed: 5, hp: 850, atk: 1 } };
     fs.writeFileSync(path.join(folder, room + '.json'), JSON.stringify({
       ...base, id: room, name: room, objects: [npc]
     }));

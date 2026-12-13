@@ -72,7 +72,9 @@ namespace RealmOfAshes.Game
             _hold = RoaHoldStance.Build(prefab.name, rigId, RoaHoldAnchors.Find(prefab.name), _melee == null);
             if (_hold == null) return;
             _visualRoot = visual.transform;
-            RoaCharacterView view = _weapon.GetComponentInParent<RoaCharacterView>();
+            // LocalPlayer loads equipment before activation. Its root is at capsule
+            // centre, while the stance coordinates are relative to the feet.
+            RoaCharacterView view = _weapon.GetComponentInParent<RoaCharacterView>(true);
             _characterView = view;
             _characterSkin = view != null ? view.GetComponent<RoaApocalypseCharacterSkin>() : null;
             _frame = view != null ? view.transform : _owner;

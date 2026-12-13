@@ -184,6 +184,8 @@ namespace RealmOfAshes.EditorTools
             await Frames(rig, Vector3.zero, 20);
             var report = new StringBuilder("{\n");
             List<Case> cases = Selected();
+            if (!_referenceSource && cases.Exists(item => item.Name == "spade"))
+                await VerifySpawnGrip();
             for (int c = 0; c < cases.Count; c++)
             {
                 Case item = cases[c];
@@ -234,6 +236,41 @@ namespace RealmOfAshes.EditorTools
             }
             report.Append("  \"columns\": \"right side, front, game camera, right hand outside, right hand inside, left hand outside, left hand inside\"\n}\n");
             File.WriteAllText(Path.Combine(OutDir, "report.json"), report.ToString());
+        }
+
+        private static async Task VerifySpawnGrip()
+        {
+            // Mirror CreateLocalPlayer, including the half-height offset and the
+            // asynchronous equip that can finish before the player becomes active.
+            var player = new GameObject("GripReviewPlayer");
+            try
+            {
+                player.SetActive(false);
+                var presentation = new GameObject("NetworkPresentation");
+                presentation.transform.SetParent(player.transform, false);
+                var model = new GameObject("View");
+                model.transform.SetParent(presentation.transform, false);
+                model.transform.localPosition = Vector3.down * (RoaGameBootstrap.PlayerHeight * 0.5f);
+                var view = model.AddComponent<RoaCharacterView>();
+                await view.Load(Server, new JObject { ["sex"] = "male" });
+                await view.EquipWeapon(Server, "pickaxe");
+                player.SetActive(true);
+                view.SetOffscreenPresentation(true);
+                await Frames(new Rig { View = view }, Vector3.zero, 12);
+                var skin = view.GetComponent<RoaApocalypseCharacterSkin>();
+                if (!view.WeaponReady || skin == null || !skin.NativeAnimation ||
+                    skin.HoldArchetype != "TwoHand" || view.HeldWeapon.DebugAttackPhase >= 0f)
+                    throw new InvalidOperationException("Missing idle two-handed grip on spawn.");
+                foreach (bool left in new[] { false, true })
+                {
+                    Transform hand = skin.VisibleHand(left);
+                    if (hand == null) throw new InvalidOperationException("Missing hand on spawn.");
+                    float y = model.transform.InverseTransformPoint(hand.position).y;
+                    if (!(y > 0.55f && y < 1.30f))
+                        throw new InvalidOperationException($"Unexpected resting wrist height after inactive equip: {y:F3} m");
+                }
+            }
+            finally { UnityEngine.Object.Destroy(player); }
         }
 
         private static async Task<Rig> MakeRig()
